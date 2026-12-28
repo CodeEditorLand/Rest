@@ -403,6 +403,7 @@ import { IViewsService } from "../services/views/common/viewsService.js";
 const ViewsRegistryID = "workbench.registry.view";
 
 const Resolve = (Service, Decorator) => {
+
 	try {
 		return Service.invokeFunction((Accessor) => Accessor.get(Decorator));
 	} catch {
@@ -411,6 +412,7 @@ const Resolve = (Service, Decorator) => {
 };
 
 const ResolveRegistry = (ID) => {
+
 	try {
 		return Registry.as(ID);
 	} catch {
@@ -426,6 +428,7 @@ const ResolveRegistry = (ID) => {
  * result shape and tokenization step stays owned by the upstream class.
  */
 const CreateMainThreadLanguagesDelegate = (InstantiationService) => {
+
 	try {
 		const LanguageService = Resolve(
 			InstantiationService,
@@ -460,6 +463,7 @@ const CreateMainThreadLanguagesDelegate = (InstantiationService) => {
 };
 
 const Diagnostic = (Tag, Message) => {
+
 	try {
 		const Host = globalThis.__LAND_HOST__;
 
@@ -490,6 +494,7 @@ const Diagnostic = (Tag, Message) => {
  * answers `undefined` when the host is unavailable or the call throws.
  */
 const InvokeMountain = (Method, Params) => {
+
 	try {
 		const Host = globalThis.__LAND_HOST__;
 
@@ -511,6 +516,7 @@ const InvokeMountain = (Method, Params) => {
 };
 
 const SnapshotViewRegistry = () => {
+
 	try {
 		const Containers = Registry.as("workbench.registry.view.containers");
 
@@ -565,6 +571,7 @@ const SnapshotViewRegistry = () => {
  * without re-implementing a parallel UI surface.
  */
 export const ExposeAccessor = (InstantiationService) => {
+
 	globalThis.__CEL_INSTANTIATION_SERVICE__ = InstantiationService;
 
 	try {
@@ -615,7 +622,9 @@ export const ExposeAccessor = (InstantiationService) => {
 					}
 
 					const Task = Array.isArray(Run.tasks)
+
 						? Run.tasks.find((Each) => Each?.id === TaskID)
+
 						: undefined;
 
 					if (!Task?.coverage) return false;
@@ -636,6 +645,7 @@ export const ExposeAccessor = (InstantiationService) => {
 						let Value =
 							typeof Task.coverage.read === "function"
 								? Task.coverage.read(undefined)
+
 								: Task.coverage.get?.();
 
 						if (!Value) {
@@ -1372,6 +1382,7 @@ export const ExposeAccessor = (InstantiationService) => {
  * the workbench being fully attached to the DOM can fire synchronously.
  */
 export const OnWorkbenchReady = (Workbench) => {
+
 	globalThis.__CEL_WORKBENCH__ = Workbench;
 
 	try {

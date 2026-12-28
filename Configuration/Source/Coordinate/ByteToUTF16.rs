@@ -5,6 +5,7 @@
 /// Returns `None` when the position is past the end of the text or is not a
 /// character boundary.
 pub fn Fn(Text:&str, At:SourceByteOffset) -> Option<UTF16Offset> {
+
 	let Index = At.0 as usize;
 
 	match Text.is_char_boundary(Index) {

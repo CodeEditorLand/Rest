@@ -2,6 +2,7 @@
 
 /// One stylesheet payload: the path predicate, the marker and the sheet text.
 pub(crate) struct Struct {
+
 	/// The sheet file name in the live payload directory (`Style/<Name>.css`).
 	pub(crate) Name:&'static str,
 

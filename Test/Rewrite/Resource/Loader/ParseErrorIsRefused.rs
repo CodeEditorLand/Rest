@@ -1,9 +1,11 @@
 /// A module that does not parse is refused as `Err`.
 #[test]
 pub fn Fn() {
+
 	assert!(
 		Rewrite::Resource::Loader::Fn(
 			"const a = new URL(",
+
 			Rewrite::Resource::Loader::Module::Const
 		)
 		.is_err()

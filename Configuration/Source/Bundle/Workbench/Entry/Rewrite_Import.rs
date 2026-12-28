@@ -35,12 +35,16 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Target:&str,
 ) -> Result<String> {
+
 	// `.mjs` keeps the entry an explicit module, so top-level `await` is
 	// parsed as module code.
 	Syntactic::TypeScript::Rewrite::Import_Call::Fn(
 		Text,
+
 		"entry.mjs",
+
 		"workbenchUrl",
+
 		Target,
 	)
 	.map_err(|Each| anyhow!("{Each}"))
@@ -56,16 +60,22 @@ mod tests {
 	fn rewrites_exact_and_reformatted_computed_imports() {
 		for Text in [
 			"const result = await import(workbenchUrl);",
+
 			"const result = await import( workbenchUrl );",
+
 			"const result = await import(workbenchUrl );",
+
 			"const result = import(workbenchUrl);",
+
 			"const result = await import(/* webpackChunkName: \"wb\" */ workbenchUrl);",
+
 			"const result = await import(workbenchUrl, { with: { type: \"json\" } });",
 		] {
 			let Next = Fn(Text, "../main.js").expect("rewritten");
 
 			assert!(
 				Next.contains("import(\"../main.js\")"),
+
 				"{Text} -> {Next}"
 			);
 
@@ -77,12 +87,14 @@ mod tests {
 	fn preserves_await_and_options_argument() {
 		let Next = Fn(
 			"const result = await import(workbenchUrl, { with: { type: \"json\" } });",
+
 			"../main.js",
 		)
 		.expect("rewritten");
 
 		assert_eq!(
 			Next,
+
 			"const result = await import(\"../main.js\", { with: { type: \"json\" } });"
 		);
 	}
@@ -91,8 +103,11 @@ mod tests {
 	fn rewrites_every_computed_import_and_ignores_text_decoys() {
 		let Text = concat!(
 			"const label = \"import(workbenchUrl)\";\n",
+
 			"// import(workbenchUrl) in a comment\n",
+
 			"const a = await import(workbenchUrl);\n",
+
 			"const b = import(workbenchUrl);\n",
 		);
 
@@ -102,11 +117,13 @@ mod tests {
 
 		assert!(
 			Next.contains("const label = \"import(workbenchUrl)\";"),
+
 			"a string decoy is not an import expression: {Next}"
 		);
 
 		assert!(
 			Next.contains("// import(workbenchUrl) in a comment"),
+
 			"a comment decoy is not an import expression: {Next}"
 		);
 	}
@@ -120,6 +137,7 @@ mod tests {
 		assert!(
 			Fn("const result = await import(\"workbenchUrl\");", "../main.js")
 				.is_err(),
+
 			"a string literal is not the computed identifier"
 		);
 	}

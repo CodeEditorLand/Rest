@@ -118,6 +118,7 @@
 /// to it, whether the output is an ES module (otherwise CommonJS), and an
 /// optional package name to alias to its installed directory.
 struct Entry {
+
 	Extension:&'static str,
 
 	Source:&'static str,
@@ -141,6 +142,7 @@ const THROTTLE_SHIM:&str = include_str!("Webview/Throttle.cjs");
 /// The webview entries this product produces, in emission order.
 const ENTRIES:&[Entry] = &[
 	Entry {
+
 		Extension:"notebook-renderers",
 
 		Source:"src/index.ts",
@@ -153,7 +155,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:None,
 	},
+
 	Entry {
+
 		Extension:"ipynb",
 
 		Source:"notebook-src/cellAttachmentRenderer.ts",
@@ -166,7 +170,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:None,
 	},
+
 	Entry {
+
 		Extension:"ipynb",
 
 		Source:"out/notebookSerializerWorker.web.js",
@@ -179,7 +185,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:None,
 	},
+
 	Entry {
+
 		Extension:"markdown-language-features",
 
 		Source:"notebook/index.ts",
@@ -192,7 +200,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:None,
 	},
+
 	Entry {
+
 		Extension:"markdown-math",
 
 		Source:"notebook/katex.ts",
@@ -205,7 +215,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:None,
 	},
+
 	Entry {
+
 		Extension:"markdown-language-features",
 
 		Source:"preview-src/index.ts",
@@ -218,7 +230,9 @@ const ENTRIES:&[Entry] = &[
 
 		Shim:Some(("lodash.throttle", THROTTLE_SHIM)),
 	},
+
 	Entry {
+
 		Extension:"simple-browser",
 
 		Source:"preview-src/index.ts",
@@ -237,6 +251,7 @@ const ENTRIES:&[Entry] = &[
 /// the flat output name upstream's `esbuild.webview.mts` gives the entry, and
 /// its source relative to the extension directory.
 struct Grouped_Entry {
+
 	Name:&'static str,
 
 	Source:&'static str,
@@ -253,18 +268,25 @@ const MERMAID_STYLESHEET:&str = "codicon.css";
 /// webview build, in upstream emission order.
 const MERMAID_ENTRIES:&[Grouped_Entry] = &[
 	Grouped_Entry {
+
 		Name:"markdown-preview",
 
 		Source:"preview-src/markdown/index.ts",
 	},
+
 	Grouped_Entry { Name:"notebook", Source:"preview-src/notebook/index.ts" },
+
 	Grouped_Entry {
+
 		Name:"markdown-editor",
 
 		Source:"preview-src/markdownEditor/index.ts",
 	},
+
 	Grouped_Entry { Name:"chat", Source:"preview-src/chat/index.ts" },
+
 	Grouped_Entry {
+
 		Name:"diagram-editor",
 
 		Source:"preview-src/chat/index-editor.ts",
@@ -295,12 +317,19 @@ const PDF_WORKER:&str = "build/pdf.worker.min.mjs";
 /// (the `.bcmap` suffix is added when copying).
 const PDF_CMAPS:&[&str] = &[
 	"UniJIS-UCS2-H",
+
 	"Adobe-Japan1-UCS2",
+
 	"UniGB-UCS2-H",
+
 	"Adobe-GB1-UCS2",
+
 	"UniCNS-UCS2-H",
+
 	"Adobe-CNS1-UCS2",
+
 	"UniKS-UCS2-H",
+
 	"Adobe-Korea1-UCS2",
 ];
 
@@ -319,6 +348,7 @@ const PDF_STANDARD_FONTS:&[&str] =
 /// Returns an error when Rolldown fails or writes no output, or when the
 /// codicon, KaTeX or pdf.js assets cannot be staged.
 pub async fn Fn(Base:&Path) -> Result<usize> {
+
 	// `Paths.Target` is relative to the Rest run's working directory, and
 	// Rolldown resolves every entry relative to `CWD`; a relative `CWD` joined
 	// with a relative entry repeats the prefix and cannot be resolved. Resolve
@@ -346,6 +376,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 		if let Some(Name) = Each.Alias {
 			let Some(Package) =
 				crate::Modules::ResolveFrom::Fn(&Directory, Name)
+
 			else {
 				return Err(anyhow!(
 					"{} webview bundle needs {Name}, which is not installed \
@@ -356,6 +387,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 			Aliases.push((
 				Name.to_string(),
+
 				Package.to_string_lossy().into_owned(),
 			));
 		}
@@ -371,19 +403,23 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 		if let Some((Specifier, Source)) = Each.Shim {
 			let Temp = std::env::temp_dir().join(format!(
 				"land-webview-shim-{}-{}.cjs",
+
 				std::process::id(),
+
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			));
 
 			std::fs::write(&Temp, Source).map_err(|Cause| {
 				anyhow!(
 					"write webview shim {} for {Specifier}: {Cause}",
+
 					Temp.display()
 				)
 			})?;
 
 			Aliases.push((
 				Specifier.to_string(),
+
 				Temp.to_string_lossy().into_owned(),
 			));
 
@@ -392,12 +428,19 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		let Outcome = super::Browser::Bundle_With(
 			&Directory,
+
 			&Module,
+
 			&Destination,
+
 			Some(Format),
+
 			&Aliases,
+
 			&[],
+
 			false,
+
 			&[],
 		)
 		.await;
@@ -412,6 +455,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		println!(
 			"extensions\twebview bundle {}: {} -> {}",
+
 			Each.Extension, Each.Source, Each.Destination
 		);
 	}
@@ -436,6 +480,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 /// Returns an error when simple-browser or markdown-math is present but its
 /// asset package is not installed or the asset is absent.
 pub fn Assets(Base:&Path) -> Result<usize> {
+
 	let mut Written = Codicon_Assets(Base)?;
 
 	Written += Katex_Assets(Base)?;
@@ -455,6 +500,7 @@ pub fn Assets(Base:&Path) -> Result<usize> {
 /// when `@vscode/codicons` or its stylesheet/font is not installed, when
 /// `diagramStyles.css` is absent, or when Rolldown fails or writes no entry.
 async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
+
 	let Directory = Base.join("mermaid-markdown-features");
 
 	let Present:Vec<bool> = MERMAID_ENTRIES
@@ -476,12 +522,14 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	if !Missing.is_empty() {
 		return Err(anyhow!(
 			"mermaid-markdown-features webview sources are missing: {}",
+
 			Missing.join(", ")
 		));
 	}
 
 	let Some(Package) =
 		crate::Modules::ResolveFrom::Fn(&Directory, "@vscode/codicons")
+
 	else {
 		return Err(anyhow!(
 			"mermaid-markdown-features webview needs @vscode/codicons, which \
@@ -538,7 +586,9 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	// returns.
 	let Temp = std::env::temp_dir().join(format!(
 		"land-webview-diagram-styles-{}-{}.css",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -580,6 +630,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 
 		Alias:vec![(
 			"./diagramStyles.css$".to_string(),
+
 			Temp.to_string_lossy().into_owned(),
 		)],
 
@@ -611,6 +662,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	Outcome.map_err(|Cause| {
 		anyhow!(
 			"mermaid-markdown-features webview bundle failed for {}: {Cause}",
+
 			Directory.display()
 		)
 	})?;
@@ -626,6 +678,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 				"mermaid-markdown-features webview entry {} was not written \
 				 at {}",
 				Each.Name,
+
 				Built.display()
 			));
 		}
@@ -654,6 +707,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 /// viewer stylesheet is absent, when a required pdf.js asset is missing, or
 /// when Rolldown fails or writes no output.
 async fn PDF_Webview(Base:&Path) -> Result<usize> {
+
 	let Directory = Base.join(PDF_EXTENSION);
 
 	let Module = Directory.join(PDF_ENTRY);
@@ -664,6 +718,7 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 
 	let Some(Package) =
 		crate::Modules::ResolveFrom::Fn(&Directory, "pdfjs-dist")
+
 	else {
 		return Err(anyhow!(
 			"pdf-preview webview needs pdfjs-dist, which is not installed \
@@ -682,7 +737,9 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 	// Rolldown wrote a full file, like `Extension::Browser::Bundle_With`.
 	let Temp = Output.join(format!(
 		".index.tmp-{}-{}.js",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -750,6 +807,7 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 
 		return Err(anyhow!(
 			"pdf-preview webview bundle failed for {}: {Cause}",
+
 			Module.display()
 		));
 	}
@@ -757,6 +815,7 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 	if !Temp.is_file() {
 		return Err(anyhow!(
 			"pdf-preview webview bundle {}: Rolldown wrote no output",
+
 			Module.display()
 		));
 	}
@@ -814,6 +873,7 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 /// Returns an error when any required file or the `web/images` directory is
 /// missing from the installed package, or when the image selection is empty.
 fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
+
 	let mut Written = 0usize;
 
 	let mut Copy = |Relative:&str, Destination:&str| -> Result<()> {
@@ -839,6 +899,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 	for Name in PDF_CMAPS {
 		Copy(
 			&format!("cmaps/{Name}.bcmap"),
+
 			&format!("pdfjs/cmaps/{Name}.bcmap"),
 		)?;
 	}
@@ -848,6 +909,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 	for Name in PDF_STANDARD_FONTS {
 		Copy(
 			&format!("standard_fonts/{Name}"),
+
 			&format!("pdfjs/standard_fonts/{Name}"),
 		)?;
 	}
@@ -878,6 +940,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 		}
 
 		let Some(Name) = Source.file_name().and_then(|Each| Each.to_str())
+
 		else {
 			continue;
 		};
@@ -910,6 +973,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 /// Run one Rolldown bundle on the blocking pool, turning the bundler's error
 /// text into an `anyhow::Error`.
 async fn Bundle(Options:crate::Bundler::Options::Struct) -> Result<()> {
+
 	tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
 		.await
 		.map_err(|Cause| anyhow!("webview bundler task failed: {Cause}"))?
@@ -919,6 +983,7 @@ async fn Bundle(Options:crate::Bundler::Options::Struct) -> Result<()> {
 /// Move the finished temporary bundle over `Destination`, falling back to a
 /// copy when the rename cannot replace it (a viewer holding the file open).
 fn Replace_File(Source:&Path, Destination:&Path) -> Result<()> {
+
 	if Destination.exists() {
 		std::fs::remove_file(Destination).map_err(|Cause| {
 			anyhow!("replace {}: {Cause}", Destination.display())
@@ -929,6 +994,7 @@ fn Replace_File(Source:&Path, Destination:&Path) -> Result<()> {
 		std::fs::copy(Source, Destination).map_err(|Copy| {
 			anyhow!(
 				"write {}: {Copy} (rename failed: {Cause})",
+
 				Destination.display()
 			)
 		})?;
@@ -944,6 +1010,7 @@ fn Replace_File(Source:&Path, Destination:&Path) -> Result<()> {
 /// base64 `data:font/ttf` URL, as upstream's esbuild `.ttf: dataurl` loader
 /// emits.
 fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
+
 	let Data = format!("data:font/ttf;base64,{}", Encode_Base64(Font));
 
 	let Pattern = regex::Regex::new(
@@ -960,6 +1027,7 @@ fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
 /// codicon stylesheet text, as upstream's `css-text` plugin's nested esbuild
 /// does when it bundles the stylesheet.
 fn Inline_Codicon_Import(Stylesheet:&str, Codicon:&str) -> String {
+
 	let Pattern = regex::Regex::new(
 		r#"@import\s+(?:url\(\s*)?["']@vscode/codicons/dist/codicon\.css["']\s*\)?\s*;?"#,
 	)
@@ -973,6 +1041,7 @@ fn Inline_Codicon_Import(Stylesheet:&str, Codicon:&str) -> String {
 /// Standard RFC 4648 base64 with `=` padding, the encoding esbuild's
 /// `dataurl` loader uses for the inlined codicon font.
 fn Encode_Base64(Data:&[u8]) -> String {
+
 	const ALPHABET:&[u8; 64] =
 		b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -1013,6 +1082,7 @@ fn Encode_Base64(Data:&[u8]) -> String {
 /// Write `Bytes` to `Destination` only when they differ from the existing
 /// file (or it is absent), creating the destination's parent first.
 fn Write_If_Changed(Destination:&Path, Bytes:&[u8]) -> Result<bool> {
+
 	if std::fs::read(Destination).map(|Old| Old == Bytes).unwrap_or(false) {
 		return Ok(false);
 	}
@@ -1031,6 +1101,7 @@ fn Write_If_Changed(Destination:&Path, Bytes:&[u8]) -> Result<bool> {
 /// Stage `@vscode/codicons`' stylesheet and font for the simple-browser
 /// webview.
 fn Codicon_Assets(Base:&Path) -> Result<usize> {
+
 	let Directory = Base.join("simple-browser");
 
 	if !Directory.is_dir() {
@@ -1039,6 +1110,7 @@ fn Codicon_Assets(Base:&Path) -> Result<usize> {
 
 	let Some(Package) =
 		crate::Modules::ResolveFrom::Fn(&Directory, "@vscode/codicons")
+
 	else {
 		return Err(anyhow!(
 			"simple-browser webview needs @vscode/codicons, which is not \
@@ -1078,6 +1150,7 @@ fn Codicon_Assets(Base:&Path) -> Result<usize> {
 /// `markdown-math/notebook-out/katex.js`, which derives the stylesheet URL
 /// from its own module URL (`katex.js` -> `katex.min.css`).
 fn Katex_Assets(Base:&Path) -> Result<usize> {
+
 	let Directory = Base.join("markdown-math");
 
 	if !Directory.join("notebook/katex.ts").is_file() {
@@ -1085,6 +1158,7 @@ fn Katex_Assets(Base:&Path) -> Result<usize> {
 	}
 
 	let Some(Package) = crate::Modules::ResolveFrom::Fn(&Directory, "katex")
+
 	else {
 		return Err(anyhow!(
 			"markdown-math notebook renderer needs katex, which is not \
@@ -1119,13 +1193,17 @@ fn Katex_Assets(Base:&Path) -> Result<usize> {
 			let Source = Each?.path();
 
 			if !Source.is_file()
+
 				|| Source.extension().and_then(|Each| Each.to_str())
+
 					!= Some("woff2")
+
 			{
 				continue;
 			}
 
 			let Some(Name) = Source.file_name().and_then(|Each| Each.to_str())
+
 			else {
 				continue;
 			};
@@ -1171,8 +1249,11 @@ mod Tests {
 
 			assert!(
 				!Seen.contains(&(Each.Extension, Each.Destination)),
+
 				"duplicate webview destination {} in {}",
+
 				Each.Destination,
+
 				Each.Extension
 			);
 
@@ -1194,12 +1275,14 @@ mod Tests {
 
 		assert_eq!(
 			Preview.Shim.map(|(Specifier, _)| Specifier),
+
 			Some("lodash.throttle")
 		);
 
 		assert!(
 			super::THROTTLE_SHIM.contains("function Throttle")
 				&& super::THROTTLE_SHIM.contains("module.exports = Throttle"),
+
 			"the embedded throttle shim must export the Throttle function"
 		);
 
@@ -1212,8 +1295,11 @@ mod Tests {
 
 			assert!(
 				Each.Shim.is_none(),
+
 				"{} -> {} must not carry a shim",
+
 				Each.Extension,
+
 				Each.Destination
 			);
 		}
@@ -1231,11 +1317,16 @@ mod Tests {
 
 		assert_eq!(
 			Names,
+
 			vec![
 				"markdown-preview",
+
 				"notebook",
+
 				"markdown-editor",
+
 				"chat",
+
 				"diagram-editor",
 			]
 		);
@@ -1265,7 +1356,9 @@ mod Tests {
 
 		for Relative in [
 			super::PDF_STYLESHEET,
+
 			super::PDF_VIEWER_STYLESHEET,
+
 			super::PDF_WORKER,
 		] {
 			assert!(!Relative.is_empty() && !Relative.starts_with('/'));
@@ -1295,11 +1388,17 @@ mod Tests {
 	fn Encode_Base64_Matches_RFC_4648() {
 		for (Input, Expected) in [
 			(&b""[..], ""),
+
 			(&b"f"[..], "Zg=="),
+
 			(&b"fo"[..], "Zm8="),
+
 			(&b"foo"[..], "Zm9v"),
+
 			(&b"foob"[..], "Zm9vYg=="),
+
 			(&b"fooba"[..], "Zm9vYmE="),
+
 			(&b"foobar"[..], "Zm9vYmFy"),
 		] {
 			assert_eq!(super::Encode_Base64(Input), Expected);
@@ -1321,6 +1420,7 @@ mod Tests {
 				"src: url(\"data:font/ttf;base64,Zm9udA==\") \
 			 format(\"truetype\");"
 			),
+
 			"{Inlined}"
 		);
 
@@ -1342,6 +1442,7 @@ mod Tests {
 
 		assert_eq!(
 			Inlined,
+
 			".codicon{}\n.mermaid-wrapper { position: relative; }\n"
 		);
 	}
@@ -1352,7 +1453,9 @@ mod Tests {
 	fn Assets_Skip_Absent_Extensions() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-webview-assets-{}-{}",
+
 			std::process::id(),
+
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -1375,7 +1478,9 @@ mod Tests {
 	async fn Grouped_Webviews_Skip_Absent_Extensions() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-webview-grouped-absent-{}-{}",
+
 			std::process::id(),
+
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -1392,6 +1497,7 @@ mod Tests {
 			super::Mermaid_Webview(&Root)
 				.await
 				.expect("absent mermaid preview sources"),
+
 			0
 		);
 
@@ -1399,6 +1505,7 @@ mod Tests {
 			super::PDF_Webview(&Root)
 				.await
 				.expect("absent pdf preview sources"),
+
 			0
 		);
 
@@ -1416,7 +1523,9 @@ mod Tests {
 	fn Assets_Copy_Codicon_And_Katex_Once() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-webview-present-{}-{}",
+
 			std::process::id(),
+
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -1447,6 +1556,7 @@ mod Tests {
 
 		std::fs::write(
 			Katex.join("dist/fonts/KaTeX_Main-Regular.woff2"),
+
 			b"woff2",
 		)
 		.expect("katex font");
@@ -1462,6 +1572,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join("markdown-math/notebook/katex.ts"),
+
 			"export {};",
 		)
 		.expect("katex source");
@@ -1471,12 +1582,14 @@ mod Tests {
 		assert_eq!(
 			std::fs::read(Root.join("simple-browser/media/codicon.css"))
 				.expect("copied css"),
+
 			b".codicon{}"
 		);
 
 		assert_eq!(
 			std::fs::read(Root.join("simple-browser/media/codicon.ttf"))
 				.expect("copied font"),
+
 			b"font"
 		);
 
@@ -1485,6 +1598,7 @@ mod Tests {
 				Root.join("markdown-math/notebook-out/katex.min.css")
 			)
 			.expect("copied katex css"),
+
 			b".katex{}"
 		);
 

@@ -17,5 +17,6 @@
 /// The digest of the declared fact kinds, or `None` when they cannot be
 /// serialized.
 pub fn Fn(Kinds:&[Store::Knowledge::FactKind::Type]) -> Option<String> {
+
 	Hosted::FactScan::Digest::JSON::Fn(Kinds)
 }

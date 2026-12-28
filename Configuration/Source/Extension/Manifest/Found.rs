@@ -11,6 +11,7 @@
 
 /// One extension as the manifest records it.
 pub(super) struct Struct {
+
 	/// The extension id (`<publisher>.<name>`).
 	pub(super) ID:String,
 

@@ -14,6 +14,7 @@
 
 /// Content type by file extension.
 pub(super) fn Fn(Path:&Path) -> &'static str {
+
 	Hosted::MIME::FromPath::Fn(Path).unwrap_or("application/octet-stream")
 }
 

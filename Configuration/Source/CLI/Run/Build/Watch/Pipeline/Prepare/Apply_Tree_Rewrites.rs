@@ -13,6 +13,7 @@
 //!   file-level rewrites run over the tree.
 
 impl Runner {
+
 	/// Apply the file-level rewrites that own one module each (`Builtin`,
 	/// `Static`, `Search`, `Telemetry`, `ExtHostAPIBinding`), the payload pass
 	/// (`Payload::Files`) and the accessor pass (`Expose::Files`) and the
@@ -47,6 +48,7 @@ impl Runner {
 		if !ExtHostAPIBinding.Refused.is_empty() {
 			return Err(format!(
 				"extHost API binding rewrite refused: {}",
+
 				ExtHostAPIBinding.Refused.join("; ")
 			));
 		}
@@ -64,7 +66,9 @@ impl Runner {
 
 		let Payloads = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 			&Out,
+
 			Disable,
+
 			Flag!("DisableUIFixes"),
 		);
 

@@ -2,10 +2,14 @@
 /// operation and stamps the payload fingerprint.
 #[test]
 pub fn Fn() {
+
 	match Insert::Fn::Fn(
 		"const instantiationService = workbench.startup();\n",
+
 		"workbench.startup();",
+
 		"ExposeAccessor(instantiationService);",
+
 		"/* __LAND_EXPOSE_ACCESSOR__ */",
 	) {
 		Insert::Outcome::Enum::Inserted(Each) => {
@@ -15,12 +19,15 @@ pub fn Fn() {
 					< Each
 						.find("ExposeAccessor(instantiationService);")
 						.expect("the payload is present"),
+
 				"the payload follows the anchor"
 			);
 
 			assert!(
 				Each.contains("/* __LAND_EXPOSE_ACCESSOR__ payload:"),
+
 				"the marker names the operation and its payload: {}",
+
 				Each
 			);
 
@@ -28,7 +35,9 @@ pub fn Fn() {
 			// payload is `Stale` rather than silently already present.
 			assert!(
 				Each.lines().any(|Line| Line.contains("payload:")),
+
 				"the marker is stamped: {}",
+
 				Each
 			);
 		},

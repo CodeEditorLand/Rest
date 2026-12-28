@@ -59,10 +59,12 @@ pub const Environment:&str = "LAND_CONTRIBUTION_DCE";
 
 /// Whether the opt-in liveness-driven DCE pass is enabled for this build.
 pub fn Enabled() -> bool {
+
 	match Hosted::Environment::Read::String(Environment) {
 		Some(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
+
 				"1" | "true" | "on"
 			)
 		},
@@ -74,6 +76,7 @@ pub fn Enabled() -> bool {
 /// One table row handed to the compiled-tree guard.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Candidate {
+
 	/// Compiled `.js` locator, relative to the compiled tree root.
 	pub Compiled:String,
 
@@ -87,6 +90,7 @@ pub struct Candidate {
 /// What the guard decided for one table row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Verdict {
+
 	/// Compiled `.js` locator.
 	pub Module:String,
 
@@ -99,6 +103,7 @@ pub struct Verdict {
 
 /// Resolve a relative specifier from `From` against the candidate locators.
 fn Resolve(From:&str, Spec:&str, Known:&BTreeSet<String>) -> Option<String> {
+
 	if !Spec.starts_with('.') {
 		return None;
 	}
@@ -140,6 +145,7 @@ fn Resolve(From:&str, Spec:&str, Known:&BTreeSet<String>) -> Option<String> {
 /// Every compiled `.js` file under `Out`, sorted by slash-normalised relative
 /// path.
 fn Compiled_Files(Out:&Path) -> Vec<(String, PathBuf)> {
+
 	let mut Files:Vec<(String, PathBuf)> = Vec::new();
 
 	for Entry in walkdir::WalkDir::new(Out) {
@@ -183,6 +189,7 @@ pub fn Guard(
 
 	Existing:&[Selection::Struct],
 ) -> Vec<Verdict> {
+
 	let mut Selected:BTreeMap<String, &Candidate> = BTreeMap::new();
 
 	for Row in Rows {
@@ -210,6 +217,7 @@ pub fn Guard(
 
 		for Spec in
 			Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(&Text, Path)
+
 		{
 			let Some(Target) = Resolve(Relative, &Spec, &Known) else {
 				continue;
@@ -252,6 +260,7 @@ pub fn Guard(
 				}
 
 				let Named = Text.contains(Stem.as_str())
+
 					|| (Base.len() >= 8 && Text.contains(Base.as_str()));
 
 				if Named {
@@ -307,6 +316,7 @@ pub fn Guard(
 
 		let Already = !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),
+
 			crate::Disable::Outcome::Enum::NotOwned
 		);
 
@@ -322,6 +332,7 @@ pub fn Guard(
 
 		if let Some(First) =
 			Importers.get(Compiled).and_then(|Set| Set.iter().next())
+
 		{
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
@@ -334,6 +345,7 @@ pub fn Guard(
 
 		if let Some(First) =
 			Mentions.get(Compiled).and_then(|Set| Set.iter().next())
+
 		{
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
@@ -356,6 +368,7 @@ pub fn Guard(
 
 /// The opt-in build-time liveness selections for one compiled tree.
 pub fn Fn(Out:&Path, Existing:&[Selection::Struct]) -> Vec<Selection::Struct> {
+
 	if !Enabled() {
 		return Vec::new();
 	}
@@ -387,6 +400,7 @@ pub fn Fn(Out:&Path, Existing:&[Selection::Struct]) -> Vec<Selection::Struct> {
 				Selections.push(Selection::Struct {
 					Subject:Subject::Enum::Contribution(format!(
 						"ContributionLiveness:{}",
+
 						Verdict.Module
 					)),
 					Module:Verdict.Module.clone(),
@@ -400,15 +414,20 @@ pub fn Fn(Out:&Path, Existing:&[Selection::Struct]) -> Vec<Selection::Struct> {
 
 		println!(
 			"dce\t{}\t{}\t{}",
+
 			Verdict.Disposition, Verdict.Module, Verdict.Reason
 		);
 	}
 
 	println!(
 		"dce\tsummary\trows={}\trust={}\tkept={}\tpolicy={}\tguard=compiled-importers",
+
 		Verdicts.len(),
+
 		Rusted,
+
 		Kept,
+
 		Table::POLICY
 	);
 

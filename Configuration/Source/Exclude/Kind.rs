@@ -12,6 +12,7 @@
 /// How a family matches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Patterns are paths inside the module root.
 	Path,
 

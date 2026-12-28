@@ -34,6 +34,7 @@ pub(crate) const Interval:std::time::Duration =
 /// The observable stamp of one watched file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Stamp {
+
 	/// The file's last modification time, when the platform reports one.
 	pub(crate) Modified:Option<std::time::SystemTime>,
 
@@ -43,6 +44,7 @@ pub(crate) struct Stamp {
 
 /// Snapshot every TypeScript file under `Root`, sorted by path.
 pub(crate) fn Snapshot(Root:&Path) -> Result<BTreeMap<PathBuf, Stamp>> {
+
 	let mut Files:BTreeMap<PathBuf, Stamp> = BTreeMap::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
@@ -66,6 +68,7 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BTreeMap<PathBuf, Stamp>> {
 
 		Files.insert(
 			Path.to_path_buf(),
+
 			Stamp { Modified:Metadata.modified().ok(), Bytes:Metadata.len() },
 		);
 	}
@@ -79,6 +82,7 @@ pub(crate) fn Events(
 
 	Next:&BTreeMap<PathBuf, Stamp>,
 ) -> Vec<notify::Event> {
+
 	let Paths:BTreeSet<&PathBuf> = Previous.keys().chain(Next.keys()).collect();
 
 	let mut Events = Vec::new();
@@ -88,6 +92,7 @@ pub(crate) fn Events(
 			(None, Some(_)) => {
 				Events.push(Event_Of(
 					notify::EventKind::Create(notify::event::CreateKind::File),
+
 					Path,
 				));
 			},
@@ -95,6 +100,7 @@ pub(crate) fn Events(
 			(Some(_), None) => {
 				Events.push(Event_Of(
 					notify::EventKind::Remove(notify::event::RemoveKind::File),
+
 					Path,
 				));
 			},
@@ -104,6 +110,7 @@ pub(crate) fn Events(
 					notify::EventKind::Modify(notify::event::ModifyKind::Data(
 						notify::event::DataChange::Any,
 					)),
+
 					Path,
 				));
 			},
@@ -127,6 +134,7 @@ pub(crate) async fn Fn(
 
 	Period:std::time::Duration,
 ) -> anyhow::Result<()> {
+
 	let (Send, Receive) = mpsc::channel(Delivery::Capacity::Const);
 
 	let Pending = Delivery::Pending::Struct::Fn();
@@ -195,6 +203,7 @@ pub(crate) async fn Fn(
 
 /// One synthetic event for one path.
 fn Event_Of(Kind:notify::EventKind, Path:&Path) -> notify::Event {
+
 	let mut Event = notify::Event::new(Kind);
 
 	Event.paths = vec![Path.to_path_buf()];
@@ -204,6 +213,7 @@ fn Event_Of(Kind:notify::EventKind, Path:&Path) -> notify::Event {
 
 /// Whether a path names a TypeScript source.
 fn Is_TypeScript(Path:&Path) -> bool {
+
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
@@ -216,9 +226,11 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
+
 use tokio::sync::{Notify, mpsc};
 
 use crate::Configuration;
+
 use super::{Actual, Delivery, Loop};
 
 #[cfg(test)]
@@ -226,6 +238,7 @@ mod Tests {
 	use std::path::Path;
 
 	use super::{Events, Snapshot};
+
 	use crate::Compiler::Lifecycle::Watch::Delivery::Trigger;
 
 	fn Write(Root:&Path, Relative:&str, Text:&str) {
@@ -269,10 +282,14 @@ mod Tests {
 
 		assert_eq!(
 			Names,
+
 			vec![
 				"a.ts".to_string(),
+
 				"nested/legacy.cts".to_string(),
+
 				"nested/mod.mts".to_string(),
+
 				"view.tsx".to_string(),
 			]
 		);
@@ -294,6 +311,7 @@ mod Tests {
 
 		assert!(
 			Events(&Before, &Before).is_empty(),
+
 			"unchanged snapshots produce no events"
 		);
 
@@ -324,7 +342,9 @@ mod Tests {
 
 				(
 					Path,
+
 					Trigger::Fn(Event),
+
 					matches!(Event.kind, notify::EventKind::Remove(_)),
 				)
 			})
@@ -332,9 +352,12 @@ mod Tests {
 
 		assert_eq!(
 			Rows,
+
 			vec![
 				("changed.ts".to_string(), true, false),
+
 				("created.ts".to_string(), true, false),
+
 				("removed.ts".to_string(), false, true),
 			]
 		);
@@ -350,7 +373,9 @@ mod Tests {
 					})
 					.expect("created event")
 			),
+
 			vec![Directory.path().join("created.ts")],
+
 			"a created file is rebuilt"
 		);
 	}

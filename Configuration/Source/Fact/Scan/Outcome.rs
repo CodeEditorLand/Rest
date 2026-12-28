@@ -15,6 +15,7 @@
 
 /// Every derived record and the coverage of the pass.
 pub struct Struct {
+
 	/// Declared service ids with side and dependents.
 	pub Services:Vec<Store::Contract::Service::Type>,
 
@@ -75,5 +76,5 @@ pub struct Struct {
 
 	/// Typed counters and phase timings of this scan (diagnostics only; never
 	/// part of the committed manifest).
-	pub Stats:crate::Fact::Scan::Stats::Struct,
+	pub Stats:Hosted::FactScan::Stats::Struct,
 }

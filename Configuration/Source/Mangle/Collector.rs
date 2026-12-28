@@ -5,6 +5,7 @@ pub mod ImplVisit;
 
 /// Collect every distinct `#private` name in declaration order.
 pub(super) struct Struct<'a> {
+
 	pub(super) Names:Vec<String>,
 
 	pub(super) _Mark:std::marker::PhantomData<&'a ()>,

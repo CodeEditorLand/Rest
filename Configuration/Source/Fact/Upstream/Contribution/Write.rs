@@ -25,6 +25,7 @@
 /// Returns a message when a section is absent or a row does not decode, or
 /// when a typed table cannot be written.
 pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
+
 	if !Value.is_object() {
 		return Err(String::from("contributions fact is not an object"));
 	}
@@ -54,6 +55,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	let ConfigurationKeys:Vec<
 		Store::Upstream::ContributionConfigurationKey::Type,
+
 	> = Rows(Value, "ConfigurationKeys")?;
 
 	let Views:Vec<Store::Upstream::ContributionView::Type> =
@@ -70,15 +72,22 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	let WorkbenchModules:Vec<
 		Store::Upstream::ContributionWorkbenchModule::Type,
+
 	> = Rows(Value, "WorkbenchModules")?;
 
 	let Count = 1
 		+ Extensions.len()
+
 		+ ConfigurationKeys.len()
+
 		+ Views.len()
+
 		+ ViewContainers.len()
+
 		+ ContextKeys.len()
+
 		+ APIProposals.len()
+
 		+ WorkbenchModules.len();
 
 	Store::Upstream::ContributionMeta::Write(Store_Path, &[Meta])?;
@@ -87,6 +96,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	Store::Upstream::ContributionConfigurationKey::Write(
 		Store_Path,
+
 		&ConfigurationKeys,
 	)?;
 
@@ -94,6 +104,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	Store::Upstream::ContributionViewContainer::Write(
 		Store_Path,
+
 		&ViewContainers,
 	)?;
 
@@ -103,6 +114,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	Store::Upstream::ContributionWorkbenchModule::Write(
 		Store_Path,
+
 		&WorkbenchModules,
 	)?;
 
@@ -115,6 +127,7 @@ fn Rows<T:serde::de::DeserializeOwned>(
 
 	Key:&str,
 ) -> Result<Vec<T>, String> {
+
 	let Array =
 		Value.get(Key).and_then(serde_json::Value::as_array).ok_or_else(
 			|| format!("contributions fact: `{Key}` is not an array"),
@@ -133,6 +146,7 @@ fn Rows<T:serde::de::DeserializeOwned>(
 
 /// Read an optional string-array field, defaulting to empty.
 fn Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
+
 	Value
 		.get(Key)
 		.and_then(serde_json::Value::as_array)

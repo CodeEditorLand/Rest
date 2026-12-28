@@ -10,6 +10,7 @@
 //! - Only a static identifier or static string-literal key is recognised.
 
 impl<'a> Struct<'a> {
+
 	/// The member name and its start offset when the key is static.
 	pub(super) fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
 		match Key {

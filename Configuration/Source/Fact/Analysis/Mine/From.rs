@@ -17,6 +17,7 @@ pub fn Fn<'a>(
 
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<super::Hit::Struct> {
+
 	let mut Collector = Collector {
 		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
 

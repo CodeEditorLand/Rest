@@ -7,6 +7,7 @@
 /// Returns an `Err` naming the path when the file is missing or unparsable,
 /// or when no `declare module 'vscode'` block exists.
 pub fn Fn(VSCodeDts:&Path) -> Result<crate::Schema::Types::Struct, String> {
+
 	let Text = R!((Hosted::File::Read::Fn(VSCodeDts)) |> Context(VSCodeDts.display()))?;
 
 	crate::Schema::Types::Parse::Fn(&Text, VSCodeDts)
@@ -15,6 +16,7 @@ pub fn Fn(VSCodeDts:&Path) -> Result<crate::Schema::Types::Struct, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -55,4 +57,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

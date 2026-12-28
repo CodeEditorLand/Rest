@@ -1,6 +1,7 @@
 /// A folded object shorthand becomes an explicit keyed property.
 #[test]
 pub fn Fn() {
+
 	let Rules = [
 		Define::Rule::Struct {
 			Export:"isWeb".to_string(),
@@ -15,6 +16,7 @@ pub fn Fn() {
 
 			Source:"./platform.js".to_string(),
 		},
+
 		Define::Rule::Struct {
 			Export:"isMobile".to_string(),
 
@@ -34,6 +36,7 @@ pub fn Fn() {
 		"import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { \
 		 isWeb, isMobile };\n",
 		"vs/sessions/browser/workbenchFactory.js",
+
 		&Rules,
 	)
 	.expect("parses")

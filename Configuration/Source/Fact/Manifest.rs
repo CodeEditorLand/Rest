@@ -46,14 +46,23 @@ pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
 /// Side-pass inputs outside the scanned source tree, relative to the Land root.
 pub const Inputs:&[&str] = &[
 	Common::Profile::Layout::Manifest::TauriConfiguration::Const,
+
 	"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
+
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+
 	"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
+
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
+
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+
 	"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
+
 	"Require/Binaries.json",
+
 	"Require/Packages.json",
 ];
 
@@ -64,6 +73,7 @@ pub const Input_Directories:&[&str] = &[
 
 /// The Land root relative to Rest's working directory.
 pub fn Land_Root() -> PathBuf {
+
 	let mut Root = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
 
 	for _ in 0..4 {
@@ -75,6 +85,7 @@ pub fn Land_Root() -> PathBuf {
 
 /// The current upstream commit, or an empty string when git cannot answer.
 pub fn Upstream_Commit(Land_Root:&Path) -> String {
+
 	let Upstream = Land_Root.join(Upstream_Root);
 
 	match std::process::Command::new("git")
@@ -82,6 +93,7 @@ pub fn Upstream_Commit(Land_Root:&Path) -> String {
 		.arg(&Upstream)
 		.args(["rev-parse", "HEAD"])
 		.output()
+
 	{
 		Ok(Output) if Output.status.success() => {
 			String::from_utf8_lossy(&Output.stdout).trim().to_string()
@@ -93,6 +105,7 @@ pub fn Upstream_Commit(Land_Root:&Path) -> String {
 
 /// Count the rows in one staged table's JSON text.
 fn Row_Count(Name:&str, Text:&str) -> usize {
+
 	if Name == "meta.json" {
 		return 0;
 	}
@@ -106,6 +119,7 @@ fn Row_Count(Name:&str, Text:&str) -> usize {
 
 /// Every file under one directory, as `/`-separated paths relative to `Base`.
 fn Walk_Directory(Base:&Path, Current:&Path, Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Current) else {
 		return;
 	};
@@ -149,6 +163,7 @@ pub fn Commit_From(
 
 	Skipped:usize,
 ) -> Result<Snapshot, String> {
+
 	let mut Snapshot = Snapshot::New(Generator, Version);
 
 	Snapshot.Upstream.Root = Upstream_Root.to_string();

@@ -32,6 +32,7 @@ pub fn Fn(
 
 	Mangle:bool,
 ) -> Struct {
+
 	let Declared =
 		Configuration::Request::Effective::Fn::Fn(std::path::Path::new(Root));
 
@@ -55,4 +56,5 @@ pub fn Fn(
 }
 
 use crate::Configuration;
+
 use super::Struct;

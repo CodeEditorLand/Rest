@@ -28,6 +28,7 @@ pub mod New;
 /// The compilation request: roots, pattern, options and output.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The selected compilation roots, component by component.
 	pub Entry:Vec<Vec<String>>,
 

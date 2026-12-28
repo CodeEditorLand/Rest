@@ -1,6 +1,7 @@
 //! # Define::Rewriting::Replacer::ImplVisit: replace rule-bound references
 
 impl<'a> Visit<'a> for Replacer<'_> {
+
 	fn visit_object_property(
 		&mut self,
 
@@ -38,8 +39,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 							self.Edits.push(Edit(
 								self.Text,
+
 								Start,
+
 								End,
+
 								format!("{Key}: {Literal}"),
 							));
 
@@ -56,6 +60,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					.Symbols
 					.iter()
 					.find(|(Symbol, _)| *Symbol == Resolved)
+
 				{
 					Some((_, Each)) => Each.clone(),
 
@@ -73,8 +78,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
+
 					Start,
+
 					It.span.end as usize,
+
 					format!("{Key}: {Literal}"),
 				));
 			},
@@ -108,6 +116,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		match Resolved {
 			Some(Resolved) => {
 				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
+
 				{
 					true => {
 						self.Unhandled = true;
@@ -135,6 +144,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 		match Resolved {
 			Some(Resolved) => {
 				match self.Symbols.iter().any(|(Symbol, _)| *Symbol == Resolved)
+
 				{
 					true => {
 						self.Unhandled = true;
@@ -171,8 +181,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
+
 					Start,
+
 					It.span.end as usize,
+
 					Literal.clone(),
 				));
 
@@ -209,6 +222,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.Members
 			.iter()
 			.find(|(Symbol, Field, _)| *Symbol == Resolved && Field == Member)
+
 		{
 			Some((_, _, Each)) => Each.clone(),
 
@@ -247,6 +261,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 					.Globals
 					.iter()
 					.find(|(Name, _)| Name.as_str() == It.name.as_str())
+
 				{
 					let Start = It.span.start as usize;
 
@@ -254,8 +269,11 @@ impl<'a> Visit<'a> for Replacer<'_> {
 
 					self.Edits.push(Edit(
 						self.Text,
+
 						Start,
+
 						End,
+
 						Literal.clone(),
 					));
 
@@ -272,6 +290,7 @@ impl<'a> Visit<'a> for Replacer<'_> {
 			.Symbols
 			.iter()
 			.find(|(Symbol, _)| *Symbol == Resolved)
+
 		{
 			Some((_, Each)) => Each.clone(),
 
@@ -305,4 +324,5 @@ use Syntactic::TypeScript::{
 };
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
+
 use super::Struct as Replacer;

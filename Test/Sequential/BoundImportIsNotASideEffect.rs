@@ -1,11 +1,14 @@
 /// A bound import is not rewritten; only the side-effect import is awaited.
 #[test]
 pub fn Fn() {
+
 	match Sequential::Fn::Fn(
 		concat!("import { A } from './a.js';\n", "import './b.js';\n",),
+
 		false,
 	)
 	.expect("the module parses")
+
 	{
 		Sequential::Outcome::Enum::Rewritten(Each) => {
 			assert!(Each.contains("const _Imports = [\"./b.js\"];"));

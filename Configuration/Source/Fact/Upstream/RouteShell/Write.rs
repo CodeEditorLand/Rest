@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Rows:&[Common::RouteShell::Row::Row],
 ) -> Result<usize, String> {
+
 	let Typed:Vec<Store::Upstream::RouteShell::Type> = Rows
 		.iter()
 		.map(|Each| {

@@ -29,6 +29,7 @@ pub mod ImplDefault;
 /// The worker options.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Enable worker compilation.
 	pub Enabled:bool,
 

@@ -9,6 +9,7 @@
 /// Returns the parser diagnostics when the text does not parse, and the patch
 /// refusal when a rename span does not land on the bytes it was read from.
 pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
+
 	// Fast path: a module without `#` cannot declare a private member.
 	if !Text.contains('#') {
 		return Ok(None);
@@ -18,7 +19,9 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Text,
+
 		SourceType::mjs(),
 	);
 
@@ -88,7 +91,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 	// drop the AST before the patch runs.
 	let Edits = Rename.Edits;
 
-	match crate::Patch::Fn::Fn(Text, &Edits) {
+	match Syntactic::Text::Patch::Fn::Fn(Text, &Edits) {
 		Ok(Next) => Ok(Some(Next)),
 
 		Err(Why) => Err(vec![format!("mangle patch refused: {Why:?}")]),
@@ -103,4 +106,5 @@ use Syntactic::TypeScript::{
 };
 
 use super::{Collector::Struct as Collector, Short::Fn as Short};
-use crate::Patch;
+
+use Syntactic::Text::Patch as Patch;

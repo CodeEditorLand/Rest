@@ -44,10 +44,13 @@ pub mod ThemeMarker;
 /// The chain is appended to the expression that joins the rules, so the URLs
 /// are rewritten as the CSS is produced rather than after it is written.
 pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
+
 	let Normalised = Hosted::Path::Slash::Fn(FilePath);
 
 	match Normalised.ends_with("iconsStyleSheet.js")
+
 		|| Normalised.ends_with("fileIconThemeData.js")
+
 	{
 		true => {},
 
@@ -92,7 +95,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
 		crate::Insert::Outcome::Enum::Absent(_)
+
 		| crate::Insert::Outcome::Enum::Ambiguous(_)
+
 		| crate::Insert::Outcome::Enum::Stale(_) => return Outcome::Absent,
 	}
 
@@ -107,8 +112,11 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 
 		match crate::Insert::Fn::Fn(
 			&Current,
+
 			StorageAnchor,
+
 			&Rebase(),
+
 			StorageMarker,
 		) {
 			crate::Insert::Outcome::Enum::Inserted(Each) => {
@@ -120,7 +128,9 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 			crate::Insert::Outcome::Enum::AlreadyPresent => {},
 
 			crate::Insert::Outcome::Enum::Absent(_)
+
 			| crate::Insert::Outcome::Enum::Ambiguous(_)
+
 			| crate::Insert::Outcome::Enum::Stale(_) => {
 				return Outcome::Absent;
 			},

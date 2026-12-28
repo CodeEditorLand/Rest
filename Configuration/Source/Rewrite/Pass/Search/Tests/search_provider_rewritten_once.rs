@@ -3,6 +3,7 @@
 /// The pass rewrites once, then reports the module unchanged.
 #[test]
 fn search_provider_rewritten_once() {
+
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-search-rewrite-{}", std::process::id()));
 
@@ -15,7 +16,9 @@ fn search_provider_rewritten_once() {
 
 	assert_eq!(
 		Files(&Dir, false).Written.len(),
+
 		1,
+
 		"first pass writes the module"
 	);
 
@@ -27,6 +30,7 @@ fn search_provider_rewritten_once() {
 		Text.contains("MountainSearchService")
 			&& Text.contains("search:findInFiles")
 			&& Text.contains("search:findFiles"),
+
 		"provider registered"
 	);
 

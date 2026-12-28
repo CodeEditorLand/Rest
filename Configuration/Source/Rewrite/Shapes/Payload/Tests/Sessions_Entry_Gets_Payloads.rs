@@ -5,6 +5,7 @@
 /// as the browser and Electron workbench entries.
 #[test]
 fn Sessions_Entry_Gets_Payloads() {
+
 	let Module = "vs/sessions/electron-browser/sessions.js";
 
 	let Text = "export const sessions = 1;\n";
@@ -20,7 +21,9 @@ fn Sessions_Entry_Gets_Payloads() {
 	for Entry in Payload_Table.iter().filter(|Entry| Enabled(Entry.Name)) {
 		assert!(
 			First.contains(Entry.Marker),
+
 			"missing marker {}",
+
 			Entry.Marker
 		);
 	}

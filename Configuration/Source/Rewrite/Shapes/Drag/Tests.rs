@@ -5,10 +5,12 @@ use super::Extract::Fn as Extract;
 /// unprefixed property is not skipped by the fast pre-check.
 #[test]
 fn unprefixed_app_region_is_extracted_beside_the_prefixed_spelling() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(
 		Directory.path().join("titlebar.css"),
+
 		".titlebar { app-region: drag; }\n.btn { -webkit-app-region: no-drag; }\n",
 	)
 	.expect("write stylesheet");
@@ -24,6 +26,7 @@ fn unprefixed_app_region_is_extracted_beside_the_prefixed_spelling() {
 /// value lands in the no-drag bucket.
 #[test]
 fn both_spellings_fill_their_value_buckets() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	std::fs::write(

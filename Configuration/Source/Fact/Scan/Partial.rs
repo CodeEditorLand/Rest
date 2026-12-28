@@ -26,6 +26,7 @@
 /// round-trips through serde so a warm scan can reuse it without parsing.
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// Service declarations found in the file.
 	pub Services:Vec<Store::Contract::Service::Type>,
 

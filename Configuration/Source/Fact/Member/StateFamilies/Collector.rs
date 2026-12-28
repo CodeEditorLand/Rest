@@ -16,6 +16,7 @@ pub mod Slice;
 
 /// Collects const state enums whose names carry a state suffix.
 pub(super) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Out:Vec<Store::Lifecycle::StateFamily::Type>,

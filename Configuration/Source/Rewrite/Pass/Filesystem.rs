@@ -41,6 +41,7 @@ const Imports:&str = include_str!("Filesystem/Imports.ts");
 /// What the filesystem-provider pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
+
 	/// The module whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 
@@ -50,6 +51,7 @@ pub struct Report {
 
 /// Rewrite `web.main.js` under `Root` to register the Mountain-backed provider.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -68,7 +70,9 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		&Text,
+
 		"vs/workbench/browser/web.main.js",
 	);
 
@@ -88,6 +92,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let (Some(Import_End), Some((Start, End))) =
 		(Finder.Import_End, Finder.Registration)
+
 	else {
 		println!(
 			"warn\tfilesystem: {} has neither the marker nor the \
@@ -114,6 +119,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Ok(Rewritten) = Patch::Fn::Fn(
 		&Text,
+
 		&[
 			Patch::Edit::Struct {
 				End:Import_End,
@@ -124,6 +130,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 				Start:Import_End,
 			},
+
 			Patch::Edit::Struct {
 				End,
 
@@ -146,12 +153,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Finder {
+
 	Import_End:Option<usize>,
 
 	Registration:Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Finder {
+
 	fn visit_import_declaration(
 		&mut self,
 
@@ -162,6 +171,7 @@ impl<'a> Visit<'a> for Finder {
 
 			if Source
 				.ends_with("platform/files/browser/htmlFileSystemProvider.js")
+
 			{
 				self.Import_End = Some(It.span.end as usize);
 			}
@@ -185,6 +195,7 @@ impl<'a> Visit<'a> for Finder {
 }
 
 fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
+
 	let Expression::CallExpression(Call) = Expr else {
 		return false;
 	};
@@ -207,6 +218,7 @@ fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
 /// The replacement registration block: a Mountain-backed `file` provider over
 /// the renderer IPC loopback, with the upstream browser provider as fallback.
 fn Registration() -> String {
+
 	include_str!("Filesystem/RegisterMountainFileProvider.js").to_string()
 }
 
@@ -221,4 +233,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

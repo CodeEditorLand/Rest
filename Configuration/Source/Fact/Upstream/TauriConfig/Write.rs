@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Rows:&[Common::TauriConfig::Row::Row],
 ) -> Result<usize, String> {
+
 	let Typed:Vec<Store::Upstream::TauriConfig::Type> = Rows
 		.iter()
 		.map(|Each| {

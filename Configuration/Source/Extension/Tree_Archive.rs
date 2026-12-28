@@ -25,6 +25,7 @@ use crate::Compiler::BuildCache::Cache as Rest_Cache;
 
 /// Encode sorted `(relative path, bytes)` pairs under one archive magic.
 pub fn Encode(Magic:&[u8], Files:&[(String, Vec<u8>)]) -> Vec<u8> {
+
 	let mut Out = Vec::new();
 
 	Out.extend_from_slice(Magic);
@@ -47,6 +48,7 @@ pub fn Encode(Magic:&[u8], Files:&[(String, Vec<u8>)]) -> Vec<u8> {
 /// Decode a canonical archive, rejecting malformed, truncated or unsafe
 /// contents.
 pub fn Decode(Magic:&[u8], Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
+
 	if !Bytes.starts_with(Magic) {
 		return None;
 	}
@@ -100,6 +102,7 @@ pub fn Decode(Magic:&[u8], Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
 /// Digest of every `.rs` file under `Root`, skipping `Test`/`Tests` trees;
 /// `-` when absent or empty.
 pub fn Tag(Root:&Path) -> String {
+
 	let mut Files = Vec::new();
 
 	Collect_Sources(Root, Root, &mut Files);
@@ -132,10 +135,15 @@ pub fn Tag(Root:&Path) -> String {
 /// Whether `Relative` is a safe forward-slash relative path: no root, no
 /// parent/current segments, no backslash, drive colon or NUL.
 pub fn Safe_Relative(Relative:&str) -> bool {
+
 	if Relative.is_empty()
+
 		|| Relative.starts_with('/')
+
 		|| Relative.contains('\\')
+
 		|| Relative.contains('\0')
+
 	{
 		return false;
 	}
@@ -147,6 +155,7 @@ pub fn Safe_Relative(Relative:&str) -> bool {
 
 /// Collect `.rs` paths relative to `Root`, skipping `Test`/`Tests` trees.
 fn Collect_Sources(Root:&Path, Directory:&Path, Out:&mut Vec<String>) {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -174,6 +183,7 @@ fn Collect_Sources(Root:&Path, Directory:&Path, Out:&mut Vec<String>) {
 
 /// Read a little-endian `u32`, advancing `At`.
 fn Read_U32(Bytes:&[u8], At:&mut usize) -> Option<u32> {
+
 	let End = (*At).checked_add(4)?;
 
 	let Slice = Bytes.get(*At..End)?;
@@ -185,6 +195,7 @@ fn Read_U32(Bytes:&[u8], At:&mut usize) -> Option<u32> {
 
 /// Read a little-endian `u64`, advancing `At`.
 fn Read_U64(Bytes:&[u8], At:&mut usize) -> Option<u64> {
+
 	let End = (*At).checked_add(8)?;
 
 	let Slice = Bytes.get(*At..End)?;
@@ -193,6 +204,7 @@ fn Read_U64(Bytes:&[u8], At:&mut usize) -> Option<u64> {
 
 	Some(u64::from_le_bytes([
 		Slice[0], Slice[1], Slice[2], Slice[3], Slice[4], Slice[5], Slice[6],
+
 		Slice[7],
 	]))
 }

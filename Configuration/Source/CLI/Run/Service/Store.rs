@@ -14,6 +14,7 @@
 
 /// The store path the verbs open.
 pub fn Path() -> String {
+
 	std::env::var("LAND_STORE").unwrap_or_else(|_| {
 		format!("../../{}", Common::Profile::Layout::Build::StoreFile::Const)
 	})

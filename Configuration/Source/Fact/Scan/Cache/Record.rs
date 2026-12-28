@@ -25,6 +25,7 @@
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "Kind", content = "Value")]
 pub enum Data {
+
 	/// One file's collected contributions.
 	Contribution(super::super::Partial::Struct),
 
@@ -51,13 +52,20 @@ pub fn Contribution(
 
 	Payload:super::super::Partial::Struct,
 ) -> Struct {
+
 	Struct::New(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		Kinds_SHA256,
+
 		Enums_SHA256,
+
 		Data::Contribution(Payload),
 	)
 }
@@ -76,13 +84,20 @@ pub fn Symbols(
 
 	Consts:Vec<(String, String)>,
 ) -> Struct {
+
 	Struct::New(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		"",
+
 		"",
+
 		Data::Symbols { Enums, Consts },
 	)
 }
@@ -104,12 +119,18 @@ pub fn Into_Contribution(
 
 	Enums_SHA256:&str,
 ) -> Option<super::super::Partial::Struct> {
+
 	let Data::Contribution(Payload) = Record.Into_Data(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		Kinds_SHA256,
+
 		Enums_SHA256,
 	)?
 	else {
@@ -140,6 +161,7 @@ pub fn Into_Symbols(
 
 	Content_SHA256:&str,
 ) -> Option<(Vec<(String, String)>, Vec<(String, String)>)> {
+
 	if !Record.Matches_Content(Key, Version, Relative, Content_SHA256) {
 		return None;
 	}

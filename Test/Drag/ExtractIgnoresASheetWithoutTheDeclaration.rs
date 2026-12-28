@@ -1,6 +1,7 @@
 /// A sheet without the declaration yields two empty lists.
 #[test]
 pub fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("the temp directory is created");
 
 	std::fs::write(Dir.path().join("Plain.css"), ".plain { color: blue; }\n")

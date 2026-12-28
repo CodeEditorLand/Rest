@@ -2,6 +2,7 @@
 
 /// The visitor that replaces references resolving to a rule-bound symbol.
 pub(in crate::Define) struct Struct<'s> {
+
 	pub(in crate::Define) Symbols:&'s [(SymbolId, String)],
 
 	pub(in crate::Define) Members:&'s [(SymbolId, String, String)],
@@ -25,4 +26,4 @@ pub mod ImplVisit;
 
 use Syntactic::TypeScript::Oxc::{Semantic::Scoping, Syntax::symbol::SymbolId};
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

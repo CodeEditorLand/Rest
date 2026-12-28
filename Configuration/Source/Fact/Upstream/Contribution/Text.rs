@@ -26,6 +26,7 @@ use regex::Regex;
 
 /// Skip one string, template literal or comment starting at `Index`.
 pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
+
 	let Bytes = Text.as_bytes();
 
 	let Byte = *Bytes.get(Index)?;
@@ -103,6 +104,7 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 
 /// The index of the `}` matching the `{` at `Open`.
 pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0isize;
@@ -138,13 +140,16 @@ pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
 
 /// The 1-based line of `Index`.
 pub fn Line(Text:&str, Index:usize) -> u64 {
+
 	Text[..Index.min(Text.len())].bytes().filter(|Each| *Each == b'\n').count()
+
 		as u64
 		+ 1
 }
 
 /// Same-file simple `const NAME = '...'` string literals.
 pub fn Consts(Text:&str) -> HashMap<String, String> {
+
 	let mut Out:HashMap<String, String> = HashMap::new();
 
 	let Ok(Pattern) = Regex::new(
@@ -163,6 +168,7 @@ pub fn Consts(Text:&str) -> HashMap<String, String> {
 }
 
 fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
+
 	let Bytes = Text.as_bytes();
 
 	let Quote = *Bytes.get(At)?;
@@ -191,6 +197,7 @@ fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
 }
 
 fn Skip_Whitespace(Text:&str, At:usize) -> usize {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Index = At;
@@ -210,6 +217,7 @@ pub fn Top_Keys(
 
 	Consts:&HashMap<String, String>,
 ) -> Vec<(String, usize, String)> {
+
 	let Some(Close) = Matching(Text, Open) else {
 		return Vec::new();
 	};
@@ -233,6 +241,7 @@ pub fn Top_Keys(
 		if Depth == 0
 			&& Expect
 			&& (Byte == b'\'' || Byte == b'"' || Byte == b'[')
+
 		{
 			let Key = match Byte {
 				b'\'' | b'"' => {
@@ -269,6 +278,7 @@ pub fn Top_Keys(
 
 							if let Some(Pattern) = &Type_Pattern {
 								if let Some(Captures) = Pattern.captures(Slice)
+
 								{
 									if let Some(First) = Captures.get(1) {
 										Type = First.as_str().to_string();
@@ -325,6 +335,7 @@ pub fn Top_Keys(
 
 /// Read one string literal at `At`, for callers that need the value only.
 pub fn String_At(Text:&str, At:usize) -> Option<(String, usize)> {
+
 	Read_String(Text, At)
 }
 

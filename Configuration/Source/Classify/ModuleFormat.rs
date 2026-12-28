@@ -17,12 +17,17 @@
 /// The module system the program's own syntax names: `EsModule` for any
 /// top-level import or export declaration, `CommonJS` otherwise.
 pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
+
 	for Each in &Program.body {
 		match Each {
 			Statement::ImportDeclaration(_)
+
 			| Statement::ExportAllDeclaration(_)
+
 			| Statement::ExportFromDeclaration(_)
+
 			| Statement::ExportNamedDeclaration(_)
+
 			| Statement::ExportDefaultDeclaration(_) => {
 				return ModuleFormat::Enum::EsModule;
 			},

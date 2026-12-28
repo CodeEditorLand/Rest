@@ -28,6 +28,7 @@
 
 /// Evaluate an expression to a constant, when every operand is one.
 pub(super) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
+
 	match Expr {
 		Expression::BooleanLiteral(Each) => Some(Const::Bool(Each.value)),
 
@@ -42,6 +43,7 @@ pub(super) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 		Expression::Identifier(Each) => {
 			match Each.name.as_str() == "undefined"
 				&& Each.reference_id.get().is_some()
+
 			{
 				true => Some(Const::Undefined),
 
@@ -99,6 +101,7 @@ pub(super) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 
 /// Evaluate one unary operator on a constant operand.
 pub(super) fn Unary(Operator:UnaryOperator, Value:Const) -> Option<Const> {
+
 	match Operator {
 		UnaryOperator::LogicalNot => Some(Const::Bool(!Value.Truthy())),
 
@@ -159,6 +162,7 @@ pub(super) fn Binary(
 
 	Right:&Const,
 ) -> Option<Const> {
+
 	match Operator {
 		BinaryOperator::StrictEquality => Some(Const::Bool(Left.Equal(Right))),
 
@@ -286,6 +290,7 @@ fn Number(
 
 	Operator:impl FnOnce(f64, f64) -> f64,
 ) -> Option<Const> {
+
 	let (Const::Number(A), Const::Number(B)) = (Left, Right) else {
 		return None;
 	};
@@ -303,15 +308,20 @@ fn Number(
 /// constant kinds alone; cross-kind coercions other than `null == undefined`
 /// are left unfolded.
 fn Loose(Left:&Const, Right:&Const) -> Option<Const> {
+
 	match (Left, Right) {
 		(Const::Null, Const::Undefined) | (Const::Undefined, Const::Null) => {
 			Some(Const::Bool(true))
 		},
 
 		(Const::Bool(_), Const::Bool(_))
+
 		| (Const::Number(_), Const::Number(_))
+
 		| (Const::Text(_), Const::Text(_))
+
 		| (Const::Null, Const::Null)
+
 		| (Const::Undefined, Const::Undefined) => {
 			Some(Const::Bool(Left.Equal(Right)))
 		},
@@ -323,6 +333,7 @@ fn Loose(Left:&Const, Right:&Const) -> Option<Const> {
 /// JavaScript `ToInt32`: truncate toward zero, wrap modulo 2^32 and reinterpret
 /// as a signed 32-bit integer.
 fn To_Int32(Value:f64) -> i32 {
+
 	if !Value.is_finite() || Value == 0.0 {
 		return 0;
 	}

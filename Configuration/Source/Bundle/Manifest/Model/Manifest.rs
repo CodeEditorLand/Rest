@@ -18,6 +18,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The manifest schema identifier.
 	pub Schema:String,
 

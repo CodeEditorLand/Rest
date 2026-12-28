@@ -18,6 +18,7 @@ use LibraryRest::Fact::Scan::Cache;
 
 #[test]
 pub fn Fn() {
+
 	let Schema = "land.fact-cache/1";
 
 	assert_eq!(Cache::Schema, Schema);
@@ -45,11 +46,17 @@ pub fn Fn() {
 
 	let Record = Cache::Record::Contribution(
 		&Contribution,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		"kinds",
+
 		"enums",
+
 		Partial,
 	);
 
@@ -65,10 +72,15 @@ pub fn Fn() {
 
 	let Symbol_Record = Cache::Record::Symbols(
 		&Symbols,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		vec![(String::from("A"), String::from("a"))],
+
 		vec![(String::from("B"), String::from("b"))],
 	);
 

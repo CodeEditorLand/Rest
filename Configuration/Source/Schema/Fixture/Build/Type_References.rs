@@ -3,6 +3,7 @@
 /// The bare and qualified type reference names of one parsed program.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Bare type names referenced anywhere in a type position.
 	pub(crate) Bare:BTreeSet<String>,
 

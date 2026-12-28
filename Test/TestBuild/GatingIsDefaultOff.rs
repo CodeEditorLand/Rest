@@ -6,10 +6,12 @@ use std::path::Path;
 
 #[test]
 pub fn Fn() {
+
 	// The runtime gate parser: only explicit truthy values enable staging.
 	for On in ["1", "on", "true", "yes", " TRUE "] {
 		assert!(
 			LibraryRest::Test::Gate::Enabled::Parse(On),
+
 			"`{On}` enables test staging"
 		);
 	}
@@ -17,6 +19,7 @@ pub fn Fn() {
 	for Off in ["", "0", "off", "false", "no", "enabled"] {
 		assert!(
 			!LibraryRest::Test::Gate::Enabled::Parse(Off),
+
 			"`{Off}` keeps test staging off"
 		);
 	}
@@ -30,6 +33,7 @@ pub fn Fn() {
 	assert!(
 		Library.contains("#[cfg(feature = \"TestStage\")]")
 			&& Library.contains("pub mod Test;"),
+
 		"the whole Test module is compiled only with TestStage"
 	);
 
@@ -40,17 +44,20 @@ pub fn Fn() {
 
 	assert!(
 		Server.contains("#[cfg(feature = \"TestStage\")]"),
+
 		"the stage call site is feature-gated"
 	);
 
 	assert!(
 		Server.contains("Test::Stage::Run::Fn"),
+
 		"the gated call site is the test stage"
 	);
 
 	assert!(
 		Server.contains("LandTestMode is set but this Rest binary was built")
 			&& Server.contains("TestStage feature"),
+
 		"a default binary refuses an ambient LandTestMode instead of staging"
 	);
 
@@ -59,12 +66,14 @@ pub fn Fn() {
 
 	assert!(
 		Cargo.contains("TestStage = []"),
+
 		"TestStage is an empty, off-by-default feature"
 	);
 
 	assert!(
 		Cargo.contains("required-features = [\"TestStage\"]")
 			|| Cargo.contains("required-features=[\"TestStage\"]"),
+
 		"the TestBuild test target requires the feature"
 	);
 
@@ -76,12 +85,14 @@ pub fn Fn() {
 
 	assert!(
 		Maintain.contains("cfg!(feature = \"TestStage\")"),
+
 		"Maintain's axis is compiled behind the TestStage feature"
 	);
 
 	assert!(
 		Maintain.contains("LandTestMode: this Maintain binary was built")
 			&& Maintain.contains("TestStage feature"),
+
 		"a default Maintain refuses an ambient LandTestMode"
 	);
 
@@ -94,11 +105,17 @@ pub fn Fn() {
 
 	for Hook in [
 		"preinstall",
+
 		"install",
+
 		"postinstall",
+
 		"prepare",
+
 		"prepack",
+
 		"postpack",
+
 		"prepublishOnly",
 	] {
 		let Command = Package["scripts"][Hook].as_str().unwrap_or("");
@@ -106,6 +123,7 @@ pub fn Fn() {
 		assert!(
 			!Command.contains("Script/Test")
 				&& !Command.contains("LandTestMode"),
+
 			"lifecycle hook `{Hook}` must not run upstream tests: {Command}"
 		);
 	}

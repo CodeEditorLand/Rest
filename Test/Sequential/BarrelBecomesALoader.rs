@@ -2,6 +2,7 @@
 /// the `main` re-export.
 #[test]
 pub fn Fn() {
+
 	let Text =
 		match Sequential::Fn::Fn(Barrel, false).expect("the module parses") {
 			Sequential::Outcome::Enum::Rewritten(Each) => Each,

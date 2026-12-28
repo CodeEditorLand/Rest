@@ -26,6 +26,7 @@ pub mod Land;
 
 /// The path facts one run rests on.
 pub struct Struct {
+
 	/// The tree the run reads: upstream's editor checkout.
 	pub Dependency:&'static str,
 

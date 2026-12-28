@@ -2,6 +2,7 @@
 /// golden emitted module.
 #[test]
 pub fn Fn() {
+
 	let Source = Fixture();
 
 	let Text =
@@ -25,6 +26,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Code,
+
 		std::fs::read_to_string(
 			Path::new(env!("CARGO_MANIFEST_DIR"))
 				.join("Test")
@@ -32,6 +34,7 @@ pub fn Fn() {
 				.join("Service.js"),
 		)
 		.expect("the golden module is readable"),
+
 		"the emitted module matches the golden, see {} and \
 		 Test/Helper/Service.js",
 		Output.display()
@@ -40,14 +43,18 @@ pub fn Fn() {
 	// Nothing may reference the package that does not exist.
 	assert!(
 		!Code.contains("oxc-project"),
+
 		"no helper import remains, see {}",
+
 		Output.display()
 	);
 
 	// Inlining two helpers into one module must not leave an export behind.
 	assert!(
 		!Code.contains("as default"),
+
 		"no default export is left inlined, see {}",
+
 		Output.display()
 	);
 
@@ -55,20 +62,26 @@ pub fn Fn() {
 	// with their parameter lists so a mangled name cannot satisfy this.
 	assert!(
 		Code.contains("function _decorate(decorators"),
+
 		"the class-decorator helper is defined, see {}",
+
 		Output.display()
 	);
 
 	assert!(
 		Code.contains("function _decorateParam(paramIndex"),
+
 		"the parameter-decorator helper is defined, see {}",
+
 		Output.display()
 	);
 
 	// And the module still calls them.
 	assert!(
 		Code.contains("_decorate(["),
+
 		"the helper is applied, see {}",
+
 		Output.display()
 	);
 }

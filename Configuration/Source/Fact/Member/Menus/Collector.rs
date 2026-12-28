@@ -21,6 +21,7 @@ pub mod Push;
 
 /// Collects menu item appends from anywhere in a module.
 pub(super) struct Struct<'a, 'c> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::Struct,

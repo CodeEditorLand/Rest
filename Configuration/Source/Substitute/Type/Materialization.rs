@@ -3,6 +3,7 @@
 /// The result of materialising one substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The module was produced.
 	Ok {
 		/// The relative specifier the module imports from.

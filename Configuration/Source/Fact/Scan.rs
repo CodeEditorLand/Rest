@@ -18,7 +18,8 @@
 //!   `Merge::Fn`).
 //! - `Run::With::Configured` adds the opt-in per-file cache (`Cache`), the
 //!   parallel per-file symbol pre-pass (`Symbols`) and typed scan counters
-//!   (`Stats`) without changing the outcome tables: a missing, corrupt or stale
+//!   (`Hosted::FactScan::Stats`) without changing the outcome tables: a missing,
+//!   corrupt or stale
 //!   record is a miss, and the cache directory is never the fact tree.
 //!
 //! ## Limits
@@ -52,12 +53,8 @@ pub mod Merge;
 
 pub mod Outcome;
 
-pub mod Parallel;
-
 pub mod Partial;
 
 pub mod Run;
-
-pub mod Stats;
 
 pub mod Symbols;

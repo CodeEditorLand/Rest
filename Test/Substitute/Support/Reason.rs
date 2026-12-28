@@ -4,6 +4,7 @@
 ///
 /// Panics when the contract materialises instead of being refused.
 pub fn Fn(Each:&Substitute::Type::Substitution::Struct) -> String {
+
 	match Substitute::Materialize::Fn(Each) {
 		Substitute::Type::Materialization::Enum::Refused { Reason } => Reason,
 

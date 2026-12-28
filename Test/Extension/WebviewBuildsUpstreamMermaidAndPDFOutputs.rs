@@ -10,6 +10,7 @@
 /// `Target/` does.
 #[tokio::test]
 async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
+
 	let Paths = LibraryRest::Layout::Default::Fn::Fn();
 
 	let Upstream = Path::new(Paths.Dependency)
@@ -18,6 +19,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	assert!(
 		Upstream.join("preview-src/markdown/index.ts").is_file(),
+
 		"the pinned upstream mermaid-markdown-features preview sources \
 		 must exist at {}",
 		Upstream.display()
@@ -31,11 +33,13 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	Copy_Directory(
 		&Upstream.join("preview-src"),
+
 		&Extension.join("preview-src"),
 	);
 
 	std::fs::copy(
 		Upstream.join("package.json"),
+
 		Extension.join("package.json"),
 	)
 	.expect("copy mermaid package.json");
@@ -48,9 +52,13 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	let Entries = [
 		"markdown-preview.js",
+
 		"notebook.js",
+
 		"markdown-editor.js",
+
 		"chat.js",
+
 		"diagram-editor.js",
 	];
 
@@ -61,7 +69,9 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 		assert!(
 			Built.is_file(),
+
 			"mermaid webview entry {Name} missing at {}",
+
 			Built.display()
 		);
 
@@ -74,6 +84,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 		assert!(
 			!Imports.is_empty(),
+
 			"{Name} must import its shared chunks from webview-out/: {Text}"
 		);
 
@@ -82,7 +93,9 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 			assert!(
 				Chunk.is_file(),
+
 				"{Name} imports {Specifier}, which was not emitted at {}",
+
 				Chunk.display()
 			);
 		}
@@ -94,7 +107,9 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	assert!(
 		Stylesheet.is_file(),
+
 		"mermaid codicon.css missing at {}",
+
 		Stylesheet.display()
 	);
 
@@ -103,16 +118,19 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	assert!(
 		Codicon.contains("data:font/ttf;base64,"),
+
 		"codicon.css must inline the codicon font as a data URL"
 	);
 
 	assert!(
 		!Codicon.contains("codicon.ttf"),
+
 		"codicon.css must not leave a relative font URL behind"
 	);
 
 	assert!(
 		Codicon.contains("@font-face") && Codicon.contains(".codicon"),
+
 		"codicon.css must keep its font face and icon rules"
 	);
 
@@ -135,6 +153,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 		if Path.extension().and_then(|Each| Each.to_str()) == Some("ttf") {
 			panic!(
 				"the codicon font must be inlined, not emitted at {}",
+
 				Path.display()
 			);
 		}
@@ -150,8 +169,11 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 		let Text = std::fs::read_to_string(&Path).expect("read emitted chunk");
 
 		if Text.contains("mermaid-zoom-controls")
+
 			&& Text.contains("data:font/ttf;base64,")
+
 			&& Text.contains(".codicon")
+
 		{
 			Embedded = true;
 		}
@@ -159,12 +181,14 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	assert!(
 		Chunks >= 1,
+
 		"the grouped mermaid build must emit shared chunks beside the \
 		 entries, found {Chunks}"
 	);
 
 	assert!(
 		Embedded,
+
 		"diagramStyles.css text with its inlined codicon stylesheet and \
 		 font must be embedded in an emitted chunk"
 	);
@@ -189,6 +213,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 	for Declared in [Preview, Notebook] {
 		assert!(
 			Declared.starts_with("./webview-out/"),
+
 			"unexpected mermaid manifest path {Declared}"
 		);
 
@@ -196,13 +221,16 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 		assert!(
 			Resolved.is_file(),
+
 			"manifest-declared {Declared} was not produced at {}",
+
 			Resolved.display()
 		);
 	}
 
 	assert!(
 		Written >= 6,
+
 		"expected at least the five scripts and codicon.css, got {Written}"
 	);
 
@@ -216,6 +244,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 /// `pdfjs-dist`.
 #[tokio::test]
 async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
+
 	let Paths = LibraryRest::Layout::Default::Fn::Fn();
 
 	let Upstream =
@@ -223,7 +252,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Upstream.join("preview-src/index.ts").is_file(),
+
 		"the pinned upstream pdf-preview preview sources must exist at {}",
+
 		Upstream.display()
 	);
 
@@ -233,11 +264,13 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	Copy_Directory(
 		&Upstream.join("preview-src"),
+
 		&Extension.join("preview-src"),
 	);
 
 	std::fs::copy(
 		Upstream.join("package.json"),
+
 		Extension.join("package.json"),
 	)
 	.expect("copy pdf package.json");
@@ -257,7 +290,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Script.is_file(),
+
 		"pdf preview script missing at {}",
+
 		Script.display()
 	);
 
@@ -266,6 +301,7 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Text.contains("pdf.worker.min.mjs") && Text.contains("pdfjs/"),
+
 		"the preview script must keep the pdf.js worker and asset base URLs"
 	);
 
@@ -275,7 +311,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Stylesheet.is_file(),
+
 		"pdf preview stylesheet missing at {}",
+
 		Stylesheet.display()
 	);
 
@@ -292,16 +330,19 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Viewer < Preview,
+
 		"the pdf.js viewer stylesheet must come before the preview stylesheet"
 	);
 
 	assert!(
 		Css.contains("images/loading-icon.gif"),
+
 		"the viewer stylesheet must keep its relative image URLs"
 	);
 
 	assert!(
 		!Css.contains("@import"),
+
 		"the combined stylesheet must not leave an @import behind"
 	);
 
@@ -312,6 +353,7 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert_eq!(
 		std::fs::metadata(&Worker).expect("worker metadata").len(),
+
 		std::fs::metadata(Package.join("build/pdf.worker.min.mjs"))
 			.expect("installed worker metadata")
 			.len()
@@ -335,7 +377,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 		assert!(
 			Built.is_file(),
+
 			"pdf.js CMap {Name} missing at {}",
+
 			Built.display()
 		);
 
@@ -352,7 +396,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 		assert!(
 			Built.is_file(),
+
 			"pdf.js standard font {Name} missing at {}",
+
 			Built.display()
 		);
 	}
@@ -375,7 +421,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 		if Name.starts_with("annotation-") || Name == "loading-icon.gif" {
 			assert!(
 				Built.is_file(),
+
 				"pdf.js image {Name} missing at {}",
+
 				Built.display()
 			);
 
@@ -383,6 +431,7 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 		} else {
 			assert!(
 				!Built.exists(),
+
 				"pdf.js image {Name} is not loaded by the preview and must \
 				 not be copied"
 			);
@@ -391,6 +440,7 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 
 	assert!(
 		Expected >= 12,
+
 		"expected annotation-* images and loading-icon.gif, found {Expected}"
 	);
 
@@ -400,7 +450,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 		std::fs::read_dir(Output.join("images"))
 			.expect("read copied images")
 			.count(),
+
 		Expected,
+
 		"only annotation-* images and loading-icon.gif are copied"
 	);
 
@@ -408,7 +460,9 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 	// font files, and the images.
 	assert!(
 		Written >= 2 + 1 + 8 + 1 + 3 + Expected,
+
 		"expected at least {} files written, got {Written}",
+
 		2 + 1 + 8 + 1 + 3 + Expected
 	);
 
@@ -419,9 +473,12 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 /// directory) under `Target/tmp/`, so package resolution from the copied
 /// extension directories walks up to Rest's installed `node_modules`.
 fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
+
 	let Unique = format!(
 		"{Prefix}-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -437,6 +494,7 @@ fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
 /// Recursively copy `Source` into `Destination` (files only; the upstream
 /// preview trees hold no symlinks).
 fn Copy_Directory(Source:&Path, Destination:&Path) {
+
 	std::fs::create_dir_all(Destination).expect("create fixture directory");
 
 	for Each in std::fs::read_dir(Source).expect("read fixture directory") {
@@ -457,6 +515,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) {
 /// The relative `./...` module specifiers a minified ES module entry imports
 /// (`from"./chunk.js"` or `import"./chunk.js"`, either quote style).
 fn Relative_Imports(Text:&str) -> Vec<String> {
+
 	let mut Found = Vec::new();
 
 	for Marker in ["from\"./", "from'./", "import\"./", "import'./"] {

@@ -2,6 +2,7 @@
 
 /// Collects the spans of class-name references inside one static block.
 pub(super) struct Struct<'a> {
+
 	/// The class name a reference must spell.
 	pub(super) Name:&'a str,
 

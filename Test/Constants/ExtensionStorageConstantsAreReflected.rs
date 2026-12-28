@@ -1,11 +1,13 @@
 /// The extension storage path constants are reflected.
 #[test]
 pub fn Fn() {
+
 	let Rows =
 		Rows("platform/extensionManagement/common/extensionManagement.ts");
 
 	for (Name, Value) in [
 		("DISABLED_EXTENSIONS_STORAGE_PATH", "extensionsIdentifiers/disabled"),
+
 		("ENABLED_EXTENSIONS_STORAGE_PATH", "extensionsIdentifiers/enabled"),
 	] {
 		let One = Rows
@@ -17,7 +19,9 @@ pub fn Fn() {
 
 		assert!(
 			One.Origin.contains("extensionManagement.ts:"),
+
 			"{Name} carries its origin: {}",
+
 			One.Origin
 		);
 	}

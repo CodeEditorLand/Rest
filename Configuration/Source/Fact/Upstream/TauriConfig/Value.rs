@@ -14,6 +14,7 @@
 
 /// The scalar text or compact JSON text of one config value.
 pub fn Fn(Value:&Value) -> String {
+
 	match Value {
 		Value::String(Text) => Text.clone(),
 

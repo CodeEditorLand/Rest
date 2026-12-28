@@ -23,6 +23,7 @@ pub const SCHEMA:&str = "land.rest.resource-table.v1";
 /// The resource family one row materializes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Variant {
+
 	/// A generic copied resource.
 	#[serde(rename = "copy")]
 	Copy,
@@ -93,6 +94,7 @@ pub enum Variant {
 }
 
 impl Variant {
+
 	/// The stable string spelling used by the digest and generated output.
 	pub fn As_Str(&self) -> &'static str {
 		match self {
@@ -177,6 +179,7 @@ impl Variant {
 /// How a resource row reaches its consumer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Mode {
+
 	/// A file copied beside the executable under the host resource root.
 	#[serde(rename = "disk")]
 	Disk,
@@ -199,6 +202,7 @@ pub enum Mode {
 }
 
 impl Mode {
+
 	/// The stable string spelling used by the digest and generated output.
 	pub fn As_Str(&self) -> &'static str {
 		match self {
@@ -236,6 +240,7 @@ impl Mode {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Row {
+
 	/// The host adapter the row belongs to (`Tauri`, `Tauri-Embed`,
 	/// `Tauri-Server`, `Node`, `Sky`, `Frontend` or `Bundle`).
 	pub Host:String,

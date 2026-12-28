@@ -2,6 +2,7 @@
 /// relative import to its literal.
 #[test]
 pub fn Fn() {
+
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-rules-{}.redb", std::process::id()));
 
@@ -44,6 +45,7 @@ pub fn Fn() {
 		"import { isMacintosh } from \"../../base/common/platform.js\";\nif \
 		 (isMacintosh) { Mac(); } else { Other(); }\n",
 		"vs/code/browser/window.js",
+
 		&Rules,
 	)
 	.expect("parses")

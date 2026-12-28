@@ -12,6 +12,7 @@
 //!   rebuild anything.
 
 impl Pending {
+
 	/// Merge one overflow event into the slot.
 	pub(crate) fn Coalesce(&self, Result:notify::Result<notify::Event>) {
 		let mut Slot =
@@ -21,6 +22,7 @@ impl Pending {
 			// Two triggers become one event carrying both paths: nothing a
 			// rebuild depends on is dropped.
 			(Some(Ok(mut Existing)), Ok(New))
+
 				if Trigger::Fn(&Existing) && Trigger::Fn(&New) =>
 			{
 				for Path in New.paths {

@@ -24,8 +24,10 @@
 
 /// The collector version, package version and running executable stamp.
 pub fn Fn() -> String {
+
 	Hosted::FactScan::Version::Fn(
 		super::Collector_Version,
+
 		env!("CARGO_PKG_VERSION"),
 	)
 }

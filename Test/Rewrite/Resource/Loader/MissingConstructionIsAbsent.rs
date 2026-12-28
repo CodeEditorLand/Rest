@@ -1,12 +1,15 @@
 /// A module with no loader construction is `Absent`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Rewrite::Resource::Loader::Fn(
 			"const a = 1;\n",
+
 			Rewrite::Resource::Loader::Module::Const
 		)
 		.expect("the module parses"),
+
 		Rewrite::Contract::Outcome::Enum::Absent
 	);
 }

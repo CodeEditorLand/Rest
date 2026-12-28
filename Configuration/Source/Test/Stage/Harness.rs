@@ -36,23 +36,35 @@ use std::path::{Path, PathBuf};
 /// The harness files staged into `<Out>/vs/land-test/`.
 pub const Files:&[&str] = &[
 	"harness.html",
+
 	"runner.js",
+
 	"bridge.js",
+
 	"assert.js",
+
 	"vendor/mocha.js",
+
 	"vendor/mocha.css",
+
 	"vendor/sinon-esm.js",
+
 	"vendor/sinon-test-es.js",
+
 	"vendor/xterm.mjs",
+
 	"vendor/iconv-lite-umd.js",
+
 	"vendor/jschardet.min.js",
 ];
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {
+
 	match std::env::var("LandTestHarness")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		Some(Dir) => PathBuf::from(Dir),
 
@@ -65,6 +77,7 @@ pub fn Source() -> PathBuf {
 
 /// Stages the harness files into `<Out>/vs/land-test/`; returns the count.
 pub fn Fn(Out:&str) -> anyhow::Result<usize> {
+
 	let From = Source();
 
 	if !From.is_dir() {
@@ -90,6 +103,7 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 		Hosted::File::Copy::Fn(&Source, &Destination).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
+
 				Source.display()
 			)
 		})?;

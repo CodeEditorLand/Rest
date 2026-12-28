@@ -3,6 +3,7 @@
 /// Reads one method's formal parameter list into structured `Method_Param`
 /// rows, including the trailing rest parameter.
 pub fn Fn(Params:&FormalParameters<'_>, Text:&str) -> Vec<Method_Param> {
+
 	Rows(Params, Text)
 		.into_iter()
 		.map(|(Name, Type, Optional, Rest)| {

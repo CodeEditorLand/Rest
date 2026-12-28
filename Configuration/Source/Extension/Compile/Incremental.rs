@@ -92,6 +92,7 @@ const CONVERSION_OPTIONS:&str = "rolldown:cjs:node:preserve-modules:\
 /// One extension output tree's key, expected outputs and input fingerprint.
 #[derive(Clone)]
 pub(super) struct Plan {
+
 	/// The output directory (`out/` or `client/out/`).
 	pub(super) Out:PathBuf,
 
@@ -103,6 +104,7 @@ pub(super) struct Plan {
 }
 
 impl Plan {
+
 	/// Fingerprint one per-file extension output tree; `None` when it cannot
 	/// be cached safely and the caller must keep the existing path.
 	pub(super) fn Of(Source:&Path, Out:&Path) -> Option<Self> {
@@ -174,6 +176,7 @@ impl Plan {
 
 		if Files.iter().any(|(Relative, _)| {
 			!Seen.insert(Relative.as_str())
+
 				|| (!Expected.contains(Relative.as_str())
 					&& Relative != RUNTIME_CHUNK)
 		}) {
@@ -198,6 +201,7 @@ impl Plan {
 /// runtime helper when present, or `None` when any expected output is missing
 /// or unreadable.
 pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
+
 	let mut Files = Vec::with_capacity(Expected.len() + 1);
 
 	for Relative in Expected {
@@ -231,6 +235,7 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 /// The `.ts` files the extension compile walk would select: `(relative path,
 /// absolute-or-rooted path, content digest)`, sorted by relative path.
 fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
+
 	let mut Found:BTreeMap<String, (PathBuf, String)> = BTreeMap::new();
 
 	for Entry in walkdir::WalkDir::new(Source).follow_links(true) {
@@ -249,8 +254,11 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 		}
 
 		if !Path.is_file()
+
 			|| !Normalised.ends_with(COMPILE_PATTERN)
+
 			|| Text.ends_with(".d.ts")
+
 		{
 			continue;
 		}
@@ -283,6 +291,7 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 /// shared runtime helper (or does not exist yet); a tree with any other `.js`
 /// is left to the existing path.
 fn Pure(Out:&Path, Expected:&[String]) -> bool {
+
 	if !Out.is_dir() {
 		return true;
 	}
@@ -309,18 +318,22 @@ fn Collect_Js(
 
 	Out:&mut Vec<String>,
 ) -> std::io::Result<()> {
+
 	for Entry in std::fs::read_dir(Directory)? {
 		let Path = Entry?.path();
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
+
 				== Some("node_modules")
+
 			{
 				continue;
 			}
 
 			Collect_Js(Root, &Path, Out)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
+
 		{
 			if let Ok(Relative) = Path.strip_prefix(Root) {
 				Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
@@ -334,6 +347,7 @@ fn Collect_Js(
 /// Digest of source relative paths and contents, the compile and conversion
 /// options and the generator identity.
 fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
+
 	let Options = serde_json::to_string(
 		&crate::Configuration::Request::Compiler::Struct::default(),
 	)
@@ -380,6 +394,7 @@ fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 
 /// Generator identity for extension compile and CommonJS conversion.
 fn Generator_Tag() -> &'static str {
+
 	static CACHED:OnceLock<String> = OnceLock::new();
 
 	CACHED

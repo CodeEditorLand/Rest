@@ -20,6 +20,7 @@
 /// The `(domain -> [(method, kind)])` rows of the committed generated module
 /// under the domains' `Configuration` ancestor, when it exists.
 pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
+
 	let mut Out:BTreeMap<String, Vec<(String, &'static str)>> = BTreeMap::new();
 
 	let Some(Configuration) = Domains
@@ -27,6 +28,7 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 		.and_then(Path::parent)
 		.and_then(Path::parent)
 		.and_then(Path::parent)
+
 	else {
 		return Out;
 	};
@@ -51,6 +53,7 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 		}
 
 		let Some(Array) = super::super::Syntax::Array::Fn(&Constant.expr)
+
 		else {
 			continue;
 		};

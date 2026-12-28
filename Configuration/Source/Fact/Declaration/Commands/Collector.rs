@@ -28,6 +28,7 @@ pub mod Resolve_ID;
 
 /// Collects command registrations from the registration and action shapes.
 pub(super) struct Struct<'a, 'e> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Out:Vec<Store::Contract::Command::Type>,

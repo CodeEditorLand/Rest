@@ -7,6 +7,7 @@
 /// `<RestPayloadDir>/Program/<Module>/<Path>.js` (`Program/` stripped, so
 /// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
 pub fn Fn(Module:&str, Path:&str, Embedded:&'static str) -> String {
+
 	if let Some(Dir) = Payload::Live::Live_Dir::Fn() {
 		if let Ok(Text) =
 			std::fs::read_to_string(Dir.join("Program").join(match Module {

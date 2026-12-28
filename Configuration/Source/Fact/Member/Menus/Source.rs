@@ -14,6 +14,7 @@
 
 /// The trimmed source text of one expression.
 pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
+
 	let Span = Expr.span();
 
 	let Start = (Span.start as usize).min(Text.len());

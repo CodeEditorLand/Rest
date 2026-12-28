@@ -17,6 +17,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> Result<Vec<File>> {
+
 	let mut Files:Vec<File> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
@@ -68,4 +69,5 @@ use crate::Bundle::Manifest::{
 	Hash::Bytes as Hash_Bytes,
 	Model::File::Struct as File,
 };
+
 use super::Kind_Of;

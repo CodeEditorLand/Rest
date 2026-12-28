@@ -10,6 +10,7 @@
 //! - Counts `\n` bytes only.
 
 impl<'a> Struct<'a> {
+
 	/// The 1-based line of a byte offset, clamped to the text length.
 	pub(super) fn Line(&self, Offset:u32) -> u32 {
 		let At = (Offset as usize).min(self.Text.len());

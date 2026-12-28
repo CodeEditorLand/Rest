@@ -2,12 +2,16 @@
 /// default `Absent`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Substitute::Contract::Service::SharedProcessService::Fn(),
+
 			&Surface("export class SharedProcessService {}\n"),
+
 			&Surface("export * from \"./m.js\";\n"),
 		),
+
 		vec![
 			Substitute::Infer::Gap::Struct {
 				Side:"Provider",
@@ -16,6 +20,7 @@ pub fn Fn() {
 
 				Resolution:Substitute::Infer::Resolution::Enum::Unresolved,
 			},
+
 			Substitute::Infer::Gap::Struct {
 				Side:"Provider",
 
@@ -24,6 +29,7 @@ pub fn Fn() {
 				Resolution:Substitute::Infer::Resolution::Enum::Absent,
 			},
 		],
+
 		"`export *` never forwards the default export"
 	);
 }

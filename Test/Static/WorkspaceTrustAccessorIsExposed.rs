@@ -3,6 +3,7 @@
 /// globals/DOM attributes.
 #[test]
 pub fn Fn() {
+
 	let Accessor = include_str!(
 		"../../Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
 	);
@@ -17,6 +18,7 @@ pub fn Fn() {
 
 	assert!(
 		Accessor.contains("WorkspaceTrust: Resolve("),
+
 		"the accessor exposes WorkspaceTrust in __CEL_SERVICES__"
 	);
 
@@ -28,12 +30,14 @@ pub fn Fn() {
 
 	assert!(
 		Upstream.contains("export interface IWorkspaceTrustManagementService"),
+
 		"the upstream interface is the canonical owner"
 	);
 
 	assert!(
 		Upstream
 			.contains("setWorkspaceTrust(trusted: boolean): Promise<void>;"),
+
 		"the upstream interface declares setWorkspaceTrust(boolean)"
 	);
 
@@ -44,11 +48,13 @@ pub fn Fn() {
 
 	assert!(
 		Listener.contains("WorkspaceTrust?: {"),
+
 		"the Sky listener reads WorkspaceTrust from the services bag"
 	);
 
 	assert!(
 		Listener.contains("Trust.setWorkspaceTrust(Trusted);"),
+
 		"the Sky listener calls setWorkspaceTrust on the exposed service"
 	);
 }

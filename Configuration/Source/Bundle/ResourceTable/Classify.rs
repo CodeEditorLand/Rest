@@ -37,6 +37,7 @@
 pub fn Fn(
 	Relative:&str,
 ) -> (Variant, &'static str, &'static str, &'static str) {
+
 	let (Kind, MIME, Route) = crate::Bundle::AssetGraph::Classify::Fn(Relative);
 
 	let Variant = Variant_Of(Relative, Kind);
@@ -46,6 +47,7 @@ pub fn Fn(
 
 /// The resource variant of one path and its asset kind.
 pub fn Variant_Of(Relative:&str, Kind:&str) -> Variant {
+
 	let Normalised = Hosted::Path::Slash::Fn(Relative);
 
 	let Lower = Normalised.to_ascii_lowercase();
@@ -73,8 +75,11 @@ pub fn Variant_Of(Relative:&str, Kind:&str) -> Variant {
 	}
 
 	if Lower.contains("/webview-out/")
+
 		|| Lower.contains("/preview-out/")
+
 		|| Lower.contains("/webview/")
+
 	{
 		return Variant::Webview;
 	}
@@ -103,14 +108,17 @@ pub fn Variant_Of(Relative:&str, Kind:&str) -> Variant {
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
 /// asset to copy, or `None`.
 pub fn Runtime_Kind(Relative:&str) -> Option<&'static str> {
+
 	let Normalised = Hosted::Path::Slash::Fn(Relative);
 
 	let Lower = Normalised.to_ascii_lowercase();
 
 	if Lower.starts_with('/')
+
 		|| Lower
 			.split('/')
 			.any(|Part| Part.is_empty() || Part == "." || Part == "..")
+
 	{
 		return None;
 	}
@@ -148,6 +156,7 @@ pub fn Runtime_Kind(Relative:&str) -> Option<&'static str> {
 /// Whether the embedded asset manifest records the content SHA-256 of one
 /// relative path.
 pub fn Hot(Relative:&str) -> bool {
+
 	let (Kind, ..) = crate::Bundle::AssetGraph::Classify::Fn(Relative);
 
 	if matches!(Kind, "document" | "nls" | "product" | "worker") {
@@ -158,7 +167,9 @@ pub fn Hot(Relative:&str) -> bool {
 
 	[
 		crate::Bundle::Workbench::Entries::Electron::Const,
+
 		crate::Bundle::Workbench::Entries::Browser::Const,
+
 		crate::Bundle::Workbench::Entries::Sessions::Const,
 	]
 	.iter()

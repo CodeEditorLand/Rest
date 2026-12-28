@@ -1,6 +1,7 @@
 /// A type alias lands in `Types` and not in `Names`.
 #[test]
 pub fn Fn() {
+
 	let Each = Surface("export type T = string;\n");
 
 	assert!(Each.Names.is_empty());

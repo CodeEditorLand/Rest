@@ -2,9 +2,12 @@
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Fn(Application:&str) -> String {
+
 	Render(
 		&Live("Loader/BaseURL", Program!("Loader/BaseURL")),
+
 		"",
+
 		&[("__LAND_APPLICATION__", Application)],
 	)
 }

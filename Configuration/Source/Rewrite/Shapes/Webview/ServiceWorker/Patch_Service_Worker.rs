@@ -6,6 +6,7 @@
 /// a partial rewrite is never returned. Each anchored splice is applied through
 /// the shared validated `Syntactic::Text::Patch` engine.
 pub(crate) fn Fn(Text:&str) -> Step {
+
 	match Text.contains(Marker_Service_Worker) {
 		true => {
 			return Step::Skipped;
@@ -27,8 +28,11 @@ pub(crate) fn Fn(Text:&str) -> Step {
 			Some((Start, End)) => {
 				let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
 					&Current,
+
 					Start,
+
 					End,
+
 					Replacement,
 				) {
 					Ok(Each) => Each,
@@ -60,6 +64,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 			None => {
 				return Step::Refused(format!(
 					"webview service-worker patch: anchor '{}' is absent",
+
 					Name
 				));
 			},
@@ -71,6 +76,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 /// One service-worker edit with its markdown fence already stripped.
 struct Edit_Text {
+
 	Name:&'static str,
 
 	Anchor:String,

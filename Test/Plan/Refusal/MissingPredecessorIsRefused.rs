@@ -1,8 +1,10 @@
 /// A pass naming an undeclared predecessor is refused with both identities.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Plan::Fn::Fn(&[Pass("A", &["Ghost"], &[], &[])]),
+
 		Err(Plan::Refusal::Enum::MissingPredecessor {
 			Pass:"A".to_string(),
 
@@ -12,6 +14,7 @@ pub fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use LibraryRest::Plan;
 
 use crate::Support::{Names::Fn as Names, Pass::Fn as Pass, Wave::Fn as Wave};

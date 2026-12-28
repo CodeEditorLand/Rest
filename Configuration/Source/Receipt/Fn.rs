@@ -5,6 +5,7 @@
 /// `None` when the subject is empty or whitespace-only, or the payload is
 /// empty: a receipt that names nothing cannot be evidence of anything.
 pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
+
 	match Subject.trim().is_empty() || Payload.is_empty() {
 		true => None,
 

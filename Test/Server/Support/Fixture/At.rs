@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// A path inside the scratch directory, as a display string.
 	pub fn At(&self, Name:&str) -> String {
 		self.Root.join(Name).display().to_string()

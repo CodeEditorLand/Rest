@@ -38,6 +38,7 @@ pub(crate) static Const:std::sync::LazyLock<[Entry; 15]> =
 
 /// Build the payload table once, in declared order.
 fn Build() -> [Entry; 15] {
+
 	[
 	Entry {
 

@@ -10,6 +10,7 @@
 //! - It records names only, not bindings.
 
 impl<'a> Visit<'a> for Collector {
+
 	/// Record every identifier reference name in the program.
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		self.Names.insert(It.name.to_string());

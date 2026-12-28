@@ -26,6 +26,7 @@ pub mod Parse;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Language-feature schema model.
 	pub Model:crate::Schema::Shape::Model::Struct,
 

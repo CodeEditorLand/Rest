@@ -87,6 +87,7 @@ const NAMESPACE:&str = "extension-packages";
 /// One placement's key, expected placed files and input fingerprint.
 #[derive(Clone)]
 pub(super) struct Plan {
+
 	/// The extensions root the placed files are relative to (`Root`, the
 	/// directory containing `node_modules` and each scoped extension).
 	pub(super) Destination:PathBuf,
@@ -103,6 +104,7 @@ pub(super) struct Plan {
 }
 
 impl Plan {
+
 	/// Fingerprint one placement and return the resolved closure it was built
 	/// from, so a cache miss publishes that same closure instead of resolving
 	/// it a second time. `None` in the first slot means the placement cannot
@@ -117,8 +119,11 @@ impl Plan {
 	) -> (Option<Self>, crate::Modules::Place::Resolved) {
 		let Resolved = crate::Modules::Place::Plan(
 			Requirements,
+
 			&Root.join("node_modules"),
+
 			Some(Root),
+
 			Aliases,
 		);
 
@@ -140,7 +145,9 @@ impl Plan {
 	) -> Option<Self> {
 		if Resolved.Ambiguous
 			|| !Resolved.Missing.is_empty()
+
 			|| Resolved.Packages.is_empty()
+
 		{
 			return None;
 		}
@@ -194,13 +201,16 @@ impl Plan {
 					Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 				if Relative.is_empty()
+
 					|| !Tree_Archive::Safe_Relative(&Relative)
+
 				{
 					return None;
 				}
 
 				Collected.push((
 					Relative,
+
 					Rest_Cache::Digest(&std::fs::read(Entry.path()).ok()?),
 				));
 			}
@@ -238,8 +248,11 @@ impl Plan {
 							Hosted::Path::Slash::Fn(&Target.to_string_lossy())
 						})
 						.unwrap_or_default(),
+
 					Placement.Name.clone(),
+
 					Placement.Package.clone(),
+
 					Placement.Version.clone().unwrap_or_default(),
 				)
 			})
@@ -268,8 +281,11 @@ impl Plan {
 	) -> Option<Rest_Cache::Tree_Session> {
 		Rest_Cache::Tree_Session::Of(
 			Context,
+
 			NAMESPACE,
+
 			&self.Destination,
+
 			&self.Input,
 		)
 	}
@@ -292,7 +308,9 @@ impl Plan {
 		let Placed:BTreeMap<String, Vec<u8>> = Decoded.into_iter().collect();
 
 		if Placed.len() != self.Files.len()
+
 			|| !self.Files.keys().all(|Key| Placed.contains_key(Key))
+
 		{
 			return Ok(false);
 		}
@@ -320,8 +338,10 @@ impl Plan {
 
 				Rest_Cache::Trace(
 					Context,
+
 					&format!(
 						"extension-packages recorded: {}",
+
 						self.Destination.display()
 					),
 				);
@@ -330,6 +350,7 @@ impl Plan {
 			None => {
 				Rest_Cache::Trace(
 					Context,
+
 					&format!(
 						"extension-packages not recorded (output incomplete \
 						 or stale): {}",
@@ -352,6 +373,7 @@ pub(super) fn Place(
 
 	Context:&Rest_Cache::Context,
 ) -> anyhow::Result<()> {
+
 	let (Planned, Resolved) = Plan::Of(Requirements, Root, Aliases);
 
 	let Session = Planned.as_ref().and_then(|Plan| Plan.Session(Context));
@@ -367,7 +389,9 @@ pub(super) fn Place(
 	let Summary = || {
 		println!(
 			"modules\t{} package(s) placed at {}, 0 missing, 0 failed",
+
 			Plan.Packages,
+
 			Destination.display()
 		);
 	};
@@ -384,8 +408,10 @@ pub(super) fn Place(
 				Ok(true) => {
 					Rest_Cache::Trace(
 						Context,
+
 						&format!(
 							"extension-packages restored: {}",
+
 							Destination.display()
 						),
 					);
@@ -398,8 +424,10 @@ pub(super) fn Place(
 				Ok(false) => {
 					Rest_Cache::Trace(
 						Context,
+
 						&format!(
 							"extension-packages archive mismatch; placing: {}",
+
 							Destination.display()
 						),
 					);
@@ -426,6 +454,7 @@ fn Archive_Of(
 
 	Files:&BTreeMap<String, String>,
 ) -> Option<Vec<u8>> {
+
 	let mut Placed = Vec::with_capacity(Files.len());
 
 	for (Relative, Expected) in Files {
@@ -459,10 +488,14 @@ fn Fingerprint(
 
 	Closure:&[(String, String, String, String)],
 ) -> Option<String> {
+
 	let Host = format!(
 		"{}/{}/{}",
+
 		crate::Modules::Host_Platform::OS(),
+
 		crate::Modules::Host_Platform::Architecture(),
+
 		crate::Modules::Host_Platform::Libc(),
 	);
 
@@ -487,7 +520,9 @@ fn Fingerprint(
 	for Requirement in Requirements {
 		for Text in [
 			Some(Requirement.Name.as_str()),
+
 			Some(Requirement.Range.as_str()),
+
 			Requirement.Scope.as_deref(),
 		] {
 			match Text {
@@ -552,6 +587,7 @@ fn Fingerprint(
 
 /// Generator identity for runtime package placement.
 fn Generator_Tag() -> &'static str {
+
 	static CACHED:OnceLock<String> = OnceLock::new();
 
 	CACHED

@@ -2,6 +2,7 @@
 
 /// Apply the `Boot` programs to the loader's module, after the loader rewrite.
 pub fn Fn(Text:&str) -> Effect {
+
 	Effect::Of("boot", Sibling_Fn(Text, Boot_Marker, Boot()))
 }
 

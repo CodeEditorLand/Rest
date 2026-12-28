@@ -7,6 +7,7 @@
 /// Returns an error when staging recovery, the compile, a phase, the tree swap
 /// or the extension compile fails.
 pub async fn Fn() -> anyhow::Result<()> {
+
 	// `Clean` makes the tree a function of this run. Additive-only builds keep
 	// files the source dropped, and then a placement that stopped happening is
 	// indistinguishable from one that just ran.
@@ -58,6 +59,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 			.trim()
 			.to_ascii_lowercase()
 			.as_str(),
+
 		"1" | "on" | "true" | "yes"
 	) {
 		return Err(anyhow::anyhow!(
@@ -69,14 +71,23 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"gates	Product={}	Clean={}	Disable={}	DisableUIFixes={}	SourceMaps={}	Minify={}	StripComments={}	Mangle={}{}",
+
 		Product().As_str(),
+
 		Clean,
+
 		Disable,
+
 		DisableUIFixes,
+
 		SourceMaps,
+
 		Minify,
+
 		StripComments,
+
 		Mangle,
+
 		match Disable {
 			true =>
 				" (ambient: payloads and downstream transforms skipped - vanilla tree)",
@@ -111,6 +122,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	if !Clean && std::path::Path::new(Final).exists() {
 		Staging::Copy_Tree::Fn(
 			std::path::Path::new(Final),
+
 			std::path::Path::new(StagingRoot),
 		)?;
 	}
@@ -128,16 +140,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let mut Options = Configuration::Request::Compile::Struct::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
+
 		R!(Texted_List(Exclude)),
+
 		Join!(Paths.Target, Paths.Out),
 	);
 
 	// The options the tree is compiled under: declared -> carried, one owner.
 	let Profile = Configuration::Request::Profile::Fn::Fn(
 		Paths.Dependency,
+
 		SourceMaps,
+
 		Minify,
+
 		StripComments,
+
 		Mangle,
 	);
 
@@ -159,6 +177,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `tsrs`.
 	let Declared = crate::Declare::Fn::Fn(
 		std::path::Path::new(&Out),
+
 		std::path::Path::new(&Source),
 	)
 	.map_err(|Each| anyhow::anyhow!(Each))?;
@@ -213,6 +232,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			let Keep =
 				Each.Sides.iter().any(|Side| Needed.contains(&Side.as_str()))
+
 					&& (!Lean_Dropped.contains(&Each.Name));
 
 			if !Keep {
@@ -226,7 +246,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	if !Omitted.is_empty() {
 		println!(
 			"filter	dropped {} package(s) (product={Product_Name}): {}",
+
 			Omitted.len(),
+
 			Omitted.join(", ")
 		);
 	}
@@ -262,20 +284,26 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	crate::Modules::Place::Fn(
 		&Requirements,
+
 		&std::path::Path::new(Paths.Target).join("node_modules"),
+
 		&[],
 	)?;
 
 	println!(
 		"dependencies	{} runtime package(s) referenced by the tree",
+
 		Packages.len()
 	);
 
 	for Each in &Packages {
 		println!(
 			"	{}@{}	[{}]",
+
 			Each.Name,
+
 			Each.Version,
+
 			Each.Sides.iter().cloned().collect::<Vec<_>>().join(",")
 		);
 	}
@@ -312,6 +340,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	unsafe {
 		std::env::set_var(
 			"RestPayloadDir",
+
 			crate::Server::Polyfill::Dir::Fn(std::path::Path::new(
 				Paths.Target,
 			)),
@@ -323,7 +352,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// rows leaves the tree vanilla.
 	let Product = crate::Server::Product::Fn::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
+
 		DisableUIFixes,
 	);
 
@@ -331,7 +362,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"drag	{} drag + {} no-drag selector(s)",
+
 		Product.Drag.Drag.len(),
+
 		Product.Drag.NoDrag.len()
 	);
 
@@ -355,12 +388,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"substitute	{} provider/re-export module(s) written \\ {} already \
 		 present \\ {} refused",
 		Substitutes.Written.len(),
+
 		Substitutes.Unchanged,
+
 		Substitutes.Refused.len()
 	);
 
 	let Realised = crate::Apply::Configured::Fn(
 		std::path::Path::new(&Out),
+
 		&Product.Policy(),
 	);
 
@@ -372,7 +408,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// the owned sheets (editor/terminal GPU layers) once, marker guarded.
 	let Sheets = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
+
 		DisableUIFixes,
 	);
 
@@ -382,8 +420,11 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"payloads	{} stylesheet(s) written \\ {} already present \\ {} refused",
+
 		Sheets.Written.len(),
+
 		Sheets.Unchanged,
+
 		Sheets.Refused.len()
 	);
 
@@ -394,7 +435,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"expose	{} accessor module(s) written \\ {} already present",
+
 		Accessor.Written.len(),
+
 		Accessor.Unchanged
 	);
 
@@ -403,12 +446,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// shipped `extensions.manifest.json` instead, once, marker guarded.
 	let Builtins = crate::Rewrite::Pass::Builtin::Result::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"builtin	{} scanner(s) rewritten \\ {} already present",
+
 		Builtins.Written.len(),
+
 		Builtins.Unchanged
 	);
 
@@ -419,12 +465,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Rest Node server answers them instead of returning 404.
 	let Static_Aliases = crate::Rewrite::Pass::Static::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"static	{} server module(s) rewritten \\ {} already present",
+
 		Static_Aliases.Written.len(),
+
 		Static_Aliases.Unchanged
 	);
 
@@ -436,6 +485,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// clean or older compiled Editor output and accepts canonical output as-is.
 	let ExtHostAPIBinding = crate::Rewrite::Pass::ExtHostAPIBinding::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
@@ -447,13 +497,16 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"ext-host-api-binding	{} module(s) rewritten \\ {} already present \\ \
 		 {} refused",
 		ExtHostAPIBinding.Written.len(),
+
 		ExtHostAPIBinding.Unchanged,
+
 		ExtHostAPIBinding.Refused.len()
 	);
 
 	if !ExtHostAPIBinding.Refused.is_empty() {
 		return Err(anyhow::anyhow!(
 			"extHost API binding rewrite refused: {}",
+
 			ExtHostAPIBinding.Refused.join("; ")
 		));
 	}
@@ -463,12 +516,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Mountain-backed provider (search:findFiles / search:findInFiles).
 	let Searches = crate::Rewrite::Pass::Search::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"search	{} provider module(s) rewritten \\ {} already present",
+
 		Searches.Written.len(),
+
 		Searches.Unchanged
 	);
 
@@ -478,12 +534,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// host-path workspace resolves real files.
 	let Filesystem = crate::Rewrite::Pass::Filesystem::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"filesystem	{} provider module(s) rewritten \\ {} already present",
+
 		Filesystem.Written.len(),
+
 		Filesystem.Unchanged
 	);
 
@@ -492,12 +551,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// matched nothing).
 	let Telemetry = crate::Rewrite::Pass::Telemetry::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"telemetry	{} endpoint module(s) rewritten \\ {} already present",
+
 		Telemetry.Written.len(),
+
 		Telemetry.Unchanged
 	);
 
@@ -506,12 +568,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `vscode-file://` subresources as mixed content.
 	let Asset = crate::Rewrite::Pass::Asset::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"asset	{} network module(s) rewritten \\ {} already present",
+
 		Asset.Written.len(),
+
 		Asset.Unchanged
 	);
 
@@ -521,12 +586,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// rebuild outside Maintain keeps the Land icon instead of upstream's.
 	let Icon = crate::Rewrite::Pass::Icon::Files::Fn(
 		std::path::Path::new(&Out),
+
 		Disable,
 	);
 
 	println!(
 		"icon	{} workbench icon(s) overlaid \\ {} already current",
+
 		Icon.Written.len(),
+
 		Icon.Unchanged
 	);
 
@@ -572,7 +640,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"carried	{} asset(s) \\ stripped {} module(s) \\ {} map(s) dropped \\ \
 		 bundle written",
 		Assets,
+
 		Realised.Written.len(),
+
 		Dropped
 	);
 
@@ -609,10 +679,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 		"phases\tcarry {:?} \\ strip {:?} \\ generate {:?} \\ place {:?} \\ \
 		 manifest {:?} \\ extensions {:?}",
 		CarrySpan,
+
 		StripSpan,
+
 		GenerateSpan,
+
 		PlaceSpan,
+
 		ManifestStarted.elapsed(),
+
 		std::time::Instant::now().elapsed()
 	);
 
@@ -654,15 +729,22 @@ pub async fn Fn() -> anyhow::Result<()> {
 			Ok(Binary) => {
 				for Artifact in [
 					"Element/Rest/Target/Microsoft/VSCode/out/vs",
+
 					"Element/Rest/Target/Microsoft/VSCode/extensions",
+
 					"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
 				] {
 					match Store::Knowledge::ProducedBy::Record::Fn(
 						Store,
+
 						Artifact,
+
 						"Rest server",
+
 						Profile,
+
 						&Binary,
+
 						&Lock,
 					) {
 						Ok(_) => {},
@@ -690,6 +772,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 /// outputs are untouched. When none of the test-only markers exists the walk
 /// is skipped, so a normal product build pays only a few path probes.
 fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
+
 	let Root = std::path::Path::new(Target);
 
 	if !Root.is_dir() {
@@ -698,8 +781,11 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 
 	let Markers = [
 		Root.join("out/vs/land-test"),
+
 		Root.join("src"),
+
 		Root.join("test-runtime"),
+
 		Root.join("test-runtime.json"),
 	];
 
@@ -712,6 +798,7 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 			std::fs::remove_dir_all(Each).map_err(|Cause| {
 				anyhow::anyhow!(
 					"cannot purge stale test artifact {}: {Cause}",
+
 					Each.display()
 				)
 			})?;
@@ -719,6 +806,7 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 			std::fs::remove_file(Each).map_err(|Cause| {
 				anyhow::anyhow!(
 					"cannot purge stale test artifact {}: {Cause}",
+
 					Each.display()
 				)
 			})?;
@@ -735,6 +823,7 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 		for Entry in walkdir::WalkDir::new(&Vs)
 			.into_iter()
 			.filter_entry(|Entry| Entry.file_name() != "node_modules")
+
 		{
 			let Ok(Entry) = Entry else {
 				continue;
@@ -765,6 +854,7 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 				std::fs::remove_dir_all(&Each).map_err(|Cause| {
 					anyhow::anyhow!(
 						"cannot purge stale test output {}: {Cause}",
+
 						Each.display()
 					)
 				})?;
@@ -776,6 +866,7 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 				std::fs::remove_file(&Each).map_err(|Cause| {
 					anyhow::anyhow!(
 						"cannot purge stale test module {}: {Cause}",
+
 						Each.display()
 					)
 				})?;
@@ -788,14 +879,20 @@ fn Purge_Test_Artifacts(Target:&str) -> anyhow::Result<()> {
 
 /// Whether a compiled file name is a test module (or its source map).
 fn Is_Test_Module(Name:&str) -> bool {
+
 	let Base = Name.strip_suffix(".map").unwrap_or(Name);
 
 	[
 		".test.js",
+
 		".test.mjs",
+
 		".test.cjs",
+
 		".integrationTest.js",
+
 		".integrationTest.mjs",
+
 		".integrationTest.cjs",
 	]
 	.iter()
@@ -825,8 +922,11 @@ mod Tests {
 		// Product outputs that must survive.
 		for Keep in [
 			"out/vs/base/common/strings.js",
+
 			"out/vs/workbench/browser/media/contest.css",
+
 			"node_modules/product/index.js",
+
 			"serve.js",
 		] {
 			Write(Root, Keep);
@@ -835,14 +935,23 @@ mod Tests {
 		// Stale test-only artifacts from a previous test-staged tree.
 		for Gone in [
 			"out/vs/land-test/manifest.json",
+
 			"out/vs/land-test/runner.js",
+
 			"out/vs/base/test/common/strings.test.js",
+
 			"out/vs/base/test/common/strings.test.js.map",
+
 			"out/vs/sessions/test/web.test.js",
+
 			"out/vs/base/common/strings.test.js",
+
 			"out/vs/base/common/strings.integrationTest.js",
+
 			"src/vs/code/browser/workbench/callback.html",
+
 			"test-runtime.json",
+
 			"test-runtime/node_modules/jschardet/package.json",
 		] {
 			Write(Root, Gone);
@@ -852,8 +961,11 @@ mod Tests {
 
 		for Keep in [
 			"out/vs/base/common/strings.js",
+
 			"out/vs/workbench/browser/media/contest.css",
+
 			"node_modules/product/index.js",
+
 			"serve.js",
 		] {
 			assert!(Root.join(Keep).is_file(), "{Keep} must survive");
@@ -861,12 +973,19 @@ mod Tests {
 
 		for Gone in [
 			"out/vs/land-test",
+
 			"out/vs/base/test",
+
 			"out/vs/sessions/test",
+
 			"out/vs/base/common/strings.test.js",
+
 			"out/vs/base/common/strings.integrationTest.js",
+
 			"src",
+
 			"test-runtime",
+
 			"test-runtime.json",
 		] {
 			assert!(!Root.join(Gone).exists(), "{Gone} must be purged");

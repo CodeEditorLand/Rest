@@ -6,6 +6,7 @@ pub(crate) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Result<Syntactic::TypeScript::Oxc::Box<'a, FormalParameters<'a>>, String> {
+
 	let Builder = AstBuilder::new(Allocator);
 
 	let mut Items:Syntactic::TypeScript::Oxc::Vec<'a, FormalParameter<'a>> =
@@ -13,12 +14,15 @@ pub(crate) fn Fn<'a>(
 
 	let mut Rest:Option<
 		Syntactic::TypeScript::Oxc::Box<'a, FormalParameterRest<'a>>,
+
 	> = None;
 
 	for Param in Params {
 		let Pattern = BindingPattern::new_binding_identifier(
 			SPAN,
+
 			Allocator.alloc_str(&Param.Name),
+
 			&Builder,
 		);
 
@@ -28,7 +32,9 @@ pub(crate) fn Fn<'a>(
 			false => {
 				Some(TSTypeAnnotation::boxed(
 					SPAN,
+
 					Parse_Type(&Param.Type, Allocator)?,
+
 					&Builder,
 				))
 			},
@@ -39,6 +45,7 @@ pub(crate) fn Fn<'a>(
 
 			Rest = Some(FormalParameterRest::boxed(
 				SPAN,
+
 				{
 					let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 						'a,
@@ -47,8 +54,11 @@ pub(crate) fn Fn<'a>(
 
 					Eliminated
 				},
+
 				Argument,
+
 				Annotation,
+
 				&Builder,
 			));
 
@@ -57,6 +67,7 @@ pub(crate) fn Fn<'a>(
 
 		Items.push(FormalParameter::new(
 			SPAN,
+
 			{
 				let Eliminated:Syntactic::TypeScript::Oxc::Vec<
 					'a,
@@ -65,22 +76,34 @@ pub(crate) fn Fn<'a>(
 
 				Eliminated
 			},
+
 			Pattern,
+
 			Annotation,
+
 			None,
+
 			Param.Optional,
+
 			None,
+
 			false,
+
 			false,
+
 			&Builder,
 		));
 	}
 
 	Ok(FormalParameters::boxed(
 		SPAN,
+
 		FormalParameterKind::Signature,
+
 		Items,
+
 		Rest,
+
 		&Builder,
 	))
 }
@@ -88,6 +111,7 @@ pub(crate) fn Fn<'a>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -128,6 +152,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

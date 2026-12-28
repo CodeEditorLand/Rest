@@ -15,6 +15,7 @@
 /// One revision's additions and removals relative to the previous revision.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The commit hash.
 	pub Rev:String,
 

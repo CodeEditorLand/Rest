@@ -3,6 +3,7 @@
 /// The pass overlays the prepared icon once, then reports the tree unchanged.
 #[test]
 fn icon_overlay_applied_once() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path().join("Microsoft/VSCode/out");
@@ -23,7 +24,9 @@ fn icon_overlay_applied_once() {
 
 	assert_eq!(
 		First.Written.len(),
+
 		2,
+
 		"first run overlays the icon and emits the titlebar stylesheet"
 	);
 
@@ -31,7 +34,9 @@ fn icon_overlay_applied_once() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Target).unwrap(),
+
 		"<svg id=\"land\"/>",
+
 		"the compiled-tree icon carries the prepared bytes"
 	);
 
@@ -49,12 +54,15 @@ fn icon_overlay_applied_once() {
 
 	assert_eq!(
 		Third.Unchanged, 1,
+
 		"the titlebar stylesheet is still unchanged"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Target).unwrap(),
+
 		"<svg id=\"land\"/>",
+
 		"a missing prepared icon leaves the tree unchanged"
 	);
 }

@@ -2,6 +2,7 @@
 /// bytes its family produces.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Pass");
 
 	Tree(&Root);
@@ -41,6 +42,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/update/browser/update.contribution.js"
 		))
 		.expect("the disabled module is readable"),
+
 		LibraryRest::Disable::Body::Const
 	);
 
@@ -49,6 +51,7 @@ pub fn Fn() {
 			Root.join("vs/platform/ipc/electron-browser/mainProcessService.js")
 		)
 		.expect("the substituted module is readable"),
+
 		concat!(
 			"export { TauriMainProcessService as \
 			 ElectronIPCMainProcessService } ",
@@ -59,6 +62,7 @@ pub fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(Root.join("vs/editor/common/theme.js"))
 			.expect("the theme module is readable"),
+
 		"window._LOAD_CSS_WORKER?.(new \
 		 URL(\"./theme.css\", import.meta.url).pathname);\n"
 	);
@@ -66,6 +70,7 @@ pub fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(Root.join("vs/editor/common/map.js"))
 			.expect("the map module is readable"),
+
 		"code();\n"
 	);
 
@@ -92,6 +97,7 @@ pub fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(Root.join("vs/editor/common/model.js"))
 			.expect("the unowned module is readable"),
+
 		"export const Model = 1;\n"
 	);
 }

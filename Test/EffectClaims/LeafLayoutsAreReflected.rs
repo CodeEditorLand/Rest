@@ -4,6 +4,7 @@
 /// no rows.
 #[test]
 pub fn Fn() {
+
 	let Base = std::env::temp_dir()
 		.join(format!("effect-claims-leaf-{}", std::process::id()));
 
@@ -19,6 +20,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Generated,
+
 		r#"pub const Rows:&[(&str, &str, &str)] = &[
 	("LeafGenerated", "LeafGenerated.Read", "Exact"),
 	("LeafGenerated", "LeafGenerated.Retired", "Exact"),
@@ -37,6 +39,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
+
 		r#"DefineChannels! {
 	LeafRead => "leaf:read",
 	LeafWrite => "leaf:write",
@@ -54,6 +57,7 @@ pub fn Fn() {
 	// domain and the router contributes no duplicate rows.
 	std::fs::write(
 		Domains.join("Leaf.rs"),
+
 		r#"pub mod Matches;
 
 pub mod CreateEffect;
@@ -67,6 +71,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		Leaf.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	match MethodName {
 		"Leaf.Read" | "Leaf.Write" => true,
@@ -79,6 +84,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		Leaf.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Leaf.Read" => Some(1),
@@ -99,6 +105,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafArms.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("LeafArms").contains(&MethodName)
 }
@@ -108,6 +115,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafArms.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"LeafArms.Read" | "LeafArms.Write" => Some(1),
@@ -128,6 +136,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafGenerated.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Matches("LeafGenerated", MethodName)
 }
@@ -137,6 +146,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafGenerated.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"LeafGenerated.Read" => Some(1),
@@ -158,6 +168,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafRetired.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("LeafRetired").contains(&MethodName)
 }
@@ -167,6 +178,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		LeafRetired.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"LeafRetired.Keep" => Some(1),
@@ -185,6 +197,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		NoCreate.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	match MethodName {
 		"NoCreate.Read" => true,
@@ -203,6 +216,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		OldName.join("Matches.rs"),
+
 		r#"pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"OldName.Read" => true,
@@ -237,6 +251,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 	// A thin flat router without `Matches` is skipped.
 	std::fs::write(
 		Domains.join("RouterOnly.rs"),
+
 		r#"pub mod Matches;
 
 pub mod CreateEffect;
@@ -252,6 +267,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		MainThread.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	match MethodName {
 		"MainThread.Read" => true,
@@ -264,6 +280,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		MainThread.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"MainThread.Read" => Some(1),
@@ -280,6 +297,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		Child.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	match MethodName {
 		"Child.Read" => true,
@@ -292,6 +310,7 @@ pub mod CreateEffect;
 
 	std::fs::write(
 		Child.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Child.Read" => Some(1),
@@ -337,6 +356,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	std::fs::write(
 		DomainsDir.join("Files.rs"),
+
 		r#"pub fn Matches(MethodName:&str) -> bool {
 	match MethodName {
 		"Domains.Files" => true,
@@ -359,15 +379,23 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		Reflected,
+
 		vec![
 			"Leaf",
+
 			"LeafArms",
+
 			"LeafGenerated",
+
 			"LeafRetired",
+
 			"Legacy",
+
 			"MainThread",
+
 			"NoCreate",
 		],
+
 		"only top-level domain entries are reflected: {Rows:?}"
 	);
 
@@ -379,7 +407,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		Leaf,
+
 		vec![("Leaf.Read", "Exact", true), ("Leaf.Write", "Exact", true)],
+
 		"a leaf Matches.rs predicate wins over its CreateEffect.rs arms and the thin router adds no duplicate rows: {Rows:?}"
 	);
 
@@ -391,10 +421,13 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		LeafArms,
+
 		vec![
 			("LeafArms.Read", "Exact", true),
+
 			("LeafArms.Write", "Exact", false)
 		],
+
 		"leaf CreateEffect.rs arms build the claims when the predicate has no literal: {Rows:?}"
 	);
 
@@ -406,12 +439,17 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		LeafGenerated,
+
 		vec![
 			("LeafGenerated.Read", "Exact", true),
+
 			("leaf:", "Prefix", false),
+
 			("~leaf", "Suffix", false),
+
 			("LeafGenerated.Gate", "Gate", false)
 		],
+
 		"leaf generated lookup keeps non-exact kinds and arms-backed exact rows while pruning retired exact rows: {Rows:?}"
 	);
 
@@ -423,10 +461,13 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		LeafRetired,
+
 		vec![
 			("LeafRetired.Keep", "Exact", true),
+
 			("leafretired:", "Prefix", false)
 		],
+
 		"a delegated Claims domain drops a retired exact row and keeps its backed exact and pattern rows: {Rows:?}"
 	);
 
@@ -438,7 +479,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		Legacy,
+
 		vec![("Legacy.Read", "Exact", true)],
+
 		"a legacy flat domain still reflects its Matches/CreateEffect functions: {Rows:?}"
 	);
 
@@ -450,7 +493,9 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		MainThread,
+
 		vec![("MainThread.Read", "Exact", true)],
+
 		"MainThread's leaf directory is reflected but its nested subdomain is not: {Rows:?}"
 	);
 
@@ -462,13 +507,16 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 
 	assert_eq!(
 		NoCreate,
+
 		vec![("NoCreate.Read", "Exact", false)],
+
 		"a leaf directory without CreateEffect.rs still reflects its Matches.rs predicate: {Rows:?}"
 	);
 
 	for Skipped in ["RouterOnly", "OldName", "Utilities", "Domains", "Child"] {
 		assert!(
 			Rows.iter().all(|Each| Each.Domain.as_str() != Skipped),
+
 			"{Skipped} is not a domain: {Rows:?}"
 		);
 	}

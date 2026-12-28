@@ -29,6 +29,7 @@ use super::Support::{
 
 #[test]
 pub fn Fn() {
+
 	let Scratch = Scratch::New("corruption");
 
 	Populate(&Scratch);
@@ -50,6 +51,7 @@ pub fn Fn() {
 	// 1. Truncated contribution record: a miss that is recomputed and healed.
 	let Record = Record_Containing(
 		&Scratch,
+
 		&["\"Relative\":\"vs/product/c.ts\"", "\"Kind\":\"Contribution\""],
 	)
 	.expect("c.ts contribution record exists");
@@ -81,6 +83,7 @@ pub fn Fn() {
 	// identity, c.ts recomputed, outcome unchanged.
 	let Other = Record_Containing(
 		&Scratch,
+
 		&["\"Relative\":\"vs/product/d.ts\"", "\"Kind\":\"Contribution\""],
 	)
 	.expect("d.ts contribution record exists");
@@ -101,6 +104,7 @@ pub fn Fn() {
 	// the rebuilt table is identical (same digest), so contributions stay hits.
 	let Symbol = Record_Containing(
 		&Scratch,
+
 		&["\"Relative\":\"vs/product/a.ts\"", "\"Kind\":\"Symbols\""],
 	)
 	.expect("a.ts symbol record exists");
@@ -139,6 +143,7 @@ pub fn Fn() {
 
 	let Removed = Cache::Store::Prune::Fn(
 		&Budget,
+
 		&Hosted::Time::Manual_Clock::New(1_700_000_000_000),
 	)
 	.expect("prune");

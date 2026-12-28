@@ -12,6 +12,7 @@ pub(in crate::Define) fn Fn(
 
 	Replacement:String,
 ) -> Patch::Edit::Struct {
+
 	Patch::Edit::Struct {
 		End,
 
@@ -23,4 +24,4 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

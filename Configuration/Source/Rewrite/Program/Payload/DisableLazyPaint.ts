@@ -195,6 +195,7 @@
 
 					queueMicrotask(() => {
 						if (Self.Disconnected || !Self.Observed.has(Target))
+
 							return;
 
 						let Rectangle: DOMRectReadOnly;

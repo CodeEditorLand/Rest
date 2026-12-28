@@ -51,6 +51,7 @@ use std::{
 
 /// One selected upstream file and its source digest.
 pub struct Entry {
+
 	/// Absolute (or as given) source path.
 	pub Path:PathBuf,
 
@@ -87,6 +88,7 @@ pub struct Entry {
 
 /// The complete deterministic selection for one test build.
 pub struct Plan {
+
 	/// Every selected file, sorted byte-wise by `Relative`.
 	pub Entries:Vec<Entry>,
 
@@ -105,6 +107,7 @@ pub fn Fn(
 
 	Exclude:&[&str],
 ) -> anyhow::Result<Plan> {
+
 	let Effective = Effective_Roots(Roots);
 
 	let mut Entries:BTreeMap<String, Entry> = BTreeMap::new();
@@ -115,6 +118,7 @@ pub fn Fn(
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"LandTestRoots: root `{Root}` does not exist at {}",
+
 				Input.display()
 			));
 		}
@@ -135,6 +139,7 @@ pub fn Fn(
 			if Exclude
 				.iter()
 				.any(|Fragment| !Fragment.is_empty() && Text.contains(Fragment))
+
 			{
 				continue;
 			}
@@ -145,6 +150,7 @@ pub fn Fn(
 
 			let Relative = format!(
 				"{Root}/{}",
+
 				Relative_To_Root.to_string_lossy().replace('\\', "/")
 			);
 
@@ -267,6 +273,7 @@ pub fn Fn(
 			let Bytes = std::fs::read(Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test plan: cannot read {}: {Cause}",
+
 					Path.display()
 				)
 			})?;
@@ -275,6 +282,7 @@ pub fn Fn(
 
 			Entries.insert(
 				Relative.clone(),
+
 				Entry {
 					Carry_Fixture,
 					Carry_Test,
@@ -303,6 +311,7 @@ pub fn Fn(
 
 /// Content digest of a plan and the test compile config digest.
 pub fn Digest(Plan:&Plan, Config_Digest:&str) -> String {
+
 	let mut Material:String = String::new();
 
 	Material.push_str("land-test-plan/1\n");
@@ -354,6 +363,7 @@ pub fn Digest(Plan:&Plan, Config_Digest:&str) -> String {
 
 /// Drop roots covered by another selected root, then sort for determinism.
 pub fn Effective_Roots(Roots:&[String]) -> Vec<String> {
+
 	let mut Sorted = Roots.to_vec();
 
 	Sorted.sort_by(|A, B| A.len().cmp(&B.len()).then_with(|| A.cmp(B)));
@@ -377,6 +387,7 @@ pub fn Effective_Roots(Roots:&[String]) -> Vec<String> {
 
 /// The output path relative to `<Out>` for a compiled source path.
 pub fn Output_Relative(Relative:&str) -> Option<String> {
+
 	let Extension =
 		Path::new(Relative).extension().and_then(|Each| Each.to_str())?;
 
@@ -402,21 +413,29 @@ pub fn Output_Relative(Relative:&str) -> Option<String> {
 
 /// Whether the file name is a TypeScript declaration.
 fn Is_Declaration(Name:&str) -> bool {
+
 	Name.ends_with(".d.ts")
+
 		|| Name.ends_with(".d.mts")
+
 		|| Name.ends_with(".d.cts")
 }
 
 /// Whether the file name is an upstream integration test (a later suite).
 fn Is_Integration_Test(Name:&str) -> bool {
+
 	Name.ends_with(".integrationTest.ts")
+
 		|| Name.ends_with(".integrationTest.tsx")
+
 		|| Name.ends_with(".integrationTest.mts")
+
 		|| Name.ends_with(".integrationTest.cts")
 }
 
 /// Whether the file name is a JavaScript unit test carried verbatim.
 fn Is_Script_Test(Name:&str) -> bool {
+
 	[".test.js", ".test.jsx", ".test.mjs", ".test.cjs"]
 		.iter()
 		.any(|Suffix| Name.ends_with(Suffix))
@@ -424,6 +443,7 @@ fn Is_Script_Test(Name:&str) -> bool {
 
 /// The module id of a JavaScript test path (its extension stripped).
 fn Script_Module(Relative:&str) -> String {
+
 	for Suffix in [".test.js", ".test.jsx", ".test.mjs", ".test.cjs"] {
 		if let Some(Stem) = Relative.strip_suffix(Suffix) {
 			return format!("{Stem}.test");
@@ -436,6 +456,7 @@ fn Script_Module(Relative:&str) -> String {
 /// Whether any directory segment of the relative path is an upstream fixture
 /// directory.
 fn In_Fixture_Dir(Relative:&str) -> bool {
+
 	let Segments:Vec<&str> = Relative.split('/').collect();
 
 	Segments[..Segments.len().saturating_sub(1)].iter().any(|Each| {

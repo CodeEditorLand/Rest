@@ -2,6 +2,7 @@
 
 /// Whether an object pattern's keys name the property.
 pub(crate) fn Fn(Object:&ObjectPattern<'_>, Property:&str) -> bool {
+
 	for Each in &Object.properties {
 		match &Each.key {
 			Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {
@@ -42,4 +43,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

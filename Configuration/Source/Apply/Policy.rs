@@ -5,6 +5,7 @@
 /// The named fields keep the axes from being reordered at a call site and make
 /// a new axis one field rather than one more positional parameter.
 pub struct Struct<'a> {
+
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [Type::Substitution::Struct],
 

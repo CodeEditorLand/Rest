@@ -11,6 +11,7 @@
 
 /// What one pass found.
 pub struct Struct {
+
 	/// The names it read.
 	pub Names:bbtree::unsync::BBTreeSet<String>,
 

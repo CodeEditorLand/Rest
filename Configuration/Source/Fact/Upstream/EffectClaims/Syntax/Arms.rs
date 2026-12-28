@@ -14,6 +14,7 @@
 
 /// The operation literals one `CreateEffect` body implements.
 pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
+
 	let Some(Value) = super::super::Pattern::Find::Fn(Statements) else {
 		return Vec::new();
 	};

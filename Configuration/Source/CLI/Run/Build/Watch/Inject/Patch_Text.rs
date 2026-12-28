@@ -12,14 +12,18 @@
 /// Patch one HTML text: replace the marked block or insert one before
 /// `</body>` (append when there is no body).
 pub fn Fn(Text:&str, Port:u16) -> String {
+
 	let Block = Block::Fn(Port);
 
 	match (Text.find(Marker_Begin::Const), Text.find(Marker_End::Const)) {
 		(Some(Begin), Some(End)) if End > Begin => {
 			format!(
 				"{}{}{}",
+
 				&Text[..Begin],
+
 				Block,
+
 				&Text[End + Marker_End::Const.len()..]
 			)
 		},

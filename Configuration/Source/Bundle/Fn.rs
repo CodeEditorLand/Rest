@@ -18,8 +18,10 @@
 pub fn Fn(
 	Config:Configuration::Stage::Bundle::Struct,
 ) -> anyhow::Result<Outcome::Struct> {
+
 	Builder::Struct::Fn(Config).Build()
 }
 
 use crate::Configuration;
+
 use super::{Builder, Outcome};

@@ -42,6 +42,7 @@ use std::collections::BTreeMap;
 
 /// Read-only verification outcome.
 pub struct Report {
+
 	/// Deterministic findings; empty means verified.
 	pub Problems:Vec<String>,
 
@@ -70,12 +71,14 @@ pub struct Report {
 
 /// Verify the built test artifact below `<Target>` without writing anything.
 pub fn Fn(Target:&str) -> anyhow::Result<Report> {
+
 	let Root = std::path::Path::new(Target);
 
 	let mut Problems:Vec<String> = Vec::new();
 
 	let Certificate = Hosted::Certificate::Read(
 		Root,
+
 		super::Program::Certificate_Relative_Target,
 	)
 	.map_err(|Cause| anyhow::anyhow!("test build check: {Cause}"))?;
@@ -92,7 +95,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	Found.extend(Hosted::Certificate::Fresh_With(
 		&Certificate,
+
 		Root,
+
 		|Row, _Root| {
 			match Row.Kind.as_str() {
 				"Glob" | "Section" if Row.Policy.is_empty() => {
@@ -114,6 +119,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 		std::fs::read_to_string(&Artifact_At).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test build check: cannot read {}: {Cause}",
+
 				Artifact_At.display()
 			)
 		})?;
@@ -162,6 +168,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 		.Metadata
 		.get("artifactDigest")
 		.and_then(|Each| Each.as_str())
+
 	{
 		Some(Each) if Each == Recomputed_Digest => {},
 
@@ -251,7 +258,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 				match std::fs::read(&Map_At) {
 					Ok(Bytes) => {
 						if Hosted::Digest::Bytes::Fn(&Bytes)
+
 							!= Each["mapSHA256"].as_str().unwrap_or("")
+
 						{
 							Problems.push(format!(
 								"module `{Output}`: map digest mismatch"
@@ -282,7 +291,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			match std::fs::read(Out.join(Path)) {
 				Ok(Bytes) => {
 					if Hosted::Digest::Bytes::Fn(&Bytes)
+
 						!= Each["sha256"].as_str().unwrap_or("")
+
 					{
 						Problems
 							.push(format!("fixture `{Path}`: digest mismatch"));
@@ -312,7 +323,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			match std::fs::read(&At) {
 				Ok(Bytes) => {
 					if Hosted::Digest::Bytes::Fn(&Bytes)
+
 						!= Each["sha256"].as_str().unwrap_or("")
+
 					{
 						Problems
 							.push(format!("harness `{Name}`: digest mismatch"));
@@ -404,7 +417,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 				match std::fs::read(Root.join(Path)) {
 					Ok(Bytes) => {
 						if Hosted::Digest::Bytes::Fn(&Bytes)
+
 							!= Each["sha256"].as_str().unwrap_or("")
+
 						{
 							Problems.push(format!(
 								"extension {Section} `{Path}`: digest mismatch"
@@ -413,6 +428,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 						if Bytes.len() as u64
 							!= Each["bytes"].as_u64().unwrap_or(0)
+
 						{
 							Problems.push(format!(
 								"extension {Section} `{Path}`: byte length \
@@ -476,9 +492,11 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 				match (
 					Each["provenance"]["outputSHA256"].as_str(),
+
 					Module_Output_SHA.get(Module),
 				) {
 					(Some(Recorded), Some(Expected))
+
 						if Recorded == Expected => {},
 
 					_ => {
@@ -500,6 +518,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 								.unwrap_or_default();
 
 						if Manifest_Extension_Modules.len()
+
 							!= Extension_Modules_Count
 						{
 							Problems.push(format!(
@@ -514,9 +533,11 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 							match (
 								Each["provenance"]["outputSHA256"].as_str(),
+
 								Extension_Output_SHA.get(Module),
 							) {
 								(Some(Recorded), Some(Expected))
+
 									if Recorded == Expected => {},
 
 								_ => {

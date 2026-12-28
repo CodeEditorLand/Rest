@@ -2,6 +2,7 @@
 
 /// The visitor that collects the spans of the nodes matching one shape.
 pub(crate) struct Struct {
+
 	/// The shape to match.
 	pub(crate) Find:Find,
 

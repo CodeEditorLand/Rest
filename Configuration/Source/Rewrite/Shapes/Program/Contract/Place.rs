@@ -3,6 +3,7 @@
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
+
 	/// At the top of the module.
 	Prepend,
 
@@ -38,4 +39,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

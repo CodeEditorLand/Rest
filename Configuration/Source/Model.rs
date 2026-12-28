@@ -43,6 +43,7 @@ pub fn Emit(
 
 	Revision:&str,
 ) -> Result<Vec<PathBuf>, String> {
+
 	let mut Out = Vec::new();
 
 	// One row per projection: the title the requirement names, the file it is
@@ -50,42 +51,65 @@ pub fn Emit(
 	let Rendered:Vec<(&str, &str, String)> = vec![
 		(
 			"Services",
+
 			"Services.md",
+
 			Plan::Projection::Services::Fn(Store, Revision)?,
 		),
+
 		(
 			"Channels",
+
 			"Channels.md",
+
 			Plan::Projection::Channels::Fn(Store, Revision)?,
 		),
+
 		(
 			"Schemas",
+
 			"Schemas.md",
+
 			Plan::Projection::Schemas::Fn(Store, Revision)?,
 		),
+
 		(
 			"Proxies",
+
 			"Proxies.md",
+
 			Plan::Projection::Proxies::Fn(Store, Revision)?,
 		),
+
 		(
 			"Conditions",
+
 			"Conditions.md",
+
 			Plan::Projection::Conditions::Fn(Store, Revision)?,
 		),
+
 		(
 			"Commands",
+
 			"Commands.md",
+
 			Plan::Projection::Commands::Fn(Store, Revision)?,
 		),
+
 		(
 			"Extensions",
+
 			"Extensions.md",
+
 			Plan::Projection::Extensions::Fn(Store, Revision)?,
 		),
+
 		(
 			"Workarounds",
+
 			"Workarounds.md",
+
 			Plan::Projection::Workarounds::Fn(Store, Revision)?,
 		),
 	];
@@ -101,10 +125,13 @@ pub fn Emit(
 		.map(|(Title, File, Text)| {
 			Store::Build::Model::Check::Fn(
 				"Rest",
+
 				*Title,
 				*File,
 				ElementDir,
+
 				Revision,
+
 				Text.as_str(),
 			)
 		})
@@ -116,13 +143,17 @@ pub fn Emit(
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
 		Store::Projection::Requirement::Write_With(
 			Store,
+
 			&Requirement,
+
 			"rest:model",
+
 			"requirements",
 		)?;
 	} else {
 		println!(
 			"note: model store absent ({}); requirement rows not written",
+
 			Store.display()
 		);
 	}
@@ -132,7 +163,9 @@ pub fn Emit(
 
 	Out.push(Projective::File::Write::Fn(
 		ElementDir,
+
 		"Requirement.md",
+
 		&Requirement_Text,
 	)?);
 
@@ -140,6 +173,7 @@ pub fn Emit(
 	// output.
 	let Output = format!(
 		"{};Requirement.md={}",
+
 		Rendered
 			.iter()
 			.map(|(_, File, Text)| {
@@ -147,6 +181,7 @@ pub fn Emit(
 			})
 			.collect::<Vec<_>>()
 			.join(";"),
+
 		Projective::File::Digest_Of::Fn(&Requirement_Text),
 	);
 
@@ -155,20 +190,26 @@ pub fn Emit(
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
 		Store::Workflow::Receipt::Write_With(
 			Store,
+
 			&[Run.clone()],
+
 			"rest:model",
+
 			"receipts",
 		)?;
 	} else {
 		println!(
 			"note: model store absent ({}); receipt row not written",
+
 			Store.display()
 		);
 	}
 
 	Out.push(Projective::File::Write::Fn(
 		ElementDir,
+
 		"Receipts.md",
+
 		&Store::Build::Model::Receipts::Fn("Rest", Revision, &[Run]),
 	)?);
 

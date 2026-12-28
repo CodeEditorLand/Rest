@@ -11,6 +11,7 @@
 //!   are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	/// Record a `vscode.<namespace>.<member>` read as a surface row.
 	fn visit_static_member_expression(
 		&mut self,
@@ -22,7 +23,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 				if Root.name.as_str() == "vscode" {
 					let Key = format!(
 						"{}.{}",
+
 						Namespace.property.name.as_str(),
+
 						It.property.name.as_str()
 					);
 

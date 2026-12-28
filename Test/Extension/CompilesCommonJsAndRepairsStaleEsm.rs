@@ -2,6 +2,7 @@
 /// output from an earlier build is repaired without recompiling its sources.
 #[tokio::test]
 pub async fn Fn() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Target:&'static str =
@@ -29,12 +30,14 @@ pub async fn Fn() {
 
 	std::fs::write(
 		Fresh.join("package.json"),
+
 		r#"{"name":"fresh","main":"./out/main"}"#,
 	)
 	.expect("fresh package.json");
 
 	std::fs::write(
 		Fresh.join("src").join("util.ts"),
+
 		"export const Helper = 1;\n",
 	)
 	.expect("fresh util");
@@ -58,18 +61,21 @@ export const Value = path.join(__dirname, String(Helper), typeof internalGitHub)
 
 	std::fs::write(
 		Stale.join("package.json"),
+
 		r#"{"name":"stale","main":"./out/main"}"#,
 	)
 	.expect("stale package.json");
 
 	std::fs::write(
 		Stale.join("out").join("util.js"),
+
 		"export const Helper = 2;\n",
 	)
 	.expect("stale util");
 
 	std::fs::write(
 		Stale.join("out").join("main.js"),
+
 		r#"import * as path from "path";
 import { Helper } from "./util";
 export const Root = __dirname;
@@ -89,17 +95,20 @@ export const Value = path.join(__dirname, String(Helper));
 
 	assert!(
 		FreshMain.contains("__dirname"),
+
 		"fresh main keeps __dirname: {FreshMain}"
 	);
 
 	assert!(
 		FreshMain.contains("require(\"path\")")
 			|| FreshMain.contains("require('path')"),
+
 		"fresh main requires node builtins through CommonJS: {FreshMain}"
 	);
 
 	assert!(
 		FreshMain.contains("@vscode/internal-github"),
+
 		"fresh main keeps the internal GitHub module external: {FreshMain}"
 	);
 
@@ -110,6 +119,7 @@ export const Value = path.join(__dirname, String(Helper));
 
 	assert!(
 		FreshUtil.contains("Helper"),
+
 		"fresh util keeps its export: {FreshUtil}"
 	);
 
@@ -120,34 +130,40 @@ export const Value = path.join(__dirname, String(Helper));
 
 	assert!(
 		StaleMain.contains("__dirname"),
+
 		"stale main keeps __dirname: {StaleMain}"
 	);
 
 	assert!(
 		StaleMain.contains("require(\"./util")
 			|| StaleMain.contains("require('./util"),
+
 		"stale main requires its preserved sibling module: {StaleMain}"
 	);
 
 	assert_commonjs(
 		&std::fs::read_to_string(Stale.join("out").join("util.js"))
 			.expect("read stale util"),
+
 		"stale util",
 	);
 }
 
 fn assert_commonjs(Text:&str, Label:&str) {
+
 	assert!(
 		!Text.lines().any(|Line| {
 			let Line = Line.trim_start();
 
 			Line.starts_with("import ") || Line.starts_with("export ")
 		}),
+
 		"{Label} is still ESM: {Text}"
 	);
 
 	assert!(
 		Text.contains("exports") || Text.contains("module.exports"),
+
 		"{Label} assigns CommonJS exports: {Text}"
 	);
 }

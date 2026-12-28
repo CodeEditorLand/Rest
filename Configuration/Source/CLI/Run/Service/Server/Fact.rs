@@ -25,8 +25,10 @@
 /// Scan the layout's source once, forget the retired `Services` projection,
 /// and publish the typed product and mined fact tables into the store.
 pub fn Fn(Store:&str) {
+
 	let Outcome =
 		match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn())
+
 		{
 			Ok(Outcome) => Outcome,
 
@@ -46,8 +48,11 @@ pub fn Fn(Store:&str) {
 
 	let Sides = [
 		("Server", "server-main.js"),
+
 		("Webview", "vs/code/browser/workbench/workbench.js"),
+
 		("Desktop", "vs/code/electron-browser/workbench/workbench.js"),
+
 		("ExtHost", "vs/workbench/api/node/extensionHostProcess.js"),
 	];
 
@@ -95,11 +100,13 @@ pub fn Fn(Store:&str) {
 
 	match Store::Upstream::PackageReach::Write(
 		std::path::Path::new(Store),
+
 		&Rows,
 	) {
 		Ok(_) => {
 			println!(
 				"facts	packages	{} package(s) with sides -> Target/Knowledge.redb (PackageReach)",
+
 				Rows.len()
 			)
 		},
@@ -111,7 +118,9 @@ pub fn Fn(Store:&str) {
 	// the artefact so `Poll` does not verify a vanished path.
 	match Store::Runtime::Publish::Forget::Fn(
 		std::path::Path::new(Store),
+
 		"Rest",
+
 		"Services",
 	) {
 		Ok(true) => {

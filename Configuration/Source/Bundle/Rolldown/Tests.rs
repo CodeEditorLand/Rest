@@ -1,4 +1,5 @@
 use super::Struct;
+
 use crate::Configuration;
 
 /// One bundle request whose target can be changed per assertion.
@@ -9,6 +10,7 @@ fn Request(
 
 	Target:&str,
 ) -> Configuration::Stage::Bundle::Struct {
+
 	let mut Config = Configuration::Stage::Bundle::Struct::default();
 
 	Config.Entries = vec![Entry.to_string_lossy().to_string()];
@@ -32,12 +34,14 @@ fn Request(
 /// `es2015` output no longer carries optional chaining or nullish coalescing.
 #[test]
 fn rolldown_lowers_to_the_configured_target() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Entry = Directory.path().join("entry.js");
 
 	std::fs::write(
 		&Entry,
+
 		"export const Read = (value) => value?.item ?? 'none';\n",
 	)
 	.expect("write entry");
@@ -53,11 +57,13 @@ fn rolldown_lowers_to_the_configured_target() {
 
 	assert!(
 		!Code.contains("?."),
+
 		"target es2015 left optional chaining in the output: {Code}"
 	);
 
 	assert!(
 		!Code.contains("??"),
+
 		"target es2015 left nullish coalescing in the output: {Code}"
 	);
 }
@@ -66,6 +72,7 @@ fn rolldown_lowers_to_the_configured_target() {
 /// default target's output.
 #[test]
 fn rolldown_refuses_an_unknown_target() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Entry = Directory.path().join("entry.js");
@@ -76,10 +83,13 @@ fn rolldown_refuses_an_unknown_target() {
 		Struct::Fn()
 			.Build(&Request(
 				&Entry,
+
 				&Directory.path().join("out"),
+
 				"not-a-target"
 			))
 			.is_err(),
+
 		"an unknown target must be refused"
 	);
 }

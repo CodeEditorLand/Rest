@@ -10,6 +10,7 @@
 //! - It recognises only a `new EditorBooleanOption(...)` callee.
 
 impl<'a, 'ast> Visit<'ast> for Collector<'a> {
+
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		let Named = match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "EditorBooleanOption",

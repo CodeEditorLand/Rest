@@ -16,6 +16,7 @@
 
 /** The hook installed on `globalThis`. */
 interface PolyfillTelemetry {
+
 	/** Report one silently caught failure under a low-cardinality category. */
 	readonly On: (
 		Category: string,
@@ -47,6 +48,7 @@ interface PolyfillTelemetry {
 
 				Detail?: Record<string, unknown>,
 		  ) => void)
+
 		| null = null;
 
 	const Telemetry: PolyfillTelemetry = {

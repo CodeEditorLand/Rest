@@ -1,9 +1,12 @@
 /// A rule that does not match its literal leaves the other paths intact.
 #[test]
 pub fn Fn() {
+
 	match Replace::Literal::Fn::Fn(
 		Source,
+
 		&[Rule("'vs/../../extensions'", "'vs/../extensions'")],
+
 		None,
 	) {
 		Replace::Literal::Outcome::Enum::Changed { Text, .. } => {

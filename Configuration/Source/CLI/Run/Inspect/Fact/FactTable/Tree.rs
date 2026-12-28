@@ -33,6 +33,7 @@ pub fn Fn(
 
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
 ) -> Result<usize, String> {
+
 	let PromptLocations:Vec<Store::Upstream::PromptLocation::Type> = Outcome
 		.PromptLocations
 		.iter()

@@ -17,6 +17,7 @@ pub(super) fn Fn(
 
 	Refused:&mut Vec<String>,
 ) {
+
 	match Outcome {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
 			*Current = std::borrow::Cow::Owned(Each);

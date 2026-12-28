@@ -1,6 +1,7 @@
 /// Declared API functions from a schema model become declared surface rows.
 #[test]
 pub fn Fn() {
+
 	let Model = LibraryRest::Schema::Shape::Model::Struct {
 		Interfaces:Vec::new(),
 
@@ -22,6 +23,7 @@ pub fn Fn() {
 
 				Returns:String::from("Thenable<TextDocument>"),
 			},
+
 			LibraryRest::Schema::API::Struct {
 				Namespace:String::from("workspace"),
 
@@ -35,6 +37,7 @@ pub fn Fn() {
 
 						Optional:false,
 					},
+
 					LibraryRest::Schema::Shape::API_Param::Struct {
 						Name:String::from("options"),
 
@@ -75,11 +78,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Row.Signature,
+
 		"openTextDocument(uri: Uri): Thenable<TextDocument>"
 	);
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

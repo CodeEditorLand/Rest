@@ -141,8 +141,6 @@ pub mod Mangle;
 
 pub mod NLS;
 
-pub mod Patch;
-
 pub mod Plan;
 
 pub mod Policy;

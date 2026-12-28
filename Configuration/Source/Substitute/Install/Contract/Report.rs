@@ -3,6 +3,7 @@
 /// What one install run wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Modules whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

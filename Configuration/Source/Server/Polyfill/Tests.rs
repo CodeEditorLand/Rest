@@ -28,6 +28,7 @@ const IPCRenderer:&str = include_str!("../../Rewrite/Polyfill/IPCRenderer.ts");
 
 #[test]
 fn InstallEventCarriesLocalAndProfileLocation() {
+
 	assert!(IPCRenderer.contains("function MapInstallExtensionsEvent"));
 
 	assert!(IPCRenderer.contains("Result.local = Obj.local"));
@@ -43,6 +44,7 @@ fn InstallEventCarriesLocalAndProfileLocation() {
 
 #[test]
 fn UninstallEventCarriesProfileLocation() {
+
 	let Start = IPCRenderer
 		.find("function MapUninstallExtensionEvent")
 		.expect("MapUninstallExtensionEvent is declared");
@@ -60,11 +62,13 @@ fn UninstallEventCarriesProfileLocation() {
 
 #[test]
 fn NoExtensionEventSendsUndefinedProfileLocation() {
+
 	assert!(!IPCRenderer.contains("profileLocation: undefined"));
 }
 
 #[test]
 fn RunActionReplyIsOwnedByCommandBridge() {
+
 	let Start = IPCRenderer
 		.find("private registerRunActionListener(")
 		.expect("registerRunActionListener is declared");

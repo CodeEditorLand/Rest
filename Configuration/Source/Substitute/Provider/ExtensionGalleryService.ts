@@ -179,12 +179,14 @@ import {
 const AssetFetchTimeoutMs = 30_000;
 
 function _decorateParam(paramIndex, decorator) {
+
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
+
 	const Count = arguments.length;
 
 	let Result =
@@ -192,6 +194,7 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
+
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -224,6 +227,7 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const FindInvoke = () => {
+
 	const Land = globalThis;
 
 	const Host = Land.__LAND_HOST__;
@@ -239,6 +243,7 @@ const FindInvoke = () => {
 
 /** Invoke one Mountain method through `MountainIPCInvoke`. */
 const MountainInvoke = async (Method, Params) => {
+
 	const Invoke = FindInvoke();
 
 	if (!Invoke) {
@@ -260,6 +265,7 @@ const HasHostInvoke = () => typeof FindInvoke() === "function";
 
 /** The extension's `publisher.name` identifier, from either shape. */
 const IdentifierOf = (Value) => {
+
 	if (!Value) return undefined;
 
 	if (typeof Value === "string") return Value;
@@ -273,6 +279,7 @@ const IdentifierOf = (Value) => {
 
 /** The gallery item link: the product's item page, else the build-generated gallery's, else the editor's extension URI. */
 const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
+
 	const Generated = (globalThis as any).__LAND_EXTENSIONS_GALLERY__;
 
 	const Configured =
@@ -298,6 +305,7 @@ const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
 
 /** The canonical VS Code `SortBy` spelling for one requested sort, or "". */
 const NormalizeSortBy = (SortBy) => {
+
 	if (typeof SortBy !== "string") return "";
 
 	switch (
@@ -347,6 +355,7 @@ const NormalizeSortBy = (SortBy) => {
 
 /** The `Ascending`/`Descending` spelling of one requested sort order, or "". */
 const NormalizeSortOrder = (SortOrder) => {
+
 	if (typeof SortOrder === "number") {
 		if (SortOrder === 1) return "Ascending";
 
@@ -372,6 +381,7 @@ const NormalizeSortOrder = (SortOrder) => {
 
 /** The category named by a `category:<value>` term in search text, or "". */
 const CategoryOf = (Text) => {
+
 	if (typeof Text !== "string") return "";
 
 	const Match = Text.match(/\bcategory:("([^"]*)"|([^"]\S*))(\s+|\b|$)/i);
@@ -383,6 +393,7 @@ const CategoryOf = (Text) => {
 
 /** The target platform named by one gallery extension envelope, or "". */
 const TargetPlatformOf = (Extension) => {
+
 	const Value =
 		Extension?.properties?.targetPlatform ?? Extension?.targetPlatform;
 
@@ -391,6 +402,7 @@ const TargetPlatformOf = (Extension) => {
 
 /** Whether a version string carries a semver pre-release suffix. */
 const VersionIsPreRelease = (Version) => {
+
 	if (typeof Version !== "string" || Version.length === 0) return false;
 
 	return Version.split("+")[0].includes("-");
@@ -398,6 +410,7 @@ const VersionIsPreRelease = (Version) => {
 
 /** The `{ version, date }` product identity the engine checks use, or `undefined`. */
 const ProductVersionOption = (ProductService) => {
+
 	const Version = ProductService?.version;
 
 	if (typeof Version !== "string" || Version.length === 0) {
@@ -408,6 +421,7 @@ const ProductVersionOption = (ProductService) => {
 
 	return typeof Date === "string" && Date.length > 0
 		? { date: Date, version: Version }
+
 		: { version: Version };
 };
 
@@ -420,6 +434,7 @@ const DownloadKey = (Identifier, Version, TargetPlatform) =>
  * returns) onto the workbench's `IGalleryExtension`.
  */
 const ToGalleryExtension = (Raw, ProductService) => {
+
 	if (!Raw || typeof Raw !== "object") return undefined;
 
 	const Identifier = Raw.identifier ?? {};
@@ -591,6 +606,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 
 			signature: Signature
 				? { fallbackUri: Signature, uri: Signature }
+
 				: null,
 		},
 
@@ -654,6 +670,7 @@ const ToGalleryExtension = (Raw, ProductService) => {
 };
 
 let AbstractExtensionGalleryService = class AbstractExtensionGalleryService extends NativeExtensionGalleryService {
+
 	constructor(
 		storageService,
 
@@ -766,6 +783,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 						compatible: options?.compatible === true,
 
 						exclude: Array.isArray(options?.exclude)
+
 							? options.exclude
 							: undefined,
 
@@ -893,6 +911,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Groups =
 			Options.queryAllVersions === true && IDs.length > 1
 				? IDs.map((Each) => [Each])
+
 				: [IDs];
 
 		try {
@@ -944,6 +963,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		}
 
 		const Platforms = Array.isArray(extension?.allTargetPlatforms)
+
 			? extension.allTargetPlatforms
 			: [TargetPlatform.UNIVERSAL];
 
@@ -1021,6 +1041,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 				productVersion,
 			)
 		)
+
 			return extension;
 
 		const Allowed = this.landAllowedExtensionsService;
@@ -1249,6 +1270,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 					),
 				)
 			)
+
 				return false;
 
 			// Mountain already filtered `engines.vscode` when `compatible` is
@@ -1426,6 +1448,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Controller =
 			typeof AbortController === "function"
 				? new AbortController()
+
 				: undefined;
 
 		let Subscription;
@@ -1615,6 +1638,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		const Controller =
 			typeof AbortController === "function"
 				? new AbortController()
+
 				: undefined;
 
 		let Subscription;
@@ -1754,6 +1778,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			const Controller =
 				typeof AbortController === "function"
 					? new AbortController()
+
 					: undefined;
 
 			if (
@@ -1815,6 +1840,7 @@ AbstractExtensionGalleryService = _decorate(
 );
 
 let ExtensionGalleryService = class ExtensionGalleryService extends AbstractExtensionGalleryService {
+
 	constructor(
 		storageService,
 
@@ -1887,6 +1913,7 @@ ExtensionGalleryService = _decorate(
 );
 
 let ExtensionGalleryServiceWithNoStorageService = class ExtensionGalleryServiceWithNoStorageService extends AbstractExtensionGalleryService {
+
 	constructor(
 		requestService,
 

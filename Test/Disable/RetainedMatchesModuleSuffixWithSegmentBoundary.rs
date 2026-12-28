@@ -4,6 +4,7 @@
 /// boundary.
 #[test]
 pub fn Fn() {
+
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
 	let Issue = Witness
@@ -16,6 +17,7 @@ pub fn Fn() {
 
 	assert!(
 		LibraryRest::Disable::Retained::Fn(Issue),
+
 		"the leading-slash policy suffix must withhold the un-slashed witness module"
 	);
 
@@ -27,6 +29,7 @@ pub fn Fn() {
 
 	assert!(
 		LibraryRest::Disable::Retained::Fn(&Slashed),
+
 		"a selection carrying a leading slash must be withheld too"
 	);
 
@@ -40,6 +43,7 @@ pub fn Fn() {
 
 	assert!(
 		!LibraryRest::Disable::Retained::Fn(&Tail),
+
 		"a module sharing only the tail without a segment boundary must not be retained"
 	);
 }

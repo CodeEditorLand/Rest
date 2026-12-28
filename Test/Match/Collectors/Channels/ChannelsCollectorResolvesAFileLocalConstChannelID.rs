@@ -1,6 +1,7 @@
 /// A channel id held in a file-local const resolves to its string value.
 #[test]
 pub fn Fn() {
+
 	let Source = "const CHANNEL_ID = \
 	              'myChannel';\nserver.registerChannel(CHANNEL_ID, new \
 	              MyChannel());";
@@ -9,7 +10,9 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -17,6 +20,7 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Channels::From::Fn(
 		Source,
+
 		&Parsed.program,
 	);
 
@@ -24,10 +28,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows[0].ID, "myChannel",
+
 		"the identifier channel id resolves through the file-local const"
 	);
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

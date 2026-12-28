@@ -5,6 +5,7 @@
 /// and both variants coexist in one tree.
 #[test]
 fn search_browser_provider_rewritten_once() {
+
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-search-browser-rewrite-{}", std::process::id()));
 
@@ -26,7 +27,9 @@ fn search_browser_provider_rewritten_once() {
 
 	assert_eq!(
 		First.Written.len(),
+
 		2,
+
 		"both search registrations are rewritten from one compiled shim"
 	);
 
@@ -39,7 +42,9 @@ fn search_browser_provider_rewritten_once() {
 			Text.contains("MountainSearchService")
 				&& Text.contains("search:findInFiles")
 				&& Text.contains("search:findFiles"),
+
 			"provider registered in {}",
+
 			Path.display()
 		);
 	}
@@ -57,7 +62,9 @@ fn search_browser_provider_rewritten_once() {
 
 	assert_eq!(
 		BrowserText.trim_end(),
+
 		ElectronText.trim_end(),
+
 		"both flavours carry the same compiled shim bytes"
 	);
 
@@ -66,12 +73,16 @@ fn search_browser_provider_rewritten_once() {
 
 /// The upstream browser search registration shape.
 fn BrowserOriginal() -> String {
+
 	[
 		"import { InstantiationType, registerSingleton } from \
 		 \"../../../../platform/instantiation/common/extensions.js\";",
 		"import { ISearchService } from \"../common/search.js\";",
+
 		"import { SearchService } from \"../common/searchService.js\";",
+
 		"export class RemoteSearchService extends SearchService {}",
+
 		"registerSingleton(ISearchService, RemoteSearchService, \
 		 InstantiationType.Delayed);",
 	]

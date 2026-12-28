@@ -17,6 +17,7 @@
 /// Implementation detail: `Source` is the walk's own carrier, used only by
 /// `With`.
 pub(super) struct Struct {
+
 	pub(super) Path:std::path::PathBuf,
 
 	pub(super) Relative:String,

@@ -48,6 +48,7 @@ const Lock_Stale:Duration = Duration::from_secs(3600);
 
 /// One in-progress staged fact generation.
 pub struct Stage {
+
 	Final:PathBuf,
 
 	Staging:PathBuf,
@@ -66,6 +67,7 @@ pub struct Stage {
 /// Returns a message when the lock cannot be taken before the wait deadline or
 /// the staging directory cannot be created.
 pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
+
 	std::fs::create_dir_all(Final)
 		.map_err(|Why| format!("fact dir {}: {Why}", Final.display()))?;
 
@@ -78,8 +80,11 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 			Ok(mut File) => {
 				let _ = writeln!(
 					File,
+
 					"pid={} at={}",
+
 					std::process::id(),
+
 					SystemTime::now()
 						.duration_since(UNIX_EPOCH)
 						.map(|Each| Each.as_secs())
@@ -117,6 +122,7 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 			Err(Why) => {
 				return Err(format!(
 					"fact generation lock {}: {Why}",
+
 					Lock.display()
 				));
 			},
@@ -151,6 +157,7 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 }
 
 impl Stage {
+
 	/// The staging directory every fact writer receives.
 	pub fn Dir(&self) -> &Path { &self.Staging }
 
@@ -172,8 +179,11 @@ impl Stage {
 
 		let Snapshot = super::Manifest::Commit_From(
 			&self.Staging,
+
 			&Land_Root,
+
 			Scanned,
+
 			Skipped,
 		)?;
 
@@ -202,6 +212,7 @@ impl Stage {
 
 			Hosted::File::WriteChangedAtomic::Fn(
 				&self.Final.join(Name),
+
 				&Text,
 			)?;
 		}
@@ -210,6 +221,7 @@ impl Stage {
 		// staged table is in place. No `manifest.json` file is written.
 		Store::Upstream::FactSnapshot::Write_Manifest(
 			&self.Store_Path,
+
 			&Snapshot,
 		)
 		.map_err(|Why| format!("fact snapshot row: {Why}"))?;
@@ -221,6 +233,7 @@ impl Stage {
 }
 
 impl Drop for Stage {
+
 	fn drop(&mut self) {
 		let _ = std::fs::remove_dir_all(&self.Staging);
 

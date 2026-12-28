@@ -10,6 +10,7 @@
 /// upstream provider path.
 const Owned:&[&str] = &[
 	"vs/workbench/services/search/electron-browser/searchService.js",
+
 	"vs/workbench/services/search/browser/searchService.js",
 ];
 
@@ -23,6 +24,7 @@ const Owned:&[&str] = &[
 /// replaces the file. A module that is absent from the tree (for example the
 /// browser module in an Electron-only tree) is skipped without a report row.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -38,6 +40,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 /// Rewrite one owned module when it exists under `Root`.
 fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
+
 	let Path = Root.join(Module);
 
 	let Ok(Text) = std::fs::read_to_string(&Path) else {
@@ -96,10 +99,12 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 }
 
 struct Finder {
+
 	Found:bool,
 }
 
 impl<'a> Visit<'a> for Finder {
+
 	fn visit_call_expression(
 		&mut self,
 

@@ -4,6 +4,7 @@
 /// Sky's installer answers them through the delegate.
 #[test]
 pub fn Fn() {
+
 	let Accessor = include_str!(
 		"../../Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
 	);
@@ -28,12 +29,15 @@ pub fn Fn() {
 
 	assert!(
 		Accessor.contains("Object.create(MainThreadLanguages.prototype)"),
+
 		"the delegate reuses the upstream prototype instead of reimplementing tokenization"
 	);
 
 	for Field in [
 		"Delegate._languageService = LanguageService;",
+
 		"Delegate._modelService = ModelService;",
+
 		"Delegate._textMateService = TextMateService;",
 	] {
 		assert!(Accessor.contains(Field), "delegate wiring missing: {Field}");
@@ -41,6 +45,7 @@ pub fn Fn() {
 
 	assert!(
 		Accessor.contains("get MainThreadLanguages()"),
+
 		"the accessor publishes the lazy MainThreadLanguages delegate on __CEL_SERVICES__"
 	);
 
@@ -60,6 +65,7 @@ pub fn Fn() {
 		Upstream.contains(
 			"this._textMateService.createTokenizer(resolvedLanguageId)"
 		),
+
 		"the upstream implementation owns TextMate tokenization"
 	);
 
@@ -83,10 +89,12 @@ pub fn Fn() {
 
 	for Wire in [
 		"(\"computeFullSyntaxHighlighting\", Route::ComputeFullSyntaxHighlighting)",
+
 		"(\"tokensAtPosition\", Route::TokensAtPosition)",
 	] {
 		assert!(
 			Routes.contains(Wire),
+
 			"the explicit route table is missing: {Wire}"
 		);
 	}
@@ -101,11 +109,13 @@ pub fn Fn() {
 
 	assert!(
 		Compute.contains("\"sky://language/computeFullSyntaxHighlighting\""),
+
 		"the compute handler awaits Sky's compute channel"
 	);
 
 	assert!(
 		Tokens.contains("\"sky://language/tokensAtPosition\""),
+
 		"the token handler awaits Sky's token channel"
 	);
 

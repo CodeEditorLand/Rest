@@ -4,6 +4,7 @@
 /// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the
 /// file-local string constants those calls may name.
 pub(crate) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) File:&'a str,

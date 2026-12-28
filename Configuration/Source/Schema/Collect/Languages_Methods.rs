@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> Result<Vec<Method>, String> {
+
 	let mut Methods:Vec<Method> = Vec::new();
 
 	for Property in &Object.properties {
@@ -21,9 +22,13 @@ pub(crate) fn Fn(
 
 				let mut Each = Method_From(
 					&Name,
+
 					"languages",
+
 					&MethodProperty.value.params,
+
 					MethodProperty.value.return_type.as_deref(),
+
 					Text,
 				)?;
 
@@ -51,9 +56,13 @@ pub(crate) fn Fn(
 					Expression::ArrowFunctionExpression(Arrow) => {
 						let mut Each = Method_From(
 							&Name,
+
 							"languages",
+
 							&Arrow.params,
+
 							Arrow.return_type.as_deref(),
+
 							Text,
 						)?;
 
@@ -70,9 +79,13 @@ pub(crate) fn Fn(
 					Expression::FunctionExpression(Function) => {
 						let mut Each = Method_From(
 							&Name,
+
 							"languages",
+
 							&Function.params,
+
 							Function.return_type.as_deref(),
+
 							Text,
 						)?;
 
@@ -102,6 +115,7 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -142,6 +156,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

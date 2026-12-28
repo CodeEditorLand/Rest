@@ -1,4 +1,5 @@
 (m, o, a) => {
+
 	const f = (s) =>
 		a.length === 0
 			? s

@@ -16,6 +16,7 @@
 /// Re-emit the Element's projections from the store (or from the generated
 /// `Generated/Fact` tree when `Knowledge.redb` is absent, R17).
 pub fn Fn(Store:&str) {
+
 	// R17: `Model::Emit` skips its Requirement/Receipt store rows when the
 	// store file is absent and reads the projections from the generated fact
 	// tree, so the projections are still re-emitted without creating a store.
@@ -25,6 +26,7 @@ pub fn Fn(Store:&str) {
 		.unwrap_or_else(|_| String::from("working-tree"));
 
 	match crate::Model::Emit(std::path::Path::new(Store), ElementDir, &Revision)
+
 	{
 		Ok(Paths) => {
 			for At in Paths {

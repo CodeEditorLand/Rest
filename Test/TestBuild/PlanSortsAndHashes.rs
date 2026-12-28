@@ -6,6 +6,7 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -44,6 +45,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Test.Source_SHA256,
+
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Test.Path).unwrap())
 	);
 
@@ -82,11 +84,13 @@ pub fn Fn() {
 			.Entries
 			.iter()
 			.any(|Each| Each.Relative.contains("integrationTest")),
+
 		"integration tests are excluded"
 	);
 
 	assert!(
 		!Plan.Entries.iter().any(|Each| Each.Relative.contains("node_modules")),
+
 		"node_modules is excluded"
 	);
 

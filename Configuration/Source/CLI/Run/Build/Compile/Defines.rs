@@ -13,6 +13,7 @@
 
 /// Turn `KEY=VALUE` define arguments into fold rules.
 pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::Struct> {
+
 	Define
 		.iter()
 		.filter_map(|Each| {

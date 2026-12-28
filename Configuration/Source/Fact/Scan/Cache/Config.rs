@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Hosted::FactScan::Configuration::Struct` — whether the cache is
-//!   enabled, its `Directory`, its byte budget (`0` disables pruning), the
-//!   collector version every key carries, and the scan thread count (`0` = the
-//!   process-wide rayon pool).
+//! - `Hosted::FactScan::Configuration::Struct` is the shared configuration
+//!   type: whether the cache is enabled, its `Directory`, its byte budget (`0`
+//!   disables pruning), the collector version every key carries, and the scan
+//!   thread count (`0` = the process-wide rayon pool).
 //! - `From_Env::Fn()`: resolves the gate and every override from the
 //!   environment with safe defaults: off, `<configured target>/fact-cache`, 512
 //!   MiB, the collector version and the global rayon pool.
@@ -21,13 +21,3 @@
 //!   the scan.
 
 pub mod From_Env;
-
-pub use Hosted::FactScan::Configuration::{
-	Default_Max_Bytes,
-	Directory_Env,
-	Gate_Env,
-	Max_Bytes_Env,
-	Max_Threads,
-	Struct,
-	Threads_Env,
-};

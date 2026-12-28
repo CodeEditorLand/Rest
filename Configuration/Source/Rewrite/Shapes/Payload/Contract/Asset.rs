@@ -3,6 +3,7 @@
 /// One standalone stylesheet asset Rest emits into the compiled workbench
 /// tree beside the upstream media sheets.
 pub(crate) struct Struct {
+
 	/// The asset name; the live override file is `Style/<Name>.css`.
 	pub(crate) Name:&'static str,
 

@@ -26,9 +26,10 @@
 
 /// Prune the cache directory to its byte budget.
 pub fn Fn(
-	Config:&super::super::Config::Struct,
+	Config:&Hosted::FactScan::Configuration::Struct,
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {
+
 	Hosted::FactScan::Store::Prune::Fn(Config, Clock)
 }

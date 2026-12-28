@@ -24,12 +24,18 @@ pub fn Fn(
 
 	Enums_SHA256:&str,
 ) -> String {
+
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
+
 		"contribution",
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		&[Kinds_SHA256, Enums_SHA256],
 	)
 }

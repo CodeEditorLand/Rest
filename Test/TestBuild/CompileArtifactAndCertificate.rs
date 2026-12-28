@@ -7,6 +7,7 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -26,10 +27,15 @@ pub fn Fn() {
 
 	let Summary = Run::Fn_With(
 		&Target_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("build-time test import");
@@ -47,7 +53,9 @@ pub fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(Target.join("out/vs/base/common/product.js"))
 			.expect("product file"),
+
 		"product\n",
+
 		"the test stage never touches a product module"
 	);
 
@@ -57,6 +65,7 @@ pub fn Fn() {
 
 	assert!(
 		Target.join("out/vs/x/test/common/a.test.js.map").is_file(),
+
 		"test module has a source map"
 	);
 
@@ -64,11 +73,13 @@ pub fn Fn() {
 
 	assert!(
 		!Target.join("out/vs/x/test/common/skip.integrationTest.js").exists(),
+
 		"integration tests are not part of the unit stage"
 	);
 
 	assert!(
 		!Target.join("out/vs/x/test/common/fixtures/widget.js").exists(),
+
 		"a fixture .tsx is carried verbatim"
 	);
 
@@ -77,6 +88,7 @@ pub fn Fn() {
 			Target.join("out/vs/x/test/common/fixtures/widget.tsx")
 		)
 		.expect("carried fixture"),
+
 		"export const Widget = () => <div />;\n"
 	);
 
@@ -85,21 +97,25 @@ pub fn Fn() {
 
 	assert!(
 		Compiled.contains("_LOAD_CSS_WORKER"),
+
 		"CSS import is rewritten by the shared Realize pass: {Compiled}"
 	);
 
 	assert!(
 		!Compiled.contains("import './a.css'"),
+
 		"the bare CSS import is gone"
 	);
 
 	assert!(
 		Compiled.contains("__LAND_STATIC_BLOCK_SELF_REF__"),
+
 		"static block self-reference is rewritten"
 	);
 
 	assert!(
 		!Compiled.contains("__LAND_PAYLOAD__"),
+
 		"no product payload is injected into tests"
 	);
 
@@ -109,11 +125,13 @@ pub fn Fn() {
 
 	assert!(
 		!Helper_Compiled.contains(": number"),
+
 		"types are stripped at build time: {Helper_Compiled}"
 	);
 
 	assert!(
 		!Compiled.contains(": number"),
+
 		"the test module has no TypeScript annotation: {Compiled}"
 	);
 
@@ -141,6 +159,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Module["provenance"]["sourceSHA256"],
+
 		Hosted::Digest::Bytes::Fn(
 			&std::fs::read(Upstream.join("src/vs/x/test/common/a.test.ts"))
 				.unwrap()
@@ -149,6 +168,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Module["provenance"]["outputSHA256"],
+
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Test_Output).unwrap())
 	);
 
@@ -162,6 +182,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Manifest["build"]["certificate"],
+
 		Program::Certificate_Relative_Out
 	);
 
@@ -193,7 +214,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Outputs,
+
 		vec!["vs/x/test/common/a.test.js", "vs/x/test/common/helper.js"],
+
 		"modules are sorted by output"
 	);
 
@@ -204,6 +227,7 @@ pub fn Fn() {
 			Output.ends_with(".js")
 				|| Output.ends_with(".mjs")
 				|| Output.ends_with(".cjs"),
+
 			"module output is JavaScript: {Output}"
 		);
 
@@ -213,6 +237,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Each["outputSHA256"],
+
 			Hosted::Digest::Bytes::Fn(
 				&std::fs::read(Target.join("out").join(Output)).unwrap()
 			)
@@ -225,6 +250,7 @@ pub fn Fn() {
 			.expect("fixtures")
 			.iter()
 			.any(|Each| Each["path"] == "vs/x/test/common/a.css"),
+
 		"carried CSS is a fixture"
 	);
 
@@ -234,6 +260,7 @@ pub fn Fn() {
 			.expect("harness")
 			.iter()
 			.any(|Each| Each["name"] == "vendor/mocha.js"),
+
 		"harness assets are hashed"
 	);
 
@@ -246,6 +273,7 @@ pub fn Fn() {
 
 	let Certificate = Hosted::Certificate::Read(
 		&Target,
+
 		Program::Certificate_Relative_Target,
 	)
 	.expect("certificate parses");
@@ -258,10 +286,15 @@ pub fn Fn() {
 
 	let Fresh = Artifact::Verify_Freshness(
 		&Certificate,
+
 		&Target_Text,
+
 		&Source_Text,
+
 		&LibraryRest::Test::Stage::Harness::Source(),
+
 		&Summary.Config_Digest,
+
 		&Summary.Defines_Digest,
 	);
 
@@ -281,6 +314,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Certificate.Metadata["artifactDigest"],
+
 		serde_json::json!(Summary.Artifact_Digest.clone())
 	);
 
@@ -290,6 +324,7 @@ pub fn Fn() {
 
 	assert!(
 		Certificate.Invariants.iter().all(|Each| Each.Ok),
+
 		"every invariant holds"
 	);
 
@@ -305,11 +340,13 @@ pub fn Fn() {
 			.Outputs
 			.iter()
 			.all(|Each| !Each.Path.contains("product.js")),
+
 		"the product module is not claimed as a test output"
 	);
 
 	assert_eq!(
 		Summary.Certificate_Digest,
+
 		Hosted::Digest::Bytes::Fn(
 			&std::fs::read(&Certificate_At).expect("certificate bytes")
 		)

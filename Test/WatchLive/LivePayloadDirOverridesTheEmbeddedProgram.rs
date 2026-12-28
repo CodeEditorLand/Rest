@@ -1,6 +1,7 @@
 /// The live payload directory overrides the embedded program and clears back.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Payload = Directory
@@ -36,7 +37,9 @@ pub fn Fn() {
 			.expect("entry exists")
 			.Program
 			.as_ref(),
+
 		"console.log('live payload');\n",
+
 		"the live file is used"
 	);
 
@@ -47,7 +50,9 @@ pub fn Fn() {
 			.expect("polyfill entry exists")
 			.Program
 			.as_ref(),
+
 		"console.log('live polyfill');\n",
+
 		"the live polyfill bundle is read from the payload dir"
 	);
 
@@ -67,6 +72,7 @@ pub fn Fn() {
 			.Program
 			.as_ref()
 			!= "console.log('live payload');\n",
+
 		"the embedded program returns when the live dir is unset"
 	);
 
@@ -77,7 +83,9 @@ pub fn Fn() {
 			.expect("polyfill entry exists")
 			.Program
 			.as_ref(),
+
 		"",
+
 		"polyfills are not embedded; a missing payload dir leaves them empty"
 	);
 }
@@ -85,6 +93,7 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
+
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

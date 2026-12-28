@@ -3,6 +3,7 @@
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
+
 	/// The whole module (for `Prepend`).
 	Module,
 
@@ -51,4 +52,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

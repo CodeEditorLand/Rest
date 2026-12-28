@@ -18,11 +18,13 @@
 
 /// Publish the `Tree` artefact.
 pub fn Fn(Store:&str) {
+
 	// R17: the digest is recorded only when the legacy store path is enabled
 	// (`LAND_STORE_LEGACY=1`) and the store exists - nothing is created
 	// otherwise.
 	if !(crate::Model::Fact::Legacy::Fn()
 		&& std::path::Path::new(Store).is_file())
+
 	{
 		println!(
 			"published	store legacy disabled or absent ({Store}); Rest Tree \
@@ -57,14 +59,19 @@ pub fn Fn(Store:&str) {
 
 	match Store::Runtime::Publish::Fn(
 		std::path::Path::new(Store),
+
 		"Rest",
+
 		"Tree",
+
 		&At,
+
 		&Variant,
 	) {
 		Ok(Published) => {
 			println!(
 				"published {} {} digest {}",
+
 				Published.Element, Published.Kind, Published.Digest
 			)
 		},

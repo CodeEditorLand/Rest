@@ -2,6 +2,7 @@
 
 /// Slices a source span with whitespace collapsed.
 pub fn Fn(Text:&str, Span:Syntactic::TypeScript::Oxc::Span) -> String {
+
 	let Start = (Span.start as usize).min(Text.len());
 
 	let End = (Span.end as usize).min(Text.len());
@@ -20,6 +21,7 @@ pub fn Fn(Text:&str, Span:Syntactic::TypeScript::Oxc::Span) -> String {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -60,4 +62,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

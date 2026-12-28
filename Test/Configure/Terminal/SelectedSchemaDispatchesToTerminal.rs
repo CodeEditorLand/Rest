@@ -2,6 +2,7 @@
 /// `Configure::Selected::Fn`.
 #[test]
 pub fn Fn() {
+
 	let Selections = [Configure::Selection::Struct {
 		Subject:Configure::Subject::Enum::Schema,
 
@@ -13,7 +14,9 @@ pub fn Fn() {
 
 	let Outcome = Configure::Selected::Fn(
 		&Selections,
+
 		"vs/workbench/contrib/terminal/common/terminalConfiguration.js",
+
 		Schema,
 	)
 	.expect("the module parses")

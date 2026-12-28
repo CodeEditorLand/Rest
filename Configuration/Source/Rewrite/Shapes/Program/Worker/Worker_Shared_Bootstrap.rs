@@ -3,14 +3,18 @@
 /// The shared-worker bootstrap for one entry (from
 /// `Worker/SharedBootstrap.ts`).
 pub fn Fn(Entry:&str) -> String {
+
 	let Lines = Script_Lines(
 		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+
 		Entry,
+
 		&[],
 	);
 
 	Fill_Scripts(
 		&Live("Worker/SharedBootstrap", Program!("Worker/SharedBootstrap")),
+
 		&Lines,
 	)
 }

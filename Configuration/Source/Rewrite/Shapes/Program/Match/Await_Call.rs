@@ -4,6 +4,7 @@
 pub(crate) fn Fn<'a, 'b>(
 	Init:&'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
+
 	match Init {
 		Expression::AwaitExpression(Await) => {
 			match &Await.argument {
@@ -36,4 +37,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

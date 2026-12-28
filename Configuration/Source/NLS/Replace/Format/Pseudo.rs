@@ -19,6 +19,7 @@
 
 /// Apply `_format`'s pseudo-localization transform to one formatted message.
 pub fn Fn(Message:&str) -> String {
+
 	let mut Out = String::with_capacity(Message.len() + 2);
 
 	Out.push('\u{FF3B}');

@@ -7,11 +7,14 @@
 /// scanned by hand; a comment-only program returns the empty slice. A program
 /// that does not parse is returned with only leading whitespace removed.
 pub(crate) fn Fn(Program:&str) -> &str {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Program,
+
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -52,4 +55,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

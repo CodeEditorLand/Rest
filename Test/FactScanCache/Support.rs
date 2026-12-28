@@ -35,6 +35,7 @@ pub const SYMBOL_FILES:usize = 3;
 
 /// One isolated scratch tree.
 pub struct Scratch {
+
 	pub Root:PathBuf,
 
 	pub Src:PathBuf,
@@ -43,10 +44,12 @@ pub struct Scratch {
 }
 
 impl Scratch {
+
 	/// Create an empty scratch tree.
 	pub fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir().join(format!(
 			"land-fact-scan-cache-{Name}-{}",
+
 			std::process::id()
 		));
 
@@ -95,8 +98,8 @@ impl Scratch {
 
 	/// The test cache configuration: explicit directory and version, pruning
 	/// disabled, global pool.
-	pub fn Config(&self, Enabled:bool) -> Cache::Config::Struct {
-		Cache::Config::Struct {
+	pub fn Config(&self, Enabled:bool) -> Hosted::FactScan::Configuration::Struct {
+		Hosted::FactScan::Configuration::Struct {
 			Enabled,
 
 			Directory:self.Cache.clone(),
@@ -115,7 +118,7 @@ impl Scratch {
 
 		Kinds:&[Store::Knowledge::FactKind::Type],
 
-		Config:&Cache::Config::Struct,
+		Config:&Hosted::FactScan::Configuration::Struct,
 	) -> Outcome::Struct {
 		let Layout = self.Layout();
 
@@ -123,7 +126,7 @@ impl Scratch {
 	}
 
 	/// Run the scan with the default kinds and return the outcome snapshot.
-	pub fn Snapshot(&self, Config:&Cache::Config::Struct) -> String {
+	pub fn Snapshot(&self, Config:&Hosted::FactScan::Configuration::Struct) -> String {
 		let Kinds = Defaults::Fn();
 
 		Snapshot(&self.Run(&Kinds, Config))
@@ -131,13 +134,16 @@ impl Scratch {
 }
 
 impl Drop for Scratch {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// Write the standard five-module fixture tree.
 pub fn Populate(Scratch:&Scratch) {
+
 	Scratch.Write(
 		"vs/product/a.ts",
+
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
@@ -146,6 +152,7 @@ pub fn Populate(Scratch:&Scratch) {
 
 	Scratch.Write(
 		"vs/product/b.ts",
+
 		"import { ChannelIDs } from './a';\n\nexport const LOG_CHANNEL = \
 		 ChannelIDs.Log;\n\nexport function use():string {\n\treturn \
 		 LOG_CHANNEL;\n}\n",
@@ -153,11 +160,13 @@ pub fn Populate(Scratch:&Scratch) {
 
 	Scratch.Write(
 		"vs/product/c.ts",
+
 		"export function plain():number {\n\treturn 1;\n}\n",
 	);
 
 	Scratch.Write(
 		"vs/product/d.ts",
+
 		"export const enum State {\n\tReady = 'ready',\n\tBusy = 'busy',\n}\n\n\
 		 export const READY_STATE = 'ready';\n",
 	);
@@ -167,6 +176,7 @@ pub fn Populate(Scratch:&Scratch) {
 
 /// Serialize every table of an outcome (not `Stats`) for byte comparison.
 pub fn Snapshot(Outcome:&Outcome::Struct) -> String {
+
 	serde_json::to_string(&serde_json::json!({
 		"Channels": &Outcome.Channels,
 		"Commands": &Outcome.Commands,
@@ -193,6 +203,7 @@ pub fn Snapshot(Outcome:&Outcome::Struct) -> String {
 
 /// Every file below `Dir`, recursively.
 pub fn Files(Dir:&Path) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	Visit(Dir, &mut Out);
@@ -201,6 +212,7 @@ pub fn Files(Dir:&Path) -> Vec<PathBuf> {
 }
 
 fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -218,10 +230,12 @@ fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Number of `.json` records below the cache's `records/` directory.
 pub fn Record_Count(Scratch:&Scratch) -> usize {
+
 	Files(&Scratch.Cache.join("records"))
 		.iter()
 		.filter(|Each| {
 			Each.extension().and_then(|Extension| Extension.to_str())
+
 				== Some("json")
 		})
 		.count()
@@ -229,10 +243,12 @@ pub fn Record_Count(Scratch:&Scratch) -> usize {
 
 /// Number of `.tmp` files below the cache's `records/` directory.
 pub fn Temp_Count(Scratch:&Scratch) -> usize {
+
 	Files(&Scratch.Cache.join("records"))
 		.iter()
 		.filter(|Each| {
 			Each.extension().and_then(|Extension| Extension.to_str())
+
 				== Some("tmp")
 		})
 		.count()
@@ -240,10 +256,12 @@ pub fn Temp_Count(Scratch:&Scratch) -> usize {
 
 /// The `.json` record whose text contains every `Needle`, if any.
 pub fn Record_Containing(Scratch:&Scratch, Needles:&[&str]) -> Option<PathBuf> {
+
 	Files(&Scratch.Cache.join("records"))
 		.into_iter()
 		.filter(|Each| {
 			Each.extension().and_then(|Extension| Extension.to_str())
+
 				== Some("json")
 		})
 		.find(|Each| {

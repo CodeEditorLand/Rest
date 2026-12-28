@@ -13,6 +13,7 @@
 /// Collect the string-valued enum members of one parsed program as
 /// `(Enum.Member, value)` pairs, in declaration order.
 pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
+
 	let mut Collector = Collector { Out:Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);

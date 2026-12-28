@@ -14,6 +14,7 @@
 /// arguments include `"allow-scripts"`) and the statement span is replaced
 /// through `Patch`.
 pub(crate) fn Fn(Text:&str) -> Step {
+
 	if Text.contains(Marker_Sandbox) {
 		return Step::Skipped;
 	}
@@ -22,7 +23,9 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		"webviewElement.js",
 	);
 
@@ -54,12 +57,15 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Replacement = format!(
 		"{}\nif (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {{ {} }}",
+
 		Sandbox_Comment(),
+
 		Expected
 	);
 
 	match Patch::Fn::Fn(
 		Text,
+
 		&[Patch::Edit::Struct {
 			End,
 
@@ -82,10 +88,12 @@ pub(crate) fn Fn(Text:&str) -> Step {
 }
 
 struct Finder {
+
 	Found:Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Finder {
+
 	fn visit_expression_statement(
 		&mut self,
 
@@ -94,6 +102,7 @@ impl<'a> Visit<'a> for Finder {
 		if self.Found.is_none() {
 			if let Expression::CallExpression(Call) = &It.expression {
 				if Is_Sandbox_Add(&Call.callee)
+
 					&& Call.arguments.iter().any(|Each| {
 						matches!(
 							Each,
@@ -113,6 +122,7 @@ impl<'a> Visit<'a> for Finder {
 }
 
 fn Is_Sandbox_Add(Callee:&Expression) -> bool {
+
 	let Expression::StaticMemberExpression(Add) = Callee else {
 		return false;
 	};

@@ -2,6 +2,7 @@
 
 /// Whether a destructuring pattern names the property at any depth.
 pub(crate) fn Fn(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
+
 	match Pattern {
 		BindingPattern::ObjectPattern(Object) => Object_Names(Object, Property),
 

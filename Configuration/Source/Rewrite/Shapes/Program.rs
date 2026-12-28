@@ -80,6 +80,7 @@ pub mod Macro;
 
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
+
 	Fn_Values(Text, Marker, Steps, &[])
 }
 
@@ -101,6 +102,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 pub(crate) use Macro::Program;
 
 use crate::{

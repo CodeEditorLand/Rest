@@ -1,12 +1,16 @@
 /// An open provider surface leaves a missing name `Unresolved`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Electron(),
+
 			&Surface("export class ElectronIPCMainProcessService {}\n"),
+
 			&Surface("export * from \"./m.js\";\n")
 		),
+
 		vec![Substitute::Infer::Gap::Struct {
 			Side:"Provider",
 
@@ -14,6 +18,7 @@ pub fn Fn() {
 
 			Resolution:Substitute::Infer::Resolution::Enum::Unresolved,
 		}],
+
 		"an open surface cannot prove a name absent, but it does not \
 		 establish it"
 	);

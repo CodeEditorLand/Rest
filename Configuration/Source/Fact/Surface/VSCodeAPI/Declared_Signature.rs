@@ -12,14 +12,18 @@
 
 /// Build the declared signature `name(params): returns` from one API entry.
 pub(super) fn Fn(API:&crate::Schema::API::Struct) -> String {
+
 	let Params = API
 		.Params
 		.iter()
 		.map(|Param| {
 			format!(
 				"{}{}: {}",
+
 				Param.Name,
+
 				if Param.Optional { "?" } else { "" },
+
 				Param.Type
 			)
 		})

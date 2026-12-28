@@ -24,6 +24,7 @@
 
 /// Typed outcome of one `Test::Build::Run::Fn` pass.
 pub struct Summary {
+
 	/// Runnable test modules (compiled TypeScript + carried JavaScript tests).
 	pub Tests:usize,
 

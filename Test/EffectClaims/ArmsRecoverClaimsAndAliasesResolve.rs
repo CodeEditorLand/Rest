@@ -3,6 +3,7 @@
 /// dotted aliases resolve.
 #[test]
 pub fn Fn() {
+
 	let Base = std::env::temp_dir()
 		.join(format!("effect-claims-{}", std::process::id()));
 
@@ -13,6 +14,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Domains.join("Probe.rs"),
+
 		r#"pub fn Matches(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Probe").contains(&MethodName)
 }
@@ -33,6 +35,7 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	std::fs::write(
 		LeafProbe.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("LeafProbe").contains(&MethodName)
 }
@@ -42,6 +45,7 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	std::fs::write(
 		LeafProbe.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"LeafProbe.Read" | "LeafProbe.Write" => Some(1),
@@ -72,7 +76,9 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	assert_eq!(
 		Probe,
+
 		vec![("Probe.Read", true), ("Probe.Write", false)],
+
 		"legacy arms build the claims and normalise the alias: {Rows:?}"
 	);
 
@@ -84,7 +90,9 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 
 	assert_eq!(
 		LeafProbe,
+
 		vec![("LeafProbe.Read", true), ("LeafProbe.Write", false)],
+
 		"leaf arms build the claims and normalise the alias: {Rows:?}"
 	);
 

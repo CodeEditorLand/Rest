@@ -10,6 +10,7 @@
 //! - Only a direct identifier receiver and a constant key are recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
+
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if Member.property.name.as_str() == "call" {
@@ -56,6 +57,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 										Source:format!(
 											"{}:{Line}",
+
 											self.Relative
 										),
 

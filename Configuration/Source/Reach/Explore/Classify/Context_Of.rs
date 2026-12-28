@@ -3,6 +3,7 @@
 /// The context a source file belongs to, by its first matching path
 /// segment; `browser/common` when none matches.
 pub fn Fn(Rel:&str) -> &'static str {
+
 	for Seg in Rel.split('/') {
 		match Seg {
 			"node" => return "node",

@@ -18,6 +18,7 @@
 
 /// Derive the extension rows from the pinned upstream tree.
 pub fn Fn(Paths:&Layout::Struct) -> Outcome {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
 
 	let mut Rows:Vec<Store::Interface::Extension::Type> = Vec::new();
@@ -30,8 +31,11 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	let Entries = R!(Take_Ok_Or(
 		std::fs::read_dir(&Root),
+
 		Each,
+
 		_,
+
 		return Outcome { Rows, Surfaces, Scanned, Skipped }
 	));
 
@@ -47,7 +51,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 				.file_name()
 				.and_then(|Each| Each.to_str())
 				.map(str::to_string),
+
 			Name,
+
 			{
 				continue;
 			}
@@ -83,6 +89,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		// MODULE_NOT_FOUND.
 		if let Some(Server) =
 			crate::Modules::Manifest::Read_At(&Directory.join("server"))
+
 		{
 			for Dependency in Dependencies_Of::Fn(&Server) {
 				if !Dependencies.contains(&Dependency) {
@@ -97,7 +104,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		Surfaces.extend(crate::Fact::Surface::Contribution::From(
 			&Parsed,
+
 			&ID,
+
 			&format!("extensions/{Name}/package.json"),
 		));
 
@@ -132,4 +141,5 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 use std::path::Path;
 
 use crate::Layout;
+
 use super::{Dependencies_Of, Outcome::Struct as Outcome};

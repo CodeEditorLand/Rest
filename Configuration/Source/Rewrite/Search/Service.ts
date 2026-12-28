@@ -81,12 +81,14 @@ import {
 import { SearchService } from "../common/searchService.js";
 
 function _decorateParam(paramIndex, decorator) {
+
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
+
 	const Count = arguments.length;
 
 	let Result =
@@ -98,6 +100,7 @@ function _decorate(decorators, target, key, desc) {
 
 						key,
 					))
+
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -170,6 +173,7 @@ const NextLandCorrelation = () =>
 
 /** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const LandHostInvoke = () => {
+
 	const Host = globalThis;
 
 	const Bridge = Host.__LAND_HOST__;
@@ -185,6 +189,7 @@ const LandHostInvoke = () => {
 
 /** Send a `Cancel` envelope for one correlation id; never awaits or throws. */
 const EmitLandCancel = (CorrelationID, Reason) => {
+
 	try {
 		const Invoke = LandHostInvoke();
 
@@ -216,6 +221,7 @@ const EmitLandCancel = (CorrelationID, Reason) => {
 
 /** Rejection shape for a provider call abandoned through its token. */
 const LandCancelled = () => {
+
 	const Error = new Error("Search cancelled");
 
 	Error.name = "Canceled";
@@ -228,6 +234,7 @@ const LandCancelled = () => {
  * before the reply, a cancel envelope names the id and the promise rejects.
  */
 const LandInvoke = (Method, Params, Token) => {
+
 	const Invoke = LandHostInvoke();
 
 	if (typeof Invoke !== "function") {
@@ -307,9 +314,11 @@ const LandInvoke = (Method, Params, Token) => {
 };
 
 const LandTextQuery = (Query) => {
+
 	const Pattern =
 		typeof Query.contentPattern === "string"
 			? { pattern: Query.contentPattern }
+
 			: Query.contentPattern || {};
 
 	return {
@@ -326,6 +335,7 @@ const LandTextQuery = (Query) => {
 };
 
 const LandTextOptions = (Query) => {
+
 	const Options = {};
 
 	const GlobKeys = (Expression) => {
@@ -373,6 +383,7 @@ const LandTextOptions = (Query) => {
 };
 
 const LandFileMatch = (Row) => {
+
 	const Match = new FileMatch(URI.parse(Row.resource));
 
 	for (const Entry of Row.matches ?? []) {
@@ -402,6 +413,7 @@ const LandFileMatch = (Row) => {
 };
 
 const LandSearchProvider = {
+
 	async textSearch(Query, OnProgress, Token) {
 		const Rows = await LandInvoke(
 			"search:findInFiles",
@@ -471,6 +483,7 @@ const LandSearchProvider = {
 };
 
 let MountainSearchService = class MountainSearchService extends SearchService {
+
 	constructor(
 		modelService,
 

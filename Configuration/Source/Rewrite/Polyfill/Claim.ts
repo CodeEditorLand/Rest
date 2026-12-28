@@ -15,6 +15,7 @@
 
 /** Claim `Key` on `window` for one install. */
 export function Claim(Key: string): boolean {
+
 	if (typeof window === "undefined") return false;
 
 	const Registry = window as unknown as Record<string, unknown>;

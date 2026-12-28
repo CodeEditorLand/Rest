@@ -11,6 +11,7 @@
 
 /// One workspace package that turbo's `prepublishOnly` task owns.
 pub struct Struct {
+
 	/// The package name from `package.json` (`@codeeditorland/sky`).
 	pub Name:String,
 

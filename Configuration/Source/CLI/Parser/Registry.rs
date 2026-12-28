@@ -34,6 +34,7 @@
 
 /// One long flag of the Rest command surface.
 pub struct Flag {
+
 	/// The long spelling without the leading `--`.
 	pub Name:&'static str,
 
@@ -55,6 +56,7 @@ pub struct Flag {
 }
 
 impl Flag {
+
 	/// Whether `Value` is accepted by the flag's closed set (case-insensitive
 	/// like the verb's own validation). A free-form flag accepts every value.
 	pub fn Accepts(&self, Value:&str) -> bool {
@@ -83,6 +85,7 @@ impl Flag {
 
 /// One flag as one verb uses it.
 pub struct Verb_Flag {
+
 	/// The shared flag row.
 	pub Flag:&'static Flag,
 
@@ -95,6 +98,7 @@ pub struct Verb_Flag {
 
 /// One Rest verb.
 pub struct Verb {
+
 	/// The command spelling.
 	pub Name:&'static str,
 
@@ -109,14 +113,17 @@ pub struct Verb {
 }
 
 const fn Required(Flag:&'static Flag) -> Verb_Flag {
+
 	Verb_Flag { Flag, Default:None, Required:true }
 }
 
 const fn Optional(Flag:&'static Flag) -> Verb_Flag {
+
 	Verb_Flag { Flag, Default:None, Required:false }
 }
 
 const fn Default_To(Flag:&'static Flag, Default:&'static str) -> Verb_Flag {
+
 	Verb_Flag { Flag, Default:Some(Default), Required:false }
 }
 
@@ -137,347 +144,553 @@ pub const Default_Shell:&str = "bash";
 
 /// The `--Root` flag.
 pub static Root:Flag = Flag {
+
 	Name:"Root",
+
 	Short:Some('R'),
+
 	Aliases:&["root"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Pattern` flag.
 pub static Pattern:Flag = Flag {
+
 	Name:"Pattern",
+
 	Short:None,
+
 	Aliases:&["pattern"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Exclude` flag.
 pub static Exclude:Flag = Flag {
+
 	Name:"Exclude",
+
 	Short:Some('E'),
+
 	Aliases:&["exclude"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:true,
 };
 
 /// The `--Parallel` flag.
 pub static Parallel:Flag = Flag {
+
 	Name:"Parallel",
+
 	Short:Some('P'),
+
 	Aliases:&["parallel"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Output` flag.
 pub static Output:Flag = Flag {
+
 	Name:"Output",
+
 	Short:Some('o'),
+
 	Aliases:&["output"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Input` flag.
 pub static Input:Flag = Flag {
+
 	Name:"Input",
+
 	Short:Some('i'),
+
 	Aliases:&["input"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Target` flag.
 pub static Target:Flag = Flag {
+
 	Name:"Target",
+
 	Short:None,
+
 	Aliases:&["target"],
+
 	Values:&[],
+
 	Suggestions:&[
 		"esnext", "es2022", "es2021", "es2020", "es2019", "es2018", "es2017",
+
 		"es2016", "es2015",
 	],
+
 	Multiple:false,
 };
 
 /// The `--Module` flag.
 pub static Module:Flag = Flag {
+
 	Name:"Module",
+
 	Short:None,
+
 	Aliases:&["module"],
+
 	Values:&[],
+
 	Suggestions:&[
 		"esmodule", "esm", "esnext", "es", "nodenext", "node16", "node18",
+
 		"node20", "commonjs", "amd", "umd", "none",
 	],
+
 	Multiple:false,
 };
 
 /// The `--SourceMaps` flag.
 pub static SourceMaps:Flag = Flag {
+
 	Name:"SourceMaps",
+
 	Short:None,
+
 	Aliases:&["sourcemaps", "source-maps"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--UseDefineForClassFields` flag.
 pub static UseDefineForClassFields:Flag = Flag {
+
 	Name:"UseDefineForClassFields",
+
 	Short:None,
+
 	Aliases:&["usedefineforclassfields", "use-define-for-class-fields"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--JSX` flag.
 pub static JSX:Flag = Flag {
+
 	Name:"JSX",
+
 	Short:None,
+
 	Aliases:&["jsx"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Minify` flag.
 pub static Minify:Flag = Flag {
+
 	Name:"Minify",
+
 	Short:None,
+
 	Aliases:&["minify"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Mangle` flag.
 pub static Mangle:Flag = Flag {
+
 	Name:"Mangle",
+
 	Short:None,
+
 	Aliases:&["mangle"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--StripComments` flag.
 pub static StripComments:Flag = Flag {
+
 	Name:"StripComments",
+
 	Short:None,
+
 	Aliases:&["stripcomments", "strip-comments"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Generated` flag.
 pub static Generated:Flag = Flag {
+
 	Name:"Generated",
+
 	Short:None,
+
 	Aliases:&["generated"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Define` flag.
 pub static Define:Flag = Flag {
+
 	Name:"Define",
+
 	Short:None,
+
 	Aliases:&["define"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:true,
 };
 
 /// The `--DefineFile` flag.
 pub static DefineFile:Flag = Flag {
+
 	Name:"DefineFile",
+
 	Short:None,
+
 	Aliases:&["definefile", "define-file"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Entry` flag.
 pub static Entry:Flag = Flag {
+
 	Name:"Entry",
+
 	Short:Some('e'),
+
 	Aliases:&["entry"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Out` flag.
 pub static Out:Flag = Flag {
+
 	Name:"Out",
+
 	Short:Some('o'),
+
 	Aliases:&["out"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Format` flag.
 pub static Format:Flag = Flag {
+
 	Name:"Format",
+
 	Short:None,
+
 	Aliases:&["format"],
+
 	Values:&["esm", "esmodule", "cjs", "commonjs", "iife", "umd"],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Platform` flag.
 pub static Platform:Flag = Flag {
+
 	Name:"Platform",
+
 	Short:None,
+
 	Aliases:&["platform"],
+
 	Values:&["node", "browser", "neutral"],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--External` flag.
 pub static External:Flag = Flag {
+
 	Name:"External",
+
 	Short:None,
+
 	Aliases:&["external"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:true,
 };
 
 /// The `--Alias` flag.
 pub static Alias:Flag = Flag {
+
 	Name:"Alias",
+
 	Short:None,
+
 	Aliases:&["alias"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:true,
 };
 
 /// The `--Banner` flag.
 pub static Banner:Flag = Flag {
+
 	Name:"Banner",
+
 	Short:None,
+
 	Aliases:&["banner"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--KeepNames` flag.
 pub static KeepNames:Flag = Flag {
+
 	Name:"KeepNames",
+
 	Short:None,
+
 	Aliases:&["keepnames", "keep-names"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Request` flag.
 pub static Request:Flag = Flag {
+
 	Name:"Request",
+
 	Short:Some('r'),
+
 	Aliases:&["request"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Live` flag.
 pub static Live:Flag = Flag {
+
 	Name:"Live",
+
 	Short:None,
+
 	Aliases:&["live"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Port` flag.
 pub static Port:Flag = Flag {
+
 	Name:"Port",
+
 	Short:None,
+
 	Aliases:&["port"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Variant` flag.
 pub static Variant:Flag = Flag {
+
 	Name:"Variant",
+
 	Short:None,
+
 	Aliases:&["variant"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Cursor` flag.
 pub static Cursor:Flag = Flag {
+
 	Name:"Cursor",
+
 	Short:None,
+
 	Aliases:&["cursor"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--GitRoot` flag.
 pub static GitRoot:Flag = Flag {
+
 	Name:"GitRoot",
+
 	Short:None,
+
 	Aliases:&["gitroot", "git-root"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--JSON` flag.
 pub static JSON:Flag = Flag {
+
 	Name:"JSON",
+
 	Short:None,
+
 	Aliases:&["json"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Config` flag.
 pub static Config:Flag = Flag {
+
 	Name:"Config",
+
 	Short:Some('c'),
+
 	Aliases:&["config"],
+
 	Values:&[],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
 /// The `--Shell` flag.
 pub static Shell:Flag = Flag {
+
 	Name:"Shell",
+
 	Short:None,
+
 	Aliases:&["shell"],
+
 	Values:&["bash", "zsh", "powershell"],
+
 	Suggestions:&[],
+
 	Multiple:false,
 };
 
@@ -528,163 +741,273 @@ pub const Completions:&str = "Completions";
 
 /// Every Rest verb in clap help order.
 pub fn Verbs() -> &'static [Verb] {
+
 	static ROWS:&[Verb] = &[
 		Verb {
 			Name:Walk,
+
 			Description:"Walk the tree and compile every matching TypeScript source",
+
 			Flags:&[
 				Default_To(&Root, crate::CLI::Parser::Verb::DefaultRoot::Const),
+
 				Default_To(
 					&Pattern,
+
 					crate::CLI::Parser::Verb::DefaultPattern::Const,
 				),
+
 				Default_To(
 					&Exclude,
+
 					crate::CLI::Parser::Verb::DefaultExclude::Const,
 				),
+
 				Optional(&Parallel),
+
 				Default_To(
 					&Output,
+
 					crate::CLI::Parser::Verb::DefaultOutput::Const,
 				),
 			],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Compile,
+
 			Description:"Compile one selected root",
+
 			Flags:&[
 				Required(&Input),
+
 				Required(&Output),
+
 				Default_To(&Target, Default_Target),
+
 				Default_To(&Module, Default_Module),
+
 				Optional(&SourceMaps),
+
 				Optional(&UseDefineForClassFields),
+
 				Optional(&JSX),
+
 				Optional(&Minify),
+
 				Optional(&Mangle),
+
 				Optional(&StripComments),
+
 				Optional(&Generated),
+
 				Optional(&Parallel),
+
 				Default_To(
 					&Exclude,
+
 					crate::CLI::Parser::Verb::CompileExclude::Const,
 				),
+
 				Optional(&Define),
+
 				Optional(&DefineFile),
 			],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Bundle,
+
 			Description:"Bundle TypeScript/JavaScript entries with Rolldown",
+
 			Flags:&[
 				Required(&Entry),
+
 				Required(&Out),
+
 				Default_To(&Format, Default_Bundle_Format),
+
 				Default_To(&Platform, Default_Platform),
+
 				Default_To(&Target, Default_Target),
+
 				Optional(&Minify),
+
 				Optional(&SourceMaps),
+
 				Optional(&External),
+
 				Optional(&Define),
+
 				Optional(&DefineFile),
+
 				Optional(&Alias),
+
 				Optional(&Banner),
+
 				Optional(&KeepNames),
 			],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:WorkbenchBundle,
+
 			Description:"Bundle the compiled workbench for the Rest–Sky bundle protocol",
+
 			Flags:&[Optional(&Request), Optional(&Out)],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Watch,
+
 			Description:"Recompile TypeScript sources as they are written",
+
 			Flags:&[
 				Optional(&Input),
+
 				Optional(&Output),
+
 				Default_To(&Target, Default_Target),
+
 				Default_To(&Module, Default_Module),
+
 				Optional(&SourceMaps),
+
 				Optional(&UseDefineForClassFields),
+
 				Optional(&JSX),
+
 				Optional(&Minify),
+
 				Optional(&Mangle),
+
 				Optional(&StripComments),
+
 				Optional(&Generated),
+
 				Optional(&Live),
+
 				Optional(&Port),
+
 				Optional(&Variant),
 			],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Land,
+
 			Description:"Compile Land's own Element TypeScript with this compiler",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Reach,
+
 			Description:"Report how much of the tree the entries reach",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Explore,
+
 			Description:"Generative exploration of the pinned source",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Model,
+
 			Description:"Re-emit the Element's Model projections from the store",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Fact,
+
 			Description:"Derive the source facts into the store",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:History,
+
 			Description:"Replay one file's revisions over the pinned Editor's git history",
+
 			Flags:&[
 				Optional(&Out),
+
 				Optional(&Cursor),
+
 				Optional(&GitRoot),
+
 				Optional(&JSON),
 			],
+
 			Positionals:&["Path"],
 		},
+
 		Verb {
 			Name:Server,
+
 			Description:"Compile the VS Code server tree and place what it runs with",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Artifact,
+
 			Description:"Realise a declared candidate set (tree copies) from a JSON config",
+
 			Flags:&[Optional(&Config)],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Provider,
+
 			Description:"Print the provider-owned build defines as shell exports",
+
 			Flags:&[],
+
 			Positionals:&[],
 		},
+
 		Verb {
 			Name:Completions,
+
 			Description:"Print a shell completion script generated from the typed CLI registry",
+
 			Flags:&[Default_To(&Shell, Default_Shell)],
+
 			Positionals:&[],
 		},
 	];
@@ -694,21 +1017,25 @@ pub fn Verbs() -> &'static [Verb] {
 
 /// Look up one verb by its command spelling.
 pub fn Find(Name:&str) -> Option<&'static Verb> {
+
 	Verbs().iter().find(|Each| Each.Name == Name)
 }
 
 /// Every flag of one verb, or `None` when the verb is not registered.
 pub fn Flags_Of(Name:&str) -> Option<&'static [Verb_Flag]> {
+
 	Find(Name).map(|Each| Each.Flags)
 }
 
 /// One flag of one verb, or `None` when either is not registered.
 pub fn Flag_Of(Verb:&str, Name:&str) -> Option<&'static Verb_Flag> {
+
 	Flags_Of(Verb)?.iter().find(|Each| Each.Flag.Name == Name)
 }
 
 /// Completion candidates for one verb's flag prefix, in registry order.
 pub fn Complete(Verb:&str, Prefix:&str) -> Vec<String> {
+
 	let mut Buffer:Vec<String> = Vec::new();
 
 	for Each in Flags_Of(Verb).unwrap_or(&[]) {
@@ -724,6 +1051,7 @@ pub fn Complete(Verb:&str, Prefix:&str) -> Vec<String> {
 
 /// Structural findings of the registry; empty when every row is valid.
 pub fn Validate() -> Vec<String> {
+
 	let mut Findings:Vec<String> = Vec::new();
 
 	let mut Seen_Verbs:Vec<&str> = Vec::new();
@@ -755,6 +1083,7 @@ pub fn Validate() -> Vec<String> {
 			if Flag.Name.is_empty() {
 				Findings.push(format!(
 					"verb `{}` has a flag with an empty name",
+
 					Verb.Name
 				));
 
@@ -764,6 +1093,7 @@ pub fn Validate() -> Vec<String> {
 			if Seen_Flags.contains(&Flag.Name) {
 				Findings.push(format!(
 					"verb `{}` repeats flag `--{}`",
+
 					Verb.Name, Flag.Name
 				));
 			}
@@ -774,6 +1104,7 @@ pub fn Validate() -> Vec<String> {
 				if Seen_Shorts.contains(&Short) {
 					Findings.push(format!(
 						"verb `{}` repeats short `-{Short}`",
+
 						Verb.Name
 					));
 				}
@@ -783,11 +1114,14 @@ pub fn Validate() -> Vec<String> {
 
 			for Alias_Name in Flag.Aliases {
 				if Alias_Name.is_empty()
+
 					|| Alias_Name == &Flag.Name
 					|| Seen_Flags.contains(Alias_Name)
+
 				{
 					Findings.push(format!(
 						"verb `{}` flag `--{}` has invalid alias `{Alias_Name}`",
+
 						Verb.Name, Flag.Name
 					));
 				}
@@ -797,6 +1131,7 @@ pub fn Validate() -> Vec<String> {
 				if Value.is_empty() {
 					Findings.push(format!(
 						"verb `{}` flag `--{}` has an empty value",
+
 						Verb.Name, Flag.Name
 					));
 				}
@@ -804,6 +1139,7 @@ pub fn Validate() -> Vec<String> {
 				if Flag.Values[..Index].contains(Value) {
 					Findings.push(format!(
 						"verb `{}` flag `--{}` repeats value `{Value}`",
+
 						Verb.Name, Flag.Name
 					));
 				}
@@ -822,6 +1158,7 @@ pub fn Validate() -> Vec<String> {
 			if Each.Required && Each.Default.is_some() {
 				Findings.push(format!(
 					"verb `{}` flag `--{}` is required but declares a default",
+
 					Verb.Name, Flag.Name
 				));
 			}
@@ -831,6 +1168,7 @@ pub fn Validate() -> Vec<String> {
 			if Positional.is_empty() {
 				Findings.push(format!(
 					"verb `{}` has an empty positional name",
+
 					Verb.Name
 				));
 			}
@@ -847,6 +1185,7 @@ pub fn Validate() -> Vec<String> {
 /// Returns a message naming the supported shells when `Shell` is not one of
 /// `bash`, `zsh` or `powershell`.
 pub fn Render_Completions(Shell_Name:&str) -> Result<String, String> {
+
 	match Shell_Name.to_ascii_lowercase().as_str() {
 		"bash" => Ok(Bash()),
 
@@ -864,11 +1203,13 @@ pub fn Render_Completions(Shell_Name:&str) -> Result<String, String> {
 
 /// The verb spellings in one space-separated word list.
 fn Verb_Words() -> String {
+
 	Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
 }
 
 /// One verb's long flag spellings in one space-separated word list.
 fn Flag_Words(Verb:&Verb) -> String {
+
 	Verb.Flags
 		.iter()
 		.map(|Each| format!("--{}", Each.Flag.Name))
@@ -878,6 +1219,7 @@ fn Flag_Words(Verb:&Verb) -> String {
 
 /// The bash completion script.
 fn Bash() -> String {
+
 	let mut Buffer = String::new();
 
 	Buffer.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell bash`.\n");
@@ -892,6 +1234,7 @@ fn Bash() -> String {
 
 	Buffer.push_str(&format!(
 		"\t\tCOMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") )\n",
+
 		Verb_Words()
 	));
 
@@ -908,7 +1251,9 @@ fn Bash() -> String {
 	for Verb in Verbs() {
 		Buffer.push_str(&format!(
 			"\t\t{}) flags=\"{}\" ;;\n",
+
 			Verb.Name,
+
 			Flag_Words(Verb)
 		));
 	}
@@ -925,8 +1270,11 @@ fn Bash() -> String {
 
 			Buffer.push_str(&format!(
 				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") ); return 0 ;;\n",
+
 				Verb.Name,
+
 				Each.Flag.Name,
+
 				Each.Flag.Values.join(" ")
 			));
 		}
@@ -945,6 +1293,7 @@ fn Bash() -> String {
 
 /// The zsh completion script.
 fn Zsh() -> String {
+
 	let mut Buffer = String::new();
 
 	Buffer.push_str("#compdef Rest\n");
@@ -959,6 +1308,7 @@ fn Zsh() -> String {
 
 	Buffer.push_str(&format!(
 		"\tverbs=({})\n",
+
 		Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
 	));
 
@@ -977,7 +1327,9 @@ fn Zsh() -> String {
 	for Verb in Verbs() {
 		Buffer.push_str(&format!(
 			"\t\t{}) flags=({}) ;;\n",
+
 			Verb.Name,
+
 			Flag_Words(Verb)
 		));
 	}
@@ -994,9 +1346,13 @@ fn Zsh() -> String {
 
 			Buffer.push_str(&format!(
 				"\t\t{}:--{}) _values '{}' {} ;;\n",
+
 				Verb.Name,
+
 				Each.Flag.Name,
+
 				Each.Flag.Name.to_ascii_lowercase(),
+
 				Each.Flag.Values.join(" ")
 			));
 		}
@@ -1015,6 +1371,7 @@ fn Zsh() -> String {
 
 /// The PowerShell completion script.
 fn PowerShell() -> String {
+
 	let mut Buffer = String::new();
 
 	Buffer.push_str("# Generated from CLI::Parser::Registry by `Rest Completions --Shell powershell`.\n");
@@ -1031,6 +1388,7 @@ fn PowerShell() -> String {
 
 	Buffer.push_str(&format!(
 		"\t\t$candidates = @({})\n",
+
 		Verbs()
 			.iter()
 			.map(|Each| format!("'{}'", Each.Name))
@@ -1047,7 +1405,9 @@ fn PowerShell() -> String {
 	for Verb in Verbs() {
 		Buffer.push_str(&format!(
 			"\t\t\t'{}' {{ $candidates = @({}) }}\n",
+
 			Verb.Name,
+
 			Verb.Flags
 				.iter()
 				.map(|Each| format!("'--{}'", Each.Flag.Name))
@@ -1107,6 +1467,7 @@ mod Tests {
 
 		assert_eq!(
 			Clap_Verbs, Row_Verbs,
+
 			"clap verbs and registry verbs differ"
 		);
 
@@ -1137,7 +1498,9 @@ mod Tests {
 
 			assert_eq!(
 				Clap_Flags, Row_Flags,
+
 				"{}: clap flags and registry flags differ",
+
 				Verb.Name
 			);
 
@@ -1151,9 +1514,13 @@ mod Tests {
 
 				assert_eq!(
 					Arg.get_short(),
+
 					Each.Flag.Short,
+
 					"{} --{} short",
+
 					Verb.Name,
+
 					Each.Flag.Name
 				);
 
@@ -1168,7 +1535,9 @@ mod Tests {
 
 				assert_eq!(
 					Aliases, Expected,
+
 					"{} --{} aliases",
+
 					Verb.Name, Each.Flag.Name
 				);
 
@@ -1182,9 +1551,13 @@ mod Tests {
 					Some(Default) => {
 						assert_eq!(
 							Defaults,
+
 							vec![Default.to_string()],
+
 							"{} --{} default",
+
 							Verb.Name,
+
 							Each.Flag.Name
 						)
 					},
@@ -1192,8 +1565,11 @@ mod Tests {
 					None => {
 						assert!(
 							Defaults.is_empty(),
+
 							"{} --{} unexpected default {Defaults:?}",
+
 							Verb.Name,
+
 							Each.Flag.Name
 						)
 					},
@@ -1214,7 +1590,9 @@ mod Tests {
 
 				assert_eq!(
 					Possible, Expected_Possible,
+
 					"{} --{} possible values",
+
 					Verb.Name, Each.Flag.Name
 				);
 			}
@@ -1235,7 +1613,9 @@ mod Tests {
 
 			assert_eq!(
 				Clap_Positionals, Row_Positionals,
+
 				"{}: positionals differ",
+
 				Verb.Name
 			);
 		}
@@ -1288,6 +1668,7 @@ mod Tests {
 
 				assert!(
 					Compile.Flags.iter().any(|Each| Each.Flag.Name == Name),
+
 					"prepublishOnly.sh uses unregistered Compile flag \
 					 --{Name}"
 				);
@@ -1298,6 +1679,7 @@ mod Tests {
 
 		assert!(
 			Invocations >= 2,
+
 			"prepublishOnly.sh should invoke Compile at least twice, saw \
 			 {Invocations}"
 		);
@@ -1314,7 +1696,9 @@ mod Tests {
 			for Verb in Verbs() {
 				assert!(
 					Script.contains(Verb.Name),
+
 					"{Shell} completions miss verb {}",
+
 					Verb.Name
 				);
 
@@ -1323,7 +1707,9 @@ mod Tests {
 
 					assert!(
 						Script.contains(&Flag),
+
 						"{Shell} completions miss {Flag} for {}",
+
 						Verb.Name
 					);
 				}
@@ -1342,14 +1728,21 @@ mod Tests {
 
 		for (File, Verb) in [
 			("Build/Driver/Infer/Hook/Parse.rs", "Fact"),
+
 			("Build/Driver/Infer/Hook/Project.rs", "Model"),
+
 			("Facts/Rest.rs", "Fact"),
+
 			(
 				"Build/Driver/CLI/Producer/Rest_Producer/ImplProducer.rs",
+
 				"Server",
 			),
+
 			("Build/Driver/Export/Hook/Compile.rs", "Server"),
+
 			("Build/Transaction/Bundle/Handoff/Ensure.rs", "WorkbenchBundle"),
+
 			("Watch/Verb.rs", "Watch"),
 		] {
 			let Text = std::fs::read_to_string(Root.join(File))
@@ -1359,6 +1752,7 @@ mod Tests {
 
 			assert!(
 				Text.contains(&Marker),
+
 				"{File} should spell the Rest verb through `{Marker}`"
 			);
 		}
@@ -1380,6 +1774,7 @@ mod Tests {
 
 		assert_eq!(
 			Module.Complete("node"),
+
 			vec!["nodenext", "node16", "node18", "node20"]
 		);
 

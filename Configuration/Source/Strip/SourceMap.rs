@@ -22,6 +22,7 @@
 ///
 /// Returns `None` when the comment is absent or the map exists.
 pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
+
 	match MapExists {
 		true => {
 			return None;
@@ -38,17 +39,23 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 
 	let Prefix = [
 		"//# sourceMappingURL=",
+
 		"//@ sourceMappingURL=",
+
 		"/*# sourceMappingURL=",
+
 		"/*@ sourceMappingURL=",
 	];
 
 	match Prefix.iter().any(|Each| Line.starts_with(*Each))
+
 		&& (Line.starts_with("//") || Line.ends_with("*/"))
+
 	{
 		true => {
 			Some(format!(
 				"{}\n",
+
 				Trimmed[..Last].trim_end_matches(['\n', '\r'])
 			))
 		},
@@ -59,7 +66,7 @@ pub fn Fn(Text:&str, MapExists:bool) -> Option<String> {
 
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement};
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;
 
 #[cfg(test)]
 mod Tests;

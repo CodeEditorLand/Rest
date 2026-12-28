@@ -15,6 +15,7 @@
 /// One upstream constant reflected with its declaring family and origin.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// The constant name (e.g. `FOLDER_SETTINGS_PATH`).
 	pub Name:String,
 

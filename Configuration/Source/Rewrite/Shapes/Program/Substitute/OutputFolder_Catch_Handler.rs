@@ -2,9 +2,12 @@
 
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn Fn() -> String {
+
 	Render(
 		&Live("OutputFolder/Catch", Program!("OutputFolder/Catch")),
+
 		"",
+
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
 }

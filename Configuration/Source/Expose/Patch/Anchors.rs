@@ -2,6 +2,7 @@
 
 /// Finds the three anchors in one module.
 pub(super) struct Struct {
+
 	/// Whether the module is `desktop.main.js`.
 	pub(super) Desktop:bool,
 

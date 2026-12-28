@@ -2,6 +2,7 @@
 /// `sourceMappingURL` comment appears.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -28,6 +29,7 @@ pub fn Fn() {
 
 	assert!(
 		!std::path::Path::new(&format!("{}.map", Output.display())).exists(),
+
 		"no map is written when the switch is off"
 	);
 }

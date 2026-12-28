@@ -53,6 +53,7 @@ pub mod Trigger;
 /// runs.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// The bounded event channel's sending half.
 	Send:mpsc::Sender<notify::Result<notify::Event>>,
 

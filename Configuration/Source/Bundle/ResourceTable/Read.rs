@@ -14,6 +14,7 @@
 
 /// Read and validate one resource table document.
 pub fn Fn(At:&Path) -> Result<Table> {
+
 	let Text = std::fs::read_to_string(At).map_err(|Each| {
 		anyhow!("resource table read {}: {Each}", At.display())
 	})?;

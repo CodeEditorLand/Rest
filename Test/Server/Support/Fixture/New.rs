@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create an empty scratch directory for one test.
 	pub fn New(Name:&str) -> Self {
 		let Root = std::env::temp_dir()

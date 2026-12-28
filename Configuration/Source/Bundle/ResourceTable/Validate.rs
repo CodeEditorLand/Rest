@@ -16,10 +16,13 @@
 
 /// Validate one resource table's structure, digest and duplicates.
 pub fn Fn(Table:&Table) -> Result<()> {
+
 	if Table.Schema != super::Model::SCHEMA {
 		bail!(
 			"resource table schema `{}` is not `{}`",
+
 			Table.Schema,
+
 			super::Model::SCHEMA
 		);
 	}
@@ -38,15 +41,20 @@ pub fn Fn(Table:&Table) -> Result<()> {
 		}
 
 		if Row.Destination.is_empty()
+
 			|| Row.Destination.contains('\\')
+
 			|| Row.Destination.starts_with('/')
+
 			|| Row
 				.Destination
 				.split('/')
 				.any(|Part| Part.is_empty() || Part == "." || Part == "..")
+
 		{
 			bail!(
 				"resource table destination `{}` is not root-relative",
+
 				Row.Destination
 			);
 		}
@@ -59,6 +67,7 @@ pub fn Fn(Table:&Table) -> Result<()> {
 				"resource table destination `{}` on host `{}` collides with \
 				 `{Previous}`",
 				Row.Destination,
+
 				Row.Host
 			);
 		}
@@ -67,6 +76,7 @@ pub fn Fn(Table:&Table) -> Result<()> {
 			if !Hosted::Digest::Is_Canonical::Fn(Hash) {
 				bail!(
 					"resource table sha256 for `{}` is not lowercase SHA-256 hex",
+
 					Row.Destination
 				);
 			}
@@ -78,7 +88,9 @@ pub fn Fn(Table:&Table) -> Result<()> {
 	if Table.Rows.len() != Table.Count {
 		bail!(
 			"resource table count {} does not match {} row(s)",
+
 			Table.Count,
+
 			Table.Rows.len()
 		);
 	}
@@ -86,6 +98,7 @@ pub fn Fn(Table:&Table) -> Result<()> {
 	if Total != Table.TotalBytes {
 		bail!(
 			"resource table totalBytes {} does not match row sum {Total}",
+
 			Table.TotalBytes
 		);
 	}

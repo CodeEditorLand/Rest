@@ -10,6 +10,7 @@
 //! - The running watcher keeps the old binary until it is restarted.
 
 impl Runner {
+
 	/// Rebuild the Rest compiler binary.
 	pub(crate) async fn Rest(&self) -> Result<(), String> {
 		let Land = self.Land.clone();

@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Find:&Find,
 ) -> Vec<(usize, usize)> {
+
 	match Find {
 		Find::Module => {
 			return vec![(0, Text.len())];

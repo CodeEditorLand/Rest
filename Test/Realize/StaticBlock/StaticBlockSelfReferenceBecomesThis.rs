@@ -1,8 +1,10 @@
 /// A static block self-reference becomes `this`.
 #[test]
 pub fn Fn() {
+
 	match Helper_Fn(
 		"vs/workbench/services/thing/browser/thing.js",
+
 		"class A {\n    static {\n        A.start();\n    }\n}\n",
 	) {
 		Realize::Outcome::Enum::Realized(Each) => {

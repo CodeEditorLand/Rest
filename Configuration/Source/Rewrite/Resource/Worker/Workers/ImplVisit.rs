@@ -1,6 +1,7 @@
 //! # Rewrite::Resource::Worker::Workers::ImplVisit: Visit for Struct
 
 impl<'a, 'ast> Visit<'ast> for Struct<'a> {
+
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		self.Match(Node);
 
@@ -69,4 +70,5 @@ use crate::{
 	Patch,
 	Rewrite::Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
 };
+
 use super::Struct;

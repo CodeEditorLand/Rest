@@ -2,6 +2,7 @@
 
 #[test]
 fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {
+
 	let First = match Apply(Element_Module, Element) {
 		Some(Effect::Rewritten(Text)) => Text,
 
@@ -14,11 +15,13 @@ fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {
 		First.contains(
 			"if (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {"
 		),
+
 		"the sandbox call is runtime-gated to non-Tauri hosts: {First}"
 	);
 
 	assert!(
 		First.contains("element.sandbox.add("),
+
 		"the upstream sandbox tokens stay in the call: {First}"
 	);
 

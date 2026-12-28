@@ -2,6 +2,7 @@
 
 /// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
 pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
+
 	let TSType::TSTypeReference(Reference) = Type else {
 		return None;
 	};
@@ -16,6 +17,7 @@ pub(crate) fn Fn<'a>(Type:&'a TSType<'a>) -> Option<&'a TSType<'a>> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -47,6 +49,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Signature::Type_Name::Fn as Type_Name;

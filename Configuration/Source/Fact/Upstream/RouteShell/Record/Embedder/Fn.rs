@@ -14,6 +14,7 @@
 
 /// The embedder identifier for a route's `Shape.Shell`.
 pub fn Fn(Shell:Option<&str>) -> String {
+
 	match Shell {
 		Some("Electron") | Some("Tauri") => Desktop::Const.to_string(),
 

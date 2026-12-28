@@ -257,8 +257,8 @@ sequenceDiagram
 | Connecting Element          | Direction         | Mechanism                                     | Description                                                                                       |
 | :-------------------------- | :---------------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------ |
 | [**Maintain**][Maintain] 💪🏻 | Driver            | CLI invocation                                | `Maintain Build` runs [Rest][Rest] ⛱️ compile/server/workbench-bundle steps                       |
-| [**Sky**][Sky] 🌌           | Consumer          | `@codeeditorland/rest` package                | [Sky][Sky] loads the workbench from [Rest][Rest] ⛱️'s compiled tree and the bundle manifest       |
-| [**Cocoon**][Cocoon] 🦋     | Indirect consumer | Compiled artifacts                            | [Cocoon][Cocoon] loads the JavaScript produced by [Rest][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
+| [**Sky**][Sky] 🌌            | Consumer          | `@codeeditorland/rest` package                | [Sky][Sky] loads the workbench from [Rest][Rest] ⛱️'s compiled tree and the bundle manifest       |
+| [**Cocoon**][Cocoon] 🦋      | Indirect consumer | Compiled artifacts                            | [Cocoon][Cocoon] loads the JavaScript produced by [Rest][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
 | [**Mountain**][Mountain] ⛰️ | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes                             |
 
 - **`@codeeditorland/rest`** exposes `run` and `getVersion` through

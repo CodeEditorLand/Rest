@@ -1,13 +1,16 @@
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
 pub fn Fn() {
+
 	let Paths = Layout::Default::Fn::Fn();
 
 	let Outcome = Catalog::Fn::Fn(&Paths);
 
 	assert!(
 		Outcome.Rows.len() > 50,
+
 		"the pinned tree holds the built-in extensions, got {}",
+
 		Outcome.Rows.len()
 	);
 
@@ -32,6 +35,7 @@ pub fn Fn() {
 
 		let Some((Source, _)) =
 			LibraryRest::Extension::Manifest::Roots::Fn(&Directory, Entry)
+
 		else {
 			// A `dist/` bundle is not a per-file compile.
 			continue;
@@ -48,7 +52,9 @@ pub fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
+
 		"extensions declare an out/ main with no src root: {:?}",
+
 		Missing
 	);
 }

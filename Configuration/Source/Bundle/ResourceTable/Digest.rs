@@ -16,6 +16,7 @@
 
 /// Lowercase SHA-256 of the canonical metadata lines of `Rows`.
 pub(crate) fn Fn(Rows:&[Row]) -> String {
+
 	let mut Material = String::new();
 
 	for Row in Rows {

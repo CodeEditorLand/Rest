@@ -22,6 +22,7 @@
 /// Implementations return a `Send` future so the watch loop can await a
 /// rebuild without blocking the runtime.
 pub trait Trait: Sync {
+
 	/// Rebuild one changed file and say what happened.
 	///
 	/// Returns `Ok(())` on a successful rebuild and a `Failure::Enum` for a

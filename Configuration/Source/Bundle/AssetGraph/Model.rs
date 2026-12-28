@@ -18,6 +18,7 @@ pub const SCHEMA:&str = "land.rest.asset-graph.v1";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Node {
+
 	/// The root-relative path, with `/` separators.
 	pub Path:String,
 

@@ -3,6 +3,7 @@
 /// Rewrite the compiled Node web client server so `/Static/*` requests reach
 /// the Rest tree through the same resolver the bundled shell uses.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -18,6 +19,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	let Some(Handle) = Text.find("handle(req, res, parsedUrl, pathname)")
+
 	else {
 		println!(
 			"warn\tstatic: {} carries no handle(req, res, parsedUrl, \
@@ -40,7 +42,9 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Resolver = crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Static",
+
 		"Alias",
+
 		crate::Rewrite::Macro::Compiled::Compiled!("Static", "Alias"),
 	);
 

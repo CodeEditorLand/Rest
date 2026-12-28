@@ -24,6 +24,7 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
+
 	let Some(Name) = &Function.id else {
 		return;
 	};
@@ -43,6 +44,7 @@ pub fn Fn(
 			.map(|Annotation| {
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			})

@@ -14,8 +14,10 @@
 pub fn Fn(
 	Paths:&Layout::Struct,
 ) -> anyhow::Result<super::super::Outcome::Struct> {
+
 	With::Fn(Paths, crate::Fact::Analysis::Kinds::Static::Fn())
 }
 
 use crate::Layout;
+
 use super::With;

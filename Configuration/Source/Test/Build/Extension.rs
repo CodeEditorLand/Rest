@@ -86,6 +86,7 @@ use crate::{Compiler, Configuration};
 
 /// One upstream extension test compile root.
 pub struct Compile {
+
 	/// Stable identifier used by `Suite.Compile`.
 	pub ID:&'static str,
 
@@ -110,6 +111,7 @@ pub struct Compile {
 /// The upstream extension test compile roots.
 pub const Compiles:&[Compile] = &[
 	Compile {
+
 		Escape:&["../../*"],
 
 		Extension:"vscode-api-tests",
@@ -122,7 +124,9 @@ pub const Compiles:&[Compile] = &[
 
 		Skip:&[],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"typescript-language-features",
@@ -139,7 +143,9 @@ pub const Compiles:&[Compile] = &[
 		// the desktop `smoke/` tests are not part of the eight suites.
 		Skip:&["smoke/"],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"markdown-language-features",
@@ -152,7 +158,9 @@ pub const Compiles:&[Compile] = &[
 
 		Skip:&[],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"emmet",
@@ -165,7 +173,9 @@ pub const Compiles:&[Compile] = &[
 
 		Skip:&[],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"git",
@@ -178,7 +188,9 @@ pub const Compiles:&[Compile] = &[
 
 		Skip:&[],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"ipynb",
@@ -191,7 +203,9 @@ pub const Compiles:&[Compile] = &[
 
 		Skip:&[],
 	},
+
 	Compile {
+
 		Escape:&["../*"],
 
 		Extension:"configuration-editing",
@@ -208,6 +222,7 @@ pub const Compiles:&[Compile] = &[
 
 /// One upstream extension-host test suite invocation.
 pub struct Suite {
+
 	/// Stable suite id (`<extension>` or `<extension>/<folder>`).
 	pub ID:&'static str,
 
@@ -235,6 +250,7 @@ pub struct Suite {
 /// The eight upstream `test-web-integration` extension-host suites.
 pub const Suites:&[Suite] = &[
 	Suite {
+
 		Compile:"vscode-api-tests",
 
 		Development_Path:"extensions/vscode-api-tests",
@@ -249,7 +265,9 @@ pub const Suites:&[Suite] = &[
 
 		Workspace:Some("extensions/vscode-api-tests/testWorkspace"),
 	},
+
 	Suite {
+
 		Compile:"vscode-api-tests",
 
 		Development_Path:"extensions/vscode-api-tests",
@@ -266,7 +284,9 @@ pub const Suites:&[Suite] = &[
 			"extensions/vscode-api-tests/testworkspace.code-workspace",
 		),
 	},
+
 	Suite {
+
 		Compile:"typescript-language-features",
 
 		Development_Path:"extensions/typescript-language-features",
@@ -283,7 +303,9 @@ pub const Suites:&[Suite] = &[
 			"extensions/typescript-language-features/test-workspace",
 		),
 	},
+
 	Suite {
+
 		Compile:"markdown-language-features",
 
 		Development_Path:"extensions/markdown-language-features",
@@ -298,7 +320,9 @@ pub const Suites:&[Suite] = &[
 
 		Workspace:Some("extensions/markdown-language-features/test-workspace"),
 	},
+
 	Suite {
+
 		Compile:"emmet",
 
 		Development_Path:"extensions/emmet",
@@ -313,7 +337,9 @@ pub const Suites:&[Suite] = &[
 
 		Workspace:Some("extensions/emmet/test-workspace"),
 	},
+
 	Suite {
+
 		Compile:"git",
 
 		Development_Path:"extensions/git",
@@ -328,7 +354,9 @@ pub const Suites:&[Suite] = &[
 
 		Workspace:None,
 	},
+
 	Suite {
+
 		Compile:"ipynb",
 
 		Development_Path:"extensions/ipynb",
@@ -343,7 +371,9 @@ pub const Suites:&[Suite] = &[
 
 		Workspace:None,
 	},
+
 	Suite {
+
 		Compile:"configuration-editing",
 
 		Development_Path:"extensions/configuration-editing",
@@ -362,6 +392,7 @@ pub const Suites:&[Suite] = &[
 
 /// One verbatim extension fixture copied from `<Dependency>` to `<Target>`.
 pub struct Carry {
+
 	/// Path relative to `<Dependency>` and to `<Target>`.
 	pub Source:&'static str,
 
@@ -372,21 +403,28 @@ pub struct Carry {
 /// The verbatim `vscode-api-tests` extension tree pieces the suites need.
 pub const Carries:&[Carry] = &[
 	Carry {
+
 		Directory:false,
 
 		Source:"extensions/vscode-api-tests/package.json",
 	},
+
 	Carry {
+
 		Directory:false,
 
 		Source:"extensions/vscode-api-tests/testworkspace.code-workspace",
 	},
+
 	Carry {
+
 		Directory:true,
 
 		Source:"extensions/vscode-api-tests/testWorkspace",
 	},
+
 	Carry {
+
 		Directory:true,
 
 		Source:"extensions/vscode-api-tests/testWorkspace2",
@@ -396,7 +434,9 @@ pub const Carries:&[Carry] = &[
 /// The upstream extension test runner closure, relative to `<Dependency>`.
 pub const Runner:&[&str] = &[
 	"test/integration/electron/testrunner.d.ts",
+
 	"test/integration/electron/testrunner.js",
+
 	"test/package.json",
 ];
 
@@ -405,6 +445,7 @@ pub const Policy_Version:&str = "land-test-extension-compile-policy/1";
 
 /// One planned upstream extension source file.
 struct Plan_Entry {
+
 	Path:PathBuf,
 
 	Extension:String,
@@ -424,6 +465,7 @@ struct Plan_Entry {
 
 /// One compiled, helper or generated extension test output.
 pub struct Module_Row {
+
 	pub Module:Option<String>,
 
 	pub Kind:&'static str,
@@ -449,6 +491,7 @@ pub struct Module_Row {
 
 /// One verbatim copied extension fixture or runner file.
 pub struct File_Row {
+
 	pub Path:String,
 
 	pub SHA256:String,
@@ -458,6 +501,7 @@ pub struct File_Row {
 
 /// What one extension test staging pass produced.
 pub struct Report {
+
 	pub Modules:Vec<Module_Row>,
 
 	pub Fixtures:Vec<File_Row>,
@@ -470,6 +514,7 @@ pub struct Report {
 }
 
 impl Report {
+
 	/// The empty report for an upstream tree without an `extensions/` root.
 	pub fn Empty() -> Self {
 		Self {
@@ -501,13 +546,16 @@ impl Report {
 
 	pub fn Is_Empty(&self) -> bool {
 		self.Modules.is_empty()
+
 			&& self.Fixtures.is_empty()
+
 			&& self.Runner.is_empty()
 	}
 }
 
 /// The compile root with the given id.
 fn Compile_Of(ID:&str) -> Option<&'static Compile> {
+
 	Compiles.iter().find(|Each| Each.ID == ID)
 }
 
@@ -519,13 +567,16 @@ fn Compile_Of(ID:&str) -> Option<&'static Compile> {
 /// `typescript-language-features`'s `testUtils.ts`/`suggestTestHelpers.ts`/
 /// `index.ts`, stay suite-less.
 fn Suite_Of(Compile_ID:&str, Relative:&str) -> Option<&'static str> {
+
 	for Each in Suites {
 		if Each.Compile != Compile_ID {
 			continue;
 		}
 
 		if Each.Test_Prefix.is_empty()
+
 			|| Relative.starts_with(&format!("{}/", Each.Test_Prefix))
+
 		{
 			return Some(Each.ID);
 		}
@@ -538,6 +589,7 @@ fn Suite_Of(Compile_ID:&str, Relative:&str) -> Option<&'static str> {
 pub fn Config(
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> Configuration::Request::Compiler::Struct {
+
 	let mut Out = super::Config::Fn(Config);
 
 	// Upstream extension tsconfigs compile with `module: commonjs`; the
@@ -551,6 +603,7 @@ pub fn Config(
 
 /// Content digest of the extension test compile policy.
 pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
+
 	let Extension_Config = super::Config::Fn(Config);
 
 	let Base = super::Config::Fingerprint(&Extension_Config);
@@ -568,6 +621,7 @@ pub fn Fn(
 
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<Report> {
+
 	let Upstream = Path::new(Dependency);
 
 	if !Upstream.join("extensions").is_dir() {
@@ -586,7 +640,9 @@ pub fn Fn(
 
 	let Pool = Hosted::Execution::Rayon::Build_Named(
 		Jobs,
+
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,
+
 		"land-test-extension",
 	)
 	.map_err(|Cause| {
@@ -622,13 +678,16 @@ pub fn Fn(
 					std::fs::read_to_string(&Source_Path).map_err(|Cause| {
 						format!(
 							"test extension compile: cannot read {}: {Cause}",
+
 							Source_Path.display()
 						)
 					})?;
 
 				let Key = super::Cache::Key(
 					&Config_Digest,
+
 					&Each.Source,
+
 					Source.as_bytes(),
 				);
 
@@ -636,6 +695,7 @@ pub fn Fn(
 					.map_err(|Cause| {
 						format!(
 							"test extension compile: cache {}: {Cause}",
+
 							Each.Source
 						)
 					})?;
@@ -645,6 +705,7 @@ pub fn Fn(
 						|Cause| {
 							format!(
 								"test extension compile: {}: {Cause}",
+
 								Source_Path.display()
 							)
 						},
@@ -684,7 +745,9 @@ pub fn Fn(
 	if !Failed.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test extension compile: {} file(s) failed:\n{}",
+
 			Failed.len(),
+
 			Failed.join("\n")
 		));
 	}
@@ -718,6 +781,7 @@ pub fn Fn(
 		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: compiled output missing at {}: {Cause}",
+
 				Output_Path.display()
 			)
 		})?;
@@ -783,6 +847,7 @@ pub fn Fn(
 			let Bytes = std::fs::read(&File).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot read generated {}: {Cause}",
+
 					File.display()
 				)
 			})?;
@@ -820,6 +885,7 @@ pub fn Fn(
 
 /// Discover and hash every `.ts` source below the compile roots.
 fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
+
 	let Upstream = Path::new(Dependency);
 
 	let mut Entries:Vec<Plan_Entry> = Vec::new();
@@ -830,7 +896,9 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"test extension: source root `{}` does not exist at {}",
+
 				Each.Source,
+
 				Input.display()
 			));
 		}
@@ -839,6 +907,7 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 			let Walked = Walked.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot walk {}: {Cause}",
+
 					Input.display()
 				)
 			})?;
@@ -855,9 +924,13 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 				.unwrap_or_default();
 
 			if !Name.ends_with(".ts")
+
 				|| Name.ends_with(".d.ts")
+
 				|| Name.ends_with(".d.mts")
+
 				|| Name.ends_with(".d.cts")
+
 			{
 				continue;
 			}
@@ -893,6 +966,7 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 			let Bytes = std::fs::read(Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot read {}: {Cause}",
+
 					Path.display()
 				)
 			})?;
@@ -924,6 +998,7 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 
 /// The output path relative to a compile output root.
 fn Output_Relative(Relative:&str) -> Option<String> {
+
 	let Extension =
 		Path::new(Relative).extension().and_then(|Each| Each.to_str())?;
 
@@ -949,6 +1024,7 @@ fn Output_Relative(Relative:&str) -> Option<String> {
 
 /// Remove the declared stale test-only extension outputs and runner files.
 fn Clean(Target:&str) -> anyhow::Result<()> {
+
 	let Target_Path = Path::new(Target);
 
 	let Api = Target_Path.join("extensions/vscode-api-tests");
@@ -957,6 +1033,7 @@ fn Clean(Target:&str) -> anyhow::Result<()> {
 		std::fs::remove_dir_all(&Api).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot remove stale {}: {Cause}",
+
 				Api.display()
 			)
 		})?;
@@ -969,6 +1046,7 @@ fn Clean(Target:&str) -> anyhow::Result<()> {
 			std::fs::remove_dir_all(&Output).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot remove stale {}: {Cause}",
+
 					Output.display()
 				)
 			})?;
@@ -982,6 +1060,7 @@ fn Clean(Target:&str) -> anyhow::Result<()> {
 			std::fs::remove_file(&At).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot remove stale {}: {Cause}",
+
 					At.display()
 				)
 			})?;
@@ -999,6 +1078,7 @@ fn Copy_One(
 
 	Relative:&str,
 ) -> anyhow::Result<File_Row> {
+
 	let From = Dependency.join(Relative);
 
 	let To = Target.join(Relative);
@@ -1006,6 +1086,7 @@ fn Copy_One(
 	let Bytes = std::fs::read(&From).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot read {}: {Cause}",
+
 			From.display()
 		)
 	})?;
@@ -1014,6 +1095,7 @@ fn Copy_One(
 		std::fs::create_dir_all(Parent).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot create {}: {Cause}",
+
 				Parent.display()
 			)
 		})?;
@@ -1022,7 +1104,9 @@ fn Copy_One(
 	std::fs::copy(&From, &To).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot copy {} -> {}: {Cause}",
+
 			From.display(),
+
 			To.display()
 		)
 	})?;
@@ -1042,6 +1126,7 @@ fn Carry(
 
 	Target:&Path,
 ) -> anyhow::Result<(Vec<File_Row>, Vec<File_Row>)> {
+
 	let mut Fixtures:Vec<File_Row> = Vec::new();
 
 	for Each in Carries {
@@ -1051,6 +1136,7 @@ fn Carry(
 			if !From.is_dir() {
 				return Err(anyhow::anyhow!(
 					"test extension: fixture directory missing at {}",
+
 					From.display()
 				));
 			}
@@ -1059,6 +1145,7 @@ fn Carry(
 				let Walked = Walked.map_err(|Cause| {
 					anyhow::anyhow!(
 						"test extension: cannot walk {}: {Cause}",
+
 						From.display()
 					)
 				})?;
@@ -1084,6 +1171,7 @@ fn Carry(
 			if !From.is_file() {
 				return Err(anyhow::anyhow!(
 					"test extension: fixture file missing at {}",
+
 					From.display()
 				));
 			}
@@ -1102,6 +1190,7 @@ fn Carry(
 		if !From.is_file() {
 			return Err(anyhow::anyhow!(
 				"test extension: runner file missing at {}",
+
 				From.display()
 			));
 		}
@@ -1116,6 +1205,7 @@ fn Carry(
 
 /// Collect every `.js` file below `Directory`, skipping `node_modules`.
 fn Collect_Js(Directory:&Path, Files:&mut Vec<PathBuf>) -> anyhow::Result<()> {
+
 	if !Directory.is_dir() {
 		return Ok(());
 	}
@@ -1123,6 +1213,7 @@ fn Collect_Js(Directory:&Path, Files:&mut Vec<PathBuf>) -> anyhow::Result<()> {
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot read {}: {Cause}",
+
 			Directory.display()
 		)
 	})? {
@@ -1130,6 +1221,7 @@ fn Collect_Js(Directory:&Path, Files:&mut Vec<PathBuf>) -> anyhow::Result<()> {
 			.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot read entry in {}: {Cause}",
+
 					Directory.display()
 				)
 			})?
@@ -1137,13 +1229,16 @@ fn Collect_Js(Directory:&Path, Files:&mut Vec<PathBuf>) -> anyhow::Result<()> {
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
+
 				== Some("node_modules")
+
 			{
 				continue;
 			}
 
 			Collect_Js(&Path, Files)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
+
 		{
 			Files.push(Path);
 		}
@@ -1160,11 +1255,13 @@ fn Copy_Js(
 
 	Destination:&Path,
 ) -> anyhow::Result<usize> {
+
 	let mut Count = 0usize;
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot read {}: {Cause}",
+
 			Directory.display()
 		)
 	})? {
@@ -1172,6 +1269,7 @@ fn Copy_Js(
 			.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot read entry in {}: {Cause}",
+
 					Directory.display()
 				)
 			})?
@@ -1180,11 +1278,13 @@ fn Copy_Js(
 		if Path.is_dir() {
 			Count += Copy_Js(Root, &Path, Destination)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
+
 		{
 			let Target =
 				Destination.join(Path.strip_prefix(Root).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test extension: relative path {}: {Cause}",
+
 						Path.display()
 					)
 				})?);
@@ -1193,6 +1293,7 @@ fn Copy_Js(
 				std::fs::create_dir_all(Parent).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test extension: cannot create {}: {Cause}",
+
 						Parent.display()
 					)
 				})?;
@@ -1201,7 +1302,9 @@ fn Copy_Js(
 			std::fs::copy(&Path, &Target).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot copy {} -> {}: {Cause}",
+
 					Path.display(),
+
 					Target.display()
 				)
 			})?;
@@ -1222,16 +1325,20 @@ fn Copy_Js(
 /// is valid CommonJS. A malformed text falls back to the conservative line
 /// scan so a broken conversion is still refused.
 pub fn Has_Esm_Syntax(Text:&str) -> bool {
+
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed:Syntactic::TypeScript::Oxc::Parser::ParserReturn =
 		Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
+
 			Text,
+
 			Syntactic::TypeScript::Oxc::SourceType::mjs(),
 		);
 
 	if !Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).is_empty()
+
 		|| Parsed.fatal_error
 	{
 		return Esm_Heuristic(Text);
@@ -1246,16 +1353,24 @@ pub fn Has_Esm_Syntax(Text:&str) -> bool {
 
 /// The pre-AST line scan kept only as a malformed-input fallback.
 fn Esm_Heuristic(Text:&str) -> bool {
+
 	for Line in Text.lines() {
 		let Line = Line.trim_start_matches('\u{feff}').trim_start();
 
 		if Line.starts_with("import ")
+
 			|| Line.starts_with("import{")
+
 			|| Line.starts_with("import*")
+
 			|| Line.starts_with("import.meta")
+
 			|| Line.starts_with("export ")
+
 			|| Line.starts_with("export{")
+
 			|| Line.starts_with("export*")
+
 		{
 			return true;
 		}
@@ -1266,10 +1381,12 @@ fn Esm_Heuristic(Text:&str) -> bool {
 
 /// Collects whether any ESM-only node was visited.
 struct Esm_Detector {
+
 	Found:bool,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
+
 	fn visit_import_declaration(
 		&mut self,
 
@@ -1329,6 +1446,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 /// Strip a Windows verbatim prefix from an absolute path.
 fn Plain_Path(Path:&Path) -> PathBuf {
+
 	let Text = Path.to_string_lossy();
 
 	if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {
@@ -1344,6 +1462,7 @@ fn Plain_Path(Path:&Path) -> PathBuf {
 
 /// Convert one compiled extension test output tree to CommonJS.
 fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
+
 	if !Out.is_dir() {
 		return Ok((0, false));
 	}
@@ -1360,6 +1479,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		let Text = std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1380,6 +1500,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	let Absolute = std::fs::canonicalize(Out).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: canonicalize {}: {Cause}",
+
 			Out.display()
 		)
 	})?;
@@ -1394,6 +1515,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		let Relative = File.strip_prefix(Out).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: relative path {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1403,7 +1525,9 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 
 	let Temp = std::env::temp_dir().join(format!(
 		"land-test-ext-cjs-{}-{}",
+
 		std::process::id(),
+
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -1412,6 +1536,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	std::fs::create_dir_all(&Temp).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot create {}: {Cause}",
+
 			Temp.display()
 		)
 	})?;
@@ -1473,6 +1598,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 
 		return Err(anyhow::anyhow!(
 			"test extension: convert {} to CommonJS: {Cause}",
+
 			Out.display()
 		));
 	}
@@ -1484,6 +1610,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	if Copied == 0 {
 		return Err(anyhow::anyhow!(
 			"test extension: CommonJS conversion of {} emitted no modules",
+
 			Out.display()
 		));
 	}
@@ -1511,6 +1638,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		let Text = std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1528,6 +1656,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 			std::fs::write(File, Cleaned).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot write {}: {Cause}",
+
 					File.display()
 				)
 			})?;
@@ -1538,6 +1667,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		let Text = std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1545,6 +1675,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		if Has_Esm_Syntax(&Text) {
 			return Err(anyhow::anyhow!(
 				"test extension: CommonJS conversion left ESM syntax in {}",
+
 				File.display()
 			));
 		}
@@ -1561,6 +1692,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 /// "require", source)`; without the directive the body is sloppy mode and
 /// assignments that upstream tests expect to throw silently no-op.
 pub fn Has_Strict_Directive(Text:&str) -> bool {
+
 	let First = Text
 		.trim_start_matches('\u{feff}')
 		.trim_start()
@@ -1574,6 +1706,7 @@ pub fn Has_Strict_Directive(Text:&str) -> bool {
 
 /// Prepend `"use strict";\n` to every `.js` file below `Root` that lacks it.
 fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
+
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	Collect_Js(Root, &mut Files)?;
@@ -1584,6 +1717,7 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 		let Text = std::fs::read_to_string(&File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1597,6 +1731,7 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 		std::fs::write(&File, Updated).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot write {}: {Cause}",
+
 				File.display()
 			)
 		})?;
@@ -1607,6 +1742,7 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 
 /// Remove stale OXC source maps below a converted output root.
 fn Remove_Maps(Root:&Path) -> anyhow::Result<()> {
+
 	if !Root.is_dir() {
 		return Ok(());
 	}
@@ -1615,16 +1751,20 @@ fn Remove_Maps(Root:&Path) -> anyhow::Result<()> {
 		let Entry = Entry.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot walk {}: {Cause}",
+
 				Root.display()
 			)
 		})?;
 
 		if Entry.file_type().is_file()
+
 			&& Entry.path().to_string_lossy().ends_with(".js.map")
+
 		{
 			std::fs::remove_file(Entry.path()).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot remove stale map {}: {Cause}",
+
 					Entry.path().display()
 				)
 			})?;
@@ -1642,6 +1782,7 @@ pub fn Manifest_Value(
 
 	Unavailable:&BTreeMap<String, String>,
 ) -> serde_json::Value {
+
 	let Runner_Reason = Unavailable.get("extension-runner").cloned();
 
 	let mut Modules_JSON:Vec<serde_json::Value> = Vec::new();

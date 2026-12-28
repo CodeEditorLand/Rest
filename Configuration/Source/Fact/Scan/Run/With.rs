@@ -43,9 +43,12 @@ use std::{
 use rayon::prelude::*;
 
 use crate::{
-	Fact::Scan::{Cache, Parallel, Stats, Symbols},
+	Fact::Scan::{Cache, Symbols},
 	Layout,
 };
+
+use Hosted::FactScan::{Parallel, Stats};
+
 use super::Source::Struct as Source;
 
 /// Derive all facts from one walk with the given fact kinds: the declared
@@ -56,6 +59,7 @@ pub fn Fn(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> anyhow::Result<super::super::Outcome::Struct> {
+
 	Configured(Paths, Kinds, &Cache::Config::From_Env::Fn())
 }
 
@@ -65,8 +69,9 @@ pub fn Configured(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
-	Cache_Config:&Cache::Config::Struct,
+	Cache_Config:&Hosted::FactScan::Configuration::Struct,
 ) -> anyhow::Result<super::super::Outcome::Struct> {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then
@@ -81,6 +86,7 @@ pub fn Configured(
 
 	let Cache_Enabled = Cache_Config.Enabled
 		&& !Cache_Config.Directory.as_os_str().is_empty()
+
 		&& Kinds_Digest.is_some();
 
 	let Threads = Cache_Config.Threads;
@@ -146,10 +152,15 @@ pub fn Configured(
 			.map(|Each| {
 				Symbols::Extract::Fn(
 					&Each.Path,
+
 					&Each.Relative,
+
 					Each.Text.as_deref(),
+
 					Each.SHA.as_deref(),
+
 					Cache_Config,
+
 					Cache_Enabled,
 				)
 			})
@@ -216,9 +227,13 @@ pub fn Configured(
 					Each.SHA.as_deref().map(|SHA| {
 						Cache::Key::Contribution::Fn(
 							&Cache_Config.Version,
+
 							&Each.Relative,
+
 							SHA,
+
 							Kinds_Digest,
+
 							&Enums_Digest,
 						)
 					})
@@ -228,17 +243,24 @@ pub fn Configured(
 
 				if let (Some(Key), Some(SHA)) =
 					(Key.as_deref(), Each.SHA.as_deref())
+
 				{
 					if let Some(Payload) =
 						Cache::Store::Read::Fn(Cache_Config, Key).and_then(
 							|Record| {
 								Cache::Record::Into_Contribution(
 									Record,
+
 									Key,
+
 									&Cache_Config.Version,
+
 									&Each.Relative,
+
 									SHA,
+
 									Kinds_Digest,
+
 									&Enums_Digest,
 								)
 							},
@@ -253,9 +275,13 @@ pub fn Configured(
 
 				let Part = super::super::Collect::Fn(
 					&Each.Path,
+
 					&Each.Relative,
+
 					Each.Text.as_deref(),
+
 					Kinds,
+
 					&Enum_Table,
 				);
 
@@ -263,14 +289,21 @@ pub fn Configured(
 
 				if let (Some(Key), Some(SHA)) =
 					(Key.as_deref(), Each.SHA.as_deref())
+
 				{
 					let Record = Cache::Record::Contribution(
 						Key,
+
 						&Cache_Config.Version,
+
 						&Each.Relative,
+
 						SHA,
+
 						Kinds_Digest,
+
 						&Enums_Digest,
+
 						Part.clone(),
 					);
 
@@ -322,6 +355,7 @@ pub fn Configured(
 	if Cache_Enabled {
 		match Cache::Store::Prune::Fn(
 			Cache_Config,
+
 			&Hosted::Time::System_Clock::New(),
 		) {
 			Ok(Removed) => Outcome.Stats.Pruned = Removed,

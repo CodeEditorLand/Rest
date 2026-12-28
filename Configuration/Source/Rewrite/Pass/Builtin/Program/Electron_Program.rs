@@ -4,9 +4,12 @@
 /// the live payload directory when a watch session set `RestPayloadDir`, else
 /// the compile-time embedded copy.
 pub(crate) fn Fn() -> String {
+
 	crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Builtin",
+
 		"Electron",
+
 		crate::Rewrite::Macro::Compiled::Compiled!("Builtin", "Electron"),
 	)
 }

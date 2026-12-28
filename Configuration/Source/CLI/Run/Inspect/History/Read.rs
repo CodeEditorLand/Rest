@@ -16,6 +16,7 @@ pub(super) fn Fn(
 	Out:&FSPath,
 ) -> anyhow::Result<Vec<crate::Fact::Scan::History::Contract::Receipt::Struct>>
 {
+
 	let Text = std::fs::read_to_string(Out).map_err(|Each| {
 		anyhow::anyhow!("receipt read {}: {Each}", Out.display())
 	})?;
@@ -32,6 +33,7 @@ pub(super) fn Fn(
 		Rows.push(
 			serde_json::from_str::<
 				crate::Fact::Scan::History::Contract::Receipt::Struct,
+
 			>(Line)
 			.map_err(|Each| anyhow::anyhow!("receipt parse: {Each}"))?,
 		);

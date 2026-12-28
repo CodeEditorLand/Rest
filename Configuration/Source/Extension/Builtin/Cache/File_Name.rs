@@ -12,6 +12,7 @@
 
 /// The archive file name for one pin.
 pub fn Fn(Pin:&Pin::Struct) -> String {
+
 	format!("{}-{}.vsix", Pin.Name, Pin.Version)
 }
 

@@ -1,5 +1,6 @@
 /// A rule folding `isMacintosh` from `./platform.js` to `true`.
 pub fn Fn() -> Define::Rule::Struct {
+
 	Define::Rule::Struct {
 		Export:"isMacintosh".to_string(),
 

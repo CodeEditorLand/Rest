@@ -14,17 +14,22 @@
 
 /// Render the `profile` receipt line: each setting with its origin.
 pub fn Fn(Profile:&Struct) -> String {
+
 	match &Profile.Declared {
 		Some(Each) => {
 			let Target = Configuration::Request::Effective::Resolve::Fn(
 				Each.Target.clone(),
+
 				Some(Profile.Config.Target.clone()),
+
 				&Profile.Config.Target,
 			);
 
 			let Module = Configuration::Request::Effective::Resolve::Fn(
 				Each.Module.clone(),
+
 				Some(Profile.Config.Module.clone()),
+
 				&Profile.Config.Module,
 			);
 
@@ -33,17 +38,25 @@ pub fn Fn(Profile:&Struct) -> String {
 				 ({:?})\tmoduleFormat={}\tsourceMap={} (declared \
 				 {})\tcomments={} (declared removeComments {})",
 				Target.Value,
+
 				Target.Origin,
+
 				Module.Value,
+
 				Module.Origin,
+
 				Profile.Config.ModuleFormat.As_str(),
+
 				Profile.Config.SourceMap,
+
 				match Each.SourceMap {
 					Some(Value) => Value.to_string(),
 
 					None => String::from("undeclared"),
 				},
+
 				Profile.Config.Comments,
+
 				match Each.RemoveComments {
 					Some(Value) => Value.to_string(),
 
@@ -57,4 +70,5 @@ pub fn Fn(Profile:&Struct) -> String {
 }
 
 use crate::Configuration;
+
 use super::Struct;

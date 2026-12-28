@@ -41,6 +41,7 @@ pub const Policy_Version:&str = "land-test-compile-policy/1";
 pub fn Fn(
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> Configuration::Request::Compiler::Struct {
+
 	let mut Out = Config.clone();
 
 	// Upstream tests are never minified or mangled: assertion messages, stack
@@ -61,6 +62,7 @@ pub fn Fn(
 
 /// Content digest of every emitted-bytes option of a test compile config.
 pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
+
 	let Canonical = format!(
 		"{Policy_Version}\n\
 		 target={}\n\
@@ -77,16 +79,27 @@ pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
 		 generated={}\n\
 		 typeStrip=true\n",
 		Config.Target,
+
 		Config.Module,
+
 		Config.ModuleFormat.As_str(),
+
 		Config.JSX,
+
 		Config.EmitDecoratorsMetadata,
+
 		Config.ExperimentalDecorators,
+
 		Config.UseDefineForClassFields,
+
 		Config.SourceMap,
+
 		Config.Minify,
+
 		Config.Mangle,
+
 		Config.Comments,
+
 		Config.Generated,
 	);
 
@@ -97,6 +110,7 @@ pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
 pub fn Module_Format(
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> &'static str {
+
 	match Config.ModuleFormat {
 		Configuration::ModuleFormat::Enum::EsModule => "esm",
 

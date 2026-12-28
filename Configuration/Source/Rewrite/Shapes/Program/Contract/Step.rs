@@ -3,6 +3,7 @@
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct Struct {
+
 	/// The shape to match.
 	pub Find:Find,
 

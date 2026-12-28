@@ -16,6 +16,7 @@
 /// One matched fact: the kind, the literal key, the line, and for calls the
 /// second argument text and the first service-shaped identifier in it.
 pub struct Struct {
+
 	/// The fact kind id that matched (`Commands`, `Channels`, ...).
 	pub ID:String,
 

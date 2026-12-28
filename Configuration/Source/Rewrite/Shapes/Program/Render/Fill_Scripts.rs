@@ -9,11 +9,14 @@
 /// `Syntactic::TypeScript::Rewrite::Edits`. The surrounding template text is
 /// preserved byte for byte.
 pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
+
 	let Text = Program.trim_end();
 
 	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
+
 		"bootstrap.cts",
+
 		|Program, Edits| {
 			let mut Finder = Finder { Found:None };
 
@@ -31,10 +34,12 @@ pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
 }
 
 struct Finder {
+
 	Found:Option<Syntactic::TypeScript::Oxc::Span>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Finder {
+
 	fn visit_expression_statement(
 		&mut self,
 

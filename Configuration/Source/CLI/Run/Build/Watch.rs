@@ -39,6 +39,7 @@ pub mod Root;
 
 /// The arguments of one `Watch` run.
 pub struct Struct {
+
 	/// Directory to watch for TypeScript files (single-root mode).
 	pub Input:Option<String>,
 

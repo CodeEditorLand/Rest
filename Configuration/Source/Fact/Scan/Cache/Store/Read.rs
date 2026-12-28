@@ -16,9 +16,10 @@
 
 /// Read and decode one cache record, or return `None` on any failure.
 pub fn Fn(
-	Config:&super::super::Config::Struct,
+	Config:&Hosted::FactScan::Configuration::Struct,
 
 	Key:&str,
 ) -> Option<super::super::Record::Struct> {
+
 	Hosted::FactScan::Store::Read::Fn::<super::super::Record::Data>(Config, Key)
 }

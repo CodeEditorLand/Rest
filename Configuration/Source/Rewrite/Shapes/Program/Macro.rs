@@ -2,6 +2,7 @@
 
 /// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
 macro_rules! Program {
+
 	($Path:literal) => {
 		crate::Rewrite::Macro::Compiled::Compiled!("Program", $Path)
 	};
@@ -25,6 +26,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 pub(crate) use Program;
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

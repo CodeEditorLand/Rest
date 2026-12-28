@@ -24,6 +24,7 @@ pub mod Fn;
 /// One detected worker file.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The path to the worker source.
 	pub SourcePath:String,
 

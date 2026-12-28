@@ -3,6 +3,7 @@
 /// What the extension-host API-binding pass wrote, skipped or refused.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Modules whose bytes were changed.
 	pub Written:Vec<std::path::PathBuf>,
 

@@ -2,6 +2,7 @@
 /// client into HTML, answers `/_dev/state` and 404s a miss as JSON.
 #[tokio::test]
 pub async fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Land = Directory.path();
@@ -18,6 +19,7 @@ pub async fn Fn() {
 
 	Write(
 		"Element/Rest/Target/Microsoft/VSCode/out/vs/x.js",
+
 		"export const X = 1;\n",
 	);
 
@@ -57,6 +59,7 @@ pub async fn Fn() {
 
 			tokio::time::timeout(
 				Duration::from_secs(2),
+
 				Stream.read_to_string(&mut Response),
 			)
 			.await
@@ -83,6 +86,7 @@ pub async fn Fn() {
 		Asset.starts_with("HTTP/1.1 200 OK")
 			&& Asset.contains("application/javascript")
 			&& Asset.contains("export const X = 1;"),
+
 		"asset: {Asset}"
 	);
 
@@ -91,6 +95,7 @@ pub async fn Fn() {
 	assert!(
 		State.starts_with("HTTP/1.1 200 OK")
 			&& State.contains("\"packages\":1"),
+
 		"state: {State}"
 	);
 
@@ -99,6 +104,7 @@ pub async fn Fn() {
 	assert!(
 		Miss.starts_with("HTTP/1.1 404 Not Found")
 			&& Miss.contains("\"error\":\"not found\""),
+
 		"miss: {Miss}"
 	);
 }
@@ -106,6 +112,7 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
+
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

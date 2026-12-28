@@ -12,6 +12,7 @@
 //!   value is unresolved.
 
 impl Struct {
+
 	/// Record a descriptor whose `extensionPoint` is a parameter reference.
 	pub(crate) fn Descriptor(&mut self, Object:&ast::ObjectExpression<'_>) {
 		for Each in &Object.properties {

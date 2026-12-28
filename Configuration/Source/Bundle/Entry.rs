@@ -25,6 +25,7 @@ pub mod With;
 /// One file in a bundle.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// The path to the source file.
 	pub Source:String,
 

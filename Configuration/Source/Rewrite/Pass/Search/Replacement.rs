@@ -4,9 +4,12 @@
 /// subclass registering the Mountain-backed file and text providers. Live
 /// when the watch compiled it.
 pub(crate) fn Fn() -> String {
+
 	crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Search",
+
 		"Service",
+
 		crate::Rewrite::Macro::Compiled::Compiled!("Search", "Service"),
 	)
 }

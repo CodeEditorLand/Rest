@@ -1,9 +1,11 @@
 /// A grant for another operation authorises nothing.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Policy::Permit::Fn(
 			"RewriteWebviewShellCSP",
+
 			&[Policy::Grant::Struct {
 				Operation:"StripWebviewIframeSandbox",
 
@@ -12,6 +14,7 @@ pub fn Fn() {
 				Scope:"product.security.webview-sandbox",
 			}]
 		),
+
 		Policy::Decision::Enum::Refuse
 	);
 }

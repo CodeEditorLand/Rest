@@ -35,6 +35,7 @@ pub mod Table;
 
 /// One mounted destination.
 pub struct Struct {
+
 	/// The bundle-relative URL prefix (`Static/Application/vs`).
 	pub URL:String,
 

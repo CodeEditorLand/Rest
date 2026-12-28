@@ -16,6 +16,7 @@
  */
 
 if (data && typeof data.styleSheetContent === "string") {
+
 	data.styleSheetContent = data.styleSheetContent.replace(
 		/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+/g,
 

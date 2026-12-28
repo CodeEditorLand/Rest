@@ -2,6 +2,7 @@
 /// count.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			concat!(
@@ -14,16 +15,22 @@ pub fn Fn() {
 				 SharedProcessService(this.configuration.windowId, \
 				 logService);\n",
 				"const d = new FileService(logService);\n",
+
 				"const e = new FileService(logService);\n",
+
 				"const [{ configurationService, agentsModeService }, \
 				 storageService] = await Promise.all([]);\n",
 				"const workbench = new Workbench();\n",
 			),
+
 			Rewrite::Shapes::Program::Marker::Checkpoint_Marker::Const,
+
 			Rewrite::Shapes::Program::Checkpoint::Checkpoint::Fn()
 		),
+
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::Ambiguous(
 			"new FileService(...)".to_string(),
+
 			2
 		)
 	);

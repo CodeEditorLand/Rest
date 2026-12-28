@@ -15,6 +15,7 @@ if (
 	typeof IPCRenderer.send === "function" &&
 	typeof IPCRenderer.on === "function"
 ) {
+
 	try {
 		const OnMessage = Event.fromNodeEventEmitter(
 			IPCRenderer,
@@ -58,6 +59,7 @@ if (
 	!MountainFileProviderRegistered &&
 	WebFileSystemAccess.supported(mainWindow)
 ) {
+
 	fileService.registerProvider(
 		Schemas.file,
 

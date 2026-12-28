@@ -24,6 +24,7 @@
 /// Returns an error when only one of `--Input`/`--Output` is given, when the
 /// single-root watcher fails, or when the live loop cannot start.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
+
 	let Port = Watch.Port.unwrap_or_else(|| {
 		std::env::var("LiveReloadPort")
 			.ok()
@@ -46,16 +47,25 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 			Compiler::Lifecycle::Watch::Fn(
 				PathBuf::from(&Input),
+
 				Configuration::Request::Compile::Struct {
 					Config:Options::Fn(
 						&Watch.Target,
+
 						&Watch.Module,
+
 						Watch.SourceMaps,
+
 						Watch.UseDefineForClassFields,
+
 						Watch.JSX,
+
 						Watch.Minify,
+
 						Watch.Mangle,
+
 						Watch.StripComments,
+
 						Watch.Generated,
 					),
 
@@ -88,4 +98,5 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 use std::path::PathBuf;
 
 use crate::{Compiler, Configuration};
+
 use super::{super::super::Options, Live, Struct};

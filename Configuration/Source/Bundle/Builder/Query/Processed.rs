@@ -9,6 +9,7 @@
 //! - It borrows the builder's list; the caller cannot mutate it.
 
 impl Struct {
+
 	/// The files the build processed.
 	pub fn Processed(&self) -> &[String] { &self.Processed }
 }

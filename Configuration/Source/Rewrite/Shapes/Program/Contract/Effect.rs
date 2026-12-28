@@ -3,6 +3,7 @@
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The programs were placed; the module's new text.
 	Rewritten(String),
 
@@ -34,4 +35,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

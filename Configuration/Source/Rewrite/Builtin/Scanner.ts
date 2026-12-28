@@ -40,6 +40,7 @@
  */
 
 class BuiltinScanner {
+
 	async scanBuiltinExtensions() {
 		/*! LAND_BUILTIN_EXTENSIONS_MANIFEST */
 		if (this.builtinExtensionsPromises.length === 0) {
@@ -143,8 +144,10 @@ class BuiltinScanner {
 							activationEvents: Array.isArray(
 								declaredActivationEvents,
 							)
+
 								? declaredActivationEvents
 								: Array.isArray(activationEvents)
+
 									? activationEvents
 									: [],
 						},

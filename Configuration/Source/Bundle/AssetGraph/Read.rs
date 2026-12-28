@@ -13,6 +13,7 @@
 
 /// Read and validate one asset graph document.
 pub fn Fn(At:&Path) -> Result<Graph> {
+
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Each| anyhow!("asset graph read {}: {Each}", At.display()))?;
 

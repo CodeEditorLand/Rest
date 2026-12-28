@@ -67,12 +67,14 @@ import { cleanData } from "./telemetryUtils.js";
 import { TelemetryService as NativeTelemetryService } from "./CELNativeTelemetryService.js";
 
 function _decorateParam(paramIndex, decorator) {
+
 	return function (target, key) {
 		decorator(target, key, paramIndex);
 	};
 }
 
 function _decorate(decorators, target, key, desc) {
+
 	const Count = arguments.length;
 
 	let Result =
@@ -80,6 +82,7 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
+
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -112,6 +115,7 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const FindInvoke = () => {
+
 	const Land = globalThis;
 
 	const Host = Land.__LAND_HOST__;
@@ -130,6 +134,7 @@ const HasHostInvoke = () => typeof FindInvoke() === "function";
 
 /** Fire one Mountain telemetry call; a missing host or a rejection is ignored. */
 const Forward = (Method, EventName, Data) => {
+
 	try {
 		const Invoke = FindInvoke();
 
@@ -151,6 +156,7 @@ const Forward = (Method, EventName, Data) => {
 var _TelemetryService;
 
 let TelemetryService = class TelemetryService extends NativeTelemetryService {
+
 	static {
 		_TelemetryService = this;
 	}

@@ -3,6 +3,7 @@
 /// One file whose shell rewrite refused, with the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The file the pass could not rewrite.
 	pub Path:PathBuf,
 

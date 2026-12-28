@@ -3,6 +3,7 @@
 /// Derives the unique provider type aliases from the field type arguments, in
 /// field order.
 pub(crate) fn Fn(Model:&Model) -> Result<Vec<String>, String> {
+
 	let mut Types:Vec<String> = Vec::new();
 
 	for Interface in &Model.Interfaces {
@@ -11,12 +12,14 @@ pub(crate) fn Fn(Model:&Model) -> Result<Vec<String>, String> {
 				Type_Argument(&Field.Type).map_err(|Error| {
 					format!(
 						"field `{}` type `{}`: {Error}",
+
 						Field.Name, Field.Type
 					)
 				})?
 			else {
 				return Err(format!(
 					"field `{}` type `{}` is not LanguageFeatureRegistry<T>",
+
 					Field.Name, Field.Type
 				));
 			};
@@ -24,6 +27,7 @@ pub(crate) fn Fn(Model:&Model) -> Result<Vec<String>, String> {
 			if Argument.is_empty() {
 				return Err(format!(
 					"field `{}` type `{}` has no provider type argument",
+
 					Field.Name, Field.Type
 				));
 			}

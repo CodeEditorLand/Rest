@@ -8,6 +8,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Index:&BBTreeMap<String, usize>,
 ) -> Option<usize> {
+
 	let Cand = match Spec.strip_prefix("vs/") {
 		Some(Rest) => Normalise(Rest),
 

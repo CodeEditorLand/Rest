@@ -10,6 +10,7 @@
 //! - It is the standalone default.
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			BootstrapScripts:Vec::new(),
@@ -26,4 +27,5 @@ impl Default for Struct {
 }
 
 use crate::Worker::Kind;
+
 use super::Struct;

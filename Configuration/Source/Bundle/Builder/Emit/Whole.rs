@@ -29,6 +29,7 @@
 //!   to extra lines keeps the compiler's original generated line positions.
 
 impl Struct {
+
 	/// Concatenate every entry into one output file.
 	pub(in crate::Bundle::Builder) fn Whole(
 		&mut self,
@@ -157,4 +158,5 @@ mod Tests;
 use std::path::Path;
 
 use crate::Bundle::Outcome;
+
 use super::super::Struct;

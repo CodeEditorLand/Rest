@@ -3,6 +3,7 @@
 /// Whether `Name` is a `*Shape` interface name, optionally digit-suffixed
 /// (`Shape2`).
 pub(crate) fn Fn(Name:&str) -> bool {
+
 	if Name.ends_with("Shape") {
 		return true;
 	}
@@ -13,6 +14,7 @@ pub(crate) fn Fn(Name:&str) -> bool {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -44,4 +46,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

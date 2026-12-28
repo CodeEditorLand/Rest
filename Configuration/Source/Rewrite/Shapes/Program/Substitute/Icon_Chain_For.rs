@@ -14,16 +14,23 @@ pub fn Fn(
 
 	File_Scheme:&str,
 ) -> String {
+
 	let App = Application.trim_start_matches('/');
 
 	Render(
 		&Live("Icon/Chain", Program!("Icon/Chain")),
+
 		"",
+
 		&[
 			("__LAND_SCHEME__", Scheme),
+
 			("__LAND_APP_ESCAPED__", App),
+
 			("__LAND_APPLICATION__", Application),
+
 			("__LAND_EXTENSION__", Extension),
+
 			("__LAND_FILE_SCHEME__", File_Scheme),
 		],
 	)

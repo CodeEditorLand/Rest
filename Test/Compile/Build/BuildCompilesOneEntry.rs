@@ -2,6 +2,7 @@
 /// reports one built file.
 #[tokio::test]
 pub async fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -13,12 +14,14 @@ pub async fn Fn() {
 	assert_eq!(
 		Build::Fn(
 			Source.to_str().expect("path"),
+
 			Some(Output.to_str().expect("output")),
 		)
 		.await
 		.expect("build")
 		.into_iter()
 		.count(),
+
 		1
 	);
 
@@ -26,7 +29,9 @@ pub async fn Fn() {
 
 	assert!(
 		Emitted.is_file(),
+
 		"the walk build wrote no module at {}",
+
 		Emitted.display()
 	);
 

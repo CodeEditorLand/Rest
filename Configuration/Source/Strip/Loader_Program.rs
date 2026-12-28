@@ -6,4 +6,4 @@ pub(crate) const Const:&str =
 
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement};
 
-use crate::Patch;
+use Syntactic::Text::Patch as Patch;

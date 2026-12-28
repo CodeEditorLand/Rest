@@ -9,6 +9,7 @@ pub fn Fn(
 
 	Text:&str,
 ) -> BBTreeMap<String, Host_Method> {
+
 	let mut Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
 
 	for Member in &Interface.body.body {
@@ -18,6 +19,7 @@ pub fn Fn(
 
 		let Some(Method_Name) =
 			crate::Schema::Collect::Key_Name::Fn(&Method.key)
+
 		else {
 			continue;
 		};
@@ -33,6 +35,7 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -64,6 +67,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

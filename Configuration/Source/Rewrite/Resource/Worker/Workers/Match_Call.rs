@@ -1,6 +1,7 @@
 //! # Rewrite::Resource::Worker::Workers::Match_Call: Match_Call
 
 impl<'a> Struct<'a> {
+
 	/// Record one `FileAccess.asBrowserUri("<worker entry>")` descriptor call
 	/// when it names a worker entry or the extension-host iframe.
 	pub(crate) fn Match_Call(&mut self, Node:&CallExpression) {
@@ -93,9 +94,12 @@ impl<'a> Struct<'a> {
 
 		self.Found.push((
 			Span.start as usize,
+
 			Span.end as usize,
+
 			crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 				Witness().Application,
+
 				&Entry,
 			),
 		));
@@ -121,4 +125,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Struct;

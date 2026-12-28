@@ -13,6 +13,7 @@
 //!   are reported.
 
 impl Rebuild::Trait for Struct {
+
 	async fn Fn(
 		&self,
 
@@ -28,4 +29,5 @@ use crate::{
 	Compiler::Lifecycle::Run::{self, Failure},
 	Configuration,
 };
+
 use super::{super::Rebuild, Struct};

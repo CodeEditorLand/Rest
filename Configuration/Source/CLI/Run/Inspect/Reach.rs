@@ -13,10 +13,12 @@
 
 /// Run `reach`: the declared entry set of the current product.
 pub fn Fn() -> anyhow::Result<()> {
+
 	let Flavor = crate::Server::Gate::Product::Fn();
 
 	crate::Reach::Query::Fn::Fn(
 		&crate::Layout::Default::Fn::Fn(),
+
 		Flavor.Entries(),
 	)
 }

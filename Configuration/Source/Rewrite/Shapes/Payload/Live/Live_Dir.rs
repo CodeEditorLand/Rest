@@ -4,6 +4,7 @@
 /// it. Programs are read from disk per call so an edited polyfill or payload
 /// program takes effect on the next transform without rebuilding Rest.
 pub fn Fn() -> Option<PathBuf> {
+
 	Hosted::Environment::Read::String("RestPayloadDir")
 		.map(PathBuf::from)
 		.filter(|Each| !Each.as_os_str().is_empty())

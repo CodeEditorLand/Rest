@@ -3,6 +3,7 @@
 /// One selected module substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The substitution's identity, for a receipt.
 	pub Identity:String,
 

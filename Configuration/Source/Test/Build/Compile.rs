@@ -54,6 +54,7 @@ use crate::{Compiler, Configuration, Server};
 
 /// One emitted module or carried JavaScript test.
 pub struct Compiled {
+
 	/// Module id (`vs/.../x.test`) for a runnable test, else `None`.
 	pub Module:Option<String>,
 
@@ -85,6 +86,7 @@ pub struct Compiled {
 
 /// What one compile pass produced.
 pub struct Report {
+
 	/// Every emitted or carried runnable/helper module, sorted by `Source`.
 	pub Entries:Vec<Compiled>,
 
@@ -105,6 +107,7 @@ pub fn Fn(
 
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<Report> {
+
 	let Test_Config = super::Config::Fn(Config);
 
 	let Config_Digest = super::Config::Fingerprint(&Test_Config);
@@ -115,7 +118,9 @@ pub fn Fn(
 
 	let Pool = Hosted::Execution::Rayon::Build_Named(
 		Jobs,
+
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,
+
 		"land-test-compile",
 	)
 	.map_err(|Cause| {
@@ -142,6 +147,7 @@ pub fn Fn(
 					std::fs::create_dir_all(Parent).map_err(|Cause| {
 						format!(
 							"test compile: cannot create {}: {Cause}",
+
 							Parent.display()
 						)
 					})?;
@@ -151,13 +157,16 @@ pub fn Fn(
 					std::fs::read_to_string(&Each.Path).map_err(|Cause| {
 						format!(
 							"test compile: cannot read {}: {Cause}",
+
 							Each.Path.display()
 						)
 					})?;
 
 				let Key = super::Cache::Key(
 					&Config_Digest,
+
 					&Each.Relative,
+
 					Source.as_bytes(),
 				);
 
@@ -165,6 +174,7 @@ pub fn Fn(
 					.map_err(|Cause| {
 						format!(
 							"test compile: cache {}: {Cause}",
+
 							Each.Relative
 						)
 					})?;
@@ -174,6 +184,7 @@ pub fn Fn(
 						|Cause| {
 							format!(
 								"test compile: {}: {Cause}",
+
 								Each.Path.display()
 							)
 						},
@@ -183,6 +194,7 @@ pub fn Fn(
 						.map_err(|Cause| {
 							format!(
 								"test compile: cache store {}: {Cause}",
+
 								Each.Relative
 							)
 						})?;
@@ -234,7 +246,9 @@ pub fn Fn(
 	if !Failed.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test compile: {} file(s) failed:\n{}",
+
 			Failed.len(),
+
 			Failed.join("\n")
 		));
 	}
@@ -250,7 +264,9 @@ pub fn Fn(
 
 		Carried += Server::Carry::Fn(
 			&Input.to_string_lossy(),
+
 			&Output.to_string_lossy(),
+
 			&Exclude,
 		)?;
 	}
@@ -266,6 +282,7 @@ pub fn Fn(
 			std::fs::create_dir_all(Parent).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test carry: cannot create {}: {Cause}",
+
 					Parent.display()
 				)
 			})?;
@@ -274,7 +291,9 @@ pub fn Fn(
 		std::fs::copy(&Each.Path, &Destination).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test carry: cannot copy {} -> {}: {Cause}",
+
 				Each.Path.display(),
+
 				Destination.display()
 			)
 		})?;
@@ -312,6 +331,7 @@ pub fn Fn(
 /// output directory of each effective selected root. Only directories below
 /// `<Out>` are touched; product modules outside a test directory are kept.
 pub fn Clean(Out:&str, Roots:&[String], Full:bool) -> anyhow::Result<()> {
+
 	let Out_Path = Path::new(Out);
 
 	if !Out_Path.is_dir() {
@@ -328,6 +348,7 @@ pub fn Clean(Out:&str, Roots:&[String], Full:bool) -> anyhow::Result<()> {
 				for Each in walkdir::WalkDir::new(&Vs)
 					.into_iter()
 					.filter_entry(|Entry| Entry.file_name() != "node_modules")
+
 				{
 					let Ok(Entry) = Each else {
 						continue;
@@ -374,6 +395,7 @@ pub fn Clean(Out:&str, Roots:&[String], Full:bool) -> anyhow::Result<()> {
 		std::fs::remove_dir_all(&Each).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test clean: cannot remove stale test output {}: {Cause}",
+
 				Each.display()
 			)
 		})?;

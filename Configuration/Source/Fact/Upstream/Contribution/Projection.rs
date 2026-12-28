@@ -1394,13 +1394,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.Menus.iter().enumerate() {
 		Out.push(Row(
 			format!("Menu/{Index:05}"),
+
 			vec![
 				Column_Text("Menu", &Each.Menu),
+
 				Column_Text("Command", &Each.Command),
+
 				Column_Text("Group", &Each.Group),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -1409,13 +1416,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.Keybindings.iter().enumerate() {
 		Out.push(Row(
 			format!("Keybinding/{Index:05}"),
+
 			vec![
 				Column_Text("Command", &Each.Command),
+
 				Column_Text("Key", &Each.Key),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Platform", &Each.Platform),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -1424,10 +1438,14 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.When_Clauses.iter().enumerate() {
 		Out.push(Row(
 			format!("WhenClause/{Index:05}"),
+
 			vec![
 				Column_Text("Expression", &Each.Expression),
+
 				Column_Text("Kind", &Each.Kind),
+
 				Column_Text("Subject", &Each.Subject),
+
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -1436,12 +1454,18 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.Configurations.iter().enumerate() {
 		Out.push(Row(
 			format!("Configuration/{Index:05}"),
+
 			vec![
 				Column_Text("Key", &Each.Key),
+
 				Column_Text("Type", &Each.Type),
+
 				Column_Text("Scope", &Each.Scope),
+
 				Column_Text("Extension", &Each.Extension),
+
 				Column_Text("Source", &Each.Source),
+
 				Column_Flag("Has_Default", Each.Has_Default),
 			],
 		));
@@ -1450,13 +1474,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.Views.iter().enumerate() {
 		Out.push(Row(
 			format!("View/{Index:05}"),
+
 			vec![
 				Column_Text("ID", &Each.ID),
+
 				Column_Text("Container", &Each.Container),
+
 				Column_Text("Name", &Each.Name),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -1465,8 +1496,10 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 	for (Index, Each) in Model.Activations.iter().enumerate() {
 		Out.push(Row(
 			format!("Activation/{Index:05}"),
+
 			vec![
 				Column_Text("Event", &Each.Event),
+
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -1479,6 +1512,7 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 /// unreadable store leaves route metadata empty rather than failing the fact
 /// stage.
 pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
+
 	match Store::Contract::Route::Read(StorePath) {
 		Ok(Rows) => {
 			Rows.into_iter()
@@ -1503,11 +1537,14 @@ pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
 }
 
 fn Refuse_Errors(Model:&Model) -> Result<(), String> {
+
 	if let Some(Error) =
 		Model.Findings.iter().find(|Each| Each.Severity == "Error")
+
 	{
 		return Err(format!(
 			"contribution projection finding {}: {}",
+
 			Error.Code, Error.Message
 		));
 	}
@@ -1516,6 +1553,7 @@ fn Refuse_Errors(Model:&Model) -> Result<(), String> {
 }
 
 fn Write_Changed(Path:&Path, Text:&str) -> Result<(), String> {
+
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!("contribution projection dir {}: {Why}", Parent.display())
@@ -1528,11 +1566,15 @@ fn Write_Changed(Path:&Path, Text:&str) -> Result<(), String> {
 
 	if Hosted::Derivation::Drift::Verify_Text(
 		&Subject,
+
 		&Existing,
+
 		Text,
+
 		"Rest Fact",
 	)
 	.is_some()
+
 	{
 		std::fs::write(Path, Text).map_err(|Why| {
 			format!("contribution projection write {}: {Why}", Path.display())
@@ -1555,6 +1597,7 @@ pub fn Write(
 
 	Contributions:&Value,
 ) -> Result<usize, String> {
+
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -1574,9 +1617,13 @@ pub fn Write(
 
 	let Model = Derive(
 		Contributions,
+
 		&Commands_Fact,
+
 		&Menus_Fact,
+
 		&Keybindings_Fact,
+
 		&Routes,
 	)?;
 
@@ -1584,7 +1631,9 @@ pub fn Write(
 
 	Store::Derived::Replace::Fn(
 		StorePath,
+
 		Store::Derived::Kind::Enum::ContributionRegistry,
+
 		&Rows(&Model),
 	)?;
 
@@ -1592,6 +1641,7 @@ pub fn Write(
 
 	Write_Changed(
 		&TypeScriptDir.join(TypeScript_Name),
+
 		&Render_TypeScript(&Model),
 	)?;
 
@@ -1611,6 +1661,7 @@ pub fn Check(
 
 	TypeScript_Committed:&str,
 ) -> Result<(), String> {
+
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -1630,9 +1681,13 @@ pub fn Check(
 
 	let Model = Derive(
 		Contributions,
+
 		&Commands_Fact,
+
 		&Menus_Fact,
+
 		&Keybindings_Fact,
+
 		&Routes,
 	)?;
 
@@ -1642,8 +1697,11 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
+
 		Rust_Committed,
+
 		&Fresh_Rust,
+
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -1653,8 +1711,11 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
+
 		TypeScript_Committed,
+
 		&Fresh_TypeScript,
+
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -1783,9 +1844,13 @@ mod Tests {
 	fn Folds_All_Contribution_Categories_And_Route_Metadata() {
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -1814,6 +1879,7 @@ mod Tests {
 
 		assert_eq!(
 			Run.Enablement,
+
 			vec!["editorTextFocus", "resourceScheme == 'file'"]
 		);
 
@@ -1885,9 +1951,13 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
+
 			&Commands,
+
 			&Value::Array(Vec::new()),
+
 			&Value::Array(Vec::new()),
+
 			&[],
 		)
 		.expect("derive projection");
@@ -1933,9 +2003,13 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Menus,
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -1952,9 +2026,13 @@ mod Tests {
 	fn Renders_Typed_Rust_And_TypeScript_With_Provenance() {
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -2000,6 +2078,7 @@ mod Tests {
 	fn Check_Accepts_Fresh_Bytes_And_Refuses_Stale_Bytes() {
 		let Facts = std::env::temp_dir().join(format!(
 			"land-contribution-projection-{}",
+
 			std::process::id()
 		));
 
@@ -2009,6 +2088,7 @@ mod Tests {
 
 		Store::Contract::Command::Write(
 			&Store,
+
 			&[
 				Store::Contract::Command::Type {
 					ID:String::from("publisher.sample.run"),
@@ -2018,6 +2098,7 @@ mod Tests {
 					Side:String::from("browser"),
 					Derivation:String::from("oxc:toAction"),
 				},
+
 				Store::Contract::Command::Type {
 					ID:String::from("publisher.sample.run"),
 					Module:String::from("vs/sample/other.ts"),
@@ -2032,6 +2113,7 @@ mod Tests {
 
 		Store::Inventory::Menu::Write(
 			&Store,
+
 			&[Store::Inventory::Menu::Type {
 				Command:String::from("publisher.sample.run"),
 				Group:String::from("1_run"),
@@ -2044,6 +2126,7 @@ mod Tests {
 
 		Store::Inventory::Keybinding::Write(
 			&Store,
+
 			&[Store::Inventory::Keybinding::Type {
 				Command:String::from("publisher.sample.run"),
 				Key:String::from("ctrl+shift+r"),
@@ -2057,9 +2140,13 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&[],
 		)
 		.expect("derive projection");

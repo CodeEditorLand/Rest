@@ -21,6 +21,7 @@ pub mod Slice;
 
 /// Collects event members from one parsed program.
 pub(super) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Out:Vec<Store::Lifecycle::Event::Type>,

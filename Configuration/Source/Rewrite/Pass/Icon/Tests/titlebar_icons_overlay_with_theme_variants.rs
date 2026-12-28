@@ -4,6 +4,7 @@
 /// product logo, and a repeat run reports them unchanged.
 #[test]
 fn titlebar_icons_overlay_with_theme_variants() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path().join("Microsoft/VSCode/out");
@@ -18,6 +19,7 @@ fn titlebar_icons_overlay_with_theme_variants() {
 
 	for Name in [
 		"titlebar-application-icon-dark.svg",
+
 		"titlebar-application-icon-light.svg",
 	] {
 		std::fs::write(Media.join(Name), "<svg id=\"upstream-titlebar\"/>")
@@ -31,7 +33,9 @@ fn titlebar_icons_overlay_with_theme_variants() {
 
 	assert_eq!(
 		First.Written.len(),
+
 		3,
+
 		"both titlebar icons and the titlebar stylesheet are written"
 	);
 
@@ -39,11 +43,14 @@ fn titlebar_icons_overlay_with_theme_variants() {
 
 	for Name in [
 		"titlebar-application-icon-dark.svg",
+
 		"titlebar-application-icon-light.svg",
 	] {
 		assert_eq!(
 			std::fs::read_to_string(Media.join(Name)).unwrap(),
+
 			format!("<svg id=\"{Name}\"/>"),
+
 			"{Name} carries the prepared bytes"
 		);
 	}
@@ -56,6 +63,7 @@ fn titlebar_icons_overlay_with_theme_variants() {
 		assert!(
 			Stylesheet
 				.contains(&format!(".monaco-workbench.{Theme} .part.titlebar")),
+
 			"missing theme selector {Theme}"
 		);
 	}
@@ -69,6 +77,7 @@ fn titlebar_icons_overlay_with_theme_variants() {
 	assert!(
 		!Stylesheet.contains("-webkit-app-region")
 			&& !Stylesheet.contains("data-tauri-drag-region"),
+
 		"the titlebar stylesheet must not alter the drag region"
 	);
 

@@ -16,12 +16,16 @@
 pub fn Fn(
 	Types:&crate::Schema::Types::Struct,
 ) -> Vec<Store::Contract::Schema::Type> {
+
 	let mut Out:Vec<Store::Contract::Schema::Type> = Vec::new();
 
 	for (Kind, Names) in [
 		("interface", &Types.Interfaces),
+
 		("class", &Types.Classes),
+
 		("enum", &Types.Enums),
+
 		("type", &Types.Aliases),
 	] {
 		for Name in Names {

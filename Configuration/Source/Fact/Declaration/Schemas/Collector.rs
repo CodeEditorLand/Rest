@@ -17,6 +17,7 @@ pub mod Walk;
 
 /// Collects top-level declarations and their members.
 pub(super) struct Struct<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::Struct,

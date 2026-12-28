@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Config::Struct`: delegates to
+//! - `Fn() -> Hosted::FactScan::Configuration::Struct`: delegates to
 //!   `Hosted::FactScan::Configuration::Resolve::Fn` with the Rest default
 //!   directory `<LandRoot>/Target/fact-cache` and `Cache::Version::Fn()`.
 //! - `MUST` keep the Rest defaults: the gate is off unless `LAND_FACT_CACHE` is
@@ -16,12 +16,14 @@
 //! - Reads the environment afresh; no value is cached process-wide.
 
 /// Resolve the cache configuration from the environment.
-pub fn Fn() -> super::Struct {
+pub fn Fn() -> Hosted::FactScan::Configuration::Struct {
+
 	let Fallback =
 		crate::Fact::Manifest::Land_Root().join("Target").join("fact-cache");
 
 	Hosted::FactScan::Configuration::Resolve::Fn(
 		&Fallback,
+
 		&super::super::Version::Fn(),
 	)
 }

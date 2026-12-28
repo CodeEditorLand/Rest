@@ -46,6 +46,7 @@ console.log(
 );
 
 for (const _Href of _Resolved) {
+
 	const _Preload = document.createElement("link");
 
 	_Preload.rel = "modulepreload";
@@ -68,6 +69,7 @@ const _t0 = performance.now();
 let _n = 0;
 
 for (let _i = 0; _i < _Imports.length; _i++) {
+
 	if (_i % 10 === 0) {
 		console.log(
 			"[workbench.desktop.main] " +

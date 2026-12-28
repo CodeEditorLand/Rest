@@ -3,6 +3,7 @@
 /// One candidate short name for the index `N`: `a`..`z`, `A`..`Z`, then
 /// `a0`..`a9`, `aa`.. skipping reserved words.
 pub(super) fn Fn(mut N:usize) -> String {
+
 	const Letters:&[u8] =
 		b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 

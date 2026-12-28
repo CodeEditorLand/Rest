@@ -31,10 +31,11 @@ pub fn Fn(
 
 	SHA:Option<&str>,
 
-	Config:&Cache::Config::Struct,
+	Config:&Hosted::FactScan::Configuration::Struct,
 
 	Cache_Enabled:bool,
 ) -> super::Struct {
+
 	let mut Out = super::Struct::default();
 
 	let Some(Text) = Text else {
@@ -63,9 +64,13 @@ pub fn Fn(
 			.and_then(|Record| {
 				Cache::Record::Into_Symbols(
 					Record,
+
 					Key,
+
 					&Config.Version,
+
 					Relative,
+
 					SHA,
 				)
 			}) {
@@ -83,7 +88,9 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -102,10 +109,15 @@ pub fn Fn(
 	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
 		let Record = Cache::Record::Symbols(
 			Key,
+
 			&Config.Version,
+
 			Relative,
+
 			SHA,
+
 			Out.Enums.clone(),
+
 			Out.Consts.clone(),
 		);
 

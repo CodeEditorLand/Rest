@@ -33,6 +33,7 @@ const Here = dirname(fileURLToPath(import.meta.url));
  * Compiled output lives in `Target/NPM`, so the package root is two levels up.
  */
 function Binary(): string {
+
 	return join(
 		Here,
 
@@ -54,6 +55,7 @@ function Binary(): string {
  * runs.
  */
 export function run(...Arguments: string[]): string {
+
 	const Path = Binary();
 
 	if (!existsSync(Path)) {
@@ -68,6 +70,7 @@ export function run(...Arguments: string[]): string {
 
 /** The version the binary reports, or `unknown` when it cannot be read. */
 export function getVersion(): string {
+
 	try {
 		return run("--version").match(/v?\d+\.\d+\.\d+/)?.[0] || "unknown";
 	} catch {

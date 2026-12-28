@@ -14,6 +14,7 @@
 
 /// Every Element package that declares a `prepublishOnly` script.
 pub fn Fn(Land:&Path) -> Vec<Package> {
+
 	let mut Out:Vec<Package> = Vec::new();
 
 	let Inputs:Vec<String> =
@@ -71,6 +72,7 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			|> Child("prepublishOnly")
 			|> Texted)
 		.is_some()
+
 		{
 			Out.push(Package {
 				Name:Name.to_string(),

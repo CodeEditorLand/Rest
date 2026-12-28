@@ -78,6 +78,7 @@ pub fn Fn(
 
 	Config:&Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<super::Summary::Summary> {
+
 	let Selected = crate::Test::Gate::Roots::Fn()?;
 
 	Fn_With(Target, Dependency, Out_Dir, Source_Dir, Config, &Selected)
@@ -97,6 +98,7 @@ pub fn Fn_With(
 
 	Selected:&[String],
 ) -> anyhow::Result<super::Summary::Summary> {
+
 	let Out = crate::Join!(Target, Out_Dir);
 
 	let Source = crate::Join!(Dependency, Source_Dir);
@@ -113,6 +115,7 @@ pub fn Fn_With(
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"LandTestRoots: root `{Root}` does not exist at {}",
+
 				Input.display()
 			));
 		}
@@ -145,7 +148,9 @@ pub fn Fn_With(
 		 root(s) -> {Out} ({Rewritten} module(s) rewritten, {} fixture(s) \
 		 carried, {} cached on {Jobs} worker(s))",
 		Roots.len(),
+
 		Compiled.Carried,
+
 		Compiled.Cached,
 	);
 
@@ -153,7 +158,9 @@ pub fn Fn_With(
 
 	let Runtime = crate::Test::Stage::Runtime::Fn(
 		Target,
+
 		Dependency,
+
 		&crate::Test::Stage::Runtime::Store(Dependency),
 	)?;
 
@@ -167,14 +174,23 @@ pub fn Fn_With(
 
 	let Assembled = super::Artifact::Assemble(
 		Target,
+
 		&Out,
+
 		&Source,
+
 		Selector,
+
 		&Roots,
+
 		&Plan,
+
 		&Compiled,
+
 		&Test_Config,
+
 		&Defines,
+
 		&Extensions,
 	)?;
 
@@ -214,12 +230,19 @@ pub fn Fn_With(
 		true => {
 			crate::Test::Stage::Manifest::Fn_With_Build(
 				&Out,
+
 				&Source,
+
 				&Roots,
+
 				Selector,
+
 				&Legacy,
+
 				crate::Test::Stage::Harness::Files,
+
 				&Runtime.Unavailable,
+
 				&Build_Info,
 			)?
 		},
@@ -227,18 +250,27 @@ pub fn Fn_With(
 		false => {
 			let Extension_Manifest = super::Extension::Manifest_Value(
 				&Extensions,
+
 				&Runtime.Extension_Unavailable,
 			);
 
 			crate::Test::Stage::Manifest::Fn_With_Build_And_Extensions(
 				&Out,
+
 				&Source,
+
 				&Roots,
+
 				Selector,
+
 				&Legacy,
+
 				crate::Test::Stage::Harness::Files,
+
 				&Runtime.Unavailable,
+
 				&Build_Info,
+
 				&Extension_Manifest,
 			)?
 		},
@@ -246,10 +278,15 @@ pub fn Fn_With(
 
 	let Written = super::Artifact::Write(
 		Target,
+
 		&Out,
+
 		&Assembled,
+
 		&Manifest_Text,
+
 		&Runtime,
+
 		Rewritten,
 	)?;
 
@@ -262,8 +299,11 @@ pub fn Fn_With(
 
 			false => Roots.join(", "),
 		},
+
 		Runtime.Fixtures.len(),
+
 		Runtime.Modules.len(),
+
 		Runtime.Unavailable.len(),
 	);
 
@@ -271,10 +311,15 @@ pub fn Fn_With(
 		"test-mode\tbuilt test artifact ({} module(s), {} fixture(s), {} \
 		 map(s)) -> {Out}/{} \\ certificate {Out}/{} \\ digest {}",
 		Assembled.Modules.len(),
+
 		Assembled.Fixtures.len(),
+
 		Assembled.Maps,
+
 		Written.Artifact_Path,
+
 		Written.Certificate_Path,
+
 		Assembled.Artifact_Digest,
 	);
 
@@ -285,13 +330,21 @@ pub fn Fn_With(
 			 file(s) -> {Target}/extensions ({}, {} converted tree(s), {} \
 			 cached)",
 			Extension_Suite_Count(),
+
 			Extensions.Tests(),
+
 			Extensions.Helpers(),
+
 			Extensions.Generated(),
+
 			Extensions.Fixtures.len(),
+
 			Extensions.Runner.len(),
+
 			Extensions.Compiled(),
+
 			Extensions.Converted,
+
 			Extensions.Cached,
 		);
 	}
@@ -359,12 +412,14 @@ fn Extension_Suite_Count() -> usize { super::Extension::Suites.len() }
 /// The active product fold rules (`Platform`/`Define`/`Product`/`Folder`),
 /// scoped to `ProductFlavor` when set — the same owner the product build uses.
 fn Active_Defines() -> Vec<crate::Define::Rule::Struct> {
+
 	let Variant = crate::Define::Variant::Fn();
 
 	let Store = crate::CLI::Run::Service::Store::Path();
 
 	match crate::Define::Rules::Fn(
 		std::path::Path::new(&Store),
+
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

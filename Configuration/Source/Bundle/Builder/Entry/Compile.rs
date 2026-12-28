@@ -11,6 +11,7 @@
 //!   error.
 
 impl Struct {
+
 	/// Compile one entry through `Compiler`, with the bundle's options.
 	pub(in crate::Bundle::Builder) fn Compile(
 		&self,
@@ -31,16 +32,23 @@ impl Struct {
 
 		let Generated = Compiler::Stage::Parse::Compile(
 			&Text,
+
 			&Source.to_string_lossy(),
+
 			&Parser,
+
 			&Options,
+
 			&Destination,
+
 			&Generator,
 		)?;
 
 		Ok(Compiler::Output::Emit::Fn::Fn(
 			Generated.Code,
+
 			Generated.Map,
+
 			&Destination,
 		))
 	}
@@ -49,4 +57,5 @@ impl Struct {
 use std::path::Path;
 
 use crate::{Compiler, Configuration};
+
 use super::super::Struct;

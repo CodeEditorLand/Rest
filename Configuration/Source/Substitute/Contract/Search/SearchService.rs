@@ -12,6 +12,7 @@
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::Struct {
+
 	Type::Substitution::Struct {
 		Exports:SearchBindings(),
 
