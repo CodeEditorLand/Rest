@@ -22,6 +22,8 @@
 //! - The workbench module graph covers static/dynamic relative imports of the
 //!   three workbench entry modules, not package imports or runtime loaders.
 
+pub mod ConfigurationModel;
+
 pub mod Fn;
 
 pub mod Manifests;

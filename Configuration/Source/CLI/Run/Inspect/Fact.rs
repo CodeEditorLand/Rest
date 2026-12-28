@@ -185,6 +185,15 @@ pub fn Fn() -> anyhow::Result<()> {
 		crate::Fact::Upstream::Contribution::Write::Fn(
 			std::path::Path::new("Generated/Fact"),
 			&Rows,
+		)?;
+
+		// One typed configuration model projected from the same fact: keys,
+		// types, defaults, scopes, descriptions and enums with a provenance
+		// header and drift/exhaustiveness findings. `Write` refuses any error
+		// finding and writes only when the bytes changed.
+		crate::Fact::Upstream::Contribution::ConfigurationModel::Write::Fn(
+			std::path::Path::new("Configuration/Generated"),
+			&Rows,
 		)
 	});
 
