@@ -15,6 +15,7 @@
 // default build).
 
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import net from 'node:net';
@@ -29,8 +30,18 @@ const REQUEST_TIMEOUT_MS = 10_000;
 const LOG_LIMIT = 2_000_000;
 
 const EXPECTED_BY_MODE = {
-	node: { variant: 'Node', profile: 'debug-server-node' },
-	browser: { variant: 'Browser', profile: 'web-browser' },
+	// `Build-Profile.ps1` passes the matrix preset (`ServerNode` /
+	// `ServerBrowser`) as the package variant while manual packaging (and the
+	// legacy matrix) passes the short `Node` / `Browser` names. Accept both so
+	// a correct package is not rejected for naming alone.
+	node: {
+		variants: ['ServerNode', 'Node'],
+		profiles: ['debug-server-node', 'debug-server-node-reactor', 'production-server-node', 'production-server-node-reactor'],
+	},
+	browser: {
+		variants: ['ServerBrowser', 'Browser'],
+		profiles: ['web-browser', 'web-browser-reactor'],
+	},
 };
 
 const USAGE = `ServerSmoke.mjs ${VERSION} — packaged Land Node/Browser server HTTP smoke
@@ -120,6 +131,42 @@ function isPortOpen(port, host = '127.0.0.1', timeoutMs = 700) {
 		socket.once('connect', () => done(true));
 		socket.once('timeout', () => done(false));
 		socket.once('error', () => done(false));
+	});
+}
+
+// Raw WebSocket upgrade probe: no dependency, no frame I/O. The upstream
+// server upgrades any path and then waits for the persistent protocol
+// handshake, so a `101 Switching Protocols` response proves the HTTP server's
+// `upgrade` listener is wired and the `--without-connection-token` flag was
+// accepted. The socket is destroyed immediately after the response headers.
+function probeWebSocketUpgrade(port, host = '127.0.0.1', timeoutMs = 5000) {
+	return new Promise((resolve) => {
+		const socket = net.connect({ port, host });
+		let settled = false;
+		let text = '';
+		const finish = (result) => {
+			if (settled) return;
+			settled = true;
+			socket.destroy();
+			resolve(result);
+		};
+		socket.setTimeout(timeoutMs);
+		socket.once('connect', () => {
+			const key = randomBytes(16).toString('base64');
+			socket.write(
+				`GET / HTTP/1.1\r\nHost: ${host}:${port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`,
+			);
+		});
+		socket.on('data', (chunk) => {
+			text += chunk.toString('latin1');
+			const end = text.indexOf('\r\n\r\n');
+			if (end < 0) return;
+			const statusLine = text.slice(0, text.indexOf('\r\n'));
+			const match = /^HTTP\/\d(?:\.\d)?\s+(\d{3})/.exec(statusLine);
+			finish({ status: match ? Number(match[1]) : 0, statusLine, headers: text.slice(0, end) });
+		});
+		socket.once('timeout', () => finish({ status: 0, statusLine: 'timeout', headers: '' }));
+		socket.once('error', (error) => finish({ status: 0, statusLine: error.message, headers: '' }));
 	});
 }
 
@@ -237,11 +284,11 @@ async function main() {
 			problems.push(`httpEntrypoint=${build.httpEntrypoint ?? 'null'}/${build.httpEntrypointPresent}`);
 		}
 		if (expected) {
-			if (String(build.variant ?? '').toLowerCase() !== expected.variant.toLowerCase()) {
-				problems.push(`variant=${build.variant} (expected ${expected.variant} for --mode ${resolvedMode})`);
+			if (!expected.variants.some((variant) => variant.toLowerCase() === String(build.variant ?? '').toLowerCase())) {
+				problems.push(`variant=${build.variant} (expected ${expected.variants.join(' or ')} for --mode ${resolvedMode})`);
 			}
-			if (String(build.profile ?? '') !== expected.profile) {
-				problems.push(`profile=${build.profile} (expected ${expected.profile} for --mode ${resolvedMode})`);
+			if (!expected.profiles.includes(String(build.profile ?? ''))) {
+				problems.push(`profile=${build.profile} (expected ${expected.profiles.join(' or ')} for --mode ${resolvedMode})`);
 			}
 		}
 		addCheck(
@@ -272,6 +319,7 @@ async function main() {
 		startedAt: new Date(startedAt).toISOString(),
 		durationMs: 0,
 		server: null,
+		websocket: null,
 		root: null,
 		checks,
 		warnings,
@@ -581,8 +629,21 @@ async function main() {
 			addCheck(`negative-${negativePath}`, negative.status === 404, false,
 				`GET ${negativePath} -> HTTP ${negative.status ?? 'ERR'} (expected 404 by design)`);
 		}
+
+		// WebSocket upgrade: the server accepts the handshake without a
+		// connection token. A non-101 status means the HTTP workbench may load
+		// while the remote extension-host connection cannot be established.
+		const upgrade = await probeWebSocketUpgrade(port);
+		result.websocket = { status: upgrade.status, statusLine: upgrade.statusLine };
+		addCheck(
+			'websocket-upgrade',
+			upgrade.status === 101,
+			true,
+			`GET / with Upgrade: websocket -> ${upgrade.statusLine || 'no response'}${upgrade.status === 101 ? ' (handshake accepted)' : ' (expected 101 Switching Protocols)'}`,
+		);
 	} else {
 		addCheck('root-html', false, true, 'skipped: server did not become healthy');
+		addCheck('websocket-upgrade', false, true, 'skipped: server did not become healthy');
 	}
 
 	// ---- extension host log marker ---------------------------------------------
@@ -665,7 +726,7 @@ async function finish(result, args, child, dataDir) {
 	if (args.json) {
 		process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 	} else {
-		const title = `Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profile})` : ''}`;
+		const title = `Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profiles.join(' | ')})` : ''}`;
 		console.log(title);
 		console.log(`Package: ${result.appDir}`);
 		console.log(`URL: ${result.url ?? '(not started)'}   pid=${result.server?.pid ?? '-'}`);

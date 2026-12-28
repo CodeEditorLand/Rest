@@ -58,5 +58,7 @@ pub mod BackslashPathIsNormalised;
 pub mod LivenessGuard;
 #[path = "Disable/UpstreamUpdateDeliveryRestored.rs"]
 pub mod UpstreamUpdateDeliveryRestored;
+#[path = "Disable/UpstreamSettingsSyncRestored.rs"]
+pub mod UpstreamSettingsSyncRestored;
 #[path = "Disable/RetainedMatchesModuleSuffixWithSegmentBoundary.rs"]
 pub mod RetainedMatchesModuleSuffixWithSegmentBoundary;

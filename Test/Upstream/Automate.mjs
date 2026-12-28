@@ -2943,6 +2943,10 @@ export async function main(argv = process.argv.slice(2)) {
 	persistSummary(context, summary);
 
 	for (const stageName of options.stages) {
+		// Persist a placeholder before spawning so a killed run still records
+		// which stage was in flight in summary.json / summary.md.
+		summary.stages.push(createStageRecord(stageName));
+		persistSummary(context, summary);
 		let record;
 		try {
 			if (stageName === "prepare") {
@@ -2963,7 +2967,7 @@ export async function main(argv = process.argv.slice(2)) {
 			record.detail = `unexpected automation error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`;
 			finishStageRecord(record);
 		}
-		summary.stages.push(record);
+		summary.stages[summary.stages.length - 1] = record;
 		persistSummary(context, summary);
 		console.log(
 			`land-test automation: ${stageName} ${record.status} [${record.classification}] ${record.detail}`,

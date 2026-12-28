@@ -112,11 +112,17 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// module scope - so the web client never initialises and every
 		// path answers 404 while the server sits there listening. Only
 		// `bootstrap-esm.js` sets it, and that file boots the browser
-		// entry, not the server.
+		// entry, not the server. The entry is authored and compiled from
+		// `Artifact/Server/Serve.ts`, then carried as an inline candidate.
 		Candidate {
-			From:"data:text/javascript,globalThis._VSCODE_FILE_ROOT = \
-			      import.meta.dirname + \"/out\"; await \
-			      import(\"./out/server-main.js\");"
+			From:format!(
+				"{}{}",
+				crate::Artifact::Model::DataPrefix::Const,
+				include_str!(concat!(
+					env!("OUT_DIR"),
+					"/Artifact/Server/Serve.js"
+				))
+			)
 				.to_string(),
 
 			To:Join!(Paths.Target, "serve.js"),

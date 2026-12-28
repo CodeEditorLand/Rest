@@ -111,9 +111,15 @@
  *   third `CancellationToken` argument and abort the fetch when it fires or
  *   after 30 s; the pre-existing two-argument callers keep working with no
  *   cancellation. A caller that passes no token still gets the timeout.
- * - `getManifest` caches per `id@version#targetPlatform` for the service's
- *   lifetime; a cleaned download cache is re-fetched by `download` but not by
- *   `getManifest`.
+ * - `getManifest` caches a successful manifest per `id@version#targetPlatform`
+ *   for the service's lifetime; a `null` result (transient failure) is not
+ *   cached, so the next attempt retries (and drops the cached download URI so
+ *   a cleaned cache is re-downloaded). A cleaned download cache is re-fetched
+ *   by `download` too.
+ * - Local VSIX signature verification and trust anchors are Mountain's
+ *   `extensions:install` policy (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or
+ *   product.json `extensionsGallery.trustedSignerSHA256` pins); this provider
+ *   only reports the registry-published `isSigned`/signature asset.
  * - In a process without the Land host invoke (the Node CLI/server consumers
  *   of `ExtensionGalleryServiceWithNoStorageService`), `isEnabled` falls back
  *   to the manifest check while the Mountain-backed methods return empty
@@ -1452,10 +1458,19 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 					],
 				)) ?? null;
 
-			this.landManifests.set(Key, Answer);
+			// Cache only a real manifest: a transient download/read failure
+			// must be retryable on the next install attempt instead of
+			// pinning `null` for the service lifetime.
+			if (Answer) {
+				this.landManifests.set(Key, Answer);
+			}
 
 			return Answer;
 		} catch (Error) {
+			// Drop the cached cache-file URI so the next attempt re-runs the
+			// Mountain download instead of retrying a cleaned/missing path.
+			this.landDownloads.delete(Key);
+
 			// Do not hide the host's download/manifest failure: the install
 			// prompt reads this log when the manifest is reported missing.
 			console.error(

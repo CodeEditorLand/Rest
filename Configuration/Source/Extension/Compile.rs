@@ -754,24 +754,45 @@ fn Runtime_Missing(Out:&Path) -> bool {
 		return false;
 	}
 
-	if Out.join("_virtual").join("_rolldown").join("runtime.js").is_file() {
-		return false;
-	}
-
 	let mut Files = Vec::new();
 
 	if CollectJs(Out, &mut Files).is_err() {
 		return false;
 	}
 
-	Files.iter().any(|File| {
-		std::fs::read_to_string(File)
-			.map(|Text| {
-				Text.contains("_virtual/_rolldown/runtime.js")
-					|| Text.contains(r"_virtual\_rolldown\runtime.js")
-			})
-			.unwrap_or(false)
-	})
+	// Rolldown can emit more than one shared helper (`runtime.js`,
+	// `runtime2.js`, …). Check every referenced helper, not only `runtime.js`:
+	// a tree whose modules require `runtime2.js` while only `runtime.js`
+	// exists is incomplete and must be recompiled.
+	for File in &Files {
+		let Ok(Text) = std::fs::read_to_string(File) else {
+			continue;
+		};
+
+		for (Needle, Separator) in [
+			("_virtual/_rolldown/runtime", "/"),
+			(r"_virtual\_rolldown\runtime", "\\"),
+		] {
+			for (Offset, _) in Text.match_indices(Needle) {
+				let Rest = &Text[Offset + Needle.len()..];
+				let Digits: String =
+					Rest.chars().take_while(|Character| Character.is_ascii_digit()).collect();
+				let Suffix = format!("{Digits}.js");
+				if !Rest.starts_with(&Suffix) {
+					continue;
+				}
+
+				let Name = format!("runtime{Digits}.js");
+				let Helper = Out.join("_virtual").join("_rolldown").join(&Name);
+				if !Helper.is_file() {
+					let _ = Separator;
+					return true;
+				}
+			}
+		}
+	}
+
+	false
 }
 
 async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
@@ -800,6 +821,26 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	CollectJs(Out, &mut Files)?;
 
 	Files.sort();
+
+	// Exclude Rolldown's own ESM runtime helper from the conversion entries.
+	// Passing `_virtual/_rolldown/runtime.js` back as an input entry collides
+	// with Rolldown's virtual helper name; it then rewrites imports to
+	// `runtime2.js` without emitting that file.
+	let Entries:Vec<PathBuf> = Files
+		.iter()
+		.filter(|File| {
+			!File
+				.strip_prefix(Out)
+				.map(|Relative| {
+					Relative
+						.to_string_lossy()
+						.replace('\\', "/")
+						.starts_with("_virtual/_rolldown/")
+				})
+				.unwrap_or(false)
+		})
+		.cloned()
+		.collect();
 
 	let mut Stale = false;
 
@@ -830,7 +871,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	let Options = crate::Bundler::Options::Struct {
 		CWD:Some(Out.to_path_buf()),
 
-		Entries:Files.clone(),
+		Entries:Entries.clone(),
 
 		EntryNames:Vec::new(),
 

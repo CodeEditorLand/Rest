@@ -20,4 +20,6 @@ pub mod Absent_Csp_Anchor_Is_Refused;
 
 pub mod Absent_Element_Sandbox_Anchor_Is_Refused;
 
+pub mod Blob_Script_Rewrites_CDN_URLs;
+
 pub mod Support;

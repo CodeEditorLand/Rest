@@ -13,8 +13,10 @@
  *   of the webview shell's `pre/index.html`.
  * - Fetches `vscode-file://` assets into stable `blob:` URLs and rewrites
  *   cached URLs synchronously; also rewrites `vscode-webview-resource://`
- *   URLs to a scheme the host can resolve (`vscode-file://vscode-app/` when
- *   the Tauri runtime is present, else the page origin).
+ *   URLs and upstream `https://file+.vscode-resource.vscode-cdn.net/...`
+ *   URLs (the shape stock `asWebviewUri` returns for local `file:` resources)
+ *   to a scheme the host can resolve (`vscode-file://vscode-app/` when the
+ *   Tauri runtime is present, else the page origin).
  * - Carries the `__LAND_WEBVIEW_BLOB_URL_REWRITE_SCRIPT__` marker comment.
  *
  * ## Limits
@@ -244,12 +246,16 @@
 	}
 
 	/**
-	 * Synchronously rewrite every vscode-webview-resource:// URL in 'html'
-	 * to a scheme the current host can resolve: `vscode-file://vscode-app/`
-	 * under Tauri (Mountain's file handler serves absolute OS paths from
-	 * disk), else the page origin for an HTTP(S) server route. This
-	 * pre-rewrite runs before 'document.write' is called so the inner iframe
-	 * can load scripts/stylesheets from a resolvable origin.
+	 * Synchronously rewrite every vscode-webview-resource:// URL and every
+	 * `https://file+.vscode-resource.vscode-cdn.net/...` URL in 'html' to a
+	 * scheme the current host can resolve: `vscode-file://vscode-app/` under
+	 * Tauri (Mountain's file handler serves absolute OS paths from disk),
+	 * else the page origin for an HTTP(S) server route. The cdn shape is what
+	 * stock `webview.asWebviewUri` emits for local `file:` resources; with the
+	 * webview service worker disabled those requests would otherwise leave
+	 * for a non-existent host. This pre-rewrite runs before 'document.write'
+	 * is called so the inner iframe can load scripts/stylesheets from a
+	 * resolvable origin.
 	 * @param {string} html
 	 * @returns {string}
 	 */
@@ -275,7 +281,7 @@
 
 		if (!base) return html;
 
-		return html.replace(
+		var rewritten = html.replace(
 			/vscode-webview-resource:\/\/[^"'\s)]+/g,
 
 			function (match) {
@@ -286,12 +292,20 @@
 				return base + (slash >= 0 ? after.slice(slash + 1) : after);
 			},
 		);
+
+		return rewritten.replace(
+			/https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/([^"'\s)]+)/g,
+
+			function (_match, path) {
+				return base + path;
+			},
+		);
 	}
 
 	/**
-	 * Quick pre-check: returns true when 'html' contains any vscode-file://
-	 * or vscode-webview-resource:// substring (so we don't waste time on
-	 * clean HTML strings).
+	 * Quick pre-check: returns true when 'html' contains any vscode-file://,
+	 * vscode-webview-resource:// or file+ vscode-cdn.net substring (so we
+	 * don't waste time on clean HTML strings).
 	 * @param {string} html
 	 * @returns {boolean}
 	 */
@@ -302,7 +316,10 @@
 			}
 		}
 
-		return false;
+		return (
+			html.indexOf("vscode-webview-resource://") !== -1 ||
+			html.indexOf("file+.vscode-resource.vscode-cdn.net/") !== -1
+		);
 	}
 
 	// -----------------------------------------------------------------------
@@ -339,7 +356,10 @@
 				// 1. Sync rewrite vscode-webview-resource:// to the host's
 				//    resolvable scheme. Must run FIRST - the async blob
 				//    cache only knows vscode-file://.
-				if (chunk.indexOf("vscode-webview-resource://") !== -1) {
+				if (
+					chunk.indexOf("vscode-webview-resource://") !== -1 ||
+					chunk.indexOf("file+.vscode-resource.vscode-cdn.net/") !== -1
+				) {
 					chunk = rewriteWebviewResourceURLs(chunk);
 
 					rewrote = true;
