@@ -49,3 +49,6 @@ pub mod FileProtocolWritesAndTestCoverageAccessorAreWired;
 pub mod TerminalProviderAccessorsAreExposed;
 #[path = "Static/WorkspaceTrustAccessorIsExposed.rs"]
 pub mod WorkspaceTrustAccessorIsExposed;
+
+#[path = "Static/LanguageTokenizationAccessorIsExposed.rs"]
+pub mod LanguageTokenizationAccessorIsExposed;

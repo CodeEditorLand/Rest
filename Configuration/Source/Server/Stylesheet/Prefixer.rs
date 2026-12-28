@@ -9,6 +9,9 @@ pub(crate) struct Struct {
 #[path = "Prefixer/ImplVisitor.rs"]
 pub mod ImplVisitor;
 
+#[path = "Prefixer/Normalise.rs"]
+pub mod Normalise;
+
 use Syntactic::TypeScript::Oxc::CSS::{
 	stylesheet::{ParserOptions, PrinterOptions, StyleSheet},
 	values::url::Url as CSSURL,

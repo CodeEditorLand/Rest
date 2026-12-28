@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Entries` children of `Rewrite::Shapes::Payload::Entry`:
-//!   `Workbench_Entries`, `WebView`, `Mac_Titlebar`, `Part_Z`, `Polling`; each
-//!   is read from `Entry/<Child>.rs`.
+//!   `Workbench_Entries`, `WebView`, `Mac_Titlebar`, `Part_Z`, `Polling`,
+//!   `Titlebar_Icon`; each is read from `Entry/<Child>.rs`.
 //!
 //! ## Limits
 //!
@@ -24,3 +24,6 @@ pub mod Part_Z;
 
 #[path = "Polling.rs"]
 pub mod Polling;
+
+#[path = "TitlebarIcon.rs"]
+pub mod Titlebar_Icon;

@@ -1,0 +1,63 @@
+//! # Rewrite::Pass::Icon::Tests::titlebar_icons_overlay_with_theme_variants
+
+/// The pass overlays both theme-aware titlebar icons next to the generic
+/// product logo, and a repeat run reports them unchanged.
+#[test]
+fn titlebar_icons_overlay_with_theme_variants() {
+	let Directory = tempfile::tempdir().expect("temp dir");
+
+	let Root = Directory.path().join("Microsoft/VSCode/out");
+
+	let Media = Root.join("vs/workbench/browser/media");
+
+	let Prepared = Directory.path().join("Icon");
+
+	std::fs::create_dir_all(&Media).unwrap();
+
+	std::fs::create_dir_all(&Prepared).unwrap();
+
+	for Name in [
+		"titlebar-application-icon-dark.svg",
+		"titlebar-application-icon-light.svg",
+	] {
+		std::fs::write(
+			Media.join(Name),
+			"<svg id=\"upstream-titlebar\"/>",
+		)
+		.unwrap();
+
+		std::fs::write(Prepared.join(Name), format!("<svg id=\"{Name}\"/>"))
+			.unwrap();
+	}
+
+	let First = Files(&Root, false);
+
+	assert_eq!(
+		First.Written.len(),
+		2,
+		"both titlebar icons are overlaid on the compiled tree"
+	);
+
+	assert_eq!(First.Unchanged, 0);
+
+	for Name in [
+		"titlebar-application-icon-dark.svg",
+		"titlebar-application-icon-light.svg",
+	] {
+		assert_eq!(
+			std::fs::read_to_string(Media.join(Name)).unwrap(),
+			format!("<svg id=\"{Name}\"/>"),
+			"{Name} carries the prepared bytes"
+		);
+	}
+
+	let Second = Files(&Root, false);
+
+	assert_eq!(Second.Written.len(), 0, "repeat run is a no-op");
+
+	assert_eq!(Second.Unchanged, 2);
+}
+
+use std::path::Path;
+
+use crate::Rewrite::Pass::Icon::Files::Fn as Files;

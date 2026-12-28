@@ -45,6 +45,14 @@ fn kind_selects_only_runtime_assets() {
 		),
 		("vs/foo/editor.wasm", Some("wasm")),
 		("vs/workbench/browser/media/code-icon.svg", Some("asset")),
+		(
+			"vs/workbench/browser/media/titlebar-application-icon-dark.svg",
+			Some("asset"),
+		),
+		(
+			"vs/workbench/browser/media/titlebar-application-icon-light.svg",
+			Some("asset"),
+		),
 		("vs/nls.js", Some("nls")),
 		("nls.messages.js", Some("nls")),
 		("nls.messages.json", Some("nls")),
@@ -194,9 +202,21 @@ fn copy_mirrors_the_workbench_product_icon() {
 		"<svg id=\"land\"/>",
 	);
 
+	Write(
+		&Tree,
+		"vs/workbench/browser/media/titlebar-application-icon-dark.svg",
+		"<svg id=\"titlebar-dark\"/>",
+	);
+
+	Write(
+		&Tree,
+		"vs/workbench/browser/media/titlebar-application-icon-light.svg",
+		"<svg id=\"titlebar-light\"/>",
+	);
+
 	let Copied = Copy::Fn(&Tree, &Staging).expect("copy assets");
 
-	assert_eq!(Copied.len(), 1);
+	assert_eq!(Copied.len(), 3);
 
 	assert_eq!(Copied[0].Kind, "asset");
 
@@ -208,6 +228,36 @@ fn copy_mirrors_the_workbench_product_icon() {
 		)
 		.expect("icon copy readable"),
 		"<svg id=\"land\"/>"
+	);
+
+	assert_eq!(
+		Copied[1].Path,
+		"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Staging.join(
+				"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
+			)
+		)
+		.expect("dark titlebar icon copy readable"),
+		"<svg id=\"titlebar-dark\"/>"
+	);
+
+	assert_eq!(
+		Copied[2].Path,
+		"vs/workbench/browser/media/titlebar-application-icon-light.svg"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(
+			Staging.join(
+				"vs/workbench/browser/media/titlebar-application-icon-light.svg"
+			)
+		)
+		.expect("light titlebar icon copy readable"),
+		"<svg id=\"titlebar-light\"/>"
 	);
 }
 

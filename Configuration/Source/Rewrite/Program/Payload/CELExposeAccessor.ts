@@ -38,6 +38,17 @@
  *   so Sky's `workspace.save(uri)`/`saveAs(uri)` handlers can save the
  *   requested resource through `save(resource)`/`saveAs(source)` instead of
  *   falling back to the active-editor commands.
+ * - `MainThreadLanguages` is a lazily built delegate over the upstream
+ *   `MainThreadLanguages` class from
+ *   `vs/workbench/api/browser/mainThreadLanguages.js`: its prototype methods
+ *   run with the live `ILanguageService`, `IModelService` and
+ *   `ITextMateTokenizationService`. Sky's
+ *   `sky://language/computeFullSyntaxHighlighting` and
+ *   `sky://language/tokensAtPosition` handlers call
+ *   `$computeFullSyntaxHighlighting(source, languageId)` and
+ *   `$tokensAtPosition(resource, position)` on it, so the upstream workbench
+ *   implementation stays the single tokenizer instead of a second grammar
+ *   engine in Mountain or Sky.
  * - `TerminalLinkProvider`/`TerminalLinkProviderService`,
  *   `TerminalCompletion`/`TerminalCompletionService`,
  *   `TerminalQuickFix`/`TerminalQuickFixService` and
@@ -251,6 +262,8 @@ import { IWorkspaceTrustManagementService } from "../../platform/workspace/commo
 
 import { IViewDescriptorService } from "../common/views.js";
 
+import { MainThreadLanguages } from "../api/browser/mainThreadLanguages.js";
+
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
 
 import { IDebugService } from "../contrib/debug/common/debug.js";
@@ -355,6 +368,8 @@ import { IStatusbarService } from "../services/statusbar/browser/statusbar.js";
 
 import { ITextFileService } from "../services/textfile/common/textfiles.js";
 
+import { ITextMateTokenizationService } from "../services/textMate/browser/textMateTokenizationFeature.js";
+
 import { IWorkbenchThemeService } from "../services/themes/common/workbenchThemeService.js";
 
 import { ITitleService } from "../services/title/browser/titleService.js";
@@ -374,6 +389,47 @@ const Resolve = (Service, Decorator) => {
 const ResolveRegistry = (ID) => {
 	try {
 		return Registry.as(ID);
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Builds the thin upstream `MainThreadLanguages` delegate Sky calls for the two
+ * tokenization Relay methods. The upstream constructor registers ext-host
+ * listeners and requires an `IExtHostContext`, so the delegate reuses the
+ * upstream prototype methods with the live workbench services instead; every
+ * result shape and tokenization step stays owned by the upstream class.
+ */
+const CreateMainThreadLanguagesDelegate = (InstantiationService) => {
+	try {
+		const LanguageService = Resolve(
+			InstantiationService,
+
+			ILanguageService,
+		);
+
+		const ModelService = Resolve(InstantiationService, IModelService);
+
+		const TextMateService = Resolve(
+			InstantiationService,
+
+			ITextMateTokenizationService,
+		);
+
+		if (!LanguageService || !ModelService || !TextMateService) {
+			return null;
+		}
+
+		const Delegate = Object.create(MainThreadLanguages.prototype);
+
+		Delegate._languageService = LanguageService;
+
+		Delegate._modelService = ModelService;
+
+		Delegate._textMateService = TextMateService;
+
+		return Delegate;
 	} catch {
 		return null;
 	}
@@ -749,6 +805,18 @@ export const ExposeAccessor = (InstantiationService) => {
 			LanguageFeatures: LanguageFeaturesService,
 
 			Languages: Resolve(InstantiationService, ILanguageService),
+
+			// Upstream `MainThreadLanguages` delegate: Sky's
+			// `sky://language/computeFullSyntaxHighlighting` and
+			// `sky://language/tokensAtPosition` handlers call the upstream
+			// `$computeFullSyntaxHighlighting`/`$tokensAtPosition` methods
+			// directly. Resolved lazily so workbench startup does not instantiate
+			// the TextMate tokenization service early.
+			get MainThreadLanguages() {
+				return CreateMainThreadLanguagesDelegate(
+					InstantiationService,
+				);
+			},
 
 			Layout: Resolve(InstantiationService, IWorkbenchLayoutService),
 

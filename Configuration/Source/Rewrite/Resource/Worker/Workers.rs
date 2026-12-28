@@ -1,25 +1,45 @@
 //! # Rewrite::Resource::Worker::Workers
 
-/// Collects every `new URL("<worker entry>", import.meta.url)` construction.
+/// Collects every `new URL("<worker entry>", import.meta.url)` construction and
+/// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the
+/// file-local string constants those calls may name.
 pub(crate) struct Struct<'a> {
 	pub(super) Text:&'a str,
 
 	pub(super) File:&'a str,
 
 	pub(super) Found:Vec<(usize, usize, String)>,
+
+	pub(super) Consts:std::collections::BTreeMap<String, String>,
 }
 
 pub mod ImplVisit;
 
 pub mod Match;
 
+pub mod Match_Call;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
+		Ast::ast::{
+			Argument,
+			BindingPattern,
+			CallExpression,
+			Expression,
+			NewExpression,
+			VariableDeclarator,
+		},
 		GetSpan,
 	},
-	Traverse::{Visit, walk::walk_new_expression},
+	Traverse::{
+		Visit,
+		walk::{
+			walk_call_expression,
+			walk_new_expression,
+			walk_variable_declarator,
+		},
+	},
 };
 
 use crate::{

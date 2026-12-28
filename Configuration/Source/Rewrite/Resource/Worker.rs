@@ -7,11 +7,17 @@
 //!   entry>", import.meta.url)` (a string literal or a static template literal)
 //!   whose first argument names a `WorkerMain.ts`/`.tsx`/`.js` or `Iframe.html`
 //!   target with `new URL("<application><resolved entry>", location.origin)`;
-//!   prepends `Marker`.
+//!   it also replaces every `FileAccess.asBrowserUri("<worker entry>")`
+//!   descriptor call (a string literal, a static template literal, or a
+//!   file-local string constant) whose argument names the same kind of entry,
+//!   so bundled and modules-mode workbenches both resolve workers against the
+//!   complete `/Static/Application/` tree; prepends `Marker`.
 //! - `MUST` resolve each entry relative to the module that names it and convert
-//!   `.ts`/`.tsx` to `.js` (mechanism: `Resolve`).
-//! - `MUST` leave a relative URL that names no worker entry alone (mechanism:
-//!   `IsWorkerEntry`).
+//!   `.ts`/`.tsx` to `.js` for `new URL` calls, and keep a tree-root-relative
+//!   `vs/...` `asBrowserUri` module id as written (mechanism: `Resolve` and
+//!   `Match_Call`).
+//! - `MUST` leave a URL or descriptor call that names no worker entry alone
+//!   (mechanism: `IsWorkerEntry`, ASCII case-insensitive on the entry suffix).
 //! - Refuses parse errors and out-of-source spans as `Err(Vec<String>)`
 //!   (mechanism: `Result`/`match`).
 //! - Refuses a missing construction as `Ok(Outcome::Absent)` and a present
@@ -21,9 +27,11 @@
 //!
 //! ## Limits
 //!
-//! - Only a string-literal or static template-literal first argument and the
-//!   literal `import.meta.url` second argument are matched; computed URLs are
-//!   ignored.
+//! - For `new URL`, only a string-literal or static template-literal first
+//!   argument and the literal `import.meta.url` second argument are matched.
+//!   For `FileAccess.asBrowserUri`, only a string literal, static template
+//!   literal or file-local string constant argument is matched; computed
+//!   arguments are ignored.
 //! - Strips a leading path up to the tree root (`Target/Microsoft/VSCode`,
 //!   including the `.staging` sibling) and its `out/` directory when present;
 //!   it does not verify the file exists.
@@ -72,7 +80,15 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Workers = Workers::Struct { File:FilePath, Found:Vec::new(), Text };
+	let mut Workers = Workers::Struct {
+		File:FilePath,
+
+		Found:Vec::new(),
+
+		Text,
+
+		Consts:Default::default(),
+	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Workers);
 

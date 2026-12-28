@@ -15,10 +15,12 @@
 //!   the compiled worker entries Rest emits.
 //! - NLS means `vs/nls.js` and the root `nls.*.js`/`nls.*.json` data files.
 //! - `asset` is the workbench product icon
-//!   `vs/workbench/browser/media/code-icon.svg`: the titlebar `.window-appicon`
-//!   and the other product-logo sheets resolve it relative to the bundle, and
-//!   its bytes are the resolved variant's Land icon (overlaid in the compiled
-//!   tree by Maintain and by `Rewrite::Pass::Icon`).
+//!   `vs/workbench/browser/media/code-icon.svg` plus the two theme-aware
+//!   titlebar icons `titlebar-application-icon-dark.svg` and
+//!   `titlebar-application-icon-light.svg`: the titlebar `.window-appicon`
+//!   and the other product-logo sheets resolve them relative to the bundle,
+//!   and their bytes are the resolved variant's Land icons (overlaid in the
+//!   compiled tree by Maintain and by `Rewrite::Pass::Icon`).
 //! - Built-in extensions (`extensions/**`) are deliberately not selected.
 
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
@@ -46,7 +48,12 @@ pub fn Fn(Relative:&str) -> Option<&'static str> {
 		return Some("wasm");
 	}
 
-	if Lower == "vs/workbench/browser/media/code-icon.svg" {
+	if Lower == "vs/workbench/browser/media/code-icon.svg"
+		|| Lower
+			== "vs/workbench/browser/media/titlebar-application-icon-dark.svg"
+		|| Lower
+			== "vs/workbench/browser/media/titlebar-application-icon-light.svg"
+	{
 		return Some("asset");
 	}
 

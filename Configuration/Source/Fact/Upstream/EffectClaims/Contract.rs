@@ -14,6 +14,8 @@ pub mod Generated;
 
 pub mod Normalise;
 
+pub mod Prune;
+
 pub mod Resolves;
 
 pub mod Row;

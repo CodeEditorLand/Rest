@@ -20,9 +20,12 @@
 //!   skipped by name.
 //! - Leaf predicates and constructors go through the same Syntax readers as
 //!   legacy modules: a predicate that delegates to `crate::EffectClaims` reads
-//!   the generated `Rows` for the domain, otherwise its literal forms and the
-//!   constructor's literal match arms are read. A module without its predicate
-//!   function is skipped, never guessed.
+//!   the generated `Rows` for the domain and prunes every `Exact` row whose
+//!   method is not among the current `CreateEffect` literal arms (including
+//!   nested family constructors), while `Prefix`, `Suffix` and `Gate` rows
+//!   stay. Otherwise its literal forms and the constructor's literal match
+//!   arms are read. A module without its predicate function is skipped, never
+//!   guessed.
 //! - Refuses an unreadable domain directory, leaf/legacy module or channel
 //!   file, and an unparseable leaf/legacy module or channel file with `Err`.
 //!
@@ -138,41 +141,24 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				continue;
 			};
 
-			Claims = match Delegates::Fn(&Matches.block) {
-				true => Generated.get(&Domain).cloned().unwrap_or_default(),
+			let Delegated = Delegates::Fn(&Matches.block);
+
+			let CurrentArms = CurrentArms::Fn(&Path)?;
+
+			Claims = match Delegated {
+				true => {
+					let GeneratedClaims =
+						Generated.get(&Domain).cloned().unwrap_or_default();
+
+					Prune::Fn(GeneratedClaims, &CurrentArms)
+				},
 
 				false => Forms::Fn(&Matches.block.stmts),
 			};
 
-			let EffectPath = Path.join("CreateEffect.rs");
-
-			let EffectSource = if EffectPath.is_file() {
-				let Text =
-					std::fs::read_to_string(&EffectPath).map_err(|Cause| {
-						format!(
-							"effect claims leaf {}: {Cause}",
-							EffectPath.display()
-						)
-					})?;
-
-				Some(syn::parse_file(&Text).map_err(|Cause| {
-					format!(
-						"effect claims leaf {}: {Cause}",
-						EffectPath.display()
-					)
-				})?)
-			} else {
-				None
-			};
-
 			if Claims.is_empty() {
-				if let Some(Effect) = EffectSource
-					.as_ref()
-					.and_then(|Source| Function::Fn(Source, "Fn"))
-				{
-					for Arm in Arms::Fn(&Effect.block.stmts) {
-						Claims.push((Arm, "Exact"));
-					}
+				for Arm in CurrentArms {
+					Claims.push((Arm, "Exact"));
 				}
 			}
 		} else {
@@ -192,17 +178,25 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 				continue;
 			}
 
-			Claims = match Delegates::Fn(&Matches.block) {
-				true => Generated.get(&Domain).cloned().unwrap_or_default(),
+			let Delegated = Delegates::Fn(&Matches.block);
+
+			let CurrentArms:Vec<String> = Function::Fn(&Source, "CreateEffect")
+				.map(|Effect| Arms::Fn(&Effect.block.stmts))
+				.unwrap_or_default();
+
+			Claims = match Delegated {
+				true => Prune::Fn(
+					Generated.get(&Domain).cloned().unwrap_or_default(),
+
+					&CurrentArms,
+				),
 
 				false => Forms::Fn(&Matches.block.stmts),
 			};
 
 			if Claims.is_empty() {
-				if let Some(Effect) = Function::Fn(&Source, "CreateEffect") {
-					for Arm in Arms::Fn(&Effect.block.stmts) {
-						Claims.push((Arm, "Exact"));
-					}
+				for Arm in CurrentArms {
+					Claims.push((Arm, "Exact"));
 				}
 			}
 		}
@@ -250,6 +244,6 @@ use std::{
 };
 
 use super::{
-	Contract::{Generated, Normalise, Resolves, Row, Wires},
-	Syntax::{Arms, Delegates, Forms, Function},
+	Contract::{Generated, Normalise, Prune, Resolves, Row, Wires},
+	Syntax::{Arms, CurrentArms, Delegates, Forms, Function},
 };

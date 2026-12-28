@@ -285,7 +285,10 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		}
 	}
 
-	if Current.contains("WorkerMain") || Current.contains("Iframe.html") {
+	if Current.contains("WorkerMain")
+		|| Current.contains("workerMain")
+		|| Current.contains("Iframe.html")
+	{
 		match Rewrite::Resource::Worker::Fn(&Current, Module) {
 			Ok(Outcome) => {
 				State(

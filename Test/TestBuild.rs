@@ -20,8 +20,15 @@
 //!   block rewritten, no product payload), leaves product modules untouched,
 //!   writes manifest schema 2 with per-module `provenance` and the additive
 //!   `build` block, writes the content-addressed `test-build.json` and a
-//!   canonical `Land.Certificate/1` that passes `Verify` and `Fresh`, and
-//!   `Test::Build::Check::Fn` verifies it read-only.
+//!   canonical `Land.Certificate/1` that passes `Verify` and generator-aware
+//!   freshness (`Artifact::Verify_Freshness`), and `Test::Build::Check::Fn`
+//!   verifies it read-only.
+//! - `FreshnessVerifiesInputRoots`: `Artifact::Verify_Freshness` re-hashes
+//!   module/fixture input rows from the upstream source root, harness input
+//!   rows from the harness source directory and the `config/*` sections against
+//!   the recorded config/defines digests; a source edit, a harness asset edit
+//!   or a wrong config digest after assembly is a `StaleInput`, and restoring
+//!   the bytes makes the certificate fresh again.
 //! - `DeterministicAndCacheHit`: identical inputs produce byte-identical
 //!   artifact/certificate bytes across passes and fresh targets; the second
 //!   pass is a content-addressed compile-cache hit; a source edit changes the
@@ -80,6 +87,9 @@ pub mod ConfigForcesSourceMaps;
 
 #[path = "TestBuild/CompileArtifactAndCertificate.rs"]
 pub mod CompileArtifactAndCertificate;
+
+#[path = "TestBuild/FreshnessVerifiesInputRoots.rs"]
+pub mod FreshnessVerifiesInputRoots;
 
 #[path = "TestBuild/DeterministicAndCacheHit.rs"]
 pub mod DeterministicAndCacheHit;

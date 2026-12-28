@@ -21,9 +21,13 @@ pub fn Fn() {
 		&Generated,
 		r#"pub const Rows:&[(&str, &str, &str)] = &[
 	("LeafGenerated", "LeafGenerated.Read", "Exact"),
+	("LeafGenerated", "LeafGenerated.Retired", "Exact"),
 	("LeafGenerated", "leaf:", "Prefix"),
 	("LeafGenerated", "~leaf", "Suffix"),
 	("LeafGenerated", "LeafGenerated.Gate", "Gate"),
+	("LeafRetired", "LeafRetired.Keep", "Exact"),
+	("LeafRetired", "LeafRetired.Retired", "Exact"),
+	("LeafRetired", "leafretired:", "Prefix"),
 ];
 "#,
 	)
@@ -38,6 +42,7 @@ pub fn Fn() {
 	LeafWrite => "leaf:write",
 	LeafArmsRead => "leafarms:read",
 	LeafGeneratedRead => "leafgenerated:read",
+	LeafRetiredKeep => "leafretired:keep",
 	LegacyRead => "legacy:read",
 	MainThreadRead => "mainthread:read",
 }
@@ -114,8 +119,8 @@ pub mod CreateEffect;
 	.expect("fixture leaf arms create effect");
 
 	// A leaf directory whose predicate delegates to generated `Matches`: the
-	// generated table owns its kinds and its `CreateEffect.rs` arms are not
-	// used.
+	// generated table owns its kinds, its current `CreateEffect.rs` arms keep
+	// the exact rows they still implement and prune retired exact rows.
 	let LeafGenerated = Domains.join("LeafGenerated");
 
 	std::fs::create_dir_all(&LeafGenerated)
@@ -134,13 +139,44 @@ pub mod CreateEffect;
 		LeafGenerated.join("CreateEffect.rs"),
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
-		"LeafGenerated.Fallback" => Some(1),
+		"LeafGenerated.Read" => Some(1),
+		"LeafGenerated.Fallback" => Some(2),
 		_ => None,
 	}
 }
 "#,
 	)
 	.expect("fixture leaf generated create effect");
+
+	// A leaf directory whose predicate delegates to generated `Claims` and
+	// whose `CreateEffect.rs` no longer handles a generated exact row: the
+	// retired exact row is pruned while the backed exact row and the pattern
+	// rows stay.
+	let LeafRetired = Domains.join("LeafRetired");
+
+	std::fs::create_dir_all(&LeafRetired)
+		.expect("fixture leaf retired dir");
+
+	std::fs::write(
+		LeafRetired.join("Matches.rs"),
+		r#"pub fn Fn(MethodName:&str) -> bool {
+	crate::EffectClaims::Claims("LeafRetired").contains(&MethodName)
+}
+"#,
+	)
+	.expect("fixture leaf retired matches");
+
+	std::fs::write(
+		LeafRetired.join("CreateEffect.rs"),
+		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
+	match MethodName {
+		"LeafRetired.Keep" => Some(1),
+		_ => None,
+	}
+}
+"#,
+	)
+	.expect("fixture leaf retired create effect");
 
 	// A leaf directory without `CreateEffect.rs`: its `Matches.rs` predicate
 	// is still reflected.
@@ -328,6 +364,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 			"Leaf",
 			"LeafArms",
 			"LeafGenerated",
+			"LeafRetired",
 			"Legacy",
 			"MainThread",
 			"NoCreate",
@@ -376,7 +413,22 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 			("~leaf", "Suffix", false),
 			("LeafGenerated.Gate", "Gate", false)
 		],
-		"leaf generated lookup keeps the domain's kinds and ignores CreateEffect arms: {Rows:?}"
+		"leaf generated lookup keeps non-exact kinds and arms-backed exact rows while pruning retired exact rows: {Rows:?}"
+	);
+
+	let LeafRetired:Vec<(&str, &str, bool)> = Rows
+		.iter()
+		.filter(|Each| Each.Domain == "LeafRetired")
+		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str(), Each.Known))
+		.collect();
+
+	assert_eq!(
+		LeafRetired,
+		vec![
+			("LeafRetired.Keep", "Exact", true),
+			("leafretired:", "Prefix", false)
+		],
+		"a delegated Claims domain drops a retired exact row and keeps its backed exact and pattern rows: {Rows:?}"
 	);
 
 	let Legacy:Vec<(&str, &str, bool)> = Rows

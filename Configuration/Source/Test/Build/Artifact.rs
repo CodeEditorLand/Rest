@@ -33,9 +33,13 @@
 //!   `SortedDeterministic`, `SourceMapsEmitted`, `ModuleOutputsAreJavaScript`,
 //!   `FixturesVerbatim`, `HelpersCompiled`, `RuntimeStaged`, `TestOnlyOutputs`;
 //!   metadata with every digest/count. The certificate is verified structurally
-//!   (`Hosted::Certificate::Verify`) and freshness- checked (`Fresh`) before it
-//!   is written; a failed invariant or verification problem is refused and no
-//!   certificate is published.
+//!   (`Hosted::Certificate::Verify`) and freshness-checked through
+//!   `Verify_Freshness` (`Hosted::Certificate::Fresh_With`) before it is
+//!   written: module/fixture input rows are re-hashed from the upstream source
+//!   root, harness rows from the harness source directory, the two `config/*`
+//!   sections against the recorded config/defines digests, and output rows
+//!   canonically below `<Target>`. A failed invariant or verification problem
+//!   is refused and no certificate is published.
 //! - `MUST` be deterministic: no timestamps, host paths, worker counts or
 //!   cache-hit flags enter the artifact or certificate; a second identical
 //!   build produces byte-identical artifact and certificate.
@@ -44,9 +48,13 @@
 //!
 //! ## Limits
 //!
-//! - `Fresh` re-hashes the `File` output rows below `<Target>`; source rows are
-//!   `Glob` rows and are checked by `Test::Build::Check::Fn` against the
-//!   upstream source tree and the artifact inventory.
+//! - Input rows use generator-owned conventions: module/fixture `Glob` rows
+//!   record raw per-file content digests relative to the upstream source root,
+//!   harness `Glob` rows relative to the harness source directory, and the
+//!   `config/compiler`/`config/defines` `Section` rows are synthesized digests.
+//!   `Verify_Freshness` re-hashes the real files at build time; a read-only
+//!   `Test::Build::Check::Fn` on `<Target>` alone cannot reach the upstream
+//!   checkout, so it self-attests input rows and canonically re-hashes outputs.
 //! - The certificate does not digest itself; its own bytes are reported by
 //!   `Written.Certificate_Digest` and recorded in the manifest's `build` block,
 //!   not in its own `Outputs`.
@@ -112,6 +120,9 @@ pub struct Assembled {
 	pub Fixtures:Vec<Fixture_Row>,
 
 	pub Harness:Vec<Harness_Row>,
+
+	/// The upstream source root the module/fixture input rows are relative to.
+	pub Source_Root:String,
 
 	pub Tests:usize,
 
@@ -427,6 +438,7 @@ pub fn Assemble(
 		Plan_Digest,
 		Roots:Roots.to_vec(),
 		Selector:Selector.to_string(),
+		Source_Root:Source.to_string(),
 		Test_Config,
 		Tests,
 	})
@@ -853,7 +865,14 @@ pub fn Write(
 		));
 	}
 
-	let Problems = Hosted::Certificate::Fresh(&Certificate, Path::new(Target));
+	let Problems = Verify_Freshness(
+		&Certificate,
+		Target,
+		&Assembled.Source_Root,
+		&crate::Test::Stage::Harness::Source(),
+		&Assembled.Config_Digest,
+		&Assembled.Defines_Digest,
+	);
 
 	if !Problems.is_empty() {
 		return Err(anyhow::anyhow!(
@@ -892,6 +911,94 @@ pub fn Write(
 
 		Certificate_Path:super::Program::Certificate_Relative_Out.to_string(),
 	})
+}
+
+/// Re-hash one recorded certificate row with the generator's input convention.
+///
+/// Output rows (`BuildOnly` policy) return `None`, so canonical verification
+/// re-hashes them below `<Target>`. Input rows are generator-owned: module and
+/// fixture `Glob` rows are raw per-file content digests relative to the
+/// upstream source root, `harness/*` `Glob` rows are raw per-file content
+/// digests relative to the harness source directory, and the two `config/*`
+/// `Section` rows are synthesized digests with no file on disk.
+fn Resolve_Input(
+	Row:&DigestRow,
+	Source:&str,
+	Harness_Root:&Path,
+	Config_Digest:&str,
+	Defines_Digest:&str,
+) -> Option<Result<(String, u64), String>> {
+	if !Row.Policy.is_empty() {
+		return None;
+	}
+
+	match Row.Kind.as_str() {
+		"Section" => {
+			match Row.Path.as_str() {
+				"config/compiler" => Some(Ok((Config_Digest.to_string(), 0))),
+
+				"config/defines" => Some(Ok((Defines_Digest.to_string(), 0))),
+
+				_ => None,
+			}
+		},
+
+		"Glob" => {
+			let At = match Row.Path.strip_prefix("harness/") {
+				Some(Name) => Harness_Root.join(Name),
+
+				None => Path::new(Source).join(&Row.Path),
+			};
+
+			match std::fs::read(&At) {
+				Ok(Bytes) => {
+					Some(Ok((
+						Hosted::Digest::Bytes::Fn(&Bytes),
+						Bytes.len() as u64,
+					)))
+				},
+
+				Err(Cause) => {
+					Some(Err(format!(
+						"input `{}`: cannot read {}: {Cause}",
+						Row.Path,
+						At.display()
+					)))
+				},
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// Freshness verification for the test-build certificate.
+///
+/// Module and fixture input rows are re-hashed from the upstream source root
+/// `<Source>`, harness input rows from `<Harness_Root>`, the `config/*`
+/// sections are compared with the recorded config/defines digests, and every
+/// output row is verified canonically below `<Target>`.
+pub fn Verify_Freshness(
+	Certificate:&Certificate,
+	Target:&str,
+	Source:&str,
+	Harness_Root:&Path,
+	Config_Digest:&str,
+	Defines_Digest:&str,
+) -> Vec<Hosted::Certificate::Problem> {
+	Hosted::Certificate::Fresh_With(
+		Certificate,
+		Path::new(Target),
+		|Row, _Root| {
+			Resolve_Input(
+				Row,
+				Source,
+				Harness_Root,
+				Config_Digest,
+				Defines_Digest,
+			)
+		},
+	)
 }
 
 /// Content digest of the active fold rules applied to test modules.

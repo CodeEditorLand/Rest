@@ -2,11 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<Exclusion>`: the fifteen declared exclusion families
+//! - `Fn() -> Vec<Exclusion>`: the fourteen declared exclusion families
 //!   (`Electron`, `Node`, `NLS`, `Potential`, `Server`, `Standalone`,
-//!   `Telemetry`, `Test`, `Workbench`, `BuiltIn`, `WebWorker`, `Bootstrap`,
+//!   `Telemetry`, `Test`, `Workbench`, `BuiltIn`, `Bootstrap`,
 //!   `Types`, `ChromiumIPC`, `Network`), each with its matcher `Kind` and
 //!   `Patterns`, transcribed from Output's `ESBuild/Exclude/*.ts`.
+//! - The upstream browser worker extension host
+//!   (`vs/workbench/api/worker/*`, `vs/workbench/services/extensions/worker/*`
+//!   and `vs/workbench/services/extensions/browser/webWorkerExtensionHost.js`)
+//!   is product code: Browser/Static, WebWorker and GroveWASM profiles all
+//!   ship and load it. It has no exclusion family; a family that named those
+//!   modules would contradict the shipped tree if staging ever applied the
+//!   path families.
 //! - `MUST` keep the family list as the single source: `Exclude::Path` and
 //!   `Exclude::Content` read only this list (mechanism: `Family::Fn`).
 //!
@@ -343,18 +350,6 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/extensions/vscode-colorize-perf-tests",
 				"/extensions/copilot",
 				"/extensions/github",
-			],
-		},
-		Exclusion {
-			Identity:"WebWorker",
-
-			Kind:Kind::Path,
-
-			Patterns:&[
-				"/workbench/api/worker/*",
-				"/workbench/services/extensions/browser/\
-				 webWorkerExtensionHost.js",
-				"/workbench/services/extensions/worker/*",
 			],
 		},
 		Exclusion {

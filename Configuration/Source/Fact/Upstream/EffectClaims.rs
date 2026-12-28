@@ -6,9 +6,10 @@
 //!   (the JSON table), `Alias` (domain-to-wire prefix aliases), `Normalise`
 //!   (comparison spelling), `Resolves` (does an exact claim name a wire),
 //!   `WireRow`/`Wires` (the channel table read), `Generated` (the committed
-//!   generated rows), `Array`, `Delegates`, `Function`, `Find`, `Forms`,
-//!   `ExprForms`, `Arms`, `Patterns`, `IsMethod` and `Literal` (the `syn`
-//!   readers).
+//!   generated rows), `Prune` (the retired exact-claim filter), `CurrentArms`
+//!   (the domain constructor reader), `Array`, `Delegates`, `Function`,
+//!   `Find`, `Forms`, `ExprForms`, `Arms`, `Patterns`, `IsMethod` and
+//!   `Literal` (the `syn` readers).
 //! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row::Struct>, String>`:
 //!   parses every domain under Mountain's `Track/Effect/CreateEffectForRequest`
 //!   with `syn`, extracts the method strings its predicate accepts and the
@@ -28,7 +29,10 @@
 //!   `Claims` keeps its reflected kind (`Exact`/`Prefix`/`Suffix`/`Gate`) from
 //!   the committed generated `Rows` table (`Generated/Rest/EffectClaims.rs`
 //!   under the domains' `Configuration` ancestor), so switching a prefix domain
-//!   does not lose its prefix claim on the next fact scan.
+//!   does not lose its prefix claim on the next fact scan. Its `Exact` rows
+//!   are pruned against the current `CreateEffect` literal arms (including
+//!   nested family constructors), so a retired handler's stale exact claim is
+//!   dropped on the next scan while pattern claims stay.
 //! - `MUST` derive every claim from the parsed module AST (`syn::File`), never
 //!   by byte or line scanning (mechanism: `syn` items, `ExprMatch` arms, `Pat`
 //!   literals); no wire name is listed here.

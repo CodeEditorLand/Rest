@@ -4,7 +4,12 @@
 /// recompile from source before realising.
 pub const Const:&[&str] = &[
 	"vs/editor/browser/services/editorWorkerService.js",
+	"vs/platform/profiling/electron-browser/profileAnalysisWorkerService.js",
+	"vs/workbench/contrib/mediaPreview/browser/imageViewer.js",
+	"vs/workbench/contrib/notebook/browser/services/notebookWorkerServiceImpl.js",
 	"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
+	"vs/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl.js",
+	"vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js",
 ];
 
 use Syntactic::TypeScript::{

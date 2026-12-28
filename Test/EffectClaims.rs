@@ -22,8 +22,10 @@
 //!   carries no literal (the generated-`Claims` domain shape), for both leaf
 //!   and legacy layouts.
 //! - `MUST` keep a delegated domain's claims (including `Grove`'s `Prefix`)
-//!   from the generated `Rows` table, and pin the switched exact domains.
-//! - `MUST` reflect the generated 659 claim rows, with 645 `Exact` rows and 388
+//!   from the generated `Rows` table, prune every `Exact` row whose method is
+//!   absent from the current `CreateEffect` literal arms (including nested
+//!   family constructors), and pin the switched exact domains.
+//! - `MUST` reflect the generated 801 claim rows, with 796 `Exact` rows and 388
 //!   `MainThread` rows.
 //!
 //! ## Limits

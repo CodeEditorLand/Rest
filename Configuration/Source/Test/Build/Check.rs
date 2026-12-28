@@ -7,10 +7,14 @@
 //!   internally consistent and fresh), the counts read from the artifact, and
 //!   its content address.
 //! - `Fn(<Target>) -> anyhow::Result<Report>`: reads
-//!   `<Target>/out/vs/land-test/test-build.certificate.json` and runs
-//!   `Hosted::Certificate::Verify_Artifact(<Target>,
-//!   Program::Certificate_Relative_Target)` (structure, key fold, invariants
-//!   and freshness of every `File` output row); reads
+//!   `<Target>/out/vs/land-test/test-build.certificate.json`, verifies it
+//!   structurally (`Hosted::Certificate::Verify`: structure, key fold,
+//!   invariants) and freshness-checks every `BuildOnly` output row below
+//!   `<Target>` through `Hosted::Certificate::Fresh_With`. Input rows are
+//!   generator-owned and live outside `<Target>` (upstream `src/`, the harness
+//!   source directory, in-memory config sections), so a read-only check on
+//!   `<Target>` alone self-attests them; the build-time
+//!   `Artifact::Verify_Freshness` re-hashes the real files. It then reads
 //!   `<Target>/out/vs/land-test/test-build.json`, recomputes its
 //!   `artifactDigest` from the canonical JSON without that field, and checks
 //!   that it equals both the recorded value and the certificate metadata;
@@ -26,9 +30,11 @@
 //!
 //! ## Limits
 //!
-//! - Source (`Glob`) rows are attested by the artifact's per-module
-//!   `sourceSHA256`; `Check` verifies the artifact's own digest, not the
-//!   upstream checkout, which is not reachable from `<Target>` alone.
+//! - Input rows (upstream source, harness source, in-memory config sections)
+//!   are not reachable from `<Target>` alone; `Check` self-attests them, while
+//!   `Artifact::Verify_Freshness` re-hashes them at build time. `Check`
+//!   verifies the artifact's own digest and every staged output, not the
+//!   upstream checkout.
 //! - A missing certificate or malformed JSON is an `Err`; consistency problems
 //!   inside a readable artifact are returned in `Report.Problems`.
 
@@ -67,22 +73,32 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 	)
 	.map_err(|Cause| anyhow::anyhow!("test build check: {Cause}"))?;
 
-	match Hosted::Certificate::Verify_Artifact(
+	// Structural verification plus canonical output freshness below `<Target>`.
+	// Input rows (`Glob`/`Section` with no `BuildOnly` policy) are recorded
+	// against the upstream source root, harness source directory and in-memory
+	// config digests, none of which are reachable from `<Target>` alone; they
+	// are self-attested here; their digests are bound into the certificate key
+	// and metadata, and the artifact digest is checked against that metadata
+	// below. Every `File` output row still falls through to the canonical
+	// verifier.
+	let mut Found = Hosted::Certificate::Verify(&Certificate);
+
+	Found.extend(Hosted::Certificate::Fresh_With(
+		&Certificate,
 		Root,
-		super::Program::Certificate_Relative_Target,
-	) {
-		Ok(Found) => {
-			for Each in Found {
-				Problems.push(format!(
-					"{}: {}: {}",
-					Each.Code, Each.Path, Each.Detail
-				));
+		|Row, _Root| {
+			match Row.Kind.as_str() {
+				"Glob" | "Section" if Row.Policy.is_empty() => {
+					Some(Ok((Row.SHA256.clone(), Row.Bytes)))
+				},
+
+				_ => None,
 			}
 		},
+	));
 
-		Err(Cause) => {
-			return Err(anyhow::anyhow!("test build check: {Cause}"));
-		},
+	for Each in Found {
+		Problems.push(format!("{}: {}: {}", Each.Code, Each.Path, Each.Detail));
 	}
 
 	let Artifact_At = Root.join(super::Program::Artifact_Relative_Target);

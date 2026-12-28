@@ -29,11 +29,11 @@ pub(crate) const Disabled:&[&str] = &["PartZIndex"];
 pub(crate) fn Enabled(Name:&str) -> bool { !Disabled.contains(&Name) }
 
 /// The payload table, in the order the programs prepend.
-pub(crate) static Const:std::sync::LazyLock<[Entry; 14]> =
+pub(crate) static Const:std::sync::LazyLock<[Entry; 15]> =
 	std::sync::LazyLock::new(Build);
 
 /// Build the payload table once, in declared order.
-fn Build() -> [Entry; 14] {
+fn Build() -> [Entry; 15] {
 	[
 	Entry {
 
@@ -98,6 +98,19 @@ fn Build() -> [Entry; 14] {
 		Program:Cow::Borrowed(Mac_Titlebar),
 
 		UI:false,
+	},
+
+	Entry {
+
+		Name:"TitlebarIcon",
+
+		Modules:Workbench_Entries,
+
+		Marker:Store::Foundation::Vocabulary::Marker::Payload_Titlebar_Icon,
+
+		Program:Cow::Borrowed(Titlebar_Icon),
+
+		UI:true,
 	},
 
 	Entry {
@@ -243,6 +256,7 @@ use crate::Rewrite::Shapes::{
 			Part_Z::Fn as Part_Z,
 			Polling::Const as Polling,
 			Telemetry_Off::Const as Telemetry_Off,
+			Titlebar_Icon::Const as Titlebar_Icon,
 			WebView::Const as WebView,
 			Workbench_Entries::Const as Workbench_Entries,
 		},

@@ -1,7 +1,7 @@
 //! The full build-time import emits JavaScript, the manifest provenance, the
 //! content-addressed artifact and a verifiable canonical certificate.
 
-use LibraryRest::Test::Build::{Check, Program, Run};
+use LibraryRest::Test::Build::{Artifact, Check, Program, Run};
 
 use super::Support;
 
@@ -237,8 +237,9 @@ pub fn Fn() {
 		"harness assets are hashed"
 	);
 
-	// Certificate: canonical Land.Certificate/1, BuildOnly, verifies and is
-	// fresh.
+	// Certificate: canonical Land.Certificate/1, BuildOnly, verifies and passes
+	// generator-aware freshness against the real input roots and staged
+	// outputs.
 	let Certificate_At = Target.join(Program::Certificate_Relative_Target);
 
 	assert!(Certificate_At.is_file());
@@ -251,7 +252,20 @@ pub fn Fn() {
 
 	assert!(Hosted::Certificate::Verify(&Certificate).is_empty());
 
-	assert!(Hosted::Certificate::Fresh(&Certificate, &Target).is_empty());
+	let Source = Upstream.join("src");
+
+	let Source_Text = Source.to_string_lossy().into_owned();
+
+	let Fresh = Artifact::Verify_Freshness(
+		&Certificate,
+		&Target_Text,
+		&Source_Text,
+		&LibraryRest::Test::Stage::Harness::Source(),
+		&Summary.Config_Digest,
+		&Summary.Defines_Digest,
+	);
+
+	assert!(Fresh.is_empty(), "{Fresh:?}");
 
 	assert_eq!(Certificate.Schema, "Land.Certificate/1");
 

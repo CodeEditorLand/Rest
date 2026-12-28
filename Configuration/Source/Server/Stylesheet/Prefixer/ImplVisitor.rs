@@ -8,16 +8,33 @@ impl<'i> Visitor<'i> for Struct {
 	fn visit_url(&mut self, URL:&mut CSSURL<'i>) -> Result<(), Self::Error> {
 		let Text = URL.url.as_ref();
 
-		if !(Text.starts_with("data:")
+		if Text.starts_with("data:")
 			|| Text.starts_with("http")
-			|| Text.starts_with('/'))
+			|| Text.starts_with("//")
 		{
-			let mut Joined = Hosted::Text::Builder::Struct::New();
-
-			Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));
-
-			URL.url = Joined.Finish().into();
+			return Ok(());
 		}
+
+		if Text.starts_with('/') {
+			let Normalised = Normalise(Text);
+
+			if Normalised != Text {
+				URL.url = Normalised.into();
+			}
+
+			return Ok(());
+		}
+
+		let mut Joined = Hosted::Text::Builder::Struct::New();
+
+		Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));
+
+		// The upstream sheets write `../../../media/<file>` relative to their
+		// own directory; after the prefix is joined the `..` segments cancel
+		// against that directory. Emit the collapsed path so the staged URL
+		// names the asset directly instead of relying on every consumer to
+		// normalise dot segments.
+		URL.url = Normalise(&Joined.Finish()).into();
 
 		Ok(())
 	}
@@ -34,4 +51,4 @@ use crate::{
 	Layout,
 	Server::{File, Stylesheet::Prefix::Fn as Prefix},
 };
-use super::Struct;
+use super::{Normalise::Fn as Normalise, Struct};

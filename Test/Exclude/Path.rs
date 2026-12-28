@@ -9,3 +9,6 @@ pub mod TelemetryPathIsOwned;
 
 #[path = "Path/UnrelatedPathIsNotOwned.rs"]
 pub mod UnrelatedPathIsNotOwned;
+
+#[path = "Path/WorkerHostStaysShipped.rs"]
+pub mod WorkerHostStaysShipped;

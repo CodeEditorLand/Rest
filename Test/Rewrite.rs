@@ -17,7 +17,12 @@
 //!   leaves a non-worker URL alone and is idempotent;
 //!   `WorkerEntryInStagingTreeGetsTreeRelativeURL` and
 //!   `StaticTemplateWorkerEntryBecomesAnAbsoluteURL` cover the staging root
-//!   strip and a static template literal.
+//!   strip and a static template literal; `BrowserUriWorkerDescriptorBecomesAnAbsoluteURL`,
+//!   `BrowserUriBoundIframePathBecomesAnAbsoluteURL`,
+//!   `BrowserUriNonWorkerPathIsAbsent` and
+//!   `LowerCaseWorkerMainEntryBecomesAnAbsoluteURL` cover the
+//!   `FileAccess.asBrowserUri` worker/iframe descriptor form, its file-local
+//!   string constant, non-worker refusal and lowercase `workerMain` entries.
 //! - `StylesheetChainFollowsTheJoin`, `IconThemeChainFollowsItsJoin` and
 //!   `UnrelatedModuleIsAbsent`: `Rewrite::Resource::Icon::Fn` appends the
 //!   marker and chain to the `iconsStyleSheet.js` and `fileIconThemeData.js`

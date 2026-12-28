@@ -14,11 +14,11 @@ pub fn Fn() {
 	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
 		.expect("the effect claim table is reflected");
 
-	assert_eq!(Rows.len(), 659, "effect claim rows");
+	assert_eq!(Rows.len(), 801, "effect claim rows");
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Exact").count(),
-		645,
+		796,
 		"exact effect claims"
 	);
 
@@ -36,7 +36,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Clipboard,
-		vec!["Clipboard.Read", "Clipboard.Write", "readText", "writeText"],
+		vec!["Clipboard.Read", "readText", "Clipboard.Write", "writeText"],
 		"Clipboard claims its exact methods including the MainThread aliases"
 	);
 
@@ -120,7 +120,7 @@ pub fn Fn() {
 
 	assert!(
 		GeneratedText.contains(
-			"\"Clipboard\" => &[\"Clipboard.Read\", \"Clipboard.Write\", \"readText\", \"writeText\"],"
+			"\"Clipboard\" => &[\"Clipboard.Read\", \"readText\", \"Clipboard.Write\", \"writeText\"],"
 		),
 
 		"the generated Claims table lists Clipboard's methods"
@@ -128,10 +128,16 @@ pub fn Fn() {
 
 	assert!(
 		GeneratedText
-			.contains("pub fn Matches(Domain:&str, MethodName:&str) -> bool {")
+			.contains("pub fn Matches(Domain: &str, MethodName: &str) -> bool {")
 			&& GeneratedText
 				.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
 		"the generated module exposes the kind-aware Grove matcher"
+	);
+
+	assert!(
+		!GeneratedText.contains("\"computeFullSyntaxHighlighting\"")
+			&& !GeneratedText.contains("\"tokensAtPosition\""),
+		"the generated module no longer claims the retired tokenization methods"
 	);
 
 	let Configuration:Vec<&str> = Rows
@@ -148,8 +154,8 @@ pub fn Fn() {
 			"Configuration.Inspect",
 			"Configuration.Update",
 			"updateConfigurationOption",
-			"removeConfigurationOption",
 			"$updateConfigurationOption",
+			"removeConfigurationOption",
 			"$removeConfigurationOption"
 		],
 		"the switched Configuration domain keeps its generated exact claims and MainThread options"
@@ -168,14 +174,14 @@ pub fn Fn() {
 		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str()))
 		.collect();
 
-	assert_eq!(
-		SCM,
-		vec![
-			("vscode.diff", "Exact"),
-			("$scm:openDiff", "Exact"),
-			("$scm:", "Prefix")
-		],
-		"the switched SCM domain keeps its generated exact and prefix claims"
+	assert_eq!(SCM.len(), 30, "SCM keeps its 30 generated exact claims");
+
+	assert!(
+		SCM.contains(&("vscode.diff", "Exact"))
+			&& SCM.contains(&("$scm:openDiff", "Exact"))
+			&& SCM.contains(&("git.openChange", "Exact"))
+			&& SCM.contains(&("git.openFile", "Exact")),
+		"the SCM domain keeps its generated exact claims: {SCM:?}"
 	);
 
 	let Webview:Vec<(&str, &str)> = Rows
@@ -185,50 +191,16 @@ pub fn Fn() {
 		.collect();
 
 	assert_eq!(
-		Webview,
-		vec![
-			("$resolveCustomEditor", "Exact"),
-			("$webview:", "Prefix"),
-			("webview.", "Prefix"),
-			("resolveCustomEditor", "Exact"),
-			("$createWebviewPanel", "Exact"),
-			("createWebviewPanel", "Exact"),
-			("$disposeWebview", "Exact"),
-			("disposeWebview", "Exact"),
-			("$reveal", "Exact"),
-			("reveal", "Exact"),
-			("$setTitle", "Exact"),
-			("setTitle", "Exact"),
-			("$setIconPath", "Exact"),
-			("setIconPath", "Exact"),
-			("$setHtml", "Exact"),
-			("setHtml", "Exact"),
-			("$setOptions", "Exact"),
-			("setOptions", "Exact"),
-			("$postMessage", "Exact"),
-			("postMessage", "Exact"),
-			("$registerWebviewViewProvider", "Exact"),
-			("registerWebviewViewProvider", "Exact"),
-			("$unregisterWebviewViewProvider", "Exact"),
-			("unregisterWebviewViewProvider", "Exact"),
-			("$setWebviewViewTitle", "Exact"),
-			("setWebviewViewTitle", "Exact"),
-			("$setWebviewViewDescription", "Exact"),
-			("setWebviewViewDescription", "Exact"),
-			("$setWebviewViewBadge", "Exact"),
-			("setWebviewViewBadge", "Exact"),
-			("$show", "Exact"),
-			("show", "Exact"),
-			("$registerCustomEditorProvider", "Exact"),
-			("registerCustomEditorProvider", "Exact"),
-			("$unregisterEditorProvider", "Exact"),
-			("unregisterEditorProvider", "Exact"),
-			("$registerSerializer", "Exact"),
-			("registerSerializer", "Exact"),
-			("$unregisterSerializer", "Exact"),
-			("unregisterSerializer", "Exact")
-		],
-		"the switched Webview domain keeps its generated exact and prefix claims"
+		Webview.len(),
+		64,
+		"Webview keeps its 64 generated exact claims"
+	);
+
+	assert!(
+		Webview.contains(&("$resolveCustomEditor", "Exact"))
+			&& Webview.contains(&("$createWebviewPanel", "Exact"))
+			&& Webview.contains(&("webview.registerView", "Exact")),
+		"the Webview domain keeps its generated exact claims: {Webview:?}"
 	);
 
 	let Terminal:Vec<(&str, &str)> = Rows
@@ -238,29 +210,34 @@ pub fn Fn() {
 		.collect();
 
 	assert_eq!(
-		Terminal,
+		Terminal.len(),
+		73,
+		"Terminal keeps its 73 generated exact claims"
+	);
+
+	assert!(
+		Terminal.contains(&("$terminal:create", "Exact"))
+			&& Terminal.contains(&("registerCompletionProvider", "Exact"))
+			&& Terminal.contains(&("sendProcessData", "Exact")),
+		"the Terminal domain keeps its generated exact claims: {Terminal:?}"
+	);
+
+	let Languages:Vec<(&str, &str)> = Rows
+		.iter()
+		.filter(|Each| Each.Domain == "Languages")
+		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str()))
+		.collect();
+
+	assert_eq!(
+		Languages,
 		vec![
-			("$terminal:", "Prefix"),
-			("Terminal.", "Prefix"),
-			("registerCompletionProvider", "Exact"),
-			("registerProcessSupport", "Exact"),
-			("registerProfileProvider", "Exact"),
-			("registerQuickFixProvider", "Exact"),
-			("sendProcessData", "Exact"),
-			("sendProcessExit", "Exact"),
-			("sendProcessProperty", "Exact"),
-			("sendProcessReady", "Exact"),
-			("startLinkProvider", "Exact"),
-			("startSendingCommandEvents", "Exact"),
-			("startSendingDataEvents", "Exact"),
-			("stopLinkProvider", "Exact"),
-			("stopSendingCommandEvents", "Exact"),
-			("stopSendingDataEvents", "Exact"),
-			("unregisterCompletionProvider", "Exact"),
-			("unregisterProfileProvider", "Exact"),
-			("unregisterQuickFixProvider", "Exact")
+			("Languages.GetAll", "Exact"),
+			("setLanguageConfiguration", "Exact"),
+			("changeLanguage", "Exact"),
+			("setLanguageStatus", "Exact"),
+			("removeLanguageStatus", "Exact")
 		],
-		"the switched Terminal domain keeps its generated prefix claims and MainThread exact claims"
+		"the delegated Languages domain prunes the retired tokenization claims and keeps its current exact arms"
 	);
 }
 

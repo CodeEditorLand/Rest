@@ -5,6 +5,10 @@
 //! - `Entry`: one payload - its name, the module suffixes it targets, its
 //!   build-time marker, the compiled program it prepends, and whether it is a
 //!   UI/rendering payload (`UI`, skipped under `DisableUIFixes`).
+//! - `TitlebarIcon` installs the theme-aware `.window-appicon` stylesheet that
+//!   switches between the dark-theme (white plate) and light-theme (black
+//!   plate) Land titlebar SVGs under the `.monaco-workbench.vs-dark`/`.vs`/
+//!   `.hc-black`/`.hc-light` theme classes.
 //! - `Entries() -> Vec<Entry>`: the declared order the payloads prepend in,
 //!   with each program read from the live payload directory (`RestPayloadDir`,
 //!   set by `Rest Watch` and by `Server::Polyfill` for the tree build) when
