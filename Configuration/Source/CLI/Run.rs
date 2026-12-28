@@ -26,6 +26,8 @@
 
 pub mod Build;
 
+pub mod Completions;
+
 pub mod Fn;
 
 pub mod Inspect;

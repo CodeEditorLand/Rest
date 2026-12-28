@@ -163,6 +163,8 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 
 		Some(Enum::Provider) => Provider::Fn::Fn(),
 
+		Some(Enum::Completions { Shell }) => Completions::Fn(&Shell),
+
 		None => {
 			Walk::Fn(
 				crate::CLI::Parser::Verb::DefaultRoot::Const,
@@ -181,6 +183,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 use crate::CLI::Parser::Verb::Enum;
 use super::{
 	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
+	Completions,
 	Inspect::{Explore, Fact, History, Model, Reach},
 	Service::{Provider, Server},
 	Walk,

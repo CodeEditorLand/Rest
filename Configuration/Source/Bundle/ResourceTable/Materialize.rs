@@ -69,11 +69,11 @@ pub fn Bytes(Row:&Row, Source_Root:&Path) -> Result<Vec<u8>> {
 		Source_Root.join(&Row.Source)
 	};
 
-		let Port = Local::Struct::New();
+	let Port = Local::Struct::New();
 
-		Port.Read(&Source).map_err(|Each| {
-			anyhow!(
-				"resource materialize read {} ({}): {Each}",
+	Port.Read(&Source).map_err(|Each| {
+		anyhow!(
+			"resource materialize read {} ({}): {Each}",
 			Row.Destination,
 			Source.display()
 		)
@@ -103,8 +103,7 @@ pub fn Fn(
 
 				let Length = Bytes.len() as u64;
 
-				if Port.Read(&At).ok().as_deref() == Some(Bytes.as_slice())
-				{
+				if Port.Read(&At).ok().as_deref() == Some(Bytes.as_slice()) {
 					Outcomes.push(Outcome::Skipped {
 						Destination:Row.Destination.clone(),
 
@@ -161,8 +160,6 @@ fn Write_If_Changed(At:&Path, Text:&str) -> Result<()> {
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow};
-
-use Hosted::File::Port::{Local, Provider};
-use Hosted::File::Port::Provider::Trait as _;
+use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
 
 use super::Model::{Mode, Row, Table};

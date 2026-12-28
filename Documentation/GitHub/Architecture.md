@@ -331,12 +331,17 @@ Rest Compile --Input src --Output lib --Target esnext --SourceMaps
 
 ```mermaid
 graph LR
-    ENTRY["Rest <Verb>"] --> VERBS["Walk / Compile / Bundle / WorkbenchBundle<br/>Watch / Land / Reach / Explore / Model / Fact<br/>History / Server / Artifact / Provider"]
+    ENTRY["Rest <Verb>"] --> VERBS["Walk / Compile / Bundle / WorkbenchBundle<br/>Watch / Land / Reach / Explore / Model / Fact<br/>History / Server / Artifact / Provider / Completions"]
     VERBS --> OPTS["--Input / --Output / --Target / --Module<br/>--SourceMaps / --Minify / --Mangle<br/>--Parallel / --Exclude / --Define"]
 ```
 
 `Rest --help` prints the verb surface. An absent verb dispatches the default
 `Walk` over `.` for `.ts` entries into `Target/Walk`.
+
+`Rest Completions --Shell bash|zsh|powershell` prints a shell completion script
+generated from the typed `CLI::Parser::Registry` (flags, defaults, aliases and
+closed value sets). The same rows are compared against the clap command tree
+and the prepublish script in the registry tests.
 
 ```sh
 # Single-root compilation

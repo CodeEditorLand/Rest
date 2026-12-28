@@ -7,8 +7,11 @@
 //!   `Path::Parallel`, `Path::Sequential`, `Path::Summary`, `Path::Walk`).
 //!   `Verb::Enum` lists the verb surface (`Walk`, `Compile`, `Bundle`, `Watch`,
 //!   `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`,
-//!   `Artifact`, `Provider`, `WorkbenchBundle`), which clap prints in `Rest
-//!   --help`.
+//!   `Artifact`, `Provider`, `WorkbenchBundle`, `Completions`), which clap
+//!   prints in `Rest --help`.
+//! - `Parser::Registry` is the typed verb/flag registry: every flag, short,
+//!   alias, default, closed value set, completion candidate and script contract
+//!   is one row; `Completions` prints shell completions from it.
 //! - `MUST` write out every command, long flag and value spelling explicitly;
 //!   the parser is the single definition of the command surface.
 //! - `MUST NOT` re-export a child: a caller names the leaf

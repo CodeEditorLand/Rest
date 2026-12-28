@@ -3,8 +3,12 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of Rest verbs, one variant per command spelling
-//!   (`Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`,
-//!   `History`, `Server`, `Artifact`, `Provider`, `Bundle`, `WorkbenchBundle`).
+//!   (`Walk`, `Compile`, `Bundle`, `WorkbenchBundle`, `Watch`, `Land`, `Reach`,
+//!   `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`, `Provider`,
+//!   `Completions`).
+//! - `MUST` every verb, flag, alias, default and closed value set agree with
+//!   `CLI::Parser::Registry`; the registry tests compare the clap command tree
+//!   against the typed rows.
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -78,11 +82,11 @@ pub enum Enum {
 		Output:String,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = "esnext", alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
 		Target:String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = "esmodule", alias = "module")]
+		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
 		Module:String,
 
 		/// Enable source maps
@@ -148,15 +152,15 @@ pub enum Enum {
 		Out:String,
 
 		/// Output format (esm, cjs, iife, umd)
-		#[arg(long = "Format", default_value = "esm", alias = "format")]
+		#[arg(long = "Format", default_value = crate::CLI::Parser::Registry::Default_Bundle_Format, alias = "format")]
 		Format:String,
 
 		/// Target platform (node, browser, neutral)
-		#[arg(long = "Platform", default_value = "node", alias = "platform")]
+		#[arg(long = "Platform", default_value = crate::CLI::Parser::Registry::Default_Platform, alias = "platform")]
 		Platform:String,
 
 		/// Target environment for the transform (for example esnext, es2015)
-		#[arg(long = "Target", default_value = "esnext", alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
 		Target:String,
 
 		/// Minify the output
@@ -218,11 +222,11 @@ pub enum Enum {
 		Output:Option<String>,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = "esnext", alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
 		Target:String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = "esmodule", alias = "module")]
+		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
 		Module:String,
 
 		/// Enable source maps
@@ -332,6 +336,19 @@ pub enum Enum {
 	/// Print the provider-owned build defines as shell exports
 	#[command(name = "Provider")]
 	Provider,
+
+	/// Print a shell completion script generated from the typed CLI registry
+	#[command(name = "Completions")]
+	Completions {
+		/// The shell the completion script targets (bash, zsh, powershell)
+		#[arg(
+			long = "Shell",
+			default_value = crate::CLI::Parser::Registry::Default_Shell,
+			value_parser = clap::builder::PossibleValuesParser::new(["bash", "zsh", "powershell"]),
+			alias = "shell"
+		)]
+		Shell:String,
+	},
 }
 
 use clap::Subcommand;

@@ -38,7 +38,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Hosted::File::Port::{Local, Provider};
-use Hosted::File::Port::Provider::Trait as _;
+use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
 
 use super::super::Pin;
