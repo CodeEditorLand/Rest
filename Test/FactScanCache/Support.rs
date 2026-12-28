@@ -29,8 +29,9 @@ pub const FILES:usize = 5;
 /// Valid modules written by `Populate` (the rest is the skipped module).
 pub const SCANNED:usize = 4;
 
-/// Modules the symbol pre-pass parses (the two `enum `/quoted-`const ` files).
-pub const SYMBOL_FILES:usize = 2;
+/// Modules the symbol pre-pass parses: the two `enum ` declaration files plus
+/// `b.ts`, which contains `const ` and a quoted import.
+pub const SYMBOL_FILES:usize = 3;
 
 /// One isolated scratch tree.
 pub struct Scratch {

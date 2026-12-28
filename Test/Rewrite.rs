@@ -38,6 +38,9 @@
 //! - `HostInvokeResolvesThroughTheBridgeHost`: the boot invoke placeholder
 //!   resolves to `globalThis.__LAND_HOST__?.Invoke` and never hardcodes a Tauri
 //!   global.
+//! - `BootMainRendersAnchorAndHostInvoke`: `Boot/Main` renders the actual
+//!   `await result.main(configuration)` anchor and the resolved host invoke
+//!   with no placeholders left, including for a top-level `await` fragment.
 //! - `DragProgramStampsTitlebarOnce` and `DragSetOwnsBothTitlebarParts`:
 //!   `Rewrite::Shapes::Program::Configure::Drag::Fn` prepends the Tauri
 //!   drag-region stamp to a titlebar module, returns `AlreadyPresent` on a

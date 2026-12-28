@@ -11,6 +11,10 @@
 /// The substitution is AST-guided: only placeholder identifiers and literals
 /// are replaced, through `Rewrite::Ast::Placeholder`, so a token that happens
 /// to appear in ordinary template text is not rewritten by accident.
+///
+/// The placeholder pass parses CommonJS TypeScript first and retries as module
+/// TypeScript on a parse failure, so top-level `await` and `import.meta` in a
+/// program fragment substitute too.
 pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
 	let Host_Invoke = Host_Invoke_Expression();
 

@@ -1,0 +1,45 @@
+//! # Extension::Builtin::Cache::Directories: cache lookup order
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Vec<PathBuf>`: `LandBuiltinExtensionCache` when non-empty, then
+//!   `../../Target/Cache/BuiltinExtension` relative to the `Element/Rest`
+//!   working directory, then `~/.fiddee/cache/extensions` and
+//!   `~/.land/cache/extensions` when a home directory is available.
+//!
+//! ## Limits
+//!
+//! - Returns paths only; it does not create or probe them.
+//! - The first directory is the write target; the rest are read-only
+//!   fallbacks.
+
+/// The cache directories in lookup order; the first is the write target.
+pub fn Fn() -> Vec<PathBuf> {
+	let mut Directories = Vec::new();
+
+	if let Some(Override) = std::env::var_os("LandBuiltinExtensionCache")
+		.filter(|Each| !Each.is_empty())
+	{
+		Directories.push(PathBuf::from(Override));
+	}
+
+	Directories.push(PathBuf::from(
+		"../../Target/Cache/BuiltinExtension",
+	));
+
+	if let Some(Home) =
+		std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
+	{
+		let Home = PathBuf::from(Home);
+
+		Directories.push(
+			Home.join(".fiddee").join("cache").join("extensions"),
+		);
+
+		Directories.push(Home.join(".land").join("cache").join("extensions"));
+	}
+
+	Directories
+}
+
+use std::path::PathBuf;

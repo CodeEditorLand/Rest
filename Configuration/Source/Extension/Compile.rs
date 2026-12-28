@@ -832,6 +832,8 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 		Entries:Files.clone(),
 
+		EntryNames:Vec::new(),
+
 		OutDir:Some(Temp.clone()),
 
 		OutFile:None,

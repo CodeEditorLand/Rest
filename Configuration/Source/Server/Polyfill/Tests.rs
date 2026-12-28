@@ -17,6 +17,11 @@
 //!   workbench for the current profile.
 //! - `NoExtensionEventSendsUndefinedProfileLocation`: no extension event
 //!   mapping hard-codes `profileLocation: undefined`.
+//! - `RunActionReplyIsOwnedByCommandBridge`: `registerRunActionListener`
+//!   leaves every round-trip payload carrying a `RequestIdentifier` to Sky's
+//!   `InstallCommands` bridge (which executes the command once and answers
+//!   Mountain with the real serialized result) and never resolves the pending
+//!   request with a hard-coded `Result: null`.
 
 /// The bundled shell polyfill source.
 const IPCRenderer:&str = include_str!("../../Rewrite/Polyfill/IPCRenderer.ts");
@@ -56,4 +61,26 @@ fn UninstallEventCarriesProfileLocation() {
 #[test]
 fn NoExtensionEventSendsUndefinedProfileLocation() {
 	assert!(!IPCRenderer.contains("profileLocation: undefined"));
+}
+
+#[test]
+fn RunActionReplyIsOwnedByCommandBridge() {
+	let Start = IPCRenderer
+		.find("private registerRunActionListener(")
+		.expect("registerRunActionListener is declared");
+
+	let End = IPCRenderer[Start..]
+		.find("\n\t/**\n\t * Cleanup method")
+		.map(|Offset| Start + Offset)
+		.expect("registerRunActionListener is closed");
+
+	let Listener = &IPCRenderer[Start..End];
+
+	assert!(Listener.contains("if (RequestIdentifier) return;"));
+
+	assert!(!Listener.contains("Result: null"));
+
+	assert!(!Listener.contains("ResolveUIRequest"));
+
+	assert!(Listener.contains("Listener as ("));
 }

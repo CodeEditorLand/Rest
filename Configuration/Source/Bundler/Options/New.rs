@@ -8,6 +8,8 @@ impl Options {
 
 			Entries:vec![Entry],
 
+			EntryNames:Vec::new(),
+
 			OutDir:None,
 
 			OutFile:Some(Out),

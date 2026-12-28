@@ -542,6 +542,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Artifact::Server::Fn::Fn(&Paths)?;
 
+	// The marketplace built-ins `product.json` pins (`ms-vscode.js-debug`,
+	// its companion and the JS profile table) are not directories in the
+	// upstream source tree. Stage them into the same extensions root from a
+	// verified cache archive or the configured gallery, before the manifest
+	// scan below, so the manifest records them as built-ins. Soft-skip is the
+	// default when offline; `LandBuiltinExtensionMode=require` makes a
+	// missing or unverified pin fail the build.
+	Extension::Builtin::Fn::Fn(&Paths).await?;
+
 	// The runtime packages the placed extensions import. A per-file compiled
 	// extension keeps its bare imports; the directory they resolve against is
 	// `extensions/node_modules`.

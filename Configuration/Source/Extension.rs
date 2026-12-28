@@ -22,6 +22,10 @@
 //!   preview scripts the shipped built-ins declare from their TypeScript
 //!   sources (`renderer-out/`, `notebook-out/`, `media/index.js`) and stages
 //!   the simple-browser codicon assets beside its script.
+//! - `Builtin(&Layout::Struct) -> Result<()>`: stages the marketplace
+//!   built-ins `product.json` pins (`builtInExtensions`) into the extensions
+//!   root from a SHA-256-verified cache archive or the configured gallery,
+//!   before the manifest scan runs.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `HashSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
@@ -58,3 +62,6 @@ pub mod Manifest;
 
 /// Placement of the runtime packages the built-ins import.
 pub mod Packages;
+
+/// Staging of the marketplace built-ins `product.json` pins.
+pub mod Builtin;

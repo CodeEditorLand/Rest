@@ -87,6 +87,8 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 		Entries:vec![std::path::PathBuf::from(&Options.Entry)],
 
+		EntryNames:Vec::new(),
+
 		OutDir:None,
 
 		OutFile:Some(std::path::PathBuf::from(&Options.Out)),

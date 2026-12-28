@@ -3,11 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(Text, Values) -> String`: parses `Text` as a CommonJS TypeScript
-//!   fragment through `Syntactic::TypeScript::Rewrite::Fn::Fn`, finds every
+//!   fragment through `Syntactic::TypeScript::Rewrite::Fn::Fn`; on a parse
+//!   failure it retries with the module TypeScript source type so fragments
+//!   with top-level `await` or `import.meta` substitute too. It finds every
 //!   identifier, string/template/regex literal and comment that carries one of
 //!   the placeholder tokens, and replaces the token with the supplied value
 //!   through `Syntactic::TypeScript::Rewrite::Edits` (validated `Text::Patch`
 //!   span edits).
+//! - `Fn_Without_Header` does the same and drops the leading comment header in
+//!   the same parse while keeping any leading legal comment (`/*! ... */`),
+//!   such as a generated loader's marker line.
 //! - String values are escaped for the literal's quote through
 //!   `Syntactic::TypeScript::Emit::String::Quote`; template quasi values
 //!   through `Syntactic::TypeScript::Emit::Template`; regex values through
@@ -19,6 +24,8 @@
 //!
 //! ## Limits
 //!
+//! - CommonJS TypeScript is tried first so a fragment with a top-level
+//!   `return` keeps parsing; the module retry runs only when that parse fails.
 //! - Replacements are simultaneous over the original spans; a value that itself
 //!   contains another placeholder token is not expanded again.
 //! - Not a source rewriter for arbitrary user code: `Values` is the template's
@@ -26,48 +33,72 @@
 
 /// Substitute placeholder tokens in the AST nodes and comments of `Text`.
 pub(crate) fn Fn(Text:&str, Values:&[(&str, &str)]) -> String {
-	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
-		Text,
-		"template.cts",
-		|Program, Edits| {
-			let mut Collector = Collector {
-				Text,
-				Values,
-				Edits,
-				Error:None,
-				Seen:Vec::new(),
-				Header_Start:0,
-			};
+	match Substitute(Text, Values, false) {
+		Ok((Next, _)) => Next,
 
-			Collector.visit_program(Program);
-
-			match Collector.Error {
-				Some(Error) => Err(Error),
-
-				None => Ok(()),
-			}
-		},
-	);
-
-	Result.unwrap_or_else(|_| Text.to_string())
+		Err(_) => Text.to_string(),
+	}
 }
 
 /// Substitute placeholder tokens and drop the leading comment header in one
 /// OXC parse, instead of parsing once to find the header and again to
 /// substitute.
 pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
+	match Substitute(Text, Values, true) {
+		Ok((Next, Header)) => match Header {
+			Some(Start) => Next.get(Start..).unwrap_or(&Next).to_string(),
+
+			None => String::new(),
+		},
+
+		Err(_) => Text.trim_start().to_string(),
+	}
+}
+
+/// Substitute through a CommonJS parse first, then through a module parse when
+/// the CommonJS source type rejects the fragment (top-level `await`,
+/// `import.meta`).
+fn Substitute(
+	Text:&str,
+	Values:&[(&str, &str)],
+	Strip_Header:bool,
+) -> Result<(String, Option<usize>), Fault> {
+	match Render(Text, Values, "template.cts", Strip_Header) {
+		Err(Fault::Parse(_)) => {
+			Render(Text, Values, "template.mts", Strip_Header)
+		},
+
+		Other => Other,
+	}
+}
+
+/// Run one placeholder pass with `FilePath`'s TypeScript source type.
+fn Render(
+	Text:&str,
+	Values:&[(&str, &str)],
+	FilePath:&str,
+	Strip_Header:bool,
+) -> Result<(String, Option<usize>), Fault> {
 	let mut Header:Option<usize> = None;
 
 	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
-		"template.cts",
+		FilePath,
 		|Program, Edits| {
-			let Start = Header_Start(Program);
+			let Start = match Strip_Header {
+				true => {
+					let Start = Header_Start(Program);
 
-			Header = Start;
+					Header = Start;
 
-			let Some(Start) = Start else {
-				return Ok(());
+					let Some(Start) = Start else {
+						return Ok(());
+					};
+
+					Start
+				},
+
+				false => 0,
 			};
 
 			let mut Collector = Collector {
@@ -89,24 +120,15 @@ pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
 		},
 	);
 
-	match Result {
-		Ok(Next) => {
-			match Header {
-				Some(Start) => Next.get(Start..).unwrap_or(&Next).to_string(),
-
-				None => String::new(),
-			}
-		},
-
-		Err(_) => Text.trim_start().to_string(),
-	}
+	Result.map(|Next| (Next, Header))
 }
 
-/// The byte offset of the first real token: hashbang, directive or statement.
+/// The byte offset where rendered output starts: the earliest leading legal
+/// comment, hashbang, directive or statement.
 fn Header_Start(
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program,
 ) -> Option<usize> {
-	if let Some(Each) = Program.hashbang.as_ref() {
+	let First = if let Some(Each) = Program.hashbang.as_ref() {
 		Some(Each.span.start as usize)
 	} else if let Some(Each) = Program.directives.first() {
 		Some(Each.span.start as usize)
@@ -114,6 +136,22 @@ fn Header_Start(
 		Some(Each.span().start as usize)
 	} else {
 		None
+	};
+
+	let Legal = Program
+		.comments
+		.iter()
+		.filter(|Each| Each.is_legal())
+		.map(|Each| Each.span.start as usize)
+		.filter(|Start| First.map_or(true, |End| *Start < End))
+		.min();
+
+	match (Legal, First) {
+		(Some(Legal), Some(First)) => Some(Legal.min(First)),
+
+		(Some(Legal), None) => Some(Legal),
+
+		(None, First) => First,
 	}
 }
 
@@ -414,6 +452,19 @@ mod tests {
 	}
 
 	#[test]
+	fn without_header_keeps_a_leading_legal_marker_and_substitutes_the_body() {
+		let Out = Fn_Without_Header(
+			"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
+			&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
+		);
+
+		assert_eq!(
+			Out,
+			"/*! Sequential dynamic import loader */\nconst Imports = [\"./a.js\"];\n"
+		);
+	}
+
+	#[test]
 	fn substitutes_unaliased_reexport_names_and_specifier() {
 		let Out = Fn(
 			"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
@@ -490,5 +541,48 @@ mod tests {
 			Out,
 			"const r = /vscode-file:\\/\\/vscode-app\\/\\/Static\\/Application\\//g;"
 		);
+	}
+
+	#[test]
+	fn substitutes_top_level_await_in_a_module_fragment() {
+		let Out = Fn(
+			"await __LAND_ANCHOR__;\n",
+			&[("__LAND_ANCHOR__", "result.main(configuration)")],
+		);
+
+		assert_eq!(Out, "await result.main(configuration);\n");
+	}
+
+	#[test]
+	fn substitutes_import_meta_and_top_level_await_in_a_module_fragment() {
+		let Out = Fn_Without_Header(
+			"// @ts-nocheck\nconst Imports = __LAND_IMPORTS__;\nconst Target = new URL(\"__LAND_PATH__\", import.meta.url);\nawait import(Imports[0]);\n",
+			&[
+				("__LAND_IMPORTS__", "[\"./a.js\"]"),
+				("__LAND_PATH__", "./a.js"),
+			],
+		);
+
+		assert_eq!(
+			Out,
+			"const Imports = [\"./a.js\"];\nconst Target = new URL(\"./a.js\", import.meta.url);\nawait import(Imports[0]);\n"
+		);
+	}
+
+	#[test]
+	fn keeps_top_level_return_in_a_commonjs_fragment() {
+		let Out = Fn(
+			"return __LAND_ANCHOR__;\n",
+			&[("__LAND_ANCHOR__", "result.main(configuration)")],
+		);
+
+		assert_eq!(Out, "return result.main(configuration);\n");
+	}
+
+	#[test]
+	fn returns_the_text_unchanged_when_both_parses_fail() {
+		let Text = "const = __LAND_NAME__;\n";
+
+		assert_eq!(Fn(Text, &[("__LAND_NAME__", "Land")]), Text);
 	}
 }

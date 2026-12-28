@@ -21,7 +21,7 @@
  * ## Limits
  *
  * - `on` listeners are also subscribed to Tauri events: `vscode:runAction` reads `sky://command/execute`, `vscode:showInfoMessage` reads `sky://notification/show`, and every other non-control channel reads the Tauri event of the same name. The internal `vscode:message`/`vscode:hello`/shared-process control channels are not subscribed.
- * - A `vscode:runAction` payload carrying `RequestIdentifier` resolves Mountain's pending UI request with `null` after the workbench listener settles.
+ * - A `vscode:runAction` payload carrying `RequestIdentifier` is a round-trip command request owned by Sky's `InstallCommands` bridge (which executes it once and answers Mountain with the real serialized result); Rest's listener ignores it so the command is never executed twice, and executes only fire-and-forget payloads through the workbench's `vscode:runAction` listener.
  * - Event payloads are delivered as one argument (`event.payload`); an array payload is not spread into multiple listener arguments.
  * - `on` listeners are kept in memory; `cleanup()` clears them and releases every event subscription.
  * - A stub response is emitted on a zero-delay timer, and a throwing listener is swallowed.
@@ -2118,9 +2118,11 @@ class IPCRendererImpl implements IPCRenderer {
 	}
 
 	/**
-	 * Bridge `sky://command/execute` to the workbench's `vscode:runAction`
-	 * listener. A round-trip payload (`RequestIdentifier`) is answered through
-	 * `ResolveUIRequest` once the async workbench listener settles.
+	 * Bridge fire-and-forget `sky://command/execute` payloads to the
+	 * workbench's `vscode:runAction` listener. Round-trip payloads
+	 * (`RequestIdentifier`) are owned by Sky's `InstallCommands` bridge, which
+	 * executes the command once and answers Mountain with the real result;
+	 * this listener leaves them untouched so they never execute twice.
 	 */
 	private registerRunActionListener(
 		Listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
@@ -2138,43 +2140,35 @@ class IPCRendererImpl implements IPCRenderer {
 				{ RequestIdentifier?: unknown } | null | undefined;
 
 			const RequestIdentifier =
-				typeof Obj?.RequestIdentifier === "string"
+				typeof Obj?.RequestIdentifier === "string" &&
+				Obj.RequestIdentifier.length > 0
 					? Obj.RequestIdentifier
 					: undefined;
+
+			// Sky's `InstallCommands` bridge owns every round-trip command
+			// request: it runs the command through the workbench command
+			// service and resolves Mountain's pending request with the real
+			// serialized result. Executing it here as well would run the
+			// command twice and race the reply, so only fire-and-forget
+			// payloads go through the upstream `vscode:runAction` listener.
+			if (RequestIdentifier) return;
 
 			const Mapped = Wire.Map ? Wire.Map(RawPayload) : RawPayload;
 
 			if (Mapped === undefined) return;
 
-			let Result: unknown;
-
 			try {
-				Result = (
+				(
 					Listener as (
 						Event: IPCRendererEvent,
 						...Args: unknown[]
 					) => unknown
 				)(this.createEvent(), Mapped);
 			} catch (Error) {
-				Result = undefined;
-			}
-
-			if (!RequestIdentifier) return;
-
-			const Resolve = (): void => {
-				void InvokeTauri("ResolveUIRequest", {
-					RequestID: RequestIdentifier,
-					Result: null,
-				}).catch(() => {});
-			};
-
-			if (
-				Result &&
-				typeof (Result as Promise<unknown>).then === "function"
-			) {
-				void (Result as Promise<unknown>).then(Resolve, Resolve);
-			} else {
-				Resolve();
+				console.error(
+					"[IPCRenderer] vscode:runAction listener failed",
+					Error,
+				);
 			}
 		})
 			.then((Release) => {

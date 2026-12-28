@@ -383,6 +383,8 @@ pub(super) async fn Bundle_With(
 
 		Entries:vec![Module.to_path_buf()],
 
+		EntryNames:Vec::new(),
+
 		OutDir:None,
 
 		OutFile:Some(Temp.clone()),

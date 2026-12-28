@@ -28,7 +28,8 @@
 //! - Render helpers (`Render`, `Render_Program`, `Worker_*_Bootstrap`,
 //!   `Sequential_Loader_For`, `Icon_*`, `OutputFolder_*`,
 //!   `Substitute_Re_Export_*`, `Loader_Base_URL_For`, `Worker_URL_For`)
-//!   substitute placeholders in the included `.ts` programs.
+//!   substitute placeholders in the included `.ts` programs, including module
+//!   fragments with top-level `await` or `import.meta`.
 //! - Each program is read from the live payload directory
 //!   (`RestPayloadDir/Program/<Path>.js`) when a watch session wrote it there,
 //!   else the compile-time embedded copy (mechanism: `Live_Compiled`).
@@ -41,7 +42,9 @@
 //!   directory.
 //! - The marker text is part of the inserted program; `Fn` only checks for it
 //!   and does not prepend it.
-//! - Render helpers do plain string substitution and do not escape values.
+//! - Render helpers splice identifier values as expression text and escape
+//!   string/template/regex values for their literal context; they do not
+//!   validate that a spliced expression fits its position.
 //!
 //! Cohesive mechanism: the program tables, `Find`/`Place`/`Step`, `Fn` and the
 //! render helpers share one compiled-program include table and one AST

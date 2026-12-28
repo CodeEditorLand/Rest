@@ -185,6 +185,8 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			Entries:vec![Bundle_Entry.clone()],
 
+			EntryNames:Vec::new(),
+
 			OutDir:Some(Staging.clone()),
 
 			OutFile:None,

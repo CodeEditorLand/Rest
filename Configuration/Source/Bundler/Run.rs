@@ -93,9 +93,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			Options
 				.Entries
 				.iter()
+				.enumerate()
 				.map(|Each| {
+					let (Index, Each) = Each;
+
 					InputItem {
-						name:None,
+						name:Options.EntryNames.get(Index).cloned().flatten(),
 
 						import:Each.to_string_lossy().to_string(),
 					}

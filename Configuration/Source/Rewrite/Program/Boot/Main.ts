@@ -15,6 +15,7 @@
  * ## Limits
  *
  * - Fragment, not a module: depends on the free `configuration`, `location`, `performance`, `setTimeout`, `__LAND_ANCHOR__`, and `__LAND_HOST_INVOKE__`, and on `// @ts-nocheck`.
+ * - The top-level `await __LAND_ANCHOR__` is valid in the workbench ES module and is why `Rewrite::Ast::Placeholder` retries this fragment with the module TypeScript source type after the CommonJS parse refuses it.
  * - `__LAND_HOST_INVOKE__` is a placeholder `Rewrite::Program` replaces with the active host template's `Invoke` binding, which names the bridge-installed `globalThis.__LAND_HOST__?.Invoke`; it is not a Tauri probe.
  * - Invoke failures are swallowed by empty `catch` blocks or `.catch`; nothing is logged when `__LAND_HOST_INVOKE__` is not a function.
  * - `Advance` marks `:sent` even when `Invoke` is not a function; `:error` only fires when the invoke result's `.catch` runs.

@@ -58,3 +58,13 @@ pub mod RestoredUpstreamOriginalsStayShipped;
 pub mod BlockedUpstreamOriginalsStayExcluded;
 #[path = "Extension/WebviewBundleResolvesRelativeStagingRoot.rs"]
 pub mod WebviewBundleResolvesRelativeStagingRoot;
+#[path = "Extension/BuiltinExtensionPinsComeFromProductJson.rs"]
+pub mod BuiltinExtensionPinsComeFromProductJson;
+#[path = "Extension/BuiltinExtensionStagesFromVerifiedCache.rs"]
+pub mod BuiltinExtensionStagesFromVerifiedCache;
+#[path = "Extension/BuiltinExtensionRejectsUnverifiedArchive.rs"]
+pub mod BuiltinExtensionRejectsUnverifiedArchive;
+#[path = "Extension/BuiltinExtensionFetchesFromConfiguredGallery.rs"]
+pub mod BuiltinExtensionFetchesFromConfiguredGallery;
+#[path = "Extension/WebviewBuildsUpstreamMermaidAndPDFOutputs.rs"]
+pub mod WebviewBuildsUpstreamMermaidAndPDFOutputs;

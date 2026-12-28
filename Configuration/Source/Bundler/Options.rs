@@ -8,6 +8,13 @@ pub struct Struct {
 	/// Entry files.
 	pub Entries:Vec<PathBuf>,
 
+	/// Optional output names parallel to `Entries` (`None` derives the name
+	/// from the entry path, as Rolldown does when no name is given). A named
+	/// entry writes `<name>.js` (or the `EntryFileNames` template) under
+	/// `OutDir`, so a multi-entry build can emit upstream's flat entry names
+	/// instead of mirroring the source directory layout.
+	pub EntryNames:Vec<Option<String>>,
+
 	/// Output directory (multi-entry or when `OutFile` is absent).
 	pub OutDir:Option<PathBuf>,
 

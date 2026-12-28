@@ -106,6 +106,8 @@ impl Struct {
 				.map(|Each| PathBuf::from(Each))
 				.collect(),
 
+			EntryNames:Vec::new(),
+
 			OutDir:Some(PathBuf::from(&Config.OutputDir)),
 
 			OutFile:None,

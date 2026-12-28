@@ -90,6 +90,7 @@ pem = { workspace = true }
 rayon = { workspace = true }
 rcgen = { workspace = true }
 regex = { workspace = true }
+reqwest = { workspace = true }
 rolldown = { workspace = true }
 rustls = { workspace = true }
 rustls-pki-types = { workspace = true }
@@ -101,6 +102,7 @@ tokio-rustls = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 walkdir = { workspace = true }
+zip = { workspace = true }
 
 [build-dependencies]
 # --- Workspace crates ---
