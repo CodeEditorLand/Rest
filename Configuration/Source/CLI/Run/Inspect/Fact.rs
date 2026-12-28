@@ -67,8 +67,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	)
 	.map_err(anyhow::Error::msg)?;
 
-	let Facts = Stage.Dir();
-
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
@@ -234,7 +232,6 @@ pub fn Fn() -> anyhow::Result<()> {
 		crate::Fact::Upstream::Contribution::Projection::Write(
 			std::path::Path::new("Configuration/Generated"),
 			std::path::Path::new("../Sky/Source/Generated"),
-			Facts,
 			std::path::Path::new(&Store),
 			&Rows,
 		)
