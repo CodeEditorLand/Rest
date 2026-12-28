@@ -28,7 +28,7 @@ pub fn Fn() -> bool {
 	}
 
 	for Key in ["LandPreset", "LandBundleRoute", "LandRoute"] {
-		let Value = std::env::var(Key).unwrap_or_default();
+		let Value = Hosted::Environment::Read::String(Key).unwrap_or_default();
 
 		match Value.trim() {
 			"Remote" | "Headless" | "R12" | "R20" | "R33" => return true,

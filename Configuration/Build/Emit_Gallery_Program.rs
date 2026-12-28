@@ -25,7 +25,10 @@ pub(super) fn Fn(
 
 	let Program = crate::Gallery_Program::Render(&Product)?;
 
-	let Out = std::path::PathBuf::from(std::env::var("OUT_DIR")?)
+	let Out = std::path::PathBuf::from(
+		Hosted::Environment::Typed::ReadOutDirectory()
+			.ok_or(std::env::VarError::NotPresent)?,
+	)
 		.join("Rewrite/Program/Boot/GalleryProduct.js");
 
 	if let Some(Parent) = Out.parent() {

@@ -11,10 +11,10 @@
 
 /// The mode `LandBuiltinExtensionMode` selects; unset means `Auto`.
 pub fn Fn() -> Enum {
-	match std::env::var("LandBuiltinExtensionMode") {
-		Ok(Value) => super::Parse::Fn(&Value),
+	match Hosted::Environment::Read::String("LandBuiltinExtensionMode") {
+		Some(Value) => super::Parse::Fn(&Value),
 
-		Err(_) => Enum::Auto,
+		None => Enum::Auto,
 	}
 }
 

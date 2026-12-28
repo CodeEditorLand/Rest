@@ -182,7 +182,7 @@ impl Context {
 
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
-		let Target = PathBuf::from(std::env::var_os("OUT_DIR")?);
+		let Target = PathBuf::from(Hosted::Environment::Read::Os("OUT_DIR")?);
 
 		Some(Self {
 			Dir:Self::Dir_Of(&Workspace),
@@ -222,8 +222,8 @@ impl Context {
 	/// (absolute, or relative to the workspace) or the default under
 	/// `<workspace>/Target/build-reactor/rest-build-cache`.
 	fn Dir_Of(Workspace:&Path) -> PathBuf {
-		match std::env::var("LAND_REACTOR_REST_CACHE") {
-			Ok(Explicit) if !Explicit.trim().is_empty() => {
+		match Hosted::Environment::Read::String("LAND_REACTOR_REST_CACHE") {
+			Some(Explicit) if !Explicit.trim().is_empty() => {
 				let Given = PathBuf::from(Explicit.trim());
 
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }

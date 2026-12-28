@@ -40,7 +40,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	// user-installed one of the same id.
 	// `HOME` is the POSIX spelling; native Windows shells set `USERPROFILE`
 	// instead, so both roots are read before the user roots are skipped.
-	match std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
+	match Hosted::Environment::Read::Os("HOME")
+		.or_else(|| Hosted::Environment::Read::Os("USERPROFILE"))
+	{
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {
 				Roots.push(Path::new(&Home).join(Each).join(Paths.Extension));

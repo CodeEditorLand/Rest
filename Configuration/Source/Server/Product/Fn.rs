@@ -25,7 +25,7 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 	// the modules-mode sequential loader would leave runtime dynamic imports
 	// pointing at modules that are not in the bundle.
 	let Bundled = matches!(
-		std::env::var("LandBundleMode").ok().as_deref().map(str::trim),
+		Hosted::Environment::Read::String("LandBundleMode").as_deref().map(str::trim),
 
 		Some(Value) if Value.eq_ignore_ascii_case("bundled")
 	);

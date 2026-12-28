@@ -160,7 +160,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	let mut Names:Vec<String> =
 		vec![String::from("code-server-oss"), String::from("fiddee-server")];
 
-	if let Ok(Declared) = std::env::var("ProductServerApplicationName") {
+	if let Some(Declared) =
+		Hosted::Environment::Read::String("ProductServerApplicationName")
+	{
 		let Declared = Declared.trim().to_string();
 
 		if !Declared.is_empty() {

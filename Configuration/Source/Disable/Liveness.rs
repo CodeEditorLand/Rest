@@ -59,15 +59,15 @@ pub const Environment:&str = "LAND_CONTRIBUTION_DCE";
 
 /// Whether the opt-in liveness-driven DCE pass is enabled for this build.
 pub fn Enabled() -> bool {
-	match std::env::var(Environment) {
-		Ok(Value) => {
+	match Hosted::Environment::Read::String(Environment) {
+		Some(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
 				"1" | "true" | "on"
 			)
 		},
 
-		Err(_) => false,
+		None => false,
 	}
 }
 

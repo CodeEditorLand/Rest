@@ -53,7 +53,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `LandTestMode` asks for staging the binary cannot perform.
 	#[cfg(not(feature = "TestStage"))]
 	if matches!(
-		std::env::var("LandTestMode")
+		Hosted::Environment::Read::String("LandTestMode")
 			.unwrap_or_default()
 			.trim()
 			.to_ascii_lowercase()
@@ -181,7 +181,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Needed = Needed_Sides(Product_Name);
 
-	let Lean_Requested:Vec<String> = std::env::var("Lean")
+	let Lean_Requested:Vec<String> = Hosted::Environment::Read::String("Lean")
 		.unwrap_or_default()
 		.split(',')
 		.map(|Each| Each.trim().to_string())
@@ -639,7 +639,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Store = std::path::Path::new("../../Target/Knowledge.redb");
 
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
-		let Variant = R!(std::env::var("ProductFlavor") |> Default);
+		let Variant = R!(Hosted::Environment::Read::String("ProductFlavor") |> Default);
 
 		let Lock =
 			Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &Variant);

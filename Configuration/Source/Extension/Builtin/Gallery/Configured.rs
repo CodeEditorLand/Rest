@@ -16,8 +16,7 @@
 
 /// Resolve the configured gallery service URL.
 pub fn Fn(Target:&Path) -> Option<String> {
-	if let Some(Override) = std::env::var("LandBuiltinExtensionGallery")
-		.ok()
+	if let Some(Override) = Hosted::Environment::Read::String("LandBuiltinExtensionGallery")
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty())
 	{

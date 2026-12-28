@@ -16,8 +16,12 @@ pub(super) fn Fn(
 	let Source =
 		PathBuf::from("Configuration/Source").join("Inline").join("Runtime");
 
-	let Target =
-		PathBuf::from(std::env::var("OUT_DIR")?).join("Inline").join("Runtime");
+	let Target = PathBuf::from(
+		Hosted::Environment::Typed::ReadOutDirectory()
+			.ok_or(std::env::VarError::NotPresent)?,
+	)
+	.join("Inline")
+	.join("Runtime");
 
 	std::fs::create_dir_all(&Target)?;
 

@@ -19,7 +19,10 @@ pub(super) fn Fn(
 		Directives,
 		&Source,
 		&Source,
-		&PathBuf::from(std::env::var("OUT_DIR")?),
+		&PathBuf::from(
+			Hosted::Environment::Typed::ReadOutDirectory()
+				.ok_or(std::env::VarError::NotPresent)?,
+		),
 	)?;
 
 	// One summary line after the last compile stage, only when the reactor
