@@ -76,7 +76,7 @@ pub(in crate::Modules) fn Warnings(
 			continue;
 		};
 
-		if crate::Modules::Semver::Satisfies(Range, &Version) == Some(false) {
+		if Hosted::ExtensionCompatibility::Satisfies(Range, &Version) == Some(false) {
 			Warnings.push(format!(
 				"requires peer {Peer}@{Range} but found {Version}"
 			));

@@ -5,10 +5,10 @@
 //! - `Bytes(<Row>, <Source_Root>) -> Result<Vec<u8>>`: produces the bytes one
 //!   row materializes. `constant` rows carry their destination as the generated
 //!   value; every other mode reads the source file (absolute `Source`, or
-//!   `Source_Root` joined with the row's tree-relative `Source`). NLS bundles,
-//!   codicons, fonts, themes and webview assets are read the same way; the
-//!   owners that generate those variants write the source file before this
-//!   stage runs.
+//!   `Source_Root` joined with the row's tree-relative `Source`) through the
+//!   shared `Hosted::File::Port::Local` adapter. NLS bundles, codicons, fonts,
+//!   themes and webview assets are read the same way; the owners that generate
+//!   those variants write the source file before this stage runs.
 //! - `Fn(&Table, <Source_Root>, <Destination_Root>) -> Result<Vec<Outcome>>`:
 //!   validates the table, then writes every `disk` and `embed` row to
 //!   `Destination_Root/<Destination>` through `Hosted::File::WriteAtomicBytes`
@@ -69,9 +69,11 @@ pub fn Bytes(Row:&Row, Source_Root:&Path) -> Result<Vec<u8>> {
 		Source_Root.join(&Row.Source)
 	};
 
-	std::fs::read(&Source).map_err(|Each| {
-		anyhow!(
-			"resource materialize read {} ({}): {Each}",
+		let Port = Local::Struct::New();
+
+		Port.Read(&Source).map_err(|Each| {
+			anyhow!(
+				"resource materialize read {} ({}): {Each}",
 			Row.Destination,
 			Source.display()
 		)
@@ -90,6 +92,8 @@ pub fn Fn(
 
 	let mut Outcomes:Vec<Outcome> = Vec::with_capacity(Table.Rows.len());
 
+	let Port = Local::Struct::New();
+
 	for Row in &Table.Rows {
 		match Row.Mode {
 			Mode::Disk | Mode::Embed => {
@@ -99,7 +103,7 @@ pub fn Fn(
 
 				let Length = Bytes.len() as u64;
 
-				if std::fs::read(&At).ok().as_deref() == Some(Bytes.as_slice())
+				if Port.Read(&At).ok().as_deref() == Some(Bytes.as_slice())
 				{
 					Outcomes.push(Outcome::Skipped {
 						Destination:Row.Destination.clone(),
@@ -157,5 +161,8 @@ fn Write_If_Changed(At:&Path, Text:&str) -> Result<()> {
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow};
+
+use Hosted::File::Port::{Local, Provider};
+use Hosted::File::Port::Provider::Trait as _;
 
 use super::Model::{Mode, Row, Table};

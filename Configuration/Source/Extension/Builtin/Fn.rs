@@ -445,6 +445,52 @@ fn Stage_Archive(
 		},
 	};
 
+	// The verified archive is still one VSIX: its staged manifest must agree
+	// with the product pin's `name@version` before the directory is published.
+	let ManifestPath = Temp.join("package.json");
+
+	let ManifestValue:serde_json::Value = match std::fs::read_to_string(
+		&ManifestPath,
+	)
+	.ok()
+	.and_then(|Text| serde_json::from_str(&Text).ok())
+	{
+		Some(Value) => Value,
+
+		None => {
+			let _ = std::fs::remove_dir_all(&Temp);
+
+			return Err(format!(
+				"staged manifest {} is unreadable",
+				ManifestPath.display()
+			));
+		},
+	};
+
+	let Parsed = Hosted::ExtensionManifest::Parse(&Pin.Name, &ManifestValue);
+
+	match Hosted::ExtensionCompatibility::Pin_Matches_Manifest(
+		&Pin.Name,
+		&Pin.Version,
+		&Parsed,
+	) {
+		Hosted::ExtensionCompatibility::Compatibility::Compatible => {},
+
+		Hosted::ExtensionCompatibility::Compatibility::Refused(Reasons) => {
+			let _ = std::fs::remove_dir_all(&Temp);
+
+			let Detail:Vec<String> =
+				Reasons.iter().map(|Each| Each.to_string()).collect();
+
+			return Err(format!(
+				"pin {}@{} does not match staged manifest: {}",
+				Pin.Name,
+				Pin.Version,
+				Detail.join("; ")
+			));
+		},
+	}
+
 	let Final = Root.join(&Pin.Name);
 
 	if Final.is_dir() {

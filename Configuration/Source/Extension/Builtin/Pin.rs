@@ -79,13 +79,13 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
 			})?
 			.to_ascii_lowercase();
 
-		if !Is_Safe(Name) {
+		if !Hosted::ExtensionCompatibility::Is_Safe_Pin_Segment(Name) {
 			return Err(format!(
 				"builtInExtensions[{Index}] has an unsafe name '{Name}'"
 			));
 		}
 
-		if !Is_Safe(Version) {
+		if !Hosted::ExtensionCompatibility::Is_Safe_Pin_Segment(Version) {
 			return Err(format!(
 				"builtInExtensions[{Index}] ({Name}) has an unsafe version \
 				 '{Version}'"
@@ -111,18 +111,4 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
 	}
 
 	Ok(Pins)
-}
-
-/// Whether `Value` is one safe file-name segment: non-empty ASCII letters,
-/// digits, `.`, `-` or `_`, and not `.` or `..`.
-fn Is_Safe(Value:&str) -> bool {
-	!Value.is_empty()
-		&& Value != "."
-		&& Value != ".."
-		&& Value.bytes().all(|Byte| {
-			Byte.is_ascii_alphanumeric()
-				|| Byte == b'.'
-				|| Byte == b'-'
-				|| Byte == b'_'
-		})
 }
