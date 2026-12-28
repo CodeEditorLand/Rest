@@ -10,13 +10,17 @@
 //!   its bytes. Any source edit, config change or policy-version bump changes
 //!   the key; the key includes the path so two modules with identical bytes
 //!   never share a cache object.
-//! - `Load(<Out>, <Key>, <Destination>) -> Result<bool, String>`: verifies the
-//!   cached metadata (`schema`, code SHA-256, map presence and map SHA-256),
-//!   then restores the compiled module and its map to `Destination` (and its
-//!   `.map` sibling). A missing, malformed or digest-mismatched cache record is
-//!   a miss (`Ok(false)`), never an error and never trusted bytes.
+//! - `Load(<Out>, <Key>, <Destination>) -> Result<bool, String>`: reads the
+//!   typed `Compiled` payload through `Hosted::Cache::Manager` under namespace
+//!   `rest-test-compile`, producer `land-test-compile/<Schema>` and source
+//!   digest `<Key>`. The shared manager validates the envelope schema, slot and
+//!   full identity, so a missing, stale, foreign or corrupt entry is a miss
+//!   (`Ok(false)`), never an error and never trusted bytes. The payload's
+//!   code/map SHA-256 digests are re-verified before restoring `Destination`
+//!   and its `.map` sibling.
 //! - `Store(<Out>, <Key>, <Destination>) -> Result<(), String>`: records the
-//!   just-compiled module and map through `Hosted::File::WriteAtomic::Fn` so a
+//!   just-compiled module and map as one typed `Compiled` entry through
+//!   `Hosted::Cache::Manager::Write` (unique temp sibling then rename), so a
 //!   reader never sees a half-written cache object.
 //! - `MUST` be deterministic: the cache changes only whether OXC runs, never
 //!   the bytes written to `Destination`.
@@ -27,18 +31,42 @@
 //!   staging root is seeded additively or the stage is called directly; a clean
 //!   `Rest Server` run rebuilds the tree and starts with a cold cache.
 //! - No eviction: the directory is discarded with the disposable tree. Old keys
-//!   are inert.
+//!   are inert and the manager policy disables entry/age/byte caps; only an
+//!   explicit `Collect`/`Clear` (none here) would prune.
 //! - Only compiled TypeScript modules are cached; carried fixtures are copied
 //!   by `Server::Carry::Fn` / explicit fixture carry and hashed by the
 //!   artifact.
 
-use std::path::Path;
+use std::{fs, path::Path};
+
+use Hosted::Cache::{
+	Key::Key as Cache_Key,
+	Limits,
+	Manager::{Manager, Read},
+	Policy::Struct as Policy,
+};
+use serde::{Deserialize, Serialize};
 
 /// Cache schema tag mixed into every key and metadata record.
 pub const Schema:u32 = 1;
 
 /// Directory below `<Out>` holding cached compile objects.
 pub const Dir_Under_Out:&str = "vs/land-test/.cache/compile";
+
+/// Cache namespace for compiled upstream test modules.
+pub const Namespace:&str = "rest-test-compile";
+
+/// One typed cache payload: compiled module text and optional source map.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Compiled {
+	Code:String,
+
+	Code_Digest:String,
+
+	Map:Option<String>,
+
+	Map_Digest:String,
+}
 
 /// Content-addressed key for one module compile.
 pub fn Key(Config_Digest:&str, Relative:&str, Source:&[u8]) -> String {
@@ -58,87 +86,83 @@ pub fn Key(Config_Digest:&str, Relative:&str, Source:&[u8]) -> String {
 	Hosted::Digest::Bytes::Fn(&Material)
 }
 
+/// Open the shared manager and typed key for one content-addressed entry.
+fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
+	let Root = Path::new(Out).join(Dir_Under_Out);
+
+	let Producer = format!("land-test-compile/{Schema}");
+
+	let Entry_Key = Cache_Key::Of(Namespace, Key, &Producer, Key).ok()?;
+
+	let mut Limits = Limits::default();
+
+	// The tree is disposable: no entry, age or byte cap is enforced here.
+	Limits.Max_Entries = 0;
+
+	Limits.Max_Age = None;
+
+	Limits.Max_Bytes = None;
+
+	let Manager = Manager::New(Root, Policy::Persistent().With_Limits(Limits));
+
+	Some((Manager, Entry_Key))
+}
+
 /// Restore a verified cache object to `Destination`; `Ok(false)` is a miss.
 pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
-	let Directory = Path::new(Out).join(Dir_Under_Out);
-
-	let Code_Path = Directory.join(format!("{Key}.js"));
-
-	let Map_Path = Directory.join(format!("{Key}.map"));
-
-	let Meta_Path = Directory.join(format!("{Key}.json"));
-
-	let Ok(Meta_Text) = std::fs::read_to_string(&Meta_Path) else {
+	let Some((Manager, Entry_Key)) = Open(Out, Key) else {
 		return Ok(false);
 	};
 
-	let Ok(Meta) = serde_json::from_str::<serde_json::Value>(&Meta_Text) else {
-		return Ok(false);
+	let Compiled = match Manager.Read::<Compiled>(&Entry_Key) {
+		Read::Hit(Compiled) => Compiled,
+
+		Read::Miss | Read::Stale | Read::Corrupt => return Ok(false),
 	};
 
-	if Meta.get("schema").and_then(serde_json::Value::as_u64)
-		!= Some(Schema as u64)
+	if Hosted::Digest::Bytes::Fn(Compiled.Code.as_bytes())
+		!= Compiled.Code_Digest
 	{
 		return Ok(false);
 	}
 
-	let Ok(Code_Bytes) = std::fs::read(&Code_Path) else {
-		return Ok(false);
-	};
-
-	if Hosted::Digest::Bytes::Fn(&Code_Bytes)
-		!= Meta
-			.get("codeSHA256")
-			.and_then(serde_json::Value::as_str)
-			.unwrap_or("")
-	{
-		return Ok(false);
-	}
-
-	let Map_Present =
-		Meta.get("map").and_then(serde_json::Value::as_bool).unwrap_or(false);
-
-	let Map_Bytes = match Map_Present {
-		true => {
-			match std::fs::read(&Map_Path) {
-				Ok(Bytes) => Some(Bytes),
-
-				Err(_) => return Ok(false),
+	let Map_Bytes = match &Compiled.Map {
+		Some(Map) => {
+			if Hosted::Digest::Bytes::Fn(Map.as_bytes()) != Compiled.Map_Digest
+			{
+				return Ok(false);
 			}
+
+			Some(Map.as_bytes())
 		},
 
-		false => None,
+		None => {
+			if !Compiled.Map_Digest.is_empty() {
+				return Ok(false);
+			}
+
+			None
+		},
 	};
 
-	if let Some(Bytes) = &Map_Bytes {
-		if Hosted::Digest::Bytes::Fn(Bytes)
-			!= Meta
-				.get("mapSHA256")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("")
-		{
-			return Ok(false);
-		}
-	}
-
 	if let Some(Parent) = Destination.parent() {
-		std::fs::create_dir_all(Parent)
+		fs::create_dir_all(Parent)
 			.map_err(|Cause| format!("{}: {Cause}", Parent.display()))?;
 	}
 
-	std::fs::write(Destination, &Code_Bytes)
+	fs::write(Destination, Compiled.Code.as_bytes())
 		.map_err(|Cause| format!("{}: {Cause}", Destination.display()))?;
 
 	let Map_Target = format!("{}.map", Destination.display());
 
 	match Map_Bytes {
 		Some(Bytes) => {
-			std::fs::write(&Map_Target, &Bytes)
+			fs::write(&Map_Target, Bytes)
 				.map_err(|Cause| format!("{Map_Target}: {Cause}"))?;
 		},
 
 		None => {
-			let _ = std::fs::remove_file(&Map_Target);
+			let _ = fs::remove_file(&Map_Target);
 		},
 	}
 
@@ -147,14 +171,12 @@ pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
 
 /// Record the just-compiled module and map in the cache.
 pub fn Store(Out:&str, Key:&str, Destination:&Path) -> Result<(), String> {
-	let Directory = Path::new(Out).join(Dir_Under_Out);
-
-	let Code_Text = std::fs::read_to_string(Destination)
+	let Code_Text = fs::read_to_string(Destination)
 		.map_err(|Cause| format!("{}: {Cause}", Destination.display()))?;
 
 	let Map_Path = format!("{}.map", Destination.display());
 
-	let Map_Text = match std::fs::read_to_string(&Map_Path) {
+	let Map_Text = match fs::read_to_string(&Map_Path) {
 		Ok(Text) => Some(Text),
 
 		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => None,
@@ -162,34 +184,22 @@ pub fn Store(Out:&str, Key:&str, Destination:&Path) -> Result<(), String> {
 		Err(Why) => return Err(format!("{Map_Path}: {Why}")),
 	};
 
-	let Code_Path = Directory.join(format!("{Key}.js"));
+	let Compiled = Compiled {
+		Code_Digest:Hosted::Digest::Bytes::Fn(Code_Text.as_bytes()),
 
-	Hosted::File::WriteAtomic::Fn(&Code_Path, &Code_Text)?;
+		Code:Code_Text,
 
-	let Map_Stored = Directory.join(format!("{Key}.map"));
-
-	if let Some(Text) = &Map_Text {
-		Hosted::File::WriteAtomic::Fn(&Map_Stored, Text)?;
-	}
-
-	let Meta = serde_json::json!({
-		"codeSHA256": Hosted::Digest::Bytes::Fn(Code_Text.as_bytes()),
-		"map": Map_Text.is_some(),
-		"mapSHA256": Map_Text
+		Map_Digest:Map_Text
 			.as_ref()
 			.map(|Each| Hosted::Digest::Bytes::Fn(Each.as_bytes()))
 			.unwrap_or_default(),
-		"schema": Schema,
-	});
 
-	let Meta_Text = format!(
-		"{}\n",
-		serde_json::to_string_pretty(&Meta)
-			.map_err(|Cause| format!("test compile cache metadata: {Cause}"))?
-	);
+		Map:Map_Text,
+	};
 
-	Hosted::File::WriteAtomic::Fn(
-		&Directory.join(format!("{Key}.json")),
-		&Meta_Text,
-	)
+	let Some((Manager, Entry_Key)) = Open(Out, Key) else {
+		return Err("test compile cache key is invalid".to_string());
+	};
+
+	Manager.Write(&Entry_Key, &Compiled)
 }

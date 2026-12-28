@@ -21,14 +21,24 @@
 //!   `require`, `surfaces`) and runs the `Position::Derive`, `S2::Reflow` and
 //!   `Key::Collect` reducers; their failures are printed to stderr and do not
 //!   fail the verb.
-//! - The generated fact-tree side passes (the scanned tree, routeShell,
-//!   lifecyclePhase, effectClaims, tauriConfig and vscodeSchema) are required:
-//!   a failure prints `not written: {why}` and fails the verb, so `Maintain
-//!   Infer` cannot accept a partial fact tree.
-//! - It also reflects Sky's `ShellTable` into `Generated/Fact/routeShell.json`
-//!   because that file lies outside the pinned VS Code source scan.
-//! - It also reflects VS Code's `LifecyclePhase` enum into
-//!   `Generated/Fact/lifecyclePhase.json` as its own side pass.
+//! - Every scanned fact table (`services`, `consumers`, `channels`, `schemas`,
+//!   `proxies`, `conditions`, `commands`, `keybindings`, `extensionpoints`,
+//!   `menus`, `statefamilies`, `events`, `surfaces`, `mined`) is published as
+//!   typed rows into the shared `Knowledge.redb` store by `FactTable::Mine` and
+//!   `FactTable::Product`; no store-backed scanned table is written as JSON.
+//!   `promptLocations`, `constants`, `routeShell`, `lifecyclePhase`,
+//!   `effectClaims`, `tauriConfig`, `contributions` and `packages` are
+//!   published as typed `Store::Upstream` rows in the same pass; the staged
+//!   `Generated/Fact` tree carries only `meta.json` (scan coverage), the
+//!   `vscode-*` side-pass facts below and the commit manifest.
+//! - Every side pass (the typed store publishes above and the staged
+//!   `vscodeSchema` files) is required: a failure prints `not written: {why}`
+//!   and fails the verb, so `Maintain Infer` cannot accept a partial fact tree.
+//! - It reflects Sky's `ShellTable` into the typed
+//!   `Store::Upstream::RouteShell` rows because that source lies outside the
+//!   pinned VS Code source scan.
+//! - It reflects VS Code's `LifecyclePhase` enum into the typed
+//!   `Store::Upstream::LifecyclePhase` rows as its own side pass.
 //! - It derives VS Code's language-feature schema through the borrowed parser
 //!   into `Generated/Fact/vscode-schema.json` as its own side pass.
 //! - The same side pass writes the declared tables
@@ -92,12 +102,15 @@ pub fn Fn() -> anyhow::Result<()> {
 	// and reports, then the verb returns an error naming each failed pass.
 	let mut Failures:Vec<String> = Vec::new();
 
-	// The store-less consumers read the generated fact tree, so the `facts`
-	// verb writes it beside the store tables. The tree carries the scanned
-	// `promptLocations` and `constants` tables, so it is required.
-	if let Err(Why) =
-		Record::Require::Fn("facts-tree", FactTable::Tree::Fn(Facts, &Outcome))
-	{
+	// The store-backed scanned fact tables were published as typed rows into
+	// the store by `Mine` and `Product` above. `Tree` publishes the reflected
+	// `promptLocations` and `constants` rows into the same store and writes
+	// only the scan coverage metadata; the side passes below add the remaining
+	// reflected facts as typed store rows.
+	if let Err(Why) = Record::Require::Fn(
+		"facts-tree",
+		FactTable::Tree::Fn(Facts, std::path::Path::new(&Store), &Outcome),
+	) {
 		Failures.push(Why);
 	}
 
@@ -108,7 +121,10 @@ pub fn Fn() -> anyhow::Result<()> {
 			"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
 		))
 		.and_then(|Rows| {
-			crate::Fact::Upstream::RouteShell::Write::Fn(Facts, &Rows)
+			crate::Fact::Upstream::RouteShell::Write::Fn(
+				std::path::Path::new(&Store),
+				&Rows,
+			)
 		});
 
 	if let Err(Why) = Record::Require::Fn("routeShell", RouteShell) {
@@ -120,13 +136,12 @@ pub fn Fn() -> anyhow::Result<()> {
 	let LifecyclePhase = crate::Fact::Upstream::LifecyclePhase::Fn(std::path::Path::new(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	))
-	.and_then(|Rows| {
-		crate::Fact::Upstream::LifecyclePhase::Write::Fn(
-			Facts,
-
-			&Rows,
-		)
-	});
+		.and_then(|Rows| {
+			crate::Fact::Upstream::LifecyclePhase::Write::Fn(
+				std::path::Path::new(&Store),
+				&Rows,
+			)
+		});
 
 	if let Err(Why) = Record::Require::Fn("lifecyclePhase", LifecyclePhase) {
 		Failures.push(Why);
@@ -143,7 +158,10 @@ pub fn Fn() -> anyhow::Result<()> {
 		),
 	)
 	.and_then(|Rows| {
-		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(Facts, &Rows)
+		crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(
+			std::path::Path::new(&Store),
+			&Rows,
+		)
 	});
 
 	if let Err(Why) = Record::Require::Fn("effectClaims", EffectClaims) {
@@ -156,7 +174,10 @@ pub fn Fn() -> anyhow::Result<()> {
 		std::path::Path::new("../Mountain/tauri.conf.json"),
 	)
 	.and_then(|Rows| {
-		crate::Fact::Upstream::TauriConfig::Write::Fn(Facts, &Rows)
+		crate::Fact::Upstream::TauriConfig::Write::Fn(
+			std::path::Path::new(&Store),
+			&Rows,
+		)
 	});
 
 	if let Err(Why) = Record::Require::Fn("tauriConfig", TauriConfig) {
@@ -183,16 +204,33 @@ pub fn Fn() -> anyhow::Result<()> {
 	)
 	.and_then(|Rows| {
 		crate::Fact::Upstream::Contribution::Write::Fn(
-			std::path::Path::new("Generated/Fact"),
+			std::path::Path::new(&Store),
 			&Rows,
 		)?;
 
 		// One typed configuration model projected from the same fact: keys,
 		// types, defaults, scopes, descriptions and enums with a provenance
 		// header and drift/exhaustiveness findings. `Write` refuses any error
-		// finding and writes only when the bytes changed.
+		// finding, writes the typed Rust projection only when the bytes
+		// changed, and publishes the same rows into the shared redb derived
+		// store (`Kind::ConfigurationModel`) in the same stage. No JSON
+		// artifact is emitted for this model.
 		crate::Fact::Upstream::Contribution::ConfigurationModel::Write::Fn(
 			std::path::Path::new("Configuration/Generated"),
+			std::path::Path::new(&Store),
+			&Rows,
+		)?;
+
+		// One typed contribution registry from the same contribution fact plus
+		// the typed command, menu, keybinding and route rows already in the
+		// knowledge store. It emits the Rust registry consumed by Mountain's
+		// command module and the TypeScript registry for Sky,
+		// write-if-changed, with a drift check that re-derives both.
+		crate::Fact::Upstream::Contribution::Projection::Write(
+			std::path::Path::new("Configuration/Generated"),
+			std::path::Path::new("../Sky/Source/Generated"),
+			Facts,
+			std::path::Path::new(&Store),
 			&Rows,
 		)
 	});
@@ -216,6 +254,14 @@ pub fn Fn() -> anyhow::Result<()> {
 	Record::Plain::Fn(
 		"mined",
 		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
+	);
+
+	// Seal the canonical digests of every store-backed scanned table after the
+	// last scanned table (`mined`) is written, so `Facts::Check` detects drift
+	// without a JSON manifest of the retired tables.
+	Record::Plain::Fn(
+		"store-digests",
+		FactTable::Product::Seal_Digests(&Store),
 	);
 
 	// The built-in extension catalogue: one derivation over the pinned

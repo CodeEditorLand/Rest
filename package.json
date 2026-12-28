@@ -29,7 +29,6 @@
 		"Configuration/Source/NPM/Build.sh",
 		"Target",
 		"bin",
-		"postinstall.js",
 		"prepublishOnly.sh",
 		"README.md",
 		"LICENSE"
@@ -43,11 +42,11 @@
 		"Test:Upstream:Browser": "node Test/Upstream/Run.mjs --lane browser",
 		"Test:Upstream:Node": "node Test/Upstream/Run.mjs --lane node",
 		"build": "sh prepublishOnly.sh",
-		"postinstall": "node postinstall.js",
 		"prepare": "sh Configuration/Source/prepublishOnly.sh",
 		"prepublishOnly": "sh Configuration/Source/prepublishOnly.sh"
 	},
 	"dependencies": {
+		"@codeeditorland/common": "0.0.1",
 		"@emmetio/css-parser": "0.4.1",
 		"@emmetio/html-matcher": "1.3.0",
 		"@emmetio/html-matcher-0.3": "npm:@emmetio/html-matcher@0.3.3",

@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the leaves: `Product` (the tables the server product owns),
-//!   `Mine` (the five mined tables the `facts` verb owns) and `Tree` (every
-//!   scanned table as one JSON file per table).
+//!   `Mine` (the five mined tables the `facts` verb owns) and `Tree` (the two
+//!   scan tables without typed store tables yet, `promptLocations` and
+//!   `constants`, plus the staged scan coverage metadata; every store-backed
+//!   scanned table is a redb row published by `Product` and `Mine`).
 //! - `MUST` report every write through `Record`, which prints `not written:
 //!   {why}` on failure (mechanism: `Product::Fn`/`Mine::Fn`).
 //! - `MUST` dedup merged rows by id (mechanism: `Product::Fn`).

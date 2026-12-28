@@ -1,34 +1,46 @@
-//! # Fact::Upstream::EffectClaims::Write: the reflected rows as a JSON table
+//! # Fact::Upstream::EffectClaims::Write: publish the reflected rows into the store
 //!
 //! ## Contract
 //!
-//! - `Fn(<Dir>, <Rows>) -> Result<usize, String>`: writes `<Rows>` to
-//!   `<Dir>/effectClaims.json` as pretty JSON and returns the row count.
-//! - Refuses an unwritable directory or file as `Err` with the path in the
-//!   message (mechanism: `Result`).
+//! - `Fn(<Store>, <Rows>) -> Result<usize, String>`: replaces the typed
+//!   `Upstream::EffectClaim` table in `Target/Knowledge.redb` with `<Rows>` and
+//!   returns the row count. No JSON fact file is written.
+//! - Refuses a store that cannot be written as `Err` naming the cause.
 //!
 //! ## Limits
 //!
-//! - Does not sort or validate the rows; they are written as given.
-//! - Creates the directory when absent.
+//! - Does not sort the rows; `Read` returns them in key order.
+//! - Mountain's `Track/Effect` modules remain the upstream input.
 
-/// Write the reflected rows to `<Dir>/effectClaims.json`.
+/// Publish the reflected rows into the store's `EffectClaim` family.
 ///
 /// # Errors
 ///
-/// Returns a message when the directory or table file cannot be written.
-pub fn Fn(Dir:&Path, Rows:&[super::Row::Struct]) -> Result<usize, String> {
-	std::fs::create_dir_all(Dir)
-		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
+/// Returns a message when the typed rows cannot be written to the store.
+pub fn Fn(
+	Store_Path:&Path,
+	Rows:&[super::Row::Struct],
+) -> Result<usize, String> {
+	let Typed:Vec<Store::Upstream::EffectClaim::Type> = Rows
+		.iter()
+		.map(|Each| {
+			Store::Upstream::EffectClaim::Type {
+				Domain:Each.Domain.clone(),
 
-	Hosted::File::WriteAtomic::Fn(
-		&Dir.join("effectClaims.json"),
+				Method:Each.Method.clone(),
 
-		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree effectClaims"))?,
-	)
-	.map_err(|Cause| format!("fact tree write effectClaims: {Cause}"))?;
+				Kind:Each.Kind.clone(),
 
-	Ok(Rows.len())
+				Known:Each.Known,
+			}
+		})
+		.collect();
+
+	let Count = Typed.len();
+
+	Store::Upstream::EffectClaim::Write(Store_Path, &Typed)?;
+
+	Ok(Count)
 }
 
 use std::path::Path;

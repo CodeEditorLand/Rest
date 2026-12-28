@@ -4,7 +4,9 @@
 //!
 //! - `Fn(Store: &str)`: scans the layout's source once through
 //!   `Fact::Scan::Fn`, forgets the retired JSON `Services` projection, and
-//!   writes every product fact table through `FactTable::Product::Fn`.
+//!   writes every product and mined fact table into the shared `Knowledge.redb`
+//!   store through `FactTable::Product::Fn` and `FactTable::Mine::Fn`. No
+//!   scanned fact table is written as JSON.
 //! - `MUST` print `not written: {why}` on standard error and write nothing when
 //!   the scan fails (mechanism: `Result` match).
 //! - Refuses a kept `Services` artefact: the old projection is forgotten after
@@ -14,16 +16,14 @@
 //! ## Limits
 //!
 //! - A failed forget is silent; only a `true` return prints the notice.
-//! - The tables are written by `FactTable::Product::Fn`; this file reports no
-//!   per-table outcome itself.
-//! - R17: the scanned fact tables are also written to the generated tree
-//!   `Generated/Fact/*.json` (no store needed); when the store file is absent
-//!   only the tree is written and the function prints `facts	store absent ...;
-//!   store fact tables not written (generated tree written)`, creating no
-//!   store.
+//! - The tables are written by `FactTable::Product::Fn` and
+//!   `FactTable::Mine::Fn`; this file reports no per-table outcome itself.
+//! - The server-reach package fact is published as typed
+//!   `Store::Upstream::PackageReach` rows in the same store; no JSON fact file
+//!   is written.
 
-/// Scan the layout's source once, write the generated fact tree, forget the
-/// retired `Services` projection, and write the store fact tables.
+/// Scan the layout's source once, forget the retired `Services` projection,
+/// and publish the typed product and mined fact tables into the store.
 pub fn Fn(Store:&str) {
 	let Outcome =
 		match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn())
@@ -36,21 +36,6 @@ pub fn Fn(Store:&str) {
 				return;
 			},
 		};
-
-	// R17: the facts exist as a generated tree so consumers can read them
-	// without `Knowledge.redb`.
-	let Tree = std::path::Path::new("Generated/Fact");
-
-	match FactTable::Tree::Fn(Tree, &Outcome) {
-		Ok(Count) => {
-			println!(
-				"facts	tree	{Count} table(s) written to {}",
-				Tree.display()
-			);
-		},
-
-		Err(Why) => eprintln!("facts	tree	not written: {Why}"),
-	}
 
 	// The packages each side reaches from the compiled tree's own entries:
 	// the curation record for the dispersion (which side needs which
@@ -75,14 +60,18 @@ pub fn Fn(Store:&str) {
 		crate::Server::Dependency::Fn(&Paths, &Base.to_string_lossy())
 			.unwrap_or_default();
 
-	let mut Rows:Vec<serde_json::Value> = Packages
+	let mut Rows:Vec<Store::Upstream::PackageReach::Type> = Packages
 		.iter()
 		.map(|(Name, Set)| {
-			serde_json::json!({
-				"package": Name,
-				"reachable": true,
-				"sides": Set.iter().cloned().collect::<Vec<_>>(),
-			})
+			Store::Upstream::PackageReach::Type {
+				Package:Name.clone(),
+
+				Dynamic:false,
+
+				Reachable:true,
+
+				Sides:Set.iter().cloned().collect::<Vec<_>>(),
+			}
 		})
 		.collect();
 
@@ -91,50 +80,31 @@ pub fn Fn(Store:&str) {
 			continue;
 		}
 
-		Rows.push(serde_json::json!({
-			"dynamic": true,
-			"package": Each.Name,
-			"reachable": false,
-			"sides": Each.Sides.iter().cloned().collect::<Vec<_>>(),
-		}));
+		Rows.push(Store::Upstream::PackageReach::Type {
+			Package:Each.Name.clone(),
+
+			Dynamic:true,
+
+			Reachable:false,
+
+			Sides:Each.Sides.iter().cloned().collect::<Vec<_>>(),
+		});
 	}
 
-	Rows.sort_by(|Left, Right| {
-		let A = Left["package"].as_str().unwrap_or("");
+	Rows.sort_by(|Left, Right| Left.Package.cmp(&Right.Package));
 
-		A.cmp(Right["package"].as_str().unwrap_or(""))
-	});
-
-	match serde_json::to_string_pretty(&Rows) {
-		Ok(Text) => {
-			match std::fs::write(Tree.join("packages.json"), Text) {
-				Ok(_) => {
-					println!(
-						"facts	packages	{} package(s) with sides -> {}/packages.json",
-						Rows.len(),
-						Tree.display()
-					)
-				},
-
-				Err(Why) => eprintln!("facts	packages	not written: {Why}"),
-			}
+	match Store::Upstream::PackageReach::Write(
+		std::path::Path::new(Store),
+		&Rows,
+	) {
+		Ok(_) => {
+			println!(
+				"facts	packages	{} package(s) with sides -> Target/Knowledge.redb (PackageReach)",
+				Rows.len()
+			)
 		},
 
 		Err(Why) => eprintln!("facts	packages	not written: {Why}"),
-	}
-
-	// R17: the generated tree is the default; the store rows are written only
-	// when the legacy store path is enabled (`LAND_STORE_LEGACY=1`) and the
-	// store exists - nothing is created otherwise.
-	if !(crate::Model::Fact::Legacy::Fn()
-		&& std::path::Path::new(Store).is_file())
-	{
-		println!(
-			"facts	store legacy disabled or absent ({Store}); store fact \
-			 tables not written (generated tree written)"
-		);
-
-		return;
 	}
 
 	// The earlier JSON projection named a file that no longer exists; remove
@@ -152,6 +122,12 @@ pub fn Fn(Store:&str) {
 	}
 
 	FactTable::Product::Fn(Store, &Outcome);
+
+	FactTable::Mine::Fn(Store, &Outcome);
+
+	if let Err(Why) = FactTable::Product::Seal_Digests(Store) {
+		eprintln!("facts	store digests	not sealed: {Why}");
+	}
 }
 
 use crate::CLI::Run::Inspect::Fact::FactTable;

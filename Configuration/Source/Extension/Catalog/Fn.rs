@@ -65,21 +65,13 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 			continue;
 		};
 
-		let Text = |Key:&str| -> Option<String> {
-			Parsed
-				.get(Key)
-				.and_then(|Each| Each.as_str())
-				.filter(|Each| !Each.is_empty())
-				.map(str::to_string)
-		};
+		let Manifest = Hosted::ExtensionManifest::Parse(&Name, &Parsed);
 
-		let Publisher = Text("publisher").unwrap_or_else(|| {
-			Name.split('.').next().unwrap_or("unknown").to_string()
-		});
+		let Publisher = Manifest.Publisher.clone();
 
-		let ExtensionName = Text("name").unwrap_or_else(|| Name.clone());
+		let ExtensionName = Manifest.Name.clone();
 
-		let Version = Text("version").unwrap_or_else(|| "0.0.0".to_string());
+		let Version = Manifest.Version.clone();
 
 		let mut Dependencies = Dependencies_Of::Fn(&Parsed);
 
@@ -101,7 +93,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 			Dependencies.sort();
 		}
 
-		let ID = format!("{}.{}", Publisher, ExtensionName);
+		let ID = Manifest.ID.clone();
 
 		Surfaces.extend(crate::Fact::Surface::Contribution::From(
 			&Parsed,
@@ -110,7 +102,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		));
 
 		Rows.push(Store::Interface::Extension::Type {
-			Browser:Text("browser"),
+			Browser:Manifest.Browser.clone(),
 
 			Dependencies,
 
@@ -120,7 +112,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 			ID:ID.clone(),
 
-			Main:Text("main"),
+			Main:Manifest.Main.clone(),
 
 			Name:ExtensionName,
 

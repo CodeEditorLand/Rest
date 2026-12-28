@@ -383,9 +383,9 @@ The crate is a bounded set of modules rather than one pipeline function:
     `TypeScript` (`Configuration/Source/NPM/Index.ts`,
     `Configuration/Source/Bin/Rest.ts`) with [Rest][Rest] ⛱️ itself into
     `Target/NPM` and `Target/Bin`. `prepublishOnly.sh` builds the release binary
-    for the detected target triple and copies it to `bin/`. `postinstall.js`
-    detects platform and architecture and resolves the matching optional
-    dependency.
+    for the detected target triple and copies it to `bin/`. The compiled
+    `Target/Bin/Rest.js` resolves `REST_BINARY_PATH`, the workspace target
+    builds, then `bin/Rest[.exe]` at run time; no install-time script runs.
 
 - **Test Harnesses.**
 
@@ -560,7 +560,6 @@ graph LR
 | NPM CLI            | `Configuration/Source/Bin/Rest.ts`         | The [`Rest`][Rest] ⛱️ command wrapper: locates the binary beside itself and passes the exit status through.                                                                       |
 | Package Script     | `Configuration/Source/prepublishOnly.sh`   | Compiles `NPM` and `Bin` with [Rest][Rest] ⛱️ itself into `Target/NPM` and `Target/Bin`.                                                                                          |
 | Release Script     | `prepublishOnly.sh`                        | Builds the release binary for the detected target triple and copies it to `bin/`.                                                                                                 |
-| Postinstall        | `postinstall.js`                           | Detects platform/architecture and resolves `@codeeditorland/rest-<platform>-<arch>`.                                                                                              |
 | Model Projections  | `Model/*.md`                               | `Channels`, `Commands`, `Conditions`, `Extensions`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`.                                                   |
 | Test Suites        | `Test/*.rs`                                | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                           |
 
@@ -620,9 +619,6 @@ Element/Rest/
 │   └── Fact/                    # Generated fact tables (channels, commands, ...)
 ├── Model/                       # Generated projections (Channels, Commands, ...)
 ├── Test/                        # Integration and unit test targets
-├── Function/                    # Package barrel helpers (Run.js, GetVersion.js)
-├── index.js                     # Package barrel (run, getVersion)
-├── postinstall.js               # Platform/arch detection and binary resolution
 ├── prepublishOnly.sh            # Release build for the target triple
 ├── package.json                 # @codeeditorland/rest
 ├── Cargo.toml
@@ -753,10 +749,11 @@ npm install @codeeditorland/rest
 npx Rest --help
 ```
 
-`postinstall.js` reads `process.platform` and `process.arch` and resolves
-`@codeeditorland/rest-darwin-arm64`, `@codeeditorland/rest-darwin-x64`,
-`@codeeditorland/rest-linux-x64` or `@codeeditorland/rest-win32-x64`. Set
-`REST_SKIP_INSTALL=true` to skip the lookup.
+The platform binary is resolved at run time by the compiled CLI wrapper
+(`Target/Bin/Rest.js`): `REST_BINARY_PATH` first, then the workspace target
+builds, then `bin/Rest[.exe]`. There is no install-time script; the optional
+`@codeeditorland/rest-<platform>-<arch>` packages are resolved by the package
+manager.
 `Configuration/Source/prepublishOnly.sh` compiles the package's own `TypeScript`
 with [Rest][Rest] ⛱️ itself (`REST_BINARY_PATH`, the workspace target directory,
 then [`Rest`][Rest] ⛱️ on `PATH`); `prepublishOnly.sh` builds the release binary

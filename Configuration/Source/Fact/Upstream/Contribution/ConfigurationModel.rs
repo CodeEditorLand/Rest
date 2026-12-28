@@ -17,9 +17,20 @@
 //! - `Render(&Model) -> String`: emits one Rust artifact with a provenance
 //!   header, schema tag, digest and `'static` tables (`PROPERTIES`,
 //!   `DEFAULTS`).
-//! - `Write(&Path, &Value) -> Result<usize, String>`: writes
+//! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
+//!   configuration key into one typed `Kind::ConfigurationModel` row (key =
+//!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
+//!   `Description`, `Owner`, `Enum`, `Source`, `Module`, `Line`; provenance
+//!   `Rest.Fact.Upstream.Contribution.ConfigurationModel`, source digest =
+//!   `Model.Digest`).
+//! - `Publish_To(&Path, &Model) -> Result<usize, String>`: replaces the
+//!   `ConfigurationModel` table in the shared redb derived-knowledge store
+//!   through `Store::Derived::Publish::Fn`.
+//! - `Write(&Path, &Path, &Value) -> Result<usize, String>`: writes
 //!   `ConfigurationModel.rs` into the generated configuration directory when
-//!   its bytes changed; returns 1.
+//!   its bytes changed and publishes the typed rows into the shared
+//!   `Target/Knowledge.redb` store in the same `Rest Inspect Fact` stage;
+//!   returns 1. No JSON artifact is emitted for this model.
 //! - `Check(&Value, &str) -> Result<(), String>`: re-derives the model from the
 //!   fact, refuses any `Error` finding and refuses a stale committed artifact.
 //!
@@ -31,6 +42,8 @@
 //!   source scan captures their object literals.
 //! - `configurationDefaults` rows are language-scoped defaults (`[css]`,
 //!   `[scss]`, ...) projected verbatim; Mountain owns the runtime merge.
+//! - The `ConfigurationModel` rows cover the configuration keys (`PROPERTIES`);
+//!   language-scoped `configurationDefaults` stay in the typed Rust projection.
 
 /// Schema tag of the generated Rust configuration model.
 pub const Schema:&str = "Land.ConfigurationModel/1";
@@ -42,6 +55,10 @@ pub const Artifact_Path:&str = "Configuration/Generated/ConfigurationModel.rs";
 /// Repository-relative path of the single upstream fact the model reads.
 pub const Contribution_Path:&str =
 	"Element/Rest/Generated/Fact/contributions.json";
+
+/// Provenance stamped into every `Kind::ConfigurationModel` derived row.
+pub const Derived_Provenance:&str =
+	"Rest.Fact.Upstream.Contribution.ConfigurationModel";
 
 /// One configuration key in the typed model.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -759,8 +776,114 @@ pub fn Render(Model:&Model) -> String {
 	Out
 }
 
-/// Write `ConfigurationModel.rs` into `Dir` when its bytes changed.
-pub fn Write(Dir:&Path, Contributions:&Value) -> Result<usize, String> {
+/// One typed column for a derived ConfigurationModel row.
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+/// Split a manifest scope string into the typed scope list.
+fn Scope_List(Scope:&str) -> Vec<String> {
+	Scope
+		.split(',')
+		.map(str::trim)
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.collect()
+}
+
+/// Build the typed `Derived::ConfigurationModel` rows for the redb store.
+pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
+	Model
+		.Properties
+		.iter()
+		.map(|Property| {
+			let Values = vec![
+				Column(
+					"Type",
+					Store::Derived::Value::Enum::Text(Property.Type.clone()),
+				),
+				Column(
+					"Default",
+					Store::Derived::Value::Enum::Text(
+						Property.Default.clone().unwrap_or_default(),
+					),
+				),
+				Column(
+					"HasDefault",
+					Store::Derived::Value::Enum::Flag(
+						Property.Default.is_some(),
+					),
+				),
+				Column(
+					"Scope",
+					Store::Derived::Value::Enum::TextList(Scope_List(
+						&Property.Scope,
+					)),
+				),
+				Column(
+					"Description",
+					Store::Derived::Value::Enum::Text(
+						Property.Description.clone(),
+					),
+				),
+				Column(
+					"Owner",
+					Store::Derived::Value::Enum::Text(
+						Property.Extension.clone(),
+					),
+				),
+				Column(
+					"Enum",
+					Store::Derived::Value::Enum::TextList(
+						Property.Enum.clone(),
+					),
+				),
+				Column(
+					"Source",
+					Store::Derived::Value::Enum::Text(Property.Source.clone()),
+				),
+				Column(
+					"Module",
+					Store::Derived::Value::Enum::Text(Property.Module.clone()),
+				),
+				Column(
+					"Line",
+					Store::Derived::Value::Enum::Unsigned(Property.Line),
+				),
+			];
+
+			Store::Derived::Row::Type {
+				Kind:Store::Derived::Kind::Enum::ConfigurationModel,
+
+				Key:Property.Key.clone(),
+
+				Values,
+
+				Provenance:Derived_Provenance.to_string(),
+
+				Source_Digest:Model.Digest.clone(),
+			}
+		})
+		.collect()
+}
+
+/// Publish typed ConfigurationModel rows to an explicit store path.
+pub fn Publish_To(StorePath:&Path, Model:&Model) -> Result<usize, String> {
+	let Rows = Rows(Model);
+
+	Store::Derived::Publish::Fn(StorePath, &Rows)
+}
+
+/// Write `ConfigurationModel.rs` into `Dir` when its bytes changed and publish
+/// the typed rows into `StorePath` (`Target/Knowledge.redb`).
+pub fn Write(
+	Dir:&Path,
+	StorePath:&Path,
+	Contributions:&Value,
+) -> Result<usize, String> {
 	let Model = Derive(Contributions)?;
 
 	if let Some(Error) =
@@ -787,6 +910,8 @@ pub fn Write(Dir:&Path, Contributions:&Value) -> Result<usize, String> {
 			format!("configuration model write {}: {Why}", Path.display())
 		})?;
 	}
+
+	Publish_To(StorePath, &Model)?;
 
 	Ok(1)
 }
@@ -816,6 +941,166 @@ pub fn Check(Contributions:&Value, Committed:&str) -> Result<(), String> {
 	}
 
 	Ok(())
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	fn Sample() -> Value {
+		serde_json::json!({
+			"Schema": "Land.VSCodeContributions/1",
+			"Extensions": [
+				{
+					"ID": "publisher.sample",
+					"Configurations": [
+						{
+							"Key": "editor.sample",
+							"Type": "string",
+							"Default": "hello",
+							"Scope": "resource",
+							"Description": "Sample setting",
+							"Enum": ["a", "b"]
+						}
+					],
+					"ConfigurationDefaults": []
+				}
+			],
+			"ConfigurationKeys": [
+				{
+					"Key": "sample.sourceOnly",
+					"Type": "boolean",
+					"Module": "src/sample.ts",
+					"Line": 12
+				}
+			]
+		})
+	}
+
+	#[test]
+	fn Rows_Validate_And_Round_Trip_Through_Codec() {
+		let Model = Derive(&Sample()).expect("derive configuration model");
+
+		let Rows = Rows(&Model);
+
+		assert_eq!(Rows.len(), 2);
+
+		assert!(Rows.iter().all(|Row| {
+			Row.Kind == Store::Derived::Kind::Enum::ConfigurationModel
+		}));
+
+		let Manifest = Rows
+			.iter()
+			.find(|Row| Row.Key == "editor.sample")
+			.expect("manifest setting row");
+
+		Manifest.Validate().expect("valid manifest row");
+
+		assert!(Manifest.Source_Digest == Model.Digest);
+
+		let Column = |Name:&str| {
+			Manifest
+				.Values
+				.iter()
+				.find(|Each| Each.Name == Name)
+				.map(|Each| Each.Value.clone())
+		};
+
+		assert_eq!(
+			Column("Type"),
+			Some(Store::Derived::Value::Enum::Text("string".into()))
+		);
+
+		assert_eq!(
+			Column("Default"),
+			Some(Store::Derived::Value::Enum::Text("hello".into()))
+		);
+
+		assert_eq!(
+			Column("Scope"),
+			Some(Store::Derived::Value::Enum::TextList(vec![
+				"resource".into()
+			]))
+		);
+
+		assert_eq!(
+			Column("Owner"),
+			Some(Store::Derived::Value::Enum::Text("publisher.sample".into()))
+		);
+
+		for Row in &Rows {
+			Row.Validate().expect("valid configuration model row");
+
+			let Bytes = Store::Derived::Codec::Encode(Row).expect("encode row");
+
+			let Decoded =
+				Store::Derived::Codec::Decode(&Bytes).expect("decode row");
+
+			assert_eq!(&Decoded, Row);
+		}
+
+		let Source_Row = Rows
+			.iter()
+			.find(|Row| Row.Key == "sample.sourceOnly")
+			.expect("source-only setting row");
+
+		assert!(Source_Row.Values.iter().any(|Each| {
+			Each.Name == "HasDefault"
+				&& Each.Value == Store::Derived::Value::Enum::Flag(false)
+		}));
+	}
+
+	#[test]
+	fn Publish_To_Replaces_The_ConfigurationModel_Kind() {
+		let Model = Derive(&Sample()).expect("derive configuration model");
+
+		let Path = std::env::temp_dir().join(format!(
+			"land-configuration-model-derived-{}.redb",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_file(&Path);
+
+		let Published =
+			Publish_To(&Path, &Model).expect("publish configuration model");
+
+		assert_eq!(Published, 2);
+
+		let Read = Store::Derived::Read::Fn(
+			&Path,
+			Store::Derived::Kind::Enum::ConfigurationModel,
+		)
+		.expect("read configuration model rows");
+
+		assert_eq!(Read.len(), 2);
+
+		assert!(Read.iter().any(|Row| Row.Key == "editor.sample"));
+
+		let _ = std::fs::remove_file(&Path);
+	}
+
+	#[test]
+	fn Fact_Stage_Writes_Projection_And_Publishes_Rows() {
+		let Fact = include_str!("../../../CLI/Run/Inspect/Fact.rs");
+
+		assert!(Fact.contains("ConfigurationModel::Write::Fn("));
+
+		assert!(Fact.contains("std::path::Path::new(&Store)"));
+
+		let Own = include_str!("ConfigurationModel.rs");
+
+		assert!(Own.contains(concat!(
+			"Store::Derived::Publish::Fn(",
+			"StorePath, &Rows)"
+		)));
+
+		assert!(Own.contains(concat!(
+			"Store::Derived::Kind::Enum::",
+			"ConfigurationModel"
+		)));
+
+		assert!(!Own.contains(concat!("ConfigurationModel", ".json")));
+	}
 }
 
 #[path = "../../../../Generated/ConfigurationModel.rs"]

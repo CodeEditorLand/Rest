@@ -27,7 +27,7 @@
 //!   Line` keys.
 //! - `menu_rows_all_extract_distinct_keys_and_preserve_old_rows`: the whole
 //!   pinned tree yields 608 menu rows, 608 distinct keys, and preserves every
-//!   row of the previous 504-row `Generated/Fact/menus.json`.
+//!   row of the previous 504-row `Menu` table in `Target/Knowledge.redb`.
 //! - `events_nested_type_literal_is_not_attributed_to_enclosing_service`: a
 //!   nested object type literal inside a constructor/options parameter does not
 //!   leak `onDid*` rows onto the enclosing class

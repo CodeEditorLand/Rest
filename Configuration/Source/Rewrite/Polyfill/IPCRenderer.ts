@@ -31,7 +31,7 @@
 // Imports
 // ============================================================================
 
-import DecodeBase64 from "../../../../../Common/TypeScript/Function/DecodeBase64.js";
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 

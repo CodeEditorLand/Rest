@@ -1,38 +1,45 @@
-//! # Fact::Upstream::LifecyclePhase::Write: the reflected rows as a JSON table
+//! # Fact::Upstream::LifecyclePhase::Write: publish the reflected rows into the store
 //!
 //! ## Contract
 //!
-//! - `Fn(<Dir>, <Rows>) -> Result<usize, String>`: writes `<Rows>` to
-//!   `<Dir>/lifecyclePhase.json` as pretty JSON and returns the row count.
-//! - Refuses an unwritable directory or file as `Err` with the path in the
-//!   message (mechanism: `Result`).
+//! - `Fn(<Store>, <Rows>) -> Result<usize, String>`: replaces the typed
+//!   `Upstream::LifecyclePhase` table in `Target/Knowledge.redb` with `<Rows>`
+//!   and returns the row count. No JSON fact file is written.
+//! - Refuses a store that cannot be written as `Err` naming the cause.
 //!
 //! ## Limits
 //!
-//! - Does not sort or validate the rows; they are written as given.
-//! - Creates the directory when absent.
+//! - Does not sort the rows; the family key keeps declaration order.
+//! - The pinned VS Code `lifecycle.ts` remains the upstream input.
 
-/// Write the reflected rows to `<Dir>/lifecyclePhase.json`.
+/// Publish the reflected rows into the store's `LifecyclePhase` family.
 ///
 /// # Errors
 ///
-/// Returns a message when the directory or table file cannot be written.
+/// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
-	Dir:&Path,
+	Store_Path:&Path,
 
 	Rows:&[Common::LifecyclePhase::Row::Row],
 ) -> Result<usize, String> {
-	std::fs::create_dir_all(Dir)
-		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
+	let Typed:Vec<Store::Upstream::LifecyclePhase::Type> = Rows
+		.iter()
+		.map(|Each| {
+			Store::Upstream::LifecyclePhase::Type {
+				Name:Each.Name.clone(),
 
-	Hosted::File::WriteAtomic::Fn(
-		&Dir.join("lifecyclePhase.json"),
+				Value:Each.Value,
 
-		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree lifecyclePhase"))?,
-	)
-	.map_err(|Cause| format!("fact tree write lifecyclePhase: {Cause}"))?;
+				Origin:Each.Origin.clone(),
+			}
+		})
+		.collect();
 
-	Ok(Rows.len())
+	let Count = Typed.len();
+
+	Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed)?;
+
+	Ok(Count)
 }
 
 use std::path::Path;

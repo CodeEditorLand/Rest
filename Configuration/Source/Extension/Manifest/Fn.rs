@@ -54,7 +54,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	for (Index, Root) in Roots.iter().enumerate() {
 		let Builtin = Index == 0;
 
-		for Found { ID, Path, Manifest, .. } in Scan::Fn(Root) {
+		for Found { ID, Path, Manifest, Normalized, .. } in Scan::Fn(Root) {
 			// An excluded built-in is not shipped, so it is not described
 			// either - even when an additive build left its directory behind.
 			if Builtin {
@@ -66,11 +66,24 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 				if Excluded.iter().any(|Each| Each == Directory) {
 					continue;
 				}
+
+				// The runtime scanner skips the same test-only extensions
+				// (`vscode-test-resolver`, the API/colorize harnesses) and
+				// denied directories; the build-time manifest must record the
+				// same built-in inventory.
+				if !Hosted::ExtensionManifest::IsShippedBuiltin(
+					Directory,
+					&Excluded,
+					Common::Probe::ExtensionScan::Deny::DenyList::Const,
+					Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
+				) {
+					continue;
+				}
 			}
 
 			match Seen.insert(ID.clone()) {
 				true => {
-					All.push(Found { Builtin, ID, Manifest, Path });
+					All.push(Found { Builtin, ID, Manifest, Normalized, Path });
 				},
 
 				false => {},
@@ -107,6 +120,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 				"builtin": Each.Builtin,
 				"id": Each.ID,
 				"manifest": Each.Manifest,
+				"normalized": Each.Normalized,
 				"path": Recorded,
 			})
 		})

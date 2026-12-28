@@ -253,4 +253,48 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 	);
 }
 
+/// Seal the canonical digest of every store-backed scanned fact table in the
+/// store metadata (`Metadata/Rest.Fact/StoreTables`). `Facts::Check` compares
+/// these digests to detect drift in tables that no longer have a JSON manifest
+/// entry.
+///
+/// # Errors
+///
+/// Returns a message when a table digest cannot be computed or the metadata
+/// row cannot be written.
+pub fn Seal_Digests(Store:&str) -> Result<(), String> {
+	let Path = std::path::Path::new(Store);
+
+	let mut Digests = serde_json::Map::new();
+
+	for Family in [
+		"Service",
+		"Consumer",
+		"Channel",
+		"Schema",
+		"Proxy",
+		"Condition",
+		"Command",
+		"Keybinding",
+		"ExtensionPoint",
+		"Menu",
+		"StateFamily",
+		"Event",
+		"Surface",
+		"Mined",
+	] {
+		let Digest = Store::Foundation::Family::Table_Digest::Fn(Path, Family)
+			.map_err(|Why| format!("store digest {Family}: {Why}"))?;
+
+		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));
+	}
+
+	Store::Foundation::Family::Write_Metadata::Fn(
+		Path,
+		"Metadata/Rest.Fact/StoreTables",
+		&serde_json::Value::Object(Digests),
+	)
+	.map_err(|Why| format!("store digest metadata: {Why}"))
+}
+
 use crate::CLI::Run::Service::Record;

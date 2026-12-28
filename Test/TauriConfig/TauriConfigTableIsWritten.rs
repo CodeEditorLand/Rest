@@ -1,4 +1,4 @@
-/// Writing the reflected rows produces a non-empty JSON table.
+/// Writing the reflected rows publishes a non-empty typed store table.
 #[test]
 pub fn Fn() {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -6,23 +6,26 @@ pub fn Fn() {
 
 	let Rows = TauriConfig::Fn(&Path).expect("the Tauri config is reflected");
 
-	let Dir = tempfile::tempdir().expect("a temporary output directory");
+	let Dir = tempfile::tempdir().expect("a temporary store directory");
+
+	let Store = Dir.path().join("Knowledge.redb");
 
 	assert_eq!(
-		TauriConfig::Write::Fn(Dir.path(), &Rows)
-			.expect("the table is written"),
+		TauriConfig::Write::Fn(&Store, &Rows).expect("the table is written"),
 		Rows.len()
 	);
 
-	let Text = std::fs::read_to_string(Dir.path().join("tauriConfig.json"))
-		.expect("the generated table is readable");
-
-	assert!(!Text.trim().is_empty(), "the generated JSON is non-empty");
-
-	let Parsed:Vec<Common::TauriConfig::Row::Row> =
-		serde_json::from_str(&Text).expect("the generated table is valid JSON");
+	let Parsed = Store::Upstream::TauriConfig::Read(&Store)
+		.expect("the typed table is readable");
 
 	assert_eq!(Parsed.len(), Rows.len());
+
+	assert!(
+		Parsed
+			.iter()
+			.any(|Each| Each.Key == Rows[0].Key && Each.Value == Rows[0].Value),
+		"the typed rows keep the reflected key/value pairs"
+	);
 }
 
 use std::path::PathBuf;

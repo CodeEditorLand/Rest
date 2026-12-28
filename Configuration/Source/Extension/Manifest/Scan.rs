@@ -45,47 +45,23 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 		let NLS = R!(std::fs::read_to_string(Directory.join("package.nls.json"))
 					.ok()
 					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
-					.map(|Each| Messages::Fn(&Each))
+					.map(|Each| Hosted::ExtensionManifest::Messages(&Each))
 					|> Default);
 
 		if !NLS.is_empty() {
-			Resolve::Fn(&mut Manifest, &NLS);
+			Hosted::ExtensionManifest::Resolve(&mut Manifest, &NLS);
 		}
 
-		let Publisher = R!(Manifest
-				|> Key("publisher")
-				|> Texted
-				|> Map(|Each| Each.to_string())
-				|> Or(Entry
-					.split('.')
-					.next()
-					.unwrap_or("unknown")
-					.to_string()));
-
-		let Name = R!(Manifest
-				|> Key("name")
-				|> Texted
-				|> Map(|Each| Each.to_string())
-				|> Or(Entry
-					.split('.')
-					.skip(1)
-					.collect::<Vec<_>>()
-					.join(".")));
+		let Parsed = Hosted::ExtensionManifest::Parse(&Entry, &Manifest);
 
 		Some(Found {
 			Builtin:false,
 
-			ID:format!(
-				"{}.{}",
-				Publisher,
-				(match Name.is_empty() {
-					true => Entry.clone(),
-
-					false => Name,
-				})
-			),
+			ID:Parsed.ID.clone(),
 
 			Manifest,
+
+			Normalized:Hosted::ExtensionManifest::Normalized(&Parsed),
 
 			Path:Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})
@@ -98,4 +74,4 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 use serde_json::Value;
 
-use super::{Found::Struct as Found, Messages, Resolve};
+use super::Found::Struct as Found;

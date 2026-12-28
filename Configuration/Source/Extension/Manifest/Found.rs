@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: one extension as the manifest records it - `ID`, `Path`,
-//!   `Manifest` and `Builtin`.
+//!   `Manifest`, `Normalized` and `Builtin`.
 //!
 //! ## Limits
 //!
@@ -19,6 +19,11 @@ pub(super) struct Struct {
 
 	/// The parsed `package.json` with NLS placeholders resolved.
 	pub(super) Manifest:Value,
+
+	/// The shared `Hosted::ExtensionManifest::Normalized` projection
+	/// (identity, activation events, contribution rows) for Cocoon and
+	/// Mountain.
+	pub(super) Normalized:Value,
 
 	/// True when the extension came from the built-in tree (the placed
 	/// product tree) rather than a user root.

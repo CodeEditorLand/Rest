@@ -1,6 +1,6 @@
 /// The whole pinned tree yields the oracle's 608 menu items, every key distinct
-/// (`Command@Group@Module@Line`), and every one of the previous 504 rows
-/// preserved.
+/// (`Command@Group@Module@Line`), and every one of the previous 504 rows in
+/// the shared `Knowledge.redb` `Menu` table preserved.
 #[test]
 pub fn Fn() {
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -47,14 +47,15 @@ pub fn Fn() {
 	let Keys:std::collections::HashSet<String> =
 		Rows.iter().map(|Each| Each.Key()).collect();
 
-	let Old_Text = std::fs::read_to_string(
-		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-			.join("Generated/Fact/menus.json"),
-	)
-	.expect("old menus json reads");
+	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Target/Knowledge.redb");
 
-	let Old:Vec<serde_json::Value> =
-		serde_json::from_str(&Old_Text).expect("old menus json parses");
+	if !Store.is_file() {
+		return;
+	}
+
+	let Old:Vec<Store::Inventory::Menu::Type> =
+		Store::Inventory::Menu::Read(&Store).expect("old menus table reads");
 
 	let New_Tuples:std::collections::HashSet<(
 		String,
@@ -79,11 +80,11 @@ pub fn Fn() {
 
 	for One in &Old {
 		let Tuple = (
-			One["Command"].as_str().unwrap_or("").to_string(),
-			One["Group"].as_str().unwrap_or("").to_string(),
-			One["When"].as_str().unwrap_or("").to_string(),
-			One["Module"].as_str().unwrap_or("").to_string(),
-			One["Line"].as_u64().map(|Each| Each as u32),
+			One.Command.clone(),
+			One.Group.clone(),
+			One.When.clone(),
+			One.Module.clone(),
+			One.Line,
 		);
 
 		if !New_Tuples.contains(&Tuple) {

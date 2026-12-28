@@ -22,9 +22,9 @@
  * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
  */
 
-import DecodeBase64 from "../../../../../Common/TypeScript/Function/DecodeBase64.js";
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 
-import EncodeBytesBase64 from "../../../../../Common/TypeScript/Function/EncodeBytesBase64.js";
+import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
 

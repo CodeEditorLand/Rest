@@ -1,19 +1,17 @@
-//! # Model::Fact: read one fact table from the store or the generated tree
+//! # Model::Fact: read one typed fact table from the shared store
 //!
 //! ## Contract
 //!
-//! - `Read<T>(Name, Store, From_Store)`: when `Store` (`Knowledge.redb`)
-//!   exists, reads the rows through `From_Store` (the store reader); when the
-//!   store file is absent, reads `Generated/Fact/<Name>.json` (written by
-//!   `Server::Fact` via `FactTable::Tree`, R17) into `Vec<T>`.
-//! - `MUST` return an empty row set when the generated file is missing.
+//! - `Read<T>(Name, Store, From_Store)`: reads the rows through `From_Store`
+//!   (the typed `Store` family reader) from `Knowledge.redb`. There is no
+//!   generated JSON table fallback.
+//! - Refuses the store reader's error with the table name in the message
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - The generated tree is read relative to the process working directory
-//!   (`Element/Rest`), matching where `Server::Fact` writes it.
-//! - A malformed generated file is an error naming the table; it is never
-//!   silently read as empty.
+//! - A missing store is an error from the reader; callers that choose a default
+//!   collapse it to an empty row set themselves.
 
 pub mod Legacy;
 

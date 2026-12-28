@@ -8,7 +8,8 @@
 //! - `MUST` reflect `identifier`, `productName` and the bundle entries (e.g.
 //!   `bundle.icon`, `bundle.externalBin[0]`), including container rows.
 //! - `MUST` carry an origin on every row ending in `tauri.conf.json:<digits>`.
-//! - `MUST` write a non-empty `tauriConfig.json` table.
+//! - `MUST` publish the rows into the typed `Store::Upstream::TauriConfig` redb
+//!   table.
 //!
 //! ## Limits
 //!

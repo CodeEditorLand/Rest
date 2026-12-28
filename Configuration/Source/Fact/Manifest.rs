@@ -7,9 +7,12 @@
 //!   staged fact generation wrote (except the manifest itself), records its row
 //!   count and SHA-256, records the upstream commit and every side-pass input
 //!   digest, and returns the manifest. It writes nothing.
-//! - `MUST` record every staged table, including `meta.json` and the upstream
-//!   side passes (`routeShell`, `lifecyclePhase`, `effectClaims`,
-//!   `tauriConfig`, `vscode-*`), so the manifest covers the whole tree.
+//! - `MUST` record every staged table, including `meta.json`, the two remaining
+//!   scan tables (`promptLocations`, `constants`) and the upstream side passes
+//!   (`routeShell`, `lifecyclePhase`, `effectClaims`, `tauriConfig`,
+//!   `vscode-*`, `contributions`, `packages`), so the manifest covers every
+//!   staged file. The store-backed scanned tables are verified from their redb
+//!   rows by `Maintain::Facts::Check`.
 //! - Refuses a missing side-pass input as `Err` naming the path (a fact tree is
 //!   not committed with incomplete provenance).
 //! - `Land_Root()`: the Land root relative to Rest's working directory, derived
@@ -19,6 +22,10 @@
 //!
 //! - Row counts are read from the staged JSON: an array counts its elements,
 //!   any other document counts 0; the digest, not the count, is authoritative.
+//! - Store-backed scanned fact tables (`services`, `consumers`, `channels`,
+//!   `schemas`, `proxies`, `conditions`, `commands`, `keybindings`,
+//!   `extensionpoints`, `menus`, `statefamilies`, `events`, `surfaces`,
+//!   `mined`) are not staged files and are not recorded here.
 //! - Directory inputs are recorded as one digest per file under the directory,
 //!   sorted by relative path.
 //! - It does not write or rename tables; `Fact::Stage` owns the transaction.

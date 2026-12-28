@@ -13,9 +13,9 @@
 //!
 //! ## Limits
 //!
-//! - R17: the readers (`Read::*`) read the store rows when `Knowledge.redb`
-//!   exists and fall back to the generated `Generated/Fact/<table>.json` tree
-//!   when the store is absent; a missing tree reads as an empty row set.
+//! - The readers (`Read::*`) read the typed rows from `Knowledge.redb`; there
+//!   is no generated JSON table fallback. A missing store is an error from the
+//!   reader.
 //! - A missing or null field renders as `-` via the shared store model renderer
 //!   rather than failing the render.
 //!

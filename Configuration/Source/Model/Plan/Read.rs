@@ -1,15 +1,15 @@
-//! # Model::Plan::Read: store-or-generated-tree readers for each projection
+//! # Model::Plan::Read: typed store readers for each projection
 //!
 //! ## Contract
 //!
 //! - Each child reads one fact table (`services`, `schemas`, `commands`,
-//!   `conditions`, `proxies`, `channels`, `extensions`, `workarounds`) from the
-//!   store when `Knowledge.redb` exists, else the generated
-//!   `Generated/Fact/<table>.json` tree.
+//!   `conditions`, `proxies`, `channels`, `extensions`, `workarounds`) as typed
+//!   rows from the shared `Knowledge.redb` store.
 //!
 //! ## Limits
 //!
-//! - A missing tree reads as an empty row set.
+//! - A missing store is an error from the reader; callers that choose a default
+//!   collapse it to an empty row set.
 
 pub mod Channels;
 

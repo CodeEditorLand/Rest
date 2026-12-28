@@ -1,82 +1,85 @@
-//! # CLI::Run::Inspect::FactTable::Tree: every scanned table as one JSON file
+//! # CLI::Run::Inspect::FactTable::Tree: the scan coverage metadata row
 //!
 //! ## Contract
 //!
-//! - `Fn(<Dir>, &Fact::Scan::Outcome::Struct) -> Result<usize, String>`: writes
-//!   every scanned fact table to `<Dir>` as one pretty JSON file per table
-//!   (`<name>.json`), plus `meta.json` with `matched`, `scanned` and `skipped`,
-//!   and returns the number of table files written.
-//! - Refuses an unwritable directory or table file as `Err` with the table name
-//!   in the message (mechanism: `Result`).
+//! - `Fn(<Dir>, <Store>, &Fact::Scan::Outcome::Struct) -> Result<usize,
+//!   String>`: publishes the two reflected scan tables (`promptLocations`,
+//!   `constants`) as typed `Store::Upstream::{PromptLocation, Constant}` rows
+//!   in `Target/Knowledge.redb`, writes `<Dir>/meta.json` with `matched`,
+//!   `scanned` and `skipped`, and returns the number of JSON table files
+//!   written (`0`).
+//! - `MUST NOT` write a store-backed scanned fact table as JSON: `services`,
+//!   `consumers`, `channels`, `schemas`, `proxies`, `conditions`, `commands`,
+//!   `keybindings`, `extensionpoints`, `menus`, `statefamilies`, `events`,
+//!   `surfaces`, `mined`, `promptLocations` and `constants` are published as
+//!   typed rows into the shared `Knowledge.redb` store in the same `Rest
+//!   Inspect Fact` pass.
+//! - Refuses a store write failure or an unwritable metadata file as `Err`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - `meta.json` is not counted in the returned total.
-//! - Does not read the store; every table comes from the scan outcome.
+//! - `meta.json` stays the staged scan-coverage metadata until the fact
+//!   snapshot moves into redb metadata.
+//! - The scan coverage comes from the outcome; the store is written, not read.
 
-/// Write every scanned fact table to a generated tree as one JSON file per
-/// table (R17): the facts exist as checked-in generated output so consumers
-/// can read them without `Knowledge.redb`.
+/// Publish `promptLocations` and `constants` as typed store rows and write the
+/// staged scan coverage metadata.
 ///
 /// # Errors
 ///
-/// Returns a message when the directory or a table file cannot be written.
+/// Returns a message when a store table or the metadata file cannot be written.
 pub fn Fn(
 	Dir:&std::path::Path,
 
+	Store_Path:&std::path::Path,
+
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
 ) -> Result<usize, String> {
+	let PromptLocations:Vec<Store::Upstream::PromptLocation::Type> = Outcome
+		.PromptLocations
+		.iter()
+		.map(|Each| {
+			Store::Upstream::PromptLocation::Type {
+				Family:Each.Family.clone(),
+
+				Name:Each.Name.clone(),
+
+				Path:Each.Path.clone(),
+
+				Source:Each.Source.clone(),
+
+				Storage:Each.Storage.clone(),
+
+				Origin:Each.Origin.clone(),
+			}
+		})
+		.collect();
+
+	Store::Upstream::PromptLocation::Write(Store_Path, &PromptLocations)
+		.map_err(|Cause| format!("fact tree promptLocations: {Cause}"))?;
+
+	let Constants:Vec<Store::Upstream::Constant::Type> = Outcome
+		.Constants
+		.iter()
+		.map(|Each| {
+			Store::Upstream::Constant::Type {
+				Name:Each.Name.clone(),
+
+				Value:Each.Value.clone(),
+
+				Family:Each.Family.clone(),
+
+				Origin:Each.Origin.clone(),
+			}
+		})
+		.collect();
+
+	Store::Upstream::Constant::Write(Store_Path, &Constants)
+		.map_err(|Cause| format!("fact tree constants: {Cause}"))?;
+
 	std::fs::create_dir_all(Dir)
 		.map_err(|Cause| format!("fact tree dir {}: {Cause}", Dir.display()))?;
-
-	let mut Count = 0usize;
-
-	macro_rules! Table {
-		($Name:expr, $Rows:expr) => {{
-			let Text = serde_json::to_string_pretty(&$Rows)
-				.map_err(|Cause| format!("fact tree {}: {Cause}", $Name))?;
-
-			Hosted::File::WriteAtomic::Fn(
-				&Dir.join(format!("{}.json", $Name)),
-				&Text,
-			)
-			.map_err(|Cause| format!("fact tree write {}: {Cause}", $Name))?;
-
-			Count += 1;
-		}};
-	}
-
-	Table!("services", Outcome.Services);
-
-	Table!("consumers", Outcome.Consumers);
-
-	Table!("channels", Outcome.Channels);
-
-	Table!("schemas", Outcome.Schemas);
-
-	Table!("proxies", Outcome.Proxies);
-
-	Table!("conditions", Outcome.Conditions);
-
-	Table!("commands", Outcome.Commands);
-
-	Table!("keybindings", Outcome.Keybindings);
-
-	Table!("extensionpoints", Outcome.ExtensionPoints);
-
-	Table!("menus", Outcome.Menus);
-
-	Table!("statefamilies", Outcome.StateFamilies);
-
-	Table!("events", Outcome.Events);
-
-	Table!("surfaces", Outcome.Surfaces);
-
-	Table!("mined", Outcome.Mined);
-
-	Table!("promptLocations", Outcome.PromptLocations);
-
-	Table!("constants", Outcome.Constants);
 
 	Hosted::File::WriteAtomic::Fn(
 		&Dir.join("meta.json"),
@@ -88,5 +91,5 @@ pub fn Fn(
 	)
 	.map_err(|Cause| format!("fact tree write meta: {Cause}"))?;
 
-	Ok(Count)
+	Ok(0)
 }
