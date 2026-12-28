@@ -988,13 +988,12 @@ fn Encode_Base64(Data:&[u8]) -> String {
 		Encoded.push(ALPHABET[(First >> 2) as usize] as char);
 
 		Encoded.push(
-			ALPHABET[((((First & 0b11) << 4) | (Second >> 4)) as usize)]
-				as char,
+			ALPHABET[(((First & 0b11) << 4) | (Second >> 4)) as usize] as char,
 		);
 
 		if Chunk.len() > 1 {
 			Encoded.push(
-				ALPHABET[((((Second & 0b1111) << 2) | (Third >> 6)) as usize)]
+				ALPHABET[(((Second & 0b1111) << 2) | (Third >> 6)) as usize]
 					as char,
 			);
 		} else {

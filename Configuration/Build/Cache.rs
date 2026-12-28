@@ -744,6 +744,7 @@ fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
 /// The shared manager over this context's cache directory with `Limits`.
 fn Manager_With_Limits(
 	Context:&Context,
+
 	Limits:Limits,
 ) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
@@ -898,6 +899,7 @@ fn Write_Object(Dir:&Path, Digest:&str, Bytes:&[u8]) -> std::io::Result<()> {
 /// stale, corrupt or mismatched entry is `None`.
 fn Lookup(
 	Context:&Context,
+
 	Key:&Key,
 ) -> Option<(Entry, Hosted::Cache::Key::Key)> {
 	let Manager_Key = Manager_Key(Key)?;
@@ -924,7 +926,9 @@ fn Lookup(
 /// failed write only leaves the row older, never delays or fails the hit.
 fn Refresh(
 	Context:&Context,
+
 	Manager_Key:&Hosted::Cache::Key::Key,
+
 	Seen:&Entry,
 ) {
 	let Now = Hosted::Time::Now_Millis::Fn();

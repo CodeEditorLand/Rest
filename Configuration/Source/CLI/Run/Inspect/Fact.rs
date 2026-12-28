@@ -141,6 +141,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		.and_then(|Rows| {
 			crate::Fact::Upstream::LifecyclePhase::Write::Fn(
 				std::path::Path::new(&Store),
+
 				&Rows,
 			)
 		});

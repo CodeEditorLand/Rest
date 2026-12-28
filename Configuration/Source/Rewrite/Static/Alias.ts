@@ -17,7 +17,7 @@
  *   `/Static/Application/{extensions,node_modules,node_modules.asar,resources}/*`
  *   trees and the root `product.json`/`package.json`/`extensions.manifest.json`
  *   files to their tree-relative paths, and any other
- *   `/Static/Application/*` to `/out/*` (the Maintain `Serve.mjs` contract).
+ *   `/Static/Application/*` to `/out/*` (the Maintain `Serve` contract).
  * - Maps the workbench stylesheet URL (both the upstream
  *   `/static/out/vs/code/browser/workbench/workbench.css` request and the
  *   origin-root `/Static/Application/vs/code/browser/workbench/workbench.css`

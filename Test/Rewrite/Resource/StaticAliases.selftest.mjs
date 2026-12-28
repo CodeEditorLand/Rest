@@ -8,7 +8,7 @@
 //
 //   1. checks the Rust pass source still carries the anchor and injection;
 //   2. exercises `Rewrite/Static/Alias.ts` on every observed 404 URL and the
-//      tree aliases Maintain's Serve.mjs serves;
+//      tree aliases Maintain Serve serves;
 //   3. when a compiled upstream webClientServer.js is given (or exists in
 //      Target), applies the same literal injection to a temp copy, runs
 //      `node --check` on it, and asserts the second pass is a no-op.

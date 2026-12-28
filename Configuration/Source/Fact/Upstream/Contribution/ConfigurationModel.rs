@@ -779,6 +779,7 @@ pub fn Render(Model:&Model) -> String {
 /// One typed column for a derived ConfigurationModel row.
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -881,7 +882,9 @@ pub fn Publish_To(StorePath:&Path, Model:&Model) -> Result<usize, String> {
 /// the typed rows into `StorePath` (`Target/Knowledge.redb`).
 pub fn Write(
 	Dir:&Path,
+
 	StorePath:&Path,
+
 	Contributions:&Value,
 ) -> Result<usize, String> {
 	let Model = Derive(Contributions)?;
@@ -956,31 +959,31 @@ mod Tests {
 
 	fn Sample() -> Value {
 		serde_json::json!({
-			"Schema": "Land.VSCodeContributions/1",
-			"Extensions": [
-				{
-					"ID": "publisher.sample",
-					"Configurations": [
-						{
-							"Key": "editor.sample",
-							"Type": "string",
-							"Default": "hello",
-							"Scope": "resource",
-							"Description": "Sample setting",
-							"Enum": ["a", "b"]
-						}
-					],
-					"ConfigurationDefaults": []
-				}
-			],
 			"ConfigurationKeys": [
 				{
 					"Key": "sample.sourceOnly",
-					"Type": "boolean",
+					"Line": 12,
 					"Module": "src/sample.ts",
-					"Line": 12
+					"Type": "boolean"
 				}
-			]
+			],
+			"Extensions": [
+				{
+					"ConfigurationDefaults": [],
+					"Configurations": [
+						{
+							"Default": "hello",
+							"Description": "Sample setting",
+							"Enum": ["a", "b"],
+							"Key": "editor.sample",
+							"Scope": "resource",
+							"Type": "string"
+						}
+					],
+					"ID": "publisher.sample"
+				}
+			],
+			"Schema": "Land.VSCodeContributions/1"
 		})
 	}
 

@@ -133,6 +133,8 @@
  */
 
 /*! LAND_SUBSTITUTE_GALLERY */
+import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import { URI } from "../../../base/common/uri.js";
 
 import { VSBuffer } from "../../../base/common/buffer.js";
@@ -1650,7 +1652,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 
 			const Text = await Response.text();
 
-			return Text ? JSON.parse(Text) : null;
+			if (!Text) return null;
+
+			const Decoded = DecodeBoundaryJSON(Text);
+
+			return Decoded.Accept ? Decoded.Value : null;
 		} catch {
 			return null;
 		} finally {

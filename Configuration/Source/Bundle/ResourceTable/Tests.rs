@@ -40,9 +40,13 @@ fn Put(Root:&std::path::Path, Relative:&str, Bytes:&[u8]) {
 /// One row with every metadata field set.
 fn Sample(
 	Host:&str,
+
 	Source:&str,
+
 	Destination:&str,
+
 	Variant:Variant,
+
 	Mode:Mode,
 ) -> Row {
 	Row {
@@ -107,6 +111,7 @@ fn classify_maps_resource_variants() {
 			"Static/Application/extensions/markdown-language-features/webview-out/markdown-preview.js"
 		)
 		.0,
+
 		Variant::Webview
 	);
 
@@ -240,6 +245,22 @@ fn asset_graph_becomes_resource_rows() {
 	assert_eq!(Codicon.Variant, Variant::Codicon);
 
 	assert_eq!(Codicon.Kind, "font");
+
+	let Constants =
+		Collect::Include_From_Graph(&Graph, "Tauri-Embed", "Target/frontend");
+
+	Validate::Fn(&Constants).expect("valid include table");
+
+	let Rust = Render::Rust(&Constants);
+
+	assert!(Rust.contains("include_bytes!"), "binary hot resources embed");
+
+	assert!(Rust.contains("include_str!"), "text hot resources embed");
+
+	assert!(
+		Rust.contains("Target/frontend/index.html"),
+		"include source is prefixed by the materialized tree root"
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

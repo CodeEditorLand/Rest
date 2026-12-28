@@ -300,6 +300,7 @@ pub(super) fn Publish(
 	> = BTreeMap::new();
 
 	let mut Push_Method = |Method:&crate::Schema::Shape::Method::Struct,
+
 	                       Schema_Methods:&mut BTreeMap<
 		String,
 		Store::Upstream::VSCodeSchemaMethod::Type,
@@ -638,16 +639,27 @@ pub const Rows:&[Row] = &[\n",
 	for Each in &Sorted {
 		Out.push_str(&format!(
 			"\tRow {{ ID: {}, Plane: {}, Mechanism: {}, Key: {}, Method: {}, Signature: {}, Owner: {}, Provider: {}, Source: {}, Status: {}, Derivation: {} }},\n",
+
 			Literal(&Each.ID),
+
 			Literal(&Each.Plane),
+
 			Literal(&Each.Mechanism),
+
 			Literal(&Each.Key),
+
 			Literal(&Each.Method),
+
 			Literal(&Each.Signature),
+
 			Literal(&Each.Owner),
+
 			Literal(&Each.Provider),
+
 			Literal(&Each.Source),
+
 			Literal(&Each.Status),
+
 			Literal(&Each.Derivation),
 		));
 	}

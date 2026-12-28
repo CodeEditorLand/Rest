@@ -84,9 +84,13 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 				// inventory for the same switch state.
 				if !Hosted::ExtensionManifest::IsIncludedBuiltin(
 					Directory,
+
 					&Excluded,
+
 					Common::Probe::ExtensionScan::Deny::DenyList::Const,
+
 					Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
+
 					IncludeTestExtensions,
 				) {
 					continue;

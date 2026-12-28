@@ -148,12 +148,9 @@ pub fn Runtime_Kind(Relative:&str) -> Option<&'static str> {
 /// Whether the embedded asset manifest records the content SHA-256 of one
 /// relative path.
 pub fn Hot(Relative:&str) -> bool {
-	let (Variant, ..) = Fn(Relative);
+	let (Kind, ..) = crate::Bundle::AssetGraph::Classify::Fn(Relative);
 
-	if matches!(
-		Variant,
-		Variant::Document | Variant::NLS | Variant::Product | Variant::Worker
-	) {
+	if matches!(Kind, "document" | "nls" | "product" | "worker") {
 		return true;
 	}
 

@@ -111,7 +111,9 @@ class BuiltinScanner {
 					);
 				}
 
-				const rows = (data && data.extensions ? data.extensions : []).filter(
+				const rows = (
+					data && data.extensions ? data.extensions : []
+				).filter(
 					(row) =>
 						row &&
 						row.normalized &&
@@ -138,7 +140,9 @@ class BuiltinScanner {
 						location: URI.joinPath(appRoot, row.path),
 						manifest: {
 							...ManifestFields,
-							activationEvents: Array.isArray(declaredActivationEvents)
+							activationEvents: Array.isArray(
+								declaredActivationEvents,
+							)
 								? declaredActivationEvents
 								: Array.isArray(activationEvents)
 									? activationEvents

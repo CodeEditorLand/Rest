@@ -35,6 +35,7 @@ import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js
 
 import {
 	DecodeBoundaryJSON,
+	EncodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
 
@@ -209,7 +210,9 @@ function SerializeIPC(Data: unknown): Uint8Array {
 
 			WriteVQL(Value);
 		} else {
-			const Encoded = TextEncoderInstance.encode(JSON.stringify(Value));
+			const Encoded = TextEncoderInstance.encode(
+				EncodeBoundaryJSON(Value),
+			);
 
 			Parts.push(new Uint8Array([5])); // Object
 
@@ -451,7 +454,9 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 				if (!Decoded.Accept) {
 					return FailBoundary(
 						Decoded.Diagnostic.Path,
+
 						Decoded.Diagnostic.Message,
+
 						Decoded.Diagnostic.Code,
 					);
 				}

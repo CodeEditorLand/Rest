@@ -27,7 +27,7 @@
 //!   does not fold `typeof` of a runtime value.
 
 /// Evaluate an expression to a constant, when every operand is one.
-pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
+pub(super) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 	match Expr {
 		Expression::BooleanLiteral(Each) => Some(Const::Bool(Each.value)),
 
@@ -98,11 +98,7 @@ pub(in crate::Define) fn Fn(Expr:&Expression<'_>) -> Option<Const> {
 }
 
 /// Evaluate one unary operator on a constant operand.
-pub(in crate::Define) fn Unary(
-	Operator:UnaryOperator,
-
-	Value:Const,
-) -> Option<Const> {
+pub(super) fn Unary(Operator:UnaryOperator, Value:Const) -> Option<Const> {
 	match Operator {
 		UnaryOperator::LogicalNot => Some(Const::Bool(!Value.Truthy())),
 
@@ -156,7 +152,7 @@ pub(in crate::Define) fn Unary(
 }
 
 /// Evaluate one binary operator on two constant operands.
-pub(in crate::Define) fn Binary(
+pub(super) fn Binary(
 	Operator:BinaryOperator,
 
 	Left:&Const,

@@ -8,6 +8,7 @@ use super::*;
 
 /// One isolated cache/out pair in a temporary directory.
 struct Fixture {
+
 	_Dir:tempfile::TempDir,
 
 	Cache:PathBuf,
@@ -18,6 +19,7 @@ struct Fixture {
 }
 
 fn Fixture() -> Fixture {
+
 	let Root = tempfile::tempdir().expect("tempdir");
 
 	let Cache = Root.path().join("cache");
@@ -34,6 +36,7 @@ fn Fixture() -> Fixture {
 /// Run one compile through the cache session: `"hit"`, `"restore"` or
 /// `"compile"`.
 fn Run(Session:&Session, Code:&[u8]) -> &'static str {
+
 	match Session.Begin() {
 		Decision::Hit => "hit",
 
@@ -57,6 +60,7 @@ fn Source(At:&Path, Name:&str) -> PathBuf { At.join("src").join(Name) }
 
 /// Rewrite one recorded row with an explicit last-used millisecond stamp.
 fn Set_Used(Context:&Context, Path:&str, Used:u64) {
+
 	let Rows = Read(&Context.Dir);
 
 	let Entry = Rows.get(Path).expect("row");
@@ -70,7 +74,9 @@ fn Set_Used(Context:&Context, Path:&str, Used:u64) {
 	Manager
 		.Write_At(
 			&Key,
+
 			&Payload { Input:Entry.Input.clone(), Output:Entry.Output.clone() },
+
 			Used,
 		)
 		.expect("rewrite row");
@@ -78,6 +84,7 @@ fn Set_Used(Context:&Context, Path:&str, Used:u64) {
 
 #[test]
 fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
+
 	let F = Fixture();
 
 	let File = Source(F._Dir.path(), "Script.ts");
@@ -109,8 +116,10 @@ fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 		Run(
 			&Session::With(&F.Context, &File, &Out, None, Source_Two)
 				.expect("session"),
+
 			b"const A = 2;"
 		),
+
 		"compile"
 	);
 
@@ -145,6 +154,7 @@ fn Miss_Then_Hit_Then_Source_And_Format_Change_Miss() {
 
 #[test]
 fn Missing_Or_Altered_Output_Repairs_From_Object() {
+
 	let F = Fixture();
 
 	let File = Source(F._Dir.path(), "Script.ts");
@@ -189,6 +199,7 @@ fn Missing_Or_Altered_Output_Repairs_From_Object() {
 
 #[test]
 fn Corrupt_Object_Recompiles_And_Is_Replaced() {
+
 	let F = Fixture();
 
 	let File = Source(F._Dir.path(), "Script.ts");
@@ -225,6 +236,7 @@ fn Corrupt_Object_Recompiles_And_Is_Replaced() {
 
 #[test]
 fn New_Out_Root_Restores_From_Object_Without_Compiling() {
+
 	let Root = tempfile::tempdir().expect("tempdir");
 
 	let Cache = Root.path().join("cache");
@@ -245,14 +257,20 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 		Run(
 			&Session::With(
 				&Context_A,
+
 				&File,
+
 				&Out_A.join("Nested").join("Script.js"),
+
 				None,
+
 				Source_Bytes
 			)
 			.expect("session a"),
+
 			Code
 		),
+
 		"compile"
 	);
 
@@ -272,8 +290,10 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 		Run(
 			&Session::With(&Context_B, &File, &Target_B, None, Source_Bytes)
 				.expect("session b"),
+
 			Code
 		),
+
 		"restore"
 	);
 
@@ -290,6 +310,7 @@ fn New_Out_Root_Restores_From_Object_Without_Compiling() {
 
 #[test]
 fn Corrupt_Record_Degrades_To_Miss_And_Is_Rewritten() {
+
 	let F = Fixture();
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
@@ -337,13 +358,18 @@ fn Corrupt_Record_Degrades_To_Miss_And_Is_Rewritten() {
 
 #[test]
 fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
+
 	let F = Fixture();
 
 	let A = Session::With(
 		&F.Context,
+
 		&Source(F._Dir.path(), "A.ts"),
+
 		&F.Out.join("a.js"),
+
 		None,
+
 		b"const A = 1;\n",
 	)
 	.expect("session a");
@@ -352,9 +378,13 @@ fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
 
 	let B = Session::With(
 		&F.Context,
+
 		&Source(F._Dir.path(), "B.ts"),
+
 		&F.Out.join("b.js"),
+
 		None,
+
 		b"const B = 1;\n",
 	)
 	.expect("session b");
@@ -367,11 +397,13 @@ fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
 
 	assert_eq!(
 		Rows.get("a.js").map(|Entry| Entry.Output.clone()),
+
 		Some(Hash::Digest(b"const A = 1;"))
 	);
 
 	assert_eq!(
 		Rows.get("b.js").map(|Entry| Entry.Output.clone()),
+
 		Some(Hash::Digest(b"const B = 1;"))
 	);
 
@@ -383,6 +415,7 @@ fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
 	Manager
 		.Write(
 			&Key_A,
+
 			&serde_json::json!({"Input":"not-hex","Output":"not-hex"}),
 		)
 		.expect("write invalid");
@@ -402,6 +435,7 @@ fn Records_Round_Trip_Through_Manager_And_Ignore_Invalid_Payloads() {
 
 #[test]
 fn Stale_Temps_Are_Pruned_And_Unknown_Files_Kept() {
+
 	let F = Fixture();
 
 	let Objects = F.Cache.join(OBJECTS);
@@ -430,14 +464,20 @@ fn Stale_Temps_Are_Pruned_And_Unknown_Files_Kept() {
 		Run(
 			&Session::With(
 				&Context,
+
 				&Source(F._Dir.path(), "Script.ts"),
+
 				&Out,
+
 				None,
+
 				b"const A = 1;\n"
 			)
 			.expect("session"),
+
 			b"const A = 1;"
 		),
+
 		"compile"
 	);
 
@@ -458,6 +498,7 @@ fn Stale_Temps_Are_Pruned_And_Unknown_Files_Kept() {
 
 #[test]
 fn Young_Temps_Are_Kept_Within_Grace() {
+
 	let F = Fixture();
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
@@ -476,14 +517,20 @@ fn Young_Temps_Are_Kept_Within_Grace() {
 		Run(
 			&Session::With(
 				&Context,
+
 				&Source(F._Dir.path(), "Script.ts"),
+
 				&Out,
+
 				None,
+
 				b"const A = 1;\n"
 			)
 			.expect("session"),
+
 			b"const A = 1;"
 		),
+
 		"compile"
 	);
 
@@ -494,6 +541,7 @@ fn Young_Temps_Are_Kept_Within_Grace() {
 
 #[test]
 fn Max_Entries_Evicts_Oldest_Row_And_Orphan_Object() {
+
 	let Root = tempfile::tempdir().expect("tempdir");
 
 	let Cache = Root.path().join("cache");
@@ -519,14 +567,20 @@ fn Max_Entries_Evicts_Oldest_Row_And_Orphan_Object() {
 			Run(
 				&Session::With(
 					&Context,
+
 					&Source(Root.path(), &format!("M{Index}.ts")),
+
 					&Output,
+
 					None,
+
 					Source_Bytes.as_bytes(),
 				)
 				.expect("session"),
+
 				Code.as_bytes()
 			),
+
 			"compile"
 		);
 	}
@@ -564,6 +618,7 @@ fn Max_Entries_Evicts_Oldest_Row_And_Orphan_Object() {
 
 #[test]
 fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
+
 	let F = Fixture();
 
 	let Old_File = Source(F._Dir.path(), "Old.ts");
@@ -576,14 +631,20 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 		Run(
 			&Session::With(
 				&F.Context,
+
 				&Old_File,
+
 				&Old_Out,
+
 				None,
+
 				b"const Old = 1;\n",
 			)
 			.expect("session"),
+
 			Old_Code
 		),
+
 		"compile"
 	);
 
@@ -603,14 +664,20 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 		Run(
 			&Session::With(
 				&Context,
+
 				&Source(F._Dir.path(), "New.ts"),
+
 				&New_Out,
+
 				None,
+
 				b"const New = 2;\n"
 			)
 			.expect("session"),
+
 			b"const New = 2;"
 		),
+
 		"compile"
 	);
 
@@ -633,14 +700,18 @@ fn Max_Age_Evicts_Stale_Row_And_Orphan_Object() {
 
 #[test]
 fn Busy_Lock_Still_Writes_Output_And_Records_Atomically() {
+
 	let F = Fixture();
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
 
 	let Held = Hosted::Cache::Lock::Acquire(
 		&F.Cache,
+
 		Hosted::Cache::Manager::Lock_File,
+
 		Duration::ZERO,
+
 		Duration::from_secs(60),
 	)
 	.expect("hold lock");
@@ -657,8 +728,10 @@ fn Busy_Lock_Still_Writes_Output_And_Records_Atomically() {
 		Run(
 			&Session::With(&Context, &File, &Out, None, b"const A = 1;\n")
 				.expect("session"),
+
 			b"const A = 1;"
 		),
+
 		"compile"
 	);
 
@@ -686,6 +759,7 @@ fn Busy_Lock_Still_Writes_Output_And_Records_Atomically() {
 
 #[test]
 fn Hit_Refreshes_Stale_Last_Used_When_Allowed() {
+
 	let F = Fixture();
 
 	let File = Source(F._Dir.path(), "Script.ts");
@@ -707,6 +781,7 @@ fn Hit_Refreshes_Stale_Last_Used_When_Allowed() {
 
 	assert!(
 		Read(&F.Cache).get("Script.js").expect("row").Used > 1,
+
 		"hit refresh updates last-used"
 	);
 }

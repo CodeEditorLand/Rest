@@ -19,6 +19,7 @@
 /// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
 	Store_Path:&Path,
+
 	Rows:&[super::Row::Struct],
 ) -> Result<usize, String> {
 	let Typed:Vec<Store::Upstream::EffectClaim::Type> = Rows

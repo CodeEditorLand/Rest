@@ -753,11 +753,10 @@ The platform binary is resolved at run time by the compiled CLI wrapper
 (`Target/Bin/Rest.js`): `REST_BINARY_PATH` first, then the workspace target
 builds, then `bin/Rest[.exe]`. There is no install-time script; the optional
 `@codeeditorland/rest-<platform>-<arch>` packages are resolved by the package
-manager.
-`Configuration/Source/prepublishOnly.sh` compiles the package's own `TypeScript`
-with [Rest][Rest] ⛱️ itself (`REST_BINARY_PATH`, the workspace target directory,
-then [`Rest`][Rest] ⛱️ on `PATH`); `prepublishOnly.sh` builds the release binary
-for the detected target triple and copies it to `bin/`.
+manager. `Configuration/Source/prepublishOnly.sh` compiles the package's own
+`TypeScript` with [Rest][Rest] ⛱️ itself (`REST_BINARY_PATH`, the workspace
+target directory, then [`Rest`][Rest] ⛱️ on `PATH`); `prepublishOnly.sh` builds
+the release binary for the detected target triple and copies it to `bin/`.
 
 ### As a Library 📦
 

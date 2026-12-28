@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Land) -> Vec<Struct>`: reads
-//!   `Store::Interface::Host::Declaration::Entry::Defaults()` for the `Tauri`
-//!   host (`Mode == "Disk"`), mapping `To` to `Land/<From>`, and adds the user
-//!   extensions root under `/Local/extensions/`.
+//!   `Bundle::ResourceTable::Collect::From_Host("Tauri")` (`Mode::Disk` rows),
+//!   mapping `Destination` to `Land/<Source>`, and adds the user extensions
+//!   root under `/Local/extensions/`.
 //!
 //! ## Limits
 //!
@@ -15,12 +15,16 @@
 pub fn Fn(Land:&Path) -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
 
-	for Row in Store::Interface::Host::Declaration::Entry::Defaults() {
-		if Row.Host != "Tauri" || Row.Mode != "Disk" {
+	for Row in crate::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows {
+		if Row.Mode != crate::Bundle::ResourceTable::Model::Mode::Disk {
 			continue;
 		}
 
-		Out.push(Entry { URL:Row.To.clone(), Path:Land.join(&Row.From) });
+		Out.push(Entry {
+			URL:Row.Destination.clone(),
+
+			Path:Land.join(&Row.Source),
+		});
 	}
 
 	// The user extensions root (`$HOME/.fiddee/extensions`) is served under

@@ -20,6 +20,12 @@
 //! - `From_Frontend() -> Table`: the fixed source-root rows the Tauri frontend
 //!   materializer copies into `Target/frontend`; the dynamic `Sky/Target`
 //!   page-shell entries are expanded by `Frontend_Sources`.
+//! - `Include_From_Graph(<Graph>, <Host>, <Prefix>) -> Table`: the generated
+//!   Rust-constant projection of the graph - the hot runtime resources
+//!   (documents, NLS bundles, product manifests, codicons, fonts, themes and
+//!   webview assets) become `includeString` or `includeBytes` rows whose
+//!   `Source` is `<Prefix>/<graph path>`, ready for `Render::Rust` to emit
+//!   `include_str!`/`include_bytes!` constants.
 //! - `Frontend_Sources(<Base>) -> Vec<(PathBuf, String)>`: expands the one
 //!   frontend copy policy - every `Sky/Target` entry except `Static`, then
 //!   `FRONTEND_ROOTS` when the source exists - into `(source, destination
@@ -199,6 +205,68 @@ pub fn From_Frontend() -> Table {
 	Table::Assemble(Rows)
 }
 
+/// Build the generated Rust-constant projection of one asset graph.
+pub fn Include_From_Graph(Graph:&Graph, Host:&str, Prefix:&str) -> Table {
+	let Prefix = Prefix.trim_end_matches('/');
+
+	let Rows = Graph
+		.Nodes
+		.iter()
+		.filter_map(|Node| {
+			let (Variant, Kind, MIME, Route) = super::Classify::Fn(&Node.Path);
+
+			let Mode = match Variant {
+				Variant::Document
+				| Variant::NLS
+				| Variant::Product
+				| Variant::Theme => Mode::Include_String,
+
+				Variant::Codicon | Variant::Webview => {
+					match Kind {
+						"font" | "image" | "wasm" => Mode::Include_Bytes,
+
+						_ => Mode::Include_String,
+					}
+				},
+
+				Variant::Font => Mode::Include_Bytes,
+
+				_ => return None,
+			};
+
+			let Source = if Prefix.is_empty() {
+				Node.Path.clone()
+			} else {
+				format!("{Prefix}/{}", Node.Path)
+			};
+
+			Some(Row {
+				Host:Host.to_string(),
+
+				Source,
+
+				Variant,
+
+				Destination:Node.Path.clone(),
+
+				Mode,
+
+				Kind:Kind.to_string(),
+
+				MIME:MIME.to_string(),
+
+				Route:Route.to_string(),
+
+				Bytes:Node.Bytes,
+
+				SHA256:Node.SHA256.clone(),
+			})
+		})
+		.collect();
+
+	Table::Assemble(Rows)
+}
+
 /// One `Host_Entry` row as a resource row.
 fn Host_Row(Entry:Store::Interface::Host::Declaration::Entry::Type) -> Row {
 	let (Variant, Kind, MIME, Route) = super::Classify::Fn(&Entry.To);
@@ -309,5 +377,5 @@ impl Table {
 
 use std::path::{Path, PathBuf};
 
-use super::Model::{Mode, Row, Table};
+use super::Model::{Mode, Row, Table, Variant};
 use crate::Bundle::AssetGraph::Model::Graph;
