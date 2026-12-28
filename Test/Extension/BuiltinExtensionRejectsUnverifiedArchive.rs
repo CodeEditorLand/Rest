@@ -3,7 +3,6 @@
 /// refused before anything is written outside it.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -34,7 +33,6 @@ pub async fn Fn() {
 
 	std::fs::write(
 		Cache.join("ms-vscode.js-debug-1.151.0.vsix"),
-
 		b"not the pinned archive",
 	)
 	.expect("corrupt cache archive");
@@ -63,7 +61,6 @@ pub async fn Fn() {
 
 	assert_eq!(
 		Outcome.Missing,
-
 		vec![String::from("ms-vscode.js-debug@1.151.0")]
 	);
 
@@ -85,7 +82,6 @@ pub async fn Fn() {
 
 	assert!(
 		LibraryRest::Extension::Builtin::Fn::Stage_With(&Strict).await.is_err(),
-
 		"strict staging refuses an unverified pin"
 	);
 
@@ -108,13 +104,10 @@ pub async fn Fn() {
 	assert!(
 		LibraryRest::Extension::Builtin::Extract::Fn(
 			&Traversal,
-
 			&Destination,
-
 			None
 		)
 		.is_err(),
-
 		"an archive entry with a parent segment is refused"
 	);
 
@@ -124,7 +117,6 @@ pub async fn Fn() {
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
-
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

@@ -1,7 +1,6 @@
 //! # Rewrite::Resource::Loader::Collector::Match: Match
 
 impl<'a> Struct<'a> {
-
 	/// Record the span when the node is the loader's base URL.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -42,23 +41,21 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
-		GetSpan,
-	},
-	Traverse::{Visit, walk::walk_new_expression},
-};
-
-use crate::{
-	Rewrite::Contract::{
-		Outcome::Enum as Outcome,
-		Placement::Struct as Placement,
-		Witness::Fn as Witness,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, Expression, NewExpression},
+			GetSpan,
+		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
 };
 
+use crate::Rewrite::Contract::{
+	Outcome::Enum as Outcome,
+	Placement::Struct as Placement,
+	Witness::Fn as Witness,
+};
 use super::Struct;
-
-use Syntactic::Text::Patch as Patch;

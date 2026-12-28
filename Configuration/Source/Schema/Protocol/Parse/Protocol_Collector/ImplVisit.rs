@@ -1,7 +1,6 @@
 //! # Schema::Protocol::Parse::Protocol_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct<'a> {
-
 	/// Collects every `*Shape` interface method signature.
 	fn visit_ts_interface_declaration(
 		&mut self,
@@ -44,7 +43,6 @@ impl<'a> Visit<'a> for Struct<'a> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -76,7 +74,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
@@ -86,5 +83,4 @@ use crate::Schema::Protocol::{
 	},
 	Shape::Shape::Struct as Shape,
 };
-
 use super::Struct;

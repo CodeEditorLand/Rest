@@ -2,7 +2,6 @@
 
 /// What the caller knows that the text does not carry.
 pub struct Struct<'a> {
-
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [crate::Substitute::Type::Substitution::Struct],
 

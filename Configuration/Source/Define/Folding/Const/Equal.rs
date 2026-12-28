@@ -1,7 +1,6 @@
 //! # Define::Folding::Const::Equal: equality of two constants of the same kind
 
 impl Const {
-
 	/// Equality of two constants of the same kind.
 	pub(in crate::Define) fn Equal(&self, Other:&Self) -> bool {
 		match (self, Other) {

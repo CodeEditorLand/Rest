@@ -1,7 +1,6 @@
 //! # Server::Product::Configured: Configured
 
 impl Struct {
-
 	/// Apply the policy to every module under `Out`.
 	pub fn Configured(&self, Out:&Path) -> Apply::Report::Struct {
 		Apply::Configured::Fn(Out, &self.Policy())
@@ -20,5 +19,4 @@ use crate::{
 	Sequential,
 	Substitute,
 };
-
 use super::Struct;

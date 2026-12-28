@@ -12,7 +12,6 @@
 
 /// The string an expression holds.
 pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-
 	match Expression {
 		Expression::StringLiteral(Lit) => {
 			Lit.value.as_str().map(str::to_string)

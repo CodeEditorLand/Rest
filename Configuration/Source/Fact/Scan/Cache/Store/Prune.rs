@@ -30,6 +30,5 @@ pub fn Fn(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {
-
 	Hosted::FactScan::Store::Prune::Fn(Config, Clock)
 }

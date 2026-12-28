@@ -80,36 +80,33 @@ pub mod Macro;
 
 /// Apply one program set to a module.
 pub fn Fn(Text:&str, Marker:&str, Steps:&[Step]) -> Outcome {
-
 	Fn_Values(Text, Marker, Steps, &[])
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
 pub(crate) use Macro::Program;
 
-use crate::{
-	Rewrite::Shapes::Program::{
-		Apply::Fn_Values::Fn as Fn_Values,
-		Contract::{Outcome::Enum as Outcome, Step::Struct as Step},
-	},
+use crate::Rewrite::Shapes::Program::{
+	Apply::Fn_Values::Fn as Fn_Values,
+	Contract::{Outcome::Enum as Outcome, Step::Struct as Step},
 };
-
-use Syntactic::Text::Patch as Patch;

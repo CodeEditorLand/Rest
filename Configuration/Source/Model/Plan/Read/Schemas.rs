@@ -14,12 +14,9 @@
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Contract::Schema::Type>, String> {
-
 	crate::Model::Fact::Read::Fn(
 		"schemas",
-
 		Store,
-
 		Store::Contract::Schema::Read,
 	)
 }

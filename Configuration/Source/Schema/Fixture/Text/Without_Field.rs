@@ -2,7 +2,6 @@
 
 /// Returns a copy of `Model` with every interface field named `Name` removed.
 pub fn Fn(Model:&Model, Name:&str) -> Model {
-
 	let mut Filtered = Model.clone();
 
 	for Interface in &mut Filtered.Interfaces {

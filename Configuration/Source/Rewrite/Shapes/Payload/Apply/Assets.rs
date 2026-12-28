@@ -4,7 +4,6 @@
 /// `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates
 /// them into the one `workbench.css` bundle.
 pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -22,18 +21,14 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 		debug_assert!(
 			Content.contains(Asset.Marker),
-
 			"{} stylesheet is missing its marker",
-
 			Asset.Name
 		);
 
 		let Target = Root.join(Asset.File);
 
 		if std::fs::read_to_string(&Target).ok().as_deref()
-
 			== Some(Content.as_str())
-
 		{
 			Report.Unchanged += 1;
 
@@ -41,7 +36,12 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		}
 
 		if let Some(Parent) = Target.parent() {
-			let _ = std::fs::create_dir_all(Parent);
+			if let Err(Why) = std::fs::create_dir_all(Parent) {
+				Hosted::BestEffort_Stderr!(
+					"asset directory {}: {Why}\n",
+					Parent.display()
+				);
+			}
 		}
 
 		if std::fs::write(&Target, Content.as_bytes()).is_ok() {

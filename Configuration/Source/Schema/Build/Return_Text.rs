@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> String {
-
 	Return_Type
 		.map(|Annotation| Slice(Text, Annotation.type_annotation.span()))
 		.unwrap_or_default()
@@ -15,7 +14,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -56,7 +54,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Slice::Fn as Slice;

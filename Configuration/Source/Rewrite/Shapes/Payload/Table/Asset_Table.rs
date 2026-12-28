@@ -3,7 +3,6 @@
 /// The standalone stylesheet assets, in declared order.
 pub(crate) const Const:[Asset; 3] = [
 	Asset {
-
 		Name:"DisableLazyPaint",
 
 		File:"vs/workbench/browser/media/land-disable-lazy-paint.css",
@@ -14,9 +13,7 @@ pub(crate) const Const:[Asset; 3] = [
 
 		UI:true,
 	},
-
 	Asset {
-
 		Name:"WorkbenchInteractivity",
 
 		File:"vs/workbench/browser/media/land-workbench-interactivity.css",
@@ -27,9 +24,7 @@ pub(crate) const Const:[Asset; 3] = [
 
 		UI:true,
 	},
-
 	Asset {
-
 		Name:"MacTitlebarOffset",
 
 		File:"vs/workbench/browser/media/land-mac-titlebar-offset.css",

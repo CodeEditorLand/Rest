@@ -1,7 +1,6 @@
 //! # Flavor::Parse: read a flavour from its declared spelling
 
 impl Enum {
-
 	/// Read a flavour from its declared spelling.
 	///
 	/// An unknown spelling prints a refusal and exits the process with status

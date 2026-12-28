@@ -12,7 +12,6 @@
 //! - A closed channel notifies `Stop` on every failed send, not only the first.
 
 impl Struct {
-
 	/// Hand one watcher result to the consumer, or report and end the loop.
 	pub(crate) fn Deliver(&self, Result:notify::Result<notify::Event>) {
 		match self.Send.try_send(Result) {

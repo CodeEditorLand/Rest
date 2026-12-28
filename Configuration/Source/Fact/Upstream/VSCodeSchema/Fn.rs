@@ -25,7 +25,6 @@
 /// Returns a message when the upstream source cannot be parsed, a row key
 /// repeats, or the store or projection file cannot be written.
 pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
-
 	let Editor = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
 
 	let Features =

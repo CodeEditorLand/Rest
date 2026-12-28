@@ -15,7 +15,6 @@
 pub(super) fn Fn(
 	Directives:&mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let At = std::path::Path::new("../Sky/Public/product.json");
 
 	Directives.Watch(&At.display().to_string());
@@ -30,7 +29,7 @@ pub(super) fn Fn(
 		Hosted::Environment::Typed::ReadOutDirectory()
 			.ok_or(std::env::VarError::NotPresent)?,
 	)
-		.join("Rewrite/Program/Boot/GalleryProduct.js");
+	.join("Rewrite/Program/Boot/GalleryProduct.js");
 
 	if let Some(Parent) = Out.parent() {
 		std::fs::create_dir_all(Parent)?;

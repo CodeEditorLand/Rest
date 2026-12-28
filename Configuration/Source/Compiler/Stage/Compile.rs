@@ -24,7 +24,6 @@
 //!   rather than turning one panic into a cascading lock panic.
 
 impl Struct {
-
 	/// Compile one source text into the given output path.
 	///
 	/// The parse, the transform and the code generation happen in one
@@ -105,7 +104,6 @@ impl Struct {
 					Some(Rebase) => {
 						Parse::CompileRebased(
 							&Input, FilePath, &Parser, &Options, Output,
-
 							&Generator, Rebase,
 						)?
 					},
@@ -113,7 +111,6 @@ impl Struct {
 					None => {
 						Parse::Compile(
 							&Input, FilePath, &Parser, &Options, Output,
-
 							&Generator,
 						)?
 					},
@@ -175,7 +172,6 @@ mod Tests;
 use std::{path::Path, time::Instant};
 
 use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
-
 use super::{
 	super::{
 		Output::{Emit, Write},

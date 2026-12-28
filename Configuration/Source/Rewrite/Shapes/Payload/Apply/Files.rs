@@ -4,7 +4,6 @@
 /// standalone payload stylesheets into the workbench media directory, and
 /// apply the webview shell patches to the owned `pre/index.html` file.
 pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -25,7 +24,6 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		// not gate them).
 		if Module
 			.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
-
 		{
 			if let Ok(Text) = std::fs::read_to_string(&Path) {
 				let mut Next = Text.clone();

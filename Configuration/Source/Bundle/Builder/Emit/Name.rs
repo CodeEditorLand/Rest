@@ -10,7 +10,6 @@
 //! - Falls back to `bundle` when the first entry has no file stem.
 
 impl Struct {
-
 	/// The output file name, with `{name}` filled from the first entry.
 	pub(in crate::Bundle::Builder) fn Name(&self) -> String {
 		let Name = self

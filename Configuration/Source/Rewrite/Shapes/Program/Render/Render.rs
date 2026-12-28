@@ -10,16 +10,13 @@
 /// standalone expression; that fragment keeps the rendered text with only the
 /// trailing whitespace and `;` removed.
 pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
-
 	let Rendered = Render_Program(Program, Anchor, Values);
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Rendered,
-
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -42,28 +39,27 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	Rendered.trim_end().trim_end_matches(';').to_string()
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			GetSpan,
+			SourceType,
 		},
-		GetSpan,
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
 
-use crate::{
-	Rewrite::Shapes::Program::Render::Render_Program::Fn as Render_Program,
-};
-
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Render::Render_Program::Fn as Render_Program;

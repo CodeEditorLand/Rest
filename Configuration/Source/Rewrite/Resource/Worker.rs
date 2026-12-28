@@ -56,7 +56,6 @@ pub mod Resolve;
 /// Returns the parse diagnostics, a message when a construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -113,7 +112,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 				None => {
 					return Err(vec![format!(
 						"{}: a construction span is outside the source",
-
 						FilePath
 					)]);
 				},
@@ -132,20 +130,19 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
-		GetSpan,
-	},
-	Traverse::{Visit, walk::walk_new_expression},
-};
-
-use crate::{
-	Rewrite::{
-		Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
-		Resource::Worker::Marker::Const as Marker,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, Expression, NewExpression},
+			GetSpan,
+		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::{
+	Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+	Resource::Worker::Marker::Const as Marker,
+};

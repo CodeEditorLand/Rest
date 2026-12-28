@@ -1,7 +1,6 @@
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 pub fn Fn() {
-
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-global-{}.redb", std::process::id()));
 

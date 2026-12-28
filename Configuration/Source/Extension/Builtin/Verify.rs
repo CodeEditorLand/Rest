@@ -16,7 +16,6 @@
 
 /// Verify `Bytes` against the pin's expected SHA-256.
 pub fn Fn(Bytes:&[u8], Expected:&str) -> Result<(), String> {
-
 	if !Hosted::Digest::Is_Valid::Fn(Expected) {
 		return Err(format!(
 			"expected SHA-256 '{Expected}' is not 64 hexadecimal characters"

@@ -14,7 +14,6 @@
 
 /// Walks a module block and visits each namespace declaration.
 pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
-
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {

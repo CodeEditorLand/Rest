@@ -19,7 +19,6 @@
 
 /// Realise the first candidate whose source exists.
 pub fn Fn(Candidates:&[Candidate]) -> Outcome {
-
 	for Each in Candidates {
 		match Each.From.starts_with(DataPrefix::Const) {
 			true => {

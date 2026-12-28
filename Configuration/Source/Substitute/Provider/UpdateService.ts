@@ -104,7 +104,6 @@ import {
 } from "../../../../platform/update/common/update.js";
 
 function _decorate(decorators, target, key, desc) {
-
 	const Count = arguments.length;
 
 	let Result =
@@ -112,7 +111,6 @@ function _decorate(decorators, target, key, desc) {
 			? target
 			: desc === null
 				? (desc = Object.getOwnPropertyDescriptor(target, key))
-
 				: desc;
 
 	if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -145,7 +143,6 @@ function _decorate(decorators, target, key, desc) {
 
 /** The host invoke function installed by the route's bridge, or `undefined` before install. */
 const FindInvoke = () => {
-
 	const Land = globalThis;
 
 	const Host = Land.__LAND_HOST__;
@@ -161,7 +158,6 @@ const FindInvoke = () => {
 
 /** Invoke one Mountain update method; a missing host is an explicit error. */
 const MountainInvoke = async (Method, Params) => {
-
 	const Invoke = FindInvoke();
 
 	if (!Invoke) {
@@ -176,7 +172,6 @@ const MountainInvoke = async (Method, Params) => {
 
 /** One Mountain update payload mapped to the workbench `IUpdate` shape. */
 const ToUpdate = (Value) => {
-
 	if (!Value || typeof Value !== "object") {
 		return undefined;
 	}
@@ -206,7 +201,6 @@ const ToUpdate = (Value) => {
 const ErrorText = (Error) => String(Error?.message ?? Error);
 
 let MountainUpdateService = class MountainUpdateService extends Disposable {
-
 	constructor(configurationService) {
 		super();
 

@@ -13,14 +13,12 @@
 /// Build the TLS acceptor from `TLSDir`, generating and saving a self-signed
 /// loopback certificate on first use.
 pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
-
 	let (Cert_Path, Key_Path) = TLS_Paths::Fn(TLSDir);
 
 	let (Cert_PEM, Key_PEM) = match (Cert_Path.is_file(), Key_Path.is_file()) {
 		(true, true) => {
 			(
 				std::fs::read_to_string(&Cert_Path)?,
-
 				std::fs::read_to_string(&Key_Path)?,
 			)
 		},
@@ -30,7 +28,6 @@ pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 			let Params = rcgen::CertificateParams::new(vec![
 				String::from("localhost"),
-
 				String::from("127.0.0.1"),
 			])?;
 
@@ -77,9 +74,7 @@ pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
 use std::{path::Path, sync::Arc};
 
 use rustls::ServerConfig;
-
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-
 use tokio_rustls::TlsAcceptor;
 
 use super::TLS_Paths;

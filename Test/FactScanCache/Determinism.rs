@@ -13,7 +13,6 @@ use super::Support::{FILES, Populate, Scratch, Snapshot};
 
 #[test]
 pub fn Fn() {
-
 	let Scratch = Scratch::New("determinism");
 
 	Populate(&Scratch);
@@ -74,9 +73,7 @@ pub fn Fn() {
 	// produce identical outcomes.
 	assert_eq!(
 		Snapshot(&Single_Outcome),
-
 		Snapshot(&Quad_Outcome),
-
 		"worker count does not change the outcome"
 	);
 }

@@ -13,7 +13,6 @@
 /// Everything else is matched literally; a renamed identifier or changed
 /// string still returns `None`.
 pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
-
 	let Compiled = Compiled_For(Anchor)?;
 
 	let Found = Compiled.find(Text)?;
@@ -23,7 +22,6 @@ pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
 
 /// Compile the anchor's tolerant pattern once per distinct anchor text.
 fn Compiled_For(Anchor:&str) -> Option<Regex> {
-
 	static CACHE:LazyLock<Mutex<HashMap<String, Option<Regex>>>> =
 		LazyLock::new(|| Mutex::new(HashMap::new()));
 
@@ -45,7 +43,6 @@ fn Compiled_For(Anchor:&str) -> Option<Regex> {
 
 /// Build the tolerant regex pattern for one anchor.
 fn Pattern_Of(Anchor:&str) -> String {
-
 	let Chars:Vec<char> = Anchor.chars().collect();
 
 	let mut Pattern = String::new();

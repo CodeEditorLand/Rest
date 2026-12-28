@@ -2,31 +2,23 @@
 
 /// Builds `extHost.api.impl.ts` and its Gate ambient prelude from one OXC AST.
 pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		concat!(
 			"declare const vscode:any;\n",
-
 			"declare const extHostLanguageFeatures:any;\n",
-
 			"declare const extension:any;\n",
-
 			"declare function checkSelector(selector: any):any;\n",
-
 			"const languages: typeof vscode.languages = {};\n",
 		),
-
 		SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(format!(
 			"extHost.api.impl.ts: parse errors: {}",
-
 			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")
 		));
 	}

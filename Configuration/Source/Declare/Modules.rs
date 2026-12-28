@@ -4,10 +4,7 @@
 /// modules (each entry is repo-relative under `vs/`).
 pub(super) const Const:&[&str] = &[
 	"base/common/uri.ts",
-
 	"base/common/buffer.ts",
-
 	"base/parts/ipc/common/ipc.net.ts",
-
 	"base/parts/ipc/common/ipc.ts",
 ];

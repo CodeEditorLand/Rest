@@ -9,7 +9,6 @@
 /// Rest ships no `CELSharedProcessService.js`, so `Substitute::Install` does
 /// not apply this contract.
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:vec![Type::ExportBinding::Struct {
 			Original:"SharedProcessService".to_string(),

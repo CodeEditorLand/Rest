@@ -10,7 +10,6 @@
 /// never-update stub: an explicit check always asks Mountain and a failed
 /// check is reported as an error state, never as "latest".
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:Vec::new(),
 

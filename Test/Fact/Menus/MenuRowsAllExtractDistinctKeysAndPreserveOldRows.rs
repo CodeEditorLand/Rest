@@ -3,7 +3,6 @@
 /// the shared `Knowledge.redb` `Menu` table preserved.
 #[test]
 pub fn Fn() {
-
 	let Root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
@@ -26,9 +25,7 @@ pub fn Fn() {
 
 		let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
-
 			&Text,
-
 			oxc_span::SourceType::ts(),
 		);
 
@@ -38,9 +35,7 @@ pub fn Fn() {
 
 		for mut One in LibraryRest::Fact::Member::Menus::Fn::Fn(
 			&Text,
-
 			&Parsed.program,
-
 			&Table,
 		) {
 			One.Module = Relative.clone();
@@ -64,26 +59,18 @@ pub fn Fn() {
 
 	let New_Tuples:std::collections::HashSet<(
 		String,
-
 		String,
-
 		String,
-
 		String,
-
 		Option<u32>,
 	)> = Rows
 		.iter()
 		.map(|Each| {
 			(
 				Each.Command.clone(),
-
 				Each.Group.clone(),
-
 				Each.When.clone(),
-
 				Each.Module.clone(),
-
 				Each.Line,
 			)
 		})
@@ -94,13 +81,9 @@ pub fn Fn() {
 	for One in &Old {
 		let Tuple = (
 			One.Command.clone(),
-
 			One.Group.clone(),
-
 			One.When.clone(),
-
 			One.Module.clone(),
-
 			One.Line,
 		);
 
@@ -115,13 +98,9 @@ pub fn Fn() {
 
 	eprintln!(
 		"rows={} distinct_keys={} old={} missing={}",
-
 		Rows.len(),
-
 		Keys.len(),
-
 		Old.len(),
-
 		Missing
 	);
 

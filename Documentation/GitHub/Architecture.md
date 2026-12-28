@@ -90,15 +90,15 @@ graph TB
     - Applies the rewrite, substitution, and fold passes that make the compiled
       tree run under Land
 
-| Attribute    | Value                                                                                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Language     | `Rust` (edition 2024)                                                                                                                                                                                                          |
-| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                              |
-| `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                                  |
-| Bundler      | `rolldown` (workspace path)                                                                                                                                                                                                    |
-| Stylesheets  | `lightningcss`                                                                                                                                                                                                                 |
+| Attribute    | Value                                                                                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                                                                                                                                                                        |
+| Crate type   | Binary + library (`staticlib`, `cdylib`, `rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                            |
+| `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                                |
+| Bundler      | `rolldown` (workspace path)                                                                                                                                                                                                  |
+| Stylesheets  | `lightningcss`                                                                                                                                                                                                               |
 | Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Store`, `Style`, `Syntactic`, `clap`, `rayon`, `notify`, `globset`, `sha2`, `serde_json`, `tsrs_core`, `tsrs_execute` |
-| Consumed by  | [`Maintain`][Maintain] 💪🏻 (build driver), [`Cocoon`][Cocoon] 🦋 (extension host), [`Sky`][Sky] 🌌 (`@codeeditorland/rest`)                                                                                                       |
+| Consumed by  | [`Maintain`][Maintain] 💪🏻 (build driver), [`Cocoon`][Cocoon] 🦋 (extension host), [`Sky`][Sky] 🌌 (`@codeeditorland/rest`)                                                                                                   |
 
 ---
 
@@ -251,24 +251,24 @@ gates are true only when the variable is the literal `true`
 `Compile` and `Watch` share these flags through
 `Configuration/Source/CLI/Run/Options.rs`:
 
-| Verb               | Flag / Gate                 | Default                     | Description                                                                           |
-| ------------------ | --------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
-| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                                       |
-| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                              |
-| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                             |
-| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                |
-| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`           |
-| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                          |
-| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                                       |
-| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                                        |
-| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                           |
-| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output                       |
-| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                                   |
-| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                                |
-| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                                 |
-| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                                |
+| Verb               | Flag / Gate                 | Default                     | Description                                                                            |
+| ------------------ | --------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
+| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                                        |
+| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                               |
+| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                              |
+| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                 |
+| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`            |
+| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                           |
+| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                                        |
+| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                                         |
+| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                            |
+| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output                        |
+| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                                    |
+| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                                 |
+| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                                  |
+| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                                 |
 | `Watch`            | `--Live`                    | off                         | Watch the whole Land workspace, re-run affected tasks, recompile [Sky][Sky] 🌌, reload |
-| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                                      |
+| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                                       |
 | `Watch`            | `--Variant`                 | none                        | [Sky][Sky] 🌌 shell variant the live loop builds                                       |
 
 ### Walk Flags 🚶
@@ -340,8 +340,8 @@ graph LR
 
 `Rest Completions --Shell bash|zsh|powershell` prints a shell completion script
 generated from the typed `CLI::Parser::Registry` (flags, defaults, aliases and
-closed value sets). The same rows are compared against the clap command tree
-and the prepublish script in the registry tests.
+closed value sets). The same rows are compared against the clap command tree and
+the prepublish script in the registry tests.
 
 ```sh
 # Single-root compilation
@@ -454,7 +454,7 @@ graph TB
     COV --> ENG
 ```
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

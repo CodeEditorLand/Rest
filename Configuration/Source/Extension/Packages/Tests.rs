@@ -4,7 +4,6 @@ use std::{
 };
 
 use super::*;
-
 use crate::Compiler::BuildCache::Cache as Rest_Cache;
 
 /// Serialises the working-directory switch: package resolution walks from the
@@ -13,20 +12,17 @@ static CWD:Mutex<()> = Mutex::new(());
 
 /// Restores the process working directory when the test ends or unwinds.
 struct WorkingDirectory {
-
 	Previous:PathBuf,
 
 	_Lock:MutexGuard<'static, ()>,
 }
 
 impl Drop for WorkingDirectory {
-
 	fn drop(&mut self) { let _ = std::env::set_current_dir(&self.Previous); }
 }
 
 /// Write one fixture file, creating its parent directories.
 fn Write(At:&Path, Text:&str) {
-
 	if let Some(Parent) = At.parent() {
 		std::fs::create_dir_all(Parent).expect("fixture parent");
 	}
@@ -36,7 +32,6 @@ fn Write(At:&Path, Text:&str) {
 
 /// One unconstrained requirement for a fixture package.
 fn Need(Name:&str) -> crate::Modules::Place::Requirement {
-
 	crate::Modules::Place::Requirement {
 		Name:Name.to_string(),
 
@@ -48,7 +43,6 @@ fn Need(Name:&str) -> crate::Modules::Place::Requirement {
 
 /// One isolated workspace, staging target and explicit cache context.
 struct Fixture {
-
 	_Dir:tempfile::TempDir,
 
 	Root:PathBuf,
@@ -63,7 +57,6 @@ struct Fixture {
 }
 
 impl Fixture {
-
 	fn New() -> Self {
 		let Dir = tempfile::tempdir().expect("tempdir");
 
@@ -80,19 +73,16 @@ impl Fixture {
 		// Direct dependency with runtime, excluded and optional files.
 		Write(
 			&NodeModules.join("pkg-a/package.json"),
-
 			r#"{"name":"pkg-a","version":"1.0.0","dependencies":{"pkg-b":"1.0.0"},"optionalDependencies":{"opt-host":"1.0.0","opt-other":"1.0.0","opt-absent":"1.0.0"}}"#,
 		);
 
 		Write(
 			&NodeModules.join("pkg-a/index.js"),
-
 			"module.exports = require('pkg-b');\n",
 		);
 
 		Write(
 			&NodeModules.join("pkg-a/index.d.ts"),
-
 			"export const A: number;\n",
 		);
 
@@ -102,14 +92,12 @@ impl Fixture {
 
 		Write(
 			&NodeModules.join("pkg-a/nested/node_modules/inner/index.js"),
-
 			"exports.Inner = 3;\n",
 		);
 
 		// Transitive dependency with a kept native asset directory.
 		Write(
 			&NodeModules.join("pkg-b/package.json"),
-
 			r#"{"name":"pkg-b","version":"1.0.0"}"#,
 		);
 
@@ -121,7 +109,6 @@ impl Fixture {
 		// store, beside `pkg-c` which declares the older compatible range.
 		Write(
 			&NodeModules.join("shared/package.json"),
-
 			r#"{"name":"shared","version":"3.0.0"}"#,
 		);
 
@@ -129,7 +116,6 @@ impl Fixture {
 
 		Write(
 			&NodeModules.join("pkg-c/package.json"),
-
 			r#"{"name":"pkg-c","version":"1.0.0","dependencies":{"shared":"^1.0.0"}}"#,
 		);
 
@@ -138,27 +124,23 @@ impl Fixture {
 		Write(
 			&NodeModules
 				.join(".pnpm/shared@1.5.0/node_modules/shared/package.json"),
-
 			r#"{"name":"shared","version":"1.5.0"}"#,
 		);
 
 		Write(
 			&NodeModules
 				.join(".pnpm/shared@1.5.0/node_modules/shared/index.js"),
-
 			"exports.Shared = 1;\n",
 		);
 
 		// A scoped extension conflicting with the hoisted `scoped-lib`.
 		Write(
 			&NodeModules.join("scoped-lib/package.json"),
-
 			r#"{"name":"scoped-lib","version":"2.1.0"}"#,
 		);
 
 		Write(
 			&NodeModules.join("scoped-lib/index.js"),
-
 			"exports.Scoped = 2;\n",
 		);
 
@@ -166,7 +148,6 @@ impl Fixture {
 			&NodeModules.join(
 				".pnpm/scoped-lib@1.5.0/node_modules/scoped-lib/package.json",
 			),
-
 			r#"{"name":"scoped-lib","version":"1.5.0"}"#,
 		);
 
@@ -174,14 +155,12 @@ impl Fixture {
 			&NodeModules.join(
 				".pnpm/scoped-lib@1.5.0/node_modules/scoped-lib/index.js",
 			),
-
 			"exports.Scoped = 1;\n",
 		);
 
 		// Host-compatible optional dependency: placed.
 		Write(
 			&NodeModules.join("opt-host/package.json"),
-
 			r#"{"name":"opt-host","version":"1.0.0"}"#,
 		);
 
@@ -190,7 +169,6 @@ impl Fixture {
 		// Optional dependency for another platform: skipped.
 		Write(
 			&NodeModules.join("opt-other/package.json"),
-
 			r#"{"name":"opt-other","version":"1.0.0","os":["not-a-real-os"]}"#,
 		);
 
@@ -200,7 +178,6 @@ impl Fixture {
 		// compatibility facade.
 		Write(
 			&NodeModules.join("@vscode/extension-telemetry/package.json"),
-
 			r#"{"name":"@vscode/extension-telemetry","version":"0.9.9","main":"./dist/node/node/telemetryReporter.js"}"#,
 		);
 
@@ -208,7 +185,6 @@ impl Fixture {
 			&NodeModules.join(
 				"@vscode/extension-telemetry/dist/node/node/telemetryReporter.js",
 			),
-
 			"class TelemetryReporter {}\nexports.default = TelemetryReporter;\n",
 		);
 
@@ -249,11 +225,8 @@ impl Fixture {
 
 		super::Place(
 			Requirements,
-
 			&self.Extensions(),
-
 			Aliases,
-
 			Some(&self.Context),
 		)
 		.expect("placement");
@@ -262,7 +235,6 @@ impl Fixture {
 
 #[test]
 fn Miss_Then_Hit_Then_Source_Change_Miss() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -275,7 +247,6 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 
 	assert_eq!(
 		std::fs::read(&Index).expect("placed index"),
-
 		b"module.exports = require('pkg-b');\n"
 	);
 
@@ -289,31 +260,26 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 
 	assert!(
 		!Destination.join("pkg-a/index.d.ts").exists(),
-
 		"type declarations are excluded from placement"
 	);
 
 	assert!(
 		!Destination.join("pkg-a/index.js.map").exists(),
-
 		"source maps are excluded from placement"
 	);
 
 	assert!(
 		!Destination.join("pkg-a/nested/node_modules/inner/index.js").exists(),
-
 		"nested node_modules are excluded from placement"
 	);
 
 	assert!(
 		!Destination.join("opt-other").exists(),
-
 		"an optional dependency for another platform is skipped"
 	);
 
 	assert!(
 		!Destination.join("opt-absent").exists(),
-
 		"an absent optional dependency is skipped"
 	);
 
@@ -347,9 +313,7 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 			.expect("index metadata")
 			.modified()
 			.expect("index mtime"),
-
 		Modified,
-
 		"hit leaves placed files untouched"
 	);
 
@@ -371,14 +335,12 @@ fn Miss_Then_Hit_Then_Source_Change_Miss() {
 
 	assert_eq!(
 		std::fs::read(&Index).expect("changed index"),
-
 		Changed.as_bytes()
 	);
 }
 
 #[test]
 fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -431,7 +393,6 @@ fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 
 #[test]
 fn AliasIsHonouredAndPartOfTheKey() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -446,7 +407,6 @@ fn AliasIsHonouredAndPartOfTheKey() {
 
 	assert!(
 		!Destination.join("pkg-b").exists(),
-
 		"the alias replaces the package name in the destination"
 	);
 
@@ -472,7 +432,6 @@ fn AliasIsHonouredAndPartOfTheKey() {
 
 #[test]
 fn TypeScriptAliasPlacesRealCompilerWithRuntimeLibs() {
-
 	let F = Fixture::New();
 
 	let Modules = F.Work.join("node_modules");
@@ -481,38 +440,32 @@ fn TypeScriptAliasPlacesRealCompilerWithRuntimeLibs() {
 	// module only forwards to its single npm-aliased dependency.
 	Write(
 		&Modules.join("@typescript/typescript6/package.json"),
-
 		r#"{"name":"@typescript/typescript6","version":"6.0.2","main":"./lib/typescript.js","dependencies":{"@typescript/old":"npm:typescript@^6"}}"#,
 	);
 
 	Write(
 		&Modules.join("@typescript/typescript6/lib/typescript.js"),
-
 		"module.exports = require(\"@typescript/old\");\n",
 	);
 
 	// The real classic TypeScript distribution the facade forwards to.
 	Write(
 		&Modules.join("@typescript/old/package.json"),
-
 		r#"{"name":"typescript","version":"6.0.3","main":"./lib/typescript.js"}"#,
 	);
 
 	Write(
 		&Modules.join("@typescript/old/lib/typescript.js"),
-
 		"exports.version = \"6.0.3\";\n",
 	);
 
 	Write(
 		&Modules.join("@typescript/old/lib/tsserver.js"),
-
 		"// bundled tsserver entry\n",
 	);
 
 	Write(
 		&Modules.join("@typescript/old/lib/lib.es2020.full.d.ts"),
-
 		"/// <reference lib=\"es2020\" />\n",
 	);
 
@@ -527,25 +480,21 @@ fn TypeScriptAliasPlacesRealCompilerWithRuntimeLibs() {
 
 	assert!(
 		Destination.join("typescript/lib/tsserver.js").is_file(),
-
 		"the real compiler is placed under the alias name"
 	);
 
 	assert!(
 		Destination.join("typescript/lib/lib.es2020.full.d.ts").is_file(),
-
 		"TypeScript runtime library declarations are kept during placement"
 	);
 
 	assert!(
 		!Destination.join("@typescript/old").exists(),
-
 		"the facade's real dependency is placed once under the alias name"
 	);
 
 	assert!(
 		!Destination.join("pkg-a/index.d.ts").exists(),
-
 		"ordinary packages still drop compile-time-only declarations"
 	);
 
@@ -559,7 +508,6 @@ fn TypeScriptAliasPlacesRealCompilerWithRuntimeLibs() {
 
 #[test]
 fn MissingRequiredDependencyStaysOnUncachedPath() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("absent-pkg")];
@@ -578,14 +526,12 @@ fn MissingRequiredDependencyStaysOnUncachedPath() {
 
 	assert!(
 		!F.Cache.join("entries").exists(),
-
 		"an unkeyable placement records no row"
 	);
 }
 
 #[test]
 fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -632,7 +578,6 @@ fn CorruptTreeObjectPlacesAgainAndReplacesIt() {
 
 #[test]
 fn NewTargetRestoresPlacedTreeWithoutPlacing() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -673,7 +618,6 @@ fn NewTargetRestoresPlacedTreeWithoutPlacing() {
 	assert_eq!(
 		std::fs::read(Destination_B.join("pkg-a/index.js"))
 			.expect("restored index b"),
-
 		b"module.exports = require('pkg-b');\n"
 	);
 
@@ -682,7 +626,6 @@ fn NewTargetRestoresPlacedTreeWithoutPlacing() {
 
 #[test]
 fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -728,7 +671,6 @@ fn StrayDestinationFilesAreLeftUntouchedAndNotArchived() {
 
 #[test]
 fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![Need("pkg-a")];
@@ -746,13 +688,11 @@ fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
 
 	assert!(
 		!Destination.join("pkg-a/index.d.ts").exists(),
-
 		"the default path keeps the existing exclusions"
 	);
 
 	assert!(
 		!F.Cache.join("entries").exists(),
-
 		"the default path never writes the cache"
 	);
 
@@ -767,12 +707,10 @@ fn DefaultPathWithoutContextPlacesAndRecordsNothing() {
 
 #[test]
 fn NestedCompatibleVersionIsPlacedCachedAndRepaired() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![
 		Need("pkg-c"),
-
 		crate::Modules::Place::Requirement {
 			Name:"shared".to_string(),
 
@@ -792,17 +730,13 @@ fn NestedCompatibleVersionIsPlacedCachedAndRepaired() {
 
 	assert_eq!(
 		std::fs::read(&Hoisted).expect("hoisted shared"),
-
 		b"exports.Shared = 3;\n",
-
 		"the top-level requirement keeps the compatible hoisted version"
 	);
 
 	assert_eq!(
 		std::fs::read(&Nested).expect("nested shared"),
-
 		b"exports.Shared = 1;\n",
-
 		"the requiring package gets its own compatible version nested"
 	);
 
@@ -820,13 +754,11 @@ fn NestedCompatibleVersionIsPlacedCachedAndRepaired() {
 
 	assert_eq!(
 		std::fs::read(&Nested).expect("repaired nested shared"),
-
 		b"exports.Shared = 1;\n"
 	);
 
 	assert_eq!(
 		std::fs::read(&Hoisted).expect("hoisted shared kept"),
-
 		b"exports.Shared = 3;\n"
 	);
 
@@ -837,7 +769,6 @@ fn NestedCompatibleVersionIsPlacedCachedAndRepaired() {
 
 #[test]
 fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
-
 	let F = Fixture::New();
 
 	let Requirements = vec![
@@ -848,7 +779,6 @@ fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
 
 			Scope:Some("ext-a".to_string()),
 		},
-
 		crate::Modules::Place::Requirement {
 			Name:"scoped-lib".to_string(),
 
@@ -871,23 +801,18 @@ fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
 
 	assert_eq!(
 		std::fs::read(&Hoisted).expect("hoisted scoped-lib"),
-
 		b"exports.Scoped = 2;\n",
-
 		"the higher compatible version is hoisted"
 	);
 
 	assert_eq!(
 		std::fs::read(&Scoped).expect("scoped scoped-lib"),
-
 		b"exports.Scoped = 1;\n",
-
 		"the conflicting extension gets its own compatible copy"
 	);
 
 	assert!(
 		!Unscoped.exists(),
-
 		"the extension satisfied by the hoisted version gets no duplicate copy"
 	);
 
@@ -901,14 +826,12 @@ fn ScopedConflictIsPlacedUnderTheExtensionAndCached() {
 
 	assert_eq!(
 		std::fs::read(&Scoped).expect("repaired scoped copy"),
-
 		b"exports.Scoped = 1;\n"
 	);
 }
 
 #[test]
 fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
-
 	let Row = |Directory:&str, Dependencies:&[&str]| {
 		Store::Interface::Extension::Type {
 			Browser:None,
@@ -936,11 +859,8 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 
 	let Rows = vec![
 		Row("ext-a", &["shared@^1.0.0", "@scope/lib@2.0.0"]),
-
 		Row("github", &["@vscode/extension-telemetry@^1.0.0"]),
-
 		Row("ext-b", &["@vscode/extension-telemetry@^0.9.8"]),
-
 		Row("skip-me", &["ignored@1.0.0"]),
 	];
 
@@ -950,7 +870,6 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 
 	let Shared = vec![
 		(String::from("@typescript/typescript6"), String::from("typescript")),
-
 		(String::from("alias-only"), String::from("placed-only")),
 	];
 
@@ -979,7 +898,6 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 
 	assert!(
 		Requirements.iter().all(|Each| Each.Name != "ignored"),
-
 		"an excluded extension's packages stay out of the closure"
 	);
 
@@ -988,7 +906,6 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 			!(Each.Name == "@vscode/extension-telemetry"
 				&& Each.Scope.as_deref() == Some("github"))
 		}),
-
 		"github's 1.x named-export requirement is served by the \
 		 per-extension compatibility facade, not by placing 0.9.x in its \
 		 own tree"
@@ -1012,10 +929,8 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 
 	assert_eq!(
 		Aliases,
-
 		vec![(
 			String::from("@typescript/typescript6"),
-
 			String::from("typescript")
 		)]
 	);
@@ -1026,14 +941,12 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 /// `node_modules` so other built-ins keep the real 0.9.x default export.
 #[test]
 fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
-
 	let F = Fixture::New();
 
 	let Github = F.Extensions().join("github");
 
 	Write(
 		&Github.join("package.json"),
-
 		r#"{"name":"github","publisher":"vscode","version":"0.0.1","type":"module","main":"./out/extension.js"}"#,
 	);
 
@@ -1067,19 +980,16 @@ fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
 
 	assert!(
 		Target.join("vendor/package.json").is_file(),
-
 		"the installed 0.9.x package is vendored inside the facade"
 	);
 
 	assert!(
 		Target.join("vendor/dist/node/node/telemetryReporter.js").is_file(),
-
 		"the vendored reporter implementation is copied"
 	);
 
 	assert!(
 		!F.Destination().join("@vscode/extension-telemetry").exists(),
-
 		"the facade stays scoped to github; no shared telemetry copy is \
 		 replaced"
 	);
@@ -1091,7 +1001,6 @@ fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
 
 	assert!(
 		!Target.join("stale.txt").exists(),
-
 		"a stale facade directory is replaced"
 	);
 
@@ -1102,7 +1011,6 @@ fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
 /// extensions root untouched (other extensions and fixtures have no facade).
 #[test]
 fn Compatibility_Facade_Is_NoOp_Without_Staged_GitHub() {
-
 	let F = Fixture::New();
 
 	let _Guard = F.Enter();
@@ -1116,7 +1024,6 @@ fn Compatibility_Facade_Is_NoOp_Without_Staged_GitHub() {
 /// that satisfies the manifest pin wins over a higher workspace-root copy.
 #[test]
 fn Declared_Range_Wins_Over_Higher_Workspace_Copy() {
-
 	let F = Fixture::New();
 
 	let _Guard = F.Enter();
@@ -1140,7 +1047,6 @@ fn Declared_Range_Wins_Over_Higher_Workspace_Copy() {
 
 	assert!(
 		Manifest.contains("\"version\":\"1.5.0\""),
-
 		"the satisfying 1.5.0 copy must win over the root 2.1.0 copy: {Manifest}"
 	);
 }

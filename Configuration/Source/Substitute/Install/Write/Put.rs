@@ -2,7 +2,6 @@
 
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
 pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
-
 	match std::fs::read_to_string(Path) {
 		Ok(Current) => {
 			if Current == Text {
@@ -14,7 +13,6 @@ pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
 			if Cause.kind() != std::io::ErrorKind::NotFound {
 				return Outcome::Refused(format!(
 					"{}: {Cause}",
-
 					Path.display()
 				));
 			}

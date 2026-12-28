@@ -2,7 +2,6 @@
 
 /// Prefixes every relative `url()` with the bundle-relative path.
 pub(crate) struct Struct {
-
 	/// The bundle-relative prefix for the sheet being rewritten.
 	pub(crate) Prefix:String,
 }

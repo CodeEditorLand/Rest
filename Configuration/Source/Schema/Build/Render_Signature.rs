@@ -8,14 +8,12 @@ pub(crate) fn Fn(
 
 	Return:&str,
 ) -> Result<String, String> {
-
 	let Allocator = Allocator::default();
 
 	let Signature = Build_Method_Signature(Name, Params, Return, &Allocator)?;
 
 	Ok(Syntactic::TypeScript::Emit::Node::Fn(
 		&Signature,
-
 		Context::default().with_typescript(),
 	))
 }
@@ -23,7 +21,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -64,7 +61,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

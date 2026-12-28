@@ -1,7 +1,6 @@
 //! # Server::Product::Policy: Policy
 
 impl Struct {
-
 	/// The whole-tree policy `Apply::Configured::Fn` takes.
 	pub fn Policy(&self) -> Apply::Policy::Struct<'_> {
 		Apply::Policy::Struct {
@@ -43,5 +42,4 @@ use crate::{
 	Server::Product::Services::Const as Services,
 	Substitute,
 };
-
 use super::Struct;

@@ -1,7 +1,6 @@
 /// A non-JavaScript artifact under the root is not read as a module.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Binary");
 
 	let Path = Root.join("vs/editor/common/icon.png");

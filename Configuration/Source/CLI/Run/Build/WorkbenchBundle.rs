@@ -20,7 +20,6 @@ pub mod Fn;
 
 /// The arguments of one `WorkbenchBundle` run.
 pub struct Struct {
-
 	/// Path to the request JSON, or `None` to read the environment variable.
 	pub Request:Option<String>,
 

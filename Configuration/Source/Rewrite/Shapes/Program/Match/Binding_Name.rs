@@ -2,7 +2,6 @@
 
 /// The binding identifier of a simple declarator.
 pub(crate) fn Fn<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
-
 	match Pattern {
 		BindingPattern::BindingIdentifier(Ident) => Some(Ident.name.as_str()),
 
@@ -10,23 +9,24 @@ pub(crate) fn Fn<'s>(Pattern:&'s BindingPattern<'_>) -> Option<&'s str> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
-use Syntactic::Text::Patch as Patch;

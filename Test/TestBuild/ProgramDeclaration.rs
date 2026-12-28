@@ -5,7 +5,6 @@ use std::path::Path;
 
 #[test]
 pub fn Fn() {
-
 	LibraryRest::Test::Build::Program::Validate()
 		.expect("Rest program declaration validates");
 
@@ -38,19 +37,16 @@ pub fn Fn() {
 			.as_str()
 			.expect("command")
 			.contains("--features TestStage"),
-
 		"the build program is feature-gated in its declared command"
 	);
 
 	assert!(
 		Program["outputs"].as_array().expect("outputs").iter().any(|Each| {
 			Each.as_str()
-
 				== Some(
 					LibraryRest::Test::Build::Program::Artifact_Relative_Target,
 				)
 		}),
-
 		"the artifact path is declared"
 	);
 
@@ -60,7 +56,6 @@ pub fn Fn() {
 
 	for (Element, Relative) in [
 		("Mountain", "../Mountain/Configuration/Test/Program.json"),
-
 		("Cocoon", "../Cocoon/Configuration/Test/Program.json"),
 	] {
 		let At = Crate.join(Relative);
@@ -83,7 +78,6 @@ pub fn Fn() {
 		for Each in Programs {
 			assert!(
 				Each["id"].as_str().is_some_and(|Each| !Each.is_empty()),
-
 				"{Element} program id"
 			);
 
@@ -95,7 +89,6 @@ pub fn Fn() {
 				Each["status"].as_str().is_some_and(|Status| {
 					matches!(Status, "owned" | "partial")
 				}),
-
 				"{Element} status vocabulary"
 			);
 		}
@@ -107,7 +100,6 @@ pub fn Fn() {
 
 		assert!(
 			!Consuming.is_empty(),
-
 			"{Element} must declare at least one program that consumes \
 			 the Rest-built artifact"
 		);
@@ -115,13 +107,11 @@ pub fn Fn() {
 		for Each in Consuming {
 			assert_eq!(
 				Each["consumes"]["manifest"],
-
 				"out/vs/land-test/manifest.json"
 			);
 
 			assert_eq!(
 				Each["consumes"]["artifact"],
-
 				"out/vs/land-test/test-build.json"
 			);
 

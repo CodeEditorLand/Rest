@@ -14,6 +14,5 @@
 
 /// The digest of the merged cross-file enum/const table.
 pub fn Fn(Table:&bbtree::unsync::BBTreeMap<String, String>) -> String {
-
 	Hosted::FactScan::Digest::Pairs::Fn(Table)
 }

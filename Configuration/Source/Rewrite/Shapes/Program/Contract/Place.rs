@@ -3,7 +3,6 @@
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
-
 	/// At the top of the module.
 	Prepend,
 
@@ -20,23 +19,24 @@ pub enum Enum {
 	Replace,
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
-use Syntactic::Text::Patch as Patch;

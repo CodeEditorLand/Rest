@@ -3,7 +3,6 @@
 /// Extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with
 /// OXC and rendering its first type argument through OXC codegen.
 pub(crate) fn Fn(Type:&str) -> Result<Option<String>, String> {
-
 	let Allocator = Allocator::default();
 
 	let TSType::TSTypeReference(Reference) =
@@ -30,7 +29,6 @@ pub(crate) fn Fn(Type:&str) -> Result<Option<String>, String> {
 
 	Ok(Some(Syntactic::TypeScript::Emit::Node::Fn(
 		First,
-
 		Context::default().with_typescript(),
 	)))
 }

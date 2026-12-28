@@ -2,7 +2,6 @@
 
 /// Run one Rolldown bundle.
 pub fn Fn(Options:Options) -> Result<(), String> {
-
 	let Resolve = match Options.Alias.is_empty() {
 		true => None,
 
@@ -52,7 +51,6 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 								Match_Pattern(Pattern, &Specifier)
 							}))
 					})
-
 						as std::pin::Pin<
 							Box<
 								dyn std::future::Future<

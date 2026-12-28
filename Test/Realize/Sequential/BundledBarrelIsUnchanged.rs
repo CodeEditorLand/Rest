@@ -1,12 +1,9 @@
 /// A bundled barrel is `Unchanged`.
 #[test]
 pub fn Fn() {
-
 	let Outcome = Realize::Fn::Fn(
 		"vs/workbench/workbench.desktop.main.js",
-
 		"import './a.js';\n",
-
 		&Realize::Context::Struct {
 			Bundled:true,
 

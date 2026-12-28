@@ -12,7 +12,6 @@
 
 /// The boolean an expression holds.
 pub fn Fn(Expression:&Expression<'_>) -> Option<bool> {
-
 	match Expression {
 		Expression::BooleanLiteral(Lit) => Some(Lit.value),
 

@@ -16,7 +16,6 @@
 /// A per-file scan passes this slice to `Fact::Analysis::Match` instead of
 /// rebuilding the rows (hundreds of allocations) on every file.
 pub fn Fn() -> &'static [Store::Knowledge::FactKind::Type] {
-
 	static Cached:std::sync::OnceLock<Vec<Store::Knowledge::FactKind::Type>> =
 		std::sync::OnceLock::new();
 

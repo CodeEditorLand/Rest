@@ -3,7 +3,6 @@
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct Struct {
-
 	/// The shape to match.
 	pub Find:Find,
 
@@ -17,30 +16,29 @@ pub struct Struct {
 	pub Program:&'static str,
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::Contract::{
-		Find::Enum as Find,
-		Place::Enum as Place,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Contract::{
+	Find::Enum as Find,
+	Place::Enum as Place,
+};

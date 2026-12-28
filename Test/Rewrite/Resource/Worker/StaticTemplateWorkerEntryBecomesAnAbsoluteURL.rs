@@ -1,7 +1,6 @@
 /// A static template-literal URL naming a worker entry is rewritten too.
 #[test]
 pub fn Fn() {
-
 	let Text =
 		match Rewrite::Resource::Worker::Fn("const W = new URL(`../worker/webWorkerExtensionHostIframe.html`, import.meta.url);\n", "vs/workbench/services/extensions/browser/webWorkerExtensionHost.js").expect("the module parses") {
 			Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
@@ -13,7 +12,6 @@ pub fn Fn() {
 
 	assert!(Text.contains(concat!(
 		"\"/Static/Application/vs/workbench/services/extensions/worker/",
-
 		"webWorkerExtensionHostIframe.html\""
 	)));
 

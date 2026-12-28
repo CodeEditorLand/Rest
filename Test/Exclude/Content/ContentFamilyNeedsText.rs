@@ -2,12 +2,10 @@
 /// finds `ChromiumIPC` from `ipcRenderer`.
 #[test]
 pub fn Fn() {
-
 	assert!(
 		Exclude::Path::Fn("vs/platform/ipc/electron-browser/main.js")
 			.iter()
 			.all(|Each| Each.Kind != Exclude::Kind::Enum::Content),
-
 		"a path query must not answer for a content family"
 	);
 

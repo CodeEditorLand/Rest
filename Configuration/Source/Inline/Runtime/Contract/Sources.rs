@@ -17,14 +17,10 @@
 /// the module's own address.
 pub(crate) const Const:[&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorate.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateParam.js")),
-
 	include_str!(concat!(
 		env!("OUT_DIR"),
-
 		"/Inline/Runtime/decorateMetadata.js"
 	)),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/usingCtx.js")),
 ];

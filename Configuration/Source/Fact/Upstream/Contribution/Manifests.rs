@@ -50,7 +50,6 @@
 pub fn Fn(
 	Editor:&Path,
 ) -> Result<(Vec<Value>, usize, usize, Vec<String>), String> {
-
 	let Root = Editor.join("extensions");
 
 	let Entries = std::fs::read_dir(&Root).map_err(|Why| {
@@ -70,7 +69,6 @@ pub fn Fn(
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -174,55 +172,34 @@ mod Test {
 
 		for Event in [
 			"onAuthenticationRequest:auth.a",
-
 			"onChatContextProvider:chat.context",
-
 			"onChatOutputRenderer:chat.output",
-
 			"onChatParticipant:chat.participant",
-
 			"onChatSession:chat.session",
-
 			"onCommand:test.cmd",
-
 			"onCustomEditor:editor.custom",
-
 			"onDebugVisualizer:debug.visualizer",
-
 			"onLanguageModelChatProvider:vendor.a",
-
 			"onLanguageModelTool:tool.a",
-
 			"onLanguage:lang.configured",
-
 			"onLinkPresentation:link.a",
-
 			"onMcpCollection:mcp.a",
-
 			"onRenderer:renderer.a",
-
 			"onNotebookSerializer:notebook.a",
-
 			"onTaskType:task.a",
-
 			"onTerminalProfile:extension.js-debug.debugTerminal",
-
 			"onTerminalQuickFixRequest:quickfix.a",
-
 			"onView:view.a",
-
 			"onWalkthrough:walkthrough.a",
 		] {
 			assert!(
 				Implicit.iter().any(|Each| Each == Event),
-
 				"missing implicit event {Event}"
 			);
 		}
 
 		assert!(
 			!Implicit.iter().any(|Each| Each == "onLanguage:lang.bare"),
-
 			"a language without `configuration` has no implicit activation event"
 		);
 
@@ -255,9 +232,7 @@ mod Test {
 		assert!(
 			Normalized_Activation_Events(
 				"test.declarative",
-
 				&Manifest,
-
 				&Implicit_Activation_Events(&Manifest)
 			)
 			.is_empty()
@@ -289,9 +264,7 @@ mod Test {
 				if Path.is_dir() {
 					Pending.push(Path);
 				} else if Path.extension().and_then(|Each| Each.to_str())
-
 					== Some("ts")
-
 				{
 					let Ok(Text) = std::fs::read_to_string(&Path) else {
 						continue;
@@ -307,7 +280,6 @@ mod Test {
 						for Previous in Lines[..Index].iter().rev() {
 							if let Some(Rest) =
 								Previous.split("extensionPoint:").nth(1)
-
 							{
 								let Trimmed = Rest.trim_start();
 
@@ -337,7 +309,6 @@ mod Test {
 
 		assert_eq!(
 			Found, Declared,
-
 			"Rest must cover every upstream implicit activation-event generator"
 		);
 	}
@@ -381,7 +352,6 @@ mod Test {
 		for Name in &Directories {
 			let Ok(Text) =
 				std::fs::read_to_string(Root.join(Name).join("package.json"))
-
 			else {
 				continue;
 			};
@@ -393,7 +363,6 @@ mod Test {
 			let Some(Profiles) = Manifest
 				.pointer("/contributes/terminal/profiles")
 				.and_then(Value::as_array)
-
 			else {
 				continue;
 			};
@@ -424,9 +393,7 @@ mod Test {
 					Events
 						.iter()
 						.any(|Each| Each.as_str() == Some(Event.as_str())),
-
 					"{} must derive {Event} from its manifest",
-
 					Name
 				);
 			}
@@ -434,7 +401,6 @@ mod Test {
 
 		assert!(
 			Terminal_Profiles > 0,
-
 			"the pinned editor contributes at least one terminal profile"
 		);
 	}
@@ -479,7 +445,6 @@ mod Test {
 
 		for Entry in
 			std::fs::read_dir(&Root).expect("extensions root").flatten()
-
 		{
 			if !Entry.path().is_dir() {
 				continue;
@@ -497,7 +462,6 @@ mod Test {
 
 			let Ok(Text) =
 				std::fs::read_to_string(Entry.path().join("package.json"))
-
 			else {
 				continue;
 			};
@@ -545,9 +509,7 @@ mod Test {
 				.filter(|Name| Root.join(Name).join("package.json").is_file())
 				.filter(|Name| !Excluded.iter().any(|Each| Each == *Name))
 				.count(),
-
 			1,
-
 			"only vscode-test-resolver is admitted by the Test switch"
 		);
 
@@ -556,7 +518,6 @@ mod Test {
 
 		assert_eq!(
 			TestOnly,
-
 			Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		);
 	}

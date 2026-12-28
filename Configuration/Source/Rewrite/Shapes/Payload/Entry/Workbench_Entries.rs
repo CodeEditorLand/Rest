@@ -6,9 +6,7 @@
 /// the same shell payloads as the other two entries.
 pub(crate) const Const:&[&str] = &[
 	"vs/code/browser/workbench/workbench.js",
-
 	"vs/code/electron-browser/workbench/workbench.js",
-
 	"vs/sessions/electron-browser/sessions.js",
 ];
 

@@ -11,7 +11,6 @@ pub fn Fn(
 
 	Values:&[(&str, &str)],
 ) -> Outcome {
-
 	if !Marker.is_empty() && Text.contains(Marker) {
 		return Outcome::AlreadyPresent;
 	}
@@ -65,9 +64,7 @@ pub fn Fn(
 			Place::Wrap => {
 				(
 					Start,
-
 					End,
-
 					Program.trim_end().trim_end_matches(';').to_string(),
 				)
 			},
@@ -95,40 +92,39 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Boot::Live::Fn as Live,
-		Contract::{
-			Find::Enum as Find,
-			Outcome::Enum as Outcome,
-			Place::Enum as Place,
-			Step::Struct as Step,
-		},
-		Render::{
-			Describe::Fn as Describe,
-			Locate::Fn as Locate,
-			Render_Program::Fn as Render_Program,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Boot::Live::Fn as Live,
+	Contract::{
+		Find::Enum as Find,
+		Outcome::Enum as Outcome,
+		Place::Enum as Place,
+		Step::Struct as Step,
+	},
+	Render::{
+		Describe::Fn as Describe,
+		Locate::Fn as Locate,
+		Render_Program::Fn as Render_Program,
+	},
+};

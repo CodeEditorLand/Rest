@@ -8,20 +8,15 @@ pub(crate) fn Fn(
 
 	Namespace:&str,
 ) -> Result<Option<Method>, String> {
-
 	let Some(Name) = Key_Name(&Method.key) else {
 		return Ok(None);
 	};
 
 	Method_From(
 		&Name,
-
 		Namespace,
-
 		&Method.params,
-
 		Method.return_type.as_deref(),
-
 		Text,
 	)
 	.map(Some)
@@ -30,7 +25,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -71,7 +65,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

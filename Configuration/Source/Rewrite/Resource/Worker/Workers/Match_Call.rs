@@ -1,7 +1,6 @@
 //! # Rewrite::Resource::Worker::Workers::Match_Call: Match_Call
 
 impl<'a> Struct<'a> {
-
 	/// Record one `FileAccess.asBrowserUri("<worker entry>")` descriptor call
 	/// when it names a worker entry or the extension-host iframe.
 	pub(crate) fn Match_Call(&mut self, Node:&CallExpression) {
@@ -94,37 +93,32 @@ impl<'a> Struct<'a> {
 
 		self.Found.push((
 			Span.start as usize,
-
 			Span.end as usize,
-
 			crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 				Witness().Application,
-
 				&Entry,
 			),
 		));
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, CallExpression, Expression},
-		GetSpan,
-	},
-	Traverse::{Visit, walk::walk_new_expression},
-};
-
-use crate::{
-	Rewrite::{
-		Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
-		Resource::Worker::{
-			IsWorkerEntry::Fn as IsWorkerEntry,
-			Resolve::Fn as Resolve,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, CallExpression, Expression},
+			GetSpan,
 		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
 };
 
+use crate::Rewrite::{
+	Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+	Resource::Worker::{
+		IsWorkerEntry::Fn as IsWorkerEntry,
+		Resolve::Fn as Resolve,
+	},
+};
 use super::Struct;
-
-use Syntactic::Text::Patch as Patch;

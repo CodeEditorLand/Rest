@@ -2,7 +2,6 @@
 
 /// The resources two passes touch in a conflicting way.
 pub fn Fn(A:&Pass, B:&Pass) -> Set {
-
 	let mut Out:Set = Set::new();
 
 	for Resource in A.Writes.iter() {

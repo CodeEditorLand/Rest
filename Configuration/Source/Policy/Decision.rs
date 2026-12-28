@@ -3,7 +3,6 @@
 /// What a caller may do with one operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The operation is an ordinary mutation.
 	Allow,
 

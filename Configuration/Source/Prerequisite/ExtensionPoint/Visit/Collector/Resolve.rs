@@ -10,7 +10,6 @@
 //! - A call site with an empty argument contributes no name.
 
 impl Struct {
-
 	/// Resolve the parameter-indirected registrations through their call sites.
 	pub(crate) fn Resolve(&mut self) {
 		for (Function, Index) in std::mem::take(&mut self.Pending) {

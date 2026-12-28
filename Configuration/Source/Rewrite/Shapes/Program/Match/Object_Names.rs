@@ -2,7 +2,6 @@
 
 /// Whether an object pattern's keys name the property.
 pub(crate) fn Fn(Object:&ObjectPattern<'_>, Property:&str) -> bool {
-
 	for Each in &Object.properties {
 		match &Each.key {
 			Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {
@@ -24,23 +23,24 @@ pub(crate) fn Fn(Object:&ObjectPattern<'_>, Property:&str) -> bool {
 	false
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
-use Syntactic::Text::Patch as Patch;

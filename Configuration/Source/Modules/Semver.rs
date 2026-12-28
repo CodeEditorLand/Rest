@@ -26,9 +26,8 @@
 //!
 //! ## Limits
 //!
-//! - The range grammar and ordering live in
-//!   `Hosted::ExtensionCompatibility`; this module is the Rest placement
-//!   facade over that one owner.
+//! - The range grammar and ordering live in `Hosted::ExtensionCompatibility`;
+//!   this module is the Rest placement facade over that one owner.
 //! - A prerelease/build suffix on the version is ignored for ordering, and
 //!   npm's prerelease opt-in rules are not modelled.
 //! - `!=`, `npm:` aliases, tags and workspace/file specs are not ranges and
@@ -41,20 +40,17 @@ pub(in crate::Modules) fn Satisfies(
 
 	Version_Text:&str,
 ) -> Option<bool> {
-
 	Hosted::ExtensionCompatibility::Satisfies(Range, Version_Text)
 }
 
 /// A trimmed range; an empty range is unconstrained.
 pub(crate) fn Normalize_Range(Range:&str) -> String {
-
 	Hosted::ExtensionCompatibility::Normalize_Range(Range)
 }
 
 /// Whether `Range` accepts the installed `Version`; an unparseable range or
 /// an unversioned package is accepted conservatively.
 pub(crate) fn Accepts(Range:&str, Version:Option<&str>) -> bool {
-
 	Hosted::ExtensionCompatibility::Accepts(Range, Version)
 }
 
@@ -62,13 +58,11 @@ pub(crate) fn Accepts(Range:&str, Version:Option<&str>) -> bool {
 /// a leading `=` or `v`), so a prerelease pin such as `0.0.2-205` prefers
 /// `0.0.2-205` over another suffix with the same numeric core.
 pub(crate) fn Exact_Pin(Range:&str, Version:&str) -> bool {
-
 	Hosted::ExtensionCompatibility::Exact_Pin(Range, Version)
 }
 
 /// Order two installed version strings for candidate selection.
 pub(crate) fn Version_Order(A:&str, B:&str) -> std::cmp::Ordering {
-
 	Hosted::ExtensionCompatibility::Version_Order(A, B)
 }
 

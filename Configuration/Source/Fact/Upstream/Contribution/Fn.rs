@@ -24,7 +24,6 @@ use super::{Manifests, Source};
 
 /// Derive the complete contribution fact object from the pinned Editor tree.
 pub fn Fn(Editor:&Path) -> Result<Value, String> {
-
 	let (Extensions, Scanned, Skipped, Skipped_Directories) =
 		Manifests::Fn(Editor)?;
 
@@ -40,7 +39,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	if let (Some(Target), Some(Fields)) =
 		(Out.as_object_mut(), Source.as_object())
-
 	{
 		for (Key, Value) in Fields {
 			Target.insert(Key.clone(), Value.clone());

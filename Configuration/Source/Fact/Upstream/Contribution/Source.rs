@@ -21,13 +21,11 @@ use std::{
 };
 
 use regex::Regex;
-
 use serde_json::{Value, json};
 
 use super::Text as TextScan;
 
 fn Re(Pattern:&str) -> Result<Regex, String> {
-
 	Regex::new(Pattern)
 		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
 }
@@ -39,7 +37,6 @@ fn Resolve(
 
 	Known:&HashMap<String, usize>,
 ) -> Option<String> {
-
 	if !Spec.starts_with('.') {
 		return None;
 	}
@@ -73,13 +70,9 @@ fn Resolve(
 
 	for Candidate in [
 		format!("{Base}.ts"),
-
 		format!("{Base}.tsx"),
-
 		format!("{Base}/index.ts"),
-
 		format!("{Base}/index.tsx"),
-
 		Base,
 	] {
 		if Known.contains_key(&Candidate) {
@@ -92,7 +85,6 @@ fn Resolve(
 
 /// Extract the source-declared contribution rows.
 pub fn Fn(Editor:&Path) -> Result<Value, String> {
-
 	let Source = Editor.join("src");
 
 	let Candidates = crate::Fact::Scan::File::Fn::Fn(&Source);
@@ -125,9 +117,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	let Entries = [
 		("common", "vs/workbench/workbench.common.main.ts"),
-
 		("desktop", "vs/workbench/workbench.desktop.main.ts"),
-
 		("web", "vs/workbench/workbench.web.main.ts"),
 	];
 
@@ -139,7 +129,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		if !Known.contains_key(Entry) {
 			return Err(format!(
 				"contribution workbench entry {} is missing",
-
 				Source.join(Entry).display()
 			));
 		}
@@ -177,7 +166,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(&Current, Spec.as_str(), &Known)
-
 					{
 						Targets.insert(Target);
 					}
@@ -188,7 +176,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(&Current, Spec.as_str(), &Known)
-
 					{
 						Targets.insert(Target);
 					}
@@ -263,9 +250,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		let Mutated = Text.as_str();
 
 		let Qualified = Mutated.contains("registerConfiguration(")
-
 			|| Relative.ends_with("ConfigurationSchema.ts")
-
 			|| Mutated.contains("IConfigurationNode");
 
 		if Qualified && Mutated.contains("properties") {
@@ -276,7 +261,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 				for (Key, Index, Kind) in
 					TextScan::Top_Keys(Mutated, Open, &Consts)
-
 				{
 					if !Key.contains('.') {
 						continue;
@@ -297,7 +281,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 					Contexts.entry(Key.as_str().to_string()).or_insert((
 						Relative.clone(),
-
 						TextScan::Line(Mutated, Start),
 					));
 				}
@@ -325,7 +308,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 					if let Some(ID) = Resolved {
 						Containers.entry(ID).or_insert((
 							Relative.clone(),
-
 							TextScan::Line(Mutated, Matched.start()),
 						));
 					}
@@ -354,7 +336,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 					if let Some(ID) = Resolved {
 						Views.entry(ID).or_insert((
 							Relative.clone(),
-
 							TextScan::Line(Mutated, Matched.start()),
 						));
 					}
@@ -374,11 +355,8 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		let Key = |Each:&Value| {
 			format!(
 				"{}:{}:{}",
-
 				Each["Module"].as_str().unwrap_or(""),
-
 				Each["Line"].as_u64().unwrap_or(0),
-
 				Each["Key"].as_str().unwrap_or("")
 			)
 		};
@@ -393,7 +371,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		std::fs::read_to_string(&Proposal_Path).map_err(|Why| {
 			format!(
 				"contribution api proposals {}: {Why}",
-
 				Proposal_Path.display()
 			)
 		})?;

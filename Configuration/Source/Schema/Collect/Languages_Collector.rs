@@ -3,7 +3,6 @@
 /// Collects the `languages` namespace object and its `register*Provider`
 /// methods.
 pub(crate) struct Struct<'a> {
-
 	/// Source text the AST spans index into.
 	pub(crate) Text:&'a str,
 
@@ -20,7 +19,6 @@ pub mod ImplVisit;
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -61,7 +59,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::Method::Struct as Method;

@@ -7,14 +7,11 @@
 /// scanned by hand; a comment-only program returns the empty slice. A program
 /// that does not parse is returned with only leading whitespace removed.
 pub(crate) fn Fn(Program:&str) -> &str {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Program,
-
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -35,24 +32,25 @@ pub(crate) fn Fn(Program:&str) -> &str {
 	Program.get(Start..).unwrap_or(Program)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			GetSpan,
+			SourceType,
 		},
-		GetSpan,
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
-use Syntactic::Text::Patch as Patch;

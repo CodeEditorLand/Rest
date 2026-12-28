@@ -3,7 +3,6 @@
 /// The visitor that replaces a constant-tested branch or constant expression
 /// by its value.
 pub(super) struct Struct<'s> {
-
 	pub(super) Text:&'s str,
 
 	pub(super) Edits:Vec<Patch::Edit::Struct>,
@@ -11,4 +10,4 @@ pub(super) struct Struct<'s> {
 
 pub mod ImplVisit;
 
-use Syntactic::Text::Patch as Patch;
+use Syntactic::Text::Patch;

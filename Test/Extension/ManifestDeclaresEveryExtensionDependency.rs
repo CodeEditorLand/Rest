@@ -2,7 +2,6 @@
 /// extensions depend on.
 #[test]
 pub fn Fn() {
-
 	let Paths = Layout::Default::Fn::Fn();
 
 	let Outcome = Catalog::Fn::Fn(&Paths);
@@ -13,7 +12,6 @@ pub fn Fn() {
 
 	assert!(
 		!Names.is_empty(),
-
 		"the derived dependency set is empty - the catalogue read no manifests"
 	);
 
@@ -36,11 +34,8 @@ pub fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
-
 		"Rest/package.json is missing {} derived extension dependencies: {:?}",
-
 		Missing.len(),
-
 		Missing
 	);
 
@@ -56,7 +51,6 @@ pub fn Fn() {
 	if Workspace.is_file() {
 		assert!(
 			!Runtime.is_empty(),
-
 			"pnpm-workspace.yaml packageExtensions runtime edges were not derived"
 		);
 	}
@@ -64,13 +58,11 @@ pub fn Fn() {
 	for (Name, Range) in &Runtime {
 		assert!(
 			Declared.contains_key(Name),
-
 			"packageExtensions runtime edge {Name} is not a declared Rest dependency"
 		);
 
 		assert!(
 			!Range.is_empty(),
-
 			"packageExtensions runtime edge {Name} has no range"
 		);
 	}

@@ -12,7 +12,6 @@
 //! - A poisoned product lock is an error.
 
 impl Runner {
-
 	/// Re-extract the drag/no-drag selectors from the tree's stylesheets
 	/// (`Rewrite::Shapes::Drag::Extract` over `Out`, the root
 	/// `Server::Product::Fn::Fn` reads) into the product policy; when they

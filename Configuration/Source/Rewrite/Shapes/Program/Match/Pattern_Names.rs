@@ -2,7 +2,6 @@
 
 /// Whether a destructuring pattern names the property at any depth.
 pub(crate) fn Fn(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
-
 	match Pattern {
 		BindingPattern::ObjectPattern(Object) => Object_Names(Object, Property),
 
@@ -28,27 +27,26 @@ pub(crate) fn Fn(Pattern:&BindingPattern<'_>, Property:&str) -> bool {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
 
-use crate::{
-	Rewrite::Shapes::Program::Match::Object_Names::Fn as Object_Names,
-};
-
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Match::Object_Names::Fn as Object_Names;

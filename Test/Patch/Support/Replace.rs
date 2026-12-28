@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Replacement:&str,
 ) -> Patch::Edit::Struct {
-
 	Patch::Edit::Struct {
 		End,
 
@@ -20,4 +19,4 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::Text::Patch as Patch;
+use Syntactic::Text::Patch;

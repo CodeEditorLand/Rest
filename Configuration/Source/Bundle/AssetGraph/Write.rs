@@ -17,7 +17,6 @@
 
 /// Write one asset graph as pretty JSON, only when its bytes changed.
 pub fn Fn(At:&Path, Graph:&Graph) -> Result<()> {
-
 	let Text = serde_json::to_string_pretty(Graph)
 		.map_err(|Each| anyhow!("asset graph serialise: {Each}"))?;
 

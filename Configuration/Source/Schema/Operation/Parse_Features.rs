@@ -2,14 +2,11 @@
 
 /// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
 pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -30,7 +27,6 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
 		0 => {
 			Err(format!(
 				"interface ILanguageFeaturesService not found in {}",
-
 				Path.display()
 			))
 		},
@@ -40,7 +36,6 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
 				"expected one interface ILanguageFeaturesService in {}, found \
 				 {}",
 				Path.display(),
-
 				Count
 			))
 		},
@@ -50,7 +45,6 @@ pub(crate) fn Fn(Text:&str, Path:&Path) -> Result<Interface, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -91,7 +85,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

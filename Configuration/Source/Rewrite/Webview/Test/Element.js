@@ -1,5 +1,4 @@
 function _createElement(element) {
-
 	element.sandbox.add(
 		"allow-scripts",
 

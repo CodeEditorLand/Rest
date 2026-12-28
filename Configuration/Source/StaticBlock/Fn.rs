@@ -8,7 +8,6 @@
 /// message when a found span lies outside the source or `Patch::Fn::Fn` refuses
 /// the edit.
 pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -21,9 +20,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
@@ -111,7 +108,6 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a reference span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -135,16 +131,17 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{ClassElement, Declaration, Statement},
-		SourceType,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{ClassElement, Declaration, Statement},
+			SourceType,
+		},
+		Traverse::Visit,
 	},
-	Traverse::Visit,
 };
-
-use Syntactic::Text::Patch as Patch;
 
 use super::{
 	Marker::Const as Marker,

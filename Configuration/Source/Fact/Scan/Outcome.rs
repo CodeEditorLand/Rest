@@ -15,7 +15,6 @@
 
 /// Every derived record and the coverage of the pass.
 pub struct Struct {
-
 	/// Declared service ids with side and dependents.
 	pub Services:Vec<Store::Contract::Service::Type>,
 

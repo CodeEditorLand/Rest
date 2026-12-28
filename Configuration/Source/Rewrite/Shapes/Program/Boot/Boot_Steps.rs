@@ -3,7 +3,6 @@
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 pub(crate) const Const:[Step; 6] = [
 	Step {
-
 		Find:Find::Module,
 
 		Place:Place::Prepend,
@@ -12,12 +11,9 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_Listeners,
 	},
-
 	Step {
-
 		Find:Find::Variable_Await_Call(
 			"configuration",
-
 			"resolveWindowConfiguration",
 		),
 
@@ -27,9 +23,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ResolveConfig,
 	},
-
 	Step {
-
 		Find:Find::Call_Statement("setupNLS"),
 
 		Place:Place::Before,
@@ -38,9 +32,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_Backfill,
 	},
-
 	Step {
-
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::Before,
@@ -49,9 +41,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ImportModule,
 	},
-
 	Step {
-
 		Find:Find::Variable_Await_Import("result"),
 
 		Place:Place::After,
@@ -60,9 +50,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Boot_ImportDone,
 	},
-
 	Step {
-
 		Find:Find::Member_Call_Statement("result", "main"),
 
 		Place:Place::Replace,
@@ -73,41 +61,40 @@ pub(crate) const Const:[Step; 6] = [
 	},
 ];
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Boot::{
-			Boot_Backfill::Const as Boot_Backfill,
-			Boot_ImportDone::Const as Boot_ImportDone,
-			Boot_ImportModule::Const as Boot_ImportModule,
-			Boot_Listeners::Const as Boot_Listeners,
-			Boot_Main::Const as Boot_Main,
-			Boot_ResolveConfig::Const as Boot_ResolveConfig,
-		},
-		Contract::{
-			Find::Enum as Find,
-			Place::Enum as Place,
-			Step::Struct as Step,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Boot::{
+		Boot_Backfill::Const as Boot_Backfill,
+		Boot_ImportDone::Const as Boot_ImportDone,
+		Boot_ImportModule::Const as Boot_ImportModule,
+		Boot_Listeners::Const as Boot_Listeners,
+		Boot_Main::Const as Boot_Main,
+		Boot_ResolveConfig::Const as Boot_ResolveConfig,
+	},
+	Contract::{
+		Find::Enum as Find,
+		Place::Enum as Place,
+		Step::Struct as Step,
+	},
+};

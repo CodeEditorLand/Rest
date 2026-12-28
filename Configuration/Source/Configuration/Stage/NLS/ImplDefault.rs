@@ -10,7 +10,6 @@
 //! - `OutputDir` is a plain string.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Inline:false,

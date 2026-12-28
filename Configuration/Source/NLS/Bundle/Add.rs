@@ -9,7 +9,6 @@
 //! - It does not recompute the digest; `Compute` seals it.
 
 impl Struct {
-
 	/// Add one entry.
 	pub fn Add(&mut self, Key:impl Into<String>, Value:impl Into<String>) {
 		self.Entries.push(Entry::Struct {
@@ -23,5 +22,4 @@ impl Struct {
 }
 
 use crate::NLS::Entry;
-
 use super::Struct;

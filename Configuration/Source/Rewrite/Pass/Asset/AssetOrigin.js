@@ -10,7 +10,6 @@ if (
 	globalThis.location &&
 	/^https?:$/.test(globalThis.location.protocol)
 ) {
-
 	const __LandPath = uri.path.replace(/\\/g, "/");
 
 	const __LandExtensionAt = __LandPath.indexOf("__LAND_ASSET_TREE__");

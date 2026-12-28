@@ -2,7 +2,6 @@
 /// with the extension owner and `Upstream` provider.
 #[test]
 pub fn Fn() {
-
 	let Manifest:serde_json::Value = serde_json::from_str(
 		r#"{
 			"contributes": {
@@ -19,18 +18,14 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Surface::Contribution::From(
 		&Manifest,
-
 		"publisher.demo",
-
 		"extensions/demo/package.json",
 	);
 
 	assert!(
 		Rows.iter()
 			.any(|Each| Each.Key == "publisher.demo:commands:land.hello"),
-
 		"the contributed command is a surface: {:?}",
-
 		Rows.iter().map(|Each| &Each.Key).collect::<Vec<_>>()
 	);
 
@@ -38,7 +33,6 @@ pub fn Fn() {
 		Rows.iter().any(|Each| {
 			Each.Key == "publisher.demo:configuration:land.enabled"
 		}),
-
 		"the configuration key is a surface"
 	);
 
@@ -48,7 +42,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

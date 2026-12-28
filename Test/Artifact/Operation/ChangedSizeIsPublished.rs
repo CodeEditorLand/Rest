@@ -1,7 +1,6 @@
 /// A source whose bytes changed is published over the destination.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Changed");
 
 	let Source = Root.join("source.js");
@@ -16,17 +15,13 @@ pub fn Fn() {
 
 	Published(Artifact::Operation::Fn::Fn(&[File(
 		&Source,
-
 		&Destination,
-
 		false,
-
 		true,
 	)]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the destination is read"),
-
 		"body and more"
 	);
 }

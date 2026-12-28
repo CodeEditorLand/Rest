@@ -33,12 +33,9 @@ pub fn From(
 
 	Relative:&str,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let Contributes = R!(Let_Some(
 		R!(Manifest |> Key("contributes") |> Objected),
-
 		Contributes,
-
 		{
 			return Vec::new();
 		}

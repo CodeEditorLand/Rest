@@ -2,7 +2,6 @@
 /// destination mtime.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("InlineSame");
 
 	let Destination = Root.join("Module.js");
@@ -30,12 +29,10 @@ pub fn Fn() {
 
 	assert_eq!(
 		Before,
-
 		std::fs::metadata(&Destination)
 			.expect("the destination exists")
 			.modified()
 			.expect("the destination has a time"),
-
 		"an identical inline body must not be rewritten"
 	);
 }

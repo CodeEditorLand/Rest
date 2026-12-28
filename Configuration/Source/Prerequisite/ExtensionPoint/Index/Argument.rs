@@ -11,7 +11,6 @@
 
 /// The name an argument would supply, if it is a literal or a member name.
 pub(crate) fn Fn(Value:&ast::Argument<'_>) -> String {
-
 	match Value {
 		ast::Argument::StringLiteral(Text) => {
 			R!(Text.value.as_str() |> Map(|Each| Each.to_string()) |> Default)

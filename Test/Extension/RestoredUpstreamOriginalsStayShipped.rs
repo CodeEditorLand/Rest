@@ -3,7 +3,6 @@
 /// Rest compile stage builds the upstream TypeScript originals.
 #[test]
 pub fn Fn() {
-
 	let Families = LibraryRest::Exclude::Family::Fn();
 
 	let BuiltIn = Families
@@ -17,27 +16,16 @@ pub fn Fn() {
 	// detectors and the PHP and npm language/task extensions.
 	let Restored = [
 		"ipynb",
-
 		"markdown-math",
-
 		"simple-browser",
-
 		"merge-conflict",
-
 		"search-result",
-
 		"vscode-test-resolver",
-
 		"github-authentication",
-
 		"github",
-
 		"grunt",
-
 		"jake",
-
 		"php-language-features",
-
 		"npm",
 	];
 
@@ -54,7 +42,6 @@ pub fn Fn() {
 
 		assert!(
 			!BuiltIn.Patterns.contains(&Pattern.as_str()),
-
 			"{Name} must not be in the BuiltIn exclusion family"
 		);
 
@@ -62,7 +49,6 @@ pub fn Fn() {
 
 		assert!(
 			Directory.is_dir(),
-
 			"{Name} must exist in the pinned upstream extensions tree"
 		);
 
@@ -77,19 +63,15 @@ pub fn Fn() {
 		// Every declared per-file `out/` entry compiles from its `src/` root.
 		for Entry in
 			[Row.Main.as_deref(), Row.Browser.as_deref()].into_iter().flatten()
-
 		{
 			if let Some((Source, _)) =
 				LibraryRest::Extension::Manifest::Roots::Fn(&Directory, Entry)
-
 			{
 				Checked += 1;
 
 				assert!(
 					Source.is_dir(),
-
 					"{Name} declares {Entry} but has no source root {}",
-
 					Source.display()
 				);
 			}
@@ -98,7 +80,6 @@ pub fn Fn() {
 
 	assert!(
 		Checked >= Restored.len(),
-
 		"every restored extension with an out/ entry must have a source root, \
 		 checked {Checked}"
 	);

@@ -503,9 +503,9 @@ graph LR
 | Path                                          | Protocol / Mechanism                                         | Use Case                                                                          |
 | --------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | [`Maintain`][Maintain] 💪🏻 → [`Rest`][Rest] ⛱️ | CLI invocation                                               | Build orchestration: `Rest Compile`, `Rest Server`, `Rest WorkbenchBundle`        |
-| [`Editor`][Editor] 💻 📄 → [`Rest`][Rest] ⛱️    | File-system read                                             | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions              |
-| [`Rest`][Rest] ⛱️ → `Target/Microsoft/VSCode` | File-system write                                            | The compiled tree [`Cocoon`][Cocoon] 🦋 loads and [`Sky`][Sky] 🌌 mounts            |
-| [`Rest`][Rest] ⛱️ → [`Sky`][Sky] 🌌            | `@codeeditorland/rest` + `land.rest.bundle.v1`               | [Sky][Sky] loads the compiled tree and the bundle manifest                        |
+| [`Editor`][Editor] 💻 📄 → [`Rest`][Rest] ⛱️  | File-system read                                             | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions              |
+| [`Rest`][Rest] ⛱️ → `Target/Microsoft/VSCode` | File-system write                                            | The compiled tree [`Cocoon`][Cocoon] 🦋 loads and [`Sky`][Sky] 🌌 mounts          |
+| [`Rest`][Rest] ⛱️ → [`Sky`][Sky] 🌌           | `@codeeditorland/rest` + `land.rest.bundle.v1`               | [Sky][Sky] loads the compiled tree and the bundle manifest                        |
 | [`Rest`][Rest] ⛱️ → [`Mountain`][Mountain] ⛰️ | Runtime RPCs (`file:read` / `file:write` / `extensions:get`) | The rewritten `FileProtocol` resolves VS Code scheme reads and writes             |
 | [`Rest`][Rest] ⛱️ → `Store` 🗃️                | Knowledge store (`LAND_STORE`) + `Model/*.md`                | Fact tables, projections and receipts                                             |
 | [`Rest`][Rest] ⛱️ → `OXC`                     | Direct call                                                  | `TypeScript`/`JavaScript` parsing, transformation and code generation (`0.163.0`) |
@@ -642,11 +642,11 @@ and script `TypeScript` with [Rest][Rest] ⛱️ as a library.
 | Consumer                    | How [Rest][Rest] ⛱️ Is Used                                                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
-| [**Cocoon**][Cocoon] 🦋      | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                      |
-| [**Sky**][Sky] 🌌            | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                           |
+| [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                      |
+| [**Sky**][Sky] 🌌           | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                           |
 | [**Mountain**][Mountain] ⛰️ | Supplies the runtime RPCs the rewritten tree calls (`file:read`, `file:write`, `extensions:get`); runs the compiled server tree and desktop shell.                                                |
-| [**Water**][Water] 💧        | Compiles probe and script `.ts` with [Rest][Rest] ⛱️ as a library through its `Compile` proc macro.                                                                                               |
-| [**Common**][Common] 🧑🏻‍🏭   | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                              |
+| [**Water**][Water] 💧       | Compiles probe and script `.ts` with [Rest][Rest] ⛱️ as a library through its `Compile` proc macro.                                                                                               |
+| [**Common**][Common] 🧑🏻‍🏭     | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                              |
 
 ---
 
@@ -785,25 +785,25 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 
 ### Key Dependencies 🧩
 
-| Crate                                                                                                                        | Purpose                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `oxc_allocator`, `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`                                              | The `TypeScript`/`JavaScript` compiler pipeline (`0.163.0`)            |
-| `oxc_ast`, `oxc_ast_visit`, `oxc_span`, `oxc_syntax`                                                                         | AST types, visitors and spans (`0.163.0`)                              |
-| `lightningcss`                                                                                                               | Stylesheet parse, transform and print                                  |
-| `rolldown`                                                                                                                   | Workbench bundle and explicit bundling                                 |
-| `rayon`                                                                                                                      | Parallel compilation across CPU cores                                  |
-| `tokio`                                                                                                                      | Async runtime for the CLI, the server build and live reload            |
-| `clap`                                                                                                                       | CLI argument parsing                                                   |
-| `notify`                                                                                                                     | File-system watch notifications                                        |
-| `walkdir`, `globset`, `regex`                                                                                                | Source discovery and include/exclude matching                          |
-| `serde`, `serde_json`                                                                                                        | Option, manifest and fact serialization                                |
-| `anyhow`, `tracing`, `tracing-subscriber`                                                                                    | Error reporting and diagnostics                                        |
-| `sha2`, `hex`                                                                                                                | Bundle manifest digests                                                |
-| `bbtree`, `Store`                                                                                                            | Workspace store for facts, projections and receipts                    |
+| Crate                                                                                                                      | Purpose                                                                |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `oxc_allocator`, `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`                                            | The `TypeScript`/`JavaScript` compiler pipeline (`0.163.0`)            |
+| `oxc_ast`, `oxc_ast_visit`, `oxc_span`, `oxc_syntax`                                                                       | AST types, visitors and spans (`0.163.0`)                              |
+| `lightningcss`                                                                                                             | Stylesheet parse, transform and print                                  |
+| `rolldown`                                                                                                                 | Workbench bundle and explicit bundling                                 |
+| `rayon`                                                                                                                    | Parallel compilation across CPU cores                                  |
+| `tokio`                                                                                                                    | Async runtime for the CLI, the server build and live reload            |
+| `clap`                                                                                                                     | CLI argument parsing                                                   |
+| `notify`                                                                                                                   | File-system watch notifications                                        |
+| `walkdir`, `globset`, `regex`                                                                                              | Source discovery and include/exclude matching                          |
+| `serde`, `serde_json`                                                                                                      | Option, manifest and fact serialization                                |
+| `anyhow`, `tracing`, `tracing-subscriber`                                                                                  | Error reporting and diagnostics                                        |
+| `sha2`, `hex`                                                                                                              | Bundle manifest digests                                                |
+| `bbtree`, `Store`                                                                                                          | Workspace store for facts, projections and receipts                    |
 | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Syntactic`, `Style` | Workspace substrates, assembly, lexemes and shared types               |
-| `tsrs_core`, `tsrs_execute`                                                                                                  | TypeScript declaration emission                                        |
-| `pem`, `rcgen`, `rustls`, `rustls-pki-types`, `tokio-rustls`                                                                 | Live-reload TLS                                                        |
-| `Console` (optional, `Console` feature)                                                                                      | Internal development/research console; never enabled by product builds |
+| `tsrs_core`, `tsrs_execute`                                                                                                | TypeScript declaration emission                                        |
+| `pem`, `rcgen`, `rustls`, `rustls-pki-types`, `tokio-rustls`                                                               | Live-reload TLS                                                        |
+| `Console` (optional, `Console` feature)                                                                                    | Internal development/research console; never enabled by product builds |
 
 ---
 
@@ -827,15 +827,15 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 
 [`Rest`][Rest] ⛱️ is designed to be compatible with:
 
-| Target                                         | Integration                                                                                  |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [**`Maintain`**][Maintain] 💪🏻                  | Invoked as a CLI/build step for compilation, tree build and workbench bundling               |
+| Target                                          | Integration                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [**`Maintain`**][Maintain] 💪🏻                   | Invoked as a CLI/build step for compilation, tree build and workbench bundling               |
 | **`Dependency/Microsoft/Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input                 |
 | [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced                                |
 | [**`Sky`**][Sky] 🌌                             | Resolves the product tree through the `@codeeditorland/rest` package and the bundle manifest |
-| [**`Mountain`**][Mountain] ⛰️                  | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell   |
+| [**`Mountain`**][Mountain] ⛰️                   | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell   |
 | [**`Water`**][Water] 💧                         | Compiles probe `TypeScript` with [Rest][Rest] ⛱️ as a library                                |
-| [**`Common`**][Common] 🧑🏻‍🏭                    | Shared trait implementations, telemetry and type definitions                                 |
+| [**`Common`**][Common] 🧑🏻‍🏭                       | Shared trait implementations, telemetry and type definitions                                 |
 
 ---
 

@@ -20,7 +20,6 @@
 //!   rather than guess.
 
 impl Struct {
-
 	/// Whether JSX is enabled for every file.
 	pub fn JSX(&self) -> bool { self.JSX }
 
@@ -30,7 +29,6 @@ impl Struct {
 			Some(Each) => {
 				matches!(
 					Each.as_str(),
-
 					"react"
 						| "react-jsx"
 						| "react-jsxdev"
@@ -68,28 +66,18 @@ mod Tests {
 	fn declared_jsx_spellings_enable_the_gate() {
 		for (Spelling, Expected) in [
 			("react", true),
-
 			("react-jsx", true),
-
 			("react-jsxdev", true),
-
 			("react-native", true),
-
 			("preserve", true),
-
 			("React", true),
-
 			("none", false),
-
 			("", false),
-
 			("unknown", false),
 		] {
 			assert_eq!(
 				Compiler::JSX_Declared(Some(Spelling)),
-
 				Expected,
-
 				"jsx={Spelling}"
 			);
 		}
@@ -158,7 +146,6 @@ mod Tests {
 
 		std::fs::write(
 			Source.join("tsconfig.base.json"),
-
 			"{\"compilerOptions\":{\"target\":\"es2022\",\"jsx\":\"react\"}}",
 		)
 		.expect("write tsconfig");

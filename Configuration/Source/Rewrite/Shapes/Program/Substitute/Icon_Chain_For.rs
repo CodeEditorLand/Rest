@@ -14,53 +14,45 @@ pub fn Fn(
 
 	File_Scheme:&str,
 ) -> String {
-
 	let App = Application.trim_start_matches('/');
 
 	Render(
 		&Live("Icon/Chain", Program!("Icon/Chain")),
-
 		"",
-
 		&[
 			("__LAND_SCHEME__", Scheme),
-
 			("__LAND_APP_ESCAPED__", App),
-
 			("__LAND_APPLICATION__", Application),
-
 			("__LAND_EXTENSION__", Extension),
-
 			("__LAND_FILE_SCHEME__", File_Scheme),
 		],
 	)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Boot::Live::Fn as Live,
-		Program,
-		Render::Render::Fn as Render,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Boot::Live::Fn as Live,
+	Program,
+	Render::Render::Fn as Render,
+};

@@ -3,7 +3,6 @@
 /// One fold rule: an export of one module becomes a literal at every read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The module specifier the import names (`./platform.js` or its tail).
 	pub Source:String,
 

@@ -13,7 +13,6 @@
 
 /// The relative specifier from `From` to `To`.
 pub(super) fn Fn(From:&str, To:&str) -> String {
-
 	let From_Parts:Vec<&str> =
 		From.split('/').filter(|Each| !Each.is_empty()).collect();
 
@@ -23,9 +22,7 @@ pub(super) fn Fn(From:&str, To:&str) -> String {
 	let mut Shared = 0usize;
 
 	while Shared < From_Parts.len()
-
 		&& Shared + 1 < To_Parts.len()
-
 		&& From_Parts[Shared] == To_Parts[Shared]
 	{
 		Shared += 1;

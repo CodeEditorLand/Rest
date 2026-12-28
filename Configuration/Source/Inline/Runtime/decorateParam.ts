@@ -27,7 +27,6 @@ export default function _decorateParam(
 
 	decorator: ParameterDecorator,
 ): (target: unknown, key?: string | symbol) => void {
-
 	return function (target: unknown, key?: string | symbol): void {
 		decorator(target, key, paramIndex);
 	};

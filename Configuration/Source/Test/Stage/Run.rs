@@ -61,7 +61,6 @@ pub async fn Fn(
 
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
-
 	let Target = Paths.Target.to_string();
 
 	let Dependency = Paths.Dependency.to_string();
@@ -91,7 +90,6 @@ fn Blocking(
 
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
-
 	crate::Test::Build::Run::Fn(
 		Target, Dependency, Out_Dir, Source_Dir, Config,
 	)?;

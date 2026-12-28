@@ -7,7 +7,6 @@ pub(crate) fn Fn(
 
 	ExtHost:&Path,
 ) -> Result<(Vec<Interface>, Vec<Method>), String> {
-
 	let FeaturesText =
 		Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
 			format!("{}: {}", LanguageFeatures.display(), Error)
@@ -24,7 +23,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -65,7 +63,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

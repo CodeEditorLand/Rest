@@ -2,12 +2,9 @@
 /// marker.
 #[test]
 pub fn Fn() {
-
 	match Rewrite::Resource::OutputFolder::Fn(concat!(
 		"this.outputFolderCreationPromise = this.fileService.createFolder(\n",
-
 		"    this.outputLocation,\n",
-
 		").then(() => undefined);\n",
 	)) {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {

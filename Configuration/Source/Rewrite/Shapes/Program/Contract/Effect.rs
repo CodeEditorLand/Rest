@@ -3,7 +3,6 @@
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The programs were placed; the module's new text.
 	Rewritten(String),
 
@@ -16,23 +15,24 @@ pub enum Enum {
 
 pub mod Of;
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
-
-use Syntactic::Text::Patch as Patch;

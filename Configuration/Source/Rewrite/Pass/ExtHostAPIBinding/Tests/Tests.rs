@@ -5,7 +5,6 @@ const Interceptor:&str = "vs/workbench/api/common/extHostRequireInterceptor.js";
 const Service:&str = "vs/workbench/api/node/extHostExtensionService.js";
 
 fn Fixture() -> tempfile::TempDir {
-
 	let Dir = tempfile::tempdir().expect("tempdir");
 
 	for (Path, Text) in [(Interceptor, INTERCEPTOR), (Service, SERVICE)] {
@@ -21,7 +20,6 @@ fn Fixture() -> tempfile::TempDir {
 
 #[test]
 fn Rewrites_Both_Modules_Once_And_Is_Idempotent() {
-
 	let Dir = Fixture();
 
 	let First = super::Files::Fn(Dir.path(), false);
@@ -55,20 +53,17 @@ fn Rewrites_Both_Modules_Once_And_Is_Idempotent() {
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Interceptor)).expect("read"),
-
 		A
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Service)).expect("read"),
-
 		B
 	);
 }
 
 #[test]
 fn Skip_Leaves_Both_Modules_Untouched() {
-
 	let Dir = Fixture();
 
 	let Report = super::Files::Fn(Dir.path(), true);
@@ -77,14 +72,12 @@ fn Skip_Leaves_Both_Modules_Untouched() {
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Interceptor)).expect("read"),
-
 		INTERCEPTOR
 	);
 }
 
 #[test]
 fn Rewritten_JavaScript_Parses() {
-
 	let Dir = Fixture();
 
 	let Report = super::Files::Fn(Dir.path(), false);
@@ -93,7 +86,6 @@ fn Rewritten_JavaScript_Parses() {
 
 	for (Name, Path) in [
 		("extHostRequireInterceptor.js", Interceptor),
-
 		("extHostExtensionService.js", Service),
 	] {
 		let Text =
@@ -106,7 +98,6 @@ fn Rewritten_JavaScript_Parses() {
 
 		assert!(
 			!Parsed.diagnostics.has_errors(),
-
 			"{Name} parses after the rewrite"
 		);
 	}
@@ -114,7 +105,6 @@ fn Rewritten_JavaScript_Parses() {
 
 #[test]
 fn Missing_Pair_Or_Anchor_Is_Refused_Without_Writing() {
-
 	let Dir = Fixture();
 
 	std::fs::write(Dir.path().join(Service), "export const changed = true;\n")
@@ -128,14 +118,12 @@ fn Missing_Pair_Or_Anchor_Is_Refused_Without_Writing() {
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Interceptor)).expect("read"),
-
 		INTERCEPTOR
 	);
 }
 
 #[test]
 fn Canonical_Editor_Fix_Is_Accepted_As_Already_Applied() {
-
 	let Dir = tempfile::tempdir().expect("tempdir");
 
 	for (Path, Text) in
@@ -158,13 +146,11 @@ fn Canonical_Editor_Fix_Is_Accepted_As_Already_Applied() {
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Interceptor)).expect("read"),
-
 		CANONICAL_INTERCEPTOR
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Dir.path().join(Service)).expect("read"),
-
 		CANONICAL_SERVICE
 	);
 }
@@ -175,7 +161,6 @@ fn Canonical_Editor_Fix_Is_Accepted_As_Already_Applied() {
 /// upstream source fix from silently disappearing again.
 #[test]
 fn Editor_Source_Carries_Shared_Package_API_Attribution() {
-
 	let Editor = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api",
 	);
@@ -191,46 +176,31 @@ fn Editor_Source_Carries_Shared_Package_API_Attribution() {
 
 	for Token in [
 		"export function setLoadingExtension(",
-
 		"export function takeApiBoundPackages(",
-
 		"let loadingExtension",
-
 		"apiBoundPackages = new Set",
-
 		"function packageRoot(",
-
 		"if (!ext && loadingExtension)",
-
 		"apiBoundPackages.add(root);",
-
 		"this._apiFactory(nullExtensionDescription, this._extensionRegistry, this._configProvider)",
 	] {
 		assert!(
 			Interceptor_Source.contains(Token),
-
 			"Editor extHostRequireInterceptor.ts lost shared-package API attribution token: {Token}"
 		);
 	}
 
 	for Token in [
 		"setLoadingExtension, takeApiBoundPackages",
-
 		"this._releaseApiBoundSharedModules();",
-
 		"setLoadingExtension(extension ?? undefined);",
-
 		"setLoadingExtension(undefined);",
-
 		"private _releaseApiBoundSharedModules(): void",
-
 		"const roots = takeApiBoundPackages();",
-
 		"delete require.cache[file];",
 	] {
 		assert!(
 			Service_Source.contains(Token),
-
 			"Editor extHostExtensionService.ts lost shared-package API attribution token: {Token}"
 		);
 	}

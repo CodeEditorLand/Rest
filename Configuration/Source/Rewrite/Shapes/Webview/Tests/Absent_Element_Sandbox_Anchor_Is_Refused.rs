@@ -2,7 +2,6 @@
 
 #[test]
 fn Absent_Element_Sandbox_Anchor_Is_Refused() {
-
 	let Broken =
 		Element.replace("element.sandbox.add(", "element.sandbox.missing(");
 

@@ -2,7 +2,6 @@
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
 pub(crate) const Const:[Step; 1] = [Step {
-
 	Find:Find::Method("getValue"),
 
 	Place:Place::Before,
@@ -12,34 +11,33 @@ pub(crate) const Const:[Step; 1] = [Step {
 	Program:Configuration_Overlay,
 }];
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Configure::Configuration_Overlay::Const as Configuration_Overlay,
-		Contract::{
-			Find::Enum as Find,
-			Place::Enum as Place,
-			Step::Struct as Step,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Configure::Configuration_Overlay::Const as Configuration_Overlay,
+	Contract::{
+		Find::Enum as Find,
+		Place::Enum as Place,
+		Step::Struct as Step,
+	},
+};

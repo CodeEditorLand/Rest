@@ -3,50 +3,45 @@
 /// The module-worker bootstrap for one entry and script list (from
 /// `Worker/ModuleBootstrap.ts`).
 pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
-
 	let Lines = Script_Lines(
 		&Live("Worker/ModuleImport", Program!("Worker/ModuleImport")),
-
 		Entry,
-
 		Scripts,
 	);
 
 	Fill_Scripts(
 		&Live("Worker/ModuleBootstrap", Program!("Worker/ModuleBootstrap")),
-
 		&Lines,
 	)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Boot::Live::Fn as Live,
-		Program,
-		Render::{
-			Fill_Scripts::Fn as Fill_Scripts,
-			Script_Lines::Fn as Script_Lines,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Boot::Live::Fn as Live,
+	Program,
+	Render::{
+		Fill_Scripts::Fn as Fill_Scripts,
+		Script_Lines::Fn as Script_Lines,
+	},
+};

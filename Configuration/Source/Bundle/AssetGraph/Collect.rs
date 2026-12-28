@@ -22,7 +22,6 @@
 
 /// Walk `Root` and build the static asset graph.
 pub fn Fn(Root:&Path, Hash:fn(&str) -> bool) -> Result<Graph> {
-
 	if !Root.is_dir() {
 		bail!("asset graph root is not a directory: {}", Root.display());
 	}
@@ -82,7 +81,6 @@ pub fn Fn(Root:&Path, Hash:fn(&str) -> bool) -> Result<Graph> {
 
 /// Build the graph from already-hashed manifest rows without re-reading bytes.
 pub fn From_Files(Files:&[File]) -> Graph {
-
 	let Nodes = Files
 		.iter()
 		.map(|Each| {
@@ -108,7 +106,6 @@ pub fn From_Files(Files:&[File]) -> Graph {
 }
 
 impl Graph {
-
 	/// Fold sorted nodes into a graph with its count, byte total and digest.
 	fn Assemble(mut Nodes:Vec<Node>) -> Self {
 		Nodes.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
@@ -138,5 +135,4 @@ use std::path::Path;
 use anyhow::{Result, anyhow, bail};
 
 use super::Model::{Graph, Node};
-
 use crate::Bundle::Manifest::Model::File::Struct as File;

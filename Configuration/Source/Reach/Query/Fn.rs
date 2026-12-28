@@ -2,7 +2,6 @@
 
 /// Report how much of the tree the entries reach.
 pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
-
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (Seen, Unresolved) = Reachable(&Base, Entries);
@@ -20,7 +19,6 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		.filter_map(|Each| Each.ok())
 		.filter(|Entry| {
 			Entry.file_type().is_file()
-
 				&& crate::Classify::Extension::Fn(Entry.path()) == Some("js")
 		})
 		.map(|Entry| Entry.path().to_path_buf())
@@ -54,13 +52,9 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 		"reach\t{}/{} modules, {:.1}/{:.1} MB reachable, {} relative \
 		 specifier(s) unresolved",
 		Reached,
-
 		Total,
-
 		ReachedBytes as f64 / 1_048_576.0,
-
 		TotalBytes as f64 / 1_048_576.0,
-
 		Unresolved
 	);
 
@@ -70,9 +64,7 @@ pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-
 use rayon::prelude::*;
 
 use crate::Layout;
-
 use super::Reachable::Fn as Reachable;

@@ -1,6 +1,5 @@
 /// Write one fixture module.
 pub fn Fn(Root:&Path, Module:&str, Text:&str) {
-
 	let Path = Root.join(Module);
 
 	std::fs::create_dir_all(Path.parent().expect("the module has a directory"))

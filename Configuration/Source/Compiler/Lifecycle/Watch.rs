@@ -53,7 +53,6 @@ pub async fn Fn(
 
 	Options:Configuration::Request::Compile::Struct,
 ) -> anyhow::Result<()> {
-
 	let (Send, Receive) = mpsc::channel(Delivery::Capacity::Const);
 
 	let Pending = Delivery::Pending::Struct::Fn();
@@ -72,7 +71,6 @@ pub async fn Fn(
 				Delivery.Deliver(Result);
 			}
 		},
-
 		notify::Config::default(),
 	);
 
@@ -86,7 +84,6 @@ pub async fn Fn(
 		Err(Cause) => {
 			tracing::warn!(
 				"Watch: native watcher unavailable ({Cause}); polling {}",
-
 				Root.display()
 			);
 
@@ -223,7 +220,6 @@ mod Test {
 
 		assert!(
 			Delivery.Lost(),
-
 			"a delivery to a gone consumer was not reported"
 		);
 
@@ -236,23 +232,17 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
-
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Request::Compile::Struct::default(),
-
 					&Actual::Struct,
 				),
 			)
 			.await
 			.expect("the watcher kept running after its consumer went away")
 			.is_ok(),
-
 			"a gone consumer was reported as a failed watcher"
 		);
 	}
@@ -278,13 +268,9 @@ mod Test {
 
 		let Running = tokio::spawn(Loop::Fn(
 			Receive,
-
 			Pending,
-
 			Stop.clone(),
-
 			crate::Configuration::Request::Compile::Struct::default(),
-
 			&Actual::Struct,
 		));
 
@@ -341,16 +327,11 @@ mod Test {
 			tokio::join!(
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Request::Compile::Struct::default(),
-
 					&Broken,
 				),
-
 				Driver,
 			)
 		})
@@ -359,15 +340,12 @@ mod Test {
 
 		assert!(
 			Ended.is_ok(),
-
 			"the watcher ended on a compile error: {Ended:?}"
 		);
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
-
 			vec!["First.ts".to_string(), "Second.ts".to_string()],
-
 			"the watcher stopped listening after a failed rebuild"
 		);
 
@@ -377,7 +355,6 @@ mod Test {
 		assert!(
 			Reported.contains("First.ts")
 				&& Reported.contains("Unexpected token."),
-
 			"the failed rebuild was not reported: {Reported:?}"
 		);
 	}
@@ -412,23 +389,17 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
-
 				Loop::Fn(
 					Receive,
-
 					Pending,
-
 					Stop.clone(),
-
 					crate::Configuration::Request::Compile::Struct::default(),
-
 					&Unrunnable,
 				),
 			)
 			.await
 			.expect("the watcher kept running although its build cannot run")
 			.is_err(),
-
 			"a build that cannot run was reported as a healthy stop"
 		);
 
@@ -437,7 +408,6 @@ mod Test {
 
 		assert!(
 			Reported.contains("stopping the watcher"),
-
 			"the failed build was not reported: {Reported:?}"
 		);
 	}
@@ -471,7 +441,6 @@ mod Test {
 
 		assert!(
 			!Delivery.Lost(),
-
 			"an overflow was reported as a lost consumer"
 		);
 
@@ -489,13 +458,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Receive,
-
 				Pending,
-
 				TaskStop,
-
 				crate::Configuration::Request::Compile::Struct::default(),
-
 				Builder.as_ref(),
 			)
 			.await
@@ -519,9 +484,7 @@ mod Test {
 
 		assert!(
 			Waited.is_ok(),
-
 			"the coalesced burst did not rebuild every file: {:?}",
-
 			Seen.lock().unwrap()
 		);
 
@@ -534,9 +497,7 @@ mod Test {
 
 		assert_eq!(
 			Seen.len(),
-
 			Expected,
-
 			"a file was rebuilt twice or lost: {Seen:?}"
 		);
 
@@ -557,7 +518,6 @@ mod Test {
 
 		assert!(
 			Delivery::Trigger::Fn(&Create),
-
 			"a created .ts file must trigger a rebuild"
 		);
 
@@ -569,7 +529,6 @@ mod Test {
 
 		assert!(
 			Delivery::Trigger::Fn(&Rename),
-
 			"a renamed .ts file must trigger a rebuild"
 		);
 
@@ -581,13 +540,11 @@ mod Test {
 
 		assert!(
 			!Delivery::Trigger::Fn(&Remove),
-
 			"a removed file must not trigger a rebuild"
 		);
 
 		assert!(
 			!Delivery::Trigger::Fn(&Event().expect("untyped event")),
-
 			"an untyped event must not trigger a rebuild"
 		);
 	}
@@ -629,7 +586,6 @@ mod Test {
 
 		Renamed.paths = vec![
 			Directory.path().join("Gone.ts"),
-
 			Directory.path().join("AlsoGone.ts"),
 		];
 
@@ -642,13 +598,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Receive,
-
 				Pending,
-
 				TaskStop,
-
 				crate::Configuration::Request::Compile::Struct::default(),
-
 				Builder.as_ref(),
 			)
 			.await
@@ -679,9 +631,7 @@ mod Test {
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
-
 			vec![File.to_string_lossy().to_string()],
-
 			"only the existing created file is rebuilt"
 		);
 	}
@@ -696,7 +646,6 @@ mod Test {
 	use tokio::{sync::Notify, time::timeout};
 
 	use super::{Actual, Delivery, Loop, Rebuild};
-
 	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 }
 

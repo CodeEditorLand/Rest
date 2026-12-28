@@ -4,6 +4,7 @@
 pub(crate) const Const:&str =
 	crate::Rewrite::Macro::Script::Script!("Strip/Loader");
 
-use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement};
-
-use Syntactic::Text::Patch as Patch;
+use Syntactic::{
+	Text::Patch,
+	TypeScript::Oxc::{Allocator, Ast::ast::Statement},
+};

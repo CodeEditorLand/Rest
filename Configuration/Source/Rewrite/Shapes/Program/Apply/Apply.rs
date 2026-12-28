@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::Struct>,
 ) -> Option<Effect> {
-
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
@@ -26,7 +25,6 @@ pub fn Fn(
 
 			let Pairs:[(&str, &str); 2] = [
 				(Values[0].0, Values[0].1.as_str()),
-
 				(Values[1].0, Values[1].1.as_str()),
 			];
 
@@ -37,32 +35,31 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Apply::Fn_Values::Fn as Fn_Values,
-		Configure::Drag::Fn as Drag,
-		Contract::{Effect::Enum as Effect, Sets::Const as Sets},
-		Fn as Sibling_Fn,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Apply::Fn_Values::Fn as Fn_Values,
+	Configure::Drag::Fn as Drag,
+	Contract::{Effect::Enum as Effect, Sets::Const as Sets},
+	Fn as Sibling_Fn,
+};

@@ -13,7 +13,6 @@
 //! - Only direct members of a named interface or class are attributed to it.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -29,7 +28,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_class(&mut self, It:&Class<'a>) {
 		let Prev = std::mem::replace(
 			&mut self.Service,
-
 			R!(It
 			.id
 			.as_ref()

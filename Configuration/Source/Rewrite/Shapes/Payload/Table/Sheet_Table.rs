@@ -3,7 +3,6 @@
 /// The stylesheet payload table.
 pub(crate) const Const:[Sheet; 2] = [
 	Sheet {
-
 		Name:"EditorGPULayer",
 
 		Owns:Editor_Owns,
@@ -12,9 +11,7 @@ pub(crate) const Const:[Sheet; 2] = [
 
 		Text:Editor_GPU,
 	},
-
 	Sheet {
-
 		Name:"TerminalGPULayer",
 
 		Owns:Terminal_Owns,

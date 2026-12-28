@@ -1,7 +1,6 @@
 /// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 pub fn Fn() {
-
 	match Rewrite::Resource::Icon::Fn(
 		"static fromStorageData(storageService) {\n\
 		 \tconst input = storageService.get(FileIconThemeData.STORAGE_KEY, StorageScope.PROFILE);\n\

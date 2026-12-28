@@ -14,7 +14,6 @@
 /// The key of a localization call: a string literal, or an object literal with
 /// a string-literal `key` property (`{ key, comment }`).
 pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
-
 	match Argument {
 		Argument::StringLiteral(Each) => {
 			Each.value.as_str().map(|Each| Key::Name(Each.to_string()))

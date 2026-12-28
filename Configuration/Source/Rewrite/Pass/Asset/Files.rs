@@ -8,7 +8,6 @@
 /// immediately before that statement through `Patch`. No literal source-text
 /// anchor or `str::replacen` is used.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -27,9 +26,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Text,
-
 		"vs/base/common/network.js",
 	);
 
@@ -65,7 +62,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	// substituted here.
 	let Guard = format!(
 		"{}\n\t\t",
-
 		include_str!("AssetOrigin.js")
 			.replace("__LAND_ASSET_MARKER__", Marker)
 			.replace("__LAND_ASSET_TREE__", Tree)
@@ -77,7 +73,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Ok(Next) = Patch::Fn::Fn(
 		&Text,
-
 		&[Patch::Edit::Struct {
 			End:Start,
 
@@ -99,12 +94,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Finder {
-
 	Found:Option<usize>,
 }
 
 impl<'a> Visit<'a> for Finder {
-
 	fn visit_if_statement(
 		&mut self,
 
@@ -119,7 +112,6 @@ impl<'a> Visit<'a> for Finder {
 }
 
 fn Is_File_Scheme_Test(Expr:&Expression) -> bool {
-
 	let Expression::LogicalExpression(Logical) = Expr else {
 		return false;
 	};
@@ -137,12 +129,10 @@ fn Is_File_Scheme_Test(Expr:&Expression) -> bool {
 	}
 
 	Member_Is(&Binary.left, "uri", "scheme")
-
 		&& Member_Is(&Binary.right, "Schemas", "file")
 }
 
 fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
-
 	let Expression::StaticMemberExpression(Member) = Expr else {
 		return false;
 	};
@@ -156,25 +146,24 @@ fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Expression, IfStatement},
-		GetSpan,
-		Syntax::operator::{BinaryOperator, LogicalOperator},
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Pass::Asset::{
-		Marker::Const as Marker,
-		Mount::Const as Mount,
-		Report::Struct as Report,
-		Tree::Const as Tree,
-		User::Const as User,
-		UserMount::Const as UserMount,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Expression, IfStatement},
+			GetSpan,
+			Syntax::operator::{BinaryOperator, LogicalOperator},
+		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Pass::Asset::{
+	Marker::Const as Marker,
+	Mount::Const as Mount,
+	Report::Struct as Report,
+	Tree::Const as Tree,
+	User::Const as User,
+	UserMount::Const as UserMount,
+};

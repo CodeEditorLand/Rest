@@ -2,7 +2,6 @@
 /// `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"const a = new \
@@ -13,14 +12,11 @@ pub fn Fn() {
 			"const c = new SharedProcessService(this.configuration.windowId, \
 			 logService);\n",
 			"const d = new FileService(logService);\n",
-
 			"const [{ configurationService, agentsModeService }, \
 			 storageService] = await Promise.all([]);\n",
 			"const workbench = new Workbench();\n",
 		),
-
 		Rewrite::Shapes::Program::Marker::Checkpoint_Marker::Const,
-
 		Rewrite::Shapes::Program::Checkpoint::Checkpoint::Fn(),
 	) {
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
@@ -39,12 +35,9 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			&Out,
-
 			Rewrite::Shapes::Program::Marker::Checkpoint_Marker::Const,
-
 			Rewrite::Shapes::Program::Checkpoint::Checkpoint::Fn()
 		),
-
 		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
 	);
 }

@@ -21,7 +21,6 @@ pub mod Fn;
 
 /// The numbers one build reports.
 pub struct Struct {
-
 	/// Files compiled without a diagnostic.
 	pub Count:usize,
 

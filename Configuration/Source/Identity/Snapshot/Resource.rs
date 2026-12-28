@@ -1,7 +1,6 @@
 //! # Identity::Snapshot::Resource: the handle for a resource identity
 
 impl Snapshot {
-
 	/// The handle for a resource identity.
 	pub fn Resource(&mut self, Name:&str) -> ResourceID {
 		ResourceID(self.Resource.ID(Name))
@@ -9,5 +8,4 @@ impl Snapshot {
 }
 
 use super::Struct as Snapshot;
-
 use crate::Identity::ResourceID::Struct as ResourceID;

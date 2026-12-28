@@ -21,10 +21,8 @@
 /// another directory name; the extension resolves the placed name, so the
 /// placement has to honour the alias instead of a hardcoded pair.
 pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
-
 	let Some(Parsed) =
 		crate::Modules::Manifest::Read_At(Path::new(Paths.Dependency))
-
 	else {
 		return Vec::new();
 	};
@@ -33,7 +31,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<(String, String)> {
 
 	for Section in ["dependencies", "devDependencies"] {
 		let Some(Map) = crate::Modules::Manifest::Object(&Parsed, Section)
-
 		else {
 			continue;
 		};

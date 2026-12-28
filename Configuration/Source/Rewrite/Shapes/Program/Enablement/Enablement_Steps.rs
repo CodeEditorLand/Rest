@@ -5,7 +5,6 @@
 /// (`get`/`getBoolean`/`getNumber`/`getObject`), one set over one module.
 pub(crate) const Const:[Step; 6] = [
 	Step {
-
 		Find:Find::Method("store"),
 
 		Place:Place::Before,
@@ -14,9 +13,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Store,
 	},
-
 	Step {
-
 		Find:Find::Method("remove"),
 
 		Place:Place::Before,
@@ -25,9 +22,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Remove,
 	},
-
 	Step {
-
 		Find:Find::Method("get"),
 
 		Place:Place::Before,
@@ -36,9 +31,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_Get,
 	},
-
 	Step {
-
 		Find:Find::Method("getBoolean"),
 
 		Place:Place::Before,
@@ -47,9 +40,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_GetBoolean,
 	},
-
 	Step {
-
 		Find:Find::Method("getNumber"),
 
 		Place:Place::Before,
@@ -58,9 +49,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Enablement_GetNumber,
 	},
-
 	Step {
-
 		Find:Find::Method("getObject"),
 
 		Place:Place::Before,
@@ -71,41 +60,40 @@ pub(crate) const Const:[Step; 6] = [
 	},
 ];
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Contract::{
-			Find::Enum as Find,
-			Place::Enum as Place,
-			Step::Struct as Step,
-		},
-		Enablement::{
-			Enablement_Get::Const as Enablement_Get,
-			Enablement_GetBoolean::Const as Enablement_GetBoolean,
-			Enablement_GetNumber::Const as Enablement_GetNumber,
-			Enablement_GetObject::Const as Enablement_GetObject,
-			Enablement_Remove::Const as Enablement_Remove,
-			Enablement_Store::Const as Enablement_Store,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Contract::{
+		Find::Enum as Find,
+		Place::Enum as Place,
+		Step::Struct as Step,
+	},
+	Enablement::{
+		Enablement_Get::Const as Enablement_Get,
+		Enablement_GetBoolean::Const as Enablement_GetBoolean,
+		Enablement_GetNumber::Const as Enablement_GetNumber,
+		Enablement_GetObject::Const as Enablement_GetObject,
+		Enablement_Remove::Const as Enablement_Remove,
+		Enablement_Store::Const as Enablement_Store,
+	},
+};

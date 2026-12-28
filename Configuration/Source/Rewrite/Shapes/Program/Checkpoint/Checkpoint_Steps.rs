@@ -4,7 +4,6 @@
 /// `workbench/electron-browser/desktop.main.js`.
 pub(crate) const Const:[Step; 6] = [
 	Step {
-
 		Find:Find::New_Expression("ElectronIPCMainProcessService"),
 
 		Place:Place::Wrap,
@@ -13,9 +12,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP1,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
 		Place:Place::Wrap,
@@ -24,9 +21,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP2,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("SharedProcessService"),
 
 		Place:Place::Wrap,
@@ -35,9 +30,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP3,
 	},
-
 	Step {
-
 		Find:Find::New_Expression("FileService"),
 
 		Place:Place::Wrap,
@@ -46,9 +39,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_CP4,
 	},
-
 	Step {
-
 		Find:Find::Variable_Promise("agentsModeService"),
 
 		Place:Place::Before,
@@ -57,9 +48,7 @@ pub(crate) const Const:[Step; 6] = [
 
 		Program:Checkpoint_PromiseAll,
 	},
-
 	Step {
-
 		Find:Find::Variable_New("workbench", "Workbench"),
 
 		Place:Place::Before,
@@ -70,41 +59,40 @@ pub(crate) const Const:[Step; 6] = [
 	},
 ];
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Checkpoint::{
-			Checkpoint_CP1::Const as Checkpoint_CP1,
-			Checkpoint_CP2::Const as Checkpoint_CP2,
-			Checkpoint_CP3::Const as Checkpoint_CP3,
-			Checkpoint_CP4::Const as Checkpoint_CP4,
-			Checkpoint_PromiseAll::Const as Checkpoint_PromiseAll,
-			Checkpoint_Workbench::Const as Checkpoint_Workbench,
-		},
-		Contract::{
-			Find::Enum as Find,
-			Place::Enum as Place,
-			Step::Struct as Step,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Checkpoint::{
+		Checkpoint_CP1::Const as Checkpoint_CP1,
+		Checkpoint_CP2::Const as Checkpoint_CP2,
+		Checkpoint_CP3::Const as Checkpoint_CP3,
+		Checkpoint_CP4::Const as Checkpoint_CP4,
+		Checkpoint_PromiseAll::Const as Checkpoint_PromiseAll,
+		Checkpoint_Workbench::Const as Checkpoint_Workbench,
+	},
+	Contract::{
+		Find::Enum as Find,
+		Place::Enum as Place,
+		Step::Struct as Step,
+	},
+};

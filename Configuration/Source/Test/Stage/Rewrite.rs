@@ -54,7 +54,6 @@ pub fn Outputs(
 
 	Defines:&[crate::Define::Rule::Struct],
 ) -> anyhow::Result<usize> {
-
 	let mut Rewritten = 0usize;
 
 	for Output in Outputs {
@@ -65,7 +64,6 @@ pub fn Outputs(
 		let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test rewrite: cannot read {}: {Cause}",
-
 				Path.display()
 			)
 		})?;
@@ -102,7 +100,6 @@ pub fn Outputs(
 					std::fs::write(&Path, &Next).map_err(|Cause| {
 						anyhow::anyhow!(
 							"test rewrite: cannot write {}: {Cause}",
-
 							Path.display()
 						)
 					})?;
@@ -131,7 +128,6 @@ pub fn Fn(
 
 	Compiled:&[super::Compile::Compiled],
 ) -> anyhow::Result<usize> {
-
 	let Targets:Vec<String> =
 		Compiled.iter().map(|Each| Each.Output.clone()).collect();
 
@@ -146,7 +142,6 @@ pub fn With_Defines(
 
 	Defines:&[crate::Define::Rule::Struct],
 ) -> anyhow::Result<usize> {
-
 	let Targets:Vec<String> =
 		Compiled.iter().map(|Each| Each.Output.clone()).collect();
 

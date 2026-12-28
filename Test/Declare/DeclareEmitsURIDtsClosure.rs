@@ -1,14 +1,12 @@
 /// `tsrs` emits the `uri.d.ts` closure beside the compiled module.
 #[test]
 pub fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Source = Root.join("../../Dependency/Microsoft/Dependency/Editor/src");
 
 	assert!(
 		Source.join("vs/base/common/uri.ts").is_file(),
-
 		"the pinned Editor source has vs/base/common/uri.ts"
 	);
 
@@ -19,7 +17,6 @@ pub fn Fn() {
 
 	assert!(
 		LibraryRest::Declare::Fn::Fn(&Out, &Source).expect("declares") >= 1,
-
 		"at least one declaration file is emitted"
 	);
 
@@ -31,7 +28,6 @@ pub fn Fn() {
 		std::fs::read_to_string(&URI)
 			.expect("uri.d.ts reads")
 			.contains("export declare class URI"),
-
 		"uri.d.ts declares the URI class"
 	);
 

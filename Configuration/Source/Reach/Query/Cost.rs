@@ -19,7 +19,6 @@ pub fn Fn(
 
 	Entries:&[&str],
 ) -> Result<()> {
-
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(&Base, Entries);
@@ -42,11 +41,8 @@ pub fn Fn(
 
 	println!(
 		"feature	{} entr(ies) own {} module(s), {:.1} MB",
-
 		Feature.len(),
-
 		Lost.len(),
-
 		Bytes as f64 / 1_048_576.0
 	);
 
@@ -58,5 +54,4 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 
 use crate::Layout;
-
 use super::Reachable::Fn as Reachable;

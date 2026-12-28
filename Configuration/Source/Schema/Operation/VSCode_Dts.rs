@@ -2,7 +2,6 @@
 
 /// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
 pub(crate) fn Fn(ExtHost:&Path) -> Result<PathBuf, String> {
-
 	let Source = ExtHost.ancestors().nth(5).ok_or_else(|| {
 		format!("cannot derive vscode.d.ts from {}", ExtHost.display())
 	})?;
@@ -13,7 +12,6 @@ pub(crate) fn Fn(ExtHost:&Path) -> Result<PathBuf, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -54,5 +52,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

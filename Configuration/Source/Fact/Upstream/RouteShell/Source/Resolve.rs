@@ -13,7 +13,6 @@
 
 /// Resolve a relative Sky path against the current directory.
 pub fn Fn(Sky:&Path) -> Result<PathBuf, String> {
-
 	if Sky.is_absolute() {
 		return Ok(Sky.to_path_buf());
 	}

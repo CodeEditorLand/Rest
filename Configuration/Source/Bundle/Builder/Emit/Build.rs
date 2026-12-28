@@ -13,7 +13,6 @@
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop.
 
 impl Struct {
-
 	/// Build the bundle according to the configured mode.
 	pub fn Build(&mut self) -> anyhow::Result<Outcome::Struct> {
 		std::fs::create_dir_all(&self.Config.OutputDir)?;
@@ -31,5 +30,4 @@ impl Struct {
 }
 
 use crate::Bundle::{Mode, Outcome};
-
 use super::super::Struct;

@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Gaps:&mut Vec<Gap>,
 ) {
-
 	match Surface.Names.contains(Name) {
 		true => {},
 
@@ -31,7 +30,6 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

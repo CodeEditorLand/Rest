@@ -9,7 +9,6 @@
 //! - It does not consume the slot; `Take` does.
 
 impl Pending {
-
 	/// Wait until `Coalesce` stores an event.
 	pub(crate) async fn Wait(&self) { self.Wake.notified().await; }
 }

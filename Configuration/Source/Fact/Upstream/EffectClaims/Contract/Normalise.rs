@@ -14,7 +14,6 @@
 /// Fold a claim or wire into one comparison spelling: lowercase, with `.`
 /// and `:` both treated as the wire separator.
 pub fn Fn(Wire:&str) -> String {
-
 	Wire.chars()
 		.map(|Each| {
 			match Each {

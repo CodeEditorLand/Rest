@@ -1,7 +1,6 @@
 //! # Apply::Policy::New: the additive policy
 
 impl<'a> Policy<'a> {
-
 	/// No product policy: the additive set only, no contracts.
 	pub fn Empty() -> Self {
 		Self {

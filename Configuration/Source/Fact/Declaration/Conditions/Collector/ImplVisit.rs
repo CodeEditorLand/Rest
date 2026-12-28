@@ -12,7 +12,6 @@
 //!   are recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_identifier_reference(&mut self, It:&IdentifierReference<'a>) {
 		if Kinds::Const.contains(&It.name.as_str()) {
 			let Name = It.name.to_string();

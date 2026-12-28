@@ -10,7 +10,6 @@
 //! - `Module` is left empty.
 
 impl<'a, 'c> Struct<'a, 'c> {
-
 	/// Record one item row at the call's 1-based line.
 	pub(super) fn Push(&mut self, Fields:Fields, Line:u32) {
 		self.Out.push(Store::Inventory::Menu::Type {

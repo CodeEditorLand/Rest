@@ -10,7 +10,6 @@
 //! - Only `Fn` copies the flags from the compiler options.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Comments:false,

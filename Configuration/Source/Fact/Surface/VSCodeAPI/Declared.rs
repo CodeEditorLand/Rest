@@ -19,7 +19,6 @@
 pub fn Fn(
 	Model:&crate::Schema::Shape::Model::Struct,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let mut Seen:std::collections::HashSet<String> =

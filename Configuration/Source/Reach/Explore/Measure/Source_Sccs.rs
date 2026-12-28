@@ -5,7 +5,6 @@
 pub(in crate::Reach::Explore) fn Fn(
 	Edges:&[Vec<usize>],
 ) -> (usize, Vec<Vec<usize>>) {
-
 	let Count = Edges.len();
 
 	let mut Reverse:Vec<Vec<usize>> = vec![Vec::new(); Count];

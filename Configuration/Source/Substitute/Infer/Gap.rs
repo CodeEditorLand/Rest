@@ -3,7 +3,6 @@
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// `Original` or `Provider`.
 	pub Side:&'static str,
 
@@ -15,7 +14,6 @@ pub struct Struct {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

@@ -12,15 +12,12 @@
 //! - It carries no source location or stage detail beyond `Read`.
 
 impl std::fmt::Display for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self.Read {
 			true => {
 				write!(
 					Formatter,
-
 					"Failed to read {}: {}",
-
 					self.File, self.Cause
 				)
 			},

@@ -3,7 +3,6 @@
 /// The pass rewrites once, then reports the module unchanged.
 #[test]
 fn telemetry_endpoints_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-telemetry-rewrite-{}", std::process::id()));
 
@@ -35,27 +34,23 @@ fn telemetry_endpoints_rewritten_once() {
 
 	assert!(
 		Text.contains("https://telemetry.invalid/OneCollector/1.0"),
-
 		"the endpoint is rewritten to the unreachable host"
 	);
 
 	assert!(
 		!Text.contains("mobile.events.data.microsoft.com"),
-
 		"no live telemetry endpoint remains"
 	);
 
 	assert!(
 		Text.contains("bundle/es5/ms.core.min.js")
 			&& Text.contains("bundle/es5/ms.post.min.js"),
-
 		"the web appender requests the installed 4.x bundle subpaths"
 	);
 
 	assert!(
 		!Text.contains("\"bundle/ms.core.min.js\"")
 			&& !Text.contains("\"bundle/ms.post.min.js\""),
-
 		"no legacy 1DS bundle subpath remains"
 	);
 

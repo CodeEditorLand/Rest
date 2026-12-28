@@ -33,7 +33,6 @@ pub fn Fn(
 
 	Stamp:&str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	match Text.contains(Stamp) {
 		true => {
 			return Ok(None);
@@ -46,9 +45,7 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::ts(),
 	);
 
@@ -75,7 +72,6 @@ pub fn Fn(
 
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::Struct {
 			End:End as usize,
 
@@ -92,11 +88,12 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{Allocator, SourceType},
-	Traverse::Visit,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{Allocator, SourceType},
+		Traverse::Visit,
+	},
 };
-
-use Syntactic::Text::Patch as Patch;
 
 use super::Finder::Struct as Finder;

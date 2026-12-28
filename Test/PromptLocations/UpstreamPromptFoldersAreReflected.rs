@@ -1,7 +1,6 @@
 /// Reflect the pinned upstream file and assert its agent and hook rows.
 #[test]
 pub fn Fn() {
-
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts",
 	);
@@ -13,9 +12,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Text,
-
 		oxc_span::SourceType::ts(),
 	);
 
@@ -23,9 +20,7 @@ pub fn Fn() {
 
 	let Rows = PromptLocations::Fn::Fn(
 		&Text,
-
 		&Parsed.program,
-
 		"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts",
 	);
 
@@ -33,7 +28,6 @@ pub fn Fn() {
 
 	assert!(
 		Rows.iter().all(|Each| !Each.Origin.is_empty()),
-
 		"every row carries its upstream origin"
 	);
 
@@ -51,9 +45,7 @@ pub fn Fn() {
 
 	assert!(
 		ClaudeAgents.Origin.ends_with("promptFileLocations.ts:205"),
-
 		"the origin points at the declaring line: {}",
-
 		ClaudeAgents.Origin
 	);
 
@@ -62,20 +54,17 @@ pub fn Fn() {
 			Each.Family == "DEFAULT_AGENT_SOURCE_FOLDERS"
 				&& Each.Path == "~/.copilot/agents"
 		}),
-
 		"the personal copilot agents row is reflected"
 	);
 
 	assert!(
 		Rows.iter()
 			.any(|Each| { Each.Family == "Folder" && Each.Path == ".claude" }),
-
 		"the folder constant is reflected"
 	);
 
 	assert!(
 		Rows.iter().any(|Each| Each.Path == ".claude/settings.json"),
-
 		"the hook file row is reflected"
 	);
 }

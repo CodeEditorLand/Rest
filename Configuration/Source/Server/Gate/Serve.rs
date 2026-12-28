@@ -23,7 +23,6 @@
 
 /// Whether this tree is served by the Node server entry (`serve.js`).
 pub fn Fn() -> bool {
-
 	if crate::Server::Gate::Product::Fn().Serves() {
 		return true;
 	}

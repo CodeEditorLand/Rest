@@ -53,7 +53,6 @@ pub fn Fn(
 
 	Out:&str,
 ) -> anyhow::Result<Vec<Package::Struct::Struct>> {
-
 	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
 
 	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
@@ -62,7 +61,6 @@ pub fn Fn(
 		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
-
 				Paths.Dependency
 			)
 		})?;
@@ -141,7 +139,6 @@ pub fn Fn(
 
 					let _ = Referenced.insert(
 						Name.clone(),
-
 						Package::Struct::Struct { Name, Version, Sides:Set },
 					);
 				},
@@ -170,7 +167,6 @@ pub fn Fn(
 
 				let _ = Referenced.insert(
 					Name.clone(),
-
 					Package::Struct::Struct { Name, Version, Sides },
 				);
 			},
@@ -190,7 +186,6 @@ pub fn Fn(
 /// import specifier, so the AST scan in `Fn` cannot discover them. Reading the
 /// table from Rest's manifest keeps the list declarative and in one place.
 pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
-
 	static CACHED:std::sync::OnceLock<Vec<(String, String)>> =
 		std::sync::OnceLock::new();
 
@@ -200,20 +195,17 @@ pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
 /// Read `landWorkbenchAssets` from the first readable manifest that declares
 /// a non-empty map (the run's working directory, then Rest's crate root).
 fn Read_Workbench_Assets() -> Vec<(String, String)> {
-
 	for Candidate in
 		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
 	{
 		let Some(Parsed) =
 			crate::Modules::Manifest::Read(std::path::Path::new(Candidate))
-
 		else {
 			continue;
 		};
 
 		let Some(Map) =
 			crate::Modules::Manifest::Object(&Parsed, "landWorkbenchAssets")
-
 		else {
 			continue;
 		};
@@ -251,7 +243,6 @@ mod Tests {
 
 		std::fs::write(
 			Editor.join("package.json"),
-
 			serde_json::json!({
 				"dependencies": {
 					"@vscode/diff": "0.0.2-184",
@@ -275,7 +266,6 @@ mod Tests {
 
 		std::fs::write(
 			Module_Dir.join("claudeAgentSdkService.js"),
-
 			"import jschardet from 'jschardet';\n\
 			 export async function load() {\n\
 			 \tconst diff = await import('@vscode/diff');\n\
@@ -310,20 +300,17 @@ mod Tests {
 
 		assert!(
 			Names.contains(&"jschardet"),
-
 			"real upstream dependency stays: {Names:?}"
 		);
 
 		assert!(
 			Names.contains(&"@vscode/diff"),
-
 			"real upstream dependency stays: {Names:?}"
 		);
 
 		for Dev_Only in ["@anthropic-ai/claude-agent-sdk", "asar", "mocha"] {
 			assert!(
 				!Names.contains(&Dev_Only),
-
 				"dev-only package {Dev_Only} must not be placed: {Names:?}"
 			);
 		}

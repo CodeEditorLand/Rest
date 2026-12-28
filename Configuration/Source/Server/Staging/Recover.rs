@@ -10,7 +10,6 @@
 ///
 /// Returns an error when the rename fails.
 pub fn Fn(Final:&str, Previous:&str) -> anyhow::Result<()> {
-
 	if !Path::new(Final).exists() && Path::new(Previous).exists() {
 		std::fs::rename(Previous, Final)?;
 	}

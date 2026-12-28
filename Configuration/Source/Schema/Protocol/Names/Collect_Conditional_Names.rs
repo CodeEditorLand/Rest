@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Out:&mut BBTreeSet<String>,
 ) {
-
 	Collect_Type_Names(&Conditional.check_type, Out);
 
 	Collect_Type_Names(&Conditional.extends_type, Out);
@@ -17,7 +16,6 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -49,7 +47,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

@@ -6,7 +6,6 @@
 /// in this set.
 #[test]
 pub fn Fn() {
-
 	let Families = LibraryRest::Exclude::Family::Fn();
 
 	let BuiltIn = Families
@@ -16,20 +15,15 @@ pub fn Fn() {
 
 	for Name in [
 		"copilot",
-
 		"microsoft-authentication",
-
 		"vscode-api-tests",
-
 		"vscode-colorize-tests",
-
 		"vscode-colorize-perf-tests",
 	] {
 		let Pattern = format!("/extensions/{Name}");
 
 		assert!(
 			BuiltIn.Patterns.contains(&Pattern.as_str()),
-
 			"{Name} stays excluded until its dependency/policy blocker is resolved"
 		);
 	}
@@ -38,7 +32,6 @@ pub fn Fn() {
 	// tree has no such directory (pdf-preview/mermaid ship their own bundles).
 	assert!(
 		!BuiltIn.Patterns.contains(&"/extensions/media-preview"),
-
 		"the stale media-preview exclusion must not mask a real extension"
 	);
 
@@ -61,7 +54,6 @@ pub fn Fn() {
 
 	assert!(
 		Unknown.is_empty(),
-
 		"BuiltIn exclusions name directories absent from the pinned upstream tree: {Unknown:?}"
 	);
 }

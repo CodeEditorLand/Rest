@@ -2,7 +2,6 @@
 /// and assert the claim table shape.
 #[test]
 pub fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Domains = Root.join(
@@ -19,17 +18,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Exact").count(),
-
 		796,
-
 		"exact effect claims"
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Domain == "MainThread").count(),
-
 		388,
-
 		"MainThread effect claims"
 	);
 
@@ -41,9 +36,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Clipboard,
-
 		vec!["Clipboard.Read", "readText", "Clipboard.Write", "writeText"],
-
 		"Clipboard claims its exact methods including the MainThread aliases"
 	);
 
@@ -53,13 +46,11 @@ pub fn Fn() {
 				&& Each.Method == "grove:"
 				&& Each.Kind == "Prefix"
 		}),
-
 		"Grove claims its prefix: {Rows:?}"
 	);
 
 	assert!(
 		Rows.iter().any(|Each| Each.Domain == "Shim" && Each.Kind == "Gate"),
-
 		"the shim is a gate row: {Rows:?}"
 	);
 
@@ -72,9 +63,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Domains.len(),
-
 		29,
-
 		"all 29 domain modules are reflected: {Domains:?}"
 	);
 
@@ -84,7 +73,6 @@ pub fn Fn() {
 				&& Each.Method == "Configuration.Inspect"
 				&& Each.Known
 		}),
-
 		"a dotted alias resolves against configuration:inspect: {Rows:?}"
 	);
 
@@ -94,7 +82,6 @@ pub fn Fn() {
 				&& Each.Method == "Storage.Get"
 				&& Each.Known
 		}),
-
 		"Storage.Get resolves against storage:get: {Rows:?}"
 	);
 
@@ -104,7 +91,6 @@ pub fn Fn() {
 				&& Each.Method == "Command.Execute"
 				&& Each.Known
 		}),
-
 		"Command.Execute resolves through the command -> commands alias: {Rows:?}"
 	);
 
@@ -114,7 +100,6 @@ pub fn Fn() {
 				&& Each.Method == "FileSystem.ReadFile"
 				&& Each.Known
 		}),
-
 		"FileSystem.ReadFile resolves through the filesystem -> file alias: {Rows:?}"
 	);
 
@@ -124,7 +109,6 @@ pub fn Fn() {
 				&& Each.Method == "Clipboard.Read"
 				&& !Each.Known
 		}),
-
 		"Clipboard.Read has no channel wire and stays unknown: {Rows:?}"
 	);
 
@@ -147,14 +131,12 @@ pub fn Fn() {
 			"pub fn Matches(Domain: &str, MethodName: &str) -> bool {"
 		) && GeneratedText
 			.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
-
 		"the generated module exposes the kind-aware Grove matcher"
 	);
 
 	assert!(
 		!GeneratedText.contains("\"computeFullSyntaxHighlighting\"")
 			&& !GeneratedText.contains("\"tokensAtPosition\""),
-
 		"the generated module no longer claims the retired tokenization methods"
 	);
 
@@ -166,25 +148,16 @@ pub fn Fn() {
 
 	assert_eq!(
 		Configuration,
-
 		vec![
 			"config.get",
-
 			"config.update",
-
 			"Configuration.Inspect",
-
 			"Configuration.Update",
-
 			"updateConfigurationOption",
-
 			"$updateConfigurationOption",
-
 			"removeConfigurationOption",
-
 			"$removeConfigurationOption"
 		],
-
 		"the switched Configuration domain keeps its generated exact claims and MainThread options"
 	);
 
@@ -192,7 +165,6 @@ pub fn Fn() {
 		Rows.iter().any(|Each| {
 			Each.Domain == "Workspace" && Each.Method == "Workspace.SaveAll"
 		}),
-
 		"the switched Workspace domain keeps its generated exact claims: {Rows:?}"
 	);
 
@@ -209,7 +181,6 @@ pub fn Fn() {
 			&& SCM.contains(&("$scm:openDiff", "Exact"))
 			&& SCM.contains(&("git.openChange", "Exact"))
 			&& SCM.contains(&("git.openFile", "Exact")),
-
 		"the SCM domain keeps its generated exact claims: {SCM:?}"
 	);
 
@@ -221,9 +192,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Webview.len(),
-
 		64,
-
 		"Webview keeps its 64 generated exact claims"
 	);
 
@@ -231,7 +200,6 @@ pub fn Fn() {
 		Webview.contains(&("$resolveCustomEditor", "Exact"))
 			&& Webview.contains(&("$createWebviewPanel", "Exact"))
 			&& Webview.contains(&("webview.registerView", "Exact")),
-
 		"the Webview domain keeps its generated exact claims: {Webview:?}"
 	);
 
@@ -243,9 +211,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Terminal.len(),
-
 		73,
-
 		"Terminal keeps its 73 generated exact claims"
 	);
 
@@ -253,7 +219,6 @@ pub fn Fn() {
 		Terminal.contains(&("$terminal:create", "Exact"))
 			&& Terminal.contains(&("registerCompletionProvider", "Exact"))
 			&& Terminal.contains(&("sendProcessData", "Exact")),
-
 		"the Terminal domain keeps its generated exact claims: {Terminal:?}"
 	);
 
@@ -265,19 +230,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Languages,
-
 		vec![
 			("Languages.GetAll", "Exact"),
-
 			("setLanguageConfiguration", "Exact"),
-
 			("changeLanguage", "Exact"),
-
 			("setLanguageStatus", "Exact"),
-
 			("removeLanguageStatus", "Exact")
 		],
-
 		"the delegated Languages domain prunes the retired tokenization claims and keeps its current exact arms"
 	);
 }

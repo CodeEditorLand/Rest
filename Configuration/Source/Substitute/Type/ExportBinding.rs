@@ -3,7 +3,6 @@
 /// One exported name, before and after the substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The name the upstream module exports.
 	pub Original:String,
 

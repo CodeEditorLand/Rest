@@ -20,7 +20,6 @@
 /// `let` initializer in the same file, whitespace-normalised and capped at
 /// 160 chars.
 pub fn Fn(Text:&str, Name:&str) -> Option<String> {
-
 	if Name.is_empty() {
 		return None;
 	}
@@ -28,7 +27,6 @@ pub fn Fn(Text:&str, Name:&str) -> Option<String> {
 	if !Name
 		.chars()
 		.all(|Each| Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
-
 	{
 		return None;
 	}

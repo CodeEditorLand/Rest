@@ -8,7 +8,6 @@
 
 #[test]
 pub fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("land-disable-liveness-decoy-{}", std::process::id()));
 
@@ -23,7 +22,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Directory.join("decoy.js"),
-
 		"const text = \"import { x } from './target.js'; require('./target.js');\";\n\
 		 // import { x } from './target.js';\n\
 		 export const y = text;\n",
@@ -35,7 +33,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Directory.join("importer.js"),
-
 		"import {\n\tw,\n} from \"./wrapped.js\";\n\
 		 export const y = w;\n",
 	)
@@ -53,11 +50,8 @@ pub fn Fn() {
 
 	let Rows = vec![
 		Candidate("vs/fixture/target.js"),
-
 		Candidate("vs/fixture/wrapped.js"),
-
 		Candidate("vs/fixture/decoy.js"),
-
 		Candidate("vs/fixture/importer.js"),
 	];
 
@@ -72,9 +66,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict("vs/fixture/target.js").Reason,
-
 		"graph-unreachable-no-importer",
-
 		"string and comment decoys do not create an import edge"
 	);
 
@@ -82,9 +74,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict("vs/fixture/wrapped.js").Reason,
-
 		"imported-by:vs/fixture/importer.js",
-
 		"a reformatted multi-line static import is still an import edge"
 	);
 

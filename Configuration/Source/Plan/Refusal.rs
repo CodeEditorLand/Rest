@@ -3,7 +3,6 @@
 /// Why a set of passes could not be planned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Two passes share an identity.
 	Duplicate(ID),
 

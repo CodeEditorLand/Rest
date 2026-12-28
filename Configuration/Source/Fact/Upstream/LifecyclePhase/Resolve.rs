@@ -13,7 +13,6 @@
 
 /// Resolve a relative source path against the current directory.
 pub fn Fn(Source:&Path) -> Result<PathBuf, String> {
-
 	if Source.is_absolute() {
 		return Ok(Source.to_path_buf());
 	}

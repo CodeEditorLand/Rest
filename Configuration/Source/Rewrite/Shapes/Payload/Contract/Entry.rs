@@ -2,7 +2,6 @@
 
 /// One payload Rest prepends to a workbench entry module.
 pub struct Struct {
-
 	/// The payload name, as reported in refusals and diagnostics.
 	pub Name:&'static str,
 

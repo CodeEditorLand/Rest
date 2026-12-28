@@ -1,7 +1,6 @@
 /// The real Editor walk skips test fixtures and keeps product source.
 #[test]
 pub fn Fn() {
-
 	let Root = Upstream();
 
 	assert!(Root.is_dir(), "pinned Editor source exists: {}", Root.display());
@@ -13,9 +12,7 @@ pub fn Fn() {
 
 	assert!(
 		Names.contains(&"vs/platform/instantiation/common/instantiation.ts"),
-
 		"known product file is selected: {} candidates",
-
 		Names.len()
 	);
 
@@ -26,7 +23,6 @@ pub fn Fn() {
 			!Segments
 				.iter()
 				.any(|Each| matches!(*Each, "test" | "tests" | "__tests__")),
-
 			"test directory segment must be skipped: {Relative}"
 		);
 
@@ -36,7 +32,6 @@ pub fn Fn() {
 			!Name.ends_with(".test.ts")
 				&& !Name.ends_with(".test.tsx")
 				&& !Name.ends_with(".test.mts"),
-
 			"test file name must be skipped: {Relative}"
 		);
 	}

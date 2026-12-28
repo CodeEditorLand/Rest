@@ -12,7 +12,6 @@
 
 /// Walk `Dir` for HTML files, skipping build-owned asset directories.
 pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -23,7 +22,6 @@ pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 		if Path.is_dir() {
 			if matches!(
 				Each.file_name().to_str(),
-
 				Some(
 					"Static"
 						| "node_modules"

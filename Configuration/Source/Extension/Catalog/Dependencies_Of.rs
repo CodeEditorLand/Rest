@@ -12,7 +12,6 @@
 
 /// The declared runtime dependencies of one manifest as sorted `name@range`.
 pub(super) fn Fn(Parsed:&Value) -> Vec<String> {
-
 	let mut Out:Vec<String> =
 		crate::Modules::Manifest::Entries(Parsed, "dependencies")
 			.into_iter()

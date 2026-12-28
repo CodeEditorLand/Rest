@@ -2,7 +2,6 @@
 /// module, writes the re-exports and is idempotent.
 #[test]
 pub fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("rest-substitute-install-{}", std::process::id()));
 
@@ -10,33 +9,25 @@ pub fn Fn() {
 
 	Write(
 		&Root,
-
 		"vs/platform/telemetry/common/telemetryService.js",
-
 		"export class TelemetryService {}\n",
 	);
 
 	Write(
 		&Root,
-
 		"vs/platform/extensionManagement/common/extensionGalleryService.js",
-
 		"export class AbstractExtensionGalleryService {}\n",
 	);
 
 	Write(
 		&Root,
-
 		"vs/workbench/services/update/electron-browser/updateService.js",
-
 		"// upstream desktop update service\n",
 	);
 
 	Write(
 		&Root,
-
 		"vs/workbench/services/update/browser/updateService.js",
-
 		"// upstream browser update service\n",
 	);
 
@@ -73,7 +64,6 @@ pub fn Fn() {
 			 CELNativeExtensionGalleryService.js",
 		))
 		.expect("the upstream gallery module is copied"),
-
 		"export class AbstractExtensionGalleryService {}\n"
 	);
 
@@ -113,17 +103,11 @@ pub fn Fn() {
 
 	for Verb in [
 		"update:checkForUpdates",
-
 		"update:downloadUpdate",
-
 		"update:applyUpdate",
-
 		"update:quitAndInstall",
-
 		"update:isLatestVersion",
-
 		"update:_applySpecificUpdate",
-
 		"update:_getInitialState",
 	] {
 		assert!(Update.contains(Verb), "the update provider wires {Verb}");
@@ -138,7 +122,6 @@ pub fn Fn() {
 			Root.join("vs/workbench/services/update/browser/updateService.js")
 		)
 		.expect("the browser update provider is written"),
-
 		Update
 	);
 
@@ -148,9 +131,7 @@ pub fn Fn() {
 
 	assert!(
 		Second.Written.is_empty(),
-
 		"the second run is a no-op: {:?}",
-
 		Second.Written
 	);
 

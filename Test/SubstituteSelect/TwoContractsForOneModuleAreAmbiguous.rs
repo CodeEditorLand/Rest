@@ -1,11 +1,9 @@
 /// Two contracts naming one module report both identities as ambiguous.
 #[test]
 pub fn Fn() {
-
 	match Substitute::Select::Fn(
 		&vec![
 			Substitute::Contract::Service::ElectronIPCMainProcessService::Fn(),
-
 			Substitute::Type::Substitution::Struct {
 				Identity:"Test.Second".to_string(),
 
@@ -29,16 +27,13 @@ pub fn Fn() {
 				IncludeDefault:false,
 			},
 		],
-
 		"vs/platform/ipc/electron-browser/mainProcessService.js",
 	) {
 		Substitute::Select::Selection::Enum::Ambiguous { Identities } => {
 			assert_eq!(
 				Identities,
-
 				vec![
 					"Rest.ElectronIPCMainProcessService".to_string(),
-
 					"Test.Second".to_string(),
 				]
 			);

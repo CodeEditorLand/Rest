@@ -9,7 +9,6 @@
 /// default route, the `Vine.RendererService` bridge on `VinegRPC`/`VinegRPCWeb`
 /// and the browser host on a browser route. No Tauri global is probed here.
 pub fn Fn() -> &'static str {
-
 	static Expression:LazyLock<String> = LazyLock::new(Build);
 
 	Expression.as_str()
@@ -17,7 +16,6 @@ pub fn Fn() -> &'static str {
 
 /// Build the active host template's `Invoke` expression once.
 fn Build() -> String {
-
 	let Template = Store::Interface::Host::Declaration::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");
@@ -36,27 +34,26 @@ fn Build() -> String {
 
 use std::sync::LazyLock;
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
 
-use crate::{
-	Rewrite::Shapes::Program::Render::Template::Fn as Template,
-};
-
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Render::Template::Fn as Template;

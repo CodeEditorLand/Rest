@@ -1,6 +1,5 @@
 /// The one contract these fixtures select.
 pub fn Fn() -> Vec<Substitute::Type::Substitution::Struct> {
-
 	vec![Substitute::Contract::Service::ElectronIPCMainProcessService::Fn()]
 }
 

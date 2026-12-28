@@ -19,7 +19,6 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Variant:&str,
 ) -> Result<(PathBuf, Option<PathBuf>)> {
-
 	let Target = match Variant {
 		"electron" => Some("../../../workbench/workbench.desktop.main.js"),
 
@@ -41,7 +40,6 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	let Temp = Entry_Path.with_file_name(format!(
 		".workbench.entry.{}.tmp.js",
-
 		std::process::id()
 	));
 

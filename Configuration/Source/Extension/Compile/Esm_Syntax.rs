@@ -19,20 +19,16 @@
 
 /// Whether `Text` still contains ESM-only syntax.
 pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed:Syntactic::TypeScript::Oxc::Parser::ParserReturn =
 		Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
-
 			Text,
-
 			Syntactic::TypeScript::Oxc::SourceType::mjs(),
 		);
 
 	if !Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).is_empty()
-
 		|| Parsed.fatal_error
 	{
 		return Heuristic(Text);
@@ -47,24 +43,16 @@ pub(in crate::Extension::Compile) fn Fn(Text:&str) -> bool {
 
 /// The pre-AST line scan kept only as a malformed-input fallback.
 fn Heuristic(Text:&str) -> bool {
-
 	for Line in Text.lines() {
 		let Line = Line.trim_start_matches('\u{feff}').trim_start();
 
 		if Line.starts_with("import ")
-
 			|| Line.starts_with("import{")
-
 			|| Line.starts_with("import*")
-
 			|| Line.starts_with("import.meta")
-
 			|| Line.starts_with("export ")
-
 			|| Line.starts_with("export{")
-
 			|| Line.starts_with("export*")
-
 		{
 			return true;
 		}
@@ -75,12 +63,10 @@ fn Heuristic(Text:&str) -> bool {
 
 /// Collects whether any ESM-only node was visited.
 struct Detector {
-
 	Found:bool,
 }
 
 impl<'a> Visit<'a> for Detector {
-
 	fn visit_import_declaration(&mut self, _It:&ImportDeclaration<'a>) {
 		self.Found = true;
 	}

@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Init:&Expression<'_>,
 ) -> bool {
-
 	match Find {
 		Find::Variable_Await_Call(Name, Callee) => {
 			match Binding_Name(Pattern) {
@@ -89,7 +88,6 @@ pub(crate) fn Fn(
 								Expression::Identifier(Ident) => {
 									Ident.name.as_str() == "Promise"
 										&& Member.property.name.as_str()
-
 											== "all"
 								},
 
@@ -109,34 +107,33 @@ pub(crate) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Contract::Find::Enum as Find,
-		Match::{
-			Await_Call::Fn as Await_Call,
-			Binding_Name::Fn as Binding_Name,
-			Pattern_Names::Fn as Pattern_Names,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Contract::Find::Enum as Find,
+	Match::{
+		Await_Call::Fn as Await_Call,
+		Binding_Name::Fn as Binding_Name,
+		Pattern_Names::Fn as Pattern_Names,
+	},
+};

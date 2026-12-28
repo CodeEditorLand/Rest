@@ -32,10 +32,8 @@ pub(in crate::Modules) fn Warnings(
 
 	Roots:&[std::path::PathBuf],
 ) -> Vec<String> {
-
 	let Some(Peers) =
 		crate::Modules::Manifest::Object(Manifest, "peerDependencies")
-
 	else {
 		return Vec::new();
 	};
@@ -51,7 +49,6 @@ pub(in crate::Modules) fn Warnings(
 			.and_then(|Each| Each.get("optional"))
 			.and_then(|Each| Each.as_bool())
 			.unwrap_or(false)
-
 		{
 			continue;
 		}
@@ -65,7 +62,6 @@ pub(in crate::Modules) fn Warnings(
 					.map(|Root| Root.join(Peer))
 					.find(|Candidate| Candidate.join("package.json").is_file())
 			})
-
 		else {
 			Warnings.push(format!(
 				"requires peer {Peer}@{Range} but it is not installed"
@@ -76,12 +72,13 @@ pub(in crate::Modules) fn Warnings(
 
 		let Some(Version) = crate::Modules::Manifest::Read_At(&Found)
 			.and_then(|Parsed| crate::Modules::Manifest::Version(&Parsed))
-
 		else {
 			continue;
 		};
 
-		if Hosted::ExtensionCompatibility::Satisfies(Range, &Version) == Some(false) {
+		if Hosted::ExtensionCompatibility::Satisfies(Range, &Version)
+			== Some(false)
+		{
 			Warnings.push(format!(
 				"requires peer {Peer}@{Range} but found {Version}"
 			));

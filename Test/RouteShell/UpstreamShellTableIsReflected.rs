@@ -1,7 +1,6 @@
 /// Reflect Sky's `ShellTable` and assert its representative rows.
 #[test]
 pub fn Fn() {
-
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Sky/Source/Shell/RouteShell/Value/ShellTable.ts");
 
@@ -12,7 +11,6 @@ pub fn Fn() {
 
 	assert!(
 		Rows.iter().all(|Each| !Each.Origin.is_empty()),
-
 		"every row carries its upstream origin"
 	);
 
@@ -22,7 +20,6 @@ pub fn Fn() {
 				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:",
 			)
 		}),
-
 		"every origin names the Sky shell table file"
 	);
 
@@ -53,7 +50,6 @@ pub fn Fn() {
 			.find(|Each| Each.Variant == "Node")
 			.expect("the Node row is reflected")
 			.RouteID,
-
 		"R33"
 	);
 

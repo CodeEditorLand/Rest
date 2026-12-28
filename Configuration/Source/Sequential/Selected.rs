@@ -15,7 +15,6 @@ pub fn Fn(
 
 	Bundled:bool,
 ) -> Option<Result<Outcome, Vec<String>>> {
-
 	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	match Selections.iter().any(|Each| {

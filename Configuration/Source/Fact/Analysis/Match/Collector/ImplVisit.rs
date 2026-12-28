@@ -14,7 +14,6 @@
 //! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
 		let Previous = self.Current.take();
 
@@ -25,7 +24,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if Was_Top {
 			if let Some(ID) = &It.id {
 				if let Some(Params) = self.Helpers.Params.get(ID.name.as_str())
-
 				{
 					self.Current = Some((ID.name.to_string(), Params.clone()));
 				}
@@ -56,13 +54,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Extract::Key::Fn(
 							self.Text,
-
 							It,
-
 							&Arg,
-
 							&Kind.Value.clone(),
-
 							&self.Consts,
 						) {
 							Some((Key, Start)) => {
@@ -102,12 +96,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 								if let Some((Enclosing, Params)) = Current {
 									if let Some(Param) =
 										Extract::Key::Identifier::Fn(It, &Arg)
-
 									{
 										if let Some(Position) = Params
 											.iter()
 											.position(|Each| *Each == Param)
-
 										{
 											let Target =
 												Target::Fn(self.Text, It);
@@ -133,7 +125,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 												let Some(Some(Key)) =
 													Site.Args.get(Position)
-
 												else {
 													continue;
 												};
@@ -184,7 +175,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Value) => {
 								self.Consts.insert(
 									Ident.name.to_string(),
-
 									Value.to_string(),
 								);
 							},
@@ -219,7 +209,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 								Some(Value) => {
 									self.Consts.insert(
 										format!("{}.{}", Ident.name, Name),
-
 										Value.to_string(),
 									);
 								},
@@ -242,9 +231,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 					Some(Callee) => {
 						match self.Find(
 							"VariableDeclarator",
-
 							&Callee,
-
 							&Call.callee,
 						) {
 							Some(Kind) => {
@@ -252,13 +239,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								match Extract::Key::Fn(
 									self.Text,
-
 									Call,
-
 									&Kind.Arg.clone(),
-
 									&Kind.Value.clone(),
-
 									&self.Consts,
 								) {
 									Some((Key, _Start)) => {

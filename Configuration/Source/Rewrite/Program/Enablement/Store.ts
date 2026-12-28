@@ -20,7 +20,6 @@ if (
 	key === "extensionsIdentifiers/disabled" ||
 	key === "extensionsIdentifiers/enabled"
 ) {
-
 	try {
 		const Invoke = __LAND_HOST_INVOKE__;
 

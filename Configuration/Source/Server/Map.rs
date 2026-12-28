@@ -40,7 +40,6 @@
 /// Returns an error when a map exists and cannot be removed, or when a module
 /// cannot be read or written.
 pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
-
 	let mut Dropped = 0usize;
 
 	for Module in Written {
@@ -90,7 +89,6 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 ///
 /// Returns whether a file was removed.
 fn Remove(Map:&PathBuf) -> anyhow::Result<bool> {
-
 	match std::fs::remove_file(Map) {
 		Ok(()) => Ok(true),
 
@@ -101,9 +99,7 @@ fn Remove(Map:&PathBuf) -> anyhow::Result<bool> {
 				false => {
 					Err(anyhow::anyhow!(
 						"Cannot remove {}: {}",
-
 						Map.display(),
-
 						Why
 					))
 				},
@@ -114,7 +110,6 @@ fn Remove(Map:&PathBuf) -> anyhow::Result<bool> {
 
 /// The source-map URL a module's trailing comment names.
 fn Reference(Text:&str) -> Option<String> {
-
 	let Trimmed = Text.trim_end_matches(['\n', '\r']);
 
 	let Last = Trimmed.rfind('\n').map(|Each| Each + 1).unwrap_or(0);
@@ -123,17 +118,13 @@ fn Reference(Text:&str) -> Option<String> {
 
 	let Prefix = [
 		"//# sourceMappingURL=",
-
 		"//@ sourceMappingURL=",
-
 		"/*# sourceMappingURL=",
-
 		"/*@ sourceMappingURL=",
 	];
 
 	if !(Prefix.iter().any(|Each| Line.starts_with(*Each))
 		&& (Line.starts_with("//") || Line.ends_with("*/")))
-
 	{
 		return None;
 	}
@@ -157,17 +148,12 @@ fn Reference(Text:&str) -> Option<String> {
 /// climbs out of the module's directory, a non-`.map` target or an empty
 /// reference, so such a reference is never removed.
 fn Local(Module:&Path, Reference:&str) -> Option<PathBuf> {
-
 	let Reference = Reference.split(['?', '#']).next().unwrap_or("").trim();
 
 	if Reference.is_empty()
-
 		|| Reference.contains('\0')
-
 		|| Reference.starts_with('/')
-
 		|| Reference.starts_with('\\')
-
 	{
 		return None;
 	}

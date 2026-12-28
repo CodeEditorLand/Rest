@@ -28,7 +28,6 @@
 
 /// The generic kind, bare MIME type and embedded route of one asset path.
 pub fn Fn(Relative:&str) -> (&'static str, &'static str, &'static str) {
-
 	let Normalised = Hosted::Path::Slash::Fn(Relative);
 
 	let Lower = Normalised.to_ascii_lowercase();
@@ -49,13 +48,10 @@ pub fn Fn(Relative:&str) -> (&'static str, &'static str, &'static str) {
 
 /// The generic asset kind of one lowercase path, its final name and its MIME.
 fn Kind_Of(Lower:&str, Name:&str, MIME:&'static str) -> &'static str {
-
 	if Lower == "vs/nls.js"
 		|| Lower.ends_with("/vs/nls.js")
-
 		|| (Name.starts_with("nls.")
 			&& (Lower.ends_with(".js") || Lower.ends_with(".json")))
-
 	{
 		return "nls";
 	}
@@ -65,9 +61,7 @@ fn Kind_Of(Lower:&str, Name:&str, MIME:&'static str) -> &'static str {
 	}
 
 	if Lower.ends_with(".js")
-
 		&& (Name.ends_with("worker.js") || Name.ends_with("workermain.js"))
-
 	{
 		return "worker";
 	}
@@ -97,7 +91,6 @@ fn Kind_Of(Lower:&str, Name:&str, MIME:&'static str) -> &'static str {
 
 /// The embedded route of one lowercase path and its kind.
 fn Route_Of(Lower:&str, Kind:&'static str) -> &'static str {
-
 	if Lower.ends_with(".map") {
 		return "no-content";
 	}

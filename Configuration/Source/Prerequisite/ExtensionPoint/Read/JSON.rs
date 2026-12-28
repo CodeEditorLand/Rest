@@ -11,7 +11,6 @@
 
 /// The names as the JSON array upstream commits.
 pub fn Fn(Names:&bbtree::unsync::BBTreeSet<String>, Eol:&str) -> String {
-
 	let Body = Names
 		.iter()
 		.map(|Each| format!("\t\"{}\"", Each))

@@ -5,9 +5,7 @@
 /// titlebar icons.
 pub(crate) const Names:&[&str] = &[
 	"code-icon.svg",
-
 	"titlebar-application-icon-dark.svg",
-
 	"titlebar-application-icon-light.svg",
 ];
 
@@ -21,7 +19,6 @@ pub(crate) const Stylesheet:&str =
 /// Overlay every prepared Land product icon on the compiled tree and emit the
 /// theme-aware titlebar stylesheet.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -62,13 +59,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Stylesheet_Target = Target_Dir.join(Stylesheet_Name);
 
 	if std::fs::read(&Stylesheet_Target).ok().as_deref()
-
 		== Some(Stylesheet.as_bytes())
-
 	{
 		Unchanged += 1;
 	} else if std::fs::write(&Stylesheet_Target, Stylesheet.as_bytes()).is_ok()
-
 	{
 		Written.push(Stylesheet_Target);
 	}

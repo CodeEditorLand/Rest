@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Expr, <Name>) -> bool`: `true` when the expression is a path whose
-//!   last segment is the identifier `<Name>`, or the `.as_str()` method call
-//!   on that path (`match MethodName.as_str()` is the same binding).
+//!   last segment is the identifier `<Name>`, or the `.as_str()` method call on
+//!   that path (`match MethodName.as_str()` is the same binding).
 //! - Refuses any other expression with `false` (mechanism: `match`).
 //!
 //! ## Limits
@@ -15,7 +15,6 @@
 
 /// Whether an expression is the named binding.
 pub fn Fn(Expression:&Expr, Name:&str) -> bool {
-
 	match Expression {
 		Expr::Path(Each) => {
 			match Each.path.segments.last() {

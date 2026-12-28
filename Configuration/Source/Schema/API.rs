@@ -47,7 +47,6 @@ pub mod Pattern_Name;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
 	pub Namespace:String,
 

@@ -1,14 +1,12 @@
 /// `Bundle::Rolldown` maps the platform spelling and the split-chunks gate.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Entry = Directory.path().join("entry.ts");
 
 	std::fs::write(
 		&Directory.path().join("shared.ts"),
-
 		"export const Shared = 1;\n",
 	)
 	.expect("write shared");
@@ -54,7 +52,6 @@ pub fn Fn() {
 
 		assert!(
 			Bundle::Rolldown::Struct::Fn().Build(&Config).is_ok(),
-
 			"platform {Platform}"
 		);
 	}
@@ -65,7 +62,6 @@ pub fn Fn() {
 
 	assert!(
 		Bundle::Rolldown::Struct::Fn().Build(&Bad_Platform).is_err(),
-
 		"unknown platform must refuse"
 	);
 
@@ -75,7 +71,6 @@ pub fn Fn() {
 
 	assert!(
 		Bundle::Rolldown::Struct::Fn().Build(&Bad_Format).is_err(),
-
 		"unknown format must refuse"
 	);
 
@@ -91,7 +86,6 @@ pub fn Fn() {
 			.expect("split-chunks bundle")
 			.BundledFiles
 			.len(),
-
 		1
 	);
 
@@ -101,7 +95,6 @@ pub fn Fn() {
 			.filter_map(Result::ok)
 			.filter(|Each| {
 				Each.path().extension().and_then(|Ext| Ext.to_str())
-
 					== Some("js")
 			})
 			.count()
@@ -115,7 +108,6 @@ pub fn Fn() {
 
 	assert!(
 		With_Split > Without_Split,
-
 		"split chunks emits a shared chunk: {With_Split} vs {Without_Split}"
 	);
 }

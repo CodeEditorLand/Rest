@@ -2,7 +2,6 @@
 
 /// The declared placements, in order.
 pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
-
 	// Rest declares `@vscode/codicons` and `@xterm/xterm` directly, so a
 	// standard pnpm/npm install places them in Rest's own `node_modules`
 	// (the first candidate, resolved from the Element/Rest working
@@ -10,7 +9,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// installs; both are legitimate layouts, so the first that exists wins.
 	let Fonts = [
 		"node_modules/@vscode/codicons/dist/codicon.ttf",
-
 		"../../node_modules/@vscode/codicons/dist/codicon.ttf",
 	];
 
@@ -48,29 +46,22 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		// without dropping their contents.
 		Mirror(
 			Paths,
-
 			Paths.Extension,
-
 			true,
-
 			Excluded().into_iter().map(|Name| format!("{Name}/")).collect(),
 		),
-
 		// The bootstraps require these: `bootstrap-meta.js` does
 		// `require("../product.json")` and `require("../package.json")`
 		// because the compile leaves the
 		// `BUILD_INSERT_PRODUCT_CONFIGURATION` placeholders unsubstituted,
 		// so the fallback branch is the one that runs.
 		Mirror(Paths, "product.json", false, vec![]),
-
 		Mirror(Paths, "package.json", false, vec![]),
-
 		// The server's own resources: the manifest, icons and favicon its
 		// HTML references at `/static/resources/server/...`. They live at
 		// the dependency's root, not in `src`, so no compile produces
 		// them.
 		Mirror(Paths, "resources/server", true, vec![]),
-
 		// The icon font. It is the one binary the dependency's source does
 		// not contain: `codicon.css` declares `@font-face { src:
 		// url("./codicon.ttf") }` and the glyphs ship only in the
@@ -87,7 +78,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 
 			To:format!(
 				"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-
 				Paths.Target, Paths.Out
 			),
 
@@ -97,7 +87,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 
 			Exclude:vec![],
 		},
-
 		// xterm under `node_modules.asar/`: the path the desktop
 		// workbench's `importAMDNodeModule` resolves against the served
 		// root. Placed from the hoisted package; see `Xterm` above.
@@ -116,7 +105,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 
 			Exclude:vec![],
 		},
-
 		// The entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT`
 		// before anything loads: `vs/base/common/network.js` throws
 		// `Cannot determine URI for module id!` without it, and
@@ -129,12 +117,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		Candidate {
 			From:format!(
 				"{}{}",
-
 				crate::Artifact::Model::DataPrefix::Const,
-
 				include_str!(concat!(
 					env!("OUT_DIR"),
-
 					"/Artifact/Server/Serve.js"
 				))
 			)
@@ -150,7 +135,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		},
 	]
 	.into_iter()
-
 	// `serve.js` is the node server's entry, so it belongs to the trees the
 	// server owns: every `Product=Server` tree plus the `Remote` and
 	// `Headless` routes whose runtime starts this Node server from the tree
@@ -160,7 +144,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	// difference lives.
 	.filter(|Each| {
 		!Hosted::Path::Slash::Fn(&Each.To).ends_with("/serve.js")
-
 			|| crate::Server::Gate::Serve::Fn()
 	})
 	.collect();
@@ -179,7 +162,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 
 	if let Some(Declared) =
 		Hosted::Environment::Read::String("ProductServerApplicationName")
-
 	{
 		let Declared = Declared.trim().to_string();
 
@@ -205,9 +187,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 			Wrappers.push(Candidate {
 				From:format!(
 					"{}{}",
-
 					crate::Artifact::Model::DataPrefix::Const,
-
 					Windows
 				),
 
@@ -223,9 +203,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 			Wrappers.push(Candidate {
 				From:format!(
 					"{}{}",
-
 					crate::Artifact::Model::DataPrefix::Const,
-
 					Posix
 				),
 
@@ -244,5 +222,4 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 }
 
 use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};
-
 use super::{Excluded::Fn as Excluded, Mirror::Fn as Mirror};

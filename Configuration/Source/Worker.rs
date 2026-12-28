@@ -34,7 +34,6 @@ pub mod Kind;
 /// Returns an error when `<Source>` cannot be read or `<Output>` cannot be
 /// written, with the failing path in the message.
 pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
-
 	let Text = Read!(Source);
 
 	// The source path becomes the bootstrap's import specifier, which is

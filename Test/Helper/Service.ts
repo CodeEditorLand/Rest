@@ -15,13 +15,11 @@
 
 /** Class decorator that returns its target unchanged. */
 function sealed(target: any): any {
-
 	return target;
 }
 
 /** Parameter decorator factory whose decorator returns its target unchanged. */
 function Inject(): any {
-
 	return function (target: any, key: any, index: number): any {
 		return target;
 	};
@@ -30,7 +28,6 @@ function Inject(): any {
 /** The fixture class that carries both decorators. */
 @sealed
 class Service {
-
 	/** Wrap one number. */
 	constructor(@Inject() private readonly value: number) {}
 

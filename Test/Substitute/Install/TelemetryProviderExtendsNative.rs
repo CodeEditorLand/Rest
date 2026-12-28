@@ -4,7 +4,6 @@
 /// loses the upstream module.
 #[test]
 pub fn Fn() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("rest-telemetry-native-{}", std::process::id()));
 
@@ -37,26 +36,17 @@ pub fn Fn() {
 
 	for Needed in [
 		"CELNativeTelemetryService.js",
-
 		"extends NativeTelemetryService",
-
 		"super._updateTelemetryLevel",
-
 		"enableTelemetry === false",
-
 		"waitForExperimentProperties: false",
-
 		"customEndpointTelemetry:publicLog",
-
 		"customEndpointTelemetry:publicLogError",
-
 		"createWithLevel",
-
 		"_doLog",
 	] {
 		assert!(
 			Provider.contains(Needed),
-
 			"the telemetry provider carries {Needed}"
 		);
 	}
@@ -65,16 +55,12 @@ pub fn Fn() {
 	// configuration schema: the provider must not re-declare them.
 	for OwnedByUpstream in [
 		"registerConfiguration",
-
 		"publicLog(eventName",
-
 		"setExperimentProperty(",
-
 		"setCommonProperty(",
 	] {
 		assert!(
 			!Provider.contains(OwnedByUpstream),
-
 			"the telemetry provider reuses upstream {OwnedByUpstream}"
 		);
 	}
@@ -88,7 +74,6 @@ pub fn Fn() {
 
 	assert!(
 		!Original.contains("upstream-sentinel"),
-
 		"the original is replaced by the re-export"
 	);
 
@@ -98,9 +83,7 @@ pub fn Fn() {
 
 	assert!(
 		Second.Written.is_empty(),
-
 		"the second run is a no-op: {:?}",
-
 		Second.Written
 	);
 
@@ -111,7 +94,6 @@ pub fn Fn() {
 			),
 		)
 		.expect("the native copy survives the second run"),
-
 		Upstream
 	);
 
@@ -126,9 +108,7 @@ pub fn Fn() {
 
 	assert!(
 		Third.Refused.iter().any(|Each| Each.contains("native copy")),
-
 		"a missing native copy is refused: {:?}",
-
 		Third.Refused
 	);
 

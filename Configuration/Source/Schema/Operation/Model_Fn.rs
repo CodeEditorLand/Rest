@@ -7,7 +7,6 @@
 ///
 /// Returns an `Err` under the same conditions as `Fn_With_API`.
 pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
-
 	let VSCodeDts = VSCode_Dts(ExtHost)?;
 
 	Parse::Fn_With_API::Fn(LanguageFeatures, ExtHost, &VSCodeDts)
@@ -16,7 +15,6 @@ pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -57,7 +55,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

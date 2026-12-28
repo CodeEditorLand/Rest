@@ -1,7 +1,6 @@
 use super::Fn;
 
 fn Fixture(Name:&str) -> tempfile::TempDir {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	std::fs::create_dir_all(&Directory.path().join(Name))
@@ -14,14 +13,12 @@ fn Fixture(Name:&str) -> tempfile::TempDir {
 /// the trailing comment stripped, returning one removed map.
 #[test]
 fn sibling_map_is_removed_as_before() {
-
 	let Directory = Fixture("sibling");
 
 	let Module = Directory.path().join("module.js");
 
 	std::fs::write(
 		&Module,
-
 		"export const A = 1;\n//# sourceMappingURL=module.js.map\n",
 	)
 	.expect("module");
@@ -44,7 +41,6 @@ fn sibling_map_is_removed_as_before() {
 /// removed with the comment.
 #[test]
 fn differently_named_nested_map_is_removed() {
-
 	let Directory = Fixture("named");
 
 	let Out = Directory.path().join("out");
@@ -74,7 +70,6 @@ fn differently_named_nested_map_is_removed() {
 /// A block-comment reference with a cache-busting query names the local map.
 #[test]
 fn block_comment_with_query_removes_named_map() {
-
 	let Directory = Fixture("query");
 
 	let Module = Directory.path().join("module.js");
@@ -101,7 +96,6 @@ fn block_comment_with_query_removes_named_map() {
 /// dangling comment is stripped and nothing is counted.
 #[test]
 fn missing_referenced_map_only_strips_comment() {
-
 	let Directory = Fixture("missing");
 
 	let Module = Directory.path().join("module.js");
@@ -118,14 +112,12 @@ fn missing_referenced_map_only_strips_comment() {
 /// local file is not touched.
 #[test]
 fn external_reference_keeps_comment() {
-
 	let Directory = Fixture("external");
 
 	let Module = Directory.path().join("module.js");
 
 	std::fs::write(
 		&Module,
-
 		"code();\n//# sourceMappingURL=https://cdn.example/x.map\n",
 	)
 	.expect("module");
@@ -143,7 +135,6 @@ fn external_reference_keeps_comment() {
 /// the outside file is never removed and the comment stays.
 #[test]
 fn escaping_reference_is_not_followed() {
-
 	let Directory = Fixture("escape");
 
 	let Out = Directory.path().join("out");
@@ -173,7 +164,6 @@ fn escaping_reference_is_not_followed() {
 /// A local reference to something that is not a `.map` file is not removed.
 #[test]
 fn non_map_reference_is_not_followed() {
-
 	let Directory = Fixture("nonmap");
 
 	let Module = Directory.path().join("module.js");
@@ -198,7 +188,6 @@ fn non_map_reference_is_not_followed() {
 /// and both removals are counted.
 #[test]
 fn sibling_and_referenced_map_are_both_removed() {
-
 	let Directory = Fixture("both");
 
 	let Module = Directory.path().join("module.js");
@@ -231,7 +220,6 @@ fn sibling_and_referenced_map_are_both_removed() {
 /// when its sibling map is removed.
 #[test]
 fn module_without_comment_is_untouched() {
-
 	let Directory = Fixture("nocomment");
 
 	let Module = Directory.path().join("module.js");

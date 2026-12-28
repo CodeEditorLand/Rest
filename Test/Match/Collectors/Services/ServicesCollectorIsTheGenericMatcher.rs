@@ -1,7 +1,6 @@
 /// The `Services` collector reads the service id, symbol and referenced names.
 #[test]
 pub fn Fn() {
-
 	let Source =
 		"const IFileService = createDecorator<IFileService>('fileService');";
 
@@ -9,9 +8,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -19,7 +16,6 @@ pub fn Fn() {
 
 	let (Rows, Names) = LibraryRest::Fact::Declaration::Services::From::Fn(
 		Source,
-
 		&Parsed.program,
 	);
 
@@ -33,7 +29,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

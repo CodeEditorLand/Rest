@@ -2,7 +2,6 @@
 
 /// What happened to one module.
 pub enum Enum {
-
 	/// The module was patched.
 	Rewritten(String),
 

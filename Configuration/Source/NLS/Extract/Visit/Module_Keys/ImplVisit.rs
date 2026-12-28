@@ -10,7 +10,6 @@
 //! - A call whose key or message is not a literal is skipped.
 
 impl<'a> Visit<'a> for Collector {
-
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
 		match Callee::Fn(&It.callee) {
 			Some(Name) => {
@@ -19,7 +18,6 @@ impl<'a> Visit<'a> for Collector {
 
 					if let (Some(Key), Some(Message)) =
 						(It.arguments.first().and_then(Key_Of::Fn), Message)
-
 					{
 						self.Keys.push(Key);
 

@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Text:&str,
 ) -> String {
-
 	Annotation
 		.map(|Each| {
 			crate::Schema::Collect::Slice::Fn(Text, Each.type_annotation.span())

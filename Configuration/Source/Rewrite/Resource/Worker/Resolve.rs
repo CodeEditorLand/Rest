@@ -2,7 +2,6 @@
 
 /// Resolve a relative worker entry against the module that names it.
 pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
-
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	let Path = match Path.strip_suffix(".ts") {
@@ -81,17 +80,19 @@ pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
-		GetSpan,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, Expression, NewExpression},
+			GetSpan,
+		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
-	Traverse::{Visit, walk::walk_new_expression},
 };
 
-use crate::{
-	Rewrite::Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+use crate::Rewrite::Contract::{
+	Outcome::Enum as Outcome,
+	Witness::Fn as Witness,
 };
-
-use Syntactic::Text::Patch as Patch;

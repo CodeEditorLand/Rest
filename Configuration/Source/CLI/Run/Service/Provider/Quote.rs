@@ -11,6 +11,5 @@
 
 /// Single-quote one shell value.
 pub(super) fn Fn(Value:&str) -> String {
-
 	format!("'{}'", Value.replace('\'', "'\\''"))
 }

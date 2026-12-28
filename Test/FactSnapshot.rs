@@ -82,7 +82,8 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 
 	Manifest.Add_Input("input.json", Input_Bytes);
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	std::fs::create_dir_all(Store_Path.parent().unwrap()).expect("store dir");
 
@@ -141,7 +142,8 @@ fn Stage_Drops_Uncommitted_Tree_And_Releases_Lock() {
 
 	let Final = Root.join("Generated/Fact");
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Stage = LibraryRest::Fact::Stage::Begin(&Final, &Store_Path)
 		.expect("begin stage");

@@ -11,7 +11,6 @@
 //!   slice failure is skipped.
 
 impl<'a> Collector<'a> {
-
 	/// Record the default argument when the option name matches.
 	pub(super) fn Argument(&mut self, Node:&NewExpression) {
 		let Arguments = &Node.arguments;

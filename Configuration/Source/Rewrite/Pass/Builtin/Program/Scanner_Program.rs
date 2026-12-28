@@ -4,12 +4,9 @@
 /// method so esbuild parses it; only the method text is spliced. Live when the
 /// watch compiled it.
 pub(crate) fn Fn() -> String {
-
 	crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Builtin",
-
 		"Scanner",
-
 		crate::Rewrite::Macro::Compiled::Compiled!("Builtin", "Scanner"),
 	)
 }

@@ -1,7 +1,6 @@
 //! # Schema::Collect::Interface_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct<'a> {
-
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -48,7 +47,6 @@ impl<'a> Visit<'a> for Struct<'a> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -89,7 +87,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
@@ -103,5 +100,4 @@ use crate::Schema::{
 		Method::Struct as Method,
 	},
 };
-
 use super::Struct;

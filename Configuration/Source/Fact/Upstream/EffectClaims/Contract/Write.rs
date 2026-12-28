@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Rows:&[super::Row::Struct],
 ) -> Result<usize, String> {
-
 	let Typed:Vec<Store::Upstream::EffectClaim::Type> = Rows
 		.iter()
 		.map(|Each| {

@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Config:&Configuration::Stage::Worker::Struct,
 ) -> Info::Struct {
-
 	let Name = R!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
@@ -35,7 +34,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 use crate::{

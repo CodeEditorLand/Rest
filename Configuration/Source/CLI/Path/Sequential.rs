@@ -20,7 +20,6 @@
 
 /// Build every entry whose last component matches the pattern, in order.
 pub async fn Fn(Entry:Entry::Struct) {
-
 	let Separator = Entry.Separator.to_string();
 
 	let Pattern = Entry.Pattern;
@@ -55,7 +54,6 @@ pub async fn Fn(Entry:Entry::Struct) {
 									true => {
 										Err(format!(
 											"Nothing built for {}",
-
 											Each
 										))
 									},
@@ -67,7 +65,6 @@ pub async fn Fn(Entry:Entry::Struct) {
 							Err(Cause) => {
 								Err(format!(
 									"Error generating summary for {}: {}",
-
 									Each, Cause
 								))
 							},

@@ -13,6 +13,5 @@
 
 /// Print how many results the walk collected.
 pub fn Fn(Output:Vec<(String, String)>) {
-
 	println!("Processed {} files", Output.len());
 }

@@ -41,7 +41,6 @@
 
 /** Resolve one origin-root `/Static/*` pathname to an APP_ROOT-relative path. */
 export const ResolveStaticPath = (Pathname) => {
-
 	if (typeof Pathname !== "string") {
 		return undefined;
 	}

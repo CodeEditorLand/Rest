@@ -1,6 +1,5 @@
 /// The fixture, as a real file beside this test.
 pub fn Fn() -> PathBuf {
-
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Test")
 		.join("Helper")

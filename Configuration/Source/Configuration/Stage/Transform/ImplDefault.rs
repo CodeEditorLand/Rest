@@ -10,7 +10,6 @@
 //! - It is the standalone default.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			EmitDecoratorsMetadata:false,

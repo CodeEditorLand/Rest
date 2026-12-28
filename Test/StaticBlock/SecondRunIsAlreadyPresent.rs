@@ -1,7 +1,6 @@
 /// A second run over the marked text is `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		StaticBlock::Fn::Fn(
 			&(match StaticBlock::Fn::Fn(
@@ -17,7 +16,6 @@ pub fn Fn() {
 			})
 		)
 		.expect("the module parses"),
-
 		StaticBlock::Outcome::Enum::AlreadyPresent
 	);
 }

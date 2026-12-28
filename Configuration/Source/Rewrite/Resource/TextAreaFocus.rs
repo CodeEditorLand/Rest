@@ -29,23 +29,16 @@ pub const Marker:&str = "/* __LAND_TEXTAREA_FOCUS_REFRESH__ */";
 
 /// Reconcile `TextAreaInput.isFocused()` with the textarea's actual DOM focus.
 pub fn Fn(Text:&str) -> Outcome {
-
 	let Find =
 		concat!("\tisFocused() {\n", "\t\treturn this._hasFocus;\n", "\t}\n",);
 
 	let With = concat!(
 		"\tisFocused() {\n",
-
 		"\t\tconst focused = this._textArea.hasFocus();\n",
-
 		"\t\tif (this._hasFocus !== focused) {\n",
-
 		"\t\t\tthis._setHasFocus(focused);\n",
-
 		"\t\t}\n",
-
 		"\t\treturn this._hasFocus;\n",
-
 		"\t}\n",
 	);
 

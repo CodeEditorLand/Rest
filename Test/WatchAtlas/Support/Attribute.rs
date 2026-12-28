@@ -1,6 +1,5 @@
 /// One attribute value by key.
 pub fn Fn(Node:&Node, Key:&str) -> String {
-
 	Node.Attributes
 		.iter()
 		.find(|(Each, _)| Each == Key)
@@ -14,5 +13,4 @@ use Composite::Structure::Atlas::{
 	Atlas::Struct as Atlas,
 	Node::Struct as Node,
 };
-
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};

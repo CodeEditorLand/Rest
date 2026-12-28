@@ -17,6 +17,5 @@ pub fn Fn(
 
 	Key:&str,
 ) -> std::path::PathBuf {
-
 	Hosted::FactScan::Store::Path::Fn(Config, Key)
 }

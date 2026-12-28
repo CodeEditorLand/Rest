@@ -9,7 +9,6 @@ fn Make(
 
 	Shaken:bool,
 ) -> Chunk {
-
 	Chunk { Map:Some(Map.to_string()), Lines, Offset, Shaken }
 }
 
@@ -17,24 +16,17 @@ fn Make(
 /// generated lines offset.
 #[test]
 fn combines_two_one_line_maps() {
-
 	let First = Make(
 		r#"{"version":3,"sources":["a.ts"],"names":["A"],"mappings":"AAAAA"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		false,
 	);
 
 	let Second = Make(
 		r#"{"version":3,"sources":["b.ts"],"names":["B"],"mappings":"AAAAA"}"#,
-
 		vec![Some(2)],
-
 		2,
-
 		false,
 	);
 
@@ -61,24 +53,17 @@ fn combines_two_one_line_maps() {
 /// surviving line keeps its mapped generated line.
 #[test]
 fn shaken_lines_are_omitted() {
-
 	let First = Make(
 		r#"{"version":3,"sources":["a.ts"],"mappings":"AAAA"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		true,
 	);
 
 	let Second = Make(
 		r#"{"version":3,"sources":["b.ts"],"mappings":"AAAA;AACA"}"#,
-
 		vec![None, Some(1)],
-
 		0,
-
 		true,
 	);
 
@@ -96,14 +81,10 @@ fn shaken_lines_are_omitted() {
 /// A chunk's `sourceRoot` is folded into its source names.
 #[test]
 fn source_root_is_applied_to_sources() {
-
 	let First = Make(
 		r#"{"version":3,"sourceRoot":"/src","sources":["a.ts"],"mappings":"AAAA"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		false,
 	);
 
@@ -120,24 +101,17 @@ fn source_root_is_applied_to_sources() {
 /// content.
 #[test]
 fn sources_content_stays_aligned() {
-
 	let First = Make(
 		r#"{"version":3,"sources":["a.ts"],"mappings":"AAAA"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		false,
 	);
 
 	let Second = Make(
 		r#"{"version":3,"sources":["b.ts"],"sourcesContent":["let b = 2;"],"mappings":"AAAA"}"#,
-
 		vec![Some(1)],
-
 		1,
-
 		false,
 	);
 
@@ -153,13 +127,11 @@ fn sources_content_stays_aligned() {
 /// Without a usable map no combined map is claimed.
 #[test]
 fn no_usable_map_returns_none() {
-
 	assert!(Fn(&[], "bundle.js").is_none());
 
 	assert!(
 		Fn(
 			&[Chunk { Map:None, Lines:vec![Some(0)], Offset:0, Shaken:false }],
-
 			"bundle.js"
 		)
 		.is_none()
@@ -169,14 +141,10 @@ fn no_usable_map_returns_none() {
 		Fn(
 			&[Make(
 				r#"{"version":2,"sources":["a.ts"],"mappings":"AAAA"}"#,
-
 				vec![Some(0)],
-
 				0,
-
 				false,
 			)],
-
 			"bundle.js"
 		)
 		.is_none()
@@ -190,24 +158,17 @@ fn no_usable_map_returns_none() {
 /// A malformed chunk is skipped while the other chunks still combine.
 #[test]
 fn malformed_chunk_is_skipped() {
-
 	let Good = Make(
 		r#"{"version":3,"sources":["a.ts"],"mappings":"AAAA"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		false,
 	);
 
 	let Bad = Make(
 		r#"{"version":3,"sources":["b.ts"],"mappings":"!!!!"}"#,
-
 		vec![Some(1)],
-
 		1,
-
 		false,
 	);
 
@@ -224,14 +185,10 @@ fn malformed_chunk_is_skipped() {
 /// keeps its shifted source and original position.
 #[test]
 fn unmapped_segments_survive_the_shared_codec() {
-
 	let First = Make(
 		r#"{"version":3,"sources":["a.ts"],"mappings":"AAAA,E"}"#,
-
 		vec![Some(0)],
-
 		0,
-
 		false,
 	);
 

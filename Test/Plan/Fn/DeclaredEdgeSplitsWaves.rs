@@ -1,10 +1,8 @@
 /// A declared `After` edge puts the predecessor in an earlier wave.
 #[test]
 pub fn Fn() {
-
 	let Waves = Plan::Fn::Fn(&[
 		Pass("A", &[], &["X"], &["Y"]),
-
 		Pass("B", &["A"], &["Y"], &["Z"]),
 	])
 	.expect("an ordered pair plans");
@@ -17,7 +15,6 @@ pub fn Fn() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Plan;
 
 use crate::Support::{Names::Fn as Names, Pass::Fn as Pass, Wave::Fn as Wave};

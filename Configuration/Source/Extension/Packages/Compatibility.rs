@@ -43,7 +43,6 @@ const TELEMETRY_FACADE:&str = include_str!("Compatibility/Telemetry.cjs");
 /// staged but no installed `@vscode/extension-telemetry` package exists to
 /// vendor.
 pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
-
 	let Extension = Root.join("github");
 
 	if !Extension.join("package.json").is_file() {
@@ -67,7 +66,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		std::fs::remove_dir_all(&Target).map_err(|Cause| {
 			anyhow::anyhow!(
 				"remove stale compatibility facade {}: {Cause}",
-
 				Target.display()
 			)
 		})?;
@@ -75,7 +73,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		std::fs::remove_file(&Target).map_err(|Cause| {
 			anyhow::anyhow!(
 				"remove stale compatibility facade {}: {Cause}",
-
 				Target.display()
 			)
 		})?;
@@ -84,7 +81,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 	std::fs::create_dir_all(&Target).map_err(|Cause| {
 		anyhow::anyhow!(
 			"create compatibility facade {}: {Cause}",
-
 			Target.display()
 		)
 	})?;
@@ -95,7 +91,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		|Cause| {
 			anyhow::anyhow!(
 				"write compatibility manifest {}: {Cause}",
-
 				Target.join("package.json").display()
 			)
 		},
@@ -105,7 +100,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		|Cause| {
 			anyhow::anyhow!(
 				"write compatibility facade {}: {Cause}",
-
 				Target.join("index.cjs").display()
 			)
 		},
@@ -113,7 +107,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	println!(
 		"extensions	telemetry compatibility facade -> {}",
-
 		Target.display()
 	);
 
@@ -123,7 +116,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 /// Locate the installed `@vscode/extension-telemetry` package through the
 /// workspace `node_modules` roots, then the crate's own installed tree.
 fn Find_Installed() -> Option<PathBuf> {
-
 	let mut Roots = crate::Modules::Roots::Fn();
 
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("node_modules");
@@ -146,11 +138,9 @@ fn Find_Installed() -> Option<PathBuf> {
 /// Copy a package tree into the facade's vendor directory, skipping nested
 /// `node_modules` and following symlinked directories to their contents.
 fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
-
 	std::fs::create_dir_all(Destination).map_err(|Cause| {
 		anyhow::anyhow!(
 			"create compatibility vendor {}: {Cause}",
-
 			Destination.display()
 		)
 	})?;
@@ -158,14 +148,12 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 	for Entry in std::fs::read_dir(Source).map_err(|Cause| {
 		anyhow::anyhow!(
 			"read installed telemetry package {}: {Cause}",
-
 			Source.display()
 		)
 	})? {
 		let Entry = Entry.map_err(|Cause| {
 			anyhow::anyhow!(
 				"read installed telemetry entry in {}: {Cause}",
-
 				Source.display()
 			)
 		})?;
@@ -183,7 +171,6 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 		let File_Type = Entry.file_type().map_err(|Cause| {
 			anyhow::anyhow!(
 				"inspect installed telemetry entry {}: {Cause}",
-
 				Path.display()
 			)
 		})?;
@@ -194,9 +181,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 			std::fs::copy(&Path, &Target).map_err(|Cause| {
 				anyhow::anyhow!(
 					"copy telemetry vendor {} to {}: {Cause}",
-
 					Path.display(),
-
 					Target.display()
 				)
 			})?;
@@ -204,7 +189,6 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 			let Metadata = std::fs::metadata(&Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"follow installed telemetry symlink {}: {Cause}",
-
 					Path.display()
 				)
 			})?;
@@ -215,9 +199,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 				std::fs::copy(&Path, &Target).map_err(|Cause| {
 					anyhow::anyhow!(
 						"copy telemetry vendor {} to {}: {Cause}",
-
 						Path.display(),
-
 						Target.display()
 					)
 				})?;

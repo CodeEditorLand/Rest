@@ -3,7 +3,6 @@
 /// The selection families the store's `Freeze` rows and the product's declared
 /// facts resolve to.
 pub(crate) struct Struct {
-
 	/// The substitution contracts.
 	pub(crate) Contracts:Vec<Substitute::Type::Substitution::Struct>,
 

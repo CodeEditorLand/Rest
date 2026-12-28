@@ -51,7 +51,6 @@ pub mod Owns;
 /// Returns the parse diagnostics, a message when the construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -89,7 +88,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		None => {
 			return Err(vec![format!(
 				"{}: the construction span is outside the source",
-
 				FilePath
 			)]);
 		},
@@ -99,7 +97,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::Struct {
 			End,
 			Expected,
@@ -113,27 +110,26 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
-		GetSpan,
-	},
-	Traverse::{Visit, walk::walk_new_expression},
-};
-
-use crate::{
-	Rewrite::{
-		Contract::{
-			Outcome::Enum as Outcome,
-			Placement::Struct as Placement,
-			Witness::Fn as Witness,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, Expression, NewExpression},
+			GetSpan,
 		},
-		Resource::Loader::{
-			Marker::Const as Marker,
-			Replacement::Fn as Replacement,
-		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::{
+	Contract::{
+		Outcome::Enum as Outcome,
+		Placement::Struct as Placement,
+		Witness::Fn as Witness,
+	},
+	Resource::Loader::{
+		Marker::Const as Marker,
+		Replacement::Fn as Replacement,
+	},
+};

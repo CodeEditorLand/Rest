@@ -47,7 +47,6 @@ pub mod Watch;
 /// The bundler options.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The build mode.
 	pub Mode:Mode::Enum,
 

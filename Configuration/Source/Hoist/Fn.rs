@@ -7,7 +7,6 @@
 /// Returns the parser diagnostics when the source does not parse, or an error
 /// string when a declaration span is outside the source or a patch conflicts.
 pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
-
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -20,9 +19,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
@@ -62,7 +59,6 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a declaration span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -106,13 +102,9 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 	Ok(Outcome::Hoisted(Result.Finish()))
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Allocator,
-	Ast::ast::Statement,
-	GetSpan,
-	SourceType,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::Oxc::{Allocator, Ast::ast::Statement, GetSpan, SourceType},
 };
 
 use super::{Marker::Const as Marker, Outcome::Enum as Outcome};
-
-use Syntactic::Text::Patch as Patch;

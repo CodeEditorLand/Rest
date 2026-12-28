@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Arms:&[String],
 ) -> Vec<(String, &'static str)> {
-
 	Claims
 		.into_iter()
 		.filter(|(Method, Kind)| {

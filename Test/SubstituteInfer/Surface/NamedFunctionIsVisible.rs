@@ -2,7 +2,6 @@
 /// and `Opaque` empty.
 #[test]
 pub fn Fn() {
-
 	let Each = Surface("export function A() {}\n");
 
 	assert_eq!(Each.Names, Set(&["A"]));

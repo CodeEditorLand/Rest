@@ -30,7 +30,6 @@
 
 /// Render one resource table and its generated include/constant rows as Rust.
 pub fn Rust(Table:&Table) -> String {
-
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -45,13 +44,11 @@ pub fn Rust(Table:&Table) -> String {
 
 	Out.push_str(&format!(
 		"pub const SCHEMA:&str = {};\n\n",
-
 		Constant::Quote(super::Model::SCHEMA)
 	));
 
 	Out.push_str(&format!(
 		"pub const DIGEST:&str = {};\n\n",
-
 		Constant::Quote(&Table.Digest)
 	));
 
@@ -71,23 +68,14 @@ pub fn Rust(Table:&Table) -> String {
 			"\tRow {{ Host:{}, Source:{}, Variant:{}, Destination:{}, \
 			 Mode:{}, Kind:{}, MIME:{}, Route:{}, Bytes:{}, SHA256:{} }},\n",
 			Constant::Quote(&Row.Host),
-
 			Constant::Quote(&Row.Source),
-
 			Constant::Quote(Row.Variant.As_Str()),
-
 			Constant::Quote(&Row.Destination),
-
 			Constant::Quote(Row.Mode.As_Str()),
-
 			Constant::Quote(&Row.Kind),
-
 			Constant::Quote(&Row.MIME),
-
 			Constant::Quote(&Row.Route),
-
 			Row.Bytes,
-
 			match &Row.SHA256 {
 				Some(Hash) => format!("Some({})", Constant::Quote(Hash)),
 
@@ -121,7 +109,6 @@ pub fn Rust(Table:&Table) -> String {
 			Mode::Constant => {
 				Out.push_str(&format!(
 					"\npub const {Name}:&str = {};\n",
-
 					Constant::Quote(&Row.Destination)
 				));
 			},
@@ -154,7 +141,6 @@ pub mod Runtime {
 
 			Out.push_str(&format!(
 				"pub mod {} {{\n",
-
 				super::Constant::Module(&Host)
 			));
 
@@ -167,7 +153,6 @@ pub mod Runtime {
 
 				Out.push_str(&format!(
 					"\tpub const {Name}:&str = {};\n",
-
 					super::Constant::Quote(&Row.Destination)
 				));
 			}
@@ -200,7 +185,6 @@ pub mod Runtime {
 
 			Out.push_str(&format!(
 				"\tpub const {Name}:&str = {};\n",
-
 				super::Constant::Quote(&Row.Destination)
 			));
 		}
@@ -216,13 +200,9 @@ pub mod Runtime {
 		for Row in &super::super::Collect::From_Hosts().Rows {
 			Out.push_str(&format!(
 				"\t({}, {}, {}, {}),\n",
-
 				super::Constant::Quote(&Row.Host),
-
 				super::Constant::Quote(&Row.Source),
-
 				super::Constant::Quote(&Row.Destination),
-
 				super::Constant::Quote(Row.Mode.As_Str())
 			));
 		}

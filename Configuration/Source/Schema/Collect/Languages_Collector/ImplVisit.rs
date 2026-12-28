@@ -1,7 +1,6 @@
 //! # Schema::Collect::Languages_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct<'a> {
-
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -32,7 +31,6 @@ impl<'a> Visit<'a> for Struct<'a> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -73,9 +71,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Languages_Methods::Fn as Languages_Methods;
-
 use super::Struct;

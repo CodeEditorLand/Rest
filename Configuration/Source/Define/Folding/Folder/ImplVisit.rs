@@ -1,7 +1,6 @@
 //! # Define::Folding::Folder::ImplVisit: fold constant-tested branches and expressions
 
 impl<'a> Visit<'a> for Folder<'_> {
-
 	fn visit_if_statement(&mut self, It:&IfStatement<'a>) {
 		if let Some(Value) = Constant(&It.test) {
 			let Replacement = match match Value.Truthy() {
@@ -26,11 +25,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
-
 				Start,
-
 				It.span.end as usize,
-
 				Replacement,
 			));
 
@@ -57,11 +53,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 			self.Edits.push(Edit(
 				self.Text,
-
 				Start,
-
 				It.span.end as usize,
-
 				Replacement,
 			));
 
@@ -110,11 +103,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Replacement,
 				));
 
@@ -132,11 +122,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Value.Text(),
 				));
 
@@ -150,7 +137,6 @@ impl<'a> Visit<'a> for Folder<'_> {
 	fn visit_binary_expression(&mut self, It:&BinaryExpression<'a>) {
 		if let (Some(Left), Some(Right)) =
 			(Constant(&It.left), Constant(&It.right))
-
 		{
 			let Folded = Binary(It.operator, &Left, &Right);
 
@@ -159,11 +145,8 @@ impl<'a> Visit<'a> for Folder<'_> {
 
 				self.Edits.push(Edit(
 					self.Text,
-
 					Start,
-
 					It.span.end as usize,
-
 					Value.Text(),
 				));
 
@@ -191,7 +174,6 @@ use Syntactic::TypeScript::{
 };
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
-
 use super::{
 	super::{
 		Const::Enum as Const,

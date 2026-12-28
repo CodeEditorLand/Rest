@@ -1,7 +1,6 @@
 /// Forwarding the same original export name twice is refused.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Reason(&Substitute::Type::Substitution::Struct {
 			Exports:vec![
@@ -29,7 +28,6 @@ pub fn Fn() {
 
 			Surface:Substitute::Type::Surface::Enum::Export,
 		}),
-
 		"a substitution must not forward one export name twice"
 	);
 }

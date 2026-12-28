@@ -10,7 +10,6 @@
 //! - Only const enums with a state suffix are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Record a const enum whose name has a state suffix.
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Name = It.id.name.as_str();

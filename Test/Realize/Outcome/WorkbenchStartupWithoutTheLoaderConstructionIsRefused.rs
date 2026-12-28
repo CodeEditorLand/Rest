@@ -2,10 +2,8 @@
 /// naming the base URL.
 #[test]
 pub fn Fn() {
-
 	match Helper_Fn(
 		"vs/code/electron-browser/workbench/workbench.js",
-
 		"const a = 1;\n",
 	) {
 		Realize::Outcome::Enum::Refused(Reason) => {

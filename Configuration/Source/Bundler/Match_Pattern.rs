@@ -12,7 +12,6 @@
 /// of characters anywhere in the pattern; a pattern without `*` matches the
 /// specifier itself and its package subpaths (`vscode` matches `vscode/foo`).
 pub(super) fn Fn(Pattern:&str, Specifier:&str) -> bool {
-
 	if Pattern.contains('*') {
 		Hosted::Glob::Match::Fn(Pattern, Specifier)
 	} else {

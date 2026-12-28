@@ -1,7 +1,6 @@
 //! # Rewrite::Shapes::Program::Match::Matcher::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for Struct {
-
 	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
 		if let Expression::CallExpression(Call) = &It.expression {
 			match self.Find {
@@ -10,7 +9,6 @@ impl<'a> Visit<'a> for Struct {
 						if Ident.name.as_str() == Callee {
 							self.Hits.push((
 								It.span.start as usize,
-
 								It.span.end as usize,
 							));
 						}
@@ -24,12 +22,10 @@ impl<'a> Visit<'a> for Struct {
 								Expression::Identifier(Ident) => {
 									if Ident.name.as_str() == Object
 										&& Member.property.name.as_str()
-
 											== Property
 									{
 										self.Hits.push((
 											It.span.start as usize,
-
 											It.span.end as usize,
 										));
 									}
@@ -103,32 +99,30 @@ impl<'a> Visit<'a> for Struct {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Contract::Find::Enum as Find,
-		Match::Matches_Declaration::Fn as Matches_Declaration,
+		Traverse::{Visit, walk},
 	},
 };
 
+use crate::Rewrite::Shapes::Program::{
+	Contract::Find::Enum as Find,
+	Match::Matches_Declaration::Fn as Matches_Declaration,
+};
 use super::Struct;
-
-use Syntactic::Text::Patch as Patch;

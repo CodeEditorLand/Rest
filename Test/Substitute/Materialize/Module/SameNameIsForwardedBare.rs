@@ -1,10 +1,8 @@
 /// A same-name export is re-exported bare and the default is forwarded.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Substitute::Materialize::Fn(&Shared()),
-
 		Substitute::Type::Materialization::Enum::Ok {
 			Specifier:"../../../../platform/ipc/electron-browser/\
 			           CELSharedProcessService.js"

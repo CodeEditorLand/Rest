@@ -7,7 +7,6 @@ use super::{Classify, Collect, Model::Node, Read, Validate, Write};
 
 /// A unique scratch directory for one test.
 fn Scratch(Name:&str) -> std::path::PathBuf {
-
 	let Path = std::env::temp_dir()
 		.join(format!("land-asset-graph-{}-{Name}", std::process::id()));
 
@@ -20,7 +19,6 @@ fn Scratch(Name:&str) -> std::path::PathBuf {
 
 /// Write one relative file under `Root`, creating parents.
 fn Put(Root:&std::path::Path, Relative:&str, Bytes:&[u8]) {
-
 	let At = Root.join(Relative);
 
 	std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
@@ -31,10 +29,8 @@ fn Put(Root:&std::path::Path, Relative:&str, Bytes:&[u8]) {
 /// Classification is a pure function of the path: kind, MIME and route.
 #[test]
 fn classify_maps_kind_mime_and_route() {
-
 	assert_eq!(
 		Classify::Fn("Static/Application/vs/loader.js"),
-
 		("script", "application/javascript", "script")
 	);
 
@@ -42,25 +38,21 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/workbench/workbench.desktop.main.css"
 		),
-
 		("style", "text/css", "css-shim")
 	);
 
 	assert_eq!(
 		Classify::Fn("_astro/app.js.map"),
-
 		("sourcemap", "application/json", "no-content")
 	);
 
 	assert_eq!(
 		Classify::Fn("Static/Application/vs/nls.js"),
-
 		("nls", "application/javascript", "nls")
 	);
 
 	assert_eq!(
 		Classify::Fn("Static/Application/product.json"),
-
 		("product", "application/json", "product")
 	);
 
@@ -68,7 +60,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/workbench/contrib/terminal/browser/media/xterm.js"
 		),
-
 		("script", "application/javascript", "script")
 	);
 
@@ -76,7 +67,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/workbench/contrib/terminal/browser/media/xterm.worker.js"
 		),
-
 		("worker", "application/javascript", "worker")
 	);
 
@@ -84,13 +74,11 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf"
 		),
-
 		("font", "font/ttf", "font")
 	);
 
 	assert_eq!(
 		Classify::Fn("index.html"),
-
 		("document", "text/html", "document")
 	);
 
@@ -98,7 +86,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.woff2"
 		),
-
 		("font", "font/woff2", "font")
 	);
 
@@ -106,7 +93,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.svg"
 		),
-
 		("image", "image/svg+xml", "image")
 	);
 
@@ -114,7 +100,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.wasm"
 		),
-
 		("wasm", "application/wasm", "wasm")
 	);
 
@@ -122,7 +107,6 @@ fn classify_maps_kind_mime_and_route() {
 		Classify::Fn(
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.unknown"
 		),
-
 		("asset", "application/octet-stream", "asset")
 	);
 }
@@ -130,7 +114,6 @@ fn classify_maps_kind_mime_and_route() {
 /// Collection hashes only the paths the predicate selects and sorts nodes.
 #[test]
 fn collect_hashes_selectively_and_sorts() {
-
 	let Root = Scratch("collect");
 
 	Put(&Root, "index.html", b"<!doctype html>");
@@ -148,7 +131,6 @@ fn collect_hashes_selectively_and_sorts() {
 
 	assert_eq!(
 		Graph.TotalBytes,
-
 		(b"<!doctype html>".len() + b"export {};".len() + b"body{}".len())
 			as u64
 	);
@@ -161,7 +143,6 @@ fn collect_hashes_selectively_and_sorts() {
 
 	assert_eq!(
 		Graph.Nodes[0].Route, "css-shim",
-
 		"workbench CSS takes the shim route"
 	);
 
@@ -183,7 +164,6 @@ fn collect_hashes_selectively_and_sorts() {
 /// Missing required paths and duplicate case-folded paths are refused.
 #[test]
 fn validate_refuses_missing_and_duplicate() {
-
 	let Root = Scratch("validate");
 
 	Put(&Root, "index.html", b"x");
@@ -220,7 +200,6 @@ fn validate_refuses_missing_and_duplicate() {
 
 	assert!(
 		Validate::Fn(&Duplicate, &[]).is_err(),
-
 		"case-folded duplicate path must fail"
 	);
 
@@ -236,7 +215,6 @@ fn validate_refuses_missing_and_duplicate() {
 /// Unreferenced names the nodes the expected set does not contain.
 #[test]
 fn unreferenced_lists_stale_nodes() {
-
 	let Root = Scratch("unreferenced");
 
 	Put(&Root, "index.html", b"x");
@@ -250,7 +228,6 @@ fn unreferenced_lists_stale_nodes() {
 
 	assert_eq!(
 		Validate::Unreferenced(&Graph, &Expected),
-
 		vec![String::from("Static/Application/vs/stale.js")]
 	);
 
@@ -260,7 +237,6 @@ fn unreferenced_lists_stale_nodes() {
 /// Write is idempotent and Read round-trips the validated graph.
 #[test]
 fn write_and_read_round_trip() {
-
 	let Root = Scratch("roundtrip");
 
 	Put(&Root, "index.html", b"<html></html>");

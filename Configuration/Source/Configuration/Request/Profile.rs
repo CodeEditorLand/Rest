@@ -31,7 +31,6 @@ pub mod Line;
 
 /// The compiler options for one tree, with the declaration they came from.
 pub struct Struct {
-
 	/// The tree the profile was resolved for.
 	pub Root:String,
 

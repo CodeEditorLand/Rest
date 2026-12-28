@@ -20,6 +20,5 @@ pub fn Fn(
 
 	Key:&str,
 ) -> Option<super::super::Record::Struct> {
-
 	Hosted::FactScan::Store::Read::Fn::<super::super::Record::Data>(Config, Key)
 }

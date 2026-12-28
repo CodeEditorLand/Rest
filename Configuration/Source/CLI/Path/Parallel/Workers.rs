@@ -12,7 +12,6 @@
 /// How many builds may run at once: `REST_WORKERS` when positive, otherwise
 /// the machine's parallelism.
 pub(super) fn Fn() -> usize {
-
 	match std::env::var("REST_WORKERS") {
 		Ok(Value) => {
 			match Value.trim().parse::<usize>() {

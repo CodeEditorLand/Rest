@@ -1,22 +1,17 @@
 /// The managed-settings paths and directory are reflected with exact values.
 #[test]
 pub fn Fn() {
-
 	let Rows = Rows("platform/policy/common/copilotManagedSettings.ts");
 
 	for (Name, Value) in [
 		(
 			"MANAGED_SETTINGS_MACOS_FILE_PATH",
-
 			"/Library/Application Support/GitHubCopilot/managed-settings.json",
 		),
-
 		(
 			"MANAGED_SETTINGS_LINUX_FILE_PATH",
-
 			"/etc/github-copilot/managed-settings.json",
 		),
-
 		("MANAGED_SETTINGS_WINDOWS_DIR", "GitHubCopilot"),
 	] {
 		let One = Rows
@@ -28,9 +23,7 @@ pub fn Fn() {
 
 		assert!(
 			One.Origin.contains("copilotManagedSettings.ts:"),
-
 			"{Name} carries its origin: {}",
-
 			One.Origin
 		);
 	}

@@ -13,5 +13,4 @@ registerMainProcessRemoteService("mainService", proxy);
 "#;
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

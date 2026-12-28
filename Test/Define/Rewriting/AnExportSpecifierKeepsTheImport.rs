@@ -2,13 +2,10 @@
 /// `Ok(None)`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Define::Fn::Fn(
 			"import { isWeb } from \"./platform.js\";\nexport { isWeb };\n",
-
 			"vs/base/common/other.js",
-
 			&[Define::Rule::Struct {
 				Export:"isWeb".to_string(),
 
@@ -24,9 +21,7 @@ pub fn Fn() {
 			}]
 		)
 		.expect("parses"),
-
 		None,
-
 		"the import and the export stay as written"
 	);
 }

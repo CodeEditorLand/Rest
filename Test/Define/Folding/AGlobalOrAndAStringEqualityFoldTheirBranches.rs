@@ -2,12 +2,9 @@
 /// branches.
 #[test]
 pub fn Fn() {
-
 	let Rules = [
 		GlobalRule("__OTLPEnabled__", "true"),
-
 		GlobalRule("__DEV__", "false"),
-
 		GlobalRule("Tier", "\"Node\""),
 	];
 
@@ -15,7 +12,6 @@ pub fn Fn() {
 		"function F() { if (!__OTLPEnabled__ || !__DEV__) { return; } \
 		 }\nif (Tier === \"Node\") { Node(); } else { Mountain(); }\n",
 		"vs/base/common/foo.js",
-
 		&Rules,
 	)
 	.expect("parses")

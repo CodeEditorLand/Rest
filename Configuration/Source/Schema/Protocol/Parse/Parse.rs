@@ -8,14 +8,11 @@
 /// parse, when `MainContext` proxy identifiers are absent, or when a channel's
 /// shape interface is missing.
 pub fn Fn(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -25,9 +22,7 @@ pub fn Fn(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 
 		return Err(format!(
 			"{}: parse errors: {}",
-
 			Path.display(),
-
 			Errors.join("; ")
 		));
 	}
@@ -36,7 +31,6 @@ pub fn Fn(Text:&str, Path:&std::path::Path) -> Result<Protocol, String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -68,7 +62,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

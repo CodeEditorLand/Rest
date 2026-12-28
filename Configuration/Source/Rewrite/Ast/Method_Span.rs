@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Option<(usize, usize)> {
-
 	let mut Finder = Finder { Name, Found:None };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Finder);
@@ -15,14 +14,12 @@ pub(crate) fn Fn(
 }
 
 struct Finder<'a> {
-
 	Name:&'a str,
 
 	Found:Option<(usize, usize)>,
 }
 
 impl<'a, 'b> Visit<'a> for Finder<'b> {
-
 	fn visit_method_definition(
 		&mut self,
 

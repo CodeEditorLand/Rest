@@ -2,7 +2,6 @@
 
 /// The visitor that collects the spans of the nodes matching one shape.
 pub(crate) struct Struct {
-
 	/// The shape to match.
 	pub(crate) Find:Find,
 
@@ -12,25 +11,26 @@ pub(crate) struct Struct {
 
 pub mod ImplVisit;
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
 
-use crate::{Rewrite::Shapes::Program::Contract::Find::Enum as Find};
-
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;

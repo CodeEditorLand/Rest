@@ -3,7 +3,6 @@
 /// offline from that cache.
 #[tokio::test]
 pub async fn Fn() {
-
 	use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 	let Temp = tempfile::tempdir().expect("tempdir");
@@ -52,7 +51,6 @@ pub async fn Fn() {
 				"GET /publishers/ms-vscode/vsextensions/js-debug/1.151.0/\
 				 vspackage "
 			),
-
 			"unexpected gallery request: {Request}"
 		);
 
@@ -95,14 +93,12 @@ pub async fn Fn() {
 
 	assert_eq!(
 		Outcome.Staged,
-
 		vec![String::from("ms-vscode.js-debug@1.151.0")]
 	);
 
 	assert_eq!(
 		std::fs::read(Cache.join("ms-vscode.js-debug-1.151.0.vsix"))
 			.expect("cached archive"),
-
 		Archive
 	);
 
@@ -145,7 +141,6 @@ pub async fn Fn() {
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
-
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

@@ -45,7 +45,6 @@ use Hosted::Cache::{
 	Manager::{Manager, Read},
 	Policy::Struct as Policy,
 };
-
 use serde::{Deserialize, Serialize};
 
 /// Cache schema tag mixed into every key and metadata record.
@@ -60,7 +59,6 @@ pub const Namespace:&str = "rest-test-compile";
 /// One typed cache payload: compiled module text and optional source map.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Compiled {
-
 	Code:String,
 
 	Code_Digest:String,
@@ -72,16 +70,12 @@ struct Compiled {
 
 /// Content-addressed key for one module compile.
 pub fn Key(Config_Digest:&str, Relative:&str, Source:&[u8]) -> String {
-
 	let mut Material:Vec<u8> = Vec::new();
 
 	for Part in [
 		b"land-test-compile/1".as_slice(),
-
 		Config_Digest.as_bytes(),
-
 		Relative.as_bytes(),
-
 		Source,
 	] {
 		Material.extend_from_slice(&(Part.len() as u64).to_le_bytes());
@@ -94,7 +88,6 @@ pub fn Key(Config_Digest:&str, Relative:&str, Source:&[u8]) -> String {
 
 /// Open the shared manager and typed key for one content-addressed entry.
 fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
-
 	let Root = Path::new(Out).join(Dir_Under_Out);
 
 	let Producer = format!("land-test-compile/{Schema}");
@@ -117,7 +110,6 @@ fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
 
 /// Restore a verified cache object to `Destination`; `Ok(false)` is a miss.
 pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
-
 	let Some((Manager, Entry_Key)) = Open(Out, Key) else {
 		return Ok(false);
 	};
@@ -129,7 +121,6 @@ pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
 	};
 
 	if Hosted::Digest::Bytes::Fn(Compiled.Code.as_bytes())
-
 		!= Compiled.Code_Digest
 	{
 		return Ok(false);
@@ -180,7 +171,6 @@ pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
 
 /// Record the just-compiled module and map in the cache.
 pub fn Store(Out:&str, Key:&str, Destination:&Path) -> Result<(), String> {
-
 	let Code_Text = fs::read_to_string(Destination)
 		.map_err(|Cause| format!("{}: {Cause}", Destination.display()))?;
 

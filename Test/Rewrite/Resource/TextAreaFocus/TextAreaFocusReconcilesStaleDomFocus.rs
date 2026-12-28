@@ -2,18 +2,12 @@
 /// stamps the marker.
 #[test]
 pub fn Fn() {
-
 	match Rewrite::Resource::TextAreaFocus::Fn(concat!(
 		"\tisFocused() {\n",
-
 		"\t\treturn this._hasFocus;\n",
-
 		"\t}\n",
-
 		"\trefreshFocusState() {\n",
-
 		"\t\tthis._setHasFocus(this._textArea.hasFocus());\n",
-
 		"\t}\n",
 	)) {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {

@@ -12,7 +12,6 @@
 
 /// Copy the string-valued options a document declares.
 pub(super) fn Fn(Settings:&mut Declared, Document:&serde_json::Value) {
-
 	let Options =
 		R!(Take_Some_Or(R!(Document |> Key("compilerOptions")), Each, {
 			return;

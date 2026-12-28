@@ -26,7 +26,6 @@ use super::Support::{
 
 #[test]
 pub fn Fn() {
-
 	let Scratch = Scratch::New("parity");
 
 	Populate(&Scratch);
@@ -62,7 +61,6 @@ pub fn Fn() {
 
 	assert!(
 		!Baseline_Outcome.Commands.is_empty(),
-
 		"the fixture exercises the command collector"
 	);
 
@@ -87,15 +85,12 @@ pub fn Fn() {
 
 	assert_eq!(
 		Cold_Outcome.Stats.Bytes_Read,
-
 		Baseline_Outcome.Stats.Bytes_Read
 	);
 
 	assert_eq!(
 		Snapshot(&Cold_Outcome),
-
 		Baseline,
-
 		"cold cache output equals uncached output"
 	);
 
@@ -122,9 +117,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Snapshot(&Warm_Outcome),
-
 		Baseline,
-
 		"warm cache output equals uncached output"
 	);
 

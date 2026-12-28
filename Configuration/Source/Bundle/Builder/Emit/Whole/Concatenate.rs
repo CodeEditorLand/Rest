@@ -25,7 +25,6 @@
 
 /// One chunk of the concatenated bundle and where its generated lines landed.
 pub(super) struct Chunk {
-
 	/// The raw map JSON `Compiler` produced for this chunk, when any.
 	pub(super) Map:Option<String>,
 
@@ -42,7 +41,6 @@ pub(super) struct Chunk {
 
 /// Combine the per-chunk maps into one map for `File`.
 pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
-
 	let mut Any = false;
 
 	let mut Names:Vec<Cow<'static, str>> = Vec::new();
@@ -174,15 +172,10 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 
 			Tokens.push(Token::new(
 				Final_Line,
-
 				Token.get_dst_col(),
-
 				Token.get_src_line(),
-
 				Token.get_src_col(),
-
 				Source,
-
 				match Source {
 					Some(_) => Name,
 
@@ -214,17 +207,11 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 
 	let Combined = SourceMap::new(
 		Some(Cow::Borrowed(File)),
-
 		Names,
-
 		None,
-
 		Sources,
-
 		Contents,
-
 		Tokens.into_boxed_slice(),
-
 		None,
 	);
 

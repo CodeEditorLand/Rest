@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Path() -> String`: returns `LAND_STORE` when set, otherwise
-//!   `../../` joined with `Common::Profile::Layout::Build::StoreFile::Const`
+//! - `Path() -> String`: returns `LAND_STORE` when set, otherwise `../../`
+//!   joined with `Common::Profile::Layout::Build::StoreFile::Const`
 //!   (`../../Target/Knowledge.redb` relative to `Element/Rest`).
 //! - `MUST` use one default for every verb (mechanism: single function).
 //! - Refuses a second default: the fallback is stated once.
@@ -14,7 +14,6 @@
 
 /// The store path the verbs open.
 pub fn Path() -> String {
-
 	std::env::var("LAND_STORE").unwrap_or_else(|_| {
 		format!("../../{}", Common::Profile::Layout::Build::StoreFile::Const)
 	})

@@ -10,7 +10,6 @@
 //! - Only interface, type alias, class and enum declarations are collected.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Collect one declaration by kind, then walk into it.
 	fn visit_declaration(&mut self, It:&Declaration<'a>) {
 		match It {

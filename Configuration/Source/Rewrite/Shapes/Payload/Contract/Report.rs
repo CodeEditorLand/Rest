@@ -3,7 +3,6 @@
 /// What the stylesheet payload pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The sheets whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

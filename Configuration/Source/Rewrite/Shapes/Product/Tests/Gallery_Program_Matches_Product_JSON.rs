@@ -6,7 +6,6 @@
 /// second gallery URL literal.
 #[test]
 fn Gallery_Program_Matches_Product_JSON() {
-
 	let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../Sky/Public/product.json");
 
@@ -34,7 +33,6 @@ fn Gallery_Program_Matches_Product_JSON() {
 
 	assert_eq!(
 		Parsed["serviceUrl"],
-
 		Product["extensionsGallery"]["serviceUrl"]
 	);
 
@@ -50,13 +48,11 @@ fn Gallery_Program_Matches_Product_JSON() {
 
 	assert!(
 		Fragment.contains("__LandGallery"),
-
 		"Backfill installs the generated gallery constant"
 	);
 
 	assert!(
 		!Fragment.contains("open-vsx.org"),
-
 		"Backfill carries no gallery URL literal"
 	);
 
@@ -69,13 +65,11 @@ fn Gallery_Program_Matches_Product_JSON() {
 
 	assert!(
 		Provider.contains("__LAND_EXTENSIONS_GALLERY__"),
-
 		"the gallery provider reads the generated gallery object"
 	);
 
 	assert!(
 		!Provider.contains("open-vsx.org"),
-
 		"the gallery provider carries no registry URL literal"
 	);
 }

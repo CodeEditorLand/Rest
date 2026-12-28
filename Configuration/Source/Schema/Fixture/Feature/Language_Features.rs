@@ -7,7 +7,6 @@
 /// Returns an `Err` when the model has no interface or a field type is not
 /// `LanguageFeatureRegistry<T>` with a type argument.
 pub fn Fn(Model:&Model) -> Result<String, String> {
-
 	Ok(Language_Features_With_Prelude(Model)?.0)
 }
 

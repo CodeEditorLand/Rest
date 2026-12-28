@@ -20,7 +20,6 @@ pub fn Fn(
 
 	Fallback:&str,
 ) -> Effective {
-
 	match (Product, Declared) {
 		(Some(Chosen), Some(Upstream)) => {
 			match Chosen.eq_ignore_ascii_case(&Upstream) {

@@ -1,7 +1,6 @@
 /// `Realised` is exactly the services Rest ships a real provider for.
 #[test]
 pub fn Fn() {
-
 	let Realised = Substitute::Contract::Registry::Realised::Fn();
 
 	assert_eq!(Realised.len(), 4);
@@ -26,7 +25,6 @@ pub fn Fn() {
 
 		assert_eq!(
 			Each.ProviderModule,
-
 			"vs/workbench/services/update/common/CELUpdateService.js"
 		);
 	}
@@ -38,7 +36,6 @@ pub fn Fn() {
 				.find(|Each| Each.Identity == "Rest.TelemetryService")
 				.expect("telemetry")
 		),
-
 		Substitute::Type::Materialization::Enum::Ok { .. }
 	));
 
@@ -49,7 +46,6 @@ pub fn Fn() {
 				.find(|Each| Each.Identity == "Rest.ExtensionGalleryService")
 				.expect("gallery")
 		),
-
 		Substitute::Type::Materialization::Enum::Ok { .. }
 	));
 }

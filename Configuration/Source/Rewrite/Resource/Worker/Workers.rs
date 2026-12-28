@@ -4,7 +4,6 @@
 /// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the
 /// file-local string constants those calls may name.
 pub(crate) struct Struct<'a> {
-
 	pub(super) Text:&'a str,
 
 	pub(super) File:&'a str,
@@ -20,31 +19,33 @@ pub mod Match;
 
 pub mod Match_Call;
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			Argument,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			NewExpression,
-			VariableDeclarator,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				Argument,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				NewExpression,
+				VariableDeclarator,
+			},
+			GetSpan,
 		},
-		GetSpan,
-	},
-	Traverse::{
-		Visit,
-		walk::{
-			walk_call_expression,
-			walk_new_expression,
-			walk_variable_declarator,
+		Traverse::{
+			Visit,
+			walk::{
+				walk_call_expression,
+				walk_new_expression,
+				walk_variable_declarator,
+			},
 		},
 	},
 };
 
-use crate::{
-	Rewrite::Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+use crate::Rewrite::Contract::{
+	Outcome::Enum as Outcome,
+	Witness::Fn as Witness,
 };
-
-use Syntactic::Text::Patch as Patch;

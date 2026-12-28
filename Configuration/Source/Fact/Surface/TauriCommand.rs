@@ -26,7 +26,6 @@
 
 /// Collect the `#[tauri::command]` functions from one Rust source string.
 pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let mut Pending = false;

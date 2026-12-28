@@ -17,13 +17,11 @@
 
 /// Resolve the cache configuration from the environment.
 pub fn Fn() -> Hosted::FactScan::Configuration::Struct {
-
 	let Fallback =
 		crate::Fact::Manifest::Land_Root().join("Target").join("fact-cache");
 
 	Hosted::FactScan::Configuration::Resolve::Fn(
 		&Fallback,
-
 		&super::super::Version::Fn(),
 	)
 }

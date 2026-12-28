@@ -1,11 +1,8 @@
 /// Realise one module with no sibling map.
 pub fn Fn(Module:&str, Text:&str) -> Realize::Outcome::Enum {
-
 	Realize::Fn::Fn(
 		Module,
-
 		Text,
-
 		&Realize::Context::Struct {
 			Bundled:false,
 

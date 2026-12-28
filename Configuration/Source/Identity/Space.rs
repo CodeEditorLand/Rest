@@ -15,7 +15,6 @@ pub mod Len;
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Names mapped to their handles.
 	ByName:BBTreeMap<String, u32>,
 

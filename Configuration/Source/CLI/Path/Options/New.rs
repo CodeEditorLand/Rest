@@ -12,7 +12,6 @@
 //! - It reads only the values it is given; it never parses process arguments.
 
 impl Struct {
-
 	/// Build the walk options from the parsed `Walk` arguments.
 	pub fn Fn(
 		Root:&str,

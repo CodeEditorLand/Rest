@@ -1,7 +1,6 @@
 /// The default compiler strips comments and `Comments: true` keeps them.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -21,7 +20,6 @@ pub fn Fn() {
 
 	assert!(
 		!Without.contains("keep me"),
-
 		"the default keeps the comment-free bytes: {Without}"
 	);
 

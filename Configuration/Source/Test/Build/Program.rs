@@ -88,14 +88,12 @@ pub const Declaration:&str = include_str!("../../../Test/Program.json");
 
 /// Parse the embedded declaration.
 pub fn JSON() -> Result<serde_json::Value, String> {
-
 	serde_json::from_str(Declaration)
 		.map_err(|Why| format!("test program declaration: {Why}"))
 }
 
 /// Validate the declaration against the program constants.
 pub fn Validate() -> Result<(), String> {
-
 	let Value = JSON()?;
 
 	if Value["schema"].as_str() != Some(Declaration_Schema) {
@@ -116,7 +114,6 @@ pub fn Validate() -> Result<(), String> {
 
 	let Some(Program) =
 		Programs.iter().find(|Each| Each["id"].as_str() == Some(ID))
-
 	else {
 		return Err(format!(
 			"test program declaration: program `{ID}` is missing"
@@ -125,13 +122,9 @@ pub fn Validate() -> Result<(), String> {
 
 	for (Field, Expected) in [
 		("kind", "build"),
-
 		("owner", "Rest"),
-
 		("feature", "TestStage"),
-
 		("gate", "LandTestMode=1"),
-
 		("status", "owned"),
 	] {
 		if Program[Field].as_str() != Some(Expected) {
@@ -154,11 +147,8 @@ pub fn Validate() -> Result<(), String> {
 
 	for Expected in [
 		Artifact_Relative_Target,
-
 		Certificate_Relative_Target,
-
 		"out/vs/land-test/manifest.json",
-
 		Runtime_Relative_Target,
 	] {
 		if !Outputs.iter().any(|Each| Each.as_str() == Some(Expected)) {

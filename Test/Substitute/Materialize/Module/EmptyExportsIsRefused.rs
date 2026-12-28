@@ -1,7 +1,6 @@
 /// A substitution with no exports is refused with its reason.
 #[test]
 pub fn Fn() {
-
 	match Substitute::Materialize::Fn(&Substitute::Type::Substitution::Struct {
 		Exports:Vec::new(),
 
@@ -20,7 +19,6 @@ pub fn Fn() {
 		Substitute::Type::Materialization::Enum::Refused { Reason } => {
 			assert_eq!(
 				Reason,
-
 				"a substitution with no exports would erase the module"
 			);
 		},

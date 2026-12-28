@@ -4,7 +4,6 @@ pub fn Fn(
 
 	Provider:&str,
 ) -> Substitute::Type::Substitution::Struct {
-
 	Substitute::Type::Substitution::Struct {
 		Exports:vec![Substitute::Type::ExportBinding::Struct {
 			Original:"A".to_string(),

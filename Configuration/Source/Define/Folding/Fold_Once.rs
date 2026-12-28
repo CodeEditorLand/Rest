@@ -6,7 +6,6 @@ pub(in crate::Define) fn Fn(
 
 	Path:&str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	let Allocator = Allocator::default();
 
 	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
@@ -41,8 +40,9 @@ pub(in crate::Define) fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
-
-use Syntactic::Text::Patch as Patch;
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{Oxc::Allocator, Traverse::Visit},
+};
 
 use super::Folder::Struct as Folder;

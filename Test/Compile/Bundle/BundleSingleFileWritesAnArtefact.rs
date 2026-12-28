@@ -1,7 +1,6 @@
 /// `Bundle::Fn` in single-file mode writes one bundled file.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("entry.ts");

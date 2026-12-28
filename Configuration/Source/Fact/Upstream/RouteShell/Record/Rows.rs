@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Catalog:&BTreeMap<String, String>,
 ) -> Vec<Common::RouteShell::Row::Row> {
-
 	let mut Out:Vec<Common::RouteShell::Row::Row> = Vec::new();
 
 	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
@@ -49,9 +48,7 @@ pub fn Fn(
 
 		Row.Origin = crate::Fact::Analysis::Match::Extract::Origin::Fn(
 			&Lines,
-
 			Relative,
-
 			RowProp.value.span().start,
 		);
 

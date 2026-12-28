@@ -15,13 +15,11 @@
 
 /// The `RouteID -> Shape.Shell` map from a parsed `RouteCatalog.ts` program.
 pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
-
 	let mut Out:BTreeMap<String, String> = BTreeMap::new();
 
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
-
 		else {
 			continue;
 		};
@@ -64,9 +62,7 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 					};
 
 					if super::Key::Fn(&EntryProp.key).as_deref()
-
 						!= Some("Shape")
-
 					{
 						continue;
 					}
@@ -84,9 +80,7 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 						};
 
 						if super::Key::Fn(&ShapeProp.key).as_deref()
-
 							!= Some("Shell")
-
 						{
 							continue;
 						}

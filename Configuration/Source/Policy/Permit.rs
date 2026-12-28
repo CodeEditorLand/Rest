@@ -2,7 +2,6 @@
 
 /// Whether the grants authorise one operation.
 pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
-
 	match Review(Operation) {
 		Decision::Allow => Decision::Allow,
 
@@ -10,7 +9,6 @@ pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
 			match Grants.iter().any(|Each| {
 				Each.Operation == Operation
 					&& !Each.Target.trim().is_empty()
-
 					&& !Each.Scope.trim().is_empty()
 			}) {
 				true => Decision::Allow,

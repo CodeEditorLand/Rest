@@ -24,7 +24,6 @@ pub fn Fn(
 
 	Exclude:&[String],
 ) -> Step {
-
 	let mut Dirs:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();

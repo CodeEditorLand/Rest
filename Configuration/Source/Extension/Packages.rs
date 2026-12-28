@@ -82,7 +82,6 @@
 /// Returns an error when the store cannot be read or `Modules::Place::Fn`
 /// cannot place a dependency.
 pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
-
 	// The store path is the build's declared one
 	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an
 	// empty row list. Only an absent store file falls back to the live
@@ -113,13 +112,9 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let (Requirements, Shared) = Plan_Requirements(
 		&Rows,
-
 		&Excluded,
-
 		&Runtime,
-
 		&Shared,
-
 		crate::Modules::Resolves::Fn,
 	);
 
@@ -150,7 +145,6 @@ pub(crate) fn Plan_Requirements(
 
 	Installed:impl Fn(&str) -> bool,
 ) -> (Vec<crate::Modules::Place::Requirement>, Vec<(String, String)>) {
-
 	let mut Requirements:Vec<crate::Modules::Place::Requirement> = Vec::new();
 
 	for Row in Rows {
@@ -214,7 +208,6 @@ pub(crate) fn Plan_Requirements(
 				if !Requirements
 					.iter()
 					.any(|Each| &Each.Name == Alias && Each.Scope.is_none())
-
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
 						Name:Alias.clone(),
@@ -230,7 +223,6 @@ pub(crate) fn Plan_Requirements(
 				if !Requirements
 					.iter()
 					.any(|Each| &Each.Name == Package && Each.Scope.is_none())
-
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
 						Name:Package.clone(),
@@ -264,7 +256,6 @@ fn Add_Exact(
 
 	Scope:Option<String>,
 ) {
-
 	if Requirements.iter().any(|Each| {
 		Each.Name == Name && Each.Range == Range && Each.Scope == Scope
 	}) {
@@ -291,7 +282,6 @@ pub(crate) fn Place(
 
 	Context:Option<&Rest_Cache::Context>,
 ) -> anyhow::Result<()> {
-
 	match Context {
 		Some(Context) => {
 			Incremental::Place(Requirements, Root, Aliases, Context)
@@ -310,7 +300,6 @@ pub(crate) fn Place(
 /// and parsed once per process; browser bundling reads the same table, so pnpm
 /// install and placement share one source of truth.
 pub fn Runtime_Dependencies() -> Vec<(String, String)> {
-
 	static CACHED:OnceLock<Vec<(String, String)>> = OnceLock::new();
 
 	CACHED.get_or_init(Read_Runtime_Dependencies).clone()

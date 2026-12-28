@@ -1,7 +1,6 @@
 /// The four rules are one layout difference, not four facts.
 #[test]
 pub fn Fn() {
-
 	let Root = Replace::Package::PackageRoot::Struct {
 		Original:"vs/../../",
 
@@ -20,7 +19,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Replace::Package::Rules::Fn(&Replace::Package::Witness::Fn()),
-
 		Replace::Package::NodeModules::Fn()
 	);
 }

@@ -1,7 +1,6 @@
 /// Writing the reflected rows publishes a non-empty typed store table.
 #[test]
 pub fn Fn() {
-
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../Mountain/tauri.conf.json");
 
@@ -13,7 +12,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		TauriConfig::Write::Fn(&Store, &Rows).expect("the table is written"),
-
 		Rows.len()
 	);
 
@@ -26,7 +24,6 @@ pub fn Fn() {
 		Parsed
 			.iter()
 			.any(|Each| Each.Key == Rows[0].Key && Each.Value == Rows[0].Value),
-
 		"the typed rows keep the reflected key/value pairs"
 	);
 }

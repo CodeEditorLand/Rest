@@ -25,7 +25,6 @@ pub mod Marker;
 
 /// Swallow the one rejection the output folder creation can raise.
 pub fn Fn(Text:&str) -> Outcome {
-
 	let Anchor =
 		crate::Rewrite::Shapes::Program::Substitute::OutputFolder_Shape::Fn();
 
@@ -41,9 +40,7 @@ pub fn Fn(Text:&str) -> Outcome {
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
 		crate::Insert::Outcome::Enum::Absent(_)
-
 		| crate::Insert::Outcome::Enum::Ambiguous(_)
-
 		| crate::Insert::Outcome::Enum::Stale(_) => Outcome::Absent,
 	}
 }

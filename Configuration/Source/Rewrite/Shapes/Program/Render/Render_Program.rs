@@ -13,7 +13,6 @@
 /// TypeScript on a parse failure, so top-level `await` and `import.meta` in a
 /// program fragment substitute too.
 pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
-
 	let Host_Invoke = Host_Invoke_Expression();
 
 	let mut All:Vec<(&str, &str)> = Vec::with_capacity(Values.len() + 2);
@@ -27,34 +26,33 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	Substitute_Without_Header(Program, &All)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::{
-		Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
-		Shapes::Program::{
-			Contract::Placeholder::Const as Placeholder_Token,
-			Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
-			Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::{
+	Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
+	Shapes::Program::{
+		Contract::Placeholder::Const as Placeholder_Token,
+		Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
+		Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
+	},
+};

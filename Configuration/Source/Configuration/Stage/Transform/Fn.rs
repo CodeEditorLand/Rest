@@ -15,7 +15,6 @@
 //!   `EnvironmentOptions::from_target` decides whether it resolves.
 
 impl Struct {
-
 	/// Derive the transformer options from the compiler options.
 	pub fn Fn(Config:&Compiler::Struct) -> Self {
 		Self {
@@ -37,5 +36,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::Struct;

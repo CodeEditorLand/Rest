@@ -1,10 +1,8 @@
 /// A nested declaration stays inside its enclosing function.
 #[test]
 pub fn Fn() {
-
 	match Hoist::Fn::Fn("function outer() {\n    function inner() {}\n}\n")
 		.expect("the module parses")
-
 	{
 		Hoist::Outcome::Enum::Hoisted(Each) => {
 			assert!(Each.contains("    function inner() {}"));

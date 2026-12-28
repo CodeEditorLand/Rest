@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Find:&Find,
 ) -> Vec<(usize, usize)> {
-
 	match Find {
 		Find::Module => {
 			return vec![(0, Text.len())];
@@ -24,30 +23,29 @@ pub(crate) fn Fn(
 	Matcher.Hits
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Contract::Find::Enum as Find,
-		Match::Matcher::Struct as Matcher,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Contract::Find::Enum as Find,
+	Match::Matcher::Struct as Matcher,
+};

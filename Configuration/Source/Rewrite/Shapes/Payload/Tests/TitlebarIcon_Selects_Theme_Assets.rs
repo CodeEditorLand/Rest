@@ -4,7 +4,6 @@
 /// the real compiled titlebar stylesheet instead of assembling CSS at runtime.
 #[test]
 fn titlebar_icon_payload_selects_theme_assets() {
-
 	let Entry = Payload_Table
 		.iter()
 		.find(|Entry| Entry.Name == "TitlebarIcon")
@@ -31,14 +30,12 @@ fn titlebar_icon_payload_selects_theme_assets() {
 	assert!(
 		!Program.contains("background-image")
 			&& !Program.contains("background-size"),
-
 		"the payload must link the real CSS asset, not assemble CSS strings"
 	);
 
 	assert!(
 		!Program.contains("-webkit-app-region")
 			&& !Program.contains("data-tauri-drag-region"),
-
 		"the titlebar icon payload must not alter the drag region"
 	);
 }

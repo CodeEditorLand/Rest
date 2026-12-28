@@ -2,36 +2,23 @@
 /// empty key; a literal and a unicode command still match.
 #[test]
 pub fn Fn() {
-
 	let Kinds = LibraryRest::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Source in [
 		"registerCommand();",
-
 		"registerCommand('', () => {});",
-
 		"registerCommand(`tpl`, () => {});",
-
 		"registerCommand(123, () => {});",
-
 		"const I = createDecorator();",
-
 		"const I = createDecorator<A>();",
-
 		"server.registerChannel('x');",
-
 		"createProxyIdentifier<>('p');",
-
 		"KeybindingsRegistry.registerKeybindingRule({});",
-
 		"KeybindingsRegistry.registerKeybindingRule({ ['id']: 'x', primary: 1 \
 		 });",
 		"MenuRegistry.appendMenuItem(MenuId.X, { ['command']: 'c' });",
-
 		"MenuRegistry.appendMenuItem(MenuId.X, null);",
-
 		"registry.registerExtensionPoint({ extensionPoint: `tpl` });",
-
 		"const C = 'c'; registry.registerKeybindingRule({ id: C, primary: \
 		 undefined });",
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
@@ -40,9 +27,7 @@ pub fn Fn() {
 
 		let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 			&Allocator,
-
 			Source,
-
 			SourceType::ts(),
 		);
 
@@ -57,17 +42,13 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		"registerCommand('a.b', () => {});",
-
 		SourceType::ts(),
 	);
 
 	let Hits:Vec<_> = Match::Entry::From::Fn(
 		"registerCommand('a.b', () => {});",
-
 		&Parsed.program,
-
 		&Kinds,
 	)
 	.into_iter()
@@ -80,17 +61,13 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
-
 		SourceType::ts(),
 	);
 
 	let Hits:Vec<_> = Match::Entry::From::Fn(
 		"registerCommand('\u{00e9}\u{4e2d}', () => {});",
-
 		&Parsed.program,
-
 		&Kinds,
 	)
 	.into_iter()
@@ -103,7 +80,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

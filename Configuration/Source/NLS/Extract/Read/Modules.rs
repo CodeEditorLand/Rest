@@ -15,7 +15,6 @@
 /// Every module under one tree that declares a localization, in sorted file
 /// order.
 pub fn Fn(Root:&Path) -> Vec<Module> {
-
 	let mut Out:Vec<Module> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
@@ -38,7 +37,6 @@ pub fn Fn(Root:&Path) -> Vec<Module> {
 		}
 
 		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path())
-
 		{
 			Some(Kind) => Kind,
 

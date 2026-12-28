@@ -13,7 +13,6 @@
 //! - It delegates to `Default`.
 
 impl Struct {
-
 	/// The default localization options.
 	pub fn Fn() -> Self { Self::default() }
 }

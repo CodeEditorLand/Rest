@@ -14,7 +14,6 @@
 //!   from source by hand.
 
 impl Runner {
-
 	/// Rebuild the live payload for one Rest rewrite source.
 	pub(crate) fn Rewrite(&self, File:&Path) -> Result<(), String> {
 		let Rewrite =
@@ -41,17 +40,13 @@ impl Runner {
 
 			let Sheets = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 				&self.Out(),
-
 				Flag!("Disable"),
-
 				Flag!("DisableUIFixes"),
 			);
 
 			println!(
 				"[watch] stylesheets written={} unchanged={}",
-
 				Sheets.Written.len(),
-
 				Sheets.Unchanged
 			);
 

@@ -23,11 +23,9 @@ pub fn Fn<'a>(
 
 	Wanted:&str,
 ) -> Vec<&'a ObjectProperty<'a>> {
-
 	let mut Out:Vec<&'a ObjectProperty<'a>> = Vec::new();
 
 	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
-
 	else {
 		return Out;
 	};

@@ -2,7 +2,6 @@
 /// one it returns all rows.
 #[test]
 pub fn Fn() {
-
 	let At = std::env::temp_dir()
 		.join(format!("rest-define-variant-{}.redb", std::process::id()));
 

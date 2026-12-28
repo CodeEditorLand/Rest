@@ -22,7 +22,6 @@ pub fn Fn(
 
 	Rows:&[Common::LifecyclePhase::Row::Row],
 ) -> Result<usize, String> {
-
 	let Typed:Vec<Store::Upstream::LifecyclePhase::Type> = Rows
 		.iter()
 		.map(|Each| {

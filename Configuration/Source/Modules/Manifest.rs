@@ -30,7 +30,6 @@ use serde_json::{Map, Value};
 /// One dependency declaration read from a package manifest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Declared {
-
 	/// The package name as declared.
 	pub(crate) Name:String,
 
@@ -46,7 +45,6 @@ pub(crate) struct Declared {
 /// Parse one `package.json` file, or `None` when it is absent, unreadable or
 /// not JSON.
 pub(crate) fn Read(File:&Path) -> Option<Value> {
-
 	let Raw = std::fs::read_to_string(File).ok()?;
 
 	Parse(&Raw)
@@ -54,20 +52,17 @@ pub(crate) fn Read(File:&Path) -> Option<Value> {
 
 /// Parse one manifest text, or `None` when it is not JSON.
 pub(crate) fn Parse(Raw:&str) -> Option<Value> {
-
 	serde_json::from_str(Raw).ok()
 }
 
 /// Parse `<Directory>/package.json`, or `None` when it is absent, unreadable
 /// or not JSON.
 pub(crate) fn Read_At(Directory:&Path) -> Option<Value> {
-
 	Read(&Directory.join("package.json"))
 }
 
 /// One string field of a manifest, when present.
 pub(crate) fn Text(Manifest:&Value, Key:&str) -> Option<String> {
-
 	Manifest.get(Key).and_then(|Each| Each.as_str()).map(str::to_string)
 }
 
@@ -76,7 +71,6 @@ pub(crate) fn Name(Manifest:&Value) -> Option<String> { Text(Manifest, "name") }
 
 /// The manifest's declared version.
 pub(crate) fn Version(Manifest:&Value) -> Option<String> {
-
 	Text(Manifest, "version")
 }
 
@@ -89,14 +83,12 @@ pub(crate) fn Object<'a>(
 
 	Key:&str,
 ) -> Option<&'a Map<String, Value>> {
-
 	Manifest.get(Key).and_then(|Each| Each.as_object())
 }
 
 /// One dependency map as `(name, range)` pairs, a non-string range read as
 /// `*`.
 pub(crate) fn Entries(Manifest:&Value, Field:&str) -> Vec<(String, String)> {
-
 	let Some(Map) = Object(Manifest, Field) else {
 		return Vec::new();
 	};
@@ -112,7 +104,6 @@ pub(crate) fn Entries(Manifest:&Value, Field:&str) -> Vec<(String, String)> {
 /// `optionalDependencies`, each name kept once. A name present in both stays
 /// required, matching the placement queue order.
 pub(crate) fn Dependencies(Manifest:&Value) -> Vec<Declared> {
-
 	let mut Out:Vec<Declared> = Vec::new();
 
 	for (Field, Optional) in
@@ -132,7 +123,6 @@ pub(crate) fn Dependencies(Manifest:&Value) -> Vec<Declared> {
 
 /// The catalogue's `name@range` spelling of one declared edge.
 pub(crate) fn Spec(Name:&str, Range:&str) -> String {
-
 	format!("{Name}@{Range}")
 }
 
@@ -141,7 +131,6 @@ pub(crate) fn Spec(Name:&str, Range:&str) -> String {
 /// A scoped name (`@scope/name@1.0.0`) splits on its final `@`; an entry with
 /// no range keeps its whole name and becomes unconstrained (`*`).
 pub(crate) fn Parse_Spec(Spec:&str) -> (String, String) {
-
 	match Spec.rsplit_once('@') {
 		Some((Name, Range)) if !Name.is_empty() => {
 			(Name.to_string(), Range.to_string())
@@ -159,19 +148,16 @@ mod Tests {
 	fn spec_round_trips_scoped_and_unconstrained_names() {
 		assert_eq!(
 			Parse_Spec("@scope/name@^1.2.3"),
-
 			(String::from("@scope/name"), String::from("^1.2.3"))
 		);
 
 		assert_eq!(
 			Parse_Spec("@scope/name"),
-
 			(String::from("@scope/name"), String::from("*"))
 		);
 
 		assert_eq!(
 			Parse_Spec("plain"),
-
 			(String::from("plain"), String::from("*"))
 		);
 	}

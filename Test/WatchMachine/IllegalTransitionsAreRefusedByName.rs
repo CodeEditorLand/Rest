@@ -1,23 +1,14 @@
 #[test]
 pub fn Fn() {
-
 	for (From, Event) in [
 		("Watching", "Apply"),
-
 		("Watching", "Realize"),
-
 		("Classified", "Realize"),
-
 		("Classified", "Compiled"),
-
 		("Compiling", "Applied"),
-
 		("Idle", "Change"),
-
 		("Backoff", "Change"),
-
 		("Failed", "Resume"),
-
 		("Applying", "Compile"),
 	] {
 		let Fault = Machine::Advance::Fn(From, Event)
@@ -27,7 +18,6 @@ pub fn Fn() {
 			Fault.contains(Machine::Name::Const)
 				&& Fault.contains(From)
 				&& Fault.contains(Event),
-
 			"the refusal names machine, state and event: {Fault}"
 		);
 	}

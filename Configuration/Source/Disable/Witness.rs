@@ -21,7 +21,6 @@
 /// needs Electron's `INativeHostService`/`IProcessService` process-explorer
 /// surface, which the Tauri host does not provide.
 pub fn Fn() -> Vec<Selection> {
-
 	let Policy:serde_json::Value =
 		serde_json::from_str(include_str!("../../DisablePolicy.json"))
 			.expect("Configuration/DisablePolicy.json is valid JSON");
@@ -30,7 +29,6 @@ pub fn Fn() -> Vec<Selection> {
 
 	let Some(Rows) =
 		Policy.get("Witness").and_then(serde_json::Value::as_array)
-
 	else {
 		return Out;
 	};
@@ -38,7 +36,6 @@ pub fn Fn() -> Vec<Selection> {
 	for Row in Rows {
 		let Some(Module) =
 			Row.get("Module").and_then(serde_json::Value::as_str)
-
 		else {
 			continue;
 		};
@@ -51,7 +48,6 @@ pub fn Fn() -> Vec<Selection> {
 					match Row
 						.get("Contribution")
 						.and_then(serde_json::Value::as_str)
-
 					{
 						Some(Name) => Subject::Contribution(Name.to_string()),
 

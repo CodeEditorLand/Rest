@@ -21,7 +21,6 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Staging:&Path,
 ) -> Result<Vec<Asset>> {
-
 	let mut Assets:Vec<Asset> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Tree).sort_by_file_name() {

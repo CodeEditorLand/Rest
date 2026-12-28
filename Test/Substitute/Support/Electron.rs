@@ -1,6 +1,5 @@
 /// The Electron IPC contract as declared.
 pub fn Fn() -> Substitute::Type::Substitution::Struct {
-
 	Substitute::Contract::Service::ElectronIPCMainProcessService::Fn()
 }
 

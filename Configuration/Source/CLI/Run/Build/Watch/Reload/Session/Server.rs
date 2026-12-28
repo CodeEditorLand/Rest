@@ -19,7 +19,6 @@ pub mod URL;
 
 /// The live dev server.
 pub struct Struct {
-
 	/// The bound port (the requested port, or the OS-chosen one for `0`).
 	pub Port:u16,
 
@@ -38,5 +37,4 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast;
 
 use super::State::Struct as State;
-
 use crate::CLI::Run::Build::Watch::Mount::Struct as Mount_Entry;

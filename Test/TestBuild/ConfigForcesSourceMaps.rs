@@ -7,7 +7,6 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
-
 	let Product = Support::Config();
 
 	let Test = Config::Fn(&Product);
@@ -50,9 +49,7 @@ pub fn Fn() {
 
 	assert_ne!(
 		Fingerprint,
-
 		Config::Fingerprint(&Changed),
-
 		"a target change changes the config digest"
 	);
 
@@ -62,15 +59,12 @@ pub fn Fn() {
 
 	assert_ne!(
 		Fingerprint,
-
 		Config::Fingerprint(&Changed),
-
 		"a minify change changes the config digest"
 	);
 
 	assert_eq!(
 		Config::Module_Format(&Test),
-
 		match Test.ModuleFormat {
 			LibraryRest::Configuration::ModuleFormat::Enum::EsModule => "esm",
 

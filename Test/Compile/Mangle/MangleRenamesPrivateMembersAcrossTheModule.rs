@@ -2,10 +2,8 @@
 /// same-spelled string literal.
 #[test]
 pub fn Fn() {
-
 	let Out = Mangle::Fn::Fn(concat!(
 		"class A { #secret = 1; read() { return this.#secret; } }\n",
-
 		"const S = \"#secret\";\n",
 	))
 	.expect("the module parses")
@@ -17,13 +15,11 @@ pub fn Fn() {
 
 	assert!(
 		Out.contains("\"#secret\""),
-
 		"the string literal was renamed: {Out}"
 	);
 
 	assert_eq!(
 		Mangle::Fn::Fn("const A = 1;\n").expect("the module parses"),
-
 		None
 	);
 }

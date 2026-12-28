@@ -14,7 +14,6 @@
 //! - The first matching property wins.
 
 impl<'a, 'e> Struct<'a, 'e> {
-
 	/// The resolved value of the first static `id` property.
 	pub(super) fn Resolve_Object_ID(
 		&self,

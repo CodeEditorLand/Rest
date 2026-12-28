@@ -2,7 +2,6 @@
 
 /// The additive operations, applied in one sequence over one text.
 pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
-
 	let mut Current:std::borrow::Cow<'_, str> =
 		std::borrow::Cow::Borrowed(Text);
 
@@ -52,21 +51,14 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("iconsStyleSheet.js")
-
 		|| Module.ends_with("fileIconThemeData.js")
-
 	{
 		State(
 			Rewrite::Resource::Icon::Fn(&Current, Module),
-
 			Some("the stylesheet join expression was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
@@ -74,15 +66,10 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
 		State(
 			Rewrite::Resource::OutputFolder::Fn(&Current),
-
 			Some("the output folder promise shape was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
@@ -92,24 +79,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	) {
 		State(
 			Rewrite::Resource::TextAreaFocus::Fn(&Current),
-
 			Some("the textarea isFocused method was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
 
 	if let Some(Effect) = Rewrite::Shapes::Program::Apply::Apply::Fn(
 		Module,
-
 		&Current,
-
 		Context.Drag,
 	) {
 		match Effect {
@@ -135,11 +115,8 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	if let Some(Effect) = Rewrite::Shapes::Payload::Apply::Apply::Fn(
 		Module,
-
 		&Current,
-
 		Context.Skip,
-
 		Context.SkipUI,
 	) {
 		match Effect {
@@ -166,7 +143,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if !Context.Skip {
 		if let Some(Effect) =
 			Rewrite::Shapes::Webview::Apply::Apply::Fn(Module, &Current)
-
 		{
 			match Effect {
 				Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(
@@ -197,7 +173,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		if let Some(Effect) =
 			Rewrite::Shapes::Terminal::Apply::Fn(Module, &Current)
-
 		{
 			match Effect {
 				Rewrite::Shapes::Terminal::Effect::Enum::Rewritten(Each) => {
@@ -242,9 +217,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		match Strip::CSSInline::Fn(
 			&Current,
-
 			Module,
-
 			&(|Source:&str| -> Option<String> {
 				std::fs::read_to_string(BaseDir.join(Source)).ok()
 			}),
@@ -289,9 +262,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Replace::Literal::Fn::Fn(
 		&Current,
-
 		&Replace::Package::NodeModules::Fn(),
-
 		Some(Replace::Package::NodeModulesMarker::Const),
 	) {
 		Replace::Literal::Outcome::Enum::Changed { Text: Each, .. } => {
@@ -328,25 +299,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Current.contains("WorkerMain")
-
 		|| Current.contains("workerMain")
-
 		|| Current.contains("Iframe.html")
-
 	{
 		match Rewrite::Resource::Worker::Fn(&Current, Module) {
 			Ok(Outcome) => {
 				State(
 					Outcome,
-
 					None,
-
 					&mut Current,
-
 					&mut Applied,
-
 					&mut Satisfied,
-
 					&mut Refused,
 				);
 			},
@@ -379,7 +342,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 }
 
 use crate::{Configure, Define, Expose, Replace, Rewrite, StaticBlock, Strip};
-
 use super::{
 	Context::Struct as Context,
 	Outcome::Enum as Outcome,

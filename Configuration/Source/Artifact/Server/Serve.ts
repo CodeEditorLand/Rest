@@ -58,7 +58,6 @@ globalThis._VSCODE_FILE_ROOT = import.meta.dirname + "/out";
 
 /** Whether one environment value asks for the upstream smoke-test driver. */
 export const Is_Smoke_Test_Driver_Enabled = (Value) => {
-
 	if (typeof Value !== "string") return false;
 
 	return ["1", "true", "on", "yes"].includes(Value.trim().toLowerCase());
@@ -70,7 +69,6 @@ export const Resolve_Server_Arguments = (
 
 	Environment = process.env,
 ) => {
-
 	const Next = Array.isArray(Arguments) ? [...Arguments] : [];
 
 	const Requested =
@@ -96,13 +94,11 @@ export const Is_Main_Module = (
 
 	ModuleURL = import.meta.url,
 ) => {
-
 	if (typeof ScriptPath !== "string" || ScriptPath.length === 0) return false;
 
 	const Realpath = (Path) =>
 		typeof realpathSync.native === "function"
 			? realpathSync.native(Path)
-
 			: realpathSync(Path);
 
 	try {
@@ -112,7 +108,6 @@ export const Is_Main_Module = (
 
 		return process.platform === "win32"
 			? Script.toLowerCase() === Module.toLowerCase()
-
 			: Script === Module;
 	} catch {
 		// A path that cannot be resolved is not this module; a main invocation
@@ -123,7 +118,6 @@ export const Is_Main_Module = (
 
 /** Whether this module is the process entry point. */
 export const Is_Main = () => {
-
 	if (typeof import.meta.main === "boolean") return import.meta.main;
 
 	return Is_Main_Module();
@@ -131,7 +125,6 @@ export const Is_Main = () => {
 
 /** Install the resolved arguments and load the upstream server entry. */
 export const Serve = async () => {
-
 	process.argv = [
 		process.argv[0],
 
@@ -143,7 +136,6 @@ export const Serve = async () => {
 };
 
 if (Is_Main()) {
-
 	await Serve();
 }
 

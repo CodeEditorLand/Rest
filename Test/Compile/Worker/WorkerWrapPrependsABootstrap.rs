@@ -1,7 +1,6 @@
 /// `Worker::Fn` prepends the module bootstrap and the worker-source marker.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("thing.worker.ts");
@@ -20,7 +19,6 @@ pub fn Fn() {
 
 	assert!(
 		Text.contains(Source.to_string_lossy().replace('\\', "/").as_str()),
-
 		"the bootstrap imports the source with `/` separators: {Text}"
 	);
 }

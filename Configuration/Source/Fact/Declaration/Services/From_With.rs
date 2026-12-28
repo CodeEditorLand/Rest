@@ -23,7 +23,6 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
-
 	let mut Names = Names_Collector::Struct { Names:BBTreeSet::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Names);
@@ -66,13 +65,11 @@ pub fn Fn<'a>(
 				}
 			})
 			.collect(),
-
 		Names.Names,
 	)
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Names_Collector;

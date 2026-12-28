@@ -1,7 +1,6 @@
 //! # Rewrite::Resource::Worker::Workers::Match: Match
 
 impl<'a> Struct<'a> {
-
 	/// Record one construction when it names a worker entry.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -68,12 +67,9 @@ impl<'a> Struct<'a> {
 			Some(Each) => {
 				self.Found.push((
 					Span.start as usize,
-
 					Span.end as usize,
-
 					crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 						Witness().Application,
-
 						&Each,
 					),
 				))
@@ -84,25 +80,23 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{Argument, Expression, NewExpression},
-		GetSpan,
-	},
-	Traverse::{Visit, walk::walk_new_expression},
-};
-
-use crate::{
-	Rewrite::{
-		Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
-		Resource::Worker::{
-			IsWorkerEntry::Fn as IsWorkerEntry,
-			Resolve::Fn as Resolve,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{Argument, Expression, NewExpression},
+			GetSpan,
 		},
+		Traverse::{Visit, walk::walk_new_expression},
 	},
 };
 
+use crate::Rewrite::{
+	Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+	Resource::Worker::{
+		IsWorkerEntry::Fn as IsWorkerEntry,
+		Resolve::Fn as Resolve,
+	},
+};
 use super::Struct;
-
-use Syntactic::Text::Patch as Patch;

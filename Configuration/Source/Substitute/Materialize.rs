@@ -40,7 +40,6 @@ pub mod Source;
 /// Returns `Refused` with a reason rather than an error; the reason names the
 /// rule the contract breaks.
 pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
-
 	match Each.Surface {
 		crate::Substitute::Type::Surface::Enum::Registration => {
 			return crate::Substitute::Type::Materialization::Enum::Refused {
@@ -105,9 +104,7 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 
 	let Relative = R!(Take_Some_Or(
 		Specifier(&Each.OriginalModule, &Each.ProviderModule),
-
 		Each,
-
 		{
 			return Type::Materialization::Enum::Refused {
 				Reason:"the provider is not reachable from the original \

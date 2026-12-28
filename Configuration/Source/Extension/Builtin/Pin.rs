@@ -21,7 +21,6 @@
 /// One `builtInExtensions` entry.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// The product.json `name`, for example `ms-vscode.js-debug`.
 	pub Name:String,
 
@@ -41,7 +40,6 @@ pub struct Struct {
 ///
 /// Returns an error naming the first malformed entry.
 pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
-
 	let Some(Items) = Product.get("builtInExtensions") else {
 		return Ok(Vec::new());
 	};

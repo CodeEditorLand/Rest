@@ -10,7 +10,6 @@
 //! - Only an identifier or a static member property is recognised.
 
 impl<'a, 'e> Struct<'a, 'e> {
-
 	/// Whether a callee is `registerCommandAlias`.
 	pub(super) fn Is_Alias(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {

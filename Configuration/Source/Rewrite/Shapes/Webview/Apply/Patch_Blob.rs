@@ -2,7 +2,6 @@
 
 /// Inject the blob-URL rewrite script before the closing `</body>`.
 pub(crate) fn Fn(Text:&str) -> Step {
-
 	match Text.contains(Marker_Blob) {
 		true => {
 			return Step::Skipped;
@@ -26,11 +25,8 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
 		Text,
-
 		At,
-
 		At,
-
 		format!("\n{Blob}\n"),
 	) {
 		Ok(Each) => Each,

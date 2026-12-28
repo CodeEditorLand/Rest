@@ -10,7 +10,6 @@
 //! - It reads the flag only; `Deliver` sets it.
 
 impl Struct {
-
 	/// Whether a delivery has failed: the consumer is gone.
 	pub(crate) fn Lost(&self) -> bool { self.Lost.load(Ordering::SeqCst) }
 }

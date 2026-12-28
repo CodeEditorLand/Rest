@@ -14,7 +14,6 @@
 /// One git revision of a file.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-
 	/// The commit hash.
 	pub Rev:String,
 

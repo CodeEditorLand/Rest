@@ -10,7 +10,6 @@
 //! - `JSX` defaults to `false`; a `.tsx`/`.jsx` path is still JSX.
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Decorators:true,

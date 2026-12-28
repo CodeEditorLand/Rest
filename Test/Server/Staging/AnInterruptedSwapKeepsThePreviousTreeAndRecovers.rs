@@ -2,7 +2,6 @@
 /// a no-op when it exists.
 #[test]
 pub fn Fn() {
-
 	let Fixture = Fixture::New("recover");
 
 	let Final = Fixture.At("tree");

@@ -10,7 +10,6 @@
 //! - A comment is emitted only when present.
 
 impl Enum {
-
 	/// The key as the metadata document renders it: a string, or an info
 	/// object with its comment.
 	pub fn To_JSON(&self) -> serde_json::Value {
@@ -22,14 +21,12 @@ impl Enum {
 
 				Item.insert(
 					"key".to_string(),
-
 					serde_json::Value::String(Key.clone()),
 				);
 
 				if let Some(Comment) = Comment {
 					Item.insert(
 						"comment".to_string(),
-
 						serde_json::Value::Array(
 							Comment
 								.iter()

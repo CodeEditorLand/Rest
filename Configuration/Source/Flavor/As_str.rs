@@ -1,7 +1,6 @@
 //! # Flavor::As_str: the declared spelling of a flavour
 
 impl Enum {
-
 	/// The spelling this flavour is declared with.
 	pub fn As_str(&self) -> &'static str {
 		match self {

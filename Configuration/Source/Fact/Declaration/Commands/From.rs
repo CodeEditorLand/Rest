@@ -27,7 +27,6 @@ pub fn Fn<'a>(
 
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Command::Type> {
-
 	let Enums = BBTreeMap::new();
 
 	With(Text, Program, &Enums)
@@ -42,7 +41,6 @@ pub fn With<'a, 'e>(
 
 	Enums:&'e BBTreeMap<String, String>,
 ) -> Vec<Store::Contract::Command::Type> {
-
 	let mut Collector = Collector {
 		Action_Depth:0,
 
@@ -61,7 +59,6 @@ pub fn With<'a, 'e>(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::Struct as Collector;

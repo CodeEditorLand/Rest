@@ -32,7 +32,6 @@ pub fn Fn(
 
 	Metadata:Option<&serde_json::Value>,
 ) -> Result<usize, String> {
-
 	let mut Archive = zip::ZipArchive::new(std::io::Cursor::new(Bytes))
 		.map_err(|Cause| format!("open VSIX archive: {Cause}"))?;
 
@@ -53,11 +52,8 @@ pub fn Fn(
 			.to_string();
 
 		if !Raw.starts_with("extension/")
-
 			|| Entry.is_dir()
-
 			|| Raw.ends_with('/')
-
 		{
 			continue;
 		}
@@ -100,11 +96,9 @@ pub fn Fn(
 /// Validate one `extension/...` archive name and return its safe relative
 /// path with the `extension/` prefix removed.
 fn Relative(Raw:&str) -> Option<PathBuf> {
-
 	let Relative = Raw.strip_prefix("extension/")?;
 
 	if Relative.is_empty() || Relative.contains('\\') || Relative.contains(':')
-
 	{
 		return None;
 	}
@@ -128,7 +122,6 @@ fn Inject_Metadata(
 
 	Metadata:&serde_json::Value,
 ) -> Result<(), String> {
-
 	let Text = std::fs::read_to_string(Manifest)
 		.map_err(|Cause| format!("read {}: {Cause}", Manifest.display()))?;
 

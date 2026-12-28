@@ -15,7 +15,6 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// The request schema identifier.
 	#[serde(default)]
 	pub Schema:String,

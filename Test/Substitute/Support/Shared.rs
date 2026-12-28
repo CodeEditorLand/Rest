@@ -1,6 +1,5 @@
 /// The shared-process contract as declared.
 pub fn Fn() -> Substitute::Type::Substitution::Struct {
-
 	Substitute::Contract::Service::SharedProcessService::Fn()
 }
 

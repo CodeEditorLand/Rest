@@ -1,7 +1,6 @@
 //! # Define::Folding::Const::Text: the JavaScript literal text for the value
 
 impl Const {
-
 	/// The JavaScript literal text for the value.
 	pub(in crate::Define) fn Text(&self) -> String {
 		match self {

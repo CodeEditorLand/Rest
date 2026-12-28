@@ -50,7 +50,6 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 
 	Builder:&Build,
 ) -> anyhow::Result<()> {
-
 	loop {
 		let Maybe = tokio::select! {
 			biased;
@@ -134,5 +133,4 @@ use std::sync::Arc;
 use tokio::sync::{Notify, mpsc};
 
 use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
-
 use super::{Delivery, Rebuild};

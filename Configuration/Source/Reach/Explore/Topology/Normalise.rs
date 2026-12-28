@@ -2,7 +2,6 @@
 
 /// Collapse `..` and `.` in a slash path without touching the filesystem.
 pub(in crate::Reach::Explore) fn Fn(Path:&str) -> String {
-
 	let mut Out:Vec<&str> = Vec::new();
 
 	for Seg in Path.split('/') {

@@ -11,13 +11,11 @@
 //! - The line is counted from the text; `Module` and `Side` stay empty.
 
 impl<'a> Struct<'a> {
-
 	/// Record one condition row at the 1-based line of `Start`.
 	pub(super) fn Push(&mut self, Kind:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
-
 			as u32
 			+ 1;
 

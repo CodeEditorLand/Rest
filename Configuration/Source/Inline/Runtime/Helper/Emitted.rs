@@ -11,7 +11,6 @@
 
 /// The module name OXC emits, per helper.
 pub(crate) fn Fn(Name:&str) -> String {
-
 	let mut Out = Hosted::Text::Builder::Struct::New();
 
 	Out.Text("@oxc-project/runtime/helpers/").Text(Name);

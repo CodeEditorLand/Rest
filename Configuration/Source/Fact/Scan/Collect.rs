@@ -45,7 +45,6 @@ pub fn Fn(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Partial::Struct {
-
 	let mut Out = Partial::Struct::default();
 
 	Out.Module = Relative.to_string();
@@ -62,9 +61,7 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -80,9 +77,7 @@ pub fn Fn(
 
 	let (Found, Names) = crate::Fact::Declaration::Services::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
 	);
 
@@ -102,11 +97,8 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Channels::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
-
 		Enums,
 	) {
 		One.Module = Relative.to_string();
@@ -120,7 +112,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Declaration::Schemas::From::Fn(Text, &Parsed.program)
-
 	{
 		One.ID = format!("{}#{}", Relative, One.Name);
 
@@ -135,9 +126,7 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Proxies::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
 	) {
 		One.Module = Relative.to_string();
@@ -151,7 +140,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Declaration::Conditions::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -164,9 +152,7 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Commands::From::With(
 		Text,
-
 		&Parsed.program,
-
 		Enums,
 	) {
 		One.Module = Relative.to_string();
@@ -182,14 +168,11 @@ pub fn Fn(
 	// only on the one pointer file and resolves its own constants and arrays.
 	if Relative
 		.ends_with(crate::Fact::Upstream::PromptLocations::Pointer::Const)
-
 	{
 		Out.PromptLocations.extend(
 			crate::Fact::Upstream::PromptLocations::Fn::Fn(
 				Text,
-
 				&Parsed.program,
-
 				Relative,
 			),
 		);
@@ -201,9 +184,7 @@ pub fn Fn(
 	if crate::Fact::Upstream::Constants::Matches::Fn(Relative) {
 		Out.Constants.extend(crate::Fact::Upstream::Constants::Fn(
 			Text,
-
 			&Parsed.program,
-
 			Relative,
 		));
 	}
@@ -213,11 +194,8 @@ pub fn Fn(
 	// by their own collector because the array form carries no `1.command`.
 	for Hit in crate::Fact::Analysis::Match::Entry::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
-
 		Enums,
 	) {
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
@@ -314,7 +292,6 @@ pub fn Fn(
 					"RemoteServiceMain" => {
 						(
 							String::from("RendererMain"),
-
 							String::from("registerMainProcessRemoteService"),
 						)
 					},
@@ -322,7 +299,6 @@ pub fn Fn(
 					_ => {
 						(
 							String::from("SharedProcess"),
-
 							String::from("registerSharedProcessRemoteService"),
 						)
 					},
@@ -361,7 +337,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Member::Menus::Fn::Fn(Text, &Parsed.program, Enums)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -370,35 +345,26 @@ pub fn Fn(
 
 	Out.Surfaces.extend(crate::Fact::Surface::IPCRendererUse::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
-
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::Surface::ChannelCall::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
-
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::Surface::VSCodeAPI::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
 	));
 
 	for mut One in
 		crate::Fact::Member::StateFamilies::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -406,7 +372,6 @@ pub fn Fn(
 	}
 
 	for mut One in crate::Fact::Member::Events::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 

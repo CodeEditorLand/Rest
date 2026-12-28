@@ -2,7 +2,6 @@
 
 /// Whether this text is the realisation the receipt describes.
 pub fn Fn(Receipt:&Receipt, Text:&str) -> bool {
-
 	Receipt.Output == Fingerprint(Text)
 }
 

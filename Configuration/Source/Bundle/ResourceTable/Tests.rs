@@ -18,7 +18,6 @@ use super::{
 
 /// A unique scratch directory for one test.
 fn Scratch(Name:&str) -> PathBuf {
-
 	let Path = std::env::temp_dir()
 		.join(format!("land-resource-table-{}-{Name}", std::process::id()));
 
@@ -31,7 +30,6 @@ fn Scratch(Name:&str) -> PathBuf {
 
 /// Write one relative file under `Root`, creating parents.
 fn Put(Root:&std::path::Path, Relative:&str, Bytes:&[u8]) {
-
 	let At = Root.join(Relative);
 
 	std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
@@ -51,7 +49,6 @@ fn Sample(
 
 	Mode:Mode,
 ) -> Row {
-
 	Row {
 		Host:Host.to_string(),
 
@@ -78,12 +75,10 @@ fn Sample(
 /// Classification separates resource families over the asset-graph kind.
 #[test]
 fn classify_maps_resource_variants() {
-
 	assert_eq!(Classify::Fn("Static/Application/vs/nls.js").0, Variant::NLS);
 
 	assert_eq!(
 		Classify::Fn("Static/Application/product.json").0,
-
 		Variant::Product
 	);
 
@@ -92,7 +87,6 @@ fn classify_maps_resource_variants() {
 			"Static/Application/vs/editor/common/services/editorWebWorkerMain.js"
 		)
 		.0,
-
 		Variant::Worker
 	);
 
@@ -101,7 +95,6 @@ fn classify_maps_resource_variants() {
 			"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf"
 		)
 		.0,
-
 		Variant::Codicon
 	);
 
@@ -110,7 +103,6 @@ fn classify_maps_resource_variants() {
 			"Static/Application/extensions/theme-defaults/themes/dark_plus.json"
 		)
 		.0,
-
 		Variant::Theme
 	);
 
@@ -125,7 +117,6 @@ fn classify_maps_resource_variants() {
 
 	assert_eq!(
 		Classify::Fn("Static/Application/vs/editor/fonts/code.ttf").0,
-
 		Variant::Font
 	);
 
@@ -135,49 +126,30 @@ fn classify_maps_resource_variants() {
 /// The runtime asset selector keeps the workbench bundle contract.
 #[test]
 fn runtime_kind_selects_only_runtime_assets() {
-
 	for (Relative, Expected) in [
 		("vs/base/browser/ui/button/button.css", Some("css")),
-
 		("vs/base/browser/ui/codicons/codicon/codicon.ttf", None),
-
 		("vs/editor/common/services/editorWebWorkerMain.js", Some("worker")),
-
 		("vs/foo/editor.wasm", Some("wasm")),
-
 		("vs/workbench/browser/media/code-icon.svg", Some("asset")),
-
 		(
 			"vs/platform/agentHost/browser/agentHostCryptoModule.js",
-
 			Some("asset"),
 		),
-
 		("vs/nls.js", Some("nls")),
-
 		("nls.messages.js", Some("nls")),
-
 		("product.json", Some("product")),
-
 		("vs/code/browser/workbench/workbench.js", None),
-
 		("vs/foo/notes.txt", None),
-
 		("extensions/git/package.json", None),
-
 		("../escape.css", None),
-
 		("/absolute.css", None),
-
 		("vs//double.css", None),
-
 		("", None),
 	] {
 		assert_eq!(
 			Classify::Runtime_Kind(Relative),
-
 			Expected,
-
 			"runtime kind of {Relative}"
 		);
 	}
@@ -187,7 +159,6 @@ fn runtime_kind_selects_only_runtime_assets() {
 /// disk resources, the embedded frontend entries and the server entry.
 #[test]
 fn host_rows_build_a_validated_table() {
-
 	let Hosts = Collect::Hosts();
 
 	assert!(Hosts.iter().any(|Host| Host == "Tauri"));
@@ -230,7 +201,6 @@ fn host_rows_build_a_validated_table() {
 /// The existing asset graph is consumed into rows with one variant per node.
 #[test]
 fn asset_graph_becomes_resource_rows() {
-
 	let Root = Scratch("graph");
 
 	Put(&Root, "index.html", b"<!doctype html>");
@@ -239,9 +209,7 @@ fn asset_graph_becomes_resource_rows() {
 
 	Put(
 		&Root,
-
 		"Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-
 		b"font",
 	);
 
@@ -291,7 +259,6 @@ fn asset_graph_becomes_resource_rows() {
 
 	assert!(
 		Rust.contains("Target/frontend/index.html"),
-
 		"include source is prefixed by the materialized tree root"
 	);
 
@@ -302,7 +269,6 @@ fn asset_graph_becomes_resource_rows() {
 /// include/constant rows to the generated Rust renderer.
 #[test]
 fn materializer_writes_skips_and_renders_constants() {
-
 	let Root = Scratch("materialize");
 
 	let Source = Root.join("source");
@@ -314,61 +280,37 @@ fn materializer_writes_skips_and_renders_constants() {
 	let Table = Table::Assemble(vec![
 		Sample(
 			"Tauri-Embed",
-
 			"Static/Application/product.json",
-
 			"Static/Application/product.json",
-
 			Variant::Product,
-
 			Mode::Embed,
 		),
-
 		Sample(
 			"Tauri-Embed",
-
 			"Static/Application/vs/nls.js",
-
 			"Static/Application/vs/nls.js",
-
 			Variant::NLS,
-
 			Mode::Embed,
 		),
-
 		Sample(
 			"Generated",
-
 			"Target/frontend/Static/Application/product.json",
-
 			"Product",
-
 			Variant::Product,
-
 			Mode::Include_Bytes,
 		),
-
 		Sample(
 			"Generated",
-
 			"Target/frontend/Static/Application/vs/nls.js",
-
 			"NLS_Script",
-
 			Variant::NLS,
-
 			Mode::Include_String,
 		),
-
 		Sample(
 			"Generated",
-
 			"generated",
-
 			"Static/Application/vs",
-
 			Variant::Constant,
-
 			Mode::Constant,
 		),
 	]);
@@ -383,7 +325,6 @@ fn materializer_writes_skips_and_renders_constants() {
 	assert_eq!(
 		std::fs::read(Destination.join("Static/Application/product.json"))
 			.expect("product"),
-
 		b"{\"name\":\"Land\"}"
 	);
 
@@ -410,7 +351,6 @@ fn materializer_writes_skips_and_renders_constants() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Rust_At).expect("generated text"),
-
 		Rust
 	);
 
@@ -436,7 +376,6 @@ fn materializer_writes_skips_and_renders_constants() {
 /// Write is idempotent and Read round-trips the validated table.
 #[test]
 fn write_and_read_round_trip() {
-
 	let Root = Scratch("roundtrip");
 
 	let Table = Collect::From_Host("Tauri");

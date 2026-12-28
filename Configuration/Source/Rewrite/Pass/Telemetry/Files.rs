@@ -13,7 +13,6 @@
 /// rewritten module (unless it already carries it, so a repair of an older
 /// marked module does not double the marker).
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
 	if Skip {
 		return Report::default();
 	}
@@ -27,14 +26,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Marker_Present = Text.contains(Marker);
 
 	let Legacy_Bundles = Text.contains("bundle/ms.core.min.js")
-
 		|| Text.contains("bundle/ms.post.min.js");
 
 	let Appender = crate::Rewrite::Pass::Telemetry::Appender::Guard(&Text);
 
 	let Appender_Changed = matches!(
 		&Appender,
-
 		crate::Rewrite::Contract::Outcome::Enum::Rewritten(_)
 	);
 
@@ -52,16 +49,13 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Current,
-
 		"1dsAppender.js",
 	);
 
 	if Parsed.diagnostics.has_errors() {
 		println!(
 			"warn\ttelemetry: {} does not parse; no telemetry rewrite was applied",
-
 			Path.display()
 		);
 
@@ -100,7 +94,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		false => {
 			let Ok(Marked) = Patch::Fn::Fn(
 				&Current,
-
 				&[Patch::Edit::Struct {
 					End:0,
 
@@ -126,14 +119,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Collector<'a> {
-
 	Text:&'a str,
 
 	Edits:Vec<Patch::Edit::Struct>,
 }
 
 impl<'a> Collector<'a> {
-
 	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
 		if let Some(Expected) = self.Text.get(Start..End) {
 			self.Edits.push(Patch::Edit::Struct {
@@ -166,7 +157,6 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a, 'b> Visit<'a> for Collector<'b> {
-
 	fn visit_string_literal(
 		&mut self,
 
@@ -212,18 +202,17 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::{
-	Oxc::Allocator,
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Pass::Telemetry::{
-		Hosts::Const as Hosts,
-		Marker::Const as Marker,
-		Report::Struct as Report,
-		Subpaths::Const as Subpaths,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::Allocator,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Pass::Telemetry::{
+	Hosts::Const as Hosts,
+	Marker::Const as Marker,
+	Report::Struct as Report,
+	Subpaths::Const as Subpaths,
+};

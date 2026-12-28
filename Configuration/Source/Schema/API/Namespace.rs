@@ -17,14 +17,10 @@ pub fn Fn(
 
 	Out:&mut Vec<Struct>,
 ) {
-
 	crate::Schema::API::Namespace_Body::Fn(
 		&Namespace.id.name.to_string(),
-
 		&Namespace.body,
-
 		Text,
-
 		Out,
 	);
 }

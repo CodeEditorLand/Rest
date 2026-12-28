@@ -16,7 +16,6 @@
 /// Collect every entry of a parsed config value in parent-before-children
 /// order.
 pub fn Fn(Text:&str, Root:&Value) -> Vec<Common::TauriConfig::Row::Row> {
-
 	let mut Out:Vec<Common::TauriConfig::Row::Row> = Vec::new();
 
 	let mut Cache:BBTreeMap<String, u32> = BBTreeMap::new();
@@ -35,5 +34,4 @@ pub fn Fn(Text:&str, Root:&Value) -> Vec<Common::TauriConfig::Row::Row> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

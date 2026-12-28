@@ -13,7 +13,6 @@
 
 /// The array behind an `&[...]` or `[...]` expression.
 pub fn Fn(Expression:&Expr) -> Option<&syn::ExprArray> {
-
 	match Expression {
 		Expr::Reference(Each) => Fn(&Each.expr),
 

@@ -1,20 +1,13 @@
 /// Both the live and single-root forms parse.
 #[test]
 pub fn Fn() {
-
 	let Live = CLIRoot::Struct::try_parse_from([
 		"Rest",
-
 		"Watch",
-
 		"--Live",
-
 		"--Port",
-
 		"0",
-
 		"--Variant",
-
 		"Mountain",
 	])
 	.expect("`Watch --Live` parses");
@@ -30,7 +23,6 @@ pub fn Fn() {
 		}) => {
 			assert!(
 				Input.is_none() && Output.is_none(),
-
 				"no roots in live mode"
 			);
 
@@ -70,7 +62,6 @@ pub fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

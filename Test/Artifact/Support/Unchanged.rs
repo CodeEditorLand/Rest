@@ -1,6 +1,5 @@
 /// Assert that an outcome is unchanged.
 pub fn Fn(Each:Artifact::Model::Outcome::Enum) {
-
 	match Each {
 		Artifact::Model::Outcome::Enum::Unchanged(_) => {},
 

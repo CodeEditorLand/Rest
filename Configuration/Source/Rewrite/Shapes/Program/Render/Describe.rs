@@ -2,7 +2,6 @@
 
 /// A readable name for the shape, used in the refusal message.
 pub(crate) fn Fn(Find:&Find) -> String {
-
 	match Find {
 		Find::Module => String::from("the module"),
 
@@ -34,25 +33,26 @@ pub(crate) fn Fn(Find:&Find) -> String {
 	}
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
+		Traverse::{Visit, walk},
 	},
-	Traverse::{Visit, walk},
 };
 
-use crate::{Rewrite::Shapes::Program::Contract::Find::Enum as Find};
-
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;

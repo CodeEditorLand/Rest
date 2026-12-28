@@ -11,7 +11,6 @@
 
 /// The value of a string-literal argument.
 pub(crate) fn Fn(Argument:&Argument) -> Option<String> {
-
 	match Argument {
 		Argument::StringLiteral(Each) => {
 			Each.value.as_str().map(|Each| Each.to_string())

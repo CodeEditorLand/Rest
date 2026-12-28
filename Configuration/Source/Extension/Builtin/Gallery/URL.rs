@@ -15,7 +15,6 @@
 
 /// Build the exact-version VSIX download URL for `Pin` on `ServiceUrl`.
 pub fn Fn(ServiceUrl:&str, Pin:&Pin::Struct) -> Option<String> {
-
 	let ServiceUrl = ServiceUrl.trim().trim_end_matches('/');
 
 	if ServiceUrl.is_empty() {
@@ -31,14 +30,12 @@ pub fn Fn(ServiceUrl:&str, Pin:&Pin::Struct) -> Option<String> {
 	if ServiceUrl.ends_with("/api") {
 		return Some(format!(
 			"{ServiceUrl}/{Publisher}/{Name}/{Version}/file/{Publisher}.{Name}-{Version}.vsix",
-
 			Version = Pin.Version
 		));
 	}
 
 	Some(format!(
 		"{ServiceUrl}/publishers/{Publisher}/vsextensions/{Name}/{Version}/vspackage",
-
 		Version = Pin.Version
 	))
 }

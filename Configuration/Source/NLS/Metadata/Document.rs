@@ -15,7 +15,6 @@
 
 /// Render modules as VS Code's core `nls.metadata.json` document.
 pub fn Fn(Modules:&[Module]) -> serde_json::Value {
-
 	let mut Keys = serde_json::Map::new();
 
 	let mut Messages = serde_json::Map::new();
@@ -23,7 +22,6 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 	for Each in Modules {
 		Keys.insert(
 			Each.ModuleID.clone(),
-
 			serde_json::Value::Array(
 				Each.Keys.iter().map(|Key| Key.To_JSON()).collect(),
 			),
@@ -31,7 +29,6 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 
 		Messages.insert(
 			Each.ModuleID.clone(),
-
 			serde_json::Value::Array(
 				Each.Messages
 					.iter()

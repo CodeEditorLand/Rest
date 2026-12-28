@@ -66,7 +66,6 @@ const __LandScanSystemExtensions =
 ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 	scanOptions,
 ) {
-
 	let scanned = [];
 
 	try {
@@ -135,7 +134,6 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 		const diskRoot =
 			DiskPath && !IsVirtual && IsAbsolute
 				? URI.joinPath(URI.file(DiskPath), "..")
-
 				: URI.joinPath(
 						this.systemExtensionsLocation ||
 							FileAccess.asBrowserUri(builtinExtensionsPath),
@@ -164,10 +162,8 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 				manifest: {
 					...ManifestFields,
 					activationEvents: Array.isArray(declaredActivationEvents)
-
 						? declaredActivationEvents
 						: Array.isArray(activationEvents)
-
 							? activationEvents
 							: [],
 				},

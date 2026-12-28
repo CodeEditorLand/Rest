@@ -13,7 +13,6 @@
 /// Which kind of configuration registration a selection names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// A `new EditorBooleanOption(...)` registration whose default is boolean.
 	Boolean,
 

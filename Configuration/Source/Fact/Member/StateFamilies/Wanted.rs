@@ -11,7 +11,6 @@
 
 /// A family name ends with one of the state-vocabulary suffixes.
 pub(super) fn Fn(Name:&str) -> bool {
-
 	["State", "Phase", "Kind", "Reason", "Mode", "Constants"]
 		.iter()
 		.any(|Suffix| Name.ends_with(Suffix))

@@ -17,7 +17,6 @@
 pub fn Fn<'a>(
 	Statement:&'a Statement<'a>,
 ) -> Option<&'a VariableDeclaration<'a>> {
-
 	match Statement {
 		Statement::VariableDeclaration(Decl) => Some(Decl.as_ref()),
 

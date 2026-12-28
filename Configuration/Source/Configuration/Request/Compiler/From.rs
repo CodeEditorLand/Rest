@@ -17,7 +17,6 @@
 //!   transformer, not here.
 
 impl Struct {
-
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land
@@ -90,5 +89,4 @@ use crate::Configuration::{
 	ModuleFormat,
 	Request::Effective::Model::Declared::Struct as Declared,
 };
-
 use super::Struct;

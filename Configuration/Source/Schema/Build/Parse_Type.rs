@@ -7,7 +7,6 @@ pub(crate) fn Fn<'a>(
 
 	Allocator:&'a Allocator,
 ) -> Result<TSType<'a>, String> {
-
 	match Syntactic::TypeScript::Parse::Type::Fn(Allocator, Text) {
 		Ok(Type) => Ok(Type),
 

@@ -34,7 +34,6 @@
 /// impact registrant that is a witness selection is withheld by this
 /// predicate, so a new witness entry cannot silently orphan a service.
 pub fn Fn(Selection:&Selection) -> bool {
-
 	let Module = Hosted::Path::Slash::Fn(&Selection.Module);
 
 	let Module = Module.trim_start_matches('/');
@@ -52,7 +51,6 @@ pub fn Fn(Selection:&Selection) -> bool {
 
 /// The retained module suffixes from the one disable policy file.
 fn Policy() -> &'static [String] {
-
 	static CACHED:OnceLock<Vec<String>> = OnceLock::new();
 
 	CACHED.get_or_init(|| {

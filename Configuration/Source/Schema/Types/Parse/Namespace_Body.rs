@@ -9,7 +9,6 @@ pub(crate) fn Fn(
 
 	Out:&mut Types,
 ) {
-
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = Body else {
 		return;
 	};
@@ -49,7 +48,6 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{

@@ -5,7 +5,6 @@
 /// service-worker edits must apply to the upstream shape.
 #[test]
 fn Upstream_1_152_Service_Worker_Anchors_Apply() {
-
 	let Upstream = r#"<!doctype html>
 <html>
 	<body>
@@ -43,9 +42,7 @@ fn Upstream_1_152_Service_Worker_Anchors_Apply() {
 
 	assert_eq!(
 		Patched.matches(Marker_Service_Worker).count(),
-
 		4,
-
 		"every service-worker edit must be present"
 	);
 

@@ -2,18 +2,13 @@
 /// built from the two folder names.
 #[test]
 pub fn Fn() {
-
 	let Rows = Rows("workbench/services/configuration/common/configuration.ts");
 
 	for (Name, Value) in [
 		("FOLDER_CONFIG_FOLDER_NAME", ".vscode"),
-
 		("FOLDER_SETTINGS_NAME", "settings"),
-
 		("FOLDER_SETTINGS_PATH", ".vscode/settings.json"),
-
 		("TASKS_CONFIGURATION_KEY", "tasks"),
-
 		("LAUNCH_CONFIGURATION_KEY", "launch"),
 	] {
 		let One = Rows
@@ -25,9 +20,7 @@ pub fn Fn() {
 
 		assert!(
 			One.Origin.contains("configuration.ts:"),
-
 			"{Name} carries its origin: {}",
-
 			One.Origin
 		);
 	}

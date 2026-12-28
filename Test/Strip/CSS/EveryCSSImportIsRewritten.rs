@@ -1,15 +1,12 @@
 /// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Strip::CSS::Fn(
 			"import './a.css';\nimport './b.css';\nconst X = 1;\n",
-
 			"Module.js",
 		)
 		.expect("the module parses"),
-
 		Some(
 			concat!(
 				"window._LOAD_CSS_WORKER?.(new \

@@ -52,11 +52,9 @@
 use std::path::Path;
 
 use super::{Classify, Compile, Harness, Layer, Manifest, Rewrite, Runtime};
-
 use crate::Configuration;
 
 fn Write(Root:&Path, Relative:&str, Text:&str) {
-
 	let Path = Root.join(Relative);
 
 	if let Some(Parent) = Path.parent() {
@@ -67,13 +65,11 @@ fn Write(Root:&Path, Relative:&str, Text:&str) {
 }
 
 fn Default_Config() -> Configuration::Request::Compiler::Struct {
-
 	Configuration::Request::Compiler::Struct::default()
 }
 
 #[test]
 fn Layer_Is_Read_After_The_First_Test_Segment() {
-
 	assert_eq!(Layer::Fn("vs/base/test/common/strings.test"), "common");
 
 	assert_eq!(Layer::Fn("vs/base/test/browser/dom.test"), "browser");
@@ -89,31 +85,19 @@ fn Layer_Is_Read_After_The_First_Test_Segment() {
 
 #[test]
 fn Harness_Files_Are_The_Staged_Set() {
-
 	assert_eq!(
 		Harness::Files,
-
 		&[
 			"harness.html",
-
 			"runner.js",
-
 			"bridge.js",
-
 			"assert.js",
-
 			"vendor/mocha.js",
-
 			"vendor/mocha.css",
-
 			"vendor/sinon-esm.js",
-
 			"vendor/sinon-test-es.js",
-
 			"vendor/xterm.mjs",
-
 			"vendor/iconv-lite-umd.js",
-
 			"vendor/jschardet.min.js",
 		][..]
 	);
@@ -121,7 +105,6 @@ fn Harness_Files_Are_The_Staged_Set() {
 
 #[test]
 fn Classify_Host_Runners_And_Electron_Only() {
-
 	let Common = Classify::Fn("vs/base/test/common/strings.test", "");
 
 	assert_eq!(Common.Layer, "common");
@@ -146,9 +129,7 @@ fn Classify_Host_Runners_And_Electron_Only() {
 
 	for Electron in [
 		"vs/workbench/test/electron-main/x.test",
-
 		"vs/workbench/test/electron-browser/x.test",
-
 		"vs/workbench/test/electron-utility/x.test",
 	] {
 		let Each = Classify::Fn(Electron, "");
@@ -181,7 +162,6 @@ fn Classify_Host_Runners_And_Electron_Only() {
 
 	let Native = Classify::Fn(
 		"vs/platform/environment/test/node/nativeModules.test",
-
 		"",
 	);
 
@@ -202,10 +182,8 @@ fn Classify_Host_Runners_And_Electron_Only() {
 
 #[test]
 fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
-
 	let Node_Builtin = Classify::Fn(
 		"vs/base/test/common/buffer.test",
-
 		"import * as fs from 'fs';",
 	);
 
@@ -215,7 +193,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Node_Prefix = Classify::Fn(
 		"vs/base/test/node/x.test",
-
 		"import { readFileSync } from 'node:fs';",
 	);
 
@@ -223,7 +200,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Type_Only = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"import type { X } from 'fs';\nexport type { Y } from 'path';",
 	);
 
@@ -233,7 +209,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Assert_Shim = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"import assert from 'assert';",
 	);
 
@@ -243,7 +218,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Electron = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"import { app } from 'electron';",
 	);
 
@@ -258,7 +232,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Sinon = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"import sinon from 'sinon';\nimport sinonTest from 'sinon-test';",
 	);
 
@@ -282,7 +255,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let File_Access = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"const path = FileAccess.asFileUri('vs/x').fsPath;",
 	);
 
@@ -290,7 +262,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Not_File_Access = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"engine.checkFileAccess('read', []);",
 	);
 
@@ -298,7 +269,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Fixture = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"const path = __dirname + '/fixtures/data.json';",
 	);
 
@@ -306,7 +276,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Template = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"const sample = `const fs = require('fs');`;",
 	);
 
@@ -314,7 +283,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Comment = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"// import 'x.css';\n/* const fs = require('fs'); */",
 	);
 
@@ -322,7 +290,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	let Property = Classify::Fn(
 		"vs/base/test/common/x.test",
-
 		"const value = object.require('fs');",
 	);
 
@@ -331,7 +298,6 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 #[test]
 fn Compile_Rewrite_Carry_And_Manifest() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -342,9 +308,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/a.test.ts",
-
 		"import './a.css';\n\
 		 export class A {\n\
 		 \tstatic value = 1;\n\
@@ -354,42 +318,32 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	Write(
 		&Source,
-
 		"vs/x/test/node/b.test.ts",
-
 		"import { readFileSync } from 'fs';\n\
 		 export const B: number = 1;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/helper.ts",
-
 		"export const H: number = 1;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/component.tsx",
-
 		"export const C: number = 1;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/module.mts",
-
 		"export const M: number = 1;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/common.cts",
-
 		"const C: number = 1;\nexport { C };\n",
 	);
 
@@ -399,25 +353,19 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/fixtures/widget.tsx",
-
 		"export const Widget = () => <div />;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/fixtures/helper.mts",
-
 		"export const F: number = 1;\n",
 	);
 
 	Write(
 		&Source,
-
 		"vs/x/test/common/skip.integrationTest.ts",
-
 		"export const I: number = 1;\n",
 	);
 
@@ -451,18 +399,12 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	assert_eq!(
 		Compiled_Sources,
-
 		vec![
 			"vs/x/test/common/a.test.ts",
-
 			"vs/x/test/common/common.cts",
-
 			"vs/x/test/common/component.tsx",
-
 			"vs/x/test/common/helper.ts",
-
 			"vs/x/test/common/module.mts",
-
 			"vs/x/test/node/b.test.ts",
 		]
 	);
@@ -481,13 +423,11 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	assert!(
 		!Out.join("vs/x/test/common/skip.integrationTest.js").exists(),
-
 		"integration tests are not part of the unit stage"
 	);
 
 	assert!(
 		!Out.join("vs/x/test/common/fixtures/widget.js").exists(),
-
 		"a fixture .tsx is carried verbatim, not compiled"
 	);
 
@@ -496,7 +436,6 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			Out.join("vs/x/test/common/fixtures/data.json")
 		)
 		.expect("carried json"),
-
 		"{\"a\":1}\n"
 	);
 
@@ -505,7 +444,6 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			Out.join("vs/x/test/common/fixtures/widget.tsx")
 		)
 		.expect("carried tsx fixture"),
-
 		"export const Widget = () => <div />;\n"
 	);
 
@@ -514,7 +452,6 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			Out.join("vs/x/test/common/fixtures/helper.mts")
 		)
 		.expect("carried mts fixture"),
-
 		"export const F: number = 1;\n"
 	);
 
@@ -531,41 +468,31 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	assert!(
 		Compiled_Test.contains("_LOAD_CSS_WORKER"),
-
 		"CSS import is rewritten: {Compiled_Test}"
 	);
 
 	assert!(
 		!Compiled_Test.contains("import './a.css'"),
-
 		"the bare CSS import is gone: {Compiled_Test}"
 	);
 
 	assert!(
 		Compiled_Test.contains("__LAND_STATIC_BLOCK_SELF_REF__"),
-
 		"static block self-reference is rewritten: {Compiled_Test}"
 	);
 
 	assert!(
 		!Compiled_Test.contains("__LAND_PAYLOAD__"),
-
 		"no product payload is injected"
 	);
 
 	let Modules = Manifest::Fn(
 		&Out_Text,
-
 		&Source_Text,
-
 		&Roots,
-
 		"explicit",
-
 		&Report,
-
 		Harness::Files,
-
 		&std::collections::BTreeMap::new(),
 	)
 	.expect("manifest");
@@ -653,17 +580,11 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	let Second_Count = Manifest::Fn(
 		&Out_Text,
-
 		&Source_Text,
-
 		&Roots,
-
 		"explicit",
-
 		&Reversed,
-
 		Harness::Files,
-
 		&std::collections::BTreeMap::new(),
 	)
 	.expect("second manifest");
@@ -685,13 +606,9 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	let Report_Two = Compile::Fn(
 		&Source_Text,
-
 		&Out_Two_Text,
-
 		&Overlapping,
-
 		&Exclude,
-
 		&Config,
 	)
 	.expect("compile overlapping roots");
@@ -707,17 +624,11 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	let Missing = Manifest::Fn(
 		&Out_Text,
-
 		&Source_Text,
-
 		&Roots,
-
 		"explicit",
-
 		&Reversed,
-
 		Harness::Files,
-
 		&std::collections::BTreeMap::new(),
 	);
 
@@ -726,7 +637,6 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 #[test]
 fn Clean_Removes_Only_Stale_Test_Outputs() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Out = Directory.path().join("out");
@@ -759,7 +669,6 @@ fn Clean_Removes_Only_Stale_Test_Outputs() {
 
 #[test]
 fn Compile_Refuses_Failures_And_Deduplicates_Overlapping_Roots() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -791,7 +700,6 @@ fn Compile_Refuses_Failures_And_Deduplicates_Overlapping_Roots() {
 
 	assert!(
 		Message.contains("bad.test.ts"),
-
 		"the failing file is named: {Message}"
 	);
 }
@@ -799,7 +707,6 @@ fn Compile_Refuses_Failures_And_Deduplicates_Overlapping_Roots() {
 #[test]
 #[ignore = "manual: compiles the full upstream unit corpus"]
 fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
-
 	let Crate = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Editor = Crate.join("../../Dependency/Microsoft/Dependency/Editor");
@@ -809,7 +716,6 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 	if !Source.is_dir() {
 		eprintln!(
 			"full corpus skipped: upstream source missing at {}",
-
 			Source.display()
 		);
 
@@ -839,13 +745,9 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 
 	let Profile = Configuration::Request::Profile::Fn::Fn(
 		&Editor_Text,
-
 		false,
-
 		false,
-
 		false,
-
 		false,
 	);
 
@@ -862,32 +764,21 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 
 	let Count = Manifest::Fn(
 		&Out_Text,
-
 		&Source_Text,
-
 		&Roots,
-
 		"all",
-
 		&Report,
-
 		Harness::Files,
-
 		&std::collections::BTreeMap::new(),
 	)
 	.expect("full corpus manifest");
 
 	eprintln!(
 		"full corpus: roots={} tests={} helpers={} rewritten={} carried={}",
-
 		Roots.len(),
-
 		Tests,
-
 		Report.Compiled.len().saturating_sub(Tests),
-
 		Rewritten,
-
 		Report.Carried
 	);
 
@@ -899,75 +790,57 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 /// Write every curated fixture path the Runtime leaf expects in a synthetic
 /// upstream `src/` tree.
 fn Write_Curated_Fixtures(Upstream:&Path) {
-
 	Write(
 		Upstream,
-
 		"src/vs/code/browser/workbench/callback.html",
-
 		"<html>callback</html>\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/editor/test/node/diffing/fixtures/a/1.txt",
-
 		"first\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/editor/test/node/diffing/fixtures/a/2.txt",
-
 		"second\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/platform/agentHost/test/node/test-cases/subagent-session.jsonl",
-
 		"{}\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/platform/agentHost/test/node/test-cases/subagent-session-agentid.jsonl",
-
 		"{}\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/workbench/contrib/editTelemetry/test/node/data/line-insert.edits.w.json",
-
 		"{}\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/workbench/contrib/webview/browser/pre/index.html",
-
 		"<html>pre</html>\n",
 	);
 
 	Write(
 		Upstream,
-
 		"src/vs/workbench/contrib/webview/browser/pre/service-worker.js",
-
 		"self.addEventListener('install', () => {});\n",
 	);
 }
 
 #[test]
 fn Runtime_Default_Off_Does_No_Work() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Target = Directory.path().join("Target");
@@ -976,11 +849,8 @@ fn Runtime_Default_Off_Does_No_Work() {
 
 	let Off = Runtime::Maybe_Fn(
 		false,
-
 		&Target.to_string_lossy(),
-
 		"missing-upstream",
-
 		"missing-store",
 	)
 	.expect("off is not an error");
@@ -992,7 +862,6 @@ fn Runtime_Default_Off_Does_No_Work() {
 
 #[test]
 fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -1035,7 +904,6 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 			Target.join("src/vs/code/browser/workbench/callback.html")
 		)
 		.expect("callback fixture"),
-
 		"<html>callback</html>\n"
 	);
 
@@ -1044,7 +912,6 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 			Target.join("src/vs/editor/test/node/diffing/fixtures/a/1.txt")
 		)
 		.expect("diffing fixture"),
-
 		"first\n"
 	);
 
@@ -1080,60 +947,46 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 
 	assert!(
 		!Target.join("src/vs/stale.txt").exists(),
-
 		"stale fixture overlay is removed"
 	);
 
 	assert!(
 		!Target.join("src/vs/not/selected.txt").exists(),
-
 		"unlisted upstream source is not copied"
 	);
 
 	assert!(
 		!Target.join("src/other.txt").exists(),
-
 		"upstream files outside vs/ are not copied"
 	);
 
 	assert!(
 		!Target.join("test-runtime/node_modules/old").exists(),
-
 		"stale test-only modules are removed"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Target.join("out/vs/product.js"))
 			.expect("product out"),
-
 		"product\n"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Target.join("node_modules/product/index.js"))
 			.expect("product node_modules"),
-
 		"product\n"
 	);
 
 	assert_eq!(
 		Report.Fixtures,
-
 		vec![
 			"vs/code/browser/workbench/callback.html",
-
 			"vs/editor/test/node/diffing/fixtures/a/1.txt",
-
 			"vs/editor/test/node/diffing/fixtures/a/2.txt",
-
 			"vs/platform/agentHost/test/node/test-cases/subagent-session-agentid.jsonl",
-
 			"vs/platform/agentHost/test/node/test-cases/subagent-session.jsonl",
-
 			"vs/workbench/contrib/editTelemetry/test/node/data/line-insert.edits.w.json",
-
 			"vs/workbench/contrib/webview/browser/pre/index.html",
-
 			"vs/workbench/contrib/webview/browser/pre/service-worker.js",
 		]
 		.into_iter()
@@ -1166,7 +1019,6 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 				"vs/workbench/services/textfile/test/node/encoding/encoding.test"
 			)
 			.is_some(),
-
 		"missing jschardet pin reports the encoding test unavailable"
 	);
 
@@ -1188,7 +1040,6 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 
 	assert_eq!(
 		JSON["unavailable"]["vs/code/test/node/bootstrapESM.test"],
-
 		serde_json::json!(Unavailable_Asar)
 	);
 
@@ -1208,7 +1059,6 @@ fn Runtime_Stages_Curated_Fixtures_Only_And_Cleans_Stale_Outputs() {
 
 #[test]
 fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -1225,105 +1075,79 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	Write(
 		&Pnpm,
-
 		"@vscode+diff@0.0.2-0/node_modules/@vscode/diff/package.json",
-
 		"{\"name\":\"@vscode/diff\",\"version\":\"0.0.2-0\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"@vscode+diff@0.0.2-0/node_modules/@vscode/diff/dist/index.js",
-
 		"export const createDiffComputer = async () => ({});\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"@microsoft+dev-tunnels-ssh@3.12.42/node_modules/@microsoft/dev-tunnels-ssh/package.json",
-
 		"{\"name\":\"@microsoft/dev-tunnels-ssh\",\"version\":\"3.12.42\",\"dependencies\":{\"buffer\":\"^5.2.1\",\"diffie-hellman\":\"^5.0.3\",\"vscode-jsonrpc\":\"^4.0.0\"}}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"@microsoft+dev-tunnels-ssh@3.12.42/node_modules/@microsoft/dev-tunnels-ssh/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"buffer@5.7.1/node_modules/buffer/package.json",
-
 		"{\"name\":\"buffer\",\"version\":\"5.7.1\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"buffer@5.7.1/node_modules/buffer/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"diffie-hellman@5.0.3/node_modules/diffie-hellman/package.json",
-
 		"{\"name\":\"diffie-hellman\",\"version\":\"5.0.3\",\"dependencies\":{\"bn.js\":\"^4.1.0\"}}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"diffie-hellman@5.0.3/node_modules/diffie-hellman/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"bn.js@4.12.0/node_modules/bn.js/package.json",
-
 		"{\"name\":\"bn.js\",\"version\":\"4.12.0\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"vscode-jsonrpc@4.0.0/node_modules/vscode-jsonrpc/package.json",
-
 		"{\"name\":\"vscode-jsonrpc\",\"version\":\"4.0.0\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"vscode-jsonrpc@10.0.2/node_modules/vscode-jsonrpc/package.json",
-
 		"{\"name\":\"vscode-jsonrpc\",\"version\":\"10.0.2\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"asar@3.0.3/node_modules/asar/package.json",
-
 		"{\"name\":\"asar\",\"version\":\"3.0.3\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"asar@3.0.3/node_modules/asar/index.js",
-
 		"module.exports = {};\n",
 	);
 
@@ -1332,25 +1156,19 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 	// non-hashed 0.3.0 candidate must not win over the hashed 0.3.341 one.
 	Write(
 		&Pnpm,
-
 		"@anthropic-ai+claude-agent-_deadbeef/node_modules/@anthropic-ai/claude-agent-sdk/package.json",
-
 		"{\"name\":\"@anthropic-ai/claude-agent-sdk\",\"version\":\"0.3.341\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"@anthropic-ai+claude-agent-_deadbeef/node_modules/@anthropic-ai/claude-agent-sdk/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"@anthropic-ai+claude-agent-sdk@0.3.0/node_modules/@anthropic-ai/claude-agent-sdk/package.json",
-
 		"{\"name\":\"@anthropic-ai/claude-agent-sdk\",\"version\":\"0.3.0\"}\n",
 	);
 
@@ -1358,25 +1176,19 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 	// preferred over the newer 4.1.0 copy that the product tree carries.
 	Write(
 		&Pnpm,
-
 		"jschardet@3.1.4/node_modules/jschardet/package.json",
-
 		"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"jschardet@3.1.4/node_modules/jschardet/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	Write(
 		&Pnpm,
-
 		"jschardet@4.1.0/node_modules/jschardet/package.json",
-
 		"{\"name\":\"jschardet\",\"version\":\"4.1.0\"}\n",
 	);
 
@@ -1417,32 +1229,22 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	for Name in [
 		"@vscode/diff",
-
 		"@microsoft/dev-tunnels-ssh",
-
 		"asar",
-
 		"@anthropic-ai/claude-agent-sdk",
-
 		"jschardet",
-
 		"buffer",
-
 		"diffie-hellman",
-
 		"bn.js",
-
 		"vscode-jsonrpc",
 	] {
 		assert!(
 			Report.Modules.iter().any(|Each| Each == Name),
-
 			"missing staged module {Name}"
 		);
 
 		assert!(
 			Target.join("test-runtime/node_modules").join(Name).is_dir(),
-
 			"missing staged package dir {Name}"
 		);
 	}
@@ -1467,13 +1269,11 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	assert!(
 		!Target.join("out/node_modules/@vscode/diff").exists(),
-
 		"test-only packages are not placed in out/"
 	);
 
 	assert!(
 		!Target.join("node_modules/@vscode/diff").exists(),
-
 		"test-only packages are not placed in product node_modules"
 	);
 
@@ -1489,7 +1289,6 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	assert!(
 		Report.Unavailable.is_empty(),
-
 		"all four test-only packages are available in this store"
 	);
 
@@ -1515,7 +1314,6 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	assert_eq!(
 		JSON["modules"]["packages"][3]["name"],
-
 		"@anthropic-ai/claude-agent-sdk"
 	);
 
@@ -1543,7 +1341,6 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 
 	assert_eq!(
 		Jschardet["version"], "3.1.4",
-
 		"the 3.1.4 pin is staged, not 4.1.0"
 	);
 
@@ -1553,44 +1350,31 @@ fn Runtime_Stages_Pnpm_Store_Packages_And_Closure() {
 				"test-runtime/node_modules/@anthropic-ai/claude-agent-sdk/index.js"
 			)
 			.is_file(),
-
 		"hashed virtual-store package is staged by manifest name"
 	);
 
 	assert!(
 		Target.join("test-runtime/node_modules/asar/index.js").is_file(),
-
 		"asar is staged"
 	);
 }
 
 #[test]
 fn Runtime_Refuses_Unsafe_Paths() {
-
 	for Bad in [
 		"",
-
 		"../escape",
-
 		"vs/../escape",
-
 		"vs/./escape",
-
 		"/vs/absolute",
-
 		"C:/vs/drive",
-
 		"vs\\backslash",
-
 		"vs//empty",
-
 		"other/not-vs",
-
 		"vs/nul\0byte",
 	] {
 		assert!(
 			Runtime::Validate_Relative(Bad).is_err(),
-
 			"unsafe relative path {Bad:?} must be refused"
 		);
 	}
@@ -1604,22 +1388,15 @@ fn Runtime_Refuses_Unsafe_Paths() {
 
 	for Bad in [
 		"",
-
 		"../asar",
-
 		"@scope/../../escape",
-
 		"@scope",
-
 		"a/b",
-
 		"a\\b",
-
 		"C:/asar",
 	] {
 		assert!(
 			Runtime::Validate_Package_Name(Bad).is_err(),
-
 			"unsafe package name {Bad:?} must be refused"
 		);
 	}
@@ -1631,7 +1408,6 @@ fn Runtime_Refuses_Unsafe_Paths() {
 
 #[test]
 fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -1647,25 +1423,19 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 	// Only the newer product copy exists; the upstream 3.1.4 pin is missing.
 	Write(
 		&Store,
-
 		"jschardet@4.1.0/node_modules/jschardet/package.json",
-
 		"{\"name\":\"jschardet\",\"version\":\"4.1.0\"}\n",
 	);
 
 	Write(
 		&Store,
-
 		"jschardet@4.1.0/node_modules/jschardet/index.js",
-
 		"module.exports = {};\n",
 	);
 
 	let Report = Runtime::Fn(
 		&Target.to_string_lossy(),
-
 		&Upstream.to_string_lossy(),
-
 		&Store.to_string_lossy(),
 	)
 	.expect("runtime stage");
@@ -1678,7 +1448,6 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 
 	assert!(
 		!Encoding.Available,
-
 		"a strict pin must not fall back to the product 4.1.0 copy"
 	);
 
@@ -1695,7 +1464,6 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 
 	assert!(
 		!Target.join("test-runtime/node_modules/jschardet").exists(),
-
 		"the product copy is never staged as the test pin"
 	);
 
@@ -1719,7 +1487,6 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 
 #[test]
 fn Runtime_Cache_Hit_And_Restage_On_Change() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -1734,17 +1501,13 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 
 	Write(
 		&Store,
-
 		"jschardet@3.1.4/node_modules/jschardet/package.json",
-
 		"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
 	);
 
 	Write(
 		&Store,
-
 		"jschardet@3.1.4/node_modules/jschardet/index.js",
-
 		"module.exports = {};\n",
 	);
 
@@ -1766,7 +1529,6 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 			.Fixture_Digests
 			.get("vs/code/browser/workbench/callback.html")
 			.map(String::as_str),
-
 		Some(Hosted::Digest::Bytes::Fn(b"<html>callback</html>\n").as_str())
 	);
 
@@ -1776,7 +1538,6 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 			.iter()
 			.find(|Each| Each.Name == "jschardet")
 			.and_then(|Each| Each.Digest.clone()),
-
 		Some(Hosted::Digest::Bytes::Fn(b"jschardet@3.1.4\n"))
 	);
 
@@ -1794,9 +1555,7 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 
 	assert_eq!(
 		First_Text,
-
 		std::fs::read_to_string(&Manifest_Path).expect("runtime manifest"),
-
 		"a cache hit leaves the manifest byte-identical"
 	);
 
@@ -1813,16 +1572,13 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 
 	assert!(
 		Target.join("src/vs/code/browser/workbench/callback.html").is_file(),
-
 		"a missing staged output is restored"
 	);
 
 	// Changing a fixture's bytes changes the plan digest and restages it.
 	Write(
 		&Upstream,
-
 		"src/vs/code/browser/workbench/callback.html",
-
 		"<html>changed</html>\n",
 	);
 
@@ -1838,7 +1594,6 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 			Target.join("src/vs/code/browser/workbench/callback.html")
 		)
 		.expect("changed fixture"),
-
 		"<html>changed</html>\n"
 	);
 
@@ -1851,14 +1606,12 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 
 	assert_eq!(
 		JSON["fixtures"]["digests"]["vs/code/browser/workbench/callback.html"],
-
 		serde_json::json!(Hosted::Digest::Bytes::Fn(b"<html>changed</html>\n"))
 	);
 }
 
 #[test]
 fn Runtime_Deterministic_Package_Choice() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -1872,17 +1625,13 @@ fn Runtime_Deterministic_Package_Choice() {
 	{
 		Write(
 			&Pnpm,
-
 			&format!("{Directory_Name}/node_modules/jschardet/package.json"),
-
 			"{\"name\":\"jschardet\",\"version\":\"3.1.4\"}\n",
 		);
 
 		Write(
 			&Pnpm,
-
 			&format!("{Directory_Name}/node_modules/jschardet/index.js"),
-
 			&format!("module.exports = {{ copy: '{Marker}' }};\n"),
 		);
 	}
@@ -1896,7 +1645,6 @@ fn Runtime_Deterministic_Package_Choice() {
 
 	assert!(
 		Chosen_Text.ends_with("jschardet@3.1.4-a/node_modules/jschardet"),
-
 		"unexpected candidate {Chosen_Text}"
 	);
 
@@ -1906,18 +1654,14 @@ fn Runtime_Deterministic_Package_Choice() {
 
 	let First = Runtime::Fn(
 		&Root.join("TargetA").to_string_lossy(),
-
 		&Upstream.to_string_lossy(),
-
 		&Pnpm.to_string_lossy(),
 	)
 	.expect("stage A");
 
 	let Second = Runtime::Fn(
 		&Root.join("TargetB").to_string_lossy(),
-
 		&Upstream.to_string_lossy(),
-
 		&Pnpm.to_string_lossy(),
 	)
 	.expect("stage B");

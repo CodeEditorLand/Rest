@@ -52,7 +52,6 @@ pub(super) fn Publish(
 
 	Proxies:&[Store::Contract::Proxy::Type],
 ) -> Result<usize, String> {
-
 	let mut Count = 0usize;
 
 	// --- protocol --------------------------------------------------------
@@ -110,9 +109,7 @@ pub(super) fn Publish(
 
 	let mut Methods:BTreeMap<
 		String,
-
 		Store::Upstream::VSCodeProtocolMethod::Type,
-
 	> = BTreeMap::new();
 
 	for (Shape_Name, Shape) in Protocol.Shapes.iter() {
@@ -259,7 +256,6 @@ pub(super) fn Publish(
 
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		Store_Path,
-
 		&[Inventory_Row],
 	)?;
 
@@ -300,18 +296,14 @@ pub(super) fn Publish(
 
 	let mut Schema_Methods:BTreeMap<
 		String,
-
 		Store::Upstream::VSCodeSchemaMethod::Type,
-
 	> = BTreeMap::new();
 
 	let mut Push_Method = |Method:&crate::Schema::Shape::Method::Struct,
 
 	                       Schema_Methods:&mut BTreeMap<
 		String,
-
 		Store::Upstream::VSCodeSchemaMethod::Type,
-
 	>|
 	 -> Result<(), String> {
 		let Key = format!("{}@{}", Method.Namespace, Method.Name);
@@ -408,19 +400,12 @@ pub(super) fn Publish(
 
 	for (Kind, Names) in [
 		("interfaces", &Model.Types.Interfaces),
-
 		("classes", &Model.Types.Classes),
-
 		("enums", &Model.Types.Enums),
-
 		("aliases", &Model.Types.Aliases),
-
 		("events", &Model.Types.Events),
-
 		("namespaces", &Model.Types.Namespaces),
-
 		("variables", &Model.Types.Variables),
-
 		("functions", &Model.Types.Functions),
 	] {
 		for Name in Names {
@@ -583,7 +568,6 @@ pub(super) fn Publish(
 
 /// Escape one Rust string literal.
 fn Literal(Text:&str) -> String {
-
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');
@@ -620,7 +604,6 @@ pub(super) fn Emit_Mountain(
 
 	Dts:&crate::Schema::Inventory::Dts::Struct,
 ) -> Result<(), String> {
-
 	let mut Sorted:Vec<&Store::Upstream::VSCodeAPI::Type> =
 		API.iter().collect();
 
@@ -685,7 +668,6 @@ pub const Rows:&[Row] = &[\n",
 
 	Hosted::File::WriteChangedAtomic::Fn(
 		std::path::Path::new(Mountain_API_Path),
-
 		&Out,
 	)?;
 
@@ -717,9 +699,7 @@ pub const Surface:&[Entry] = &[\n",
 	for (Namespace, Name) in &Dts.Surface {
 		Out.push_str(&format!(
 			"\tEntry {{ Namespace: {}, Name: {} }},\n",
-
 			Literal(Namespace),
-
 			Literal(Name),
 		));
 	}
@@ -728,7 +708,6 @@ pub const Surface:&[Entry] = &[\n",
 
 	Hosted::File::WriteChangedAtomic::Fn(
 		std::path::Path::new(Mountain_Dts_Path),
-
 		&Out,
 	)?;
 

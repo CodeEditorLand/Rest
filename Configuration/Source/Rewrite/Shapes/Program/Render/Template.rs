@@ -16,44 +16,41 @@
 /// TypeScript on a parse failure, so top-level `await` and `import.meta` in a
 /// program fragment substitute too.
 pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
-
 	let Host_Invoke = Host_Invoke_Expression();
 
 	Substitute_Without_Header(
 		Program,
-
 		&[(Placeholder_Token, Anchor), (Host_Invoke_Token, Host_Invoke)],
 	)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::{
-		Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
-		Shapes::Program::{
-			Contract::Placeholder::Const as Placeholder_Token,
-			Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
-			Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
-		},
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::{
+	Ast::Placeholder::Fn_Without_Header as Substitute_Without_Header,
+	Shapes::Program::{
+		Contract::Placeholder::Const as Placeholder_Token,
+		Marker::Host_Invoke_Token::Const as Host_Invoke_Token,
+		Render::Host_Invoke_Expression::Fn as Host_Invoke_Expression,
+	},
+};

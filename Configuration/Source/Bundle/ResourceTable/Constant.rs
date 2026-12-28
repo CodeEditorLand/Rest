@@ -24,7 +24,6 @@
 
 /// The generated Rust module identifier of one host.
 pub fn Module(Host:&str) -> String {
-
 	let mut Out = String::new();
 
 	for Character in Host.chars() {
@@ -40,7 +39,6 @@ pub fn Module(Host:&str) -> String {
 
 /// The stable constant name of a well-known destination, if any.
 pub fn Alias(Destination:&str) -> Option<&'static str> {
-
 	match Destination {
 		"Cocoon/Target/Bootstrap/Implementation/Cocoon" => {
 			Some("Cocoon_Bootstrap")
@@ -144,7 +142,6 @@ pub fn Alias(Destination:&str) -> Option<&'static str> {
 
 /// A deterministic Rust identifier for any destination.
 pub fn Name(Host:&str, Destination:&str) -> String {
-
 	if let Some(Alias) = Alias(Destination) {
 		return format!("{}_{Alias}", Module(Host));
 	}
@@ -153,7 +150,6 @@ pub fn Name(Host:&str, Destination:&str) -> String {
 
 	for Segment in
 		Destination.split(|Character:char| !Character.is_ascii_alphanumeric())
-
 	{
 		if Segment.is_empty() {
 			continue;
@@ -169,7 +165,6 @@ pub fn Name(Host:&str, Destination:&str) -> String {
 
 /// One identifier token for a destination path segment.
 fn Token(Segment:&str) -> String {
-
 	match Segment.to_ascii_lowercase().as_str() {
 		"js" | "mjs" | "cjs" => String::from("Script"),
 
@@ -221,7 +216,6 @@ fn Token(Segment:&str) -> String {
 
 /// A Rust double-quoted string literal for `Value`.
 pub fn Quote(Value:&str) -> String {
-
 	let mut Out = String::from("\"");
 
 	for Character in Value.chars() {

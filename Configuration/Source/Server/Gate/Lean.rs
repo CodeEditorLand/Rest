@@ -5,7 +5,6 @@
 /// variant asks for it by name.
 pub(crate) const Const:&[(&str, &[&str])] = &[
 	("LocalTranscription", &["foundry-local-sdk"]),
-
 	("Playwright", &["playwright-core"]),
 ];
 

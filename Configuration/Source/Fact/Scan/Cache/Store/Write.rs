@@ -28,6 +28,5 @@ pub fn Fn(
 
 	Record:&super::super::Record::Struct,
 ) -> Result<bool, String> {
-
 	Hosted::FactScan::Store::Write::Fn(Config, Record)
 }

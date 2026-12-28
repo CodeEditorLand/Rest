@@ -22,7 +22,6 @@ pub mod ImplDefault;
 /// The localization options.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// The source language (default: `en`).
 	pub SourceLang:String,
 

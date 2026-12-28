@@ -20,12 +20,8 @@
 /// named here and used only for `Known` resolution.
 pub const Const:&[(&str, &str)] = &[
 	("authentication:", "auth:"),
-
 	("command:", "commands:"),
-
 	("filesystem:", "file:"),
-
 	("task:", "tasks:"),
-
 	("workspace:", "workspaces:"),
 ];

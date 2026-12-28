@@ -33,7 +33,6 @@
 
 /// Explicit inputs of one staging pass.
 pub struct Request {
-
 	/// The staging extensions root (`<Target>/extensions`).
 	pub ExtensionsRoot:std::path::PathBuf,
 
@@ -55,7 +54,6 @@ pub struct Request {
 
 /// What one staging pass produced.
 pub struct Outcome {
-
 	/// The `<name>@<version>` labels that were staged.
 	pub Staged:Vec<String>,
 
@@ -70,7 +68,6 @@ pub struct Outcome {
 /// Returns an error when the staging root cannot be created, or when
 /// `Require` mode is on and a pin cannot be verified and staged.
 pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
-
 	let Mode = super::Mode::Fn::Fn();
 
 	if Mode == super::Mode::Enum::Enum::Off {
@@ -135,7 +132,6 @@ pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
 	std::fs::create_dir_all(&ExtensionsRoot).map_err(|Cause| {
 		anyhow::anyhow!(
 			"builtin-extensions: create {}: {Cause}",
-
 			ExtensionsRoot.display()
 		)
 	})?;
@@ -160,9 +156,7 @@ pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
 
 	println!(
 		"builtin-extensions\t{} staged, {} missing",
-
 		Outcome.Staged.len(),
-
 		Outcome.Missing.len()
 	);
 
@@ -176,11 +170,9 @@ pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
 /// Returns an error when `Request.Require` is on and a pin cannot be
 /// verified and staged, or when the staging root cannot be created.
 pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
-
 	std::fs::create_dir_all(&Request.ExtensionsRoot).map_err(|Cause| {
 		anyhow::anyhow!(
 			"builtin-extensions: create {}: {Cause}",
-
 			Request.ExtensionsRoot.display()
 		)
 	})?;
@@ -198,7 +190,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 
 		for Candidate in
 			super::Cache::Candidates::Fn(&Request.CacheDirectories, Pin)
-
 		{
 			if !Candidate.is_file() {
 				continue;
@@ -261,7 +252,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 							.connect_timeout(std::time::Duration::from_secs(5))
 							.timeout(std::time::Duration::from_secs(30))
 							.build()
-
 						{
 							Ok(Built) => Client = Some(Built),
 
@@ -282,7 +272,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 							.header("X-Market-Client-Id", "VSCode Build")
 							.header(
 								"X-Market-User-Id",
-
 								"291C1CD0-051A-4123-9B4B-30D60EF52EE2",
 							)
 							.send()
@@ -303,7 +292,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 
 											match super::Verify::Fn(
 												&Bytes,
-
 												&Pin.SHA256,
 											) {
 												Ok(()) => {
@@ -312,7 +300,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 													) = Request
 														.CacheDirectories
 														.first()
-
 													{
 														if let Err(Cause) =
 															super::Cache::Write::Fn(
@@ -332,7 +319,6 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 
 													Selected = Some((
 														Bytes,
-
 														format!(
 															"gallery {URL}"
 														),
@@ -434,17 +420,13 @@ fn Stage_Archive(
 
 	Bytes:&[u8],
 ) -> Result<usize, String> {
-
 	static NEXT:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(0);
 
 	let Temp = Root.join(format!(
 		".{}.{}.{}.tmp",
-
 		Pin.Name,
-
 		std::process::id(),
-
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -467,33 +449,28 @@ fn Stage_Archive(
 	// with the product pin's `name@version` before the directory is published.
 	let ManifestPath = Temp.join("package.json");
 
-	let ManifestValue:serde_json::Value = match std::fs::read_to_string(
-		&ManifestPath,
-	)
-	.ok()
-	.and_then(|Text| serde_json::from_str(&Text).ok())
+	let ManifestValue:serde_json::Value =
+		match std::fs::read_to_string(&ManifestPath)
+			.ok()
+			.and_then(|Text| serde_json::from_str(&Text).ok())
+		{
+			Some(Value) => Value,
 
-	{
-		Some(Value) => Value,
+			None => {
+				let _ = std::fs::remove_dir_all(&Temp);
 
-		None => {
-			let _ = std::fs::remove_dir_all(&Temp);
-
-			return Err(format!(
-				"staged manifest {} is unreadable",
-
-				ManifestPath.display()
-			));
-		},
-	};
+				return Err(format!(
+					"staged manifest {} is unreadable",
+					ManifestPath.display()
+				));
+			},
+		};
 
 	let Parsed = Hosted::ExtensionManifest::Parse(&Pin.Name, &ManifestValue);
 
 	match Hosted::ExtensionCompatibility::Pin_Matches_Manifest(
 		&Pin.Name,
-
 		&Pin.Version,
-
 		&Parsed,
 	) {
 		Hosted::ExtensionCompatibility::Compatibility::Compatible => {},
@@ -506,11 +483,8 @@ fn Stage_Archive(
 
 			return Err(format!(
 				"pin {}@{} does not match staged manifest: {}",
-
 				Pin.Name,
-
 				Pin.Version,
-
 				Detail.join("; ")
 			));
 		},

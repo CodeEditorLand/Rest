@@ -11,7 +11,6 @@
 //! - It compiles one module; importers are served as compiled.
 
 impl Runner {
-
 	/// Compile one pinned Editor module into the Rest tree.
 	pub(crate) fn Compile(&self, File:&Path) -> Result<(), String> {
 		let Compiler = self.Compiler();
@@ -22,11 +21,8 @@ impl Runner {
 
 		crate::Compiler::Lifecycle::Run::One::Fn(
 			&Compiler,
-
 			&File.to_string_lossy().to_string(),
-
 			&Src,
-
 			&Out,
 		)
 		.map_err(|Each| format!("{}: {}", Each.File, Each.Cause))

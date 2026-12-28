@@ -11,7 +11,6 @@
 /// `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
 /// this contract.
 pub fn Fn() -> Type::Substitution::Struct {
-
 	Type::Substitution::Struct {
 		Exports:ScannerBindings(),
 

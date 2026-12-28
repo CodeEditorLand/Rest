@@ -28,7 +28,6 @@
 /// Render the `const __LandGallery` JavaScript declaration for one product
 /// document.
 pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
-
 	let Gallery = Product
 		.get("extensionsGallery")
 		.filter(|Each| Each.is_object())

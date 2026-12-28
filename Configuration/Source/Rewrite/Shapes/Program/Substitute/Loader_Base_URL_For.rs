@@ -2,41 +2,37 @@
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Fn(Application:&str) -> String {
-
 	Render(
 		&Live("Loader/BaseURL", Program!("Loader/BaseURL")),
-
 		"",
-
 		&[("__LAND_APPLICATION__", Application)],
 	)
 }
 
-use Syntactic::TypeScript::{
-	Oxc::{
-		Allocator,
-		Ast::ast::{
-			ArrayPatternElement,
-			BindingPattern,
-			CallExpression,
-			Expression,
-			ExpressionStatement,
-			MemberExpression,
-			NewExpression,
-			ObjectPattern,
-			VariableDeclaration,
+use Syntactic::{
+	Text::Patch,
+	TypeScript::{
+		Oxc::{
+			Allocator,
+			Ast::ast::{
+				ArrayPatternElement,
+				BindingPattern,
+				CallExpression,
+				Expression,
+				ExpressionStatement,
+				MemberExpression,
+				NewExpression,
+				ObjectPattern,
+				VariableDeclaration,
+			},
+			SourceType,
 		},
-		SourceType,
-	},
-	Traverse::{Visit, walk},
-};
-
-use crate::{
-	Rewrite::Shapes::Program::{
-		Boot::Live::Fn as Live,
-		Program,
-		Render::Render::Fn as Render,
+		Traverse::{Visit, walk},
 	},
 };
 
-use Syntactic::Text::Patch as Patch;
+use crate::Rewrite::Shapes::Program::{
+	Boot::Live::Fn as Live,
+	Program,
+	Render::Render::Fn as Render,
+};

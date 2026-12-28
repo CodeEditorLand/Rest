@@ -11,6 +11,5 @@
 
 /// Whether one file name matches one entry pattern.
 pub fn Fn(Module:&str, Pattern:&str) -> bool {
-
 	Module.rsplit('/').next().unwrap_or("") == Pattern.trim_start_matches('/')
 }

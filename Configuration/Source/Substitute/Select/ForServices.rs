@@ -11,7 +11,6 @@ pub fn Fn(
 
 	Services:&[&str],
 ) -> Vec<crate::Substitute::Type::Substitution::Struct> {
-
 	match Services.is_empty() {
 		true => Contracts.to_vec(),
 

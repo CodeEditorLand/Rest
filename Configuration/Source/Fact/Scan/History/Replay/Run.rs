@@ -28,7 +28,6 @@ pub fn Fn(
 
 	Cursor:&Path,
 ) -> Result<Vec<super::super::Contract::Receipt::Struct>, String> {
-
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
 	let Resumed:Option<String> = std::fs::read_to_string(Cursor)

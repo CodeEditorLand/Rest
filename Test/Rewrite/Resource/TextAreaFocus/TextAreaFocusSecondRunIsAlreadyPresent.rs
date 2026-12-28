@@ -1,14 +1,10 @@
 /// A module that already carries the marker is left alone.
 #[test]
 pub fn Fn() {
-
 	let Source = concat!(
 		"/* __LAND_TEXTAREA_FOCUS_REFRESH__ */\n",
-
 		"\tisFocused() {\n",
-
 		"\t\treturn this._hasFocus;\n",
-
 		"\t}\n",
 	);
 
@@ -18,7 +14,6 @@ pub fn Fn() {
 		Other => {
 			Compositional::Panicked!(
 				"expected AlreadyPresent, got {:?}",
-
 				Other
 			);
 		},

@@ -14,7 +14,6 @@ pub mod ImplVisit;
 /// Collects every key and default message of one module in source order,
 /// keeping repeated keys.
 pub(crate) struct Struct {
-
 	pub(crate) Keys:Vec<super::super::Contract::Key::Enum>,
 
 	pub(crate) Messages:Vec<String>,
