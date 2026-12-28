@@ -60,7 +60,8 @@ pub struct Report {
 	/// Runnable extension-host test modules listed by the artifact.
 	pub Extension_Modules:usize,
 
-	/// Compiled/generated extension-host helper modules listed by the artifact.
+	/// Compiled/generated extension-host helper modules listed by the
+	/// artifact.
 	pub Extension_Helpers:usize,
 
 	/// The artifact's recomputed content address.
@@ -428,9 +429,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 				}
 			}
 		} else {
-			Problems.push(format!(
-				"artifact: no extensions.{Section} array"
-			));
+			Problems.push(format!("artifact: no extensions.{Section} array"));
 		}
 	}
 
@@ -494,11 +493,11 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			if Extension_Modules_Count > 0 || Extension_Helpers_Count > 0 {
 				match Manifest.get("extensions") {
 					Some(Extensions_Block) => {
-						let Manifest_Extension_Modules = Extensions_Block
-							["modules"]
-							.as_array()
-							.cloned()
-							.unwrap_or_default();
+						let Manifest_Extension_Modules =
+							Extensions_Block["modules"]
+								.as_array()
+								.cloned()
+								.unwrap_or_default();
 
 						if Manifest_Extension_Modules.len()
 							!= Extension_Modules_Count
@@ -511,8 +510,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 						}
 
 						for Each in &Manifest_Extension_Modules {
-							let Module =
-								Each["module"].as_str().unwrap_or("");
+							let Module = Each["module"].as_str().unwrap_or("");
 
 							match (
 								Each["provenance"]["outputSHA256"].as_str(),

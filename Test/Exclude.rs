@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - Suite over `Exclude::Family::Fn`, `Exclude::Path`, `Exclude::Content` and
-//!   `Exclude::Pattern::Matches`: fourteen uniquely named families each carry at
-//!   least one pattern; telemetry paths and subtrees, the `main.js` entry name
-//!   and `ipcRenderer` content are owned; unrelated paths and plain modules are
-//!   not; `**`, `*` and literal patterns match on segment boundaries.
+//!   `Exclude::Pattern::Matches`: fourteen uniquely named families each carry
+//!   at least one pattern; telemetry paths and subtrees, the `main.js` entry
+//!   name and `ipcRenderer` content are owned; unrelated paths and plain
+//!   modules are not; `**`, `*` and literal patterns match on segment
+//!   boundaries.
 //! - The upstream browser worker extension host modules stay outside every
 //!   exclusion family (`WorkerHostStaysShipped`).
 //! - `MUST NOT` let `Exclude::Path` answer for a `Kind::Content` family

@@ -10,8 +10,7 @@
 //! ## Limits
 //!
 //! - Returns paths only; it does not create or probe them.
-//! - The first directory is the write target; the rest are read-only
-//!   fallbacks.
+//! - The first directory is the write target; the rest are read-only fallbacks.
 
 /// The cache directories in lookup order; the first is the write target.
 pub fn Fn() -> Vec<PathBuf> {
@@ -23,18 +22,14 @@ pub fn Fn() -> Vec<PathBuf> {
 		Directories.push(PathBuf::from(Override));
 	}
 
-	Directories.push(PathBuf::from(
-		"../../Target/Cache/BuiltinExtension",
-	));
+	Directories.push(PathBuf::from("../../Target/Cache/BuiltinExtension"));
 
 	if let Some(Home) =
 		std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
 	{
 		let Home = PathBuf::from(Home);
 
-		Directories.push(
-			Home.join(".fiddee").join("cache").join("extensions"),
-		);
+		Directories.push(Home.join(".fiddee").join("cache").join("extensions"));
 
 		Directories.push(Home.join(".land").join("cache").join("extensions"));
 	}

@@ -38,11 +38,17 @@ pub type Struct = Hosted::FactScan::Record::Struct<Data>;
 /// A contribution record for one file.
 pub fn Contribution(
 	Key:&str,
+
 	Version:&str,
+
 	Relative:&str,
+
 	Content_SHA256:&str,
+
 	Kinds_SHA256:&str,
+
 	Enums_SHA256:&str,
+
 	Payload:super::super::Partial::Struct,
 ) -> Struct {
 	Struct::New(
@@ -59,10 +65,15 @@ pub fn Contribution(
 /// A symbol record for one file.
 pub fn Symbols(
 	Key:&str,
+
 	Version:&str,
+
 	Relative:&str,
+
 	Content_SHA256:&str,
+
 	Enums:Vec<(String, String)>,
+
 	Consts:Vec<(String, String)>,
 ) -> Struct {
 	Struct::New(
@@ -80,11 +91,17 @@ pub fn Symbols(
 /// given identity digests, or reject it as a miss.
 pub fn Into_Contribution(
 	Record:Struct,
+
 	Key:&str,
+
 	Version:&str,
+
 	Relative:&str,
+
 	Content_SHA256:&str,
+
 	Kinds_SHA256:&str,
+
 	Enums_SHA256:&str,
 ) -> Option<super::super::Partial::Struct> {
 	let Data::Contribution(Payload) = Record.Into_Data(
@@ -114,9 +131,13 @@ pub fn Into_Contribution(
 /// given identity, or reject it as a miss.
 pub fn Into_Symbols(
 	Record:Struct,
+
 	Key:&str,
+
 	Version:&str,
+
 	Relative:&str,
+
 	Content_SHA256:&str,
 ) -> Option<(Vec<(String, String)>, Vec<(String, String)>)> {
 	if !Record.Matches_Content(Key, Version, Relative, Content_SHA256) {

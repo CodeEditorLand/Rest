@@ -12,10 +12,15 @@ use super::Support;
 
 fn Verify(
 	Target:&std::path::Path,
+
 	Certificate:&Hosted::Derivation::Certificate,
+
 	Source:&std::path::Path,
+
 	Harness_Root:&std::path::Path,
+
 	Config_Digest:&str,
+
 	Defines_Digest:&str,
 ) -> Vec<Hosted::Certificate::Problem> {
 	let Target_Text = Target.to_string_lossy().into_owned();

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Auto` (verified cache, then gallery, soft-skip missing),
-//!   `Cache` (verified cache only, soft-skip missing), `Require` (verified
-//!   cache, then gallery, fail the build on a missing or unverified pin) and
-//!   `Off` (stage nothing).
+//! - `Enum`: `Auto` (verified cache, then gallery, soft-skip missing), `Cache`
+//!   (verified cache only, soft-skip missing), `Require` (verified cache, then
+//!   gallery, fail the build on a missing or unverified pin) and `Off` (stage
+//!   nothing).
 //! - `Parse::Fn(&str) -> Enum`: case-insensitive parsing of the documented
 //!   values; empty or unknown text falls back to `Auto`.
 //! - `Fn() -> Enum`: reads `LandBuiltinExtensionMode` from the process

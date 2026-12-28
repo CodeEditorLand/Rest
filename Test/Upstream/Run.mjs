@@ -98,7 +98,10 @@ if (!hasOption("--out")) {
 	forward.push("--out", DEFAULT_OUT);
 }
 
-if (!hasOption("--applicability-profile") && !argv.includes("--no-applicability")) {
+if (
+	!hasOption("--applicability-profile") &&
+	!argv.includes("--no-applicability")
+) {
 	forward.push("--applicability-profile", DEFAULT_PROFILE);
 }
 

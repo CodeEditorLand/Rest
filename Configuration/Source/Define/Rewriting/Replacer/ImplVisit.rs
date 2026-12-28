@@ -3,6 +3,7 @@
 impl<'a> Visit<'a> for Replacer<'_> {
 	fn visit_object_property(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::ObjectProperty<'a>,
 	) {
 		match It.shorthand {

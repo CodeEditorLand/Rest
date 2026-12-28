@@ -262,7 +262,6 @@
 				"IntersectionObserver"
 			] = FastIntersectionObserver;
 		}
-
 	}
 
 	DisableLazyPaint();

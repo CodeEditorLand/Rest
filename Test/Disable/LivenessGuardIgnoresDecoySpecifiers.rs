@@ -8,10 +8,8 @@
 
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-disable-liveness-decoy-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-disable-liveness-decoy-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
@@ -19,11 +17,8 @@ pub fn Fn() {
 
 	std::fs::create_dir_all(&Directory).expect("fixture dir");
 
-	std::fs::write(
-		Directory.join("target.js"),
-		"export const x = 1;\n",
-	)
-	.expect("target");
+	std::fs::write(Directory.join("target.js"), "export const x = 1;\n")
+		.expect("target");
 
 	std::fs::write(
 		Directory.join("decoy.js"),
@@ -33,11 +28,8 @@ pub fn Fn() {
 	)
 	.expect("decoy");
 
-	std::fs::write(
-		Directory.join("wrapped.js"),
-		"export const w = 1;\n",
-	)
-	.expect("wrapped");
+	std::fs::write(Directory.join("wrapped.js"), "export const w = 1;\n")
+		.expect("wrapped");
 
 	std::fs::write(
 		Directory.join("importer.js"),
@@ -46,10 +38,14 @@ pub fn Fn() {
 	)
 	.expect("importer");
 
-	let Candidate = |Compiled:&str| Liveness::Candidate {
-		Compiled:String::from(Compiled),
-		Disposition:String::from("Candidate"),
-		Reason:String::from("graph-unreachable"),
+	let Candidate = |Compiled:&str| {
+		Liveness::Candidate {
+			Compiled:String::from(Compiled),
+
+			Disposition:String::from("Candidate"),
+
+			Reason:String::from("graph-unreachable"),
+		}
 	};
 
 	let Rows = vec![

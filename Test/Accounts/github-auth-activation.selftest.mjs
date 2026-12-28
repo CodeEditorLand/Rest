@@ -31,16 +31,16 @@ if (!fs.existsSync(Entry)) {
 }
 
 const Calls = {
-	uriHandlers: [],
-	providers: [],
-	configListeners: [],
-	trustListeners: [],
-	showErrorMessage: [],
-	showInformationMessage: [],
 	commands: [],
-	enterpriseUpdates: [],
+	configListeners: [],
 	engines: [],
 	enterpriseProviders: [],
+	enterpriseUpdates: [],
+	providers: [],
+	showErrorMessage: [],
+	showInformationMessage: [],
+	trustListeners: [],
+	uriHandlers: [],
 };
 
 const FakeConfiguration = {
@@ -55,6 +55,25 @@ const FakeConfiguration = {
 
 const FakeVSCode = {
 	Uri: { parse: (Value) => Value },
+	authentication: {
+		registerAuthenticationProvider(ID, Label, Provider, Options) {
+			Calls.providers.push({ ID, Label, Options, Provider });
+			return { dispose() {} };
+		},
+	},
+	commands: {
+		async executeCommand(...Arguments) {
+			Calls.commands.push(Arguments);
+			return undefined;
+		},
+	},
+	l10n: {
+		t(Message, ...Arguments) {
+			return Arguments.length
+				? `${Message} ${Arguments.join(" ")}`
+				: Message;
+		},
+	},
 	window: {
 		registerUriHandler(Handler) {
 			Calls.uriHandlers.push(Handler);
@@ -65,14 +84,8 @@ const FakeVSCode = {
 			return undefined;
 		},
 		async showInformationMessage(Message, Options, ...Items) {
-			Calls.showInformationMessage.push({ Message, Options, Items });
+			Calls.showInformationMessage.push({ Items, Message, Options });
 			return undefined;
-		},
-	},
-	authentication: {
-		registerAuthenticationProvider(ID, Label, Provider, Options) {
-			Calls.providers.push({ ID, Label, Provider, Options });
-			return { dispose() {} };
 		},
 	},
 	workspace: {
@@ -87,19 +100,6 @@ const FakeVSCode = {
 		onDidGrantWorkspaceTrust(Listener) {
 			Calls.trustListeners.push(Listener);
 			return { dispose() {} };
-		},
-	},
-	l10n: {
-		t(Message, ...Arguments) {
-			return Arguments.length
-				? `${Message} ${Arguments.join(" ")}`
-				: Message;
-		},
-	},
-	commands: {
-		async executeCommand(...Arguments) {
-			Calls.commands.push(Arguments);
-			return undefined;
 		},
 	},
 };
@@ -129,20 +129,12 @@ class FakeGitHubEnterpriseAuthenticationProvider {
 		Calls.enterpriseProviders.push(this);
 	}
 	async update(Uris, Options) {
-		Calls.enterpriseUpdates.push({ Uris, Options });
+		Calls.enterpriseUpdates.push({ Options, Uris });
 	}
 	dispose() {}
 }
 
 const Fakes = {
-	"./github.js": {
-		UriEventHandler: FakeUriEventHandler,
-		GitHubSessionEngine: FakeGitHubSessionEngine,
-	},
-	"./githubEnterprise.js": {
-		GitHubEnterpriseAuthenticationProvider:
-			FakeGitHubEnterpriseAuthenticationProvider,
-	},
 	"./common/enterpriseConfiguration.js": {
 		enterpriseUrisSetting: "github-enterprise.uris",
 		getEnterpriseUris: () => [],
@@ -152,6 +144,14 @@ const Fakes = {
 	},
 	"./common/notification.js": {
 		getSafeNotificationMessage: (Message) => Message,
+	},
+	"./github.js": {
+		GitHubSessionEngine: FakeGitHubSessionEngine,
+		UriEventHandler: FakeUriEventHandler,
+	},
+	"./githubEnterprise.js": {
+		GitHubEnterpriseAuthenticationProvider:
+			FakeGitHubEnterpriseAuthenticationProvider,
 	},
 };
 

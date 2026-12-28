@@ -13,7 +13,9 @@ pub fn Fn() {
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_TEXTAREA_FOCUS_REFRESH__"));
 
-			assert!(Each.contains("const focused = this._textArea.hasFocus();"));
+			assert!(
+				Each.contains("const focused = this._textArea.hasFocus();")
+			);
 
 			assert!(Each.contains("if (this._hasFocus !== focused) {"));
 
@@ -21,7 +23,10 @@ pub fn Fn() {
 
 			assert!(Each.contains("return this._hasFocus;"));
 
-			assert!(!Each.contains("isFocused() {\n\t\treturn this._hasFocus;\n\t}"));
+			assert!(
+				!Each
+					.contains("isFocused() {\n\t\treturn this._hasFocus;\n\t}")
+			);
 
 			assert!(Each.contains("refreshFocusState() {"));
 		},

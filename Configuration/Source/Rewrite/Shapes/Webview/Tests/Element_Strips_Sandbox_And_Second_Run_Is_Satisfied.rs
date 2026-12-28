@@ -11,7 +11,9 @@ fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {
 	assert!(First.contains(Marker_Sandbox));
 
 	assert!(
-		First.contains("if (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {"),
+		First.contains(
+			"if (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {"
+		),
 		"the sandbox call is runtime-gated to non-Tauri hosts: {First}"
 	);
 

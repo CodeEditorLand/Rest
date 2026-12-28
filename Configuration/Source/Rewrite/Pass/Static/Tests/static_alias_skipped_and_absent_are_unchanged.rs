@@ -3,10 +3,8 @@
 /// A skip and an absent server module both leave the report empty.
 #[test]
 fn static_alias_skipped_and_absent_are_unchanged() {
-	let Dir = std::env::temp_dir().join(format!(
-		"rest-static-alias-absent-{}",
-		std::process::id()
-	));
+	let Dir = std::env::temp_dir()
+		.join(format!("rest-static-alias-absent-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Dir);
 

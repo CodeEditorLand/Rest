@@ -33,7 +33,8 @@
 //!      writes `manifest.json` (schema 2) with per-module source/output SHA-256
 //!      provenance, the top-level `build` block and, when extension suites were
 //!      staged, the additive `extensions` block;
-//!   10. `Test::Build::Artifact::{Assemble, Write}` writes the content-addressed
+//!   10. `Test::Build::Artifact::{Assemble, Write}` writes the
+//!       content-addressed
 //!      `test-build.json` (including the `extensions` block) and the canonical
 //!      `Land.Certificate/1` `test-build.certificate.json` (`BuildOnly`,
 //!      root = staging `<Target>`), certifying extension modules, fixtures and
@@ -43,8 +44,8 @@
 //!   selection, for tests and callers that already resolved the selector.
 //! - `MUST` write only below `<Target>` (`<Target>/<Out_Dir>`, `<Target>/src`,
 //!   `<Target>/test-runtime`, `<Target>/test-runtime.json`,
-//!   `<Target>/extensions/<extension>/out/...`, `<Target>/extensions/vscode-api-tests/...`,
-//!   `<Target>/test/**`) so
+//!   `<Target>/extensions/<extension>/out/...`,
+//!   `<Target>/extensions/vscode-api-tests/...`, `<Target>/test/**`) so
 //!   `Server::Run::Fn` publishes the tree only through `Staging::Swap::Fn`.
 //! - `MUST` refuse a missing selected root, a compile diagnostic, a refused
 //!   transform, a missing harness asset, a failed invariant, or a certificate
@@ -156,8 +157,7 @@ pub fn Fn_With(
 		&crate::Test::Stage::Runtime::Store(Dependency),
 	)?;
 
-	let Extensions =
-		super::Extension::Fn(Target, Dependency, &Out, Config)?;
+	let Extensions = super::Extension::Fn(Target, Dependency, &Out, Config)?;
 
 	let Selector = match Full {
 		true => "all",
@@ -167,7 +167,6 @@ pub fn Fn_With(
 
 	let Assembled = super::Artifact::Assemble(
 		Target,
-
 		&Out,
 		&Source,
 		Selector,
@@ -176,7 +175,6 @@ pub fn Fn_With(
 		&Compiled,
 		&Test_Config,
 		&Defines,
-
 		&Extensions,
 	)?;
 
@@ -213,23 +211,24 @@ pub fn Fn_With(
 	};
 
 	let (Modules, Manifest_Text) = match Extensions.Is_Empty() {
-		true => crate::Test::Stage::Manifest::Fn_With_Build(
-			&Out,
-			&Source,
-			&Roots,
-			Selector,
-			&Legacy,
-			crate::Test::Stage::Harness::Files,
-			&Runtime.Unavailable,
-			&Build_Info,
-		)?,
+		true => {
+			crate::Test::Stage::Manifest::Fn_With_Build(
+				&Out,
+				&Source,
+				&Roots,
+				Selector,
+				&Legacy,
+				crate::Test::Stage::Harness::Files,
+				&Runtime.Unavailable,
+				&Build_Info,
+			)?
+		},
 
 		false => {
-			let Extension_Manifest =
-				super::Extension::Manifest_Value(
-					&Extensions,
-					&Runtime.Extension_Unavailable,
-				);
+			let Extension_Manifest = super::Extension::Manifest_Value(
+				&Extensions,
+				&Runtime.Extension_Unavailable,
+			);
 
 			crate::Test::Stage::Manifest::Fn_With_Build_And_Extensions(
 				&Out,
@@ -355,9 +354,7 @@ pub fn Fn_With(
 }
 
 /// The number of declared upstream extension-host suites.
-fn Extension_Suite_Count() -> usize {
-	super::Extension::Suites.len()
-}
+fn Extension_Suite_Count() -> usize { super::Extension::Suites.len() }
 
 /// The active product fold rules (`Platform`/`Define`/`Product`/`Folder`),
 /// scoped to `ProductFlavor` when set — the same owner the product build uses.

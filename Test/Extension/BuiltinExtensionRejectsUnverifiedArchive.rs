@@ -14,8 +14,10 @@ pub async fn Fn() {
 	let Good = Archive_With(&[
 		(
 			"extension/package.json",
+
 			b"{\"publisher\":\"ms-vscode\",\"name\":\"js-debug\",\"version\":\"1.151.0\"}",
 		),
+
 		("extension/src/extension.js", b"\"use strict\";\n"),
 	]);
 
@@ -79,9 +81,7 @@ pub async fn Fn() {
 	};
 
 	assert!(
-		LibraryRest::Extension::Builtin::Fn::Stage_With(&Strict)
-			.await
-			.is_err(),
+		LibraryRest::Extension::Builtin::Fn::Stage_With(&Strict).await.is_err(),
 		"strict staging refuses an unverified pin"
 	);
 
@@ -90,8 +90,10 @@ pub async fn Fn() {
 	let Traversal = Archive_With(&[
 		(
 			"extension/package.json",
+
 			b"{\"publisher\":\"ms-vscode\",\"name\":\"js-debug\",\"version\":\"1.151.0\"}",
 		),
+
 		("extension/../escaped.txt", b"escaped"),
 	]);
 

@@ -50,8 +50,11 @@ const Lock_Stale:Duration = Duration::from_secs(3600);
 /// One in-progress staged fact generation.
 pub struct Stage {
 	Final:PathBuf,
+
 	Staging:PathBuf,
+
 	Lock:PathBuf,
+
 	Done:bool,
 }
 
@@ -149,7 +152,9 @@ impl Stage {
 	/// written after every table succeeded.
 	pub fn Commit(
 		mut self,
+
 		Scanned:usize,
+
 		Skipped:usize,
 	) -> Result<(), String> {
 		let Land_Root = super::Manifest::Land_Root();

@@ -25,6 +25,7 @@
 /// Write one record atomically, healing a differing record under the same key.
 pub fn Fn(
 	Config:&super::super::Config::Struct,
+
 	Record:&super::super::Record::Struct,
 ) -> Result<bool, String> {
 	Hosted::FactScan::Store::Write::Fn(Config, Record)

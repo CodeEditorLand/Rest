@@ -69,10 +69,8 @@ pub fn Fn() {
 		let mut Static_Suites = 0usize;
 
 		for File in &Files {
-			let Name = File
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("");
+			let Name =
+				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			if !Name.ends_with(".test.ts") {
 				continue;
@@ -138,18 +136,12 @@ pub fn Fn() {
 				.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 				.unwrap_or_default();
 
-			if Compile
-				.Skip
-				.iter()
-				.any(|Prefix| Relative.starts_with(Prefix))
-			{
+			if Compile.Skip.iter().any(|Prefix| Relative.starts_with(Prefix)) {
 				continue;
 			}
 
-			let Name = File
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("");
+			let Name =
+				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			if Name.ends_with(".test.ts") {
 				Compiled_Tests += 1;
@@ -215,9 +207,13 @@ pub fn Fn() {
 
 	assert!(Runner.contains("require('mocha')"));
 
-	assert!(Upstream.join("test/integration/electron/testrunner.d.ts").is_file());
+	assert!(
+		Upstream.join("test/integration/electron/testrunner.d.ts").is_file()
+	);
 
-	assert!(Upstream.join("extensions/vscode-api-tests/package.json").is_file());
+	assert!(
+		Upstream.join("extensions/vscode-api-tests/package.json").is_file()
+	);
 
 	assert!(
 		Upstream
@@ -227,13 +223,19 @@ pub fn Fn() {
 
 	let mut Workspace_Files:Vec<PathBuf> = Vec::new();
 
-	Collect_All(&Upstream.join("extensions/vscode-api-tests/testWorkspace"), &mut Workspace_Files);
+	Collect_All(
+		&Upstream.join("extensions/vscode-api-tests/testWorkspace"),
+		&mut Workspace_Files,
+	);
 
 	assert_eq!(Workspace_Files.len(), 18);
 
 	let mut Workspace2_Files:Vec<PathBuf> = Vec::new();
 
-	Collect_All(&Upstream.join("extensions/vscode-api-tests/testWorkspace2"), &mut Workspace2_Files);
+	Collect_All(
+		&Upstream.join("extensions/vscode-api-tests/testWorkspace2"),
+		&mut Workspace2_Files,
+	);
 
 	assert_eq!(Workspace2_Files.len(), 2);
 
@@ -270,10 +272,8 @@ pub fn Fn() {
 		Collect_Js(&Root, &mut Files);
 
 		for File in Files {
-			let Name = File
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("");
+			let Name =
+				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			if !Name.ends_with(".test.js") {
 				continue;
@@ -313,10 +313,8 @@ pub fn Fn() {
 		Collect_Js(&Root, &mut Files);
 
 		for File in Files {
-			let Name = File
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("");
+			let Name =
+				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			if Name.ends_with(".test.js") {
 				continue;
@@ -375,7 +373,8 @@ fn Collect_Ts(Root:&Path, Files:&mut Vec<PathBuf>) {
 			}
 
 			Collect_Ts(&Path, Files);
-		} else if let Some(Name) = Path.file_name().and_then(|Each| Each.to_str())
+		} else if let Some(Name) =
+			Path.file_name().and_then(|Each| Each.to_str())
 		{
 			if Name.ends_with(".ts")
 				&& !Name.ends_with(".d.ts")

@@ -10,8 +10,8 @@
 //!   VSIX URL for an Open VSX native API service URL (`.../api`) or a
 //!   marketplace-style gallery service URL (`.../gallery`), matching the two
 //!   URL shapes Land and upstream VS Code configure.
-//! - `MUST` return `None` rather than guess when the service URL or pin name
-//!   is empty or malformed (mechanism: `split_once` and empty checks).
+//! - `MUST` return `None` rather than guess when the service URL or pin name is
+//!   empty or malformed (mechanism: `split_once` and empty checks).
 //!
 //! ## Limits
 //!

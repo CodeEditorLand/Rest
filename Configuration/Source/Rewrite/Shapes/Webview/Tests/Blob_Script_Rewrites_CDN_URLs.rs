@@ -10,7 +10,11 @@ fn Blob_Script_Rewrites_CDN_URLs() {
 
 	assert!(Rewritten.contains("file+\\.vscode-resource\\.vscode-cdn\\.net"));
 
-	assert!(Rewritten.contains("https:\\/\\/file\\+\\.vscode-resource\\.vscode-cdn\\.net"));
+	assert!(
+		Rewritten.contains(
+			"https:\\/\\/file\\+\\.vscode-resource\\.vscode-cdn\\.net"
+		)
+	);
 
 	assert!(Rewritten.contains("file+.vscode-resource.vscode-cdn.net/"));
 }

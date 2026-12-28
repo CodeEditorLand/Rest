@@ -32,13 +32,12 @@
 //!   `"PartZIndex"` from that list to re-enable it.
 //! - The lazy-paint, interactivity and macOS titlebar offset stylesheets are
 //!   real `.css` assets under `Rewrite/Style/` (`DisableLazyPaint.css`,
-//!   `WorkbenchInteractivity.css`, `MacTitlebarOffset.css`). `Files` emits
-//!   them through `Apply::Assets` into
-//!   `<Root>/vs/workbench/browser/media/land-*.css`, where
-//!   `Server::Stylesheet` concatenates them into `workbench.css` and the
-//!   payload programs link each emitted asset through a `<link
-//!   rel="stylesheet">`; the payload programs assemble no CSS strings at
-//!   runtime.
+//!   `WorkbenchInteractivity.css`, `MacTitlebarOffset.css`). `Files` emits them
+//!   through `Apply::Assets` into
+//!   `<Root>/vs/workbench/browser/media/land-*.css`, where `Server::Stylesheet`
+//!   concatenates them into `workbench.css` and the payload programs link each
+//!   emitted asset through a `<link rel="stylesheet">`; the payload programs
+//!   assemble no CSS strings at runtime.
 //! - `Accessor_Text() -> String`: the standalone `CELExposeAccessor` module
 //!   (embedded from `Payload/CELExposeAccessor.ts`, live when the watch
 //!   compiled it), written to the tree by `Expose::Files` rather than prepended
@@ -59,10 +58,10 @@
 //!   `workbench/contrib/terminal/browser/media/*.css` gets the terminal
 //!   GPU-layer sheet. It also emits the standalone payload stylesheets into
 //!   `<Root>/vs/workbench/browser/media/` through `Apply::Assets` (the two UI
-//!   sheets are skipped under `SkipUI`, the macOS titlebar offset sheet is
-//!   not) and applies the webview shell patches to the owned
-//!   `pre/index.html`; a `Webview::Effect::Refused` reason is recorded in
-//!   `Report.Refused` (with the file) rather than counted `Unchanged`.
+//!   sheets are skipped under `SkipUI`, the macOS titlebar offset sheet is not)
+//!   and applies the webview shell patches to the owned `pre/index.html`; a
+//!   `Webview::Effect::Refused` reason is recorded in `Report.Refused` (with
+//!   the file) rather than counted `Unchanged`.
 //! - `MUST NOT` prepend a program twice: the marker comment is the evidence
 //!   (mechanism: `Text.contains`).
 //!

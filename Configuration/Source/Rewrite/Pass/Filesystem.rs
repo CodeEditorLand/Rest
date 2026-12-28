@@ -29,8 +29,8 @@
 //! - The import insertion and the registration-block replacement are located
 //!   from the OXC AST and applied through `Patch`; the replacement block itself
 //!   is authored source text in the sibling `Filesystem/` directory
-//!   (`Imports.ts` and `RegisterMountainFileProvider.js`), embedded verbatim
-//!   by Cargo.
+//!   (`Imports.ts` and `RegisterMountainFileProvider.js`), embedded verbatim by
+//!   Cargo.
 
 /// Marker carried by the rewritten module, so a later run does not rewrite it.
 pub(crate) const Marker:&str = "LAND_MOUNTAIN_FILE_PROVIDER";
@@ -172,6 +172,7 @@ impl<'a> Visit<'a> for Finder {
 
 	fn visit_if_statement(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
 	) {
 		if self.Registration.is_none() && Is_Web_File_System_Access(&It.test) {

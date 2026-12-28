@@ -24,10 +24,15 @@ use super::super::Cache;
 /// record when enabled.
 pub fn Fn(
 	Path:&Path,
+
 	Relative:&str,
+
 	Text:Option<&str>,
+
 	SHA:Option<&str>,
+
 	Config:&Cache::Config::Struct,
+
 	Cache_Enabled:bool,
 ) -> super::Struct {
 	let mut Out = super::Struct::default();

@@ -27,13 +27,14 @@ impl<'a> Struct<'a> {
 		}
 
 		let Relative = match Node.arguments.first() {
-			Some(Argument::StringLiteral(Each)) => match Each.value.as_str()
-			{
-				Some(Each) => Each.to_string(),
+			Some(Argument::StringLiteral(Each)) => {
+				match Each.value.as_str() {
+					Some(Each) => Each.to_string(),
 
-				None => {
-					return;
-				},
+					None => {
+						return;
+					},
+				}
 			},
 
 			Some(Argument::TemplateLiteral(Each)) => {
@@ -77,12 +78,14 @@ impl<'a> Struct<'a> {
 		let Entry = match Trimmed.strip_prefix("vs/") {
 			Some(_) => Trimmed.clone(),
 
-			None => match Resolve(self.File, &Relative) {
-				Some(Each) => Each,
+			None => {
+				match Resolve(self.File, &Relative) {
+					Some(Each) => Each,
 
-				None => {
-					return;
-				},
+					None => {
+						return;
+					},
+				}
 			},
 		};
 

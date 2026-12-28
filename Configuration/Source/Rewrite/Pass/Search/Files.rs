@@ -102,6 +102,7 @@ struct Finder {
 impl<'a> Visit<'a> for Finder {
 	fn visit_call_expression(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		if !self.Found {

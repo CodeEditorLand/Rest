@@ -114,7 +114,9 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 						"cannot write {}: {Cause}",
 						Service_Path.display()
 					)],
+
 					Written,
+
 					Unchanged,
 				};
 			},
@@ -146,8 +148,11 @@ fn Service_Already(Text:&str) -> bool {
 
 fn Replace_Once(
 	Text:&str,
+
 	From:&str,
+
 	To:&str,
+
 	What:&str,
 ) -> Result<String, String> {
 	let Count = Text.matches(From).count();
@@ -173,17 +178,14 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 	let With_Helpers = Replace_Once(
 		Text,
 		"class VSCodeNodeModuleFactory {",
-		&format!(
-			"{}\nclass VSCodeNodeModuleFactory {{",
-			Helpers.trim_end()
-		),
+		&format!("{}\nclass VSCodeNodeModuleFactory {{", Helpers.trim_end()),
 		"VSCodeNodeModuleFactory",
 	)?;
 
 	let With_Load = Replace_Once(
 		&With_Helpers,
 		"\t\tconst ext = this._extensionPaths.findSubstr(parent);",
-		include_str!("LoadExtension.js").trim_end(),
+		include_str!("LoadExtension.fragment").trim_end(),
 		"VSCodeNodeModuleFactory.load",
 	)?;
 
@@ -194,14 +196,14 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 	let With_Import = Replace_Once(
 		Text,
 		"import { RequireInterceptor } from \"../common/extHostRequireInterceptor.js\";",
-		include_str!("InterceptorImport.js").trim_end(),
+		include_str!("InterceptorImport.fragment").trim_end(),
 		"RequireInterceptor import",
 	)?;
 
 	let With_Require = Replace_Once(
 		&With_Import,
 		"\t\t\t} else {\n\t\t\t\tr = require(module.fsPath);\n\t\t\t}",
-		include_str!("RequireExtension.js").trim_end(),
+		include_str!("RequireExtension.fragment").trim_end(),
 		"CommonJS require",
 	)?;
 
@@ -218,9 +220,9 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 	Ok(Mark(With_Release))
 }
 
-const Helpers:&str = include_str!("APIBinding.ts");
+const Helpers:&str = include_str!("APIBinding.fragment");
 
-const Release:&str = include_str!("ReleaseSharedModule.js");
+const Release:&str = include_str!("ReleaseSharedModule.fragment");
 
 use std::path::{Path, PathBuf};
 

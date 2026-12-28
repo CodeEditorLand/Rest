@@ -12,8 +12,10 @@ pub async fn Fn() {
 	let Archive = Archive_With(&[
 		(
 			"extension/package.json",
+
 			b"{\"publisher\":\"ms-vscode\",\"name\":\"js-debug\",\"version\":\"1.151.0\",\"main\":\"./src/extension.js\"}",
 		),
+
 		("extension/src/extension.js", b"\"use strict\";\n"),
 	]);
 
@@ -100,11 +102,13 @@ pub async fn Fn() {
 		Archive
 	);
 
-	assert!(ExtensionsRoot
-		.join("ms-vscode.js-debug")
-		.join("src")
-		.join("extension.js")
-		.is_file());
+	assert!(
+		ExtensionsRoot
+			.join("ms-vscode.js-debug")
+			.join("src")
+			.join("extension.js")
+			.is_file()
+	);
 
 	std::fs::remove_dir_all(&ExtensionsRoot).expect("clear staged tree");
 
@@ -126,15 +130,14 @@ pub async fn Fn() {
 		.await
 		.expect("stage offline from cache written by the fetch");
 
-	assert_eq!(
-		Reused.Staged,
-		vec![String::from("ms-vscode.js-debug@1.151.0")]
-	);
+	assert_eq!(Reused.Staged, vec![String::from("ms-vscode.js-debug@1.151.0")]);
 
-	assert!(ExtensionsRoot
-		.join("ms-vscode.js-debug")
-		.join("package.json")
-		.is_file());
+	assert!(
+		ExtensionsRoot
+			.join("ms-vscode.js-debug")
+			.join("package.json")
+			.is_file()
+	);
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {

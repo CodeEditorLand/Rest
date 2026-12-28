@@ -8,10 +8,10 @@
 //!   against the pin, extracts `extension/**` into the staged extensions root
 //!   and injects the pin's `metadata` as `__metadata` in `package.json`.
 //! - `Stage_With(&Request) -> Result<Outcome>`: the same staging over explicit
-//!   pins, gallery, cache directories and mode, so tests never need the
-//!   network or the repository tree.
-//! - `MUST` verify the whole archive's SHA-256 before extracting or caching
-//!   it (mechanism: `Verify::Fn` over the downloaded or cached bytes).
+//!   pins, gallery, cache directories and mode, so tests never need the network
+//!   or the repository tree.
+//! - `MUST` verify the whole archive's SHA-256 before extracting or caching it
+//!   (mechanism: `Verify::Fn` over the downloaded or cached bytes).
 //! - `MUST` extract only entries under `extension/`, strip that prefix and
 //!   refuse a path that escapes the destination (mechanism: `Extract::Fn`).
 //! - `MUST` keep the default build usable offline: an unavailable archive is

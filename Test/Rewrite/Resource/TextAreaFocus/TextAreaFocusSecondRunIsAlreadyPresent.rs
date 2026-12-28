@@ -12,7 +12,10 @@ pub fn Fn() {
 		Rewrite::Contract::Outcome::Enum::AlreadyPresent => {},
 
 		Other => {
-			Compositional::Panicked!("expected AlreadyPresent, got {:?}", Other);
+			Compositional::Panicked!(
+				"expected AlreadyPresent, got {:?}",
+				Other
+			);
 		},
 	}
 }

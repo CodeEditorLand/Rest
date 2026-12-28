@@ -20,11 +20,8 @@ fn titlebar_icons_overlay_with_theme_variants() {
 		"titlebar-application-icon-dark.svg",
 		"titlebar-application-icon-light.svg",
 	] {
-		std::fs::write(
-			Media.join(Name),
-			"<svg id=\"upstream-titlebar\"/>",
-		)
-		.unwrap();
+		std::fs::write(Media.join(Name), "<svg id=\"upstream-titlebar\"/>")
+			.unwrap();
 
 		std::fs::write(Prepared.join(Name), format!("<svg id=\"{Name}\"/>"))
 			.unwrap();
@@ -57,7 +54,8 @@ fn titlebar_icons_overlay_with_theme_variants() {
 
 	for Theme in ["vs-dark", "hc-black", "vs", "hc-light"] {
 		assert!(
-			Stylesheet.contains(&format!(".monaco-workbench.{Theme} .part.titlebar")),
+			Stylesheet
+				.contains(&format!(".monaco-workbench.{Theme} .part.titlebar")),
 			"missing theme selector {Theme}"
 		);
 	}

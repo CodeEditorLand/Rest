@@ -337,11 +337,9 @@ pub fn Assemble(
 
 	Harness.sort_by(|A, B| A.Name.cmp(&B.Name));
 
-	let Upstream =
-		Path::new(Source).parent().unwrap_or(Path::new(Source));
+	let Upstream = Path::new(Source).parent().unwrap_or(Path::new(Source));
 
-	let mut Extension_Modules:Vec<super::Extension::Module_Row> =
-		Vec::new();
+	let mut Extension_Modules:Vec<super::Extension::Module_Row> = Vec::new();
 
 	for Each in &Extensions.Modules {
 		let Output_Path = Path::new(Target).join(&Each.Output);
@@ -404,8 +402,7 @@ pub fn Assemble(
 
 	let mut Extension_Fixtures_Verbatim = true;
 
-	let mut Extension_Fixtures:Vec<super::Extension::File_Row> =
-		Vec::new();
+	let mut Extension_Fixtures:Vec<super::Extension::File_Row> = Vec::new();
 
 	for Each in &Extensions.Fixtures {
 		let Source_Path = Upstream.join(&Each.Path);
@@ -586,15 +583,11 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Extension_Tests = Extension_Modules
-		.iter()
-		.filter(|Each| Each.Kind == "test")
-		.count();
+	let Extension_Tests =
+		Extension_Modules.iter().filter(|Each| Each.Kind == "test").count();
 
-	let Extension_Helpers = Extension_Modules
-		.iter()
-		.filter(|Each| Each.Kind == "helper")
-		.count();
+	let Extension_Helpers =
+		Extension_Modules.iter().filter(|Each| Each.Kind == "helper").count();
 
 	let Extension_Generated = Extension_Modules
 		.iter()
@@ -970,22 +963,30 @@ pub fn Write(
 	let Stages = vec![
 		Hosted::Certificate::Stage {
 			Digest:Assembled.Plan_Digest.clone(),
+
 			Key:Assembled.Plan_Digest.clone(),
+
 			Name:String::from("plan"),
 		},
 		Hosted::Certificate::Stage {
 			Digest:Outputs_Digest.clone(),
+
 			Key:Assembled.Config_Digest.clone(),
+
 			Name:String::from("compile"),
 		},
 		Hosted::Certificate::Stage {
 			Digest:Outputs_Digest.clone(),
+
 			Key:Assembled.Defines_Digest.clone(),
+
 			Name:String::from("rewrite"),
 		},
 		Hosted::Certificate::Stage {
 			Digest:Artifact_File_SHA.clone(),
+
 			Key:Assembled.Artifact_Digest.clone(),
+
 			Name:String::from("artifact"),
 		},
 	];
@@ -1046,17 +1047,9 @@ pub fn Write(
 		.iter()
 		.map(|Each| Each.Output.clone())
 		.chain(
-			Assembled
-				.Extension_Fixtures
-				.iter()
-				.map(|Each| Each.Path.clone()),
+			Assembled.Extension_Fixtures.iter().map(|Each| Each.Path.clone()),
 		)
-		.chain(
-			Assembled
-				.Extension_Runner
-				.iter()
-				.map(|Each| Each.Path.clone()),
-		)
+		.chain(Assembled.Extension_Runner.iter().map(|Each| Each.Path.clone()))
 		.collect();
 
 	let Test_Only_Outputs = Outputs.iter().all(|Each| {
@@ -1087,7 +1080,9 @@ pub fn Write(
 			Detail:String::from(
 				"every module has canonical source/output SHA-256 digests",
 			),
+
 			ID:String::from("OutputsHashed"),
+
 			Ok:Outputs_Hashed,
 		},
 		Invariant {
@@ -1095,14 +1090,18 @@ pub fn Write(
 				"modules by output, fixtures by path, harness by name are \
 				 sorted",
 			),
+
 			ID:String::from("SortedDeterministic"),
+
 			Ok:Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
 		},
 		Invariant {
 			Detail:String::from(
 				"every compiled TypeScript module emitted its source map",
 			),
+
 			ID:String::from("SourceMapsEmitted"),
+
 			Ok:Maps_Emitted,
 		},
 		Invariant {
@@ -1110,7 +1109,9 @@ pub fn Write(
 				"every runnable/helper output is JavaScript (.js/.mjs/.cjs); \
 				 type stripping happened at build time",
 			),
+
 			ID:String::from("ModuleOutputsAreJavaScript"),
+
 			Ok:Module_Outputs_Are_JavaScript,
 		},
 		Invariant {
@@ -1118,21 +1119,27 @@ pub fn Write(
 				"every carried fixture is byte-identical to its upstream \
 				 source",
 			),
+
 			ID:String::from("FixturesVerbatim"),
+
 			Ok:Assembled.Fixtures_Verbatim,
 		},
 		Invariant {
 			Detail:String::from(
 				"every module is either a test or a compiled helper",
 			),
+
 			ID:String::from("HelpersCompiled"),
+
 			Ok:Helpers_Compiled,
 		},
 		Invariant {
 			Detail:String::from(
 				"test-runtime.json is staged and recorded as an output",
 			),
+
 			ID:String::from("RuntimeStaged"),
+
 			Ok:Runtime_Staged,
 		},
 		Invariant {
@@ -1141,7 +1148,9 @@ pub fn Write(
 				 test-runtime.json or a declared extension test output/fixture/\
 				 runner path; no product module is written",
 			),
+
 			ID:String::from("TestOnlyOutputs"),
+
 			Ok:Test_Only_Outputs,
 		},
 		Invariant {
@@ -1149,7 +1158,9 @@ pub fn Write(
 				"every extension-host test module is CommonJS JavaScript or a \
 				 generated helper",
 			),
+
 			ID:String::from("ExtensionModulesAreCommonJS"),
+
 			Ok:Extension_Modules_Are_CommonJS,
 		},
 		Invariant {
@@ -1157,7 +1168,9 @@ pub fn Write(
 				"every extension fixture and runner file is byte-identical to \
 				 its upstream source",
 			),
+
 			ID:String::from("ExtensionFixturesVerbatim"),
+
 			Ok:Assembled.Extension_Fixtures_Verbatim,
 		},
 	];
@@ -1251,20 +1264,35 @@ pub fn Write(
 
 	let Certificate = Certificate {
 		Dependencies:Vec::new(),
+
 		Domain:super::Program::Domain.to_string(),
+
 		Findings:Vec::<Finding>::new(),
+
 		Generator:super::Program::Generator.to_string(),
+
 		Input:Input.clone(),
+
 		Inputs,
+
 		Invariants,
+
 		Key:Certificate_Key,
+
 		Machine:MachineVersion.to_string(),
+
 		Metadata,
+
 		Outputs,
+
 		Policy:String::from("BuildOnly"),
+
 		Regen:super::Program::Regen.to_string(),
+
 		Schema:Hosted::Certificate::Schema.to_string(),
+
 		Stages,
+
 		Version:super::Program::Version.to_string(),
 	};
 
@@ -1340,9 +1368,13 @@ pub fn Write(
 /// `Section` rows are synthesized digests with no file on disk.
 fn Resolve_Input(
 	Row:&DigestRow,
+
 	Source:&str,
+
 	Harness_Root:&Path,
+
 	Config_Digest:&str,
+
 	Defines_Digest:&str,
 ) -> Option<Result<(String, u64), String>> {
 	if !Row.Policy.is_empty() {
@@ -1367,12 +1399,14 @@ fn Resolve_Input(
 			let At = match Row.Path.strip_prefix("harness/") {
 				Some(Name) => Harness_Root.join(Name),
 
-				None => match Row.Path.starts_with("extensions/")
-					|| Row.Path.starts_with("test/")
-				{
-					true => Upstream.join(&Row.Path),
+				None => {
+					match Row.Path.starts_with("extensions/")
+						|| Row.Path.starts_with("test/")
+					{
+						true => Upstream.join(&Row.Path),
 
-					false => Path::new(Source).join(&Row.Path),
+						false => Path::new(Source).join(&Row.Path),
+					}
 				},
 			};
 
@@ -1406,10 +1440,15 @@ fn Resolve_Input(
 /// output row is verified canonically below `<Target>`.
 pub fn Verify_Freshness(
 	Certificate:&Certificate,
+
 	Target:&str,
+
 	Source:&str,
+
 	Harness_Root:&Path,
+
 	Config_Digest:&str,
+
 	Defines_Digest:&str,
 ) -> Vec<Hosted::Certificate::Problem> {
 	Hosted::Certificate::Fresh_With(

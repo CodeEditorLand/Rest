@@ -33,12 +33,12 @@
 //!   from the pinned `extensions/*/src` test roots into the extension `out/`
 //!   trees as CommonJS (OXC TypeScript lowering + Rolldown preserved-module
 //!   conversion), with the excluded `vscode-api-tests` extension tree, the
-//!   upstream `test/integration/electron/testrunner` closure and the
-//!   extension test-only packages staged as their runtime companion. Their
-//!   rows/provenance live in the additive `extensions` block of
-//!   `manifest.json` (schema 2) and `test-build.json`, and in the canonical
-//!   certificate. The runner must expose `<Target>/test-runtime/node_modules`
-//!   to Node (`NODE_PATH`, recorded as `extensions.runner.nodePath`).
+//!   upstream `test/integration/electron/testrunner` closure and the extension
+//!   test-only packages staged as their runtime companion. Their
+//!   rows/provenance live in the additive `extensions` block of `manifest.json`
+//!   (schema 2) and `test-build.json`, and in the canonical certificate. The
+//!   runner must expose `<Target>/test-runtime/node_modules` to Node
+//!   (`NODE_PATH`, recorded as `extensions.runner.nodePath`).
 //! - `Stage::Manifest` is derived from actual compile outcomes: only compiled
 //!   `*.test.ts` modules are listed, each with `module`, `kind`, `layer`,
 //!   `source`, `output`, `compiled`, `status`, `bytes`, `host`

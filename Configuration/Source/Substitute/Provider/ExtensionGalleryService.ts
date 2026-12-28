@@ -805,6 +805,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			} catch (Error) {
 				console.error(
 					"[Land] extensionGallery.query failed:",
+
 					Error,
 				);
 
@@ -911,6 +912,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		} catch (Error) {
 			console.error(
 				`[Land] extensionGallery.getExtensions failed for ${IDs.join(", ")}:`,
+
 				Error,
 			);
 
@@ -930,8 +932,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		if (!HasHostInvoke()) {
 			return await super.isExtensionCompatible(
 				extension,
+
 				includePreRelease,
+
 				targetPlatform,
+
 				productVersion,
 			);
 		}
@@ -994,8 +999,11 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		if (!HasHostInvoke()) {
 			return await super.getCompatibleExtension(
 				extension,
+
 				includePreRelease,
+
 				targetPlatform,
+
 				productVersion,
 			);
 		}
@@ -1158,6 +1166,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		} catch (Error) {
 			console.error(
 				`[Land] extensionGallery.LandVersionEntries failed for ${ID}:`,
+
 				Error,
 			);
 
@@ -1203,7 +1212,9 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 		if (!HasHostInvoke()) {
 			return await super.getAllCompatibleVersions(
 				extensionIdentifier,
+
 				includePreRelease,
+
 				targetPlatform,
 			);
 		}
@@ -1546,6 +1557,7 @@ let AbstractExtensionGalleryService = class AbstractExtensionGalleryService exte
 			// prompt reads this log when the manifest is reported missing.
 			console.error(
 				`[Land] extensionGallery.getManifest failed for ${Key}:`,
+
 				Error,
 			);
 

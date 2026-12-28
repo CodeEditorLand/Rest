@@ -100,6 +100,7 @@ struct Finder {
 impl<'a> Visit<'a> for Finder {
 	fn visit_if_statement(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
 	) {
 		if self.Found.is_none() && Is_File_Scheme_Test(&It.test) {

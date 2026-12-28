@@ -59,7 +59,12 @@ function write(file, content) {
 }
 
 function removeDirectory(directory) {
-	fs.rmSync(directory, { force: true, recursive: true, maxRetries: 6, retryDelay: 100 });
+	fs.rmSync(directory, {
+		force: true,
+		maxRetries: 6,
+		recursive: true,
+		retryDelay: 100,
+	});
 }
 
 function emptyDiffCategories() {
@@ -85,15 +90,23 @@ function harnessReport(modules, overrides = {}) {
 		modules,
 		nodeVersion: process.version,
 		ok: modules.every((module) =>
-			["passed", "pending", "filtered", "not_applicable"].includes(module.state),
+			["passed", "pending", "filtered", "not_applicable"].includes(
+				module.state,
+			),
 		),
 		schema: "land.test.report.v1",
 		selection: { grep: null, modules: null },
 		target: { manifest: "manifest.json", out: "out/vs" },
 		totals: {
-			failed: modules.reduce((sum, module) => sum + (module.failed ?? 0), 0),
+			failed: modules.reduce(
+				(sum, module) => sum + (module.failed ?? 0),
+				0,
+			),
 			modules: modules.length,
-			passed: modules.reduce((sum, module) => sum + (module.passed ?? 0), 0),
+			passed: modules.reduce(
+				(sum, module) => sum + (module.passed ?? 0),
+				0,
+			),
 		},
 		variant: "Full",
 		warnings: [],
@@ -264,14 +277,25 @@ test("resolveOutputDirectory recognizes out, out/vs and land-test directories", 
 		);
 		write(manifest, JSON.stringify({ modules: [], schema: 2 }));
 		const fromOut = resolveOutputDirectory(
-			path.join(root, "Element", "Rest", "Target", "Microsoft", "VSCode", "out"),
+			path.join(
+				root,
+				"Element",
+				"Rest",
+				"Target",
+				"Microsoft",
+				"VSCode",
+				"out",
+			),
 			root,
 		);
 		const fromVs = resolveOutputDirectory(
 			path.dirname(path.dirname(manifest)),
 			root,
 		);
-		const fromLandTest = resolveOutputDirectory(path.dirname(manifest), root);
+		const fromLandTest = resolveOutputDirectory(
+			path.dirname(manifest),
+			root,
+		);
 		const expectedOutput = path.dirname(path.dirname(manifest));
 		assert.equal(fromOut.outputDirectory, expectedOutput);
 		assert.equal(fromVs.outputDirectory, expectedOutput);
@@ -327,7 +351,11 @@ test("inspectManifest counts compiled modules and reports invalid or missing man
 	try {
 		const outputDirectory = path.join(root, "out", "vs");
 		const output = {
-			manifestPath: path.join(outputDirectory, "land-test", "manifest.json"),
+			manifestPath: path.join(
+				outputDirectory,
+				"land-test",
+				"manifest.json",
+			),
 			outputDirectory,
 			outputTree: path.join(root, "out"),
 		};
@@ -341,8 +369,16 @@ test("inspectManifest counts compiled modules and reports invalid or missing man
 				build: { artifact: "vs/land-test/test-build.json", schema: 1 },
 				generator: "Rest Test::Stage",
 				modules: [
-					{ kind: "test", layer: "common", module: "vs/base/test/common/a.test" },
-					{ kind: "test", layer: "common", module: "vs/base/test/common/b.test" },
+					{
+						kind: "test",
+						layer: "common",
+						module: "vs/base/test/common/a.test",
+					},
+					{
+						kind: "test",
+						layer: "common",
+						module: "vs/base/test/common/b.test",
+					},
 				],
 				roots: ["vs/base/test/common"],
 				schema: 2,
@@ -360,7 +396,9 @@ test("inspectManifest counts compiled modules and reports invalid or missing man
 		assert.equal(present.moduleCount, 2);
 		assert.equal(present.compiledPresentCount, 1);
 		assert.equal(present.compiledMissingCount, 1);
-		assert.deepEqual(present.compiledMissing, ["vs/base/test/common/b.test"]);
+		assert.deepEqual(present.compiledMissing, [
+			"vs/base/test/common/b.test",
+		]);
 		assert.equal(present.buildPresent, true);
 		assert.equal(present.sha256.length, 64);
 
@@ -475,11 +513,17 @@ test("executeCommand captures stdout/stderr, exit code and log files", async () 
 		assert.equal(record.timedOut, false);
 		assert.equal(record.executed, true);
 		assert.equal(
-			fs.readFileSync(path.join(root, "logs", "capture.stdout.log"), "utf8"),
+			fs.readFileSync(
+				path.join(root, "logs", "capture.stdout.log"),
+				"utf8",
+			),
 			"hello",
 		);
 		assert.equal(
-			fs.readFileSync(path.join(root, "logs", "capture.stderr.log"), "utf8"),
+			fs.readFileSync(
+				path.join(root, "logs", "capture.stderr.log"),
+				"utf8",
+			),
 			"oops",
 		);
 	} finally {
@@ -505,7 +549,10 @@ test("executeCommand enforces a wall-clock timeout and terminates the process", 
 		const elapsed = Date.now() - startedAt;
 		assert.equal(record.timedOut, true);
 		assert.equal(record.status, "timed-out");
-		assert.ok(elapsed < 20_000, `expected quick termination, took ${elapsed} ms`);
+		assert.ok(
+			elapsed < 20_000,
+			`expected quick termination, took ${elapsed} ms`,
+		);
 	} finally {
 		removeDirectory(root);
 	}
@@ -541,9 +588,15 @@ test("classifyHarnessReport distinguishes pass, load defect, test failure and mi
 		1,
 	);
 	assert.equal(testFailure.classification, "indeterminate");
-	assert.match(testFailure.detail, /not classified by the applicability overlay/u);
+	assert.match(
+		testFailure.detail,
+		/not classified by the applicability overlay/u,
+	);
 
-	assert.equal(classifyHarnessReport(null, 1).classification, "indeterminate");
+	assert.equal(
+		classifyHarnessReport(null, 1).classification,
+		"indeterminate",
+	);
 	assert.equal(
 		classifyHarnessReport(harnessReport([]), 3).classification,
 		"blocked",
@@ -552,23 +605,28 @@ test("classifyHarnessReport distinguishes pass, load defect, test failure and mi
 
 test("classifyOracleDiff maps category counts to the three failure classes", () => {
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "agree-pass": 5 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "agree-pass": 5 })
+			.classification,
 		"passed",
 	);
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "shared-candidate": 2 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "shared-candidate": 2 })
+			.classification,
 		"upstream-baseline",
 	);
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "oracle-only": 1 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "oracle-only": 1 })
+			.classification,
 		"upstream-baseline",
 	);
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "divergent-failure": 1 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "divergent-failure": 1 })
+			.classification,
 		"upstream-baseline",
 	);
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "land-divergence": 1 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "land-divergence": 1 })
+			.classification,
 		"land-regression",
 	);
 	assert.equal(
@@ -580,7 +638,8 @@ test("classifyOracleDiff maps category counts to the three failure classes", () 
 		"land-regression",
 	);
 	assert.equal(
-		classifyOracleDiff({ ...emptyDiffCategories(), "coverage-mismatch": 1 }).classification,
+		classifyOracleDiff({ ...emptyDiffCategories(), "coverage-mismatch": 1 })
+			.classification,
 		"indeterminate",
 	);
 	assert.equal(
@@ -628,7 +687,10 @@ test("applyOracleDiffClassification refines a failing node stage from the oracle
 		stageRecord({
 			evidence: {
 				oracleDiff: {
-					categories: { ...emptyDiffCategories(), "shared-candidate": 1 },
+					categories: {
+						...emptyDiffCategories(),
+						"shared-candidate": 1,
+					},
 				},
 			},
 			stage: "electron-oracle",
@@ -636,7 +698,10 @@ test("applyOracleDiffClassification refines a failing node stage from the oracle
 	];
 	applyOracleDiffClassification(sharedStages);
 	assert.equal(sharedStages[0].classification, "upstream-baseline");
-	assert.equal(sharedStages[0].evidence.classificationRefinedBy, "electron-oracle-diff");
+	assert.equal(
+		sharedStages[0].evidence.classificationRefinedBy,
+		"electron-oracle-diff",
+	);
 
 	const divergenceStages = [
 		stageRecord({
@@ -648,7 +713,10 @@ test("applyOracleDiffClassification refines a failing node stage from the oracle
 		stageRecord({
 			evidence: {
 				oracleDiff: {
-					categories: { ...emptyDiffCategories(), "land-divergence": 1 },
+					categories: {
+						...emptyDiffCategories(),
+						"land-divergence": 1,
+					},
 				},
 			},
 			stage: "electron-oracle",
@@ -667,7 +735,10 @@ test("applyOracleDiffClassification refines a failing node stage from the oracle
 		stageRecord({
 			evidence: {
 				oracleDiff: {
-					categories: { ...emptyDiffCategories(), "shared-candidate": 1 },
+					categories: {
+						...emptyDiffCategories(),
+						"shared-candidate": 1,
+					},
 				},
 			},
 			stage: "electron-oracle",
@@ -701,7 +772,10 @@ test("finalizeSummary computes outcome, exit code, failures, blockers and comman
 	assert.equal(regression.summary.outcome, "failed");
 	assert.equal(regression.summary.exitCode, 1);
 	assert.equal(regression.summary.failures.length, 1);
-	assert.equal(regression.summary.failures[0].classification, "land-regression");
+	assert.equal(
+		regression.summary.failures[0].classification,
+		"land-regression",
+	);
 
 	const baseline = finalizeSummary(
 		makeSummary([
@@ -744,9 +818,18 @@ test("finalizeSummary computes outcome, exit code, failures, blockers and comman
 	]);
 
 	const planned = finalizeSummary(
-		makeSummary([stageRecord({ classification: "planned", stage: "node", status: "planned" })], {
-			dryRun: true,
-		}),
+		makeSummary(
+			[
+				stageRecord({
+					classification: "planned",
+					stage: "node",
+					status: "planned",
+				}),
+			],
+			{
+				dryRun: true,
+			},
+		),
 		{ dryRun: true },
 	);
 	assert.equal(planned.summary.outcome, "planned");
@@ -766,7 +849,10 @@ test("finalizeSummary refines node failure from oracle diff in the same run", ()
 			evidence: {
 				oracleDiff: {
 					caseCount: 1,
-					categories: { ...emptyDiffCategories(), "shared-candidate": 1 },
+					categories: {
+						...emptyDiffCategories(),
+						"shared-candidate": 1,
+					},
 					landReportPath: "node.report.json",
 					landReportSource: "this-run-node",
 					path: "electron-oracle.diff.json",
@@ -797,8 +883,8 @@ test("renderMarkdownSummary includes outcome, stages, blockers and commands", ()
 				{
 					displayCommand: "node Run.mjs --lane node",
 					environmentOverrides: {},
-					exitCode: null,
 					executed: false,
+					exitCode: null,
 					name: "node",
 					timedOut: false,
 				},
@@ -857,7 +943,10 @@ test("CLI dry-run against a missing manifest writes summary.json and summary.md"
 		assert.equal(result.status, 0, result.stderr);
 		const summaryPath = path.join(reportDirectory, "summary.json");
 		assert.equal(fs.existsSync(summaryPath), true);
-		assert.equal(fs.existsSync(path.join(reportDirectory, "summary.md")), true);
+		assert.equal(
+			fs.existsSync(path.join(reportDirectory, "summary.md")),
+			true,
+		);
 		const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
 		assert.equal(summary.schema, SUMMARY_SCHEMA);
 		assert.equal(summary.request.dryRun, true);
@@ -867,7 +956,10 @@ test("CLI dry-run against a missing manifest writes summary.json and summary.md"
 		assert.equal(summary.summary.outcome, "planned");
 		assert.equal(summary.summary.exitCode, 0);
 		assert.equal(summary.stages[0].blockers[0].code, "manifest-missing");
-		assert.match(summary.stages[0].command.displayCommand, /Run\.mjs --lane node/u);
+		assert.match(
+			summary.stages[0].command.displayCommand,
+			/Run\.mjs --lane node/u,
+		);
 	} finally {
 		removeDirectory(root);
 	}
@@ -887,8 +979,14 @@ for (const { fn, name } of tests) {
 	} catch (error) {
 		failed++;
 		console.error(`not ok - ${name}`);
-		console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+		console.error(
+			error instanceof Error
+				? (error.stack ?? error.message)
+				: String(error),
+		);
 	}
 }
-console.log(`${passed}/${tests.length} self-tests passed${failed > 0 ? `, ${failed} failed` : ""}`);
+console.log(
+	`${passed}/${tests.length} self-tests passed${failed > 0 ? `, ${failed} failed` : ""}`,
+);
 process.exitCode = failed === 0 ? 0 : 1;

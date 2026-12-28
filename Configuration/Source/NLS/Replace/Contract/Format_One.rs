@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Const: &str`: the self-contained formatter for one `localize` call with a
-//!   non-literal trailing argument, authored in the sibling `Format_One.js`
-//!   and embedded verbatim by Cargo.
+//!   non-literal trailing argument, authored in the sibling `Format_One.js` and
+//!   embedded verbatim by Cargo.
 //!
 //! ## Limits
 //!

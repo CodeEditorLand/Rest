@@ -10,10 +10,12 @@ pub(crate) fn Fn<'a>(
 	match Syntactic::TypeScript::Parse::Type::Fn(Allocator, Text) {
 		Ok(Type) => Ok(Type),
 
-		Err(Diagnostics) => Err(Diagnostics
-			.first()
-			.map(|Each| Each.Message.clone())
-			.unwrap_or_else(|| format!("invalid type `{Text}`"))),
+		Err(Diagnostics) => {
+			Err(Diagnostics
+				.first()
+				.map(|Each| Each.Message.clone())
+				.unwrap_or_else(|| format!("invalid type `{Text}`")))
+		},
 	}
 }
 

@@ -6,10 +6,11 @@
 //!   (`Server`) or when the route preset names a profile whose runtime starts
 //!   the Rest Node server from this tree even though the Rest compile product
 //!   is narrower:
-//!   - `Remote` / `R12` / `R20` (`Workbench=RemoteWeb`, `ExtensionHost=ServerNode`,
-//!     `Transport=ServerWS`, `Product=Static`): Mountain's `RemoteWeb` window
-//!     loads the local server launched from `serve.js` when `LandRemoteURL` is
-//!     unset (`Remote_Smoke_R12_R20` requires `serve.js`).
+//!   - `Remote` / `R12` / `R20` (`Workbench=RemoteWeb`,
+//!     `ExtensionHost=ServerNode`, `Transport=ServerWS`, `Product=Static`):
+//!     Mountain's `RemoteWeb` window loads the local server launched from
+//!     `serve.js` when `LandRemoteURL` is unset (`Remote_Smoke_R12_R20`
+//!     requires `serve.js`).
 //!   - `Headless` / `R33` (`Workbench=None`, `ExtensionHost=CocoonNode`,
 //!     `Transport=WebSocketDirect`, `Product=ExtensionHost`): the server hosts
 //!     the extension host and WebSocket upgrade with no workbench window.

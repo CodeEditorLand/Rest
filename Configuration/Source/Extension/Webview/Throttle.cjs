@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 // Build-time replacement for the `lodash.throttle` devDependency the pinned
 // `markdown-language-features/preview-src/index.ts` imports. Upstream's

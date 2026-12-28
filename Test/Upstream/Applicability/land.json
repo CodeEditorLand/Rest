@@ -182,9 +182,7 @@
 			},
 			"reason": "known upstream fixture defect: the pinned upstream fixture some_utf8.css (sha256 896241a4368d367c9d3cfafb1eb8ab974062fbb76e5352d7a3e45a806da029de, 1075 bytes) begins with 2F 2A (\"/*\") and contains no EF BB BF UTF-8 BOM, while the upstream test expects 'utf8bom'; detectEncodingByBOMFromBuffer matches upstream, so this failure is not a Land regression. The rule applies only while the fixture digest matches the known defective blob; after the jschardet runtime pin the other 70 encoding tests pass.",
 			"evidence": "Target/tmp/product-diff-audit/REPORT.md P7; staged out/vs/workbench/services/textfile/test/node/encoding/fixtures/some_utf8.css (same as Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/textfile/test/node/encoding/fixtures/some_utf8.css) is 1075 bytes with sha256 8962...29de and first bytes 2F 2A; the audit's upstream raw copy Target/tmp/product-diff-audit/upstream_some_utf8.css is 1033 bytes with sha256 c5840304011cd41a8b59593a7b0657c3814b56d6e1a8096077e462f7134ee1d2 and also starts 2F 2A; after-jschardet-focused.json shows 70 passed / 1 failed ('Encoding detectBOM UTF-8', null !== 'utf8bom').",
-			"titles": [
-				"Encoding detectBOM UTF-8"
-			]
+			"titles": ["Encoding detectBOM UTF-8"]
 		}
 	]
 }

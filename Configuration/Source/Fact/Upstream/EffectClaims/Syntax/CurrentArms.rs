@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<domain dir>) -> Result<Vec<String>, String>`: parses every
 //!   `CreateEffect.rs` in the directory and its nested family directories,
-//!   reads the `Fn` (or legacy `CreateEffect`) constructor's literal
-//!   `match MethodName` arms, and returns each method once: the directory's own
-//!   arms first, then child directories in sorted path order.
+//!   reads the `Fn` (or legacy `CreateEffect`) constructor's literal `match
+//!   MethodName` arms, and returns each method once: the directory's own arms
+//!   first, then child directories in sorted path order.
 //! - Refuses an unreadable or unparseable constructor file with `Err`; a file
 //!   without the constructor function contributes no arms.
 //!

@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads the product document's pins only; it does not resolve the gallery
-//!   or download anything.
+//! - Reads the product document's pins only; it does not resolve the gallery or
+//!   download anything.
 //! - `metadata` is kept as opaque JSON so the upstream `__metadata` shape is
 //!   preserved verbatim.
 
@@ -58,9 +58,7 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
 			.and_then(|Each| Each.as_str())
 			.map(str::trim)
 			.filter(|Each| !Each.is_empty())
-			.ok_or_else(|| {
-				format!("builtInExtensions[{Index}] has no name")
-			})?;
+			.ok_or_else(|| format!("builtInExtensions[{Index}] has no name"))?;
 
 		let Version = Item
 			.get("version")
@@ -77,9 +75,7 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
 			.map(str::trim)
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
-				format!(
-					"builtInExtensions[{Index}] ({Name}) has no sha256"
-				)
+				format!("builtInExtensions[{Index}] ({Name}) has no sha256")
 			})?
 			.to_ascii_lowercase();
 

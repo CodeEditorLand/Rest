@@ -64,7 +64,11 @@ export const Is_Smoke_Test_Driver_Enabled = (Value) => {
 };
 
 /** Append `--enable-smoke-test-driver` when the inherited environment opts in. */
-export const Resolve_Server_Arguments = (Arguments = [], Environment = process.env) => {
+export const Resolve_Server_Arguments = (
+	Arguments = [],
+
+	Environment = process.env,
+) => {
 	const Next = Array.isArray(Arguments) ? [...Arguments] : [];
 
 	const Requested =
@@ -85,11 +89,17 @@ export const Resolve_Server_Arguments = (Arguments = [], Environment = process.e
  * the two fails whenever the package is reached through a junction (for
  * example `.notes` under `C:\Users\...` pointing at `D:\...`).
  */
-export const Is_Main_Module = (ScriptPath = process.argv[1], ModuleURL = import.meta.url) => {
+export const Is_Main_Module = (
+	ScriptPath = process.argv[1],
+
+	ModuleURL = import.meta.url,
+) => {
 	if (typeof ScriptPath !== "string" || ScriptPath.length === 0) return false;
 
 	const Realpath = (Path) =>
-		typeof realpathSync.native === "function" ? realpathSync.native(Path) : realpathSync(Path);
+		typeof realpathSync.native === "function"
+			? realpathSync.native(Path)
+			: realpathSync(Path);
 
 	try {
 		const Script = Realpath(resolve(ScriptPath));
@@ -117,6 +127,7 @@ export const Is_Main = () => {
 export const Serve = async () => {
 	process.argv = [
 		process.argv[0],
+
 		process.argv[1],
 		...Resolve_Server_Arguments(process.argv.slice(2), process.env),
 	];

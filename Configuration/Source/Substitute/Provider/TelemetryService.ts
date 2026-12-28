@@ -178,7 +178,9 @@ let TelemetryService = class TelemetryService extends NativeTelemetryService {
 									: TelemetryLevel.NONE,
 					}
 				: config,
+
 			configurationService,
+
 			productService,
 		);
 	}

@@ -27,8 +27,8 @@
 //!   CommonJS, with the `vscode-api-tests` extension tree, the upstream
 //!   `test/integration/electron/testrunner` closure and the `test-runtime`
 //!   test-only packages staged as their runtime companion. Their modules,
-//!   fixtures and runner files are listed in the additive `extensions` block
-//!   of `manifest.json` (schema 2) and in `test-build.json`/the certificate.
+//!   fixtures and runner files are listed in the additive `extensions` block of
+//!   `manifest.json` (schema 2) and in `test-build.json`/the certificate.
 //! - The product tree is never touched by default: `Server::Run::Fn` calls the
 //!   stage only when both the `TestStage` feature and `LandTestMode` are on,
 //!   after every product phase, and the stage writes only into the staging root
@@ -46,8 +46,8 @@
 //! - Compiles and stages only; it never executes a test. Execution belongs to
 //!   the Mountain/Cocoon test programs and the `Script/Test` lanes.
 //! - `*.integrationTest.*` files and the integration/smoke suites remain a
-//!   later, separate suite; this program imports the unit corpus plus the
-//!   eight extension-host suites under `Extension`.
+//!   later, separate suite; this program imports the unit corpus plus the eight
+//!   extension-host suites under `Extension`.
 //! - A clean staging run rebuilds from source; the compile cache is advisory
 //!   and lives inside the disposable tree.
 

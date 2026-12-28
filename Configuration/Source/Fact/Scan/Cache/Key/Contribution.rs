@@ -15,9 +15,13 @@
 /// The cache key of one file's collected contributions.
 pub fn Fn(
 	Version:&str,
+
 	Relative:&str,
+
 	Content_SHA256:&str,
+
 	Kinds_SHA256:&str,
+
 	Enums_SHA256:&str,
 ) -> String {
 	Hosted::FactScan::Key::Of(

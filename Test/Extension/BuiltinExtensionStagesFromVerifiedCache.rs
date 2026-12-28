@@ -34,11 +34,8 @@ pub async fn Fn() {
 		})),
 	};
 
-	std::fs::write(
-		Cache.join("ms-vscode.js-debug-1.151.0.vsix"),
-		&Archive,
-	)
-	.expect("cache archive");
+	std::fs::write(Cache.join("ms-vscode.js-debug-1.151.0.vsix"), &Archive)
+		.expect("cache archive");
 
 	let ExtensionsRoot = Root.join("extensions");
 
@@ -91,9 +88,7 @@ pub async fn Fn() {
 	let Hidden:Vec<_> = std::fs::read_dir(&ExtensionsRoot)
 		.expect("extensions root")
 		.flatten()
-		.filter(|Each| {
-			Each.file_name().to_string_lossy().starts_with('.')
-		})
+		.filter(|Each| Each.file_name().to_string_lossy().starts_with('.'))
 		.collect();
 
 	assert!(
@@ -134,10 +129,7 @@ pub async fn Fn() {
 
 	assert_eq!(Row["builtin"].as_bool(), Some(true));
 
-	assert_eq!(
-		Row["path"].as_str(),
-		Some("extensions/ms-vscode.js-debug")
-	);
+	assert_eq!(Row["path"].as_str(), Some("extensions/ms-vscode.js-debug"));
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {

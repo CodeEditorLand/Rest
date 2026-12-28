@@ -12,6 +12,7 @@ pub fn Fn() {
 		Accessor.contains(
 			"import { MainThreadLanguages } from \"../api/browser/mainThreadLanguages.js\";"
 		),
+
 		"the accessor imports the upstream MainThreadLanguages class from the workbench tree"
 	);
 
@@ -19,12 +20,11 @@ pub fn Fn() {
 		Accessor.contains(
 			"import { ITextMateTokenizationService } from \"../services/textMate/browser/textMateTokenizationFeature.js\";"
 		),
+
 		"the accessor imports the upstream TextMate tokenization service decorator"
 	);
 
-	assert!(
-		Accessor.contains("const CreateMainThreadLanguagesDelegate =")
-	);
+	assert!(Accessor.contains("const CreateMainThreadLanguagesDelegate ="));
 
 	assert!(
 		Accessor.contains("Object.create(MainThreadLanguages.prototype)"),
@@ -48,20 +48,18 @@ pub fn Fn() {
 		"../../../../Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThreadLanguages.ts"
 	);
 
-	assert!(
-		Upstream.contains(
-			"async $tokensAtPosition(resource: UriComponents, position: IPosition)"
-		)
-	);
+	assert!(Upstream.contains(
+		"async $tokensAtPosition(resource: UriComponents, position: IPosition)"
+	));
+
+	assert!(Upstream.contains(
+		"async $computeFullSyntaxHighlighting(source: string, languageId: string)"
+	));
 
 	assert!(
 		Upstream.contains(
-			"async $computeFullSyntaxHighlighting(source: string, languageId: string)"
-		)
-	);
-
-	assert!(
-		Upstream.contains("this._textMateService.createTokenizer(resolvedLanguageId)"),
+			"this._textMateService.createTokenizer(resolvedLanguageId)"
+		),
 		"the upstream implementation owns TextMate tokenization"
 	);
 
@@ -123,7 +121,9 @@ pub fn Fn() {
 		"../../../Sky/Source/Function/Sky/Bridge/InstallLanguageTokenization.ts"
 	);
 
-	assert!(Installer.contains("\"sky://language/computeFullSyntaxHighlighting\""));
+	assert!(
+		Installer.contains("\"sky://language/computeFullSyntaxHighlighting\"")
+	);
 
 	assert!(Installer.contains("\"sky://language/tokensAtPosition\""));
 

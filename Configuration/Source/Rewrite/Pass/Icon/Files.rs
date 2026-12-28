@@ -5,9 +5,7 @@
 /// titlebar icons.
 pub(crate) const Names:&[&str] = &[
 	"code-icon.svg",
-
 	"titlebar-application-icon-dark.svg",
-
 	"titlebar-application-icon-light.svg",
 ];
 

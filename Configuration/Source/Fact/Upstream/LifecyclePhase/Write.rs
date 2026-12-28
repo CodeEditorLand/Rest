@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Hosted::File::WriteAtomic::Fn(
 		&Dir.join("lifecyclePhase.json"),
+
 		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree lifecyclePhase"))?,
 	)
 	.map_err(|Cause| format!("fact tree write lifecyclePhase: {Cause}"))?;

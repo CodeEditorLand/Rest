@@ -1809,6 +1809,7 @@ class IPCRendererImpl implements IPCRenderer {
 			} catch (Error) {
 				console.error(
 					"[IPCRenderer] vscode:runAction listener failed",
+
 					Error,
 				);
 			}

@@ -22,10 +22,10 @@
 //!
 //! - Owns one server module. The upstream `/static/*` handler, its `APP_ROOT`
 //!   containment check and its cache headers still serve every mapped path.
-//! - The compiled module anchor is the method signature
-//!   `handle(req, res, parsedUrl, pathname)` and the first `try {` after it;
-//!   a minified or restructured server module without that anchor is left
-//!   unchanged and warned about.
+//! - The compiled module anchor is the method signature `handle(req, res,
+//!   parsedUrl, pathname)` and the first `try {` after it; a minified or
+//!   restructured server module without that anchor is left unchanged and
+//!   warned about.
 //!
 //! Because: Rest rewrites worker/iframe URLs to `/Static/Application/vs/...`
 //! and the builtin scanner fetches `/Static/extensions.manifest.json`, while

@@ -516,7 +516,12 @@ export function parseArguments(argv) {
 	options.jobs = parseInteger(options.jobs, "--jobs", 1, 32);
 
 	if (options.timeout !== undefined) {
-		options.timeout = parseInteger(options.timeout, "--timeout", 1_000, 86_400_000);
+		options.timeout = parseInteger(
+			options.timeout,
+			"--timeout",
+			1_000,
+			86_400_000,
+		);
 	}
 	if (options.testTimeout !== undefined) {
 		options.testTimeout = parseInteger(
@@ -580,7 +585,10 @@ export function parseArguments(argv) {
 		["reportDirectory", "--report-directory"],
 	]);
 	for (const [key, flag] of nonEmptyValueFlags) {
-		if (typeof options[key] === "string" && options[key].trim().length === 0) {
+		if (
+			typeof options[key] === "string" &&
+			options[key].trim().length === 0
+		) {
 			throw new UsageError(`${flag} requires a non-empty value`);
 		}
 	}
@@ -633,7 +641,9 @@ export function resolveOutputDirectory(
 		} else if (path.basename(absolute).toLowerCase() === "vs") {
 			outputDirectory = absolute;
 		} else if (
-			fs.existsSync(path.join(absolute, "vs", "land-test", "manifest.json"))
+			fs.existsSync(
+				path.join(absolute, "vs", "land-test", "manifest.json"),
+			)
 		) {
 			outputDirectory = path.join(absolute, "vs");
 		} else if (path.basename(absolute).toLowerCase() === "out") {
@@ -692,7 +702,9 @@ export function inspectTestStageBinary(
 	result.hasTestStageMarker = buffer.includes(
 		Buffer.from(TESTSTAGE_MARKER, "utf8"),
 	);
-	result.hasRefusalMarker = buffer.includes(Buffer.from(REFUSAL_MARKER, "utf8"));
+	result.hasRefusalMarker = buffer.includes(
+		Buffer.from(REFUSAL_MARKER, "utf8"),
+	);
 	result.testStage = result.hasTestStageMarker
 		? true
 		: result.hasRefusalMarker
@@ -734,13 +746,12 @@ export function inspectManifest(output) {
 		const text = fs.readFileSync(output.manifestPath, "utf8");
 		result.modifiedAt = stats.mtime.toISOString();
 		result.sizeBytes = stats.size;
-		result.sha256 = crypto
-			.createHash("sha256")
-			.update(text)
-			.digest("hex");
+		result.sha256 = crypto.createHash("sha256").update(text).digest("hex");
 		try {
 			const raw = JSON.parse(text);
-			result.buildPresent = Boolean(raw && typeof raw === "object" && raw.build);
+			result.buildPresent = Boolean(
+				raw && typeof raw === "object" && raw.build,
+			);
 		} catch {
 			// loadManifest below reports the parse error.
 		}
@@ -897,10 +908,7 @@ export function checkPort(port, host = "127.0.0.1", timeoutMilliseconds = 700) {
  * @param {string | undefined} packageArgument
  * @param {string} [cwd]
  */
-export function inspectServerPackage(
-	packageArgument,
-	cwd = process.cwd(),
-) {
+export function inspectServerPackage(packageArgument, cwd = process.cwd()) {
 	if (
 		typeof packageArgument !== "string" ||
 		packageArgument.trim().length === 0
@@ -990,8 +998,7 @@ function collectManifestBlockers(manifest) {
 		blockers.push({
 			code: "manifest-missing",
 			message: `Staged test manifest not found at ${manifest.path}`,
-			remedy:
-				"Stage the test tree with a TestStage Rest.exe (LandTestMode=1, LandTestRoots=all), or rerun this automation with --prepare once the TestStage binary exists",
+			remedy: "Stage the test tree with a TestStage Rest.exe (LandTestMode=1, LandTestRoots=all), or rerun this automation with --prepare once the TestStage binary exists",
 		});
 	} else if (!manifest.valid) {
 		blockers.push({
@@ -1046,18 +1053,18 @@ export function createCommandRecord({
 		durationMilliseconds: null,
 		environmentOverrides: { ...environmentOverrides },
 		error: null,
-		executed: false,
 		executable,
+		executed: false,
 		exitCode: null,
 		finishedAt: null,
 		name,
 		signal: null,
 		startedAt: null,
+		status: "planned",
 		stderrPath: null,
 		stderrTail: null,
 		stdoutPath: null,
 		stdoutTail: null,
-		status: "planned",
 		timedOut: false,
 		workingDirectory,
 	};
@@ -1242,7 +1249,10 @@ export function summarizeHarnessReport(report, reportPath) {
 				failureCount: Array.isArray(module.failures)
 					? module.failures.length
 					: 0,
-				failures: (Array.isArray(module.failures) ? module.failures : [])
+				failures: (Array.isArray(module.failures)
+					? module.failures
+					: []
+				)
 					.slice(0, 5)
 					.map((failure) => ({
 						message: tail(failure?.message ?? "", 300),
@@ -1507,8 +1517,7 @@ async function runPrepareStage(context) {
 		blockers.push({
 			code: "rest-binary-missing",
 			message: `TestStage Rest binary not found at ${binaryPath}`,
-			remedy:
-				"Build it first (owner: teststage-compile-fix/lead): cargo build -p Rest --bin Rest --features TestStage --offline",
+			remedy: "Build it first (owner: teststage-compile-fix/lead): cargo build -p Rest --bin Rest --features TestStage --offline",
 		});
 	} else if (binary.testStage !== true) {
 		blockers.push({
@@ -1520,16 +1529,14 @@ async function runPrepareStage(context) {
 				binary.testStage === false
 					? `Rest binary at ${binaryPath} is a default build without the TestStage feature (sha256 ${binary.sha256}, modified ${binary.modifiedAt}); ambient LandTestMode would be refused`
 					: `Rest binary at ${binaryPath} carries neither the TestStage program marker nor the default-build refusal marker; cannot verify it is a test build`,
-			remedy:
-				"Rebuild Rest with the opt-in feature: cargo build -p Rest --bin Rest --features TestStage --offline",
+			remedy: "Rebuild Rest with the opt-in feature: cargo build -p Rest --bin Rest --features TestStage --offline",
 		});
 	}
 	if (processes.blocking.length > 0) {
 		blockers.push({
 			code: "staging-process-active",
 			message: `Another Rest/Maintain process is running (${processes.blocking.map((entry) => `${entry.imageName} PID ${entry.processID}`).join(", ")}); refusing to start a competing staging run`,
-			remedy:
-				"Wait for the active build/staging to finish (coordinate with upstream-test-runner), then rerun",
+			remedy: "Wait for the active build/staging to finish (coordinate with upstream-test-runner), then rerun",
 		});
 	}
 	if (
@@ -1552,8 +1559,7 @@ async function runPrepareStage(context) {
 	await executeCommand(command, {
 		stderrPath: path.join(logsDirectory, "prepare.stderr.log"),
 		stdoutPath: path.join(logsDirectory, "prepare.stdout.log"),
-		timeoutMilliseconds:
-			options.timeout ?? DEFAULT_TIMEOUTS.prepare,
+		timeoutMilliseconds: options.timeout ?? DEFAULT_TIMEOUTS.prepare,
 	});
 	stage.exitCode = command.exitCode;
 	stage.signal = command.signal;
@@ -1612,8 +1618,7 @@ async function runNodeStage(context) {
 		blockers.push({
 			code: "compiled-modules-missing",
 			message: `Manifest lists ${manifest.moduleCount} module(s) but none has a compiled .js under ${output.outputDirectory}`,
-			remedy:
-				"Restage the test tree with --prepare; the staging output is incomplete",
+			remedy: "Restage the test tree with --prepare; the staging output is incomplete",
 		});
 	}
 
@@ -1809,10 +1814,7 @@ async function runElectronOracleStage(context) {
 		reportsDirectory,
 		"electron-oracle.diff.json",
 	);
-	const runMetaCopy = path.join(
-		reportsDirectory,
-		"electron-oracle.run.json",
-	);
+	const runMetaCopy = path.join(reportsDirectory, "electron-oracle.run.json");
 	for (const stale of [normalizedCopy, diffOutputPath, runMetaCopy]) {
 		if (fs.existsSync(stale)) {
 			fs.rmSync(stale, { force: true });
@@ -1916,8 +1918,7 @@ async function runElectronOracleStage(context) {
 				{
 					code: "oracle-install-failed",
 					message: `ElectronOracle install exited ${install.substep.exitCode}: ${tail(install.stderr || install.stdout, 500)}`,
-					remedy:
-						"Inspect the electron-oracle-install logs; install downloads the pinned Electron dependencies",
+					remedy: "Inspect the electron-oracle-install logs; install downloads the pinned Electron dependencies",
 				},
 			];
 			stage.detail = stage.blockers[0].message;
@@ -1961,7 +1962,10 @@ async function runElectronOracleStage(context) {
 		stage.evidence.oracleCheckBefore = {
 			issues: checkValue.issues ?? [],
 			ok: checkValue.ok ?? null,
-			path: path.join(reportsDirectory, "electron-oracle.check-before.json"),
+			path: path.join(
+				reportsDirectory,
+				"electron-oracle.check-before.json",
+			),
 			warnings: checkValue.warnings ?? [],
 		};
 	}
@@ -2046,7 +2050,10 @@ async function runElectronOracleStage(context) {
 		stage.evidence.oracleCheckAfter = {
 			issues: checkAfterValue.issues ?? [],
 			ok: checkAfterValue.ok ?? null,
-			path: path.join(reportsDirectory, "electron-oracle.check-after.json"),
+			path: path.join(
+				reportsDirectory,
+				"electron-oracle.check-after.json",
+			),
 			warnings: checkAfterValue.warnings ?? [],
 		};
 	}
@@ -2100,7 +2107,11 @@ async function runElectronOracleStage(context) {
 		fs.copyFileSync(paths.runMetaPath, runMetaCopy);
 	}
 	const normalized = readJSONFile(normalizedCopy);
-	if (!normalizedFresh || !fs.existsSync(normalizedCopy) || !normalized.value) {
+	if (
+		!normalizedFresh ||
+		!fs.existsSync(normalizedCopy) ||
+		!normalized.value
+	) {
 		stage.status = "failed";
 		stage.classification = "indeterminate";
 		stage.detail = `ElectronOracle run exited ${runSubstep.substep.exitCode} without a fresh normalized report${normalizedBefore.exists && !normalizedFresh ? " (a pre-existing normalized report was stale and ignored)" : ""}${normalized.error ? ` (${normalized.error})` : ""}: ${tail(runSubstep.stderr || runSubstep.stdout, 700)}`;
@@ -2174,8 +2185,7 @@ async function runElectronOracleStage(context) {
 			message: landReportPath
 				? `Land Node-lane report not found at ${landReportPath}`
 				: "Electron oracle diff needs a Land Node-lane report; none was produced in this run and no --land-report was given",
-			remedy:
-				"Run `node Element/Rest/Test/Upstream/Automate.mjs --node --electron-oracle --variant Full` or pass --land-report <node report.json>",
+			remedy: "Run `node Element/Rest/Test/Upstream/Automate.mjs --node --electron-oracle --variant Full` or pass --land-report <node report.json>",
 		});
 		stage.status = runSubstep.substep.exitCode === 0 ? "blocked" : "failed";
 		stage.classification =
@@ -2234,9 +2244,9 @@ async function runElectronOracleStage(context) {
 		})),
 		casesTruncated: diffCases.length > 50,
 		categories,
+		landReportModifiedAt: fs.statSync(landReportPath).mtime.toISOString(),
 		landReportPath,
 		landReportSource,
-		landReportModifiedAt: fs.statSync(landReportPath).mtime.toISOString(),
 		normalizedReportPath: normalizedCopy,
 		path: diffOutputPath,
 	};
@@ -2286,16 +2296,14 @@ async function runBrowserStage(context) {
 				code: "browser-executable-missing",
 				message:
 					"No installed Chromium-family browser found for the standalone browser lane",
-				remedy:
-					"Install Microsoft Edge or Google Chrome, or pass --browser-executable <path>",
+				remedy: "Install Microsoft Edge or Google Chrome, or pass --browser-executable <path>",
 			});
 		}
 		if (missingHarness.length > 0) {
 			blockers.push({
 				code: "browser-harness-missing",
 				message: `Browser harness is not staged in ${path.join(output.outputDirectory, "land-test")} (missing: ${missingHarness.join(", ")})`,
-				remedy:
-					"Stage the harness through Rest (LandTestMode=1), or run the browser lane directly with --stage-harness",
+				remedy: "Stage the harness through Rest (LandTestMode=1), or run the browser lane directly with --stage-harness",
 			});
 		}
 	}
@@ -2405,7 +2413,8 @@ async function runBrowserStage(context) {
  * @param {any} context
  */
 async function runServerSmokeStage(context) {
-	const { options, logsDirectory, reportsDirectory, repositoryRoot } = context;
+	const { options, logsDirectory, reportsDirectory, repositoryRoot } =
+		context;
 	const stage = createStageRecord("server-smoke");
 	const packageInfo = inspectServerPackage(options.packageDirectory);
 	stage.evidence.package = packageInfo;
@@ -2418,8 +2427,7 @@ async function runServerSmokeStage(context) {
 			message: packageInfo.provided
 				? `Packaged server app at ${packageInfo.packageRoot} is missing ${packageInfo.missing.join(", ")} (expected node.exe and serve.js)`
 				: "No --package <app dir> was given; ServerSmoke needs a packaged Rest Node/Browser server artifact (node.exe + serve.js)",
-			remedy:
-				"Package a Rest server profile (debug-server-node or web-browser) and pass --package <app dir containing node.exe and serve.js>",
+			remedy: "Package a Rest server profile (debug-server-node or web-browser) and pass --package <app dir containing node.exe and serve.js>",
 		});
 	}
 	const reportPath = path.join(reportsDirectory, "server-smoke.json");
@@ -2427,8 +2435,7 @@ async function runServerSmokeStage(context) {
 		arguments: [
 			SERVER_SMOKE_ENTRY,
 			"--package",
-			packageInfo.appDirectory ??
-				(packageInfo.packageRoot ?? "<app dir>"),
+			packageInfo.appDirectory ?? packageInfo.packageRoot ?? "<app dir>",
 			"--mode",
 			options.serverMode,
 			"--json",
@@ -2551,8 +2558,7 @@ async function collectPreflight(context) {
 	if (options.stages.includes("browser")) {
 		const mode = options.browserMode;
 		const replPort = options.replPort;
-		const listening =
-			mode === "tauri" ? await checkPort(replPort) : null;
+		const listening = mode === "tauri" ? await checkPort(replPort) : null;
 		preflight.browser = {
 			browserExecutable:
 				mode === "standalone"
@@ -2562,11 +2568,11 @@ async function collectPreflight(context) {
 						})
 					: null,
 			listening,
-			mode,
 			missingHarness:
 				mode === "standalone"
 					? missingHarnessFiles(output.outputDirectory)
 					: [],
+			mode,
 			replPort,
 		};
 	}
@@ -2694,8 +2700,8 @@ export function finalizeSummary(summary, options = {}) {
 		failures,
 		oracleDiff: oracleDiff
 			? {
-					categories: oracleDiff.categories,
 					caseCount: oracleDiff.caseCount,
+					categories: oracleDiff.categories,
 					landReportPath: oracleDiff.landReportPath,
 					landReportSource: oracleDiff.landReportSource,
 					path: oracleDiff.path,
@@ -2722,7 +2728,9 @@ export function renderMarkdownSummary(summary) {
 	lines.push(
 		`- Started: ${summary.startedAt}; finished: ${summary.finishedAt ?? "(in progress)"}; duration: ${summary.durationMilliseconds ?? "?"} ms`,
 	);
-	lines.push(`- Variant: ${summary.request?.variant}; dry-run: ${String(summary.request?.dryRun)}`);
+	lines.push(
+		`- Variant: ${summary.request?.variant}; dry-run: ${String(summary.request?.dryRun)}`,
+	);
 	lines.push(`- Output tree: \`${summary.request?.outputDirectory}\``);
 	lines.push(`- Manifest: \`${summary.request?.manifestPath}\``);
 	if (summary.preflight) {
@@ -2790,13 +2798,18 @@ export function renderMarkdownSummary(summary) {
 	lines.push("## Commands");
 	lines.push("");
 	const commands = (summary.stages ?? []).flatMap((stage) =>
-		(stage.commands ?? []).map((command) => ({ command, stage: stage.stage })),
+		(stage.commands ?? []).map((command) => ({
+			command,
+			stage: stage.stage,
+		})),
 	);
 	if (commands.length === 0) {
 		lines.push("- (none)");
 	} else {
 		for (const { command, stage } of commands) {
-			const environment = Object.entries(command.environmentOverrides ?? {})
+			const environment = Object.entries(
+				command.environmentOverrides ?? {},
+			)
 				.map(([name, value]) => `${name}=${value}`)
 				.join(" ");
 			lines.push(

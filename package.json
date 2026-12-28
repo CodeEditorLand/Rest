@@ -35,17 +35,17 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "sh prepublishOnly.sh",
-		"postinstall": "node postinstall.js",
-		"prepare": "sh Configuration/Source/prepublishOnly.sh",
-		"prepublishOnly": "sh Configuration/Source/prepublishOnly.sh",
 		"Test:Build": "pwsh -NoProfile -File Test/Upstream/Build.ps1",
 		"Test:Oracle:Electron": "node Test/Upstream/ElectronOracle.mjs",
 		"Test:Oracle:Electron:Self": "node Test/Upstream/ElectronOracle/selftest.mjs",
 		"Test:Server": "node Test/Upstream/ServerSmoke.mjs",
 		"Test:Upstream": "node Test/Upstream/Run.mjs",
 		"Test:Upstream:Browser": "node Test/Upstream/Run.mjs --lane browser",
-		"Test:Upstream:Node": "node Test/Upstream/Run.mjs --lane node"
+		"Test:Upstream:Node": "node Test/Upstream/Run.mjs --lane node",
+		"build": "sh prepublishOnly.sh",
+		"postinstall": "node postinstall.js",
+		"prepare": "sh Configuration/Source/prepublishOnly.sh",
+		"prepublishOnly": "sh Configuration/Source/prepublishOnly.sh"
 	},
 	"dependencies": {
 		"@emmetio/css-parser": "0.4.1",

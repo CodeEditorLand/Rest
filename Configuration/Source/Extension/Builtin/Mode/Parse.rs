@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> Enum`: trims and lowercases `Value`; `off`, `0`, `false`,
-//!   `no` select `Off`; `cache`, `offline` select `Cache`; `require`,
-//!   `strict` select `Require`; everything else, including empty text,
-//!   selects `Auto`.
+//!   `no` select `Off`; `cache`, `offline` select `Cache`; `require`, `strict`
+//!   select `Require`; everything else, including empty text, selects `Auto`.
 //!
 //! ## Limits
 //!

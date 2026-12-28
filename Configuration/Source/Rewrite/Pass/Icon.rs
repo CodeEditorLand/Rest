@@ -6,8 +6,8 @@
 //!   `<Root>/../../../Icon/<name>` (`Element/Rest/Target/Icon/<name>`) over
 //!   `<Root>/vs/workbench/browser/media/<name>` for `code-icon.svg`,
 //!   `titlebar-application-icon-dark.svg` and
-//!   `titlebar-application-icon-light.svg` when the target's parent exists
-//!   and the bytes differ, and writes the real theme-aware stylesheet
+//!   `titlebar-application-icon-light.svg` when the target's parent exists and
+//!   the bytes differ, and writes the real theme-aware stylesheet
 //!   `vs/workbench/browser/media/titlebar-application-icon.css` from
 //!   `Rewrite/Program/Icon/TitlebarIcon.css` (the `TitlebarIcon` payload links
 //!   it, and `Server::Stylesheet` also bundles it).

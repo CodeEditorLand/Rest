@@ -3,31 +3,31 @@
 //! ## Contract
 //!
 //! - `Fn(&Layout::Struct) -> Result<()>`: reads the upstream product's
-//!   `builtInExtensions`, selects the mode from `LandBuiltinExtensionMode`,
-//!   and stages every pin into `<Target>/<Extension>/<name>` before the
-//!   manifest scan runs.
+//!   `builtInExtensions`, selects the mode from `LandBuiltinExtensionMode`, and
+//!   stages every pin into `<Target>/<Extension>/<name>` before the manifest
+//!   scan runs.
 //! - `Stage_With(&Request) -> Result<Outcome>`: for each pin, looks for a
 //!   cached archive whose SHA-256 matches the pin, otherwise downloads the
 //!   exact version from the configured gallery (unless offline), verifies the
 //!   SHA-256 before writing the cache or extracting, extracts into a hidden
 //!   sibling temporary directory and publishes it by rename.
 //! - `MUST` report a missing, unverified or unstaged pin and continue in the
-//!   default `Auto`/`Cache` modes; in `Require` mode it returns an error
-//!   naming the pin (mechanism: `Request.Require`).
+//!   default `Auto`/`Cache` modes; in `Require` mode it returns an error naming
+//!   the pin (mechanism: `Request.Require`).
 //! - `MUST` not attempt the network for later pins after a transport error
 //!   (mechanism: `NetworkAvailable`), so an offline build fails fast once per
-//!   stage rather than waiting on every pin. The default `Auto` mode bounds
-//!   one gallery request to a 5 second connect timeout and a 30 second total
+//!   stage rather than waiting on every pin. The default `Auto` mode bounds one
+//!   gallery request to a 5 second connect timeout and a 30 second total
 //!   timeout, then soft-skips; `LandBuiltinExtensionMode=cache` disables
 //!   network entirely for strictly offline builds.
 //!
 //! ## Limits
 //!
 //! - The stage does not add a pin to the product document or change the
-//!   manifest format; the existing manifest scan records every staged
-//!   directory as a built-in.
-//! - A checksum mismatch is never staged or cached; in soft mode it is
-//!   reported and skipped, in `Require` mode it fails the build.
+//!   manifest format; the existing manifest scan records every staged directory
+//!   as a built-in.
+//! - A checksum mismatch is never staged or cached; in soft mode it is reported
+//!   and skipped, in `Require` mode it fails the build.
 //! - Downloads are buffered in memory (the pinned archives are small VSIX
 //!   files); no streaming download or retry loop is implemented.
 
@@ -84,30 +84,27 @@ pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
 	let ProductPath =
 		std::path::Path::new(Paths.Dependency).join("product.json");
 
-	let Product:serde_json::Value =
-		match std::fs::read_to_string(&ProductPath)
-			.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
-			.and_then(|Text| {
-				serde_json::from_str(&Text)
-					.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
-			}) {
-			Ok(Product) => Product,
+	let Product:serde_json::Value = match std::fs::read_to_string(&ProductPath)
+		.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
+		.and_then(|Text| {
+			serde_json::from_str(&Text)
+				.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
+		}) {
+		Ok(Product) => Product,
 
-			Err(Cause) => {
-				if Require {
-					anyhow::bail!(
-						"builtin-extensions: cannot read pins: {Cause}"
-					);
-				}
+		Err(Cause) => {
+			if Require {
+				anyhow::bail!("builtin-extensions: cannot read pins: {Cause}");
+			}
 
-				println!(
-					"builtin-extensions\twarn: cannot read pins: {Cause}; \
+			println!(
+				"builtin-extensions\twarn: cannot read pins: {Cause}; \
 					 skipped"
-				);
+			);
 
-				return Ok(());
-			},
-		};
+			return Ok(());
+		},
+	};
 
 	let Pins = match super::Pin::Fn(&Product) {
 		Ok(Pins) => Pins,
@@ -214,10 +211,8 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 
 			match super::Verify::Fn(&Bytes, &Pin.SHA256) {
 				Ok(()) => {
-					Selected = Some((
-						Bytes,
-						format!("cache {}", Candidate.display()),
-					));
+					Selected =
+						Some((Bytes, format!("cache {}", Candidate.display())));
 
 					break;
 				},
@@ -302,17 +297,19 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 												Ok(()) => {
 													if let Some(
 														CacheDirectory,
-													) =
-														Request
-															.CacheDirectories
-															.first()
+													) = Request
+														.CacheDirectories
+														.first()
 													{
 														if let Err(Cause) =
 															super::Cache::Write::Fn(
 																CacheDirectory,
+
 																Pin,
+
 																&Bytes,
 															)
+
 														{
 															println!(
 																"builtin-extensions\twarn: cannot cache {Label}: {Cause}"
@@ -435,12 +432,10 @@ fn Stage_Archive(
 
 	let _ = std::fs::remove_dir_all(&Temp);
 
-	std::fs::create_dir_all(&Temp).map_err(|Cause| {
-		format!("create {}: {Cause}", Temp.display())
-	})?;
+	std::fs::create_dir_all(&Temp)
+		.map_err(|Cause| format!("create {}: {Cause}", Temp.display()))?;
 
-	let Files = match super::Extract::Fn(Bytes, &Temp, Pin.Metadata.as_ref())
-	{
+	let Files = match super::Extract::Fn(Bytes, &Temp, Pin.Metadata.as_ref()) {
 		Ok(Files) => Files,
 
 		Err(Cause) => {
@@ -456,19 +451,13 @@ fn Stage_Archive(
 		if let Err(Cause) = std::fs::remove_dir_all(&Final) {
 			let _ = std::fs::remove_dir_all(&Temp);
 
-			return Err(format!(
-				"remove stale {}: {Cause}",
-				Final.display()
-			));
+			return Err(format!("remove stale {}: {Cause}", Final.display()));
 		}
 	} else if Final.exists() {
 		if let Err(Cause) = std::fs::remove_file(&Final) {
 			let _ = std::fs::remove_dir_all(&Temp);
 
-			return Err(format!(
-				"remove stale {}: {Cause}",
-				Final.display()
-			));
+			return Err(format!("remove stale {}: {Cause}", Final.display()));
 		}
 	}
 

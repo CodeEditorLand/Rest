@@ -13,10 +13,7 @@
 pub fn Fn(Directories:&[PathBuf], Pin:&Pin::Struct) -> Vec<PathBuf> {
 	let FileName = super::File_Name::Fn(Pin);
 
-	Directories
-		.iter()
-		.map(|Each| Each.join(&FileName))
-		.collect()
+	Directories.iter().map(|Each| Each.join(&FileName)).collect()
 }
 
 use std::path::PathBuf;

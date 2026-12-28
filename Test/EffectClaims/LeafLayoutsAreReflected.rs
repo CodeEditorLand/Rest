@@ -154,8 +154,7 @@ pub mod CreateEffect;
 	// rows stay.
 	let LeafRetired = Domains.join("LeafRetired");
 
-	std::fs::create_dir_all(&LeafRetired)
-		.expect("fixture leaf retired dir");
+	std::fs::create_dir_all(&LeafRetired).expect("fixture leaf retired dir");
 
 	std::fs::write(
 		LeafRetired.join("Matches.rs"),

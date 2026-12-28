@@ -24,9 +24,7 @@ pub fn Fn() {
 	}
 
 	assert!(
-		!Exclude::Family::Fn()
-			.iter()
-			.any(|Each| Each.Identity == "WebWorker"),
+		!Exclude::Family::Fn().iter().any(|Each| Each.Identity == "WebWorker"),
 		"the stale WebWorker exclusion family must stay removed"
 	);
 

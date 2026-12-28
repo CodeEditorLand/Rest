@@ -127,10 +127,10 @@ pub fn Fn() {
 	);
 
 	assert!(
-		GeneratedText
-			.contains("pub fn Matches(Domain: &str, MethodName: &str) -> bool {")
-			&& GeneratedText
-				.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
+		GeneratedText.contains(
+			"pub fn Matches(Domain: &str, MethodName: &str) -> bool {"
+		) && GeneratedText
+			.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
 		"the generated module exposes the kind-aware Grove matcher"
 	);
 

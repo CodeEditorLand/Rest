@@ -22,9 +22,9 @@
 //!   `path-browserify` as an error instead of leaving a declared entry absent.
 //! - Declared entry overrides: when an upstream esbuild script emits a bundle
 //!   whose name differs from the compiled source module, `ENTRY_SOURCES` maps
-//!   the manifest's `dist/browser/...` path (with or without the `.js`
-//!   suffix the manifest may omit) to that compiled module before
-//!   the `out/browser/<name>.js` / `out/<name>.browser.js` / `out/<name>.js`
+//!   the manifest's `dist/browser/...` path (with or without the `.js` suffix
+//!   the manifest may omit) to that compiled module before the
+//!   `out/browser/<name>.js` / `out/<name>.browser.js` / `out/<name>.js`
 //!   heuristics run (`vscode-test-resolver`: `dist/browser/testResolverMain.js`
 //!   <- `out/extension.browser.js`).
 //!
@@ -37,8 +37,8 @@
 //!   TypeScript web tsserver worker (`dist/browser/typescript/tsserver.web.js`,
 //!   bundled from `web/src/webServer.ts` with Rolldown/OXC) and the TypeScript
 //!   lib files, `typesMap.json` and locale packs beside it. Other upstream
-//!   auxiliary browser products (webview/preview/notebook bundles) are
-//!   produced by `Extension::Webview`, which runs beside this stage.
+//!   auxiliary browser products (webview/preview/notebook bundles) are produced
+//!   by `Extension::Webview`, which runs beside this stage.
 //! - Bundles are rebuilt on every compile run; the per-file `out/` trees stay
 //!   the cached stage.
 //! - The bundle starts from the compiled CommonJS `out/` module rather than
@@ -61,7 +61,8 @@
 pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 	let Relative = Hosted::Path::Module::Fn(Entry);
 
-	let Name = Directory.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+	let Name =
+		Directory.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 	// Upstream manifests spell browser entries either with or without the
 	// `.js` suffix (`./dist/browser/testResolverMain` vs

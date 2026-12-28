@@ -28,6 +28,7 @@ pub async fn Fn() {
 
 	std::fs::write(
 		Renderer.join("package.json"),
+
 		r#"{"name":"builtin-notebook-renderers","publisher":"vscode","version":"10.0.0"}"#,
 	)
 	.expect("renderer manifest");

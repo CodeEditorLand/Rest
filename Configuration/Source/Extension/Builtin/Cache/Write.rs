@@ -12,10 +12,10 @@
 //!
 //! ## Limits
 //!
-//! - Assumes the bytes were already verified against the pin; it does not
-//!   hash them again.
-//! - Two concurrent writers may race on the final rename; losing the race to
-//!   an already-present file is treated as success.
+//! - Assumes the bytes were already verified against the pin; it does not hash
+//!   them again.
+//! - Two concurrent writers may race on the final rename; losing the race to an
+//!   already-present file is treated as success.
 
 /// Store verified archive bytes in `Directory` without leaving a partial file.
 pub fn Fn(
@@ -28,9 +28,8 @@ pub fn Fn(
 	static NEXT:std::sync::atomic::AtomicU64 =
 		std::sync::atomic::AtomicU64::new(0);
 
-	std::fs::create_dir_all(Directory).map_err(|Cause| {
-		format!("create {}: {Cause}", Directory.display())
-	})?;
+	std::fs::create_dir_all(Directory)
+		.map_err(|Cause| format!("create {}: {Cause}", Directory.display()))?;
 
 	let FileName = super::File_Name::Fn(Pin);
 

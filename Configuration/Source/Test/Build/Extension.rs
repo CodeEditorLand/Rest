@@ -11,18 +11,18 @@
 //!   other extensions compile their whole test source directory to `out/test`.
 //!   `typescript-language-features` compiles `src/test` (not only
 //!   `src/test/unit`) so the shared `testUtils.ts` / `suggestTestHelpers.ts` /
-//!   test runner `index.ts` helpers land beside `out/test/unit`; its
-//!   `smoke/` subtree is skipped because the web integration invocation runs
-//!   only `--extensionTestsPath=out/test/unit`.
+//!   test runner `index.ts` helpers land beside `out/test/unit`; its `smoke/`
+//!   subtree is skipped because the web integration invocation runs only
+//!   `--extensionTestsPath=out/test/unit`.
 //! - `Suites`: the eight upstream `scripts/test-web-integration` invocations:
-//!   the extension development path, compiled tests path, workspace fixture
-//!   and source root of each. `Manifest_Value` emits one row per suite.
+//!   the extension development path, compiled tests path, workspace fixture and
+//!   source root of each. `Manifest_Value` emits one row per suite.
 //! - `Carries`: the verbatim `vscode-api-tests` extension manifest, workspace
 //!   fixtures and `.code-workspace` file the runner passes to the workbench.
-//! - `Runner`: the upstream CommonJS test runner closure
-//!   (`test/package.json`, `test/integration/electron/testrunner.js` and its
-//!   declaration), staged into `<Target>/test` so every extension `index.js`
-//!   resolves `../../../../test/integration/electron/testrunner`.
+//! - `Runner`: the upstream CommonJS test runner closure (`test/package.json`,
+//!   `test/integration/electron/testrunner.js` and its declaration), staged
+//!   into `<Target>/test` so every extension `index.js` resolves
+//!   `../../../../test/integration/electron/testrunner`.
 //! - `Fn(<Target>, <Dependency>, <Out>, <Config>) -> anyhow::Result<Report>`:
 //!   when `<Dependency>/extensions` exists, cleans the declared test-only
 //!   extension outputs, compiles every `.ts` source below each compile root
@@ -31,29 +31,29 @@
 //!   on, minify/mangle off, comments on), then converts each output tree to
 //!   CommonJS through Rolldown preserved modules (parent-relative imports that
 //!   leave the compile root stay external, so product `out/` siblings are
-//!   required at runtime and never rewritten or inlined). OXC leaves plain
-//!   ESM `import`/`export` syntax after the CommonJS TS transform, so the
-//!   Rolldown pass is required; it emits the `_virtual/_rolldown/runtime*.js`
-//!   helper, which is recorded as a generated row. Stale OXC maps are removed
-//!   (the certified outputs are CommonJS modules, not mapped ESM), Rolldown's
+//!   required at runtime and never rewritten or inlined). OXC leaves plain ESM
+//!   `import`/`export` syntax after the CommonJS TS transform, so the Rolldown
+//!   pass is required; it emits the `_virtual/_rolldown/runtime*.js` helper,
+//!   which is recorded as a generated row. Stale OXC maps are removed (the
+//!   certified outputs are CommonJS modules, not mapped ESM), Rolldown's
 //!   absolute module-path comments are stripped so output bytes do not depend
-//!   on the staging path, and every converted `.js` output begins with a
-//!   `"use strict";` directive (Rolldown omits it for these modules while
-//!   upstream `tsc` emits it; the web extension host evaluates the module body
-//!   with `new Function`, so without the directive strict-mode assignments
-//!   silently no-op).
+//!   on the staging path, and every converted `.js` output begins with a `"use
+//!   strict";` directive (Rolldown omits it for these modules while upstream
+//!   `tsc` emits it; the web extension host evaluates the module body with `new
+//!   Function`, so without the directive strict-mode assignments silently
+//!   no-op).
 //! - Also copies `Carries` and `Runner` verbatim into `<Target>` and returns
 //!   the typed `Report` (`Modules`, `Fixtures`, `Runner`, `Cached`,
 //!   `Converted`). An absent `<Dependency>/extensions` directory returns the
 //!   empty report (synthetic unit-only trees keep their existing stage).
 //! - `Manifest_Value(<Report>, <Unavailable>) -> serde_json::Value`: the
-//!   additive `extensions` block of `vs/land-test/manifest.json`: suites,
-//!   test rows with `module`, `suite`, `extension`, `source`, `output`,
-//!   `provenance` (`sourceSHA256`, `outputSHA256`, `map:false`),
-//!   `runtime.available/reason`, helper rows, generated helper rows, carried
-//!   fixture rows, runner rows, the `nodePath` runner expectation and summary
-//!   counts. A missing runner package marks every test row unavailable; a
-//!   missing per-module test-only package marks that module unavailable.
+//!   additive `extensions` block of `vs/land-test/manifest.json`: suites, test
+//!   rows with `module`, `suite`, `extension`, `source`, `output`, `provenance`
+//!   (`sourceSHA256`, `outputSHA256`, `map:false`), `runtime.available/reason`,
+//!   helper rows, generated helper rows, carried fixture rows, runner rows, the
+//!   `nodePath` runner expectation and summary counts. A missing runner package
+//!   marks every test row unavailable; a missing per-module test-only package
+//!   marks that module unavailable.
 //! - `MUST` write only below `<Target>`: extension outputs, the test-only
 //!   `vscode-api-tests` tree, `<Target>/test/**`; product extension `out/`
 //!   modules and product `node_modules` are never touched.
@@ -262,7 +262,9 @@ pub const Suites:&[Suite] = &[
 
 		Tests_Path:"extensions/vscode-api-tests/out/workspace-tests",
 
-		Workspace:Some("extensions/vscode-api-tests/testworkspace.code-workspace"),
+		Workspace:Some(
+			"extensions/vscode-api-tests/testworkspace.code-workspace",
+		),
 	},
 	Suite {
 		Compile:"typescript-language-features",
@@ -277,7 +279,9 @@ pub const Suites:&[Suite] = &[
 
 		Tests_Path:"extensions/typescript-language-features/out/test/unit",
 
-		Workspace:Some("extensions/typescript-language-features/test-workspace"),
+		Workspace:Some(
+			"extensions/typescript-language-features/test-workspace",
+		),
 	},
 	Suite {
 		Compile:"markdown-language-features",
@@ -367,14 +371,26 @@ pub struct Carry {
 
 /// The verbatim `vscode-api-tests` extension tree pieces the suites need.
 pub const Carries:&[Carry] = &[
-	Carry { Directory:false, Source:"extensions/vscode-api-tests/package.json" },
+	Carry {
+		Directory:false,
+
+		Source:"extensions/vscode-api-tests/package.json",
+	},
 	Carry {
 		Directory:false,
 
 		Source:"extensions/vscode-api-tests/testworkspace.code-workspace",
 	},
-	Carry { Directory:true, Source:"extensions/vscode-api-tests/testWorkspace" },
-	Carry { Directory:true, Source:"extensions/vscode-api-tests/testWorkspace2" },
+	Carry {
+		Directory:true,
+
+		Source:"extensions/vscode-api-tests/testWorkspace",
+	},
+	Carry {
+		Directory:true,
+
+		Source:"extensions/vscode-api-tests/testWorkspace2",
+	},
 ];
 
 /// The upstream extension test runner closure, relative to `<Dependency>`.
@@ -481,9 +497,7 @@ impl Report {
 		self.Modules.iter().filter(|Each| Each.Kind == "generated").count()
 	}
 
-	pub fn Compiled(&self) -> usize {
-		self.Tests() + self.Helpers()
-	}
+	pub fn Compiled(&self) -> usize { self.Tests() + self.Helpers() }
 
 	pub fn Is_Empty(&self) -> bool {
 		self.Modules.is_empty()
@@ -575,9 +589,7 @@ pub fn Fn(
 		.thread_name(|Index| format!("land-test-extension-{Index}"))
 		.build()
 		.map_err(|Cause| {
-			anyhow::anyhow!(
-				"test extension: cannot build worker pool: {Cause}"
-			)
+			anyhow::anyhow!("test extension: cannot build worker pool: {Cause}")
 		})?;
 
 	Clean(Target)?;
@@ -593,8 +605,7 @@ pub fn Fn(
 
 				let Text = Source_Path.to_string_lossy().into_owned();
 
-				let Destination =
-					Path::new(&Target_Owned).join(&Each.Output);
+				let Destination = Path::new(&Target_Owned).join(&Each.Output);
 
 				if let Some(Parent) = Destination.parent() {
 					std::fs::create_dir_all(Parent).map_err(|Cause| {
@@ -620,17 +631,13 @@ pub fn Fn(
 					Source.as_bytes(),
 				);
 
-				let Cached = super::Cache::Load(
-					&Out_Owned,
-					&Key,
-					&Destination,
-				)
-				.map_err(|Cause| {
-					format!(
-						"test extension compile: cache {}: {Cause}",
-						Each.Source
-					)
-				})?;
+				let Cached = super::Cache::Load(&Out_Owned, &Key, &Destination)
+					.map_err(|Cause| {
+						format!(
+							"test extension compile: cache {}: {Cause}",
+							Each.Source
+						)
+					})?;
 
 				if !Cached {
 					Compiler.Compile(&Text, Source, &Destination).map_err(
@@ -807,17 +814,7 @@ pub fn Fn(
 
 	Modules.sort_by(|A, B| A.Output.cmp(&B.Output));
 
-	Ok(Report {
-		Cached,
-
-		Converted,
-
-		Fixtures,
-
-		Modules,
-
-		Runner:Runner_Rows,
-	})
+	Ok(Report { Cached, Converted, Fixtures, Modules, Runner:Runner_Rows })
 }
 
 /// Discover and hash every `.ts` source below the compile roots.
@@ -874,11 +871,7 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 				.to_string_lossy()
 				.replace('\\', "/");
 
-			if Each
-				.Skip
-				.iter()
-				.any(|Prefix| Relative.starts_with(Prefix))
-			{
+			if Each.Skip.iter().any(|Prefix| Relative.starts_with(Prefix)) {
 				continue;
 			}
 
@@ -1121,17 +1114,16 @@ fn Carry(
 }
 
 /// Collect every `.js` file below `Directory`, skipping `node_modules`.
-fn Collect_Js(
-	Directory:&Path,
-
-	Files:&mut Vec<PathBuf>,
-) -> anyhow::Result<()> {
+fn Collect_Js(Directory:&Path, Files:&mut Vec<PathBuf>) -> anyhow::Result<()> {
 	if !Directory.is_dir() {
 		return Ok(());
 	}
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
-		anyhow::anyhow!("test extension: cannot read {}: {Cause}", Directory.display())
+		anyhow::anyhow!(
+			"test extension: cannot read {}: {Cause}",
+			Directory.display()
+		)
 	})? {
 		let Path = Entry
 			.map_err(|Cause| {
@@ -1170,7 +1162,10 @@ fn Copy_Js(
 	let mut Count = 0usize;
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
-		anyhow::anyhow!("test extension: cannot read {}: {Cause}", Directory.display())
+		anyhow::anyhow!(
+			"test extension: cannot read {}: {Cause}",
+			Directory.display()
+		)
 	})? {
 		let Path = Entry
 			.map_err(|Cause| {
@@ -1276,6 +1271,7 @@ struct Esm_Detector {
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 	fn visit_import_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1283,6 +1279,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_export_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1290,6 +1287,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_export_named_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportNamedDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1297,6 +1295,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_export_from_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportFromDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1304,6 +1303,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_export_default_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportDefaultDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1311,6 +1311,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_export_all_declaration(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ExportAllDeclaration<'a>,
 	) {
 		self.Found = true;
@@ -1318,6 +1319,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 
 	fn visit_import_meta(
 		&mut self,
+
 		_It:&Syntactic::TypeScript::Oxc::Ast::ast::ImportMeta,
 	) {
 		self.Found = true;
@@ -1340,11 +1342,7 @@ fn Plain_Path(Path:&Path) -> PathBuf {
 }
 
 /// Convert one compiled extension test output tree to CommonJS.
-fn Convert_Tree(
-	Out:&Path,
-
-	Escape:&[&str],
-) -> anyhow::Result<(usize, bool)> {
+fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	if !Out.is_dir() {
 		return Ok((0, false));
 	}
@@ -1460,9 +1458,7 @@ fn Convert_Tree(
 
 		PreserveModules:true,
 
-		PreserveModulesRoot:Some(
-			Out_Plain.to_string_lossy().into_owned(),
-		),
+		PreserveModulesRoot:Some(Out_Plain.to_string_lossy().into_owned()),
 
 		SourceMap:None,
 
@@ -1518,10 +1514,8 @@ fn Convert_Tree(
 			)
 		})?;
 
-		let Lines:Vec<&str> = Text
-			.lines()
-			.filter(|Line| Line.trim() != Comment)
-			.collect();
+		let Lines:Vec<&str> =
+			Text.lines().filter(|Line| Line.trim() != Comment).collect();
 
 		let mut Cleaned = format!("{}\n", Lines.join("\n"));
 
@@ -1639,8 +1633,7 @@ fn Remove_Maps(Root:&Path) -> anyhow::Result<()> {
 	Ok(())
 }
 
-static NEXT:std::sync::atomic::AtomicU64 =
-	std::sync::atomic::AtomicU64::new(0);
+static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Build the additive `extensions` block of the staged test manifest.
 pub fn Manifest_Value(

@@ -33,14 +33,13 @@
 //!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` walk (static
 //!   imports/exports, literal dynamic `import()` and literal `require()`), and
 //!   every package that transitively depends on one, inside each consuming
-//!   extension's own directory
-//!   (`<Root>/<scope>/node_modules/...`), even when the hoisted copy would
-//!   satisfy the declared range. The extension host attributes `vscode` imports
-//!   to an extension by the requiring file's path; a shared
-//!   `extensions/node_modules` copy falls back to `nullExtensionDescription`,
-//!   which makes every notification from e.g. `vscode-languageclient` show
-//!   "Null Extension Description" (mechanism: `Requires_VSCode` and
-//!   `Loads_VSCode`).
+//!   extension's own directory (`<Root>/<scope>/node_modules/...`), even when
+//!   the hoisted copy would satisfy the declared range. The extension host
+//!   attributes `vscode` imports to an extension by the requiring file's path;
+//!   a shared `extensions/node_modules` copy falls back to
+//!   `nullExtensionDescription`, which makes every notification from e.g.
+//!   `vscode-languageclient` show "Null Extension Description" (mechanism:
+//!   `Requires_VSCode` and `Loads_VSCode`).
 //! - `MUST` prefer an exact version pin (`0.0.2-205`) over another version with
 //!   the same numeric core when the suffix differs (mechanism: `Exact`).
 //! - `MUST` follow `dependencies` and `optionalDependencies`; an optional
@@ -166,6 +165,7 @@ pub fn Scoped(
 /// directory shown in the summary.
 pub(crate) fn Publish(
 	Resolved:Resolved,
+
 	Destination:&Path,
 ) -> anyhow::Result<()> {
 	for Warning in &Resolved.Warnings {

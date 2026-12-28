@@ -135,8 +135,11 @@ fn Walk_Directory(Base:&Path, Current:&Path, Out:&mut Vec<String>) {
 /// that could not be read.
 pub fn Commit_From(
 	Staging:&Path,
+
 	Land_Root:&Path,
+
 	Scanned:usize,
+
 	Skipped:usize,
 ) -> Result<Snapshot, String> {
 	let mut Snapshot = Snapshot::New(Generator, Version);

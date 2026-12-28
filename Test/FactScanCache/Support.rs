@@ -112,7 +112,9 @@ impl Scratch {
 	/// Run the scan with `Kinds` and `Config`.
 	pub fn Run(
 		&self,
+
 		Kinds:&[Store::Knowledge::FactKind::Type],
+
 		Config:&Cache::Config::Struct,
 	) -> Outcome::Struct {
 		let Layout = self.Layout();
@@ -166,25 +168,25 @@ pub fn Populate(Scratch:&Scratch) {
 /// Serialize every table of an outcome (not `Stats`) for byte comparison.
 pub fn Snapshot(Outcome:&Outcome::Struct) -> String {
 	serde_json::to_string(&serde_json::json!({
-		"Services": &Outcome.Services,
-		"Consumers": &Outcome.Consumers,
 		"Channels": &Outcome.Channels,
-		"Schemas": &Outcome.Schemas,
-		"Proxies": &Outcome.Proxies,
-		"Conditions": &Outcome.Conditions,
 		"Commands": &Outcome.Commands,
-		"Keybindings": &Outcome.Keybindings,
-		"ExtensionPoints": &Outcome.ExtensionPoints,
-		"Menus": &Outcome.Menus,
-		"StateFamilies": &Outcome.StateFamilies,
+		"Conditions": &Outcome.Conditions,
+		"Constants": &Outcome.Constants,
+		"Consumers": &Outcome.Consumers,
 		"Events": &Outcome.Events,
-		"Surfaces": &Outcome.Surfaces,
+		"ExtensionPoints": &Outcome.ExtensionPoints,
+		"Keybindings": &Outcome.Keybindings,
+		"Matched": &Outcome.Matched,
+		"Menus": &Outcome.Menus,
 		"Mined": &Outcome.Mined,
 		"PromptLocations": &Outcome.PromptLocations,
-		"Constants": &Outcome.Constants,
-		"Matched": &Outcome.Matched,
+		"Proxies": &Outcome.Proxies,
 		"Scanned": Outcome.Scanned,
+		"Schemas": &Outcome.Schemas,
+		"Services": &Outcome.Services,
 		"Skipped": Outcome.Skipped,
+		"StateFamilies": &Outcome.StateFamilies,
+		"Surfaces": &Outcome.Surfaces,
 	}))
 	.expect("snapshot serializes")
 }

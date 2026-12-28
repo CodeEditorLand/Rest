@@ -17,8 +17,8 @@
 //!   workbench for the current profile.
 //! - `NoExtensionEventSendsUndefinedProfileLocation`: no extension event
 //!   mapping hard-codes `profileLocation: undefined`.
-//! - `RunActionReplyIsOwnedByCommandBridge`: `registerRunActionListener`
-//!   leaves every round-trip payload carrying a `RequestIdentifier` to Sky's
+//! - `RunActionReplyIsOwnedByCommandBridge`: `registerRunActionListener` leaves
+//!   every round-trip payload carrying a `RequestIdentifier` to Sky's
 //!   `InstallCommands` bridge (which executes the command once and answers
 //!   Mountain with the real serialized result) and never resolves the pending
 //!   request with a hard-coded `Result: null`.

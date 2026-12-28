@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `File_Name::Fn(&Pin::Struct) -> String`: `<name>-<version>.vsix`, the
-//!   name Mountain's gallery cache and Open VSX both use.
+//! - `File_Name::Fn(&Pin::Struct) -> String`: `<name>-<version>.vsix`, the name
+//!   Mountain's gallery cache and Open VSX both use.
 //! - `Directories::Fn() -> Vec<PathBuf>`: the write cache and read-only
 //!   fallbacks in lookup order: `LandBuiltinExtensionCache` when set, the
 //!   repository `Target/Cache/BuiltinExtension`, `~/.fiddee/cache/extensions`

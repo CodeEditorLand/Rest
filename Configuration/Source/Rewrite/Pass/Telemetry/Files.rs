@@ -159,6 +159,7 @@ impl<'a> Collector<'a> {
 impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_string_literal(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>,
 	) {
 		let Some(Value) = It.value.as_str() else {

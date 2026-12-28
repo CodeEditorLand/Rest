@@ -664,7 +664,9 @@ fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
 
 	assert!(!Once.contains("await this.exec(args);\n\t}\n"));
 
-	assert!(Once.contains("if (options?.force) {\n\t\t\targs.push(\"--force\");\n\t\t}"));
+	assert!(Once.contains(
+		"if (options?.force) {\n\t\t\targs.push(\"--force\");\n\t\t}"
+	));
 
 	Adapt_Git_Worktree(Root.path()).expect("second adaptation is idempotent");
 

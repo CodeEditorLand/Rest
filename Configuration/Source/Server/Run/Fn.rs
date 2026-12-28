@@ -245,16 +245,18 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Requirements:Vec<crate::Modules::Place::Requirement> = Packages
 		.iter()
-		.map(|Each| crate::Modules::Place::Requirement {
-			Name:Each.Name.clone(),
+		.map(|Each| {
+			crate::Modules::Place::Requirement {
+				Name:Each.Name.clone(),
 
-			Range:match Each.Version.is_empty() {
-				true => String::from("*"),
+				Range:match Each.Version.is_empty() {
+					true => String::from("*"),
 
-				false => Each.Version.clone(),
-			},
+					false => Each.Version.clone(),
+				},
 
-			Scope:None,
+				Scope:None,
+			}
 		})
 		.collect();
 

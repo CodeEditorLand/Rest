@@ -130,7 +130,6 @@ pub(crate) fn Unwrap(Candidate:&Candidate) -> Option<Candidate> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::{Leaves, Target_Name};
 
 	#[test]

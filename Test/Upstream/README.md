@@ -7,18 +7,18 @@ Electron oracle. This directory holds the **owner-local entry programs and
 contracts**; the execution lanes themselves live once in the shared runtime
 harness under `Script/Test/` and are never copied here.
 
-| Path                                | Owner role                                                                                                                                                 |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Build.ps1`                         | Opt-in build of the upstream test tree: compiles `Rest` + `Maintain` with the off-by-default `TestStage` Cargo feature, then runs `Maintain Build` with `LandTestMode=1` and `LandTestRoots` for one debug profile. Default-off, release-refusing, never a lifecycle hook. |
-| `Run.mjs`                           | Per-suite runner entry: supplies Rest defaults (`--out Element/Rest/Target/Microsoft/VSCode/out/vs`, `--applicability-profile Test/Upstream/Applicability/land.json`) and delegates to the shared `Script/Test/run.mjs` CLI for all lanes. Contains no runner logic. |
-| `Automate.mjs`                      | Single opt-in automation entry point: runs `--prepare` (TestStage `Rest.exe Server` staging), `--node`, `--electron-oracle` (check/stage/run/diff), `--browser` and `--server-smoke` in a fixed order, checks prerequisites, enforces wall-clock timeouts, classifies failures (`land-regression` / `upstream-baseline` / `blocked` / `indeterminate`) and writes one `summary.json` + `summary.md` under `Target/tmp/land-test/automation/<timestamp>/` (or `--report-directory`). Delegates every stage to the existing programs below; contains no test assertions. |
-| `Automation/selftest.mjs`           | Self-tests for `Automate.mjs` (`node Element/Rest/Test/Upstream/Automation/selftest.mjs`); Node built-ins and temp fixtures only, never stages or launches a lane. |
-| `Applicability/land.json`           | Audited declarative post-run applicability profile (`land.test.applicability.v1`) for the upstream Node suite: classifies only named failing tests as `not_applicable` with evidence; passes and unknown failures are untouched. |
-| `ElectronOracle.mjs`                | Opt-in (`LAND_ELECTRON_ORACLE=1`) upstream Electron unit-test oracle: stages the pinned upstream Electron runner from git blobs, runs it against Land's compiled `out`, and diffs its report with the shared harness report. Writes only under `<repo>/Target/ElectronOracle/`. |
-| `ElectronOracle/selftest.mjs`       | Self-tests for the oracle (`LAND_ELECTRON_ORACLE=1 node Element/Rest/Test/Upstream/ElectronOracle/selftest.mjs`); Node built-ins and temp fixtures only. |
-| `ServerSmoke.mjs`                   | HTTP/WebSocket smoke for a packaged Node/Browser/Headless server artifact (`--package <app dir>`): starts `node.exe serve.js` with `Smoke=1` (authored `serve.js` appends `--enable-smoke-test-driver`), checks packaged-server readiness (`out/server-main.js`, `workbench.html`, `bin/<serverApplicationName>.cmd`), health/shell/static/builtin extension assets and the smoke-test-driver configuration; headless mode checks the listening port, WebSocket upgrade and extension-host log instead of the workbench. Kills the server and confirms the port is closed. |
-| `ServeEntry.test.mjs`               | Authored unit checks for `Artifact/Server/Serve.ts` (smoke-test-driver env/argument resolution, upstream `playwrightBrowser.ts` argument pass-through, `_VSCODE_FILE_ROOT` ordering) and the `Bin/` launchers (`node --test`). |
-| `../../Configuration/Source/Test/**`| The staging implementation itself: `Gate/{Enabled,Roots,Exclude}.rs` + `Stage/{Run,Compile,Classify,Rewrite,Harness,Manifest,Runtime,Layer}.rs` + Rust tests. |
+| Path                                 | Owner role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Build.ps1`                          | Opt-in build of the upstream test tree: compiles `Rest` + `Maintain` with the off-by-default `TestStage` Cargo feature, then runs `Maintain Build` with `LandTestMode=1` and `LandTestRoots` for one debug profile. Default-off, release-refusing, never a lifecycle hook.                                                                                                                                                                                                                                                                                                 |
+| `Run.mjs`                            | Per-suite runner entry: supplies Rest defaults (`--out Element/Rest/Target/Microsoft/VSCode/out/vs`, `--applicability-profile Test/Upstream/Applicability/land.json`) and delegates to the shared `Script/Test/run.mjs` CLI for all lanes. Contains no runner logic.                                                                                                                                                                                                                                                                                                       |
+| `Automate.mjs`                       | Single opt-in automation entry point: runs `--prepare` (TestStage `Rest.exe Server` staging), `--node`, `--electron-oracle` (check/stage/run/diff), `--browser` and `--server-smoke` in a fixed order, checks prerequisites, enforces wall-clock timeouts, classifies failures (`land-regression` / `upstream-baseline` / `blocked` / `indeterminate`) and writes one `summary.json` + `summary.md` under `Target/tmp/land-test/automation/<timestamp>/` (or `--report-directory`). Delegates every stage to the existing programs below; contains no test assertions.     |
+| `Automation/selftest.mjs`            | Self-tests for `Automate.mjs` (`node Element/Rest/Test/Upstream/Automation/selftest.mjs`); Node built-ins and temp fixtures only, never stages or launches a lane.                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `Applicability/land.json`            | Audited declarative post-run applicability profile (`land.test.applicability.v1`) for the upstream Node suite: classifies only named failing tests as `not_applicable` with evidence; passes and unknown failures are untouched.                                                                                                                                                                                                                                                                                                                                           |
+| `ElectronOracle.mjs`                 | Opt-in (`LAND_ELECTRON_ORACLE=1`) upstream Electron unit-test oracle: stages the pinned upstream Electron runner from git blobs, runs it against Land's compiled `out`, and diffs its report with the shared harness report. Writes only under `<repo>/Target/ElectronOracle/`.                                                                                                                                                                                                                                                                                            |
+| `ElectronOracle/selftest.mjs`        | Self-tests for the oracle (`LAND_ELECTRON_ORACLE=1 node Element/Rest/Test/Upstream/ElectronOracle/selftest.mjs`); Node built-ins and temp fixtures only.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `ServerSmoke.mjs`                    | HTTP/WebSocket smoke for a packaged Node/Browser/Headless server artifact (`--package <app dir>`): starts `node.exe serve.js` with `Smoke=1` (authored `serve.js` appends `--enable-smoke-test-driver`), checks packaged-server readiness (`out/server-main.js`, `workbench.html`, `bin/<serverApplicationName>.cmd`), health/shell/static/builtin extension assets and the smoke-test-driver configuration; headless mode checks the listening port, WebSocket upgrade and extension-host log instead of the workbench. Kills the server and confirms the port is closed. |
+| `ServeEntry.test.mjs`                | Authored unit checks for `Artifact/Server/Serve.ts` (smoke-test-driver env/argument resolution, upstream `playwrightBrowser.ts` argument pass-through, `_VSCODE_FILE_ROOT` ordering) and the `Bin/` launchers (`node --test`).                                                                                                                                                                                                                                                                                                                                             |
+| `../../Configuration/Source/Test/**` | The staging implementation itself: `Gate/{Enabled,Roots,Exclude}.rs` + `Stage/{Run,Compile,Classify,Rewrite,Harness,Manifest,Runtime,Layer}.rs` + Rust tests.                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 Rest's own Rust tests remain in `Element/Rest/Test/*.rs` with their `[[test]]`
 targets in `Element/Rest/Cargo.toml` (run with `cargo test -p Rest`).
@@ -61,10 +61,10 @@ pwsh -NoProfile -File Element/Rest/Test/Upstream/Build.ps1 -DryRun
    with `LandTestMode=1` and `LandTestRoots` set for that child process only.
 
 For Rest-kind server profiles (`debug-server-node`, `web-browser`,
-`debug-headless`) Maintain adds `TestStage` to the Rest build itself; the
-staged tree lands in the profile's own Rest tree. Rest also accepts direct
-staging with `Target\debug\Rest.exe Server` from `Element/Rest` with
-`LandTestMode=1` (no separate `Rest Test` verb).
+`debug-headless`) Maintain adds `TestStage` to the Rest build itself; the staged
+tree lands in the profile's own Rest tree. Rest also accepts direct staging with
+`Target\debug\Rest.exe Server` from `Element/Rest` with `LandTestMode=1` (no
+separate `Rest Test` verb).
 
 ## Run the staged suite
 
@@ -96,12 +96,11 @@ node Element/Rest/Test/Upstream/ServerSmoke.mjs --package <package-app-dir> --mo
 node --test Script/Test/test
 ```
 
-All shared-runner options (`--lane`, `--out`, `--variant`, `--module`,
-`--grep`, `--json`, `--timeout`, `--reporter`, `--include-tests`, `--jobs`,
-`--shard`, `--node`, `--applicability-profile`, `--no-applicability`,
-`--help`) are accepted; an explicit `--out` or `--applicability-profile`
-overrides the Rest defaults. See `Script/Test/README.md` for the shared
-manifest/report contracts.
+All shared-runner options (`--lane`, `--out`, `--variant`, `--module`, `--grep`,
+`--json`, `--timeout`, `--reporter`, `--include-tests`, `--jobs`, `--shard`,
+`--node`, `--applicability-profile`, `--no-applicability`, `--help`) are
+accepted; an explicit `--out` or `--applicability-profile` overrides the Rest
+defaults. See `Script/Test/README.md` for the shared manifest/report contracts.
 
 ## One-command automation (explicit opt-in)
 
@@ -132,29 +131,29 @@ node Element/Rest/Test/Upstream/Automate.mjs --node --variant Full --jobs 4 `
 Outputs under `<repo>/Target/tmp/land-test/automation/<UTC timestamp>/` (or
 `--report-directory <dir>`): `summary.json` (`land.test.automation.v1`),
 `summary.md`, `reports/` (copies of lane/oracle/diff/smoke reports) and `logs/`
-(stdout/stderr of every spawned program, including exact command lines).
-Exit codes: `0` all requested stages passed (or dry-run plan), `1` a stage
-failed, `3` a requested stage was blocked and none failed, `2` usage error.
+(stdout/stderr of every spawned program, including exact command lines). Exit
+codes: `0` all requested stages passed (or dry-run plan), `1` a stage failed,
+`3` a requested stage was blocked and none failed, `2` usage error.
 
-Failure classification in `summary.json`: `passed`; `land-regression`
-(staging failed, module failed to load or lacked compiled output, server smoke
-failed, or the Electron oracle diff reports `land-divergence`); `upstream-baseline`
-(oracle diff reports `shared-candidate`, `divergent-failure` or `oracle-only`;
-candidate only, since both arms consume the same Land-compiled JS and no
-pristine upstream baseline is run); `blocked` (unmet prerequisite or stage
-timeout); `indeterminate` (failing Node/browser tests not yet attributed, or a
-runner crash without a report). A failing Node stage in the same run is
-refined from the Electron oracle diff when both stages ran.
+Failure classification in `summary.json`: `passed`; `land-regression` (staging
+failed, module failed to load or lacked compiled output, server smoke failed, or
+the Electron oracle diff reports `land-divergence`); `upstream-baseline` (oracle
+diff reports `shared-candidate`, `divergent-failure` or `oracle-only`; candidate
+only, since both arms consume the same Land-compiled JS and no pristine upstream
+baseline is run); `blocked` (unmet prerequisite or stage timeout);
+`indeterminate` (failing Node/browser tests not yet attributed, or a runner
+crash without a report). A failing Node stage in the same run is refined from
+the Electron oracle diff when both stages ran.
 
 ## Reuse / no duplication
 
-- One execution engine: `Script/Test/lib/**` + `Script/Test/run.mjs` (Mocha
-  Node lane, CDP browser lane, Electron lane seam, report/applicability
-  modules). Rest owns only the defaults and the upstream-specific contracts.
+- One execution engine: `Script/Test/lib/**` + `Script/Test/run.mjs` (Mocha Node
+  lane, CDP browser lane, Electron lane seam, report/applicability modules).
+  Rest owns only the defaults and the upstream-specific contracts.
 - One staging implementation: `Configuration/Source/Test/**` compiles tests at
-  build time with the product compiler, carries fixtures, stages the Sky
-  harness (`Element/Sky/Source/Workbench/TestHarness`) and test-only runtime
-  packages, and writes the manifest the shared runner consumes.
+  build time with the product compiler, carries fixtures, stages the Sky harness
+  (`Element/Sky/Source/Workbench/TestHarness`) and test-only runtime packages,
+  and writes the manifest the shared runner consumes.
 - One harness asset tree: Sky's `TestHarness` (copied into `vs/land-test` by
   Rest's `Stage::Harness` only when test mode is on).
 - One applicability profile: `Applicability/land.json` (consumed by the shared

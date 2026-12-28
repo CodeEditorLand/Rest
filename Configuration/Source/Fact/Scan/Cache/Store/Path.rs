@@ -14,6 +14,7 @@
 /// The record path for `Key` under the cache directory.
 pub fn Fn(
 	Config:&super::super::Config::Struct,
+
 	Key:&str,
 ) -> std::path::PathBuf {
 	Hosted::FactScan::Store::Path::Fn(Config, Key)

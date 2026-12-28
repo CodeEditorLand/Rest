@@ -17,7 +17,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report { Written:Vec::new(), Unchanged:1 };
 	}
 
-	let Some(Handle) = Text.find("handle(req, res, parsedUrl, pathname)") else {
+	let Some(Handle) = Text.find("handle(req, res, parsedUrl, pathname)")
+	else {
 		println!(
 			"warn\tstatic: {} carries no handle(req, res, parsedUrl, \
 			 pathname) method; nothing was rewritten",

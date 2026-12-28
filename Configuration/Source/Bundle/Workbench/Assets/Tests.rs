@@ -240,11 +240,9 @@ fn copy_mirrors_the_workbench_product_icon() {
 	);
 
 	assert_eq!(
-		std::fs::read_to_string(
-			Staging.join(
-				"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
-			)
-		)
+		std::fs::read_to_string(Staging.join(
+			"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
+		))
 		.expect("dark titlebar icon copy readable"),
 		"<svg id=\"titlebar-dark\"/>"
 	);
@@ -255,11 +253,9 @@ fn copy_mirrors_the_workbench_product_icon() {
 	);
 
 	assert_eq!(
-		std::fs::read_to_string(
-			Staging.join(
-				"vs/workbench/browser/media/titlebar-application-icon-light.svg"
-			)
-		)
+		std::fs::read_to_string(Staging.join(
+			"vs/workbench/browser/media/titlebar-application-icon-light.svg"
+		))
 		.expect("light titlebar icon copy readable"),
 		"<svg id=\"titlebar-light\"/>"
 	);
@@ -437,7 +433,8 @@ fn copy_mirrors_the_generated_agent_host_crypto_bundle() {
 	assert_eq!(Copied[0].Kind, "asset");
 
 	assert_eq!(
-		std::fs::read_to_string(Staging.join(Relative)).expect("crypto copy readable"),
+		std::fs::read_to_string(Staging.join(Relative))
+			.expect("crypto copy readable"),
 		"export const sodium = {}; export class CipherSuite {};\n"
 	);
 }

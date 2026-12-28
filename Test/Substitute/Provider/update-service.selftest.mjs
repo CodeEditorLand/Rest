@@ -105,8 +105,9 @@ const UpdateStub = await import(
 	pathToFileURL(path.join(Temp, "platform/update/common/update.js")).href
 );
 const ExtensionsStub = await import(
-	pathToFileURL(path.join(Temp, "platform/instantiation/common/extensions.js"))
-		.href
+	pathToFileURL(
+		path.join(Temp, "platform/instantiation/common/extensions.js"),
+	).href
 );
 const Provider = await import(pathToFileURL(ProviderCopy).href);
 
@@ -116,7 +117,11 @@ let Handler = async () => ({});
 function InstallHost() {
 	globalThis.__LAND_HOST__ = {
 		Invoke: async (Channel, Payload) => {
-			Calls.push({ Channel, Method: Payload.method, Params: Payload.params });
+			Calls.push({
+				Channel,
+				Method: Payload.method,
+				Params: Payload.params,
+			});
 			return await Handler(Payload.method, Payload.params);
 		},
 	};
@@ -137,14 +142,12 @@ function Flush() {
 }
 
 async function Construct(Mode = "default") {
-	const Service = new Provider.MountainUpdateService(
-		MakeConfiguration(Mode),
-	);
+	const Service = new Provider.MountainUpdateService(MakeConfiguration(Mode));
 	const Events = [];
 	Service.onStateChange((StateValue) => Events.push(StateValue.type));
 	await Flush();
 	await Flush();
-	return { Service, Events };
+	return { Events, Service };
 }
 
 let Passed = 0;
@@ -159,7 +162,10 @@ InstallHost();
 // Registration surface.
 Check("registers MountainUpdateService for IUpdateService eagerly", () => {
 	assert.equal(ExtensionsStub.Registered.length, 1);
-	assert.equal(ExtensionsStub.Registered[0].Identifier, UpdateStub.IUpdateService);
+	assert.equal(
+		ExtensionsStub.Registered[0].Identifier,
+		UpdateStub.IUpdateService,
+	);
 	assert.equal(
 		ExtensionsStub.Registered[0].Constructor,
 		Provider.MountainUpdateService,
@@ -174,9 +180,9 @@ Check("registers MountainUpdateService for IUpdateService eagerly", () => {
 	Handler = async (Method) => {
 		if (Method === "update:_getInitialState") {
 			return {
-				type: "downloaded",
 				explicit: false,
 				overwrite: false,
+				type: "downloaded",
 				update: {
 					path: "C:/cache/Land-1.2.3.exe",
 					productVersion: "1.2.3",
@@ -193,7 +199,10 @@ Check("registers MountainUpdateService for IUpdateService eagerly", () => {
 		assert.equal(Service.state.type, "downloaded");
 		assert.equal(Service.state.update.path, "C:/cache/Land-1.2.3.exe");
 		assert.equal(Service.state.update.version, "v1.2.3");
-		assert.equal(Service.state.update.timestamp, Date.parse("2026-01-01T00:00:00Z"));
+		assert.equal(
+			Service.state.update.timestamp,
+			Date.parse("2026-01-01T00:00:00Z"),
+		);
 		assert.equal(Service.state.explicit, false);
 		assert.ok(Events.includes("downloaded"));
 	});
@@ -242,7 +251,10 @@ Check("registers MountainUpdateService for IUpdateService eagerly", () => {
 		assert.equal(Service.state.type, "available for download");
 		assert.equal(Service.state.update.version, "v1.3.0");
 		assert.equal(Service.state.canInstall, true);
-		assert.deepEqual(Events, ["checking for updates", "available for download"]);
+		assert.deepEqual(Events, [
+			"checking for updates",
+			"available for download",
+		]);
 	});
 	Check("asks update:checkForUpdates with no parameters", () => {
 		const Last = Calls.at(-1);
@@ -303,11 +315,14 @@ for (const Mode of ["none", "manual"]) {
 		assert.equal(Service.state.notAvailable, true);
 	});
 	await Service.checkForUpdates(true);
-	Check(`explicit check still asks Mountain when update.mode is ${Mode}`, () => {
-		assert.equal(Calls.length, Before + 1);
-		assert.equal(Service.state.type, "available for download");
-		assert.equal(Service.state.update.version, "v9.0.0");
-	});
+	Check(
+		`explicit check still asks Mountain when update.mode is ${Mode}`,
+		() => {
+			assert.equal(Calls.length, Before + 1);
+			assert.equal(Service.state.type, "available for download");
+			assert.equal(Service.state.update.version, "v9.0.0");
+		},
+	);
 	Service.dispose();
 }
 
@@ -320,10 +335,19 @@ for (const Mode of ["none", "manual"]) {
 	};
 	Handler = async (Method) => {
 		if (Method === "update:checkForUpdates") {
-			return { canInstall: true, type: "available for download", update: Update };
+			return {
+				canInstall: true,
+				type: "available for download",
+				update: Update,
+			};
 		}
 		if (Method === "update:downloadUpdate") {
-			return { type: "downloaded", explicit: true, overwrite: false, update: Update };
+			return {
+				explicit: true,
+				overwrite: false,
+				type: "downloaded",
+				update: Update,
+			};
 		}
 		return { type: "idle", updateType: 1 };
 	};
@@ -331,13 +355,16 @@ for (const Mode of ["none", "manual"]) {
 	await Service.checkForUpdates(true);
 	Events.length = 0;
 	await Service.downloadUpdate(true);
-	Check("maps a completed download to downloaded with the cached path", () => {
-		assert.equal(Service.state.type, "downloaded");
-		assert.equal(Service.state.update.path, "C:/cache/Land-1.3.0.exe");
-		assert.equal(Service.state.explicit, true);
-		assert.equal(Service.state.overwrite, false);
-		assert.deepEqual(Events, ["downloading", "downloaded"]);
-	});
+	Check(
+		"maps a completed download to downloaded with the cached path",
+		() => {
+			assert.equal(Service.state.type, "downloaded");
+			assert.equal(Service.state.update.path, "C:/cache/Land-1.3.0.exe");
+			assert.equal(Service.state.explicit, true);
+			assert.equal(Service.state.overwrite, false);
+			assert.deepEqual(Events, ["downloading", "downloaded"]);
+		},
+	);
 	Check("asks update:downloadUpdate with no parameters", () => {
 		const Last = Calls.at(-1);
 		assert.equal(Last.Method, "update:downloadUpdate");
@@ -376,16 +403,25 @@ for (const Mode of ["none", "manual"]) {
 	};
 	Handler = async (Method) => {
 		if (Method === "update:checkForUpdates") {
-			return { canInstall: true, type: "available for download", update: Update };
+			return {
+				canInstall: true,
+				type: "available for download",
+				update: Update,
+			};
 		}
 		if (Method === "update:downloadUpdate") {
-			return { type: "downloaded", explicit: true, overwrite: false, update: Update };
+			return {
+				explicit: true,
+				overwrite: false,
+				type: "downloaded",
+				update: Update,
+			};
 		}
 		if (Method === "update:applyUpdate") {
 			return { applied: true, packagePath: Update.path };
 		}
 		if (Method === "update:quitAndInstall") {
-			return { applied: true, quitting: true, packagePath: Update.path };
+			return { applied: true, packagePath: Update.path, quitting: true };
 		}
 		if (Method === "update:_applySpecificUpdate") {
 			return { applied: true, packagePath: "C:/cache/Land-1.3.0.exe" };
@@ -413,13 +449,18 @@ for (const Mode of ["none", "manual"]) {
 
 	Events.length = 0;
 	await Service.quitAndInstall();
-	Check("quitAndInstall moves to Restarting only after { applied, quitting }", () => {
-		assert.equal(Service.state.type, "restarting");
-		assert.equal(Service.state.update.version, "v1.3.0");
-		assert.deepEqual(Events, ["restarting"]);
-	});
+	Check(
+		"quitAndInstall moves to Restarting only after { applied, quitting }",
+		() => {
+			assert.equal(Service.state.type, "restarting");
+			assert.equal(Service.state.update.version, "v1.3.0");
+			assert.deepEqual(Events, ["restarting"]);
+		},
+	);
 	Check("asks update:quitAndInstall with no parameters", () => {
-		const Call = Calls.find((Each) => Each.Method === "update:quitAndInstall");
+		const Call = Calls.find(
+			(Each) => Each.Method === "update:quitAndInstall",
+		);
 		assert.ok(Call);
 		assert.deepEqual(Call.Params, []);
 	});
@@ -458,10 +499,13 @@ for (const Mode of ["none", "manual"]) {
 
 	Handler = async (Method) => {
 		if (Method === "update:applyUpdate") {
-			return { applied: false, error: "update: cached installer is not newer" };
+			return {
+				applied: false,
+				error: "update: cached installer is not newer",
+			};
 		}
 		if (Method === "update:quitAndInstall") {
-			return { applied: true, quitting: false, error: "exit vetoed" };
+			return { applied: true, error: "exit vetoed", quitting: false };
 		}
 		if (Method === "update:_applySpecificUpdate") {
 			return {
@@ -474,7 +518,10 @@ for (const Mode of ["none", "manual"]) {
 	await Service.applyUpdate();
 	Check("applyUpdate refusal lands in Idle with the host error", () => {
 		assert.equal(Service.state.type, "idle");
-		assert.equal(Service.state.error, "update: cached installer is not newer");
+		assert.equal(
+			Service.state.error,
+			"update: cached installer is not newer",
+		);
 	});
 	await Service.quitAndInstall();
 	Check("quitAndInstall refusal lands in Idle with the host error", () => {
@@ -485,10 +532,13 @@ for (const Mode of ["none", "manual"]) {
 		() => Service._applySpecificUpdate("C:/Windows/System32/evil.exe"),
 		/outside the update cache/,
 	);
-	Check("_applySpecificUpdate refusal is rethrown and surfaced in Idle", () => {
-		assert.equal(Service.state.type, "idle");
-		assert.match(Service.state.error, /outside the update cache/);
-	});
+	Check(
+		"_applySpecificUpdate refusal is rethrown and surfaced in Idle",
+		() => {
+			assert.equal(Service.state.type, "idle");
+			assert.match(Service.state.error, /outside the update cache/);
+		},
+	);
 
 	Handler = async () => ({});
 	await Service.applyUpdate();
@@ -511,9 +561,13 @@ for (const Mode of ["none", "manual"]) {
 	await Service.setInternalOrg("example");
 	await Service.setEarlyStagingDefault(true);
 	Check("setInternalOrg and setEarlyStagingDefault stay best-effort", () => {
-		assert.ok(Calls.some((Each) => Each.Method === "update:setInternalOrg"));
 		assert.ok(
-			Calls.some((Each) => Each.Method === "update:setEarlyStagingDefault"),
+			Calls.some((Each) => Each.Method === "update:setInternalOrg"),
+		);
+		assert.ok(
+			Calls.some(
+				(Each) => Each.Method === "update:setEarlyStagingDefault",
+			),
 		);
 	});
 	Service.dispose();
@@ -567,7 +621,8 @@ Check("provider emits only the nine Mountain update wire methods", () => {
 	});
 	Service.dispose();
 	globalThis.__LAND_HOST__ = SavedHost;
-	if (SavedInvoke !== undefined) globalThis.__LAND_HOST_INVOKE__ = SavedInvoke;
+	if (SavedInvoke !== undefined)
+		globalThis.__LAND_HOST_INVOKE__ = SavedInvoke;
 }
 
 // Fallback invoke global.
@@ -588,16 +643,27 @@ Check("provider emits only the nine Mountain update wire methods", () => {
 	await Flush();
 	await Flush();
 	await Service.checkForUpdates(true);
-	Check("falls back to __LAND_HOST_INVOKE__ when __LAND_HOST__ is absent", () => {
-		assert.ok(FallbackCalls.some((Each) => Each.Method === "update:_getInitialState"));
-		assert.ok(FallbackCalls.some((Each) => Each.Method === "update:checkForUpdates"));
-		assert.equal(Service.state.notAvailable, true);
-	});
+	Check(
+		"falls back to __LAND_HOST_INVOKE__ when __LAND_HOST__ is absent",
+		() => {
+			assert.ok(
+				FallbackCalls.some(
+					(Each) => Each.Method === "update:_getInitialState",
+				),
+			);
+			assert.ok(
+				FallbackCalls.some(
+					(Each) => Each.Method === "update:checkForUpdates",
+				),
+			);
+			assert.equal(Service.state.notAvailable, true);
+		},
+	);
 	Service.dispose();
 	delete globalThis.__LAND_HOST_INVOKE__;
 	InstallHost();
 }
 
-fs.rmSync(Temp, { recursive: true, force: true });
+fs.rmSync(Temp, { force: true, recursive: true });
 
 console.log(`update-service.selftest: ${Passed} checks passed`);

@@ -12,11 +12,12 @@
 //! - Does not touch `data:`, `http` or protocol-relative URLs; the prefixer
 //!   never calls it for those.
 //!
-//! Because: upstream workbench sheets write `url('../../../media/code-icon.svg')`
-//! and the prefixer prepends the sheet's directory. Leaving the dot segments
-//! in the emitted URL makes `/Static/Application/.../media/../../../media/x`
-//! strings that consumers which treat the path literally (or reject `..`
-//! segments) cannot resolve, even though a browser would normalise them.
+//! Because: upstream workbench sheets write
+//! `url('../../../media/code-icon.svg')` and the prefixer prepends the sheet's
+//! directory. Leaving the dot segments in the emitted URL makes
+//! `/Static/Application/.../media/../../../media/x` strings that consumers
+//! which treat the path literally (or reject `..` segments) cannot resolve,
+//! even though a browser would normalise them.
 
 /// Collapse `.` and `..` segments in an emitted URL path.
 pub(crate) fn Fn(Path:&str) -> String {
@@ -64,7 +65,9 @@ mod Tests {
 	#[test]
 	fn collapses_dot_segments_in_a_bundle_relative_url() {
 		assert_eq!(
-			Fn("../../../workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"),
+			Fn(
+				"../../../workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"
+			),
 			"../../../workbench/browser/media/code-icon.svg"
 		);
 	}
@@ -72,7 +75,9 @@ mod Tests {
 	#[test]
 	fn collapses_dot_segments_in_an_application_root_url() {
 		assert_eq!(
-			Fn("/Static/Application/vs/workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"),
+			Fn(
+				"/Static/Application/vs/workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"
+			),
 			"/Static/Application/vs/workbench/browser/media/code-icon.svg"
 		);
 	}

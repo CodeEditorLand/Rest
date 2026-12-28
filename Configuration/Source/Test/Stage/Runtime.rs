@@ -753,6 +753,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let Document = serde_json::json!({
 		"digest": &Report.Digest,
+		"extensionUnavailable": &Report.Extension_Unavailable,
 		"fixtures": {
 			"digests": &Report.Fixture_Digests,
 			"files": &Report.Fixtures,
@@ -766,7 +767,6 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		},
 		"schema": Schema,
 		"unavailable": &Report.Unavailable,
-		"extensionUnavailable": &Report.Extension_Unavailable,
 	});
 
 	let Text = format!("{}\n", serde_json::to_string_pretty(&Document)?);

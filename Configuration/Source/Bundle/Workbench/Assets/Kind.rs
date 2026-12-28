@@ -18,12 +18,13 @@
 //!   `vs/workbench/browser/media/code-icon.svg`, the two theme-aware titlebar
 //!   icons `titlebar-application-icon-dark.svg` and
 //!   `titlebar-application-icon-light.svg`, and the generated browser
-//!   credential bundle `vs/platform/agentHost/browser/agentHostCryptoModule.js`.
-//!   The icons resolve relative to the bundle and carry the resolved variant's
-//!   Land bytes (overlaid in the compiled tree by Maintain and by
-//!   `Rewrite::Pass::Icon`); `agentHostCredentialSealing.ts` dynamically
-//!   imports the crypto bundle by `FileAccess.asBrowserUri`, which resolves
-//!   against the bundle mount in a bundled workbench.
+//!   credential bundle
+//!   `vs/platform/agentHost/browser/agentHostCryptoModule.js`. The icons
+//!   resolve relative to the bundle and carry the resolved variant's Land bytes
+//!   (overlaid in the compiled tree by Maintain and by `Rewrite::Pass::Icon`);
+//!   `agentHostCredentialSealing.ts` dynamically imports the crypto bundle by
+//!   `FileAccess.asBrowserUri`, which resolves against the bundle mount in a
+//!   bundled workbench.
 //! - Built-in extensions (`extensions/**`) are deliberately not selected.
 
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
@@ -56,8 +57,7 @@ pub fn Fn(Relative:&str) -> Option<&'static str> {
 			== "vs/workbench/browser/media/titlebar-application-icon-dark.svg"
 		|| Lower
 			== "vs/workbench/browser/media/titlebar-application-icon-light.svg"
-		|| Lower
-			== "vs/platform/agenthost/browser/agenthostcryptomodule.js"
+		|| Lower == "vs/platform/agenthost/browser/agenthostcryptomodule.js"
 	{
 		return Some("asset");
 	}

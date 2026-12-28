@@ -4,8 +4,8 @@
 //!
 //! - `Fn(&[u8], &Path, Option<&Value>) -> Result<usize, String>`: opens the
 //!   archive in memory, writes every file whose name starts with `extension/`
-//!   below `Destination` with that prefix removed, skips directory entries,
-//!   and returns the number of files written.
+//!   below `Destination` with that prefix removed, skips directory entries, and
+//!   returns the number of files written.
 //! - `MUST` refuse an entry that is empty after the prefix, contains a
 //!   backslash or colon, or has an empty, `.` or `..` path segment, so no
 //!   archive entry can escape `Destination` (mechanism: `Relative`).
@@ -21,8 +21,8 @@
 //! - Only `extension/**` is extracted; `[Content_Types].xml`,
 //!   `extension.vsixmanifest` and the package signature are intentionally
 //!   omitted, as upstream's built-in extension sync does.
-//! - File permissions and timestamps from the archive are not preserved;
-//!   the extracted files are ordinary staged files.
+//! - File permissions and timestamps from the archive are not preserved; the
+//!   extracted files are ordinary staged files.
 
 /// Extract the `extension/**` entries of a VSIX into `Destination`.
 pub fn Fn(
@@ -46,17 +46,20 @@ pub fn Fn(
 
 		let Raw = Entry
 			.name()
-			.map_err(|Cause| format!("read archive entry {Index} name: {Cause}"))?
+			.map_err(|Cause| {
+				format!("read archive entry {Index} name: {Cause}")
+			})?
 			.to_string();
 
-		if !Raw.starts_with("extension/") || Entry.is_dir() || Raw.ends_with('/')
+		if !Raw.starts_with("extension/")
+			|| Entry.is_dir()
+			|| Raw.ends_with('/')
 		{
 			continue;
 		}
 
-		let Relative = Relative(&Raw).ok_or_else(|| {
-			format!("refusing unsafe VSIX entry '{Raw}'")
-		})?;
+		let Relative = Relative(&Raw)
+			.ok_or_else(|| format!("refusing unsafe VSIX entry '{Raw}'"))?;
 
 		let Output = Destination.join(&Relative);
 
@@ -66,13 +69,11 @@ pub fn Fn(
 			})?;
 		}
 
-		let mut File = std::fs::File::create(&Output).map_err(|Cause| {
-			format!("create {}: {Cause}", Output.display())
-		})?;
+		let mut File = std::fs::File::create(&Output)
+			.map_err(|Cause| format!("create {}: {Cause}", Output.display()))?;
 
-		std::io::copy(&mut Entry, &mut File).map_err(|Cause| {
-			format!("write {}: {Cause}", Output.display())
-		})?;
+		std::io::copy(&mut Entry, &mut File)
+			.map_err(|Cause| format!("write {}: {Cause}", Output.display()))?;
 
 		if Relative.as_path() == Path::new("package.json") {
 			Has_Package = true;
@@ -82,9 +83,7 @@ pub fn Fn(
 	}
 
 	if !Has_Package {
-		return Err(String::from(
-			"VSIX archive has no extension/package.json",
-		));
+		return Err(String::from("VSIX archive has no extension/package.json"));
 	}
 
 	if let Some(Metadata) = Metadata {
@@ -99,9 +98,7 @@ pub fn Fn(
 fn Relative(Raw:&str) -> Option<PathBuf> {
 	let Relative = Raw.strip_prefix("extension/")?;
 
-	if Relative.is_empty()
-		|| Relative.contains('\\')
-		|| Relative.contains(':')
+	if Relative.is_empty() || Relative.contains('\\') || Relative.contains(':')
 	{
 		return None;
 	}
@@ -125,14 +122,11 @@ fn Inject_Metadata(
 
 	Metadata:&serde_json::Value,
 ) -> Result<(), String> {
-	let Text = std::fs::read_to_string(Manifest).map_err(|Cause| {
-		format!("read {}: {Cause}", Manifest.display())
-	})?;
+	let Text = std::fs::read_to_string(Manifest)
+		.map_err(|Cause| format!("read {}: {Cause}", Manifest.display()))?;
 
-	let mut Document:serde_json::Value =
-		serde_json::from_str(&Text).map_err(|Cause| {
-			format!("parse {}: {Cause}", Manifest.display())
-		})?;
+	let mut Document:serde_json::Value = serde_json::from_str(&Text)
+		.map_err(|Cause| format!("parse {}: {Cause}", Manifest.display()))?;
 
 	let Some(Object) = Document.as_object_mut() else {
 		return Err(format!("{} is not a JSON object", Manifest.display()));
@@ -144,9 +138,8 @@ fn Inject_Metadata(
 		format!("serialize {}: {Cause}", Manifest.display())
 	})?;
 
-	std::fs::write(Manifest, Written).map_err(|Cause| {
-		format!("write {}: {Cause}", Manifest.display())
-	})
+	std::fs::write(Manifest, Written)
+		.map_err(|Cause| format!("write {}: {Cause}", Manifest.display()))
 }
 
 use std::path::{Path, PathBuf};

@@ -907,17 +907,25 @@ fn Runtime_Missing(Out:&Path) -> bool {
 		] {
 			for (Offset, _) in Text.match_indices(Needle) {
 				let Rest = &Text[Offset + Needle.len()..];
-				let Digits: String =
-					Rest.chars().take_while(|Character| Character.is_ascii_digit()).collect();
+
+				let Digits:String = Rest
+					.chars()
+					.take_while(|Character| Character.is_ascii_digit())
+					.collect();
+
 				let Suffix = format!("{Digits}.js");
+
 				if !Rest.starts_with(&Suffix) {
 					continue;
 				}
 
 				let Name = format!("runtime{Digits}.js");
+
 				let Helper = Out.join("_virtual").join("_rolldown").join(&Name);
+
 				if !Helper.is_file() {
 					let _ = Separator;
+
 					return true;
 				}
 			}

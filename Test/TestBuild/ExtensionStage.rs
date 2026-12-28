@@ -99,9 +99,10 @@ pub fn Fn() {
 		"a product sibling stays an external relative require: {Git_Compiled}"
 	);
 
-	let Git_Index =
-		std::fs::read_to_string(Target.join("extensions/git/out/test/index.js"))
-			.expect("compiled git index");
+	let Git_Index = std::fs::read_to_string(
+		Target.join("extensions/git/out/test/index.js"),
+	)
+	.expect("compiled git index");
 
 	assert!(
 		Git_Index.contains("module.exports"),
@@ -109,8 +110,9 @@ pub fn Fn() {
 	);
 
 	assert!(
-		Git_Index
-			.contains("require(\"../../../../test/integration/electron/testrunner\")"),
+		Git_Index.contains(
+			"require(\"../../../../test/integration/electron/testrunner\")"
+		),
 		"the test runner import is kept external: {Git_Index}"
 	);
 
@@ -121,7 +123,8 @@ pub fn Fn() {
 
 	// The TypeScript extension's unit tests import `../testUtils` from the
 	// parent `src/test` helper root, not from `src/test/unit`.
-	let Typescript_Out = Target.join("extensions/typescript-language-features/out/test");
+	let Typescript_Out =
+		Target.join("extensions/typescript-language-features/out/test");
 
 	assert!(
 		Typescript_Out.join("testUtils.js").is_file(),
@@ -177,13 +180,17 @@ pub fn Fn() {
 
 	assert!(
 		Target
-			.join("extensions/vscode-api-tests/out/singlefolder-tests/a.test.js")
+			.join(
+				"extensions/vscode-api-tests/out/singlefolder-tests/a.test.js"
+			)
 			.is_file()
 	);
 
 	assert!(
 		Target
-			.join("extensions/vscode-api-tests/out/workspace-tests/workspace.test.js")
+			.join(
+				"extensions/vscode-api-tests/out/workspace-tests/workspace.test.js"
+			)
 			.is_file()
 	);
 
@@ -191,10 +198,7 @@ pub fn Fn() {
 		"extensions/vscode-api-tests/out/singlefolder-tests/module.test.js",
 	);
 
-	assert!(
-		Module_Test.is_file(),
-		"the module interception test is converted"
-	);
+	assert!(Module_Test.is_file(), "the module interception test is converted");
 
 	let Module_Compiled =
 		std::fs::read_to_string(&Module_Test).expect("compiled module test");
@@ -219,10 +223,11 @@ pub fn Fn() {
 		"ESM text inside a template literal is not static ESM syntax"
 	);
 
-	let Api_Test = std::fs::read_to_string(
-		Target.join("extensions/vscode-api-tests/out/singlefolder-tests/a.test.js"),
-	)
-	.expect("compiled api test");
+	let Api_Test =
+		std::fs::read_to_string(Target.join(
+			"extensions/vscode-api-tests/out/singlefolder-tests/a.test.js",
+		))
+		.expect("compiled api test");
 
 	assert!(
 		Api_Test.starts_with("\"use strict\";\n"),
@@ -251,17 +256,11 @@ pub fn Fn() {
 	);
 
 	assert!(
-		Target
-			.join("test/integration/electron/testrunner.js")
-			.is_file(),
+		Target.join("test/integration/electron/testrunner.js").is_file(),
 		"the upstream CommonJS test runner is staged"
 	);
 
-	assert!(
-		Target
-			.join("test/integration/electron/testrunner.d.ts")
-			.is_file()
-	);
+	assert!(Target.join("test/integration/electron/testrunner.d.ts").is_file());
 
 	// Manifest: additive extensions block with suite rows and provenance.
 	let Manifest:serde_json::Value = serde_json::from_str(
@@ -322,8 +321,10 @@ pub fn Fn() {
 	assert_eq!(
 		Git_Module["provenance"]["sourceSHA256"],
 		Hosted::Digest::Bytes::Fn(
-			&std::fs::read(Upstream.join("extensions/git/src/test/git.test.ts"))
-				.unwrap()
+			&std::fs::read(
+				Upstream.join("extensions/git/src/test/git.test.ts")
+			)
+			.unwrap()
 		)
 	);
 
@@ -397,8 +398,10 @@ pub fn Fn() {
 
 	// Artifact: extension modules, generated helpers, fixtures and runner.
 	let Artifact:serde_json::Value = serde_json::from_str(
-		&std::fs::read_to_string(Target.join(Program::Artifact_Relative_Target))
-			.expect("artifact"),
+		&std::fs::read_to_string(
+			Target.join(Program::Artifact_Relative_Target),
+		)
+		.expect("artifact"),
 	)
 	.expect("artifact json");
 
@@ -418,7 +421,10 @@ pub fn Fn() {
 	);
 
 	assert_eq!(
-		Artifact_Extensions["modules"].as_array().expect("artifact ext modules").len(),
+		Artifact_Extensions["modules"]
+			.as_array()
+			.expect("artifact ext modules")
+			.len(),
 		5 + 12 + Summary.Extension_Generated
 	);
 
@@ -427,11 +433,13 @@ pub fn Fn() {
 			.as_array()
 			.expect("artifact ext modules")
 			.iter()
-			.any(|Each| Each["kind"] == "generated"
-				&& Each["output"]
-					.as_str()
-					.unwrap_or("")
-					.ends_with("/_virtual/_rolldown/runtime.js")),
+			.any(|Each| {
+				Each["kind"] == "generated"
+					&& Each["output"]
+						.as_str()
+						.unwrap_or("")
+						.ends_with("/_virtual/_rolldown/runtime.js")
+			}),
 		"the Rolldown runtime helper is recorded as a generated extension row"
 	);
 
@@ -483,25 +491,13 @@ pub fn Fn() {
 		"the extension source is a certified input"
 	);
 
-	assert_eq!(
-		Certificate.Metadata["extensionTests"],
-		serde_json::json!(5)
-	);
+	assert_eq!(Certificate.Metadata["extensionTests"], serde_json::json!(5));
 
-	assert_eq!(
-		Certificate.Metadata["extensionHelpers"],
-		serde_json::json!(12)
-	);
+	assert_eq!(Certificate.Metadata["extensionHelpers"], serde_json::json!(12));
 
-	assert_eq!(
-		Certificate.Metadata["extensionFixtures"],
-		serde_json::json!(5)
-	);
+	assert_eq!(Certificate.Metadata["extensionFixtures"], serde_json::json!(5));
 
-	assert_eq!(
-		Certificate.Metadata["extensionRunner"],
-		serde_json::json!(3)
-	);
+	assert_eq!(Certificate.Metadata["extensionRunner"], serde_json::json!(3));
 
 	// Read-only check verifies the staged extension outputs.
 	let Checked = Check::Fn(&Target_Text).expect("check");
@@ -510,10 +506,7 @@ pub fn Fn() {
 
 	assert_eq!(Checked.Extension_Modules, 5);
 
-	assert_eq!(
-		Checked.Extension_Helpers,
-		12 + Summary.Extension_Generated
-	);
+	assert_eq!(Checked.Extension_Helpers, 12 + Summary.Extension_Generated);
 
 	// A second pass is deterministic and uses the compile cache.
 	let Artifact_Before =
@@ -802,29 +795,21 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 
 #[test]
 pub fn Converted_Modules_Begin_With_Use_Strict() {
-	assert!(
-		LibraryRest::Test::Build::Extension::Has_Strict_Directive(
-			"\"use strict\";\nconst x = 1;\n"
-		)
-	);
+	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+		"\"use strict\";\nconst x = 1;\n"
+	));
 
-	assert!(
-		LibraryRest::Test::Build::Extension::Has_Strict_Directive(
-			"'use strict';\nconst x = 1;\n"
-		)
-	);
+	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+		"'use strict';\nconst x = 1;\n"
+	));
 
-	assert!(
-		LibraryRest::Test::Build::Extension::Has_Strict_Directive(
-			"\u{feff}\n\"use strict\";\nconst x = 1;\n"
-		)
-	);
+	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+		"\u{feff}\n\"use strict\";\nconst x = 1;\n"
+	));
 
-	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Strict_Directive(
-			"const x = 1;\n"
-		)
-	);
+	assert!(!LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+		"const x = 1;\n"
+	));
 
 	assert!(
 		!LibraryRest::Test::Build::Extension::Has_Strict_Directive(

@@ -47,7 +47,10 @@ Check("pinned github manifest is an ESM package with telemetry 1.x", () => {
 	);
 	assert.equal(Manifest.type, "module");
 	assert.equal(Manifest.main, "./out/extension.js");
-	assert.equal(Manifest.dependencies["@vscode/extension-telemetry"], "^1.0.0");
+	assert.equal(
+		Manifest.dependencies["@vscode/extension-telemetry"],
+		"^1.0.0",
+	);
 	assert.equal(typeof Manifest.aiKey, "string");
 	assert.ok(Manifest.aiKey.length > 0);
 	assert.deepEqual(Manifest.enabledApiProposals, [
@@ -104,7 +107,7 @@ Check("restored github is not in the BuiltIn exclusion family", () => {
 	);
 	const Start = Family.indexOf('Identity:"BuiltIn"');
 	assert.ok(Start >= 0, "BuiltIn family exists");
-	const End = Family.indexOf("Identity:\"Bootstrap\"", Start);
+	const End = Family.indexOf('Identity:"Bootstrap"', Start);
 	assert.ok(End > Start, "BuiltIn family ends before Bootstrap");
 	assert.doesNotMatch(
 		Family.slice(Start, End),
@@ -148,11 +151,11 @@ try {
 	fs.writeFileSync(
 		path.join(Extension, "package.json"),
 		JSON.stringify({
+			main: "./out/extension.js",
 			name: "github",
 			publisher: "vscode",
-			version: "0.0.1",
 			type: "module",
-			main: "./out/extension.js",
+			version: "0.0.1",
 		}),
 	);
 
@@ -174,9 +177,9 @@ try {
 	fs.writeFileSync(
 		path.join(Vendor, "package.json"),
 		JSON.stringify({
+			main: "./dist/node/node/telemetryReporter.js",
 			name: "@vscode/extension-telemetry",
 			version: "0.9.9",
-			main: "./dist/node/node/telemetryReporter.js",
 		}),
 	);
 	fs.writeFileSync(
@@ -231,9 +234,7 @@ try {
 			"type-module extension imports named TelemetryReporter and intercepted internal GitHub",
 			async () => {
 				const Loaded = await import(
-					pathToFileURL(
-						path.join(Extension, "out/extension.js"),
-					).href
+					pathToFileURL(path.join(Extension, "out/extension.js")).href
 				);
 				assert.equal(typeof Loaded.Reporter, "function");
 				const Reporter = new Loaded.Reporter("key");
@@ -249,9 +250,7 @@ try {
 		Module._load = OriginalLoad;
 	}
 } finally {
-	fs.rmSync(Temp, { recursive: true, force: true });
+	fs.rmSync(Temp, { force: true, recursive: true });
 }
 
-console.log(
-	`github-esm-staging.selftest: ${Passed} checks passed`,
-);
+console.log(`github-esm-staging.selftest: ${Passed} checks passed`);

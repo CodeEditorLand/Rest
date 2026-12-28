@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text: &str) -> Outcome`: replaces the compiled `TextAreaInput.isFocused()`
-//!   body so it reconciles `_hasFocus` with `this._textArea.hasFocus()` before
-//!   answering, and stamps `Marker` at the head of the module.
+//! - `Fn(Text: &str) -> Outcome`: replaces the compiled
+//!   `TextAreaInput.isFocused()` body so it reconciles `_hasFocus` with
+//!   `this._textArea.hasFocus()` before answering, and stamps `Marker` at the
+//!   head of the module.
 //! - `MUST` treat `Marker` as evidence of a prior rewrite and answer
 //!   `AlreadyPresent` (mechanism: `Replace::Literal::Fn` marker check).
 //! - Refuses text without the exact emitted method as `Absent`.
@@ -28,11 +29,8 @@ pub const Marker:&str = "/* __LAND_TEXTAREA_FOCUS_REFRESH__ */";
 
 /// Reconcile `TextAreaInput.isFocused()` with the textarea's actual DOM focus.
 pub fn Fn(Text:&str) -> Outcome {
-	let Find = concat!(
-		"\tisFocused() {\n",
-		"\t\treturn this._hasFocus;\n",
-		"\t}\n",
-	);
+	let Find =
+		concat!("\tisFocused() {\n", "\t\treturn this._hasFocus;\n", "\t}\n",);
 
 	let With = concat!(
 		"\tisFocused() {\n",
@@ -44,16 +42,12 @@ pub fn Fn(Text:&str) -> Outcome {
 		"\t}\n",
 	);
 
-	let Rules = [Rule {
-		Find: Find.to_string(),
-
-		With: With.to_string(),
-	}];
+	let Rules = [Rule { Find:Find.to_string(), With:With.to_string() }];
 
 	match crate::Replace::Literal::Fn::Fn(Text, &Rules, Some(Marker)) {
-		crate::Replace::Literal::Outcome::Enum::Changed { Text: Each, .. } => {
-			Outcome::Rewritten(Each)
-		},
+		crate::Replace::Literal::Outcome::Enum::Changed {
+			Text: Each, ..
+		} => Outcome::Rewritten(Each),
 
 		crate::Replace::Literal::Outcome::Enum::Unchanged => {
 			Outcome::AlreadyPresent

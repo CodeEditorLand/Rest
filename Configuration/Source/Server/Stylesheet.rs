@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `BundlePath(<Out>) -> PathBuf`: the bundle's own path,
-//!   `<Target>/workbench.css` (a sibling of the compiled tree, never inside
-//!   it, so the browser unit-test renderer's `**/*.css` preload does not load
-//!   the generated bundle beside the individual module stylesheets).
+//!   `<Target>/workbench.css` (a sibling of the compiled tree, never inside it,
+//!   so the browser unit-test renderer's `**/*.css` preload does not load the
+//!   generated bundle beside the individual module stylesheets).
 //! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
 //!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
 //!   itself, a stale in-tree copy at the legacy path
@@ -14,8 +14,8 @@
 //!   test-directory fixtures (upstream tests may carry binary or non-product
 //!   CSS); sorts by path, concatenates each sheet under a `/* <path> */`
 //!   comment (the path slash-normalised), and rewrites every relative
-//!   `url(...)` so it resolves from the bundle's directory; returns the
-//!   number of sheets.
+//!   `url(...)` so it resolves from the bundle's directory; returns the number
+//!   of sheets.
 //! - `MUST` sort the sheets, so the bundle is a function of the tree rather
 //!   than of the walk order (mechanism: `Sheets.sort()`).
 //! - `MUST` exclude the bundle and its legacy in-tree path from its own input
@@ -111,7 +111,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	Ok(Sheets.len())
 }
 
-/// The retired in-tree bundle path (`<Out>/vs/code/browser/workbench/workbench.css`).
+/// The retired in-tree bundle path
+/// (`<Out>/vs/code/browser/workbench/workbench.css`).
 fn Legacy_BundlePath(Out:&str) -> std::path::PathBuf {
 	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
 }
@@ -150,11 +151,7 @@ use crate::{
 
 #[cfg(test)]
 mod Tests {
-	use super::{
-		BundlePath,
-		Is_Test_Path,
-		Legacy_BundlePath,
-	};
+	use super::{BundlePath, Is_Test_Path, Legacy_BundlePath};
 
 	#[test]
 	fn Excludes_Test_Stylesheets_From_The_Bundle() {
@@ -181,7 +178,10 @@ mod Tests {
 
 		let Bundle = BundlePath(&Out.to_string_lossy());
 
-		assert_eq!(Bundle, std::path::Path::new("Target").join("workbench.css"));
+		assert_eq!(
+			Bundle,
+			std::path::Path::new("Target").join("workbench.css")
+		);
 
 		assert!(
 			!Bundle.starts_with(&Out),
@@ -190,9 +190,6 @@ mod Tests {
 
 		let Legacy = Legacy_BundlePath(&Out.to_string_lossy());
 
-		assert_eq!(
-			Legacy,
-			Out.join("vs/code/browser/workbench/workbench.css")
-		);
+		assert_eq!(Legacy, Out.join("vs/code/browser/workbench/workbench.css"));
 	}
 }

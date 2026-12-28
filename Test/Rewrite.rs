@@ -17,7 +17,8 @@
 //!   leaves a non-worker URL alone and is idempotent;
 //!   `WorkerEntryInStagingTreeGetsTreeRelativeURL` and
 //!   `StaticTemplateWorkerEntryBecomesAnAbsoluteURL` cover the staging root
-//!   strip and a static template literal; `BrowserUriWorkerDescriptorBecomesAnAbsoluteURL`,
+//!   strip and a static template literal;
+//!   `BrowserUriWorkerDescriptorBecomesAnAbsoluteURL`,
 //!   `BrowserUriBoundIframePathBecomesAnAbsoluteURL`,
 //!   `BrowserUriNonWorkerPathIsAbsent` and
 //!   `LowerCaseWorkerMainEntryBecomesAnAbsoluteURL` cover the
@@ -37,9 +38,9 @@
 //!   another `.then` anchor.
 //! - `TextAreaFocusReconcilesStaleDomFocus` and its siblings:
 //!   `Rewrite::Resource::TextAreaFocus::Fn` makes the textarea input's
-//!   `isFocused` reconcile `_hasFocus` with the DOM, stamps its marker,
-//!   returns `AlreadyPresent` on a second run and `Absent` for text without the
-//!   exact emitted method.
+//!   `isFocused` reconcile `_hasFocus` with the DOM, stamps its marker, returns
+//!   `AlreadyPresent` on a second run and `Absent` for text without the exact
+//!   emitted method.
 //! - `CheckpointMarksWrapEveryAnchorOnce`, `BootMarksAndBackfillAreInserted`
 //!   and `EnablementProgramLandsInBothMethods`: `Rewrite::Shapes::Program::Fn`
 //!   places each program set, returns `AlreadyPresent` on a second run, and

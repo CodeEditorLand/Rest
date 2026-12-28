@@ -44,7 +44,9 @@ pub fn Fn() {
 	let Candidate = |Compiled:&str, Disposition:&str, Reason:&str| {
 		Liveness::Candidate {
 			Compiled:String::from(Compiled),
+
 			Disposition:String::from(Disposition),
+
 			Reason:String::from(Reason),
 		}
 	};
@@ -61,6 +63,7 @@ pub fn Fn() {
 
 	let Existing = vec![Disable::Selection::Struct {
 		Subject:Disable::Subject::Enum::Contribution(String::from("existing")),
+
 		Module:String::from("vs/fixture/entry.js"),
 	}];
 
@@ -151,10 +154,7 @@ pub fn Table_Is_Well_Formed() {
 
 		assert!(Row.Compiled.ends_with(".js"));
 
-		assert!(
-			Row.Compiled > Previous.as_str(),
-			"rows are strictly sorted"
-		);
+		assert!(Row.Compiled > Previous.as_str(), "rows are strictly sorted");
 
 		Previous = Row.Compiled.to_string();
 	}

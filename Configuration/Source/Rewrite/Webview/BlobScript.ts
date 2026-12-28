@@ -358,7 +358,8 @@
 				//    cache only knows vscode-file://.
 				if (
 					chunk.indexOf("vscode-webview-resource://") !== -1 ||
-					chunk.indexOf("file+.vscode-resource.vscode-cdn.net/") !== -1
+					chunk.indexOf("file+.vscode-resource.vscode-cdn.net/") !==
+						-1
 				) {
 					chunk = rewriteWebviewResourceURLs(chunk);
 

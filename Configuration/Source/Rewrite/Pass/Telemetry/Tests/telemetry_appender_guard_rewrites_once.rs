@@ -53,6 +53,7 @@ fn telemetry_appender_guard_rewrites_once() {
 				!Each.contains(
 					"aiClient.pluginVersionString = validatedData?.properties.version ?? \"Unknown\";"
 				),
+
 				"the unguarded assignment is gone"
 			);
 

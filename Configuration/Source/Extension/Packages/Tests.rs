@@ -835,16 +835,24 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 	let Row = |Directory:&str, Dependencies:&[&str]| {
 		Store::Interface::Extension::Type {
 			Browser:None,
+
 			Dependencies:Dependencies
 				.iter()
 				.map(|Each| (*Each).to_string())
 				.collect(),
+
 			Derivation:String::from("test"),
+
 			Directory:Directory.to_string(),
+
 			ID:format!("test.{Directory}"),
+
 			Main:None,
+
 			Name:Directory.to_string(),
+
 			Publisher:String::from("test"),
+
 			Version:String::from("0.0.0"),
 		}
 	};

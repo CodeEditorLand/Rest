@@ -218,9 +218,9 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			.unwrap_or_default();
 
 		Modules.push(json!({
+			"ImportedBy": Imported,
 			"Module": Module,
 			"ReachableIn": Sides,
-			"ImportedBy": Imported,
 		}));
 	}
 
@@ -347,7 +347,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	let mut Configuration_Rows:Vec<Value> = Configurations
 		.into_iter()
 		.map(|((Module, Key), (Kind, Line, _))| {
-			json!({"Key": Key, "Type": Kind, "Module": Module, "Line": Line})
+			json!({"Key": Key, "Line": Line, "Module": Module, "Type": Kind})
 		})
 		.collect();
 
@@ -416,30 +416,30 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		.map(|(ID, (Module, Line))| {
 			let References = *Uses.get(&ID).unwrap_or(&0);
 
-			json!({"ID": ID, "Module": Module, "Line": Line, "References": References})
+			json!({"ID": ID, "Line": Line, "Module": Module, "References": References})
 		})
 		.collect();
 
 	let View_Rows:Vec<Value> = Views
 		.into_iter()
 		.map(
-			|(ID, (Module, Line))| json!({"ID": ID, "Module": Module, "Line": Line}),
+			|(ID, (Module, Line))| json!({"ID": ID, "Line": Line, "Module": Module}),
 		)
 		.collect();
 
 	let Container_Rows:Vec<Value> = Containers
 		.into_iter()
 		.map(
-			|(ID, (Module, Line))| json!({"ID": ID, "Module": Module, "Line": Line}),
+			|(ID, (Module, Line))| json!({"ID": ID, "Line": Line, "Module": Module}),
 		)
 		.collect();
 
 	Ok(json!({
-		"ConfigurationKeys": Configuration_Rows,
-		"Views": View_Rows,
-		"ViewContainers": Container_Rows,
-		"ContextKeys": Context_Rows,
 		"APIProposals": Proposals,
+		"ConfigurationKeys": Configuration_Rows,
+		"ContextKeys": Context_Rows,
+		"ViewContainers": Container_Rows,
+		"Views": View_Rows,
 		"WorkbenchModules": Modules,
 	}))
 }

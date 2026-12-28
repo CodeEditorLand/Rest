@@ -23,11 +23,13 @@ pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
 	if !Parsed.diagnostics.has_errors() {
 		if let Some(Syntactic::TypeScript::Oxc::Ast::ast::Statement::ExpressionStatement(Each)) =
 			Parsed.program.body.first()
+
 		{
 			let Span = Each.expression.span();
 
 			if let Some(Slice) =
 				Rendered.get(Span.start as usize..Span.end as usize)
+
 			{
 				return Slice.to_string();
 			}

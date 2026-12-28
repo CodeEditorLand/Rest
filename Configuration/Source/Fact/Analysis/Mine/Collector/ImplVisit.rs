@@ -24,6 +24,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 		let Declares = matches!(
 			It.arguments.first(),
+
 			Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::StringLiteral(_))
 				| Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::ObjectExpression(_))
 		);

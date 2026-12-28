@@ -34,11 +34,11 @@
 //!   importer, so the opt-in pass blanks none until the graph walks every
 //!   shipped entry.
 //! - The guard walks compiled `.js` with OXC through the shared
-//!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` for relative
-//!   static `import`/`export ... from`, literal dynamic `import("...")` and
-//!   literal `require("...")`, and keeps substring mentions of the module stem
-//!   or basename for rows no compiled import reaches. A module loaded only
-//!   through a computed specifier with no textual trace would not be seen.
+//!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` for relative static
+//!   `import`/`export ... from`, literal dynamic `import("...")` and literal
+//!   `require("...")`, and keeps substring mentions of the module stem or
+//!   basename for rows no compiled import reaches. A module loaded only through
+//!   a computed specifier with no textual trace would not be seen.
 //! - `Disable::Fn` replaces the module body with `Disable::Body`; this pass
 //!   never deletes files.
 //! - The guard scans the whole compiled tree once per build only when enabled
@@ -216,10 +216,7 @@ pub fn Guard(
 			};
 
 			if &Target != Relative {
-				Importers
-					.entry(Target)
-					.or_default()
-					.insert(Relative.clone());
+				Importers.entry(Target).or_default().insert(Relative.clone());
 			}
 		}
 	}
@@ -294,6 +291,7 @@ pub fn Guard(
 			Subject:Subject::Enum::Contribution(format!(
 				"ContributionLiveness:{Compiled}"
 			)),
+
 			Module:Compiled.clone(),
 		};
 

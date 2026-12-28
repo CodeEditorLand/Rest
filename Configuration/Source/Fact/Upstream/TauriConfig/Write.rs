@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Hosted::File::WriteAtomic::Fn(
 		&Dir.join("tauriConfig.json"),
+
 		&R!((serde_json::to_string_pretty(Rows)) |> Context("fact tree tauriConfig"))?,
 	)
 	.map_err(|Cause| format!("fact tree write tauriConfig: {Cause}"))?;

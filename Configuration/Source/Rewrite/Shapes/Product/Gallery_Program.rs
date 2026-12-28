@@ -6,10 +6,10 @@
 //!   `const __LandGallery = <extensionsGallery>;` followed by a newline from
 //!   the authored product document's `extensionsGallery` object. The gallery
 //!   value is parsed as one OXC expression, placed in a typed `const`
-//!   declaration built by `Syntactic::TypeScript::Emit::Const::Fn` and
-//!   printed by OXC codegen (`Emit::Node::Fn`); no generated JavaScript is
-//!   assembled by string interpolation. The Rest build script writes the text
-//!   to `OUT_DIR/Rewrite/Program/Boot/GalleryProduct.js`; the boot `Backfill`
+//!   declaration built by `Syntactic::TypeScript::Emit::Const::Fn` and printed
+//!   by OXC codegen (`Emit::Node::Fn`); no generated JavaScript is assembled by
+//!   string interpolation. The Rest build script writes the text to
+//!   `OUT_DIR/Rewrite/Program/Boot/GalleryProduct.js`; the boot `Backfill`
 //!   fragment assigns that constant when the compiled product document omits
 //!   the gallery, so neither the TypeScript fragment nor this crate holds a
 //!   second gallery URL.

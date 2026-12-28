@@ -116,7 +116,7 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 				_ => 1,
 			};
 
-			Sections.push(json!({"Name": Section, "Count": Count}));
+			Sections.push(json!({"Count": Count, "Name": Section}));
 		}
 
 		for Entry in Array(Contributes_Value, "commands") {
@@ -136,10 +136,10 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 					};
 
 					Menus.push(json!({
-						"Menu": Menu,
 						"Command": Command,
-						"When": Text(Entry, "when").unwrap_or_default(),
 						"Group": Text(Entry, "group").unwrap_or_default(),
+						"Menu": Menu,
+						"When": Text(Entry, "when").unwrap_or_default(),
 					}));
 				}
 			}
@@ -162,8 +162,8 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 					Keybindings.push(json!({
 						"Command": Command,
 						"Key": Key,
-						"When": When,
 						"Platform": Platform,
+						"When": When,
 					}));
 				}
 			}
@@ -231,8 +231,8 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 					};
 
 					Views.push(json!({
-						"ID": ID,
 						"Container": Container,
+						"ID": ID,
 						"Name": Text(Entry, "name").unwrap_or_default(),
 						"When": Text(Entry, "when").unwrap_or_default(),
 					}));
@@ -246,11 +246,11 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 			};
 
 			Languages.push(json!({
-				"ID": ID,
 				"Aliases": Strings(Entry, "aliases"),
 				"Extensions": Strings(Entry, "extensions"),
-				"Filenames": Strings(Entry, "filenames"),
 				"FilenamePatterns": Strings(Entry, "filenamePatterns"),
+				"Filenames": Strings(Entry, "filenames"),
+				"ID": ID,
 			}));
 		}
 
@@ -267,8 +267,8 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 
 			Grammars.push(json!({
 				"Language": Language,
-				"ScopeName": Scope,
 				"Path": Path,
+				"ScopeName": Scope,
 			}));
 		}
 
@@ -286,8 +286,8 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 					"ID": ID,
 					"Kind": Kind,
 					"Label": Text(Entry, "label").unwrap_or_default(),
-					"UITheme": Text(Entry, "uiTheme").unwrap_or_default(),
 					"Path": Text(Entry, "path").unwrap_or_default(),
+					"UITheme": Text(Entry, "uiTheme").unwrap_or_default(),
 				}));
 			}
 		}
@@ -325,25 +325,25 @@ fn Row(Directory:&str, Manifest:&Value) -> Value {
 	Enabled.dedup();
 
 	json!({
-		"ID": ID,
-		"Directory": Directory,
-		"Version": Version,
-		"Main": Text(Manifest, "main").unwrap_or_default(),
-		"Browser": Text(Manifest, "browser").unwrap_or_default(),
 		"ActivationEvents": Strings(Manifest, "activationEvents"),
+		"Browser": Text(Manifest, "browser").unwrap_or_default(),
+		"Commands": Commands,
+		"Configurations": Configurations,
+		"Directory": Directory,
+		"EnabledAPIProposals": Enabled,
 		"ExtensionDependencies": Strings(Manifest, "extensionDependencies"),
 		"ExtensionPack": Strings(Manifest, "extensionPack"),
-		"EnabledAPIProposals": Enabled,
-		"Commands": Commands,
-		"Menus": Menus,
-		"Keybindings": Keybindings,
-		"Configurations": Configurations,
-		"Views": Views,
-		"ViewContainers": ViewContainers,
-		"Languages": Languages,
 		"Grammars": Grammars,
-		"Themes": Themes,
+		"ID": ID,
+		"Keybindings": Keybindings,
+		"Languages": Languages,
+		"Main": Text(Manifest, "main").unwrap_or_default(),
+		"Menus": Menus,
 		"Sections": Sections,
+		"Themes": Themes,
+		"Version": Version,
+		"ViewContainers": ViewContainers,
+		"Views": Views,
 	})
 }
 

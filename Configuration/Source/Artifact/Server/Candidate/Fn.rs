@@ -123,7 +123,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 					"/Artifact/Server/Serve.js"
 				))
 			)
-				.to_string(),
+			.to_string(),
 
 			To:Join!(Paths.Target, "serve.js"),
 
@@ -148,18 +148,17 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	})
 	.collect();
 
-	// The upstream browser automation (`test/automation/src/playwrightBrowser.ts`)
-	// launches `<codePath>/bin/<serverApplicationName>.cmd` on Windows and
-	// `<codePath>/bin/<serverApplicationName>` elsewhere, where the name comes
+	// The upstream browser automation
+	// (`test/automation/src/playwrightBrowser.ts`) launches `<codePath>/bin/
+	// <serverApplicationName>.cmd` on Windows and `<codePath>/bin/
+	// <serverApplicationName>` elsewhere, where the name comes
 	// from `<codePath>/product.json`. Emit the launcher beside `serve.js` for
 	// every server-serving tree so the unchanged upstream web smoke can start
 	// the packaged server. The packaged `product.json` is either the merged
 	// Land identity (`ProductServerApplicationName`, `fiddee-server`) or the
 	// upstream fallback (`code-server-oss`); cover both and the declared name.
-	let mut Names:Vec<String> = vec![
-		String::from("code-server-oss"),
-		String::from("fiddee-server"),
-	];
+	let mut Names:Vec<String> =
+		vec![String::from("code-server-oss"), String::from("fiddee-server")];
 
 	if let Ok(Declared) = std::env::var("ProductServerApplicationName") {
 		let Declared = Declared.trim().to_string();

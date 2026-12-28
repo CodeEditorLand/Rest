@@ -63,7 +63,7 @@ const TEMPORARY_DIRECTORY = fs.mkdtempSync(
 	path.join(os.tmpdir(), "land-substitute-parity-"),
 );
 after(() => {
-	fs.rmSync(TEMPORARY_DIRECTORY, { recursive: true, force: true });
+	fs.rmSync(TEMPORARY_DIRECTORY, { force: true, recursive: true });
 });
 
 /**
@@ -115,10 +115,10 @@ test(
 		const prototype = native.AbstractExtensionGalleryService.prototype;
 		const calls = [];
 		const saved = {
-			query: prototype.query,
 			getExtensions: prototype.getExtensions,
 			getExtensionsControlManifest:
 				prototype.getExtensionsControlManifest,
+			query: prototype.query,
 		};
 		prototype.query = async function (options, token) {
 			calls.push({ method: "query", options, token });
@@ -130,7 +130,7 @@ test(
 			};
 		};
 		prototype.getExtensions = async function (infos, arg1, arg2) {
-			calls.push({ method: "getExtensions", infos, arg1, arg2 });
+			calls.push({ arg1, arg2, infos, method: "getExtensions" });
 			return ["upstream-getExtensions"];
 		};
 		prototype.getExtensionsControlManifest = async function () {
@@ -141,7 +141,7 @@ test(
 			const instance = Object.create(
 				provider.ExtensionGalleryServiceWithNoStorageService.prototype,
 			);
-			const options = { text: "extension", pageSize: 7 };
+			const options = { pageSize: 7, text: "extension" };
 			const pager = await instance.query(options, "query-token");
 			assert.deepEqual(pager.firstPage, ["upstream-query"]);
 			assert.deepEqual(calls[0], {
@@ -238,19 +238,19 @@ test(
 			pathToFileURL(TELEMETRY_ENUM).href
 		);
 		const productService = {
-			enabledTelemetryLevels: { usage: true, error: true },
+			enabledTelemetryLevels: { error: true, usage: true },
 		};
 
 		const events = [];
 		const service = new provider.TelemetryService(
 			{
-				telemetryLevel: TelemetryLevel.USAGE,
 				appenders: [
 					{
-						log: (name, data) => events.push({ name, data }),
 						flush: async () => {},
+						log: (name, data) => events.push({ data, name }),
 					},
 				],
+				telemetryLevel: TelemetryLevel.USAGE,
 			},
 			undefined,
 			productService,
@@ -265,15 +265,15 @@ test(
 		const failure = new Error("Telemetry appender failed");
 		const throwing = new provider.TelemetryService(
 			{
-				telemetryLevel: TelemetryLevel.USAGE,
 				appenders: [
 					{
+						flush: async () => {},
 						log: (name) => {
 							if (name === "boom") throw failure;
 						},
-						flush: async () => {},
 					},
 				],
+				telemetryLevel: TelemetryLevel.USAGE,
 			},
 			undefined,
 			productService,
@@ -288,14 +288,14 @@ test(
 		const buffered = [];
 		const waiting = new provider.TelemetryService(
 			{
-				telemetryLevel: TelemetryLevel.USAGE,
-				waitForExperimentProperties: true,
 				appenders: [
 					{
-						log: (name) => buffered.push(name),
 						flush: async () => {},
+						log: (name) => buffered.push(name),
 					},
 				],
+				telemetryLevel: TelemetryLevel.USAGE,
+				waitForExperimentProperties: true,
 			},
 			undefined,
 			productService,
@@ -315,15 +315,15 @@ test(
 		};
 		const hostedService = new provider.TelemetryService(
 			{
-				telemetryLevel: TelemetryLevel.USAGE,
 				appenders: [
 					{
+						flush: async () => {},
 						log: () => {
 							throw new Error("hosted appender must not run");
 						},
-						flush: async () => {},
 					},
 				],
+				telemetryLevel: TelemetryLevel.USAGE,
 			},
 			undefined,
 			productService,

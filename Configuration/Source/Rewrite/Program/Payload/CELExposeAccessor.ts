@@ -828,7 +828,11 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			FileDialog: Resolve(InstantiationService, IFileDialogService),
 
-			FileDialogService: Resolve(InstantiationService, IFileDialogService),
+			FileDialogService: Resolve(
+				InstantiationService,
+
+				IFileDialogService,
+			),
 
 			Host: Resolve(InstantiationService, IHostService),
 
@@ -859,9 +863,7 @@ export const ExposeAccessor = (InstantiationService) => {
 			// directly. Resolved lazily so workbench startup does not instantiate
 			// the TextMate tokenization service early.
 			get MainThreadLanguages() {
-				return CreateMainThreadLanguagesDelegate(
-					InstantiationService,
-				);
+				return CreateMainThreadLanguagesDelegate(InstantiationService);
 			},
 
 			Layout: Resolve(InstantiationService, IWorkbenchLayoutService),

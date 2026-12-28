@@ -4,9 +4,9 @@
 //!
 //! - `Fn(&str, &str) -> bool`: whether one segment matches one pattern segment,
 //!   with `*` matching any run of characters.
-//! - Delegates the wildcard match to `Hosted::Glob` (`Match::Fn` for the
-//!   common case, `Match_Escaped::Fn` after quoting literal `?` and `\` when
-//!   present), so Rest uses the shared cached linear-time matcher.
+//! - Delegates the wildcard match to `Hosted::Glob` (`Match::Fn` for the common
+//!   case, `Match_Escaped::Fn` after quoting literal `?` and `\` when present),
+//!   so Rest uses the shared cached linear-time matcher.
 //!
 //! ## Limits
 //!

@@ -80,6 +80,7 @@ pub(crate) fn Main(Manifest:&Value) -> Option<String> { Text(Manifest, "main") }
 /// One object-valued field of a manifest, when present.
 pub(crate) fn Object<'a>(
 	Manifest:&'a Value,
+
 	Key:&str,
 ) -> Option<&'a Map<String, Value>> {
 	Manifest.get(Key).and_then(|Each| Each.as_object())
@@ -141,7 +142,6 @@ pub(crate) fn Parse_Spec(Spec:&str) -> (String, String) {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::{Dependencies, Parse_Spec};
 
 	#[test]

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&Path) -> Option<String>`: returns `LandBuiltinExtensionGallery` when
-//!   non-empty, else `extensionsGallery.serviceUrl` from `<Target>/product.json`
-//!   when present, else the same field from `../Sky/Public/product.json`.
+//!   non-empty, else `extensionsGallery.serviceUrl` from
+//!   `<Target>/product.json` when present, else the same field from
+//!   `../Sky/Public/product.json`.
 //!
 //! ## Limits
 //!

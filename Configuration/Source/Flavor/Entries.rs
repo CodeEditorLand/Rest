@@ -31,17 +31,21 @@ impl Enum {
 			// tree starts from `serve.js` when `LandRemoteURL` is unset.
 			Enum::Static => {
 				match crate::Server::Gate::Serve::Fn() {
-					true => &[
-						"vs/workbench/workbench.web.main.js",
-						"vs/code/browser/workbench/workbench.js",
-						"vs/server/node/server.main.js",
-						"vs/workbench/api/node/extensionHostProcess.js",
-					],
+					true => {
+						&[
+							"vs/workbench/workbench.web.main.js",
+							"vs/code/browser/workbench/workbench.js",
+							"vs/server/node/server.main.js",
+							"vs/workbench/api/node/extensionHostProcess.js",
+						]
+					},
 
-					false => &[
-						"vs/workbench/workbench.web.main.js",
-						"vs/code/browser/workbench/workbench.js",
-					],
+					false => {
+						&[
+							"vs/workbench/workbench.web.main.js",
+							"vs/code/browser/workbench/workbench.js",
+						]
+					},
 				}
 			},
 
@@ -51,10 +55,12 @@ impl Enum {
 			// upgrade are reachable with no workbench window.
 			Enum::ExtensionHost => {
 				match crate::Server::Gate::Serve::Fn() {
-					true => &[
-						"vs/server/node/server.main.js",
-						"vs/workbench/api/node/extensionHostProcess.js",
-					],
+					true => {
+						&[
+							"vs/server/node/server.main.js",
+							"vs/workbench/api/node/extensionHostProcess.js",
+						]
+					},
 
 					false => &["vs/workbench/api/node/extensionHostProcess.js"],
 				}

@@ -59,9 +59,7 @@ class BuiltinScanner {
 				if (globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__) {
 					Candidates.push(
 						URI.parse(
-							String(
-								globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__,
-							),
+							String(globalThis.__LAND_BUILTIN_EXTENSIONS_ROOT__),
 						),
 					);
 				}
@@ -84,6 +82,7 @@ class BuiltinScanner {
 							const Response = await fetch(
 								URI.joinPath(
 									Candidate,
+
 									"extensions.manifest.json",
 								).toString(true),
 							);

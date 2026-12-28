@@ -134,7 +134,12 @@ html.land-runtime .monaco-workbench .monaco-editor textarea.inputarea {
  * plain tile in Dark 2026, and high contrast in Light 2026.
  */
 
-html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels {
+html.land-runtime
+	.monaco-workbench
+	.gettingStartedContainer
+	.gettingStartedSlide
+	.getting-started-category
+	.category-levels {
 	color: var(--vscode-foreground) !important;
 }
 
@@ -144,17 +149,31 @@ html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlid
  * override to the Dark 2026 theme class so other themes keep their own
  * prominent palette; #297AA0 is 4.79:1 and #2B7DA3 is 4.60:1 with white. */
 
-html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind {
+html.land-runtime
+	.monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json
+	.part.statusbar
+	> .items-container
+	> .statusbar-item.prominent-kind {
 	color: #ffffff !important;
 	background-color: #297aa0 !important;
 }
 
-html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind a:active:not(.disabled) {
+html.land-runtime
+	.monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json
+	.part.statusbar
+	> .items-container
+	> .statusbar-item.prominent-kind
+	a:active:not(.disabled) {
 	color: #ffffff !important;
 	background-color: #297aa0 !important;
 }
 
-html.land-runtime .monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json .part.statusbar > .items-container > .statusbar-item.prominent-kind:not(.compact-right):not(.compact-left) a:hover:not(.disabled) {
+html.land-runtime
+	.monaco-workbench.vs-dark.vscode-theme-defaults-themes-2026-dark-json
+	.part.statusbar
+	> .items-container
+	> .statusbar-item.prominent-kind:not(.compact-right):not(.compact-left)
+	a:hover:not(.disabled) {
 	color: #ffffff !important;
 	background-color: #2b7da3 !important;
 }

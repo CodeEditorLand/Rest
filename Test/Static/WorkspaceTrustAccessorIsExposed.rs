@@ -11,6 +11,7 @@ pub fn Fn() {
 		Accessor.contains(
 			"import { IWorkspaceTrustManagementService } from \"../../platform/workspace/common/workspaceTrust.js\";"
 		),
+
 		"the accessor imports IWorkspaceTrustManagementService from the canonical upstream module"
 	);
 

@@ -9,9 +9,11 @@ pub fn Fn() {
 
 	let Text = match Rewrite::Resource::Worker::Fn(
 		Source,
+
 		"vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js",
 	)
 	.expect("the module parses")
+
 	{
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 

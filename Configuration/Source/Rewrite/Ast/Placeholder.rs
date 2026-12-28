@@ -24,8 +24,8 @@
 //!
 //! ## Limits
 //!
-//! - CommonJS TypeScript is tried first so a fragment with a top-level
-//!   `return` keeps parsing; the module retry runs only when that parse fails.
+//! - CommonJS TypeScript is tried first so a fragment with a top-level `return`
+//!   keeps parsing; the module retry runs only when that parse fails.
 //! - Replacements are simultaneous over the original spans; a value that itself
 //!   contains another placeholder token is not expanded again.
 //! - Not a source rewriter for arbitrary user code: `Values` is the template's
@@ -45,10 +45,12 @@ pub(crate) fn Fn(Text:&str, Values:&[(&str, &str)]) -> String {
 /// substitute.
 pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
 	match Substitute(Text, Values, true) {
-		Ok((Next, Header)) => match Header {
-			Some(Start) => Next.get(Start..).unwrap_or(&Next).to_string(),
+		Ok((Next, Header)) => {
+			match Header {
+				Some(Start) => Next.get(Start..).unwrap_or(&Next).to_string(),
 
-			None => String::new(),
+				None => String::new(),
+			}
 		},
 
 		Err(_) => Text.trim_start().to_string(),
@@ -60,7 +62,9 @@ pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
 /// `import.meta`).
 fn Substitute(
 	Text:&str,
+
 	Values:&[(&str, &str)],
+
 	Strip_Header:bool,
 ) -> Result<(String, Option<usize>), Fault> {
 	match Render(Text, Values, "template.cts", Strip_Header) {
@@ -75,8 +79,11 @@ fn Substitute(
 /// Run one placeholder pass with `FilePath`'s TypeScript source type.
 fn Render(
 	Text:&str,
+
 	Values:&[(&str, &str)],
+
 	FilePath:&str,
+
 	Strip_Header:bool,
 ) -> Result<(String, Option<usize>), Fault> {
 	let mut Header:Option<usize> = None;
@@ -286,6 +293,7 @@ enum Literal {
 impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 	fn visit_program(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'ast>,
 	) {
 		for Each in &It.comments {
@@ -313,6 +321,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 
 	fn visit_identifier_name(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::IdentifierName<'ast>,
 	) {
 		let Span = It.span;
@@ -336,6 +345,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 
 	fn visit_string_literal(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'ast>,
 	) {
 		let Span = It.span;
@@ -355,6 +365,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 
 	fn visit_reg_exp_literal(
 		&mut self,
+
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::RegExpLiteral<'ast>,
 	) {
 		let Span = It.span;

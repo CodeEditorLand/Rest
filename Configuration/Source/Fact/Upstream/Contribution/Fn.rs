@@ -26,10 +26,10 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	let Source = Source::Fn(Editor)?;
 
 	let mut Out = json!({
-		"Schema": "Land.VSCodeContributions/1",
-		"Scanned": Scanned,
-		"Skipped": Skipped,
 		"Extensions": Extensions,
+		"Scanned": Scanned,
+		"Schema": "Land.VSCodeContributions/1",
+		"Skipped": Skipped,
 	});
 
 	if let (Some(Target), Some(Fields)) =

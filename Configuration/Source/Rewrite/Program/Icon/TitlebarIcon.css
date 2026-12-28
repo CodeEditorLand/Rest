@@ -13,16 +13,32 @@
  * left to upstream so the anchor stays draggable.
  */
 
-.monaco-workbench.vs-dark .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon),
-.monaco-workbench.hc-black .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
+.monaco-workbench.vs-dark
+	.part.titlebar
+	> .titlebar-container
+	> .titlebar-left
+	> .window-appicon:not(.codicon),
+.monaco-workbench.hc-black
+	.part.titlebar
+	> .titlebar-container
+	> .titlebar-left
+	> .window-appicon:not(.codicon) {
 	background-image: url("./titlebar-application-icon-dark.svg");
 	background-repeat: no-repeat;
 	background-position: center center;
 	background-size: 16px;
 }
 
-.monaco-workbench.vs .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon),
-.monaco-workbench.hc-light .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
+.monaco-workbench.vs
+	.part.titlebar
+	> .titlebar-container
+	> .titlebar-left
+	> .window-appicon:not(.codicon),
+.monaco-workbench.hc-light
+	.part.titlebar
+	> .titlebar-container
+	> .titlebar-left
+	> .window-appicon:not(.codicon) {
 	background-image: url("./titlebar-application-icon-light.svg");
 	background-repeat: no-repeat;
 	background-position: center center;
