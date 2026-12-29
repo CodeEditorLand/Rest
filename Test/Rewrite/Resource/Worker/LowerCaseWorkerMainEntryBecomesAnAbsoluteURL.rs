@@ -2,10 +2,10 @@
 /// `FileAccess.asBrowserUri` rewrites.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Worker::Fn(
 		concat!(
 		"const Bundler = new URL(\"../../../api/worker/textMateTokenizationWorker.workerMain.ts?esm\", import.meta.url);\n",
+
 		"const Descriptor = FileAccess.asBrowserUri(\"vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.workerMain.js\");\n",
 	),
 

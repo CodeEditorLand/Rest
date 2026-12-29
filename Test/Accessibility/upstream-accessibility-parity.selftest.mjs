@@ -137,17 +137,23 @@ function relativeLuminance(color) {
 function contrastRatio(first, second) {
 	const firstLuminance = relativeLuminance(first);
 	const secondLuminance = relativeLuminance(second);
-	return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
+	return (
+		(Math.max(firstLuminance, secondLuminance) + 0.05) /
+		(Math.min(firstLuminance, secondLuminance) + 0.05)
+	);
 }
 function mixHex(foreground, background, foregroundWeight) {
 	const foregroundChannels = parseHex(foreground);
 	const backgroundChannels = parseHex(background);
-	return `#${foregroundChannels.map((channel, index) =>
-		Math.round(
-			channel * foregroundWeight +
-				backgroundChannels[index] * (1 - foregroundWeight),
-		),
-	).map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+	return `#${foregroundChannels
+		.map((channel, index) =>
+			Math.round(
+				channel * foregroundWeight +
+					backgroundChannels[index] * (1 - foregroundWeight),
+			),
+		)
+		.map((channel) => channel.toString(16).padStart(2, "0"))
+		.join("")}`;
 }
 
 const darkTheme = parseJSONC(readText(`${themeRoot}/2026-dark.json`));
@@ -215,7 +221,8 @@ const interactivityCss = readText(
 );
 
 const rules = ((css) => {
-	return css.replace(/\/\*[\s\S]*?\*\//g, "")
+	return css
+		.replace(/\/\*[\s\S]*?\*\//g, "")
 		.split("}")
 		.map((block) => block.trim())
 		.filter((block) => block.includes("{"))
@@ -245,8 +252,8 @@ check(
 	() => {
 		assert.ok(
 			findRule(
-			"html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels",
-		).declarations.includes(
+				"html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels",
+			).declarations.includes(
 				"color: var(--vscode-foreground) !important",
 			),
 		);

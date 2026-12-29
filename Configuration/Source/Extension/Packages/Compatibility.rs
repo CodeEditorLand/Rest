@@ -31,8 +31,6 @@
 //!   second installed distribution; the implementation stays the installed
 //!   `0.9.x` reporter.
 
-
-
 /// Write the per-extension compatibility facades for the staged built-ins.
 ///
 /// # Errors
@@ -85,23 +83,27 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	Copy_Directory(&Installed, &Target.join("vendor"))?;
 
-	std::fs::write(Target.join("package.json"), { let Eliminated: &str = include_str!("Compatibility/Manifest.json"); Eliminated }).map_err(
-		|Cause| {
-			anyhow::anyhow!(
-				"write compatibility manifest {}: {Cause}",
-				Target.join("package.json").display()
-			)
-		},
-	)?;
+	std::fs::write(Target.join("package.json"), {
+		let Eliminated:&str = include_str!("Compatibility/Manifest.json");
+		Eliminated
+	})
+	.map_err(|Cause| {
+		anyhow::anyhow!(
+			"write compatibility manifest {}: {Cause}",
+			Target.join("package.json").display()
+		)
+	})?;
 
-	std::fs::write(Target.join("index.cjs"), { let Eliminated: &str = include_str!("Compatibility/Telemetry.cjs"); Eliminated }).map_err(
-		|Cause| {
-			anyhow::anyhow!(
-				"write compatibility facade {}: {Cause}",
-				Target.join("index.cjs").display()
-			)
-		},
-	)?;
+	std::fs::write(Target.join("index.cjs"), {
+		let Eliminated:&str = include_str!("Compatibility/Telemetry.cjs");
+		Eliminated
+	})
+	.map_err(|Cause| {
+		anyhow::anyhow!(
+			"write compatibility facade {}: {Cause}",
+			Target.join("index.cjs").display()
+		)
+	})?;
 
 	println!(
 		"extensions	telemetry compatibility facade -> {}",
@@ -184,13 +186,15 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 				)
 			})?;
 		} else if File_Type.is_symlink() {
-
-			if std::fs::metadata(&Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"follow installed telemetry symlink {}: {Cause}",
-					Path.display()
-				)
-			})?.is_dir() {
+			if std::fs::metadata(&Path)
+				.map_err(|Cause| {
+					anyhow::anyhow!(
+						"follow installed telemetry symlink {}: {Cause}",
+						Path.display()
+					)
+				})?
+				.is_dir()
+			{
 				Copy_Directory(&Path, &Target)?;
 			} else {
 				std::fs::copy(&Path, &Target).map_err(|Cause| {

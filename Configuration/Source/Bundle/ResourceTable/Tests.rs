@@ -181,7 +181,6 @@ fn host_rows_build_a_validated_table() {
 		Row.Destination == "index.html" && Row.Mode == Mode::Embed
 	}));
 
-
 	assert!(Collect::From_Host("Tauri-Server").Rows.iter().any(|Row| {
 		Row.Destination == "Server/Target/Microsoft/VSCode/serve.js"
 	}));
@@ -316,8 +315,13 @@ fn materializer_writes_skips_and_renders_constants() {
 
 	let Destination = Root.join("dest");
 
-
-	assert_eq!(Materialize::Fn(&Table, &Source, &Destination).expect("materialize").len(), 2, "only file-backed rows are copied");
+	assert_eq!(
+		Materialize::Fn(&Table, &Source, &Destination)
+			.expect("materialize")
+			.len(),
+		2,
+		"only file-backed rows are copied"
+	);
 
 	assert_eq!(
 		std::fs::read(Destination.join("Static/Application/product.json"))
@@ -325,10 +329,9 @@ fn materializer_writes_skips_and_renders_constants() {
 		b"{\"name\":\"Land\"}"
 	);
 
-
 	assert!(
 		Materialize::Fn(&Table, &Source, &Destination)
-		.expect("materialize again")
+			.expect("materialize again")
 			.iter()
 			.all(|Each| matches!(Each, Materialize::Outcome::Skipped { .. }))
 	);
@@ -387,7 +390,6 @@ fn write_and_read_round_trip() {
 	let Second = std::fs::metadata(&At).expect("stat").modified().ok();
 
 	assert_eq!(First, Second, "unchanged table must not rewrite the file");
-
 
 	assert_eq!(Read::Fn(&At).expect("read"), Table);
 

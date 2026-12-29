@@ -47,11 +47,10 @@
  * - The oracle runs the same Land-compiled tests as Land's harness; it cannot
  *   by itself separate an upstream test bug from a Land rewrite in the product.
  */
-
+import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -272,7 +271,9 @@ function gitFixtureFiles(upstreamDir, commit) {
 		FIXTURE_PREFIX,
 	]);
 	if (!result.ok) {
-		throw new OracleError(`cannot list pinned fixtures: ${result.error?.message ?? short(String(result.stderr ?? ""))}`);
+		throw new OracleError(
+			`cannot list pinned fixtures: ${result.error?.message ?? short(String(result.stderr ?? ""))}`,
+		);
 	}
 	return String(result.stdout)
 		.split("\0")
@@ -360,21 +361,23 @@ export function readUpstreamState(upstreamDir) {
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter(Boolean);
-		const pinState = validateUpstreamPins(JSON.parse(
-			gitShowBuffer(upstreamDir, state.commit, "package.json").toString(
-				"utf8",
+		const pinState = validateUpstreamPins(
+			JSON.parse(
+				gitShowBuffer(
+					upstreamDir,
+					state.commit,
+					"package.json",
+				).toString("utf8"),
 			),
-		), JSON.parse(
-			gitShowBuffer(
-				upstreamDir,
-				state.commit,
-				"remote/package.json",
-			).toString("utf8"),
-		), gitShowBuffer(
-			upstreamDir,
-			state.commit,
-			".nvmrc",
-		).toString("utf8"));
+			JSON.parse(
+				gitShowBuffer(
+					upstreamDir,
+					state.commit,
+					"remote/package.json",
+				).toString("utf8"),
+			),
+			gitShowBuffer(upstreamDir, state.commit, ".nvmrc").toString("utf8"),
+		);
 		state.pins = pinState.pins;
 		errors.push(...pinState.errors);
 		for (const rel of RUNNER_FILES) {
@@ -449,11 +452,9 @@ export function inspectInstall(paths, platform = process.platform) {
 	const wrong = [];
 	for (const [name, expected] of Object.entries(ORACLE_DEPENDENCIES)) {
 		try {
-			const version = readJSON(path.join(
-			nodeModules,
-			...name.split("/"),
-			"package.json",
-		)).version;
+			const version = readJSON(
+				path.join(nodeModules, ...name.split("/"), "package.json"),
+			).version;
 			if (version !== expected) {
 				wrong.push(`${name}@${version} (expected ${expected})`);
 			}
@@ -903,11 +904,16 @@ export function buildRunList(manifestOrText, source = "<manifest>") {
 // ---------------------------------------------------------------------------
 
 export function canonicalErrorMessage(message) {
-	return (String(message ?? "")
+	return (
+		String(message ?? "")
 			.replace(/\r/g, "")
 			.split("\n")
 			.map((line) => line.trim())
-			.find(Boolean) ?? "").replace(/\\/g, "/").replace(/\s+/g, " ").trim();
+			.find(Boolean) ?? ""
+	)
+		.replace(/\\/g, "/")
+		.replace(/\s+/g, " ")
+		.trim();
 }
 
 export function normalizeError(error) {
@@ -1109,11 +1115,17 @@ export function normalizeOracleReport(
 			return;
 		}
 		addCase(
-			getModule(moduleFromFile(entry.file, { landOut, oracleRoot }) ?? "(unknown)"),
+			getModule(
+				moduleFromFile(entry.file, { landOut, oracleRoot }) ??
+					"(unknown)",
+			),
 			state,
 			String(
-			entry.fullTitle || entry.full_title || entry.title || "(untitled)",
-		),
+				entry.fullTitle ||
+					entry.full_title ||
+					entry.title ||
+					"(untitled)",
+			),
 			entry.title,
 			entry.err ?? entry.error,
 			entry.duration,
@@ -1192,12 +1204,14 @@ export function normalizeLandReports(input) {
 				record,
 				"failed",
 				String(
-				failure.full_title ??
-					failure.fullTitle ??
-					([failure.suite, failure.title].filter(Boolean).join(" ") ||
-						failure.title ||
-						"(failure)"),
-			),
+					failure.full_title ??
+						failure.fullTitle ??
+						([failure.suite, failure.title]
+							.filter(Boolean)
+							.join(" ") ||
+							failure.title ||
+							"(failure)"),
+				),
 				failure.title,
 				failure.error ?? {
 					code: failure.code,
@@ -1217,9 +1231,11 @@ export function normalizeLandReports(input) {
 		} else {
 			finalizeModule(record);
 		}
-		if (reports.find(
-			(entry) => normalizeModuleID(entry.module) === moduleID,
-		)?.state === "not_applicable") {
+		if (
+			reports.find(
+				(entry) => normalizeModuleID(entry.module) === moduleID,
+			)?.state === "not_applicable"
+		) {
 			record.state = "not_applicable";
 		}
 		record.cases.sort((a, b) => a.key.localeCompare(b.key));
@@ -1287,19 +1303,16 @@ function classifyModule(oracleRecord, landRecord) {
 	const lFail = isFailed(landRecord);
 	if (oFail && lFail) {
 		return ((a, b) => {
-	if (a.size !== b.size) {
-		return false;
-	}
-	for (const value of a) {
-		if (!b.has(value)) {
-			return false;
-		}
-	}
-	return true;
-})(
-			failureSignatureSet(oracleRecord),
-			failureSignatureSet(landRecord),
-		)
+			if (a.size !== b.size) {
+				return false;
+			}
+			for (const value of a) {
+				if (!b.has(value)) {
+					return false;
+				}
+			}
+			return true;
+		})(failureSignatureSet(oracleRecord), failureSignatureSet(landRecord))
 			? {
 					category: "shared-candidate",
 					reason: "both arms fail the same test(s) with the same error signature",
@@ -1321,7 +1334,11 @@ function classifyModule(oracleRecord, landRecord) {
 			reason: "oracle fails, Land passes; likely oracle environment/dependency gap or Land masking",
 		};
 	}
-	if ((oracleRecord.state === "pending" || oracleRecord.pending > 0) !== (landRecord.state === "pending" || landRecord.pending > 0) || oracleRecord.pending !== landRecord.pending) {
+	if (
+		(oracleRecord.state === "pending" || oracleRecord.pending > 0) !==
+			(landRecord.state === "pending" || landRecord.pending > 0) ||
+		oracleRecord.pending !== landRecord.pending
+	) {
 		return {
 			category: "filter-or-support",
 			reason: "pending/skip counts differ between arms",
@@ -1647,31 +1664,35 @@ export function stageOracleRoot({
 	}
 	const warnings = [...land.warnings];
 	((rootDir, oracleRoot) => {
-	const relative = path.relative(oracleRoot, rootDir);
-	if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-		throw new OracleError(
-			`refusing to remove ${rootDir}: not inside ${oracleRoot}`,
-		);
-	}
-	if (!fs.existsSync(rootDir)) {
-		return;
-	}
-	for (const name of ["out", "node_modules"]) {
-		const link = path.join(rootDir, name);
-		try {
-			if (fs.lstatSync(link).isSymbolicLink()) {
-				try {
-					fs.unlinkSync(link);
-				} catch {
-					fs.rmdirSync(link);
-				}
-			}
-		} catch {
-			// Missing links are fine; a real directory is removed with rootDir below.
+		const relative = path.relative(oracleRoot, rootDir);
+		if (
+			!relative ||
+			relative.startsWith("..") ||
+			path.isAbsolute(relative)
+		) {
+			throw new OracleError(
+				`refusing to remove ${rootDir}: not inside ${oracleRoot}`,
+			);
 		}
-	}
-	fs.rmSync(rootDir, { force: true, recursive: true });
-})(paths.rootDir, paths.oracleRoot);
+		if (!fs.existsSync(rootDir)) {
+			return;
+		}
+		for (const name of ["out", "node_modules"]) {
+			const link = path.join(rootDir, name);
+			try {
+				if (fs.lstatSync(link).isSymbolicLink()) {
+					try {
+						fs.unlinkSync(link);
+					} catch {
+						fs.rmdirSync(link);
+					}
+				}
+			} catch {
+				// Missing links are fine; a real directory is removed with rootDir below.
+			}
+		}
+		fs.rmSync(rootDir, { force: true, recursive: true });
+	})(paths.rootDir, paths.oracleRoot);
 	fs.mkdirSync(paths.rootDir, { recursive: true });
 	const runnerHashes = {};
 	for (const rel of [...RUNNER_FILES, ...upstream.fixtures]) {
@@ -1903,7 +1924,8 @@ export function runOracle({
 			.readFileSync(runListPath, "utf8")
 			.split(/\r?\n/)
 			.map((line) => line.trim())
-			.filter(Boolean).map((line) => normalizeModuleID(line));
+			.filter(Boolean)
+			.map((line) => normalizeModuleID(line));
 	} else {
 		runListPath = paths.runListPath;
 		if (!fs.existsSync(runListPath)) {
@@ -2128,147 +2150,157 @@ function parseCLI(argv) {
 	return { command, options };
 }
 
-if ((() => {
-	try {
-		return (
-			fs.realpathSync(process.argv[1]) ===
-			fs.realpathSync(fileURLToPath(import.meta.url))
-		);
-	} catch {
-		return false;
-	}
-})()) {
+if (
+	(() => {
+		try {
+			return (
+				fs.realpathSync(process.argv[1]) ===
+				fs.realpathSync(fileURLToPath(import.meta.url))
+			);
+		} catch {
+			return false;
+		}
+	})()
+) {
 	process.exitCode = ((argv) => {
-	if (!isOracleEnabled(process.env)) {
-		console.error(
-			`Refusing to run the Electron oracle: ${GATE_VARIABLE} is not truthy. Set ${GATE_VARIABLE}=1 explicitly; normal product/test builds must leave it unset.`,
-		);
-		return 2;
-	}
-	if (argv[0] === "--help" || argv[0] === "-h") {
-		console.log(usage());
-		return 0;
-	}
-	let parsed;
-	try {
-		parsed = parseCLI(argv);
-	} catch (error) {
-		console.error(`ElectronOracle: ${error.message}\n${usage()}`);
-		return 2;
-	}
-	const { command, options } = parsed;
-	if (options.help || command === "help" || command === undefined) {
-		console.log(usage());
-		return options.help || command === "help" ? 0 : 2;
-	}
-	try {
-		if (command === "check") {
-			const result = checkPrerequisites({ landOut: options["land-out"] });
-			if (options.json) {
-				console.log(JSON.stringify(result, null, 2));
-			} else {
-				console.log(
-					`Electron oracle check: ${result.ok ? "READY" : "NOT READY"}`,
-				);
-				for (const issue of result.issues) {
-					console.log(`  [missing] ${issue.code}: ${issue.message}`);
-				}
-				for (const warning of result.warnings) {
+		if (!isOracleEnabled(process.env)) {
+			console.error(
+				`Refusing to run the Electron oracle: ${GATE_VARIABLE} is not truthy. Set ${GATE_VARIABLE}=1 explicitly; normal product/test builds must leave it unset.`,
+			);
+			return 2;
+		}
+		if (argv[0] === "--help" || argv[0] === "-h") {
+			console.log(usage());
+			return 0;
+		}
+		let parsed;
+		try {
+			parsed = parseCLI(argv);
+		} catch (error) {
+			console.error(`ElectronOracle: ${error.message}\n${usage()}`);
+			return 2;
+		}
+		const { command, options } = parsed;
+		if (options.help || command === "help" || command === undefined) {
+			console.log(usage());
+			return options.help || command === "help" ? 0 : 2;
+		}
+		try {
+			if (command === "check") {
+				const result = checkPrerequisites({
+					landOut: options["land-out"],
+				});
+				if (options.json) {
+					console.log(JSON.stringify(result, null, 2));
+				} else {
 					console.log(
-						`  [warning] ${warning.code}: ${warning.message}`,
+						`Electron oracle check: ${result.ok ? "READY" : "NOT READY"}`,
+					);
+					for (const issue of result.issues) {
+						console.log(
+							`  [missing] ${issue.code}: ${issue.message}`,
+						);
+					}
+					for (const warning of result.warnings) {
+						console.log(
+							`  [warning] ${warning.code}: ${warning.message}`,
+						);
+					}
+					const info = result.info;
+					console.log(
+						`  upstream ${info.upstream.commit ? info.upstream.commit.slice(0, 12) : "absent"}; runner files ${info.upstream.runnerFiles}; fixtures ${info.upstream.fixtures}`,
+					);
+					console.log(
+						`  install ${info.install.ok ? "ready" : "not ready"}; Land out ${info.land.outDir ?? "absent"}; modules ${info.land.modules}`,
+					);
+					console.log(
+						`  staged ${info.staged ? `${info.staged.modules} module(s), out ${info.staged.outMode}` : "no"}`,
 					);
 				}
-				const info = result.info;
-				console.log(
-					`  upstream ${info.upstream.commit ? info.upstream.commit.slice(0, 12) : "absent"}; runner files ${info.upstream.runnerFiles}; fixtures ${info.upstream.fixtures}`,
-				);
-				console.log(
-					`  install ${info.install.ok ? "ready" : "not ready"}; Land out ${info.land.outDir ?? "absent"}; modules ${info.land.modules}`,
-				);
-				console.log(
-					`  staged ${info.staged ? `${info.staged.modules} module(s), out ${info.staged.outMode}` : "no"}`,
-				);
+				return result.ok ? 0 : 1;
 			}
-			return result.ok ? 0 : 1;
-		}
-		if (command === "install") {
-			const result = installOracle({
-				dryRun: Boolean(options["dry-run"]),
-				offline: Boolean(options.offline),
-			});
-			if (result.dryRun) {
-				console.log(JSON.stringify(result, null, 2));
-			} else {
-				console.log(
-					`Electron oracle installed at ${result.installDir}; binary ${result.binaryPath}`,
-				);
+			if (command === "install") {
+				const result = installOracle({
+					dryRun: Boolean(options["dry-run"]),
+					offline: Boolean(options.offline),
+				});
+				if (result.dryRun) {
+					console.log(JSON.stringify(result, null, 2));
+				} else {
+					console.log(
+						`Electron oracle installed at ${result.installDir}; binary ${result.binaryPath}`,
+					);
+				}
+				return 0;
 			}
-			return 0;
-		}
-		if (command === "stage") {
-			const receipt = stageOracleRoot({
-				copyOut: Boolean(options["copy-out"]),
-				landOut: options["land-out"],
-			});
-			console.log(
-				`Electron oracle staged at ${oraclePaths().rootDir}: ${receipt.modules.length} module(s), out ${receipt.outMode}, upstream ${receipt.upstreamCommit.slice(0, 12)}`,
+			if (command === "stage") {
+				const receipt = stageOracleRoot({
+					copyOut: Boolean(options["copy-out"]),
+					landOut: options["land-out"],
+				});
+				console.log(
+					`Electron oracle staged at ${oraclePaths().rootDir}: ${receipt.modules.length} module(s), out ${receipt.outMode}, upstream ${receipt.upstreamCommit.slice(0, 12)}`,
+				);
+				for (const warning of receipt.warnings) {
+					console.log(`  warning: ${warning}`);
+				}
+				return 0;
+			}
+			if (command === "run") {
+				const result = runOracle({
+					grep: options.grep,
+					manifest: options.manifest,
+					runlist: options.runlist,
+					timeout: options.timeout,
+				});
+				const diff = result.normalized;
+				const failures = Object.values(diff.modules).reduce(
+					(sum, record) => sum + record.failed,
+					0,
+				);
+				console.log(
+					`Electron oracle run: exit ${result.exitCode}; ${Object.keys(diff.modules).length} module(s), ${failures} failure(s); normalized report ${result.meta.normalizedReportPath}`,
+				);
+				return result.exitCode === 0 ? 0 : 1;
+			}
+			if (command === "diff") {
+				if (!options.oracle || !options.land) {
+					throw new OracleError(
+						"diff requires --oracle <oracle.json> and --land <land-report.json|ndjson>",
+					);
+				}
+				const manifestModules = options.manifest
+					? readManifestFile(options.manifest).modules.map(
+							(entry) => entry.module,
+						)
+					: [];
+				const result = diffReports(
+					loadOracleReport(options.oracle, {
+						landOut: options["land-out"],
+						manifestModules,
+					}),
+					loadLandReport(options.land),
+					{ manifestModules },
+				);
+				if (options.out) {
+					writeJSON(options.out, result);
+				}
+				if (options.json) {
+					console.log(JSON.stringify(result, null, 2));
+				} else {
+					printSummary(result);
+				}
+				return 0;
+			}
+			console.error(
+				`ElectronOracle: unknown subcommand ${JSON.stringify(command)}\n${usage()}`,
 			);
-			for (const warning of receipt.warnings) {
-				console.log(`  warning: ${warning}`);
-			}
-			return 0;
+			return 2;
+		} catch (error) {
+			console.error(`ElectronOracle: ${error.message}`);
+			return 1;
 		}
-		if (command === "run") {
-			const result = runOracle({
-				grep: options.grep,
-				manifest: options.manifest,
-				runlist: options.runlist,
-				timeout: options.timeout,
-			});
-			const diff = result.normalized;
-			const failures = Object.values(diff.modules).reduce(
-				(sum, record) => sum + record.failed,
-				0,
-			);
-			console.log(
-				`Electron oracle run: exit ${result.exitCode}; ${Object.keys(diff.modules).length} module(s), ${failures} failure(s); normalized report ${result.meta.normalizedReportPath}`,
-			);
-			return result.exitCode === 0 ? 0 : 1;
-		}
-		if (command === "diff") {
-			if (!options.oracle || !options.land) {
-				throw new OracleError(
-					"diff requires --oracle <oracle.json> and --land <land-report.json|ndjson>",
-				);
-			}
-			const manifestModules = options.manifest
-				? readManifestFile(options.manifest).modules.map(
-						(entry) => entry.module,
-					)
-				: [];
-			const result = diffReports(loadOracleReport(options.oracle, {
-				landOut: options["land-out"],
-				manifestModules,
-			}), loadLandReport(options.land), { manifestModules });
-			if (options.out) {
-				writeJSON(options.out, result);
-			}
-			if (options.json) {
-				console.log(JSON.stringify(result, null, 2));
-			} else {
-				printSummary(result);
-			}
-			return 0;
-		}
-		console.error(
-			`ElectronOracle: unknown subcommand ${JSON.stringify(command)}\n${usage()}`,
-		);
-		return 2;
-	} catch (error) {
-		console.error(`ElectronOracle: ${error.message}`);
-		return 1;
-	}
-})(process.argv.slice(2));
+	})(process.argv.slice(2));
 }
 
 export { DEFAULT_REPO_ROOT };

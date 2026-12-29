@@ -37,7 +37,6 @@ pub fn Fn(
 		})
 		.collect();
 
-
 	Store::Upstream::TauriConfig::Write(Store_Path, &Typed)?;
 
 	Ok(Typed.len())

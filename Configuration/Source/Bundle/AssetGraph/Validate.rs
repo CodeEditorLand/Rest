@@ -45,8 +45,9 @@ pub fn Fn(Graph:&Graph, Required:&[&str]) -> Result<()> {
 			bail!("asset graph path `{}` is not root-relative", Node.Path);
 		}
 
-
-		if let Some(Previous) = Seen.insert(Node.Path.to_ascii_lowercase(), Node.Path.as_str()) {
+		if let Some(Previous) =
+			Seen.insert(Node.Path.to_ascii_lowercase(), Node.Path.as_str())
+		{
 			bail!(
 				"asset graph duplicate path `{}` collides with `{Previous}`",
 				Node.Path

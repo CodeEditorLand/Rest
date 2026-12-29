@@ -582,7 +582,6 @@ pub fn Fn(
 
 	let Compiler = Compiler::Struct::Fn(Extension_Config.clone());
 
-
 	let Pool = Hosted::Execution::Rayon::Build_Named(
 		super::Jobs::Fn(),
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,
@@ -923,18 +922,18 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 
 /// The output path relative to a compile output root.
 fn Output_Relative(Relative:&str) -> Option<String> {
+	let Compiled =
+		match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
+			"ts" | "tsx" => "js",
 
-	let Compiled = match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
-		"ts" | "tsx" => "js",
+			"mts" => "mjs",
 
-		"mts" => "mjs",
+			"cts" => "cjs",
 
-		"cts" => "cjs",
-
-		_ => {
-			return None;
-		},
-	};
+			_ => {
+				return None;
+			},
+		};
 
 	Some(
 		Path::new(Relative)
@@ -1354,7 +1353,6 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	let mut Stale = false;
 
 	for File in &Files {
-
 		if Has_Esm_Syntax(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
@@ -1387,13 +1385,14 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	let mut Entries:Vec<PathBuf> = Vec::new();
 
 	for File in &Files {
-
-		Entries.push(Out_Plain.join(File.strip_prefix(Out).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test extension: relative path {}: {Cause}",
-				File.display()
-			)
-		})?));
+		Entries.push(Out_Plain.join(File.strip_prefix(Out).map_err(
+			|Cause| {
+				anyhow::anyhow!(
+					"test extension: relative path {}: {Cause}",
+					File.display()
+				)
+			},
+		)?));
 	}
 
 	let Temp = std::env::temp_dir().join(format!(
@@ -1417,52 +1416,52 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		External.push((*Pattern).to_string());
 	}
 
+	if let Err(Cause) =
+		crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
+			Alias:Vec::new(),
 
-	if let Err(Cause) = crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
-		Alias:Vec::new(),
+			Banner:None,
 
-		Banner:None,
+			CWD:Some(Out_Plain.to_path_buf()),
 
-		CWD:Some(Out_Plain.to_path_buf()),
+			CodeSplitting:None,
 
-		CodeSplitting:None,
+			Define:Vec::new(),
 
-		Define:Vec::new(),
+			Entries,
 
-		Entries,
+			EntryFileNames:None,
 
-		EntryFileNames:None,
+			EntryNames:Vec::new(),
 
-		EntryNames:Vec::new(),
+			External,
 
-		External,
+			ExternalBare:true,
 
-		ExternalBare:true,
+			Format:Some(rolldown::OutputFormat::Cjs),
 
-		Format:Some(rolldown::OutputFormat::Cjs),
+			KeepNames:false,
 
-		KeepNames:false,
+			Minify:false,
 
-		Minify:false,
+			ModuleTypes:Vec::new(),
 
-		ModuleTypes:Vec::new(),
+			OutDir:Some(Temp.clone()),
 
-		OutDir:Some(Temp.clone()),
+			OutFile:None,
 
-		OutFile:None,
+			Platform:Some(rolldown::Platform::Node),
 
-		Platform:Some(rolldown::Platform::Node),
+			PreserveModules:true,
 
-		PreserveModules:true,
+			PreserveModulesRoot:Some(Out_Plain.to_string_lossy().into_owned()),
 
-		PreserveModulesRoot:Some(Out_Plain.to_string_lossy().into_owned()),
+			SourceMap:None,
 
-		SourceMap:None,
+			Target:None,
 
-		Target:None,
-
-		TreeShaking:false,
-	}) {
+			TreeShaking:false,
+		}) {
 		let _ = std::fs::remove_dir_all(&Temp);
 
 		return Err(anyhow::anyhow!(
@@ -1529,7 +1528,6 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	}
 
 	for File in &Final_Files {
-
 		if Has_Esm_Syntax(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
@@ -1585,13 +1583,14 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 			continue;
 		}
 
-
-		std::fs::write(&File, format!("\"use strict\";\n{Text}")).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test extension: cannot write {}: {Cause}",
-				File.display()
-			)
-		})?;
+		std::fs::write(&File, format!("\"use strict\";\n{Text}")).map_err(
+			|Cause| {
+				anyhow::anyhow!(
+					"test extension: cannot write {}: {Cause}",
+					File.display()
+				)
+			},
+		)?;
 	}
 
 	Ok(())

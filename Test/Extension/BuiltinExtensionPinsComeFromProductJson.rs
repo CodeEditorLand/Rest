@@ -41,24 +41,22 @@ pub fn Fn() {
 
 	assert!(Pins[1].Metadata.is_none());
 
-
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Gallery::URL::Fn(
-		"https://open-vsx.org/api",
-		&Pins[0],
-	)
-	.expect("open vsx url"),
+			"https://open-vsx.org/api",
+			&Pins[0],
+		)
+		.expect("open vsx url"),
 		"https://open-vsx.org/api/ms-vscode/js-debug/1.151.0/file/\
 		 ms-vscode.js-debug-1.151.0.vsix"
 	);
 
-
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Gallery::URL::Fn(
-		"https://marketplace.visualstudio.com/_apis/public/gallery",
-		&Pins[0],
-	)
-	.expect("marketplace url"),
+			"https://marketplace.visualstudio.com/_apis/public/gallery",
+			&Pins[0],
+		)
+		.expect("marketplace url"),
 		"https://marketplace.visualstudio.com/_apis/public/gallery/\
 		 publishers/ms-vscode/vsextensions/js-debug/1.151.0/vspackage"
 	);

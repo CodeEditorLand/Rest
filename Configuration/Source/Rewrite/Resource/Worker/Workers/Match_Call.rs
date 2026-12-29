@@ -16,7 +16,6 @@ impl<'a> Struct<'a> {
 			return;
 		}
 
-
 		if !(match &Member.object {
 			Expression::Identifier(Each) => Each.name.as_str() == "FileAccess",
 

@@ -398,10 +398,12 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 				Quote == '\'',
 			);
 
-
-			Next = Next.replace(Token, Literal
-				.get(1..Literal.len().saturating_sub(1))
-				.unwrap_or(&Literal));
+			Next = Next.replace(
+				Token,
+				Literal
+					.get(1..Literal.len().saturating_sub(1))
+					.unwrap_or(&Literal),
+			);
 
 			Changed = true;
 		}
@@ -453,129 +455,133 @@ mod tests {
 
 	#[test]
 	fn without_header_drops_leading_comments_and_substitutes_the_body() {
-
-		assert_eq!(Fn_Without_Header(
-			"// @ts-nocheck\n/* __LAND_NAME__ */\nconst a = __LAND_NAME__; /* __LAND_NAME__ */\n",
-			&[("__LAND_NAME__", "Land")],
-		), "const a = Land; /* Land */\n");
+		assert_eq!(
+			Fn_Without_Header(
+				"// @ts-nocheck\n/* __LAND_NAME__ */\nconst a = __LAND_NAME__; /* __LAND_NAME__ */\n",
+				&[("__LAND_NAME__", "Land")],
+			),
+			"const a = Land; /* Land */\n"
+		);
 	}
 
 	#[test]
 	fn without_header_keeps_a_leading_legal_marker_and_substitutes_the_body() {
-
 		assert_eq!(
 			Fn_Without_Header(
-			"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
-			&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
-		),
+				"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
+				&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
+			),
 			"/*! Sequential dynamic import loader */\nconst Imports = [\"./a.js\"];\n"
 		);
 	}
 
 	#[test]
 	fn substitutes_unaliased_reexport_names_and_specifier() {
-
 		assert_eq!(
 			Fn(
-			"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
-			&[
-				("__LAND_ORIGINAL__", "registerSingleton"),
-				("__LAND_SPECIFIER__", "./extensions.js"),
-			],
-		),
+				"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+				&[
+					("__LAND_ORIGINAL__", "registerSingleton"),
+					("__LAND_SPECIFIER__", "./extensions.js"),
+				],
+			),
 			"export { registerSingleton } from \"./extensions.js\";"
 		);
 	}
 
 	#[test]
 	fn substitutes_aliased_and_default_reexports() {
-
 		assert_eq!(
 			Fn(
-			"export { __LAND_REPLACEMENT__ as __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
-			&[
-				("__LAND_REPLACEMENT__", "NewName"),
-				("__LAND_ORIGINAL__", "OldName"),
-				("__LAND_SPECIFIER__", "./provider.js"),
-			],
-		),
+				"export { __LAND_REPLACEMENT__ as __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+				&[
+					("__LAND_REPLACEMENT__", "NewName"),
+					("__LAND_ORIGINAL__", "OldName"),
+					("__LAND_SPECIFIER__", "./provider.js"),
+				],
+			),
 			"export { NewName as OldName } from \"./provider.js\";"
 		);
 
-
-		assert_eq!(Fn(
-			"export { default } from \"__LAND_SPECIFIER__\";",
-			&[("__LAND_SPECIFIER__", "./provider.js")],
-		), "export { default } from \"./provider.js\";");
+		assert_eq!(
+			Fn(
+				"export { default } from \"__LAND_SPECIFIER__\";",
+				&[("__LAND_SPECIFIER__", "./provider.js")],
+			),
+			"export { default } from \"./provider.js\";"
+		);
 	}
 
 	#[test]
 	fn substitutes_every_occurrence_in_literals_and_comments() {
-
 		assert_eq!(
 			Fn(
-			"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
-			&[("__LAND_NAME__", "Land")],
-		),
+				"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
+				&[("__LAND_NAME__", "Land")],
+			),
 			"/* Land */\nconst a = \"Land-Land\";\nconst b = Land + Land;\n"
 		);
 	}
 
 	#[test]
 	fn substitutes_template_literal_quasis_with_expressions() {
-
-		assert_eq!(Fn(
-			"const a = `pre __LAND_X__ ${value} post __LAND_X__`;",
-			&[("__LAND_X__", "A${B}")],
-		), "const a = `pre A\\${B} ${value} post A\\${B}`;");
+		assert_eq!(
+			Fn(
+				"const a = `pre __LAND_X__ ${value} post __LAND_X__`;",
+				&[("__LAND_X__", "A${B}")],
+			),
+			"const a = `pre A\\${B} ${value} post A\\${B}`;"
+		);
 	}
 
 	#[test]
 	fn substitutes_regex_pattern_tokens() {
-
 		assert_eq!(
 			Fn(
-			"const r = /__LAND_SCHEME__\\/__LAND_PATH__/g;",
-			&[
-				("__LAND_SCHEME__", "vscode-file://vscode-app/"),
-				("__LAND_PATH__", "Static/Application/"),
-			],
-		),
+				"const r = /__LAND_SCHEME__\\/__LAND_PATH__/g;",
+				&[
+					("__LAND_SCHEME__", "vscode-file://vscode-app/"),
+					("__LAND_PATH__", "Static/Application/"),
+				],
+			),
 			"const r = /vscode-file:\\/\\/vscode-app\\/\\/Static\\/Application\\//g;"
 		);
 	}
 
 	#[test]
 	fn substitutes_top_level_await_in_a_module_fragment() {
-
-		assert_eq!(Fn(
-			"await __LAND_ANCHOR__;\n",
-			&[("__LAND_ANCHOR__", "result.main(configuration)")],
-		), "await result.main(configuration);\n");
+		assert_eq!(
+			Fn(
+				"await __LAND_ANCHOR__;\n",
+				&[("__LAND_ANCHOR__", "result.main(configuration)")],
+			),
+			"await result.main(configuration);\n"
+		);
 	}
 
 	#[test]
 	fn substitutes_import_meta_and_top_level_await_in_a_module_fragment() {
-
 		assert_eq!(
 			Fn_Without_Header(
-			"// @ts-nocheck\nconst Imports = __LAND_IMPORTS__;\nconst Target = new URL(\"__LAND_PATH__\", import.meta.url);\nawait import(Imports[0]);\n",
-			&[
-				("__LAND_IMPORTS__", "[\"./a.js\"]"),
-				("__LAND_PATH__", "./a.js"),
-			],
-		),
+				"// @ts-nocheck\nconst Imports = __LAND_IMPORTS__;\nconst Target = new URL(\"__LAND_PATH__\", import.meta.url);\nawait import(Imports[0]);\n",
+				&[
+					("__LAND_IMPORTS__", "[\"./a.js\"]"),
+					("__LAND_PATH__", "./a.js"),
+				],
+			),
 			"const Imports = [\"./a.js\"];\nconst Target = new URL(\"./a.js\", import.meta.url);\nawait import(Imports[0]);\n"
 		);
 	}
 
 	#[test]
 	fn keeps_top_level_return_in_a_commonjs_fragment() {
-
-		assert_eq!(Fn(
-			"return __LAND_ANCHOR__;\n",
-			&[("__LAND_ANCHOR__", "result.main(configuration)")],
-		), "return result.main(configuration);\n");
+		assert_eq!(
+			Fn(
+				"return __LAND_ANCHOR__;\n",
+				&[("__LAND_ANCHOR__", "result.main(configuration)")],
+			),
+			"return result.main(configuration);\n"
+		);
 	}
 
 	#[test]

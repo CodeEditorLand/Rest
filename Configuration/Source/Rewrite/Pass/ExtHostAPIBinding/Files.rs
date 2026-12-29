@@ -12,7 +12,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Interceptor_Exists = Interceptor_Path.is_file();
 
-
 	if !Service_Path.is_file() {
 		// Products without the Node extension-host service do not load
 		// CommonJS extension entry points and need no API-binding rewrite.
@@ -51,28 +50,28 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report { Unchanged:2, ..Report::default() };
 	}
 
+	let (Next_Interceptor, Next_Service) = match (
+		match Interceptor_Done {
+			true => Ok(Interceptor_Text),
 
+			false => Rewrite_Interceptor(&Interceptor_Text),
+		},
+		match Service_Done {
+			true => Ok(Service_Text),
 
-	let (Next_Interceptor, Next_Service) =
-		match (match Interceptor_Done {
-		true => Ok(Interceptor_Text),
+			false => Rewrite_Service(&Service_Text),
+		},
+	) {
+		(Ok(A), Ok(B)) => (A, B),
 
-		false => Rewrite_Interceptor(&Interceptor_Text),
-	}, match Service_Done {
-		true => Ok(Service_Text),
+		(Err(A), Err(B)) => {
+			return Report { Refused:vec![A, B], ..Report::default() };
+		},
 
-		false => Rewrite_Service(&Service_Text),
-	}) {
-			(Ok(A), Ok(B)) => (A, B),
-
-			(Err(A), Err(B)) => {
-				return Report { Refused:vec![A, B], ..Report::default() };
-			},
-
-			(Err(A), _) | (_, Err(A)) => {
-				return Report { Refused:vec![A], ..Report::default() };
-			},
-		};
+		(Err(A), _) | (_, Err(A)) => {
+			return Report { Refused:vec![A], ..Report::default() };
+		},
+	};
 
 	let mut Written = Vec::new();
 
@@ -175,10 +174,16 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 	let With_Helpers = Replace_Once(
 		Text,
 		"class VSCodeNodeModuleFactory {",
-		&format!("{}\nclass VSCodeNodeModuleFactory {{", ({ let Eliminated: &str = include_str!("APIBinding.fragment"); Eliminated }).trim_end()),
+		&format!(
+			"{}\nclass VSCodeNodeModuleFactory {{",
+			({
+				let Eliminated:&str = include_str!("APIBinding.fragment");
+				Eliminated
+			})
+			.trim_end()
+		),
 		"VSCodeNodeModuleFactory",
 	)?;
-
 
 	Ok(Mark(Replace_Once(
 		&With_Helpers,
@@ -203,19 +208,21 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 		"CommonJS require",
 	)?;
 
-
 	Ok(Mark(Replace_Once(
 		&With_Require,
 		"\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {",
 		&format!(
 			"{}\n\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {{",
-			({ let Eliminated: &str = include_str!("ReleaseSharedModule.fragment"); Eliminated }).trim_end()
+			({
+				let Eliminated:&str =
+					include_str!("ReleaseSharedModule.fragment");
+				Eliminated
+			})
+			.trim_end()
 		),
 		"_loadCommonJSModule",
 	)?))
 }
-
-
 
 use std::path::{Path, PathBuf};
 

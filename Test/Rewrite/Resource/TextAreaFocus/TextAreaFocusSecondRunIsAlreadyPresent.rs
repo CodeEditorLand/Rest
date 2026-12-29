@@ -1,7 +1,6 @@
 /// A module that already carries the marker is left alone.
 #[test]
 pub fn Fn() {
-
 	match Rewrite::Resource::TextAreaFocus::Fn(concat!(
 		"/* __LAND_TEXTAREA_FOCUS_REFRESH__ */\n",
 		"\tisFocused() {\n",

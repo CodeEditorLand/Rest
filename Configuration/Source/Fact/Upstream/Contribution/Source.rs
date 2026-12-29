@@ -96,10 +96,12 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			continue;
 		}
 
-
-		Files.push((Relative, std::fs::read_to_string(&Path).map_err(|Why| {
-			format!("contribution source {}: {Why}", Path.display())
-		})?));
+		Files.push((
+			Relative,
+			std::fs::read_to_string(&Path).map_err(|Why| {
+				format!("contribution source {}: {Why}", Path.display())
+			})?,
+		));
 	}
 
 	let Known:HashMap<String, usize> = Files
@@ -113,7 +115,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	)?;
 
 	let Dynamic = Re(r#"import\(\s*['"]([^'"]+)['"]\s*\)"#)?;
-
 
 	let mut Reach:BTreeMap<String, u8> = BTreeMap::new();
 
@@ -294,7 +295,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				let Slice = &Mutated[Matched.start()..End];
 
 				if let Some(Captures) = ID.captures(Slice) {
-
 					if let Some(ID) = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())
@@ -321,7 +321,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				let Slice = &Mutated[Matched.start()..End];
 
 				if let Some(Captures) = ID.captures(Slice) {
-
 					if let Some(ID) = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())

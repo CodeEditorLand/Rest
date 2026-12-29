@@ -302,7 +302,6 @@ pub fn Render_With(
 		Manifest["extensions"] = Block.clone();
 	}
 
-
 	Ok((format!("{}\n", serde_json::to_string_pretty(&Manifest)?), Count))
 }
 

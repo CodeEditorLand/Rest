@@ -50,9 +50,7 @@
  */
 
 import { realpathSync } from "node:fs";
-
 import { resolve } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 globalThis._VSCODE_FILE_ROOT = import.meta.dirname + "/out";
@@ -72,8 +70,13 @@ export const Resolve_Server_Arguments = (
 ) => {
 	const Next = Array.isArray(Arguments) ? [...Arguments] : [];
 
-	if ((Is_Smoke_Test_Driver_Enabled(Environment?.Smoke) ||
-		Is_Smoke_Test_Driver_Enabled(Environment?.VSCODE_SMOKE_TEST_DRIVER)) && !Next.includes("--enable-smoke-test-driver")) {
+	if (
+		(Is_Smoke_Test_Driver_Enabled(Environment?.Smoke) ||
+			Is_Smoke_Test_Driver_Enabled(
+				Environment?.VSCODE_SMOKE_TEST_DRIVER,
+			)) &&
+		!Next.includes("--enable-smoke-test-driver")
+	) {
 		Next.push("--enable-smoke-test-driver");
 	}
 

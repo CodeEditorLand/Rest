@@ -41,7 +41,6 @@ impl<'a> Struct<'a> {
 			},
 		};
 
-
 		match R!(Take_Some_Or(Node.arguments.get(1), Each, {
 			return;
 		})) {

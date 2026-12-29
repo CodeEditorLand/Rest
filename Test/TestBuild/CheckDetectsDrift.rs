@@ -125,8 +125,12 @@ pub fn Fn() {
 
 	std::fs::write(&Manifest_At, &Bad_Manifest).expect("tamper manifest");
 
-
-	assert!(!Check::Fn(&Target_Text).expect("tampered manifest check").Problems.is_empty());
+	assert!(
+		!Check::Fn(&Target_Text)
+			.expect("tampered manifest check")
+			.Problems
+			.is_empty()
+	);
 
 	std::fs::write(&Manifest_At, &Manifest_Text).expect("restore manifest");
 

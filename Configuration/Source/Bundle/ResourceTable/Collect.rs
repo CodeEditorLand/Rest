@@ -116,150 +116,157 @@ pub const FRONTEND_ROOTS:&[Frontend_Root] = &[
 
 /// Build the resource table of one materialized asset graph.
 pub fn From_Graph(Graph:&Graph, Host:&str) -> Table {
+	Table::Assemble(
+		Graph
+			.Nodes
+			.iter()
+			.map(|Node| {
+				let (Variant, Kind, MIME, Route) =
+					super::Classify::Fn(&Node.Path);
 
-	Table::Assemble(Graph
-		.Nodes
-		.iter()
-		.map(|Node| {
-			let (Variant, Kind, MIME, Route) = super::Classify::Fn(&Node.Path);
+				Row {
+					Host:Host.to_string(),
 
-			Row {
-				Host:Host.to_string(),
+					Source:Node.Path.clone(),
 
-				Source:Node.Path.clone(),
+					Variant,
 
-				Variant,
+					Destination:Node.Path.clone(),
 
-				Destination:Node.Path.clone(),
+					Mode:Mode::Embed,
 
-				Mode:Mode::Embed,
+					Kind:Kind.to_string(),
 
-				Kind:Kind.to_string(),
+					MIME:MIME.to_string(),
 
-				MIME:MIME.to_string(),
+					Route:Route.to_string(),
 
-				Route:Route.to_string(),
+					Bytes:Node.Bytes,
 
-				Bytes:Node.Bytes,
-
-				SHA256:Node.SHA256.clone(),
-			}
-		})
-		.collect())
+					SHA256:Node.SHA256.clone(),
+				}
+			})
+			.collect(),
+	)
 }
 
 /// Build the resource table of one host's `Host_Entry` rows.
 pub fn From_Host(Host:&str) -> Table {
-
-	Table::Assemble(Store::Interface::Host::Declaration::Entry::Defaults()
-		.into_iter()
-		.filter(|Entry| Entry.Host == Host)
-		.map(|Entry| Host_Row(Entry))
-		.collect())
+	Table::Assemble(
+		Store::Interface::Host::Declaration::Entry::Defaults()
+			.into_iter()
+			.filter(|Entry| Entry.Host == Host)
+			.map(|Entry| Host_Row(Entry))
+			.collect(),
+	)
 }
 
 /// Build one resource table from every host's `Host_Entry` rows.
 pub fn From_Hosts() -> Table {
-
-	Table::Assemble(Store::Interface::Host::Declaration::Entry::Defaults()
-		.into_iter()
-		.map(Host_Row)
-		.collect())
+	Table::Assemble(
+		Store::Interface::Host::Declaration::Entry::Defaults()
+			.into_iter()
+			.map(Host_Row)
+			.collect(),
+	)
 }
 
 /// Build the resource table of the fixed frontend source roots.
 pub fn From_Frontend() -> Table {
+	Table::Assemble(
+		FRONTEND_ROOTS
+			.iter()
+			.map(|Root| {
+				let (Variant, Kind, MIME, Route) =
+					super::Classify::Fn(Root.Destination);
 
-	Table::Assemble(FRONTEND_ROOTS
-		.iter()
-		.map(|Root| {
-			let (Variant, Kind, MIME, Route) =
-				super::Classify::Fn(Root.Destination);
+				Row {
+					Host:String::from("Frontend"),
 
-			Row {
-				Host:String::from("Frontend"),
+					Source:Root.Source.to_string(),
 
-				Source:Root.Source.to_string(),
+					Variant,
 
-				Variant,
+					Destination:Root.Destination.to_string(),
 
-				Destination:Root.Destination.to_string(),
+					Mode:Mode::Embed,
 
-				Mode:Mode::Embed,
+					Kind:Kind.to_string(),
 
-				Kind:Kind.to_string(),
+					MIME:MIME.to_string(),
 
-				MIME:MIME.to_string(),
+					Route:Route.to_string(),
 
-				Route:Route.to_string(),
+					Bytes:0,
 
-				Bytes:0,
-
-				SHA256:None,
-			}
-		})
-		.collect())
+					SHA256:None,
+				}
+			})
+			.collect(),
+	)
 }
 
 /// Build the generated Rust-constant projection of one asset graph.
 pub fn Include_From_Graph(Graph:&Graph, Host:&str, Prefix:&str) -> Table {
 	let Prefix = Prefix.trim_end_matches('/');
 
+	Table::Assemble(
+		Graph
+			.Nodes
+			.iter()
+			.filter_map(|Node| {
+				let (Variant, Kind, MIME, Route) =
+					super::Classify::Fn(&Node.Path);
 
-	Table::Assemble(Graph
-		.Nodes
-		.iter()
-		.filter_map(|Node| {
-			let (Variant, Kind, MIME, Route) = super::Classify::Fn(&Node.Path);
+				let Mode = match Variant {
+					Variant::Document
+					| Variant::NLS
+					| Variant::Product
+					| Variant::Theme => Mode::Include_String,
 
-			let Mode = match Variant {
-				Variant::Document
-				| Variant::NLS
-				| Variant::Product
-				| Variant::Theme => Mode::Include_String,
+					Variant::Codicon | Variant::Webview => {
+						match Kind {
+							"font" | "image" | "wasm" => Mode::Include_Bytes,
 
-				Variant::Codicon | Variant::Webview => {
-					match Kind {
-						"font" | "image" | "wasm" => Mode::Include_Bytes,
+							_ => Mode::Include_String,
+						}
+					},
 
-						_ => Mode::Include_String,
-					}
-				},
+					Variant::Font => Mode::Include_Bytes,
 
-				Variant::Font => Mode::Include_Bytes,
+					_ => return None,
+				};
 
-				_ => return None,
-			};
+				let Source = if Prefix.is_empty() {
+					Node.Path.clone()
+				} else {
+					format!("{Prefix}/{}", Node.Path)
+				};
 
-			let Source = if Prefix.is_empty() {
-				Node.Path.clone()
-			} else {
-				format!("{Prefix}/{}", Node.Path)
-			};
+				Some(Row {
+					Host:Host.to_string(),
 
-			Some(Row {
-				Host:Host.to_string(),
+					Source,
 
-				Source,
+					Variant,
 
-				Variant,
+					Destination:Node.Path.clone(),
 
-				Destination:Node.Path.clone(),
+					Mode,
 
-				Mode,
+					Kind:Kind.to_string(),
 
-				Kind:Kind.to_string(),
+					MIME:MIME.to_string(),
 
-				MIME:MIME.to_string(),
+					Route:Route.to_string(),
 
-				Route:Route.to_string(),
+					Bytes:Node.Bytes,
 
-				Bytes:Node.Bytes,
-
-				SHA256:Node.SHA256.clone(),
+					SHA256:Node.SHA256.clone(),
+				})
 			})
-		})
-		.collect())
+			.collect(),
+	)
 }
 
 /// One `Host_Entry` row as a resource row.

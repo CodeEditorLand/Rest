@@ -8,7 +8,6 @@ fn static_alias_skipped_and_absent_are_unchanged() {
 
 	let _ = std::fs::remove_dir_all(&Dir);
 
-
 	assert_eq!(Files(&Dir, false), Default::default());
 
 	std::fs::create_dir_all(Dir.join("vs/server/node")).unwrap();
@@ -16,7 +15,6 @@ fn static_alias_skipped_and_absent_are_unchanged() {
 	let Path = Dir.join("vs/server/node/webClientServer.js");
 
 	std::fs::write(&Path, "export const STATIC_PATH = `/static`;\n").unwrap();
-
 
 	assert_eq!(Files(&Dir, true), Default::default());
 

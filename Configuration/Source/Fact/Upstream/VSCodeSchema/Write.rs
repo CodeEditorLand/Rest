@@ -308,17 +308,19 @@ pub(super) fn Publish(
 	 -> Result<(), String> {
 		let Key = format!("{}@{}", Method.Namespace, Method.Name);
 
+		if Schema_Methods
+			.insert(
+				Key.clone(),
+				Store::Upstream::VSCodeSchemaMethod::Type {
+					Owner:Method.Namespace.clone(),
 
-		if Schema_Methods.insert(Key.clone(), Store::Upstream::VSCodeSchemaMethod::Type {
-			Owner:Method.Namespace.clone(),
+					Name:Method.Name.clone(),
 
-			Name:Method.Name.clone(),
-
-			Params:Method
-				.Params
-				.iter()
-				.map(|Param| {
-					Store::Upstream::VSCodeSchemaMethod::VSCodeSchemaParam {
+					Params:Method
+						.Params
+						.iter()
+						.map(|Param| {
+							Store::Upstream::VSCodeSchemaMethod::VSCodeSchemaParam {
 						Name:Param.Name.clone(),
 
 						Type:Param.Type.clone(),
@@ -327,15 +329,18 @@ pub(super) fn Publish(
 
 						Rest:Param.Rest,
 					}
-				})
-				.collect(),
+						})
+						.collect(),
 
-			Return:Method.Return.clone(),
+					Return:Method.Return.clone(),
 
-			Signature:Method.Signature.clone(),
+					Signature:Method.Signature.clone(),
 
-			Targets:Method.Target.clone(),
-		}).is_some() {
+					Targets:Method.Target.clone(),
+				},
+			)
+			.is_some()
+		{
 			return Err(format!("vscode schema method key {Key} repeats"));
 		}
 

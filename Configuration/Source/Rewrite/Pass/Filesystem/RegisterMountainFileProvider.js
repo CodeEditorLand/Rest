@@ -34,13 +34,16 @@ if (
 
 		this._register(toDisposable(() => Connection.dispose()));
 
-		fileService.registerProvider(Schemas.file, this._register(
-			new DiskFileSystemProviderClient(
-				Connection.getChannel("localFilesystem"),
+		fileService.registerProvider(
+			Schemas.file,
+			this._register(
+				new DiskFileSystemProviderClient(
+					Connection.getChannel("localFilesystem"),
 
-				{ pathCaseSensitive: false },
+					{ pathCaseSensitive: false },
+				),
 			),
-		));
+		);
 
 		MountainFileProviderRegistered = true;
 	} catch (Error) {

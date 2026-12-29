@@ -18,7 +18,6 @@
 //      rejection handler rather than left unhandled.
 //
 // Usage: node Element/Rest/Test/Rewrite/Pass/TelemetryAppender.selftest.mjs
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,15 +50,15 @@ function Check(Name, Condition, Detail) {
 }
 
 function ExtractConcat(Source, Name) {
-	const Match = Source.match(new RegExp(
-		`const ${Name}:&str = concat!\\(([\\s\\S]*?)\\n\\);`,
-	));
+	const Match = Source.match(
+		new RegExp(`const ${Name}:&str = concat!\\(([\\s\\S]*?)\\n\\);`),
+	);
 	if (!Match) {
 		throw new Error(`Rust source is missing const ${Name}`);
 	}
-	return [...Match[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((Each) =>
-		JSON.parse(`"${Each[1]}"`),
-	).join("");
+	return [...Match[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)]
+		.map((Each) => JSON.parse(`"${Each[1]}"`))
+		.join("");
 }
 
 const Rust = fs.readFileSync(RustSourcePath, "utf8");
@@ -137,7 +136,9 @@ Check(
 	"missing-anchor text is Absent and unchanged",
 	MissingResult.Status === "Absent" && MissingResult.Text === MissingAnchor,
 );
-const PartialResult = ApplyGuard(`const prefix = true;\n${Anchors.LogFind}const suffix = true;\n`);
+const PartialResult = ApplyGuard(
+	`const prefix = true;\n${Anchors.LogFind}const suffix = true;\n`,
+);
 Check(
 	"only the present anchor is rewritten on a partial module",
 	PartialResult.Status === "Rewritten" &&
@@ -213,14 +214,14 @@ function LoadAppender(Source, Overrides = {}) {
 		"isWeb",
 		"importAMDNodeModule",
 		`"use strict";\n${Source.replace(/^import .*$/gm, "")
-		.replace(
-			/export function applyEnvelopeDefaults/g,
-			"function applyEnvelopeDefaults",
-		)
-		.replace(
-			/export class AbstractOneDataSystemAppender/g,
-			"class AbstractOneDataSystemAppender",
-		)}\nreturn AbstractOneDataSystemAppender;`,
+			.replace(
+				/export function applyEnvelopeDefaults/g,
+				"function applyEnvelopeDefaults",
+			)
+			.replace(
+				/export class AbstractOneDataSystemAppender/g,
+				"class AbstractOneDataSystemAppender",
+			)}\nreturn AbstractOneDataSystemAppender;`,
 	)(
 		Overrides.onUnexpectedError ?? (() => {}),
 		Overrides.validateTelemetryData ??

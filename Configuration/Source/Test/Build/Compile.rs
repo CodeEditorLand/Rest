@@ -111,7 +111,6 @@ pub fn Fn(
 
 	let Compiler = Compiler::Struct::Fn(Test_Config.clone());
 
-
 	let Pool = Hosted::Execution::Rayon::Build_Named(
 		super::Jobs::Fn(),
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,

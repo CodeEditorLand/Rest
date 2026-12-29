@@ -8,7 +8,6 @@
 // layout and hit-testing geometry instead of the Tauri compositor hints.
 //
 //   node Element/Rest/Test/Style/PayloadRuntimeGate.selftest.mjs
-
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +34,10 @@ function stripComments(Css) {
 }
 
 for (const [Name, Marker, GatedSelector] of Sheets) {
-	const Text = fs.readFileSync(path.join(Rest, "Configuration/Source/Rewrite/Style", Name), "utf8");
+	const Text = fs.readFileSync(
+		path.join(Rest, "Configuration/Source/Rewrite/Style", Name),
+		"utf8",
+	);
 
 	assert.ok(
 		Text.includes(Marker),
@@ -95,10 +97,12 @@ assert.ok(
 );
 
 assert.ok(
-	fs.readFileSync(
-	path.join(Rest, "Configuration/Source/Server/Stylesheet.rs"),
-	"utf8",
-).includes("remove_file(&Legacy)"),
+	fs
+		.readFileSync(
+			path.join(Rest, "Configuration/Source/Server/Stylesheet.rs"),
+			"utf8",
+		)
+		.includes("remove_file(&Legacy)"),
 	"Stylesheet removes a stale in-tree bundle from additive rebuilds",
 );
 

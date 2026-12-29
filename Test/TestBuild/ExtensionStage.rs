@@ -136,10 +136,10 @@ pub fn Fn() {
 		"the TypeScript unit runner entry is compiled"
 	);
 
-
 	assert!(
 		std::fs::read_to_string(Typescript_Out.join("testUtils.js"))
-			.expect("compiled typescript testUtils").starts_with("\"use strict\";\n"),
+			.expect("compiled typescript testUtils")
+			.starts_with("\"use strict\";\n"),
 		"the shared TypeScript helper begins with the strict directive"
 	);
 
@@ -753,9 +753,9 @@ fn Write_Extension_Tree(Upstream:&std::path::Path) {
 
 #[test]
 pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
-
 	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax("const require_runtime = require(\"./_virtual/_rolldown/runtime.js\");\n\
+		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
+			"const require_runtime = require(\"./_virtual/_rolldown/runtime.js\");\n\
 		suite(\"vscode API - Module Interception\", () => {\n\
 		\ttest(\"writes an ESM fixture\", () => {\n\
 		\t\tfs.writeFileSync(testFile, `\n\
@@ -764,7 +764,8 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 		export function runTest() { return true; }\n\
 		`);\n\
 		\t});\n\
-		});\n"),
+		});\n"
+		),
 		"import/export text inside a template literal is not static ESM"
 	);
 

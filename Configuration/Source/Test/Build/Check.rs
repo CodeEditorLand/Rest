@@ -201,11 +201,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 					.insert(Module.to_string(), Output_SHA.to_string());
 			}
 
-
-			if !matches!(std::path::Path::new(Output)
-				.extension()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or(""), "js" | "mjs" | "cjs") {
+			if !matches!(
+				std::path::Path::new(Output)
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or(""),
+				"js" | "mjs" | "cjs"
+			) {
 				Problems.push(format!(
 					"module `{Output}`: output is not JavaScript (runtime \
 					 transpilation would be required)"
@@ -236,7 +238,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			let Map = Each["map"].as_bool().unwrap_or(false);
 
-
 			if Each["format"].as_str().unwrap_or("") != "verbatim" && !Map {
 				Problems.push(format!(
 					"module `{Output}`: compiled module has no source map"
@@ -244,7 +245,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			}
 
 			if Map {
-
 				match std::fs::read(&Out.join(format!("{Output}.map"))) {
 					Ok(Bytes) => {
 						if Hosted::Digest::Bytes::Fn(&Bytes)
@@ -304,7 +304,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			let Name = Each["name"].as_str().unwrap_or("");
 
-
 			match std::fs::read(&Out.join("vs/land-test").join(Name)) {
 				Ok(Bytes) => {
 					if Hosted::Digest::Bytes::Fn(&Bytes)
@@ -333,7 +332,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	if let Some(Modules) = Artifact["extensions"]["modules"].as_array() {
 		for Each in Modules {
-
 			if Each["kind"].as_str().unwrap_or("") == "test" {
 				Extension_Modules_Count += 1;
 			} else {
@@ -351,11 +349,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 					.insert(Module.to_string(), Output_SHA.to_string());
 			}
 
-
-			if !matches!(std::path::Path::new(Output)
-				.extension()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or(""), "js" | "mjs" | "cjs") {
+			if !matches!(
+				std::path::Path::new(Output)
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or(""),
+				"js" | "mjs" | "cjs"
+			) {
 				Problems.push(format!(
 					"extension module `{Output}`: output is not JavaScript"
 				));
@@ -456,11 +456,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 				let Output = Each["output"].as_str().unwrap_or("");
 
-
-				if !matches!(std::path::Path::new(Output)
-					.extension()
-					.and_then(|Each| Each.to_str())
-					.unwrap_or(""), "js" | "mjs" | "cjs") {
+				if !matches!(
+					std::path::Path::new(Output)
+						.extension()
+						.and_then(|Each| Each.to_str())
+						.unwrap_or(""),
+					"js" | "mjs" | "cjs"
+				) {
 					Problems.push(format!(
 						"manifest module `{Module}`: output `{Output}` is not \
 						 JavaScript"

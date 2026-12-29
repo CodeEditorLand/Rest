@@ -75,7 +75,6 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 		if Finder.Found {
-
 			if std::fs::write(&Path, Replacement()).is_ok() {
 				Result.Written.push(Path);
 			}
@@ -109,8 +108,6 @@ impl<'a> Visit<'a> for Finder {
 				if Callee.name.as_str() == "registerSingleton"
 					&& It.arguments.len() >= 2
 				{
-
-
 					if matches!(
 						&It.arguments[0],
 

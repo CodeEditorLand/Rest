@@ -1030,15 +1030,18 @@ fn Declared_Range_Wins_Over_Higher_Workspace_Copy() {
 
 	let Destination = F.Target.join("node_modules");
 
+	crate::Modules::Place::Fn(
+		&vec![crate::Modules::Place::Requirement {
+			Name:String::from("scoped-lib"),
 
-	crate::Modules::Place::Fn(&vec![crate::Modules::Place::Requirement {
-		Name:String::from("scoped-lib"),
+			Range:String::from("1.5.0"),
 
-		Range:String::from("1.5.0"),
-
-		Scope:None,
-	}], &Destination, &[])
-		.expect("placement");
+			Scope:None,
+		}],
+		&Destination,
+		&[],
+	)
+	.expect("placement");
 
 	let Manifest =
 		std::fs::read_to_string(Destination.join("scoped-lib/package.json"))

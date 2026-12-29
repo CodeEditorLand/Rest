@@ -157,7 +157,6 @@ fn Discover_Expands_To_Every_Test_Directory() {
 		"vs/sessions/test".to_string(),
 	];
 
-
 	assert_eq!(Roots::Discover(&Source).expect("discover"), Expected);
 
 	assert_eq!(

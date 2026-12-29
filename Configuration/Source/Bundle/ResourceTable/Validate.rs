@@ -51,8 +51,10 @@ pub fn Fn(Table:&Table) -> Result<()> {
 			);
 		}
 
-
-		if let Some(Previous) = Seen.insert(format!("{}\0{}", Row.Host, Row.Destination).to_ascii_lowercase(), Row.Destination.as_str()) {
+		if let Some(Previous) = Seen.insert(
+			format!("{}\0{}", Row.Host, Row.Destination).to_ascii_lowercase(),
+			Row.Destination.as_str(),
+		) {
 			bail!(
 				"resource table destination `{}` on host `{}` collides with \
 				 `{Previous}`",

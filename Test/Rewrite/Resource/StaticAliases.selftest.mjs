@@ -16,7 +16,6 @@
 // Usage:
 //   node Element/Rest/Test/Rewrite/Resource/StaticAliases.selftest.mjs
 //   node Element/Rest/Test/Rewrite/Resource/StaticAliases.selftest.mjs <compiled-webClientServer.js>
-
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { stripTypeScriptTypes } from "node:module";

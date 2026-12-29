@@ -7,7 +7,10 @@ const Service:&str = "vs/workbench/api/node/extHostExtensionService.js";
 fn Fixture() -> tempfile::TempDir {
 	let Dir = tempfile::tempdir().expect("tempdir");
 
-	for (Path, Text) in [(Interceptor, INTERCEPTOR), (Service, { let Eliminated: &str = r#"import { RequireInterceptor } from "../common/extHostRequireInterceptor.js";
+	for (Path, Text) in [
+		(Interceptor, INTERCEPTOR),
+		(Service, {
+			let Eliminated:&str = r#"import { RequireInterceptor } from "../common/extHostRequireInterceptor.js";
 class ExtHostExtensionService {
 	async _doLoadModule(extension, module, activationTimesBuilder, mode) {
 		try {
@@ -23,7 +26,10 @@ class ExtHostExtensionService {
 		return this._doLoadModule(extension, module, activationTimesBuilder, "cjs");
 	}
 }
-"#; Eliminated })] {
+"#;
+			Eliminated
+		}),
+	] {
 		let Full = Dir.path().join(Path);
 
 		std::fs::create_dir_all(Full.parent().expect("parent")).expect("mkdir");
@@ -82,7 +88,6 @@ fn Rewrites_Both_Modules_Once_And_Is_Idempotent() {
 fn Skip_Leaves_Both_Modules_Untouched() {
 	let Dir = Fixture();
 
-
 	assert_eq!(super::Files::Fn(Dir.path(), true), Default::default());
 
 	assert_eq!(
@@ -108,9 +113,10 @@ fn Rewritten_JavaScript_Parses() {
 
 		let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-
 		assert!(
-			!Syntactic::TypeScript::Parse::File::Fn(&Allocator, &Text, Name).diagnostics.has_errors(),
+			!Syntactic::TypeScript::Parse::File::Fn(&Allocator, &Text, Name)
+				.diagnostics
+				.has_errors(),
 			"{Name} parses after the rewrite"
 		);
 	}
@@ -220,7 +226,6 @@ fn Editor_Source_Carries_Shared_Package_API_Attribution() {
 }
 
 const INTERCEPTOR:&str = "class VSCodeNodeModuleFactory {\n\tload(_request, parent) {\n\t\tconst ext = this._extensionPaths.findSubstr(parent);\n\t\tif (ext) {\n\t\t\treturn ext;\n\t\t}\n\t}\n}\n";
-
 
 const CANONICAL_INTERCEPTOR:&str = r#"let loadingExtension;
 const apiBoundPackages = new Set();

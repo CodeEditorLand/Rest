@@ -113,7 +113,6 @@ async fn Run(
 			continue;
 		}
 
-
 		if !Directory.join("package.json").is_file() {
 			continue;
 		}
@@ -480,7 +479,6 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 			continue;
 		}
 
-
 		if !Directory.join("package.json").is_file() {
 			continue;
 		}
@@ -754,7 +752,6 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 /// worktree. The original anchor is matched exactly so an upstream output
 /// change fails the build instead of silently dropping the adaptation.
 fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
-
 	const Original_Compact:&str = concat!(
 		"async deleteWorktree(path, options) {\n",
 		"\t\tconst args = [\"worktree\", \"remove\"];\n",
@@ -822,7 +819,10 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 
 	let Source = std::fs::read_to_string(&File)?;
 
-	if Source.contains({ let Eliminated: &str = "LAND_GIT_WORKTREE_RETRY"; Eliminated }) {
+	if Source.contains({
+		let Eliminated:&str = "LAND_GIT_WORKTREE_RETRY";
+		Eliminated
+	}) {
 		return Ok(());
 	}
 
@@ -839,7 +839,6 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 			),
 		));
 	};
-
 
 	std::fs::write(&File, Source.replacen(Original, Adapted, 1))
 }
@@ -909,14 +908,16 @@ fn Runtime_Missing(Out:&Path) -> bool {
 					.take_while(|Character| Character.is_ascii_digit())
 					.collect();
 
-
 				if !Rest.starts_with(&format!("{Digits}.js")) {
 					continue;
 				}
 
-
-
-				if !Out.join("_virtual").join("_rolldown").join(&format!("runtime{Digits}.js")).is_file() {
+				if !Out
+					.join("_virtual")
+					.join("_rolldown")
+					.join(&format!("runtime{Digits}.js"))
+					.is_file()
+				{
 					let _ = Separator;
 
 					return true;

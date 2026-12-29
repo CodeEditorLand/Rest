@@ -158,8 +158,8 @@ Check("the renderer expects code-action kinds as plain strings", () => {
 	}
 	assert.match(
 		Read(
-		`${Compiled}/vs/workbench/api/browser/mainThreadLanguageFeatures.js`,
-	),
+			`${Compiled}/vs/workbench/api/browser/mainThreadLanguageFeatures.js`,
+		),
 		/providedCodeActionKinds:\s*metadata\.providedKinds/,
 	);
 });
@@ -247,9 +247,9 @@ Check(
 		const Current = "http://localhost:23262";
 		assert.equal(
 			'@font-face { src: url("http://localhost:18945/Static/extensions/theme-seti/icons/seti.woff") format("woff"); }'.replace(
-			/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+/g,
-			Current,
-		),
+				/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+/g,
+				Current,
+			),
 			'@font-face { src: url("http://localhost:23262/Static/extensions/theme-seti/icons/seti.woff") format("woff"); }',
 		);
 		assert.equal(

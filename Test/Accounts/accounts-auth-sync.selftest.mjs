@@ -7,8 +7,8 @@
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
@@ -36,7 +36,9 @@ const Compiled = Exists(
 
 // --- GitHub authentication provider manifest and product proposals ---------
 
-const GitHubManifest = ReadJSON("Dependency/Microsoft/Dependency/Editor/extensions/github-authentication/package.json");
+const GitHubManifest = ReadJSON(
+	"Dependency/Microsoft/Dependency/Editor/extensions/github-authentication/package.json",
+);
 const Product = ReadJSON("Element/Sky/Public/product.json");
 
 Check("GitHub auth manifest contributes the github providers", () => {
@@ -73,15 +75,17 @@ Check(
 		// vscode.dev/github.dev authorities. With an unsupported client, only flows
 		// with `supportsUnsupportedClients` survive: DeviceCodeFlow and PatFlow.
 		assert.equal(Product.urlProtocol, "fiddee");
-		assert.ok(![
-			"vscode",
-			"vscode-insiders",
-			"vscode-exploration",
-			"vscode-agents",
-			"vscode-agents-insiders",
-			"vscode-agents-exploration",
-			"vscode-wsl",
-		].includes(Product.urlProtocol));
+		assert.ok(
+			![
+				"vscode",
+				"vscode-insiders",
+				"vscode-exploration",
+				"vscode-agents",
+				"vscode-agents-insiders",
+				"vscode-agents-exploration",
+				"vscode-wsl",
+			].includes(Product.urlProtocol),
+		);
 		const Flows = Read(
 			"Dependency/Microsoft/Dependency/Editor/extensions/github-authentication/src/flows.ts",
 		);
@@ -94,9 +98,11 @@ Check(
 Check(
 	"disable policy witnesses neither auth nor sync nor update modules",
 	() => {
-		const Witness = new Set(ReadJSON(
-			"Element/Rest/Configuration/DisablePolicy.json",
-		).Witness.map((Each) => Each.Module));
+		const Witness = new Set(
+			ReadJSON(
+				"Element/Rest/Configuration/DisablePolicy.json",
+			).Witness.map((Each) => Each.Module),
+		);
 		for (const Module of [
 			"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
 			"workbench/contrib/update/browser/update.contribution.js",
@@ -183,11 +189,11 @@ if (Compiled) {
 		() => {
 			const Called = [
 				...new Set(
-					[...Read(
-				`${CompiledRoot}/out/vs/workbench/api/common/extHostAuthentication.js`,
-			).matchAll(/_proxy\.\$([A-Za-z0-9_]+)\(/g)].map(
-						(Match) => Match[1],
-					),
+					[
+						...Read(
+							`${CompiledRoot}/out/vs/workbench/api/common/extHostAuthentication.js`,
+						).matchAll(/_proxy\.\$([A-Za-z0-9_]+)\(/g),
+					].map((Match) => Match[1]),
 				),
 			].sort();
 			assert.ok(
@@ -197,8 +203,8 @@ if (Compiled) {
 			const Arms = new Set(
 				[
 					...Read(
-				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication/CreateEffect.rs",
-			).matchAll(/^\t\t"([A-Za-z0-9_.]+)"\s*(?:\||=>)/gm),
+						"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication/CreateEffect.rs",
+					).matchAll(/^\t\t"([A-Za-z0-9_.]+)"\s*(?:\||=>)/gm),
 				].map((Match) => Match[1]),
 			);
 			for (const Method of Called) {
@@ -247,9 +253,11 @@ const AzureDependencies = Object.keys(MicrosoftManifest.dependencies)
 	.filter((Name) => Name.startsWith("@azure/"))
 	.sort();
 const RestFamily = Read("Element/Rest/Configuration/Source/Exclude/Family.rs");
-if (!AzureDependencies.every((Name) =>
-	Exists(`Element/Rest/node_modules/${Name}/package.json`),
-)) {
+if (
+	!AzureDependencies.every((Name) =>
+		Exists(`Element/Rest/node_modules/${Name}/package.json`),
+	)
+) {
 	Check(
 		"Microsoft auth stays excluded while its Azure closure is absent",
 		() => {

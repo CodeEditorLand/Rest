@@ -72,8 +72,9 @@ pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 	let Declared = Declared.strip_suffix(".js").unwrap_or(&Declared);
 
 	for (Extension, Entry, Source) in ENTRY_SOURCES {
-
-		if *Extension == Name && Entry.strip_suffix(".js").unwrap_or(*Entry) == Declared {
+		if *Extension == Name
+			&& Entry.strip_suffix(".js").unwrap_or(*Entry) == Declared
+		{
 			let Candidate = Directory.join(*Source);
 
 			return Candidate.is_file().then_some(Candidate);
@@ -297,9 +298,10 @@ fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 fn Package_Entry(Directory:&Path) -> Option<PathBuf> {
 	let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
 
-
-	let Candidate = Directory.join(crate::Modules::Manifest::Text(&Parsed, "main")
-		.unwrap_or_else(|| String::from("index.js")));
+	let Candidate = Directory.join(
+		crate::Modules::Manifest::Text(&Parsed, "main")
+			.unwrap_or_else(|| String::from("index.js")),
+	);
 
 	if Candidate.is_file() {
 		return Some(Candidate);
@@ -441,8 +443,8 @@ pub(super) async fn Bundle_With(
 		PreserveModulesRoot:None,
 	};
 
-
-	if let Err(Cause) = tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
+	if let Err(Cause) =
+		tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
 			.await
 			.map_err(|Cause| {
 				anyhow!(
@@ -649,10 +651,8 @@ async fn Workers(
 		let Bytes = std::fs::read(&Worker)
 			.map_err(|Cause| anyhow!("read {}: {Cause}", Worker.display()))?;
 
-
-		if !std::fs::read(&Destination)
-			.map(|Old| Old == Bytes)
-			.unwrap_or(false) {
+		if !std::fs::read(&Destination).map(|Old| Old == Bytes).unwrap_or(false)
+		{
 			std::fs::write(&Destination, &Bytes).map_err(|Cause| {
 				anyhow!("write {}: {Cause}", Destination.display())
 			})?;
@@ -727,9 +727,11 @@ fn Inlined_Javascript_Libs(
 		Files.push((FileName, Content));
 	}
 
-
-	Files.push(("jquery".to_string(), std::fs::read_to_string(&JQuery)
-		.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?));
+	Files.push((
+		"jquery".to_string(),
+		std::fs::read_to_string(&JQuery)
+			.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?,
+	));
 
 	let mut Code = Hosted::Text::Builder::Struct::New();
 

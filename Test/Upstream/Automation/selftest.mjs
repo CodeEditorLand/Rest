@@ -9,7 +9,6 @@
  *
  *   node Element/Rest/Test/Upstream/Automation/selftest.mjs
  */
-
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,9 +18,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-	STAGES,
-	SUMMARY_SCHEMA,
-	UsageError,
 	applyOracleDiffClassification,
 	checkPort,
 	classifyHarnessReport,
@@ -39,6 +35,9 @@ import {
 	renderMarkdownSummary,
 	resolveOutputDirectory,
 	snapshotFile,
+	STAGES,
+	SUMMARY_SCHEMA,
+	UsageError,
 } from "../Automate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -562,10 +561,15 @@ test("executeCommand enforces a wall-clock timeout and terminates the process", 
 // ---------------------------------------------------------------------------
 
 test("classifyHarnessReport distinguishes pass, load defect, test failure and missing report", () => {
-	assert.equal(classifyHarnessReport(
-		harnessReport([{ module: "vs/a.test", passed: 3, state: "passed" }]),
-		0,
-	).classification, "passed");
+	assert.equal(
+		classifyHarnessReport(
+			harnessReport([
+				{ module: "vs/a.test", passed: 3, state: "passed" },
+			]),
+			0,
+		).classification,
+		"passed",
+	);
 
 	const loadDefect = classifyHarnessReport(
 		harnessReport([{ failed: 1, module: "vs/b.test", state: "error" }]),

@@ -33,67 +33,73 @@ pub fn Fn(
 
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
 ) -> Result<usize, String> {
-
-	Store::Upstream::PromptLocation::Write(Store_Path, &{ let Eliminated: Vec<Store::Upstream::PromptLocation::Type> = Outcome
-		.PromptLocations
-		.iter()
-		.map(|Each| {
-			Store::Upstream::PromptLocation::Type {
-				Family:Each.Family.clone(),
-
-				Name:Each.Name.clone(),
-
-				Path:Each.Path.clone(),
-
-				Source:Each.Source.clone(),
-
-				Storage:Each.Storage.clone(),
-
-				Origin:Each.Origin.clone(),
-			}
-		})
-		.collect(); Eliminated })
-		.map_err(|Cause| format!("fact tree promptLocations: {Cause}"))?;
-
-
-	Store::Upstream::Constant::Write(Store_Path, &{ let Eliminated: Vec<Store::Upstream::Constant::Type> = Outcome
-		.Constants
-		.iter()
-		.map(|Each| {
-			Store::Upstream::Constant::Type {
-				Name:Each.Name.clone(),
-
-				Value:Each.Value.clone(),
-
-				Family:Each.Family.clone(),
-
-				Origin:Each.Origin.clone(),
-			}
-		})
-		.collect(); Eliminated })
-		.map_err(|Cause| format!("fact tree constants: {Cause}"))?;
-
-
-	Store::Upstream::FactScan::Write(Store_Path, &[Store::Upstream::FactScan::Type {
-		Key:String::from("Rest.Fact"),
-
-		Matched:Outcome
-			.Matched
+	Store::Upstream::PromptLocation::Write(Store_Path, &{
+		let Eliminated:Vec<Store::Upstream::PromptLocation::Type> = Outcome
+			.PromptLocations
 			.iter()
-			.map(|(ID, Count)| {
-				Store::Upstream::FactScan::FactScanMatch {
-					ID:ID.clone(),
+			.map(|Each| {
+				Store::Upstream::PromptLocation::Type {
+					Family:Each.Family.clone(),
 
-					Count:*Count,
+					Name:Each.Name.clone(),
+
+					Path:Each.Path.clone(),
+
+					Source:Each.Source.clone(),
+
+					Storage:Each.Storage.clone(),
+
+					Origin:Each.Origin.clone(),
 				}
 			})
-			.collect(),
+			.collect();
+		Eliminated
+	})
+	.map_err(|Cause| format!("fact tree promptLocations: {Cause}"))?;
 
-		Scanned:Outcome.Scanned,
+	Store::Upstream::Constant::Write(Store_Path, &{
+		let Eliminated:Vec<Store::Upstream::Constant::Type> = Outcome
+			.Constants
+			.iter()
+			.map(|Each| {
+				Store::Upstream::Constant::Type {
+					Name:Each.Name.clone(),
 
-		Skipped:Outcome.Skipped,
-	}])
-		.map_err(|Cause| format!("fact tree scan coverage: {Cause}"))?;
+					Value:Each.Value.clone(),
+
+					Family:Each.Family.clone(),
+
+					Origin:Each.Origin.clone(),
+				}
+			})
+			.collect();
+		Eliminated
+	})
+	.map_err(|Cause| format!("fact tree constants: {Cause}"))?;
+
+	Store::Upstream::FactScan::Write(
+		Store_Path,
+		&[Store::Upstream::FactScan::Type {
+			Key:String::from("Rest.Fact"),
+
+			Matched:Outcome
+				.Matched
+				.iter()
+				.map(|(ID, Count)| {
+					Store::Upstream::FactScan::FactScanMatch {
+						ID:ID.clone(),
+
+						Count:*Count,
+					}
+				})
+				.collect(),
+
+			Scanned:Outcome.Scanned,
+
+			Skipped:Outcome.Skipped,
+		}],
+	)
+	.map_err(|Cause| format!("fact tree scan coverage: {Cause}"))?;
 
 	Ok(0)
 }

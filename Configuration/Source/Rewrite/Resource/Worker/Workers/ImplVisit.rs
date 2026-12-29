@@ -15,7 +15,6 @@ impl<'a, 'ast> Visit<'ast> for Struct<'a> {
 
 	fn visit_variable_declarator(&mut self, Node:&VariableDeclarator<'ast>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &Node.id {
-
 			if let Some(Value) = match &Node.init {
 				Some(Expression::StringLiteral(Each)) => {
 					Each.value.as_str().map(str::to_string)

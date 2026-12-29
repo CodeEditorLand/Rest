@@ -70,7 +70,8 @@
 		function AdvancePhase(): boolean {
 			try {
 				const Services = Land["__CEL_SERVICES__"] as
-					CelServices | undefined;
+					| CelServices
+					| undefined;
 
 				if (
 					!Services ||
@@ -91,7 +92,8 @@
 					Services.invokeFunction((Accessor: ServicesAccessor) => {
 						try {
 							const Brands = Land["__CEL_BRANDS__"] as
-								Record<string, unknown> | undefined;
+								| Record<string, unknown>
+								| undefined;
 
 							if (Brands && Brands["ILifecycleService"]) {
 								Lifecycle = Accessor.get<LifecycleService>(

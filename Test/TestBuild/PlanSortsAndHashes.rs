@@ -8,7 +8,6 @@ use super::Support;
 pub fn Fn() {
 	let Directory = tempfile::tempdir().expect("temp dir");
 
-
 	let Upstream = Support::Synthetic_Upstream(Directory.path());
 
 	let Source = Upstream.join("src").to_string_lossy().into_owned();

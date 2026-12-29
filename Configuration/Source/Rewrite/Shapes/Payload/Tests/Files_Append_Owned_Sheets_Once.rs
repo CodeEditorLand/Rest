@@ -61,8 +61,10 @@ fn Files_Append_Owned_Sheets_Once() {
 			Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
 		),
 	] {
-
-		assert!(std::fs::read_to_string(Root.join(File)).unwrap().contains(Marker), "{File} carries its marker");
+		assert!(
+			std::fs::read_to_string(Root.join(File)).unwrap().contains(Marker),
+			"{File} carries its marker"
+		);
 	}
 
 	let Second = Files(&Root, false, false);

@@ -11,9 +11,10 @@
 /// late in the cascade. Keep the bundle as a sibling of `out` and let the
 /// Rest server map the workbench stylesheet URL to `/workbench.css`.
 pub fn Fn(Out:&str) -> std::path::PathBuf {
-
-
-	std::path::Path::new(Out).parent().unwrap_or_else(|| std::path::Path::new(".")).join("workbench.css")
+	std::path::Path::new(Out)
+		.parent()
+		.unwrap_or_else(|| std::path::Path::new("."))
+		.join("workbench.css")
 }
 
 use Syntactic::TypeScript::Oxc::CSS::{

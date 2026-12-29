@@ -15,7 +15,6 @@
 // Usage:
 //   node Element/Rest/Test/Server/AgentHostCrypto.selftest.mjs
 //   node Element/Rest/Test/Server/AgentHostCrypto.selftest.mjs <agentHostCryptoModule.js>
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -131,12 +130,12 @@ if (fs.existsSync(ModulePath)) {
 	Check(
 		"libsodium seal/open roundtrip",
 		new TextDecoder().decode(
-		Module.sodium.crypto_box_seal_open(
-			Box,
-			Pair.publicKey,
-			Pair.privateKey,
-		),
-	) === "land-agent-host-crypto-selftest",
+			Module.sodium.crypto_box_seal_open(
+				Box,
+				Pair.publicKey,
+				Pair.privateKey,
+			),
+		) === "land-agent-host-crypto-selftest",
 	);
 	const Kem = new Module.DhkemX25519HkdfSha256();
 	const Suite = new Module.CipherSuite({
@@ -155,9 +154,8 @@ if (fs.existsSync(ModulePath)) {
 	});
 	Check(
 		"HPKE seal/open roundtrip",
-		new TextDecoder().decode(
-		await Recipient.open(Ciphertext),
-	) === "land-agent-host-crypto-selftest",
+		new TextDecoder().decode(await Recipient.open(Ciphertext)) ===
+			"land-agent-host-crypto-selftest",
 	);
 } else {
 	console.log(`skip generated module not present at ${ModulePath}`);

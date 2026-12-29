@@ -35,7 +35,6 @@ pub fn Fn(
 		})
 		.collect();
 
-
 	Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed)?;
 
 	Ok(Typed.len())

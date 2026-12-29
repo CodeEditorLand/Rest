@@ -73,7 +73,6 @@
  * - `--module` filters the Node/browser lanes; the Electron oracle supports
  *   `--grep` only.
  */
-
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -700,7 +699,10 @@ export function inspectTestStageBinary(
 		Buffer.from(TESTSTAGE_MARKER, "utf8"),
 	);
 	result.hasRefusalMarker = buffer.includes(
-		Buffer.from("this Rest binary was built without the TestStage feature", "utf8"),
+		Buffer.from(
+			"this Rest binary was built without the TestStage feature",
+			"utf8",
+		),
 	);
 	result.testStage = result.hasTestStageMarker
 		? true
@@ -867,7 +869,10 @@ export function inspectActiveProcesses() {
 	return {
 		available: rest.available && maintain.available,
 		blocking: [...rest.processes, ...maintain.processes],
-		compilers: [...listImageProcesses("cargo.exe").processes, ...listImageProcesses("rustc.exe").processes],
+		compilers: [
+			...listImageProcesses("cargo.exe").processes,
+			...listImageProcesses("rustc.exe").processes,
+		],
 	};
 }
 
@@ -1302,7 +1307,9 @@ export function classifyHarnessReport(report, exitCode) {
 			failingModules: [],
 		};
 	}
-	const failing = (Array.isArray(report.modules) ? report.modules : []).filter((module) =>
+	const failing = (
+		Array.isArray(report.modules) ? report.modules : []
+	).filter((module) =>
 		["failed", "error", "missing", "empty"].includes(module.state),
 	);
 	const summary = failing.map(
@@ -2091,7 +2098,10 @@ async function runElectronOracleStage(context) {
 		return finishStageRecord(stage);
 	}
 
-	const normalizedFresh = isFreshFile(normalizedBefore, snapshotFile(paths.normalizedReportPath));
+	const normalizedFresh = isFreshFile(
+		normalizedBefore,
+		snapshotFile(paths.normalizedReportPath),
+	);
 	stage.evidence.normalizedReportFresh = normalizedFresh;
 	if (normalizedFresh) {
 		fs.copyFileSync(paths.normalizedReportPath, normalizedCopy);
@@ -2500,9 +2510,13 @@ async function runServerSmokeStage(context) {
 	} else if (smoke) {
 		stage.status = "failed";
 		stage.classification = "land-regression";
-		stage.detail = `server smoke failed (exit ${command.exitCode}): ${(smoke.checks ?? [])
-			.filter((check) => check.required && !check.ok)
-			.map((check) => `${check.id}: ${check.detail}`).slice(0, 5).join("; ") || "see report"}`;
+		stage.detail = `server smoke failed (exit ${command.exitCode}): ${
+			(smoke.checks ?? [])
+				.filter((check) => check.required && !check.ok)
+				.map((check) => `${check.id}: ${check.detail}`)
+				.slice(0, 5)
+				.join("; ") || "see report"
+		}`;
 	} else {
 		stage.status = "failed";
 		stage.classification = "indeterminate";
@@ -2675,9 +2689,9 @@ export function finalizeSummary(summary, options = {}) {
 				),
 		),
 	];
-	const oracleDiff = stages.find(
-		(stage) => stage.stage === "electron-oracle",
-	)?.evidence?.oracleDiff ?? null;
+	const oracleDiff =
+		stages.find((stage) => stage.stage === "electron-oracle")?.evidence
+			?.oracleDiff ?? null;
 	summary.finishedAt = new Date().toISOString();
 	summary.durationMilliseconds = summary.startedAt
 		? Date.parse(summary.finishedAt) - Date.parse(summary.startedAt)
@@ -2985,16 +2999,18 @@ export async function main(argv = process.argv.slice(2)) {
 	return summary.summary.exitCode;
 }
 
-if ((() => {
-	try {
-		return (
-			typeof process.argv[1] === "string" &&
-			fs.realpathSync(process.argv[1]) ===
-				fs.realpathSync(fileURLToPath(import.meta.url))
-		);
-	} catch {
-		return false;
-	}
-})()) {
+if (
+	(() => {
+		try {
+			return (
+				typeof process.argv[1] === "string" &&
+				fs.realpathSync(process.argv[1]) ===
+					fs.realpathSync(fileURLToPath(import.meta.url))
+			);
+		} catch {
+			return false;
+		}
+	})()
+) {
 	process.exitCode = await main(process.argv.slice(2));
 }

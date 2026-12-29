@@ -688,7 +688,6 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 
 	let _ = std::fs::remove_file(&Temp);
 
-
 	if let Err(Cause) = Bundle(crate::Bundler::Options::Struct {
 		CWD:Some(Directory.clone()),
 
@@ -744,7 +743,8 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 
 		PreserveModulesRoot:None,
 	})
-	.await {
+	.await
+	{
 		let _ = std::fs::remove_file(&Temp);
 
 		return Err(anyhow!(
@@ -775,9 +775,11 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 	let mut Stylesheet = Vec::new();
 
 	for Source in [&Viewer, &Preview] {
-
-		Stylesheet.extend_from_slice(&std::fs::read(Source)
-			.map_err(|Cause| anyhow!("read {}: {Cause}", Source.display()))?);
+		Stylesheet.extend_from_slice(
+			&std::fs::read(Source).map_err(|Cause| {
+				anyhow!("read {}: {Cause}", Source.display())
+			})?,
+		);
 
 		Stylesheet.push(b'\n');
 	}
@@ -1182,15 +1184,16 @@ mod Tests {
 	/// to the embedded CommonJS throttle shim; no other entry carries a shim.
 	#[test]
 	fn Markdown_Preview_Entry_Aliases_Throttle_Shim() {
-
 		assert_eq!(
 			super::ENTRIES
-			.iter()
-			.find(|Each| {
-				Each.Extension == "markdown-language-features"
-					&& Each.Source == "preview-src/index.ts"
-			})
-			.expect("markdown preview entry").Shim.map(|(Specifier, _)| Specifier),
+				.iter()
+				.find(|Each| {
+					Each.Extension == "markdown-language-features"
+						&& Each.Source == "preview-src/index.ts"
+				})
+				.expect("markdown preview entry")
+				.Shim
+				.map(|(Specifier, _)| Specifier),
 			Some("lodash.throttle")
 		);
 
@@ -1307,10 +1310,12 @@ mod Tests {
 	/// `data:font/ttf;base64` URL and every other rule is preserved.
 	#[test]
 	fn Inline_Codicon_Font_Replaces_Only_The_Font_Url() {
-
-		let Inlined = super::Inline_Codicon_Font("@font-face {\n\tsrc: \
+		let Inlined = super::Inline_Codicon_Font(
+			"@font-face {\n\tsrc: \
 			url(\"./codicon.ttf?c5a03e48\") format(\"truetype\");\n}\n\
-			.codicon{color:red}\n", b"font");
+			.codicon{color:red}\n",
+			b"font",
+		);
 
 		assert!(
 			Inlined.contains(
@@ -1329,9 +1334,11 @@ mod Tests {
 	/// font-inlined stylesheet text; the diagram rules follow it.
 	#[test]
 	fn Inline_Codicon_Import_Replaces_The_Codicon_Import() {
-
-		let Inlined = super::Inline_Codicon_Import("@import '@vscode/codicons/dist/codicon.css';\n\
-			.mermaid-wrapper { position: relative; }\n", ".codicon{}");
+		let Inlined = super::Inline_Codicon_Import(
+			"@import '@vscode/codicons/dist/codicon.css';\n\
+			.mermaid-wrapper { position: relative; }\n",
+			".codicon{}",
+		);
 
 		assert!(!Inlined.contains("@import"), "{Inlined}");
 

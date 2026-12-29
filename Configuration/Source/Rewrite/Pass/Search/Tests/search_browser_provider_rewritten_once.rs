@@ -22,7 +22,6 @@ fn search_browser_provider_rewritten_once() {
 
 	std::fs::write(&Electron, Original()).expect("write");
 
-
 	assert_eq!(
 		Files(&Dir, false).Written.len(),
 		2,

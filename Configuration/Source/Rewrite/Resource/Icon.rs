@@ -103,7 +103,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	// current origin so the first icon-font request never targets the prior
 	// run's port.
 	if Normalised.ends_with("fileIconThemeData.js") {
-
 		match crate::Insert::Fn::Fn(
 			&Current,
 			"const data = JSON.parse(input);",

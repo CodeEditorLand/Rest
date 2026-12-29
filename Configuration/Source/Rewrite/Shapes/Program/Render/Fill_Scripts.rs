@@ -11,7 +11,6 @@
 pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
 	let Text = Program.trim_end();
 
-
 	Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
 		"bootstrap.cts",
@@ -26,7 +25,8 @@ pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
 				None => Ok(()),
 			}
 		},
-	).unwrap_or_else(|_| Text.to_string())
+	)
+	.unwrap_or_else(|_| Text.to_string())
 }
 
 struct Finder {

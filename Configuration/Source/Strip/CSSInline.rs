@@ -22,7 +22,6 @@ pub fn Fn(
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
 	super::CSS_Import::Fn(Text, FilePath, &|Source| {
-
 		Ok(match Read(Source) {
 			Some(Stylesheet) => {
 				// A `<style>` element resolves a relative `url(...)` against

@@ -103,7 +103,6 @@ pub fn Fn(
 				continue;
 			}
 
-
 			if match Dev_Declared {
 				Some(Dev) => {
 					Dev.contains_key(&Name) && !Declared.contains_key(&Name)
@@ -276,9 +275,13 @@ mod Tests {
 		)
 		.expect("compiled module");
 
-
 		let Paths = crate::Layout::Struct {
-			Dependency:{ let Eliminated: &'static str = Box::leak(Editor.to_string_lossy().into_owned().into_boxed_str()); Eliminated },
+			Dependency:{
+				let Eliminated:&'static str = Box::leak(
+					Editor.to_string_lossy().into_owned().into_boxed_str(),
+				);
+				Eliminated
+			},
 
 			Extension:"extensions",
 

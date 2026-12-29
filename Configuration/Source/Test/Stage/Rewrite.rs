@@ -68,7 +68,6 @@ pub fn Outputs(
 			)
 		})?;
 
-
 		let Context = crate::Realize::Context::Struct {
 			Bundled:false,
 
@@ -82,7 +81,7 @@ pub fn Outputs(
 
 			Drag:None,
 
-			MapExists: std::path::Path::new(&format!("{Module}.map")).exists(),
+			MapExists:std::path::Path::new(&format!("{Module}.map")).exists(),
 
 			Sequential:&[],
 

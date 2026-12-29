@@ -84,18 +84,19 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 		for (Index, Source) in Map_Sources.iter().enumerate() {
 			let Source = Source.unwrap_or_default();
 
+			Sources.push(Some(Cow::Owned(
+				match Root.is_empty() || Source.is_empty() {
+					true => Source.to_string(),
 
-			Sources.push(Some(Cow::Owned(match Root.is_empty() || Source.is_empty() {
-				true => Source.to_string(),
+					false => {
+						match Root.ends_with('/') || Source.starts_with('/') {
+							true => format!("{Root}{Source}"),
 
-				false => {
-					match Root.ends_with('/') || Source.starts_with('/') {
-						true => format!("{Root}{Source}"),
-
-						false => format!("{Root}/{Source}"),
-					}
+							false => format!("{Root}/{Source}"),
+						}
+					},
 				},
-			})));
+			)));
 
 			// A map without `sourcesContent` contributes `None` rows so the
 			// array stays aligned with `sources` across chunks.

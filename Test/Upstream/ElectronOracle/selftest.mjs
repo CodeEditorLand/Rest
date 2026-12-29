@@ -8,36 +8,35 @@
  *
  *   LAND_ELECTRON_ORACLE=1 node Element/Rest/Test/Upstream/ElectronOracle/selftest.mjs
  */
-
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import {
-	GATE_VARIABLE,
-	ORACLE_PINS,
-	ORACLE_DEPENDENCIES,
-	REPORT_SCHEMA,
-	DIFF_SCHEMA,
-	DIFF_CATEGORIES,
-	RUNNER_FILES,
-	isOracleEnabled,
-	parseManifest,
-	normalizeModuleID,
 	buildRunList,
-	normalizeOracleReport,
-	normalizeLandReports,
+	DIFF_CATEGORIES,
+	DIFF_SCHEMA,
 	diffReports,
-	normalizeError,
-	moduleFromFile,
-	validateUpstreamPins,
-	oracleInstallManifest,
-	stageOracleRoot,
-	oraclePaths,
 	extractMochaJSON,
+	GATE_VARIABLE,
+	isOracleEnabled,
+	moduleFromFile,
+	normalizeError,
+	normalizeLandReports,
+	normalizeModuleID,
+	normalizeOracleReport,
+	ORACLE_DEPENDENCIES,
+	ORACLE_PINS,
+	oracleInstallManifest,
+	oraclePaths,
+	parseManifest,
+	REPORT_SCHEMA,
+	RUNNER_FILES,
+	stageOracleRoot,
+	validateUpstreamPins,
 } from "../ElectronOracle.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -167,14 +166,16 @@ test("truthy gate reaches check and reports missing prerequisites clearly", () =
 });
 
 test("manifest -> runlist is deterministic and rejects unsafe ids", () => {
-	const built = buildRunList(parseManifest(
-		makeManifest([
-			"vs/base/test/common/strings.test",
-			"vs/base/test/common/arrays.test",
-			"vs/base/test/common/strings.test",
-		]),
-		"fixture",
-	));
+	const built = buildRunList(
+		parseManifest(
+			makeManifest([
+				"vs/base/test/common/strings.test",
+				"vs/base/test/common/arrays.test",
+				"vs/base/test/common/strings.test",
+			]),
+			"fixture",
+		),
+	);
 	assert.deepEqual(built.lines, [
 		"vs/base/test/common/strings.test.js",
 		"vs/base/test/common/arrays.test.js",
@@ -221,47 +222,50 @@ test("manifest -> runlist is deterministic and rejects unsafe ids", () => {
 test("oracle normalization derives modules, states and signatures", () => {
 	const outDir = path.join(tempDir(), "out");
 	const file = (module) => path.join(outDir, ...`${module}.js`.split("/"));
-	const normalized = normalizeOracleReport({
-		failures: [
-			{
-				duration: 4,
-				err: {
-					code: "ERR_ASSERTION",
-					message:
-						"expected 1 to equal 2\n    at Object.<anonymous> (x.js:1:1)",
-					name: "AssertionError",
-					stack: "AssertionError: expected 1 to equal 2\n    at x",
+	const normalized = normalizeOracleReport(
+		{
+			failures: [
+				{
+					duration: 4,
+					err: {
+						code: "ERR_ASSERTION",
+						message:
+							"expected 1 to equal 2\n    at Object.<anonymous> (x.js:1:1)",
+						name: "AssertionError",
+						stack: "AssertionError: expected 1 to equal 2\n    at x",
+					},
+					file: file("vs/base/test/common/strings.test"),
+					fullTitle: "suite fails",
+					title: "fails",
 				},
-				file: file("vs/base/test/common/strings.test"),
-				fullTitle: "suite fails",
-				title: "fails",
-			},
-		],
-		passes: [
-			{
-				duration: 3,
-				file: file("vs/base/test/common/strings.test"),
-				fullTitle: "suite passes",
-				title: "passes",
-			},
-		],
-		pending: [
-			{
-				duration: null,
-				file: file("vs/base/test/common/arrays.test"),
-				fullTitle: "suite skips",
-				title: "skips",
-			},
-		],
-		stats: { failures: 1, passes: 1, pending: 1, suites: 2, tests: 3 },
-	}, {
-		landOut: outDir,
-		manifestModules: [
-			"vs/base/test/common/strings.test",
-			"vs/base/test/common/arrays.test",
-			"vs/base/test/common/missing.test",
-		],
-	});
+			],
+			passes: [
+				{
+					duration: 3,
+					file: file("vs/base/test/common/strings.test"),
+					fullTitle: "suite passes",
+					title: "passes",
+				},
+			],
+			pending: [
+				{
+					duration: null,
+					file: file("vs/base/test/common/arrays.test"),
+					fullTitle: "suite skips",
+					title: "skips",
+				},
+			],
+			stats: { failures: 1, passes: 1, pending: 1, suites: 2, tests: 3 },
+		},
+		{
+			landOut: outDir,
+			manifestModules: [
+				"vs/base/test/common/strings.test",
+				"vs/base/test/common/arrays.test",
+				"vs/base/test/common/missing.test",
+			],
+		},
+	);
 	assert.equal(normalized.schema, REPORT_SCHEMA);
 	assert.equal(normalized.arm, "electron-oracle");
 	const strings = normalized.modules["vs/base/test/common/strings.test"];
@@ -365,132 +369,154 @@ test("diff classifies every category", () => {
 		fullTitle: `suite ${name} ${title}`,
 		title,
 	});
-	const diff = diffReports(normalizeOracleReport({
-		failures: [
-			fail("b", "fails", "boom"),
-			fail("d", "fails", "only oracle"),
-			fail("e", "fails", "oracle boom"),
-		],
-		passes: [
-			pass("a", "one"),
-			pass("a", "two"),
-			pass("c", "ok"),
-			pass("g", "ok"),
-			pass("i", "one"),
-			pass("i", "two"),
-		],
-		pending: [
+	const diff = diffReports(
+		normalizeOracleReport(
 			{
-				duration: null,
-				file: file("h"),
-				fullTitle: "suite h skips",
-				title: "skips",
+				failures: [
+					fail("b", "fails", "boom"),
+					fail("d", "fails", "only oracle"),
+					fail("e", "fails", "oracle boom"),
+				],
+				passes: [
+					pass("a", "one"),
+					pass("a", "two"),
+					pass("c", "ok"),
+					pass("g", "ok"),
+					pass("i", "one"),
+					pass("i", "two"),
+				],
+				pending: [
+					{
+						duration: null,
+						file: file("h"),
+						fullTitle: "suite h skips",
+						title: "skips",
+					},
+				],
+				stats: {},
 			},
-		],
-		stats: {},
-	}, {
-		landOut: outDir,
-		manifestModules: ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(mod),
-	}), normalizeLandReports([
-		{
-			failed: 0,
-			failures: [],
-			module: mod("a"),
-			passed: 2,
-			pending: 0,
-			state: "passed",
-		},
-		{
-			failed: 1,
-			failures: [
-				{
-					full_title: "suite b fails",
-					message: "AssertionError: boom",
-				},
-			],
-			module: mod("b"),
-			passed: 0,
-			pending: 0,
-			state: "failed",
-		},
-		{
-			failed: 1,
-			failures: [
-				{
-					full_title: "suite c fails",
-					message: "AssertionError: only land",
-				},
-			],
-			module: mod("c"),
-			passed: 0,
-			pending: 0,
-			state: "failed",
-		},
-		{
-			failed: 0,
-			failures: [],
-			module: mod("d"),
-			passed: 1,
-			pending: 0,
-			state: "passed",
-		},
-		{
-			failed: 1,
-			failures: [
-				{
-					full_title: "suite e fails",
-					message: "AssertionError: land boom",
-				},
-			],
-			module: mod("e"),
-			passed: 0,
-			pending: 0,
-			state: "failed",
-		},
-		{
-			failed: 0,
-			failures: [],
-			module: mod("f"),
-			passed: 1,
-			pending: 0,
-			state: "passed",
-		},
-		{
-			failed: 0,
-			failures: [],
-			module: mod("h"),
-			passed: 1,
-			pending: 0,
-			state: "passed",
-		},
-		{
-			failed: 0,
-			failures: [],
-			module: mod("i"),
-			passed: 1,
-			pending: 0,
-			state: "passed",
-		},
-	]), {
-		manifestModules: ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(mod),
-	});
-	assert.equal(diff.schema, DIFF_SCHEMA);
-	assert.deepEqual(Object.fromEntries(
-		diff.modules.map((entry) => [
-			entry.module.split("/").pop().replace(".test", ""),
-			entry.category,
+			{
+				landOut: outDir,
+				manifestModules: [
+					"a",
+					"b",
+					"c",
+					"d",
+					"e",
+					"f",
+					"g",
+					"h",
+					"i",
+				].map(mod),
+			},
+		),
+		normalizeLandReports([
+			{
+				failed: 0,
+				failures: [],
+				module: mod("a"),
+				passed: 2,
+				pending: 0,
+				state: "passed",
+			},
+			{
+				failed: 1,
+				failures: [
+					{
+						full_title: "suite b fails",
+						message: "AssertionError: boom",
+					},
+				],
+				module: mod("b"),
+				passed: 0,
+				pending: 0,
+				state: "failed",
+			},
+			{
+				failed: 1,
+				failures: [
+					{
+						full_title: "suite c fails",
+						message: "AssertionError: only land",
+					},
+				],
+				module: mod("c"),
+				passed: 0,
+				pending: 0,
+				state: "failed",
+			},
+			{
+				failed: 0,
+				failures: [],
+				module: mod("d"),
+				passed: 1,
+				pending: 0,
+				state: "passed",
+			},
+			{
+				failed: 1,
+				failures: [
+					{
+						full_title: "suite e fails",
+						message: "AssertionError: land boom",
+					},
+				],
+				module: mod("e"),
+				passed: 0,
+				pending: 0,
+				state: "failed",
+			},
+			{
+				failed: 0,
+				failures: [],
+				module: mod("f"),
+				passed: 1,
+				pending: 0,
+				state: "passed",
+			},
+			{
+				failed: 0,
+				failures: [],
+				module: mod("h"),
+				passed: 1,
+				pending: 0,
+				state: "passed",
+			},
+			{
+				failed: 0,
+				failures: [],
+				module: mod("i"),
+				passed: 1,
+				pending: 0,
+				state: "passed",
+			},
 		]),
-	), {
-		a: "agree-pass",
-		b: "shared-candidate",
-		c: "land-divergence",
-		d: "oracle-only",
-		e: "divergent-failure",
-		f: "oracle-not-run",
-		g: "land-not-run",
-		h: "filter-or-support",
-		i: "coverage-mismatch",
-	});
+		{
+			manifestModules: ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(
+				mod,
+			),
+		},
+	);
+	assert.equal(diff.schema, DIFF_SCHEMA);
+	assert.deepEqual(
+		Object.fromEntries(
+			diff.modules.map((entry) => [
+				entry.module.split("/").pop().replace(".test", ""),
+				entry.category,
+			]),
+		),
+		{
+			a: "agree-pass",
+			b: "shared-candidate",
+			c: "land-divergence",
+			d: "oracle-only",
+			e: "divergent-failure",
+			f: "oracle-not-run",
+			g: "land-not-run",
+			h: "filter-or-support",
+			i: "coverage-mismatch",
+		},
+	);
 	assert.deepEqual(
 		diff.categories,
 		Object.fromEntries(DIFF_CATEGORIES.map((category) => [category, 1])),
@@ -529,9 +555,9 @@ test("pins and install manifest stay fixed to the upstream Electron build", () =
 	);
 	const result = validateUpstreamPins(
 		{
-		...pkg,
-		nativeBuild: { ...pkg.nativeBuild, target: "45.8.3" },
-	},
+			...pkg,
+			nativeBuild: { ...pkg.nativeBuild, target: "45.8.3" },
+		},
 		remote,
 		ORACLE_PINS.nodeVersion,
 	);
@@ -554,7 +580,12 @@ test("Mocha JSON extraction tolerates leading Electron noise", () => {
 		pending: [],
 		stats: { tests: 1 },
 	};
-	assert.deepEqual(extractMochaJSON(`some Electron log\n${JSON.stringify(report, null, 2)}\n`), report);
+	assert.deepEqual(
+		extractMochaJSON(
+			`some Electron log\n${JSON.stringify(report, null, 2)}\n`,
+		),
+		report,
+	);
 	assert.equal(extractMochaJSON("no report here"), null);
 });
 

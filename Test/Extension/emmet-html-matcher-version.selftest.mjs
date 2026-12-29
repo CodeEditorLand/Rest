@@ -37,9 +37,12 @@ function Check(Name, Function) {
 const Sample = "<div><span>Hello</span></div>";
 
 Check("upstream emmet declares html-matcher ^0.3.3 and locks 0.3.3", () => {
-	assert.equal(JSON.parse(
-		fs.readFileSync(path.join(UpstreamEmmet, "package.json"), "utf8"),
-	).dependencies["@emmetio/html-matcher"], "^0.3.3");
+	assert.equal(
+		JSON.parse(
+			fs.readFileSync(path.join(UpstreamEmmet, "package.json"), "utf8"),
+		).dependencies["@emmetio/html-matcher"],
+		"^0.3.3",
+	);
 	const Lock = fs.readFileSync(path.join(Upstream, "pnpm-lock.yaml"), "utf8");
 	assert.match(
 		Lock,
@@ -78,12 +81,15 @@ Check(
 			[],
 		);
 		const Lock = Documents[Documents.length - 1].toJS();
-		assert.deepEqual(Lock.importers["Element/Rest"].dependencies[
+		assert.deepEqual(
+			Lock.importers["Element/Rest"].dependencies[
 				"@emmetio/html-matcher-0.3"
-			], {
-			specifier: "npm:@emmetio/html-matcher@0.3.3",
-			version: "@emmetio/html-matcher@0.3.3",
-		});
+			],
+			{
+				specifier: "npm:@emmetio/html-matcher@0.3.3",
+				version: "@emmetio/html-matcher@0.3.3",
+			},
+		);
 		assert.equal(
 			Lock.packages["@emmetio/html-matcher@0.3.3"].resolution.integrity,
 			"sha512-+aeGmFXoR36nk2qzqPhBnWjnB38BV+dreTh/tsfbWP9kHv7fqRa9XuG1BSQFbPtKzsjUsBvGXkgGU3G8MkMw6A==",
@@ -154,12 +160,17 @@ if (Matcher033) {
 				};
 				try {
 					delete Need.cache[Compiled];
-					const Root = Need(Compiled).getRootNode({
-						getText: () => Sample,
-						languageId: "html",
-						uri: { toString: () => "file:///emmet-selftest.html" },
-						version: 1,
-					}, false);
+					const Root = Need(Compiled).getRootNode(
+						{
+							getText: () => Sample,
+							languageId: "html",
+							uri: {
+								toString: () => "file:///emmet-selftest.html",
+							},
+							version: 1,
+						},
+						false,
+					);
 					assert.ok(
 						Root,
 						"compiled parseDocument returned null/undefined",

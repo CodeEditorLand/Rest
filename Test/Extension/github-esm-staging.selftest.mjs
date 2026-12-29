@@ -66,17 +66,11 @@ Check("pinned github manifest is an ESM package with telemetry 1.x", () => {
 
 Check("pinned github sources use named telemetry and createRequire", () => {
 	assert.match(
-		fs.readFileSync(
-		path.join(UpstreamGithub, "src/auth.ts"),
-		"utf8",
-	),
+		fs.readFileSync(path.join(UpstreamGithub, "src/auth.ts"), "utf8"),
 		/createRequire\(import\.meta\.url\)\('@vscode\/internal-github'\)/,
 	);
 	assert.match(
-		fs.readFileSync(
-		path.join(UpstreamGithub, "src/extension.ts"),
-		"utf8",
-	),
+		fs.readFileSync(path.join(UpstreamGithub, "src/extension.ts"), "utf8"),
 		/import \{ TelemetryReporter \} from '@vscode\/extension-telemetry';/,
 	);
 });
@@ -86,9 +80,12 @@ Check("installed telemetry 0.9.9 exposes only the default export", () => {
 		Rest,
 		"node_modules/@vscode/extension-telemetry",
 	);
-	assert.equal(JSON.parse(
-		fs.readFileSync(path.join(Installed, "package.json"), "utf8"),
-	).version, "0.9.9");
+	assert.equal(
+		JSON.parse(
+			fs.readFileSync(path.join(Installed, "package.json"), "utf8"),
+		).version,
+		"0.9.9",
+	);
 	const Reporter = fs.readFileSync(
 		path.join(Installed, "dist/node/node/telemetryReporter.js"),
 		"utf8",
@@ -207,7 +204,10 @@ try {
 			assert.equal(typeof Required.TelemetryReporter, "function");
 			assert.equal(typeof Required.default, "function");
 			assert.equal(Required.TelemetryReporter, Required.default);
-			assert.equal(new Required.TelemetryReporter("connection").key, "connection");
+			assert.equal(
+				new Required.TelemetryReporter("connection").key,
+				"connection",
+			);
 		},
 	);
 

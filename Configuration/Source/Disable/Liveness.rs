@@ -251,9 +251,9 @@ pub fn Guard(
 					continue;
 				}
 
-
 				if Text.contains(Stem.as_str())
-					|| (Base.len() >= 8 && Text.contains(Base.as_str())) {
+					|| (Base.len() >= 8 && Text.contains(Base.as_str()))
+				{
 					Mentions
 						.entry(Compiled.clone())
 						.or_default()
@@ -286,7 +286,6 @@ pub fn Guard(
 			continue;
 		}
 
-
 		if Retained::Fn(&Selection::Struct {
 			Subject:Subject::Enum::Contribution(format!(
 				"ContributionLiveness:{Compiled}"
@@ -302,7 +301,6 @@ pub fn Guard(
 
 			continue;
 		}
-
 
 		if !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),

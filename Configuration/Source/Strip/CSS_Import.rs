@@ -56,15 +56,15 @@ pub(crate) fn Fn(
 
 		let Source = Declaration.source.value.as_str().unwrap_or("");
 
-
 		if !Declaration
 			.specifiers
 			.as_ref()
 			.map(|Each| Each.is_empty())
-			.unwrap_or(true) || !Source.ends_with(".css") {
+			.unwrap_or(true)
+			|| !Source.ends_with(".css")
+		{
 			continue;
 		}
-
 
 		Edits
 			.Replace(Declaration.span, Replacement(Source)?)

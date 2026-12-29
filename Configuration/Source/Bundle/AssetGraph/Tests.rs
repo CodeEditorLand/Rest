@@ -172,8 +172,10 @@ fn validate_refuses_missing_and_duplicate() {
 
 	Validate::Fn(&Graph, &["index.html"]).expect("present");
 
-
-	assert!(Validate::Fn(&Graph, &["Worker.js"]).is_err(), "missing required asset must fail");
+	assert!(
+		Validate::Fn(&Graph, &["Worker.js"]).is_err(),
+		"missing required asset must fail"
+	);
 
 	let mut Duplicate = Graph.clone();
 
@@ -253,7 +255,6 @@ fn write_and_read_round_trip() {
 	let Second = std::fs::metadata(&At).expect("stat").modified().ok();
 
 	assert_eq!(First, Second, "unchanged graph must not rewrite the file");
-
 
 	assert_eq!(Read::Fn(&At).expect("read"), Graph);
 

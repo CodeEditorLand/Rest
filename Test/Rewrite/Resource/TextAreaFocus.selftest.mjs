@@ -15,7 +15,6 @@
 //      stale false on a focused textarea restores).
 //
 // Usage: node Element/Rest/Test/Rewrite/Resource/TextAreaFocus.selftest.mjs
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,8 +82,8 @@ if (fs.existsSync(CompiledModule)) {
 		Check(
 			"second pass is a no-op once the marker is present",
 			(Next.includes(Marker)
-			? Next
-			: Marker + "\n" + Next.replace(Find, With)) === Next,
+				? Next
+				: Marker + "\n" + Next.replace(Find, With)) === Next,
 		);
 		const Start = Next.indexOf("\tisFocused() {\n\t\tconst focused");
 		const End =

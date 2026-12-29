@@ -191,11 +191,14 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	assert!(Node_Builtin.Host.Node && !Node_Builtin.Host.Browser);
 
-
-	assert!(Classify::Fn(
-		"vs/base/test/node/x.test",
-		"import { readFileSync } from 'node:fs';",
-	).Requirements.Node_Builtin);
+	assert!(
+		Classify::Fn(
+			"vs/base/test/node/x.test",
+			"import { readFileSync } from 'node:fs';",
+		)
+		.Requirements
+		.Node_Builtin
+	);
 
 	let Type_Only = Classify::Fn(
 		"vs/base/test/common/x.test",
@@ -259,11 +262,14 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	assert!(File_Access.Requirements.File_Access);
 
-
-	assert!(!Classify::Fn(
-		"vs/base/test/common/x.test",
-		"engine.checkFileAccess('read', []);",
-	).Requirements.File_Access);
+	assert!(
+		!Classify::Fn(
+			"vs/base/test/common/x.test",
+			"engine.checkFileAccess('read', []);",
+		)
+		.Requirements
+		.File_Access
+	);
 
 	let Fixture = Classify::Fn(
 		"vs/base/test/common/x.test",
@@ -272,11 +278,14 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	assert!(Fixture.Requirements.Fixture);
 
-
-	assert!(!Classify::Fn(
-		"vs/base/test/common/x.test",
-		"const sample = `const fs = require('fs');`;",
-	).Requirements.Node_Builtin);
+	assert!(
+		!Classify::Fn(
+			"vs/base/test/common/x.test",
+			"const sample = `const fs = require('fs');`;",
+		)
+		.Requirements
+		.Node_Builtin
+	);
 
 	let Comment = Classify::Fn(
 		"vs/base/test/common/x.test",
@@ -285,11 +294,14 @@ fn Classify_Requirements_Are_Direct_Runtime_Dependencies() {
 
 	assert!(!Comment.Requirements.CSS && !Comment.Requirements.Node_Builtin);
 
-
-	assert!(!Classify::Fn(
-		"vs/base/test/common/x.test",
-		"const value = object.require('fs');",
-	).Requirements.Node_Builtin);
+	assert!(
+		!Classify::Fn(
+			"vs/base/test/common/x.test",
+			"const value = object.require('fs');",
+		)
+		.Requirements
+		.Node_Builtin
+	);
 }
 
 #[test]
@@ -453,9 +465,12 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 
 	assert!(Report.Carried >= 3);
 
-
-	assert_eq!(Rewrite::Fn(&Out_Text, &Report.Compiled)
-		.expect("rewrite synthetic root"), 1, "only the CSS/static-block test changes");
+	assert_eq!(
+		Rewrite::Fn(&Out_Text, &Report.Compiled)
+			.expect("rewrite synthetic root"),
+		1,
+		"only the CSS/static-block test changes"
+	);
 
 	let Compiled_Test =
 		std::fs::read_to_string(Out.join("vs/x/test/common/a.test.js"))
@@ -573,17 +588,19 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			.collect(),
 	};
 
-
-	assert_eq!(Manifest::Fn(
-		&Out_Text,
-		&Source_Text,
-		&Roots,
-		"explicit",
-		&Reversed,
-		Harness::Files,
-		&std::collections::BTreeMap::new(),
-	)
-	.expect("second manifest"), Modules);
+	assert_eq!(
+		Manifest::Fn(
+			&Out_Text,
+			&Source_Text,
+			&Roots,
+			"explicit",
+			&Reversed,
+			Harness::Files,
+			&std::collections::BTreeMap::new(),
+		)
+		.expect("second manifest"),
+		Modules
+	);
 
 	let Second =
 		std::fs::read_to_string(&Manifest_Path).expect("manifest bytes");
@@ -616,16 +633,19 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 	std::fs::remove_file(Out.join("vs/x/test/node/b.test.js"))
 		.expect("remove output");
 
-
-	assert!(Manifest::Fn(
-		&Out_Text,
-		&Source_Text,
-		&Roots,
-		"explicit",
-		&Reversed,
-		Harness::Files,
-		&std::collections::BTreeMap::new(),
-	).is_err(), "missing compiled output must be refused");
+	assert!(
+		Manifest::Fn(
+			&Out_Text,
+			&Source_Text,
+			&Roots,
+			"explicit",
+			&Reversed,
+			Harness::Files,
+			&std::collections::BTreeMap::new(),
+		)
+		.is_err(),
+		"missing compiled output must be refused"
+	);
 }
 
 #[test]
@@ -682,8 +702,9 @@ fn Compile_Refuses_Failures_And_Deduplicates_Overlapping_Roots() {
 
 	let Exclude = crate::Test::Gate::Exclude::Fn();
 
-
-	let Err(Cause) = Compile::Fn(&Source_Text, &Out_Text, &Roots, &Exclude, &Config) else {
+	let Err(Cause) =
+		Compile::Fn(&Source_Text, &Out_Text, &Roots, &Exclude, &Config)
+	else {
 		panic!("a compile failure must be refused");
 	};
 
@@ -838,14 +859,17 @@ fn Runtime_Default_Off_Does_No_Work() {
 
 	assert!(!crate::Test::Gate::Enabled::Parse(""));
 
-
-	assert!(Runtime::Maybe_Fn(
-		false,
-		&Target.to_string_lossy(),
-		"missing-upstream",
-		"missing-store",
-	)
-	.expect("off is not an error").is_none(), "default-off must return before any staging");
+	assert!(
+		Runtime::Maybe_Fn(
+			false,
+			&Target.to_string_lossy(),
+			"missing-upstream",
+			"missing-store",
+		)
+		.expect("off is not an error")
+		.is_none(),
+		"default-off must return before any staging"
+	);
 
 	assert!(!Target.exists(), "default-off must not create the target");
 }
@@ -1445,11 +1469,15 @@ fn Runtime_Strict_Pin_Rejects_Product_Version_Fallback() {
 
 	assert!(Encoding.Digest.is_none());
 
-
-	assert!(Report
-		.Unavailable
-		.get("vs/workbench/services/textfile/test/node/encoding/encoding.test")
-		.expect("encoding test unavailable").contains("jschardet"));
+	assert!(
+		Report
+			.Unavailable
+			.get(
+				"vs/workbench/services/textfile/test/node/encoding/encoding.test"
+			)
+			.expect("encoding test unavailable")
+			.contains("jschardet")
+	);
 
 	assert!(
 		!Target.join("test-runtime/node_modules/jschardet").exists(),
@@ -1554,9 +1582,11 @@ fn Runtime_Cache_Hit_And_Restage_On_Change() {
 	)
 	.expect("remove staged fixture");
 
-
-	assert!(!Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
-		.expect("restored stage").Reused);
+	assert!(
+		!Runtime::Fn(&Target_Text, &Upstream_Text, &Store_Text)
+			.expect("restored stage")
+			.Reused
+	);
 
 	assert!(
 		Target.join("src/vs/code/browser/workbench/callback.html").is_file(),

@@ -1349,7 +1349,6 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::Type {
 /// activation row is keyed by its table and index; the runtime command gateway
 /// keeps only the folded routed/relay/argument-bearing command rows.
 pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
-
 	let Source_Digest = Model.Digest.as_str();
 
 	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
@@ -1634,7 +1633,6 @@ pub fn Check(
 
 	Refuse_Errors(&Model)?;
 
-
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
 		Rust_Committed,
@@ -1643,7 +1641,6 @@ pub fn Check(
 	) {
 		return Err(Finding.Detail);
 	}
-
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
@@ -1925,19 +1922,18 @@ mod Tests {
 			}
 		]);
 
-
 		assert!(
 			Derive(
-			&Sample(),
-			&Sample_Commands(),
-			&Menus,
-			&Sample_Keybindings(),
-			&Sample_Routes(),
-		)
-		.expect("derive projection")
-				.Findings
-				.iter()
-				.any(|Each| Each.Code == "UnresolvedMenuCommand")
+				&Sample(),
+				&Sample_Commands(),
+				&Menus,
+				&Sample_Keybindings(),
+				&Sample_Routes(),
+			)
+			.expect("derive projection")
+			.Findings
+			.iter()
+			.any(|Each| Each.Code == "UnresolvedMenuCommand")
 		);
 	}
 

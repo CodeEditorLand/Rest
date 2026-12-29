@@ -88,29 +88,33 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Current = Rewritten;
 	}
 
+	if std::fs::write(
+		&Path,
+		match Marker_Present {
+			true => Current,
 
-	if std::fs::write(&Path, match Marker_Present {
-		true => Current,
+			false => {
+				let Ok(Marked) = Patch::Fn::Fn(
+					&Current,
+					&[Patch::Edit::Struct {
+						End:0,
 
-		false => {
-			let Ok(Marked) = Patch::Fn::Fn(
-				&Current,
-				&[Patch::Edit::Struct {
-					End:0,
+						Expected:String::new(),
 
-					Expected:String::new(),
+						Replacement:format!("{Marker}\n"),
 
-					Replacement:format!("{Marker}\n"),
+						Start:0,
+					}],
+				) else {
+					return Report::default();
+				};
 
-					Start:0,
-				}],
-			) else {
-				return Report::default();
-			};
-
-			Marked
+				Marked
+			},
 		},
-	}).is_ok() {
+	)
+	.is_ok()
+	{
 		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
@@ -169,10 +173,13 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 			return;
 		};
 
-
 		let Span = It.span;
 
-		self.Push(Span.start as usize, Span.end as usize, Syntactic::TypeScript::Emit::String::Fn(&Next));
+		self.Push(
+			Span.start as usize,
+			Span.end as usize,
+			Syntactic::TypeScript::Emit::String::Fn(&Next),
+		);
 	}
 
 	fn visit_template_literal(
@@ -184,10 +191,13 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 			let Value = It.quasis[0].value.raw.as_str();
 
 			if let Some(Next) = Self::Replace(Value) {
-
 				let Span = It.span;
 
-				self.Push(Span.start as usize, Span.end as usize, Syntactic::TypeScript::Emit::String::Fn(&Next));
+				self.Push(
+					Span.start as usize,
+					Span.end as usize,
+					Syntactic::TypeScript::Emit::String::Fn(&Next),
+				);
 			}
 
 			return;

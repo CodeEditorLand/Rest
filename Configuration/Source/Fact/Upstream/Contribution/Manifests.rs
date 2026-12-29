@@ -93,13 +93,15 @@ pub fn Fn(
 	for (Name, Directory) in Directories {
 		Scanned += 1;
 
-
 		match std::fs::read_to_string(Directory.join("package.json"))
 			.ok()
-			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok()) {
+			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
+		{
 			Some(Manifest) => {
-
-				Rows.push(Hosted::ExtensionManifest::ToFactRow(&Hosted::ExtensionManifest::Parse(&Name, &Manifest), &Name));
+				Rows.push(Hosted::ExtensionManifest::ToFactRow(
+					&Hosted::ExtensionManifest::Parse(&Name, &Manifest),
+					&Name,
+				));
 			},
 
 			None => {
@@ -244,7 +246,6 @@ mod Test {
 
 	#[test]
 	fn generator_sections_cover_every_upstream_activation_events_generator() {
-
 		let mut Pending = vec![Editor().join("src/vs")];
 
 		let mut Found:std::collections::BTreeSet<String> =
@@ -280,15 +281,16 @@ mod Test {
 							{
 								let Trimmed = Rest.trim_start();
 
-
 								if let Some(Key) = Trimmed
 									.strip_prefix('\'')
-									.or_else(|| Trimmed.strip_prefix('"')).and_then(|Each| {
-									Each.split(|Character| {
-										Character == '\'' || Character == '"'
-									})
-									.next()
-								}) {
+									.or_else(|| Trimmed.strip_prefix('"'))
+									.and_then(|Each| {
+										Each.split(|Character| {
+											Character == '\''
+												|| Character == '"'
+										})
+										.next()
+									}) {
 									Found.insert(Key.to_string());
 
 									break;
@@ -373,10 +375,10 @@ mod Test {
 				.expect("implicit activation events row");
 
 			for Profile in Profiles {
-
 				let Some(ID) = Profile
 					.as_str()
-					.or_else(|| Profile.get("id").and_then(Value::as_str)) else {
+					.or_else(|| Profile.get("id").and_then(Value::as_str))
+				else {
 					continue;
 				};
 
@@ -419,9 +421,11 @@ mod Test {
 		let Shipped:Vec<&Value> = Rows
 			.iter()
 			.filter(|Each| {
-
 				Hosted::ExtensionManifest::IsShippedBuiltin(
-					Each["Directory"].as_str().unwrap_or_default(), &Excluded, Deny, TestOnly,
+					Each["Directory"].as_str().unwrap_or_default(),
+					&Excluded,
+					Deny,
+					TestOnly,
 				)
 			})
 			.collect();
@@ -464,8 +468,8 @@ mod Test {
 				continue;
 			};
 
-
-			Runtime_IDs.push(Hosted::ExtensionManifest::Parse(&Name, &Manifest).ID);
+			Runtime_IDs
+				.push(Hosted::ExtensionManifest::Parse(&Name, &Manifest).ID);
 		}
 
 		Runtime_IDs.sort();

@@ -2,18 +2,23 @@
 /// becomes an origin-based URL under `/Static/Application/`.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Worker::Fn(
 		concat!(
 		"const iframeModulePath = `vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html`;\n",
+
 		"const Descriptor = new WebWorkerDescriptor({\n",
+
 		"\tesmModuleLocation: FileAccess.asBrowserUri(iframeModulePath),\n",
+
 		"\tlabel: \"webWorkerExtensionHostIframe\",\n",
+
 		"});\n",
 	),
+
 		"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
 	)
 	.expect("the module parses")
+
 	{
 		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 

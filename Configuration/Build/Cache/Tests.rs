@@ -61,12 +61,10 @@ fn Set_Used(Context:&Context, Path:&str, Used:u64) {
 
 	let Entry = Rows.get(Path).expect("row");
 
-
-
 	Manager_For(Context)
 		.Write_At(
 			&Hosted::Cache::Key::Key::Of(NAMESPACE, Path, FORMAT, &Entry.Input)
-			.expect("manager key"),
+				.expect("manager key"),
 			&Payload { Input:Entry.Input.clone(), Output:Entry.Output.clone() },
 			Used,
 		)
@@ -317,8 +315,11 @@ fn Corrupt_Record_Degrades_To_Miss_And_Is_Rewritten() {
 	// A corrupt manager entry is a miss that recompiles and rewrites it.
 	let Manager_Key = Manager_Key(&Session.Key).expect("manager key");
 
-
-	std::fs::write(&F.Cache.join(Manager_Key.Relative_Path()), b"not a cache entry").expect("corrupt entry");
+	std::fs::write(
+		&F.Cache.join(Manager_Key.Relative_Path()),
+		b"not a cache entry",
+	)
+	.expect("corrupt entry");
 
 	assert_eq!(Run(&Session, b"const A = 1;"), "compile");
 

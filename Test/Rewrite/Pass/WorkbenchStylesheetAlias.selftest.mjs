@@ -6,14 +6,17 @@
 // authored TypeScript directly with Node's type stripping.
 //
 //   node Element/Rest/Test/Rewrite/Pass/WorkbenchStylesheetAlias.selftest.mjs
-
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 const Rest = path.resolve(Here, "../../..");
-const { ResolveStaticPath } = await import(pathToFileURL(path.join(Rest, "Configuration/Source/Rewrite/Static/Alias.ts")).href);
+const { ResolveStaticPath } = await import(
+	pathToFileURL(
+		path.join(Rest, "Configuration/Source/Rewrite/Static/Alias.ts"),
+	).href
+);
 
 // The generated workbench stylesheet bundle lives beside `out`, not in it, so
 // the browser unit-test renderer's CSS preload never loads a duplicate bundle.

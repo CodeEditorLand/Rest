@@ -281,23 +281,27 @@
 
 		if (!base) return html;
 
-		return html.replace(
-			/vscode-webview-resource:\/\/[^"'\s)]+/g,
+		return html
+			.replace(
+				/vscode-webview-resource:\/\/[^"'\s)]+/g,
 
-			function (match) {
-				var after = match.slice("vscode-webview-resource://".length);
+				function (match) {
+					var after = match.slice(
+						"vscode-webview-resource://".length,
+					);
 
-				var slash = after.indexOf("/");
+					var slash = after.indexOf("/");
 
-				return base + (slash >= 0 ? after.slice(slash + 1) : after);
-			},
-		).replace(
-			/https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/([^"'\s)]+)/g,
+					return base + (slash >= 0 ? after.slice(slash + 1) : after);
+				},
+			)
+			.replace(
+				/https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/([^"'\s)]+)/g,
 
-			function (_match, path) {
-				return base + path;
-			},
-		);
+				function (_match, path) {
+					return base + path;
+				},
+			);
 	}
 
 	/**

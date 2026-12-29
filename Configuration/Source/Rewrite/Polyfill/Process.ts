@@ -25,7 +25,6 @@
  */
 
 import { Claim } from "./Claim.js";
-
 import { Invoke as invokeTauri, TauriInvoke } from "./Tauri.js";
 
 // ============================================================================
@@ -254,7 +253,8 @@ async function getProcessConfiguration(): Promise<ProcessConfig> {
 
 			const Versions = versionsFromConfiguration(
 				Configuration?.["versions"] as
-					Record<string, unknown> | undefined,
+					| Record<string, unknown>
+					| undefined,
 			);
 
 			const CWD =

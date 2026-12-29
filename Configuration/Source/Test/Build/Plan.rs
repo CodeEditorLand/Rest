@@ -377,18 +377,18 @@ pub fn Effective_Roots(Roots:&[String]) -> Vec<String> {
 
 /// The output path relative to `<Out>` for a compiled source path.
 pub fn Output_Relative(Relative:&str) -> Option<String> {
+	let Compiled =
+		match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
+			"ts" | "tsx" => "js",
 
-	let Compiled = match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
-		"ts" | "tsx" => "js",
+			"mts" => "mjs",
 
-		"mts" => "mjs",
+			"cts" => "cjs",
 
-		"cts" => "cjs",
-
-		_ => {
-			return None;
-		},
-	};
+			_ => {
+				return None;
+			},
+		};
 
 	Some(
 		Path::new(Relative)

@@ -120,34 +120,33 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 
 	let Has_Test = Segments.iter().any(|Each| *Each == "test");
 
-
-
 	let Node_Named_Exclusion = Module
 		== "vs/platform/environment/test/node/nativeModules.test"
 		|| Module == "vs/base/parts/storage/test/node/storage.test"
 		|| Module.starts_with("vs/workbench/contrib/testing/test/")
 		|| Module == "vs/sessions/test/web.test";
 
+	let Node = (Has_Test
+		&& !Segments.iter().any(|Each| {
+			matches!(
+				*Each,
+				"browser"
+					| "electron-browser"
+					| "electron-main"
+					| "electron-utility"
+			)
+		})
+		&& !Node_Named_Exclusion)
+		&& !Requirements.Electron
+		&& !Requirements.CSS;
 
-
-
-	let Node = (Has_Test && !Segments.iter().any(|Each| {
-		matches!(
-			*Each,
-			"browser"
-				| "electron-browser"
-				| "electron-main"
-				| "electron-utility"
-		)
-	}) && !Node_Named_Exclusion) && !Requirements.Electron && !Requirements.CSS;
-
-	let Browser =
-		(!Segments.iter().any(|Each| {
+	let Browser = (!Segments.iter().any(|Each| {
 		matches!(
 			*Each,
 			"node" | "electron-browser" | "electron-main" | "electron-utility"
 		)
-	})) && !Requirements.Node_Builtin && !Requirements.Electron;
+	})) && !Requirements.Node_Builtin
+		&& !Requirements.Electron;
 
 	let Electron = Has_Test;
 
@@ -293,10 +292,13 @@ impl<'a> Visit<'a> for Specifier_Collector {
 /// resolves it to the vendored upstream shim, so it is not a node-only
 /// dependency.
 fn Is_Node_Builtin(Specifier:&str) -> bool {
-
-
 	matches!(
-		Specifier.strip_prefix("node:").unwrap_or(Specifier).split('/').next().unwrap_or(""),
+		Specifier
+			.strip_prefix("node:")
+			.unwrap_or(Specifier)
+			.split('/')
+			.next()
+			.unwrap_or(""),
 		"fs" | "path"
 			| "os"
 			| "util"

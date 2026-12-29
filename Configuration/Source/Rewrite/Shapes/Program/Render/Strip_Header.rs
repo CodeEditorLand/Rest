@@ -19,16 +19,19 @@ pub(crate) fn Fn(Program:&str) -> &str {
 		return Program.trim_start();
 	}
 
-
-	Program.get(if let Some(Each) = Parsed.program.hashbang.as_ref() {
-		Each.span.start as usize
-	} else if let Some(Each) = Parsed.program.directives.first() {
-		Each.span.start as usize
-	} else if let Some(Each) = Parsed.program.body.first() {
-		Each.span().start as usize
-	} else {
-		return "";
-	}..).unwrap_or(Program)
+	Program
+		.get(
+			if let Some(Each) = Parsed.program.hashbang.as_ref() {
+				Each.span.start as usize
+			} else if let Some(Each) = Parsed.program.directives.first() {
+				Each.span.start as usize
+			} else if let Some(Each) = Parsed.program.body.first() {
+				Each.span().start as usize
+			} else {
+				return "";
+			}..,
+		)
+		.unwrap_or(Program)
 }
 
 use Syntactic::{

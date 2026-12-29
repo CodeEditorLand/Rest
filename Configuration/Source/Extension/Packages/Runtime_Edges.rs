@@ -124,9 +124,9 @@ fn Unquote(Text:&str) -> &str {
 	if Text.len() >= 2 {
 		let Bytes = Text.as_bytes();
 
-
 		if (Bytes[0] == b'"' && Bytes[Text.len() - 1] == b'"')
-			|| (Bytes[0] == b'\'' && Bytes[Text.len() - 1] == b'\'') {
+			|| (Bytes[0] == b'\'' && Bytes[Text.len() - 1] == b'\'')
+		{
 			return &Text[1..Text.len() - 1];
 		}
 	}

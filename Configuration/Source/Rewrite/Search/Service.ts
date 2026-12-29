@@ -49,35 +49,24 @@
 
 /*! LAND_SEARCH_PROVIDER */
 import { Schemas } from "../../../../base/common/network.js";
-
 import { URI } from "../../../../base/common/uri.js";
-
 import { IModelService } from "../../../../editor/common/services/model.js";
-
 import { IFileService } from "../../../../platform/files/common/files.js";
-
 import {
 	InstantiationType,
 	registerSingleton,
 } from "../../../../platform/instantiation/common/extensions.js";
-
 import { ILogService } from "../../../../platform/log/common/log.js";
-
 import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
-
 import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
-
 import { IEditorService } from "../../editor/common/editorService.js";
-
 import { IExtensionService } from "../../extensions/common/extensions.js";
-
 import {
 	FileMatch,
 	ISearchService,
 	SearchProviderType,
 	TextSearchMatch,
 } from "../common/search.js";
-
 import { SearchService } from "../common/searchService.js";
 
 function _decorateParam(paramIndex, decorator) {

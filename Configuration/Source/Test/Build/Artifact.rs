@@ -301,7 +301,6 @@ pub fn Assemble(
 
 		let Output_SHA = Hosted::Digest::Bytes::Fn(&Output_Bytes);
 
-
 		if Output_SHA != Hosted::Digest::Bytes::Fn(&Source_Bytes) {
 			Fixtures_Verbatim = false;
 		}
@@ -662,14 +661,13 @@ pub fn Assemble(
 
 	Artifact["artifactDigest"] = serde_json::json!(Artifact_Digest.clone());
 
-
 	Ok(Assembled {
 		Artifact_Digest,
-		Artifact_Text: format!(
-		"{}\n",
-		serde_json::to_string_pretty(&Artifact)
-			.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?
-	),
+		Artifact_Text:format!(
+			"{}\n",
+			serde_json::to_string_pretty(&Artifact)
+				.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?
+		),
 		Config_Digest,
 		Config_JSON,
 		Defines_Digest,
@@ -1025,11 +1023,13 @@ pub fn Write(
 	});
 
 	let Module_Outputs_Are_JavaScript = Assembled.Modules.iter().all(|Each| {
-
-		matches!(Path::new(&Each.Output)
-			.extension()
-			.and_then(|Each| Each.to_str())
-			.unwrap_or(""), "js" | "mjs" | "cjs")
+		matches!(
+			Path::new(&Each.Output)
+				.extension()
+				.and_then(|Each| Each.to_str())
+				.unwrap_or(""),
+			"js" | "mjs" | "cjs"
+		)
 	});
 
 	let Helpers_Compiled = Assembled.Helpers == Assembled.Expected_Helpers
@@ -1063,12 +1063,13 @@ pub fn Write(
 
 	let Extension_Modules_Are_CommonJS =
 		Assembled.Extension_Modules.iter().all(|Each| {
-
-			matches!(Path::new(&Each.Output)
-				.extension()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or(""), "js" | "mjs" | "cjs")
-				&& matches!(Each.Format, "commonjs" | "generated")
+			matches!(
+				Path::new(&Each.Output)
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or(""),
+				"js" | "mjs" | "cjs"
+			) && matches!(Each.Format, "commonjs" | "generated")
 		});
 
 	let Invariants = vec![

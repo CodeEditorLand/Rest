@@ -492,12 +492,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 			);
 		}
 
-
 		if !Row
 			.Default
 			.as_deref()
 			.map(|Each| Severity_Enum.iter().any(|Allowed| Allowed == Each))
-			.unwrap_or(false) {
+			.unwrap_or(false)
+		{
 			Push(
 				&mut Out,
 				"Error",
@@ -907,7 +907,6 @@ pub fn Write(
 
 	let Path = Dir.join("ConfigurationModel.rs");
 
-
 	if Hosted::Derivation::Drift::Verify_Text(
 		Artifact_Path,
 		&std::fs::read_to_string(&Path).unwrap_or_default(),
@@ -938,7 +937,6 @@ pub fn Check(Contributions:&Value, Committed:&str) -> Result<(), String> {
 			Error.Code, Error.Message
 		));
 	}
-
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Artifact_Path,
@@ -1042,18 +1040,24 @@ mod Tests {
 
 			let Bytes = Store::Derived::Codec::Encode(Row).expect("encode row");
 
-
-			assert_eq!(&Store::Derived::Codec::Decode(&Bytes).expect("decode row"), Row);
+			assert_eq!(
+				&Store::Derived::Codec::Decode(&Bytes).expect("decode row"),
+				Row
+			);
 		}
 
-
-		assert!(Rows
-			.iter()
-			.find(|Row| Row.Key == "sample.sourceOnly")
-			.expect("source-only setting row").Values.iter().any(|Each| {
-			Each.Name == "HasDefault"
-				&& Each.Value == Store::Derived::Value::Enum::Flag(false)
-		}));
+		assert!(
+			Rows.iter()
+				.find(|Row| Row.Key == "sample.sourceOnly")
+				.expect("source-only setting row")
+				.Values
+				.iter()
+				.any(|Each| {
+					Each.Name == "HasDefault"
+						&& Each.Value
+							== Store::Derived::Value::Enum::Flag(false)
+				})
+		);
 	}
 
 	#[test]
@@ -1067,8 +1071,10 @@ mod Tests {
 
 		let _ = std::fs::remove_file(&Path);
 
-
-		assert_eq!(Publish_To(&Path, &Model).expect("publish configuration model"), 2);
+		assert_eq!(
+			Publish_To(&Path, &Model).expect("publish configuration model"),
+			2
+		);
 
 		let Read = Store::Derived::Read::Fn(
 			&Path,

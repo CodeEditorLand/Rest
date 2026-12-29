@@ -113,43 +113,46 @@ class BuiltinScanner {
 
 				this.builtinExtensionsPromises = (
 					data && data.extensions ? data.extensions : []
-				).filter(
-					(row) =>
-						row &&
-						row.normalized &&
-						row.normalized.schema === "Land.ExtensionManifest/1",
-				).map(async (row) => {
-					const {
-						schema: _Schema,
-						identifier: _Identifier,
-						contributionRows: _ContributionRows,
-						declaredActivationEvents,
-						implicitActivationEvents: _ImplicitActivationEvents,
-						activationEvents,
-						...ManifestFields
-					} = row.normalized;
+				)
+					.filter(
+						(row) =>
+							row &&
+							row.normalized &&
+							row.normalized.schema ===
+								"Land.ExtensionManifest/1",
+					)
+					.map(async (row) => {
+						const {
+							schema: _Schema,
+							identifier: _Identifier,
+							contributionRows: _ContributionRows,
+							declaredActivationEvents,
+							implicitActivationEvents: _ImplicitActivationEvents,
+							activationEvents,
+							...ManifestFields
+						} = row.normalized;
 
-					return {
-						identifier: { id: row.id },
-						isBuiltin: true,
-						isValid: true,
-						location: URI.joinPath(appRoot, row.path),
-						manifest: {
-							...ManifestFields,
-							activationEvents: Array.isArray(
-								declaredActivationEvents,
-							)
-								? declaredActivationEvents
-								: Array.isArray(activationEvents)
-									? activationEvents
-									: [],
-						},
-						preRelease: false,
-						targetPlatform: TargetPlatform.WEB,
-						type: ExtensionType.System,
-						validations: [],
-					};
-				});
+						return {
+							identifier: { id: row.id },
+							isBuiltin: true,
+							isValid: true,
+							location: URI.joinPath(appRoot, row.path),
+							manifest: {
+								...ManifestFields,
+								activationEvents: Array.isArray(
+									declaredActivationEvents,
+								)
+									? declaredActivationEvents
+									: Array.isArray(activationEvents)
+										? activationEvents
+										: [],
+							},
+							preRelease: false,
+							targetPlatform: TargetPlatform.WEB,
+							type: ExtensionType.System,
+							validations: [],
+						};
+					});
 			} catch (error) {
 				this.logService.error(error);
 			}

@@ -38,8 +38,12 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 		})?;
 
 	for Name in ["serviceUrl", "itemUrl", "resourceUrlTemplate"] {
-
-		if Gallery.get(Name).and_then(serde_json::Value::as_str).unwrap_or("").is_empty() {
+		if Gallery
+			.get(Name)
+			.and_then(serde_json::Value::as_str)
+			.unwrap_or("")
+			.is_empty()
+		{
 			return Err(format!(
 				"product.json extensionsGallery.{Name} is missing or empty"
 			));
@@ -49,8 +53,6 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 	let Allocator = Allocator::default();
 
 	let Text = Gallery.to_string();
-
-
 
 	let Statement = Statement::from(Const("__LandGallery", Parse_Expression(&Allocator, &Text, SourceType::ts())
 		.map_err(|Diagnostics| {

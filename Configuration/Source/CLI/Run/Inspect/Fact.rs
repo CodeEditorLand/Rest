@@ -258,14 +258,6 @@ pub fn Fn() -> anyhow::Result<()> {
 		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
-	// Seal the canonical digests of every store-backed scanned table after the
-	// last scanned table (`mined`) is written, so `Facts::Check` detects drift
-	// without a JSON manifest of the retired tables.
-	Record::Plain::Fn(
-		"store-digests",
-		FactTable::Product::Seal_Digests(&Store),
-	);
-
 	// The built-in extension catalogue: one derivation over the pinned
 	// manifests, written to the store so the compile step, the runtime
 	// package placement and the package manifest gate read one answer.
@@ -349,6 +341,15 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		Err(Why) => eprintln!("keys not collected: {Why}"),
 	}
+
+	// Seal the canonical digests of every store-backed scanned table after the
+	// last scanned table write (including the extension surface merge), so
+	// `Facts::Check` detects drift without a JSON manifest of the retired
+	// tables.
+	Record::Plain::Fn(
+		"store-digests",
+		FactTable::Product::Seal_Digests(&Store),
+	);
 
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(

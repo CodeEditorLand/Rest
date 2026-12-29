@@ -32,7 +32,6 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 
 	match Byte {
 		b'\'' | b'"' => {
-
 			let mut At = Index + 1;
 
 			while At < Bytes.len() {
@@ -242,7 +241,6 @@ pub fn Top_Keys(
 					let Some(End) = Text[At + 1..Close].find(']') else {
 						break;
 					};
-
 
 					Consts
 						.get(Text[At + 1..At + 1 + End].trim())

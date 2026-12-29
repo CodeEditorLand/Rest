@@ -33,15 +33,18 @@ pub fn Fn(Target:&Path) -> Option<String> {
 
 /// Read `extensionsGallery.serviceUrl` from one product document.
 fn Service_Of(Product:&Path) -> Option<String> {
-
-
-	{ let Eliminated: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(Product).ok()?).ok()?; Eliminated }
-		.get("extensionsGallery")?
-		.get("serviceUrl")?
-		.as_str()
-		.map(str::trim)
-		.filter(|Each| !Each.is_empty())
-		.map(str::to_string)
+	{
+		let Eliminated:serde_json::Value =
+			serde_json::from_str(&std::fs::read_to_string(Product).ok()?)
+				.ok()?;
+		Eliminated
+	}
+	.get("extensionsGallery")?
+	.get("serviceUrl")?
+	.as_str()
+	.map(str::trim)
+	.filter(|Each| !Each.is_empty())
+	.map(str::to_string)
 }
 
 use std::path::Path;

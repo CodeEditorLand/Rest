@@ -31,32 +31,25 @@
 // Imports
 // ============================================================================
 
-import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
 import {
 	DecodeBoundaryJSON,
 	EncodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
+import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
-
 import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
-
 import StubChannels from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
-
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
-
 import {
 	LocalFileSystemChannel,
 	LocalFileSystemRoute,
 } from "@codeeditorland/wind/Target/Service/Generated/IPCStat.js";
 
 import { Claim } from "./Claim.js";
-
 import {
-	Invoke as InvokeTauri,
 	InvokeMountain,
+	Invoke as InvokeTauri,
 	TauriEventListen,
 } from "./Tauri.js";
 
@@ -1799,7 +1792,9 @@ class IPCRendererImpl implements IPCRenderer {
 			if (Disposed) return;
 
 			const Obj = RawPayload as
-				{ RequestIdentifier?: unknown } | null | undefined;
+				| { RequestIdentifier?: unknown }
+				| null
+				| undefined;
 
 			// Sky's `InstallCommands` bridge owns every round-trip command
 			// request: it runs the command through the workbench command
@@ -1807,10 +1802,13 @@ class IPCRendererImpl implements IPCRenderer {
 			// serialized result. Executing it here as well would run the
 			// command twice and race the reply, so only fire-and-forget
 			// payloads go through the upstream `vscode:runAction` listener.
-			if (typeof Obj?.RequestIdentifier === "string" &&
+			if (
+				typeof Obj?.RequestIdentifier === "string" &&
 				Obj.RequestIdentifier.length > 0
 					? Obj.RequestIdentifier
-					: undefined) return;
+					: undefined
+			)
+				return;
 
 			const Mapped = Wire.Map ? Wire.Map(RawPayload) : RawPayload;
 

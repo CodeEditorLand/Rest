@@ -115,10 +115,10 @@ fn Rows<T:serde::de::DeserializeOwned>(
 
 	Key:&str,
 ) -> Result<Vec<T>, String> {
-
-	Value.get(Key).and_then(serde_json::Value::as_array).ok_or_else(
-			|| format!("contributions fact: `{Key}` is not an array"),
-		)?
+	Value
+		.get(Key)
+		.and_then(serde_json::Value::as_array)
+		.ok_or_else(|| format!("contributions fact: `{Key}` is not an array"))?
 		.iter()
 		.enumerate()
 		.map(|(Index, Each)| {

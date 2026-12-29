@@ -13,6 +13,10 @@
 //!   collector and the cache key.
 //! - `MUST` merge per-file results in walk order, so the record lists keep the
 //!   order a sequential pass produced regardless of worker count or cache hits.
+//! - `MUST` merge the per-file enum/const table in walk order, with later files
+//!   winning and const pairs overriding enum pairs, through
+//!   `Hosted::Remap::GroupByKey::Fn` with `CollisionPolicy::LastWinsSequential`
+//!   (mechanism: `NeverCombine`).
 //! - `MUST` treat the cache as advisory: a missing, corrupt or stale record is
 //!   a miss that runs the collector; a failed cache write is counted and never
 //!   fails the scan.
@@ -33,21 +37,6 @@
 //! - Concurrency is bounded by the rayon pool: the process-wide pool by
 //!   default, or a per-scan pool of `LAND_FACT_SCAN_THREADS` (clamped `1..=64`)
 //!   workers.
-
-use std::{
-	path::Path,
-	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
-	time::Instant,
-};
-
-use rayon::prelude::*;
-use Hosted::FactScan::{Parallel, Stats};
-
-use crate::{
-	Fact::Scan::{Cache, Symbols},
-	Layout,
-};
-use super::Source::Struct as Source;
 
 /// Derive all facts from one walk with the given fact kinds: the declared
 /// kinds plus any promoted from the store, using the environment's cache
@@ -156,8 +145,8 @@ pub fn Configured(
 			})
 			.collect();
 
-		let mut Enum_Table:bbtree::unsync::BBTreeMap<String, String> =
-			bbtree::unsync::BBTreeMap::new();
+		let mut Enum_Entries:Vec<Hosted::Remap::Entry::Entry<String, String>> =
+			Vec::new();
 
 		for Each in &Extracted {
 			if Each.Cached {
@@ -177,15 +166,31 @@ pub fn Configured(
 			}
 
 			for (Key, Value) in &Each.Enums {
-				Enum_Table.insert(Key.clone(), Value.clone());
+				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
+					Key.clone(),
+					Value.clone(),
+				));
 			}
 		}
 
 		for Each in &Extracted {
 			for (Key, Value) in &Each.Consts {
-				Enum_Table.insert(Key.clone(), Value.clone());
+				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
+					Key.clone(),
+					Value.clone(),
+				));
 			}
 		}
+
+		let Enum_Table:bbtree::unsync::BBTreeMap<String, String> =
+			Hosted::Remap::GroupByKey::Fn(
+				Enum_Entries,
+				&Hosted::Remap::KeepKey::KeepKey::<String>::New(),
+				Hosted::Remap::CollisionPolicy::CollisionPolicy::<NeverCombine>::LastWinsSequential,
+			)
+			.expect("the enum table key projection is total")
+			.into_iter()
+			.collect();
 
 		let Enums_Digest = if Cache_Enabled {
 			Cache::Key::Enums::Fn(&Enum_Table)
@@ -333,3 +338,30 @@ pub fn Configured(
 
 	Ok(Outcome)
 }
+
+/// The last-wins policy never invokes the combine; the type satisfies the
+/// policy's `Combine` parameter.
+struct NeverCombine;
+
+impl Hosted::Remap::Combine::Combine for NeverCombine {
+	type Value = String;
+
+	fn Combine(&self, _Left:String, _Right:String) -> String {
+		unreachable!("LastWinsSequential never invokes the combine")
+	}
+}
+
+use std::{
+	path::Path,
+	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
+	time::Instant,
+};
+
+use rayon::prelude::*;
+use Hosted::FactScan::{Parallel, Stats};
+
+use crate::{
+	Fact::Scan::{Cache, Symbols},
+	Layout,
+};
+use super::Source::Struct as Source;

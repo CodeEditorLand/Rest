@@ -411,11 +411,16 @@ Test(
 			Seen.push({ Method, Params });
 			return [Row({ id: Params[0][0] })];
 		};
-		assert.equal((await Gallery.getExtensions(
-			[{ id: "acme.one" }, { id: "acme.two" }],
-			{ queryAllVersions: true },
-			{ isCancellationRequested: false },
-		)).length, 2);
+		assert.equal(
+			(
+				await Gallery.getExtensions(
+					[{ id: "acme.one" }, { id: "acme.two" }],
+					{ queryAllVersions: true },
+					{ isCancellationRequested: false },
+				)
+			).length,
+			2,
+		);
 		assert.equal(Seen.length, 2);
 		assert.deepEqual(
 			Seen.map((Each) => Each.Params[0][0]),
@@ -506,11 +511,13 @@ Test(
 		);
 		assert.deepEqual(All[0].targetPlatforms, ["win32-x64", "universal"]);
 		assert.deepEqual(
-			(await Gallery.getAllCompatibleVersions(
-			{ id: "acme.hello" },
-			true,
-			"win32-x64",
-		)).map((Each) => Each.version),
+			(
+				await Gallery.getAllCompatibleVersions(
+					{ id: "acme.hello" },
+					true,
+					"win32-x64",
+				)
+			).map((Each) => Each.version),
 			["1.2.0", "1.0.0"],
 		);
 		assert.equal(QueryCalls, 2);
@@ -551,12 +558,14 @@ Test(
 		Handler = async () => [
 			Row({ engine: "^1.75.0", version: "1.2.0", versions: Versions }),
 		];
-		assert.equal((await Gallery.getCompatibleExtension(
-			Bad,
-			true,
-			"win32-x64",
-			{ version: "1.118.0" },
-		))?.version, "1.2.0");
+		assert.equal(
+			(
+				await Gallery.getCompatibleExtension(Bad, true, "win32-x64", {
+					version: "1.118.0",
+				})
+			)?.version,
+			"1.2.0",
+		);
 	},
 );
 
@@ -588,13 +597,13 @@ Test(
 		};
 		await Gallery.download(
 			{
-			identifier: { id: "acme.hello" },
-			properties: {
-				isPreReleaseVersion: false,
-				targetPlatform: "universal",
+				identifier: { id: "acme.hello" },
+				properties: {
+					isPreReleaseVersion: false,
+					targetPlatform: "universal",
+				},
+				version: "1.0.0",
 			},
-			version: "1.0.0",
-		},
 			{ path: "/C:/tmp/hello.vsix", scheme: "file" },
 			2,
 		);
@@ -688,12 +697,22 @@ Test(
 			}),
 			null,
 		);
-		assert.equal((await Gallery.getManifest(Extension, {
-			isCancellationRequested: false,
-		})).name, "hello");
-		assert.equal((await Gallery.getManifest(Extension, {
-			isCancellationRequested: false,
-		})).name, "hello");
+		assert.equal(
+			(
+				await Gallery.getManifest(Extension, {
+					isCancellationRequested: false,
+				})
+			).name,
+			"hello",
+		);
+		assert.equal(
+			(
+				await Gallery.getManifest(Extension, {
+					isCancellationRequested: false,
+				})
+			).name,
+			"hello",
+		);
 		// First attempt failed the manifest read (null is not cached and the cached
 		// download URI is dropped), the second re-downloaded and succeeded, the
 		// third was served from the manifest cache.
@@ -935,9 +954,12 @@ Test(
 		]) {
 			assert.equal(GalleryRoute.includes(`"${Subcommand}"`), true);
 		}
-		assert.equal(Read(
-			"Element/Common/Configuration/Source/Domain/Probe/Extensions/Gallery.rs",
-		).includes("Trusted_Signer_SHA256"), true);
+		assert.equal(
+			Read(
+				"Element/Common/Configuration/Source/Domain/Probe/Extensions/Gallery.rs",
+			).includes("Trusted_Signer_SHA256"),
+			true,
+		);
 		const Trust = Read(
 			"Element/Mountain/Configuration/Source/ExtensionManagement/VSIXInstaller/Verify/Trusted_Signer_SHA256.rs",
 		);
@@ -954,8 +976,8 @@ Test(
 		assert.equal(Require.includes("With_Anchors"), true);
 		assert.equal(
 			Read(
-			"Element/Rest/Configuration/Source/Substitute/Install/Provider/Gallery.rs",
-		).includes("CELNativeExtensionGalleryService.js"),
+				"Element/Rest/Configuration/Source/Substitute/Install/Provider/Gallery.rs",
+			).includes("CELNativeExtensionGalleryService.js"),
 			true,
 		);
 	},

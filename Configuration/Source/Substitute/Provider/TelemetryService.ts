@@ -57,14 +57,10 @@
 
 /*! LAND_SUBSTITUTE_TELEMETRY */
 import { IConfigurationService } from "../../configuration/common/configuration.js";
-
 import { IProductService } from "../../product/common/productService.js";
-
-import { TelemetryLevel } from "./telemetry.js";
-
-import { cleanData } from "./telemetryUtils.js";
-
 import { TelemetryService as NativeTelemetryService } from "./CELNativeTelemetryService.js";
+import { TelemetryLevel } from "./telemetry.js";
+import { cleanData } from "./telemetryUtils.js";
 
 function _decorateParam(paramIndex, decorator) {
 	return function (target, key) {

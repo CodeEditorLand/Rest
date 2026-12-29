@@ -81,27 +81,28 @@ pub fn Fn(Root:&Path, Hash:fn(&str) -> bool) -> Result<Graph> {
 
 /// Build the graph from already-hashed manifest rows without re-reading bytes.
 pub fn From_Files(Files:&[File]) -> Graph {
+	Graph::Assemble(
+		Files
+			.iter()
+			.map(|Each| {
+				let (_, MIME, Route) = super::Classify::Fn(&Each.Path);
 
-	Graph::Assemble(Files
-		.iter()
-		.map(|Each| {
-			let (_, MIME, Route) = super::Classify::Fn(&Each.Path);
+				Node {
+					Path:Each.Path.clone(),
 
-			Node {
-				Path:Each.Path.clone(),
+					Kind:Each.Kind.clone(),
 
-				Kind:Each.Kind.clone(),
+					MIME:MIME.to_string(),
 
-				MIME:MIME.to_string(),
+					Route:Route.to_string(),
 
-				Route:Route.to_string(),
+					Bytes:Each.Bytes,
 
-				Bytes:Each.Bytes,
-
-				SHA256:Some(Each.SHA256.clone()),
-			}
-		})
-		.collect())
+					SHA256:Some(Each.SHA256.clone()),
+				}
+			})
+			.collect(),
+	)
 }
 
 impl Graph {

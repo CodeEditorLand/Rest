@@ -5,8 +5,8 @@
 /// service-worker edits must apply to the upstream shape.
 #[test]
 fn Upstream_1_152_Service_Worker_Anchors_Apply() {
-
-	let Patched = match Patch_Service_Worker(r#"<!doctype html>
+	let Patched = match Patch_Service_Worker(
+		r#"<!doctype html>
 <html>
 	<body>
 		<script>
@@ -29,7 +29,8 @@ fn Upstream_1_152_Service_Worker_Anchors_Apply() {
 		</script>
 	</body>
 </html>
-"#) {
+"#,
+	) {
 		Step::Applied(Text) => Text,
 
 		_ => {
