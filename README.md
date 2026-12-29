@@ -638,18 +638,18 @@ Element/Rest/
 the modules [**Cocoon**][Cocoon] 🦋 loads and the tree [**Sky**][Sky] 🌌 mounts,
 and produces the `land.rest.bundle.v1` workbench bundle.
 [**Maintain**][Maintain] 💪🏻 orchestrates the build through `Rest Compile`,
-`Rest Server` and `Rest WorkbenchBundle`; [**Water**][Water] 💧 compiles probe
-and script `TypeScript` with [Rest][Rest] ⛱️ as a library.
+`Rest Server` and `Rest WorkbenchBundle`; Maintain's `Compile` proc macro
+(`Element/Maintain/Compile`) compiles `TypeScript` templates with
+[Rest][Rest] ⛱️ as a library.
 
 ### Integration 🔗
 
 | Consumer                    | How [Rest][Rest] ⛱️ Is Used                                                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
+| [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; its `Compile` proc macro (`Element/Maintain/Compile`) compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
 | [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                      |
 | [**Sky**][Sky] 🌌           | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                           |
 | [**Mountain**][Mountain] ⛰️ | Supplies the runtime RPCs the rewritten tree calls (`file:read`, `file:write`, `extensions:get`); runs the compiled server tree and desktop shell.                                                |
-| [**Water**][Water] 💧       | Compiles probe and script `.ts` with [Rest][Rest] ⛱️ as a library through its `Compile` proc macro.                                                                                               |
 | [**Common**][Common] 🧑🏻‍🏭     | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                              |
 
 ---
@@ -838,7 +838,7 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 | [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced                                |
 | [**`Sky`**][Sky] 🌌                             | Resolves the product tree through the `@codeeditorland/rest` package and the bundle manifest |
 | [**`Mountain`**][Mountain] ⛰️                   | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell   |
-| [**`Water`**][Water] 💧                         | Compiles probe `TypeScript` with [Rest][Rest] ⛱️ as a library                                |
+| [**`Maintain`**][Maintain] 💪🏻 `Compile`       | Compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library through `Element/Maintain/Compile` |
 | [**`Common`**][Common] 🧑🏻‍🏭                       | Shared trait implementations, telemetry and type definitions                                 |
 
 ---
@@ -880,7 +880,7 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
   `Rust` backend components
 - [CHANGELOG](https://github.com/CodeEditorLand/Rest/tree/Current/CHANGELOG.md) -
   version history
-- [**Water**][Water] 💧 - Splash repository and probe -
+- [**Water**][Water] 💧 - Retired `VS Code` parity research archive (excluded from the workspace) -
   [GitHub](https://github.com/CodeEditorLand/Water)
 - [**Maintain**][Maintain] 💪🏻 - build system and development runner -
   [GitHub](https://github.com/CodeEditorLand/Maintain)
