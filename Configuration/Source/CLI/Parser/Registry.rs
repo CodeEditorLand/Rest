@@ -1079,16 +1079,32 @@ pub fn Render_Completions(Shell_Name:&str) -> Result<String, String> {
 
 /// The verb spellings in one space-separated word list.
 fn Verb_Words() -> String {
-	Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
+	let mut Words = String::new();
+
+	for (Index, Each) in Verbs().iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Words, " ");
+		}
+
+		let _ = write!(Words, "{}", Each.Name);
+	}
+
+	Words
 }
 
 /// One verb's long flag spellings in one space-separated word list.
 fn Flag_Words(Verb:&Verb) -> String {
-	Verb.Flags
-		.iter()
-		.map(|Each| format!("--{}", Each.Flag.Name))
-		.collect::<Vec<_>>()
-		.join(" ")
+	let mut Words = String::new();
+
+	for (Index, Each) in Verb.Flags.iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Words, " ");
+		}
+
+		let _ = write!(Words, "--{}", Each.Flag.Name);
+	}
+
+	Words
 }
 
 /// The bash completion script.
@@ -1142,14 +1158,22 @@ fn Bash() -> String {
 
 			let _ = write!(
 				Buffer,
-				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") ); return 0 ;;\n",
+				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"",
 
 				Verb.Name,
 
-				Each.Flag.Name,
-
-				Each.Flag.Values.join(" ")
+				Each.Flag.Name
 			);
+
+			for (Index, Value) in Each.Flag.Values.iter().enumerate() {
+				if Index > 0 {
+					let _ = write!(Buffer, " ");
+				}
+
+				let _ = write!(Buffer, "{Value}");
+			}
+
+			let _ = write!(Buffer, "\" -- \"$cur\") ); return 0 ;;\n");
 		}
 	}
 
@@ -1178,11 +1202,17 @@ fn Zsh() -> String {
 
 	Buffer.push_str("\tlocal -a verbs flags\n");
 
-	let _ = write!(
-		Buffer,
-		"\tverbs=({})\n",
-		Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
-	);
+	let _ = write!(Buffer, "\tverbs=(");
+
+	for (Index, Each) in Verbs().iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Buffer, " ");
+		}
+
+		let _ = write!(Buffer, "{}", Each.Name);
+	}
+
+	let _ = write!(Buffer, ")\n");
 
 	Buffer.push_str("\tif (( CURRENT == 2 )); then\n");
 
@@ -1217,12 +1247,21 @@ fn Zsh() -> String {
 
 			let _ = write!(
 				Buffer,
-				"\t\t{}:--{}) _values '{}' {} ;;\n",
+				"\t\t{}:--{}) _values '{}' ",
 				Verb.Name,
 				Each.Flag.Name,
-				Each.Flag.Name.to_ascii_lowercase(),
-				Each.Flag.Values.join(" ")
+				Each.Flag.Name.to_ascii_lowercase()
 			);
+
+			for (Index, Value) in Each.Flag.Values.iter().enumerate() {
+				if Index > 0 {
+					let _ = write!(Buffer, " ");
+				}
+
+				let _ = write!(Buffer, "{Value}");
+			}
+
+			let _ = write!(Buffer, " ;;\n");
 		}
 	}
 
@@ -1253,15 +1292,17 @@ fn PowerShell() -> String {
 
 	Buffer.push_str("\tif ($tokens.Count -le 2) {\n");
 
-	let _ = write!(
-		Buffer,
-		"\t\t$candidates = @({})\n",
-		Verbs()
-			.iter()
-			.map(|Each| format!("'{}'", Each.Name))
-			.collect::<Vec<_>>()
-			.join(", ")
-	);
+	let _ = write!(Buffer, "\t\t$candidates = @(");
+
+	for (Index, Each) in Verbs().iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Buffer, ", ");
+		}
+
+		let _ = write!(Buffer, "'{}'", Each.Name);
+	}
+
+	let _ = write!(Buffer, ")\n");
 
 	Buffer.push_str("\t} else {\n");
 
@@ -1270,16 +1311,17 @@ fn PowerShell() -> String {
 	Buffer.push_str("\t\tswitch ($verb) {\n");
 
 	for Verb in Verbs() {
-		let _ = write!(
-			Buffer,
-			"\t\t\t'{}' {{ $candidates = @({}) }}\n",
-			Verb.Name,
-			Verb.Flags
-				.iter()
-				.map(|Each| format!("'--{}'", Each.Flag.Name))
-				.collect::<Vec<_>>()
-				.join(", ")
-		);
+		let _ = write!(Buffer, "\t\t\t'{}' {{ $candidates = @(", Verb.Name);
+
+		for (Index, Each) in Verb.Flags.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Buffer, ", ");
+			}
+
+			let _ = write!(Buffer, "'--{}'", Each.Flag.Name);
+		}
+
+		let _ = write!(Buffer, ") }}\n");
 	}
 
 	Buffer.push_str("\t\t\tdefault { $candidates = @() }\n");

@@ -636,9 +636,17 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 	let _ = write!(Out, "/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n");
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "\t");
 
-		let _ = write!(Out, "\t{},\n", Line.join(", "));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		let _ = write!(Out, ",\n");
 	}
 
 	Out.push_str("];\n\n");
@@ -649,9 +657,17 @@ fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
 	let _ = write!(Out, "/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n");
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "\t");
 
-		let _ = write!(Out, "\t{},\n", Line.join(", "));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		let _ = write!(Out, ",\n");
 	}
 
 	Out.push_str("];\n\n");
