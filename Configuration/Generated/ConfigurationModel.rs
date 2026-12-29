@@ -2806,7 +2806,11 @@ const fn Build_Enum_Items() -> [&'static str; 555] {
 const PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();
 
 const fn Enum_Slice(Index:usize) -> &'static [&'static str] {
-	&PROPERTY_ENUM_ITEMS[PROPERTY_ENUM_START[Index] as usize..PROPERTY_ENUM_START[Index + 1] as usize]
+	let Start = PROPERTY_ENUM_START[Index] as usize;
+
+	let End = PROPERTY_ENUM_START[Index + 1] as usize;
+
+	PROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0
 }
 
 const fn Build_Properties() -> [Property; 1179] {

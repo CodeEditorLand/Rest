@@ -891,7 +891,7 @@ pub fn Render(Model:&Model) -> String {
 
 	let _ = writeln!(Out, "/// Packed configuration column PROPERTY_ENUM_ITEMS.\nconst PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n");
 
-	let _ = writeln!(Out, "const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\t&PROPERTY_ENUM_ITEMS[PROPERTY_ENUM_START[Index] as usize..PROPERTY_ENUM_START[Index + 1] as usize]\n}}\n");
+	let _ = writeln!(Out, "const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\tlet Start = PROPERTY_ENUM_START[Index] as usize;\n\n\tlet End = PROPERTY_ENUM_START[Index + 1] as usize;\n\n\tPROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0\n}}\n");
 
 	let _ = writeln!(Out, "const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n", Property_Count, Property_Count, Property_Count, Property_Count);
 
