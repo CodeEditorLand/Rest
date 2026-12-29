@@ -45,7 +45,7 @@ pub fn Fn() {
 		Write("Element/Mountain/node_modules/pkg/a.rs", "fn main() {}\n"),
 		Write("Element/Mountain/Documentation/a.rs", "fn main() {}\n"),
 		Write(
-			"Element/Mountain/Configuration/Generated/Water/a.rs",
+			"Element/Mountain/Configuration/Generated/Surface/a.rs",
 			"fn main() {}\n",
 		),
 		Write(
