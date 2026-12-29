@@ -53,6 +53,7 @@ import {
 	builtinExtensionsPath,
 	FileAccess,
 } from "../../../../base/common/network.js";
+
 import {
 	ExtensionType,
 	TargetPlatform,

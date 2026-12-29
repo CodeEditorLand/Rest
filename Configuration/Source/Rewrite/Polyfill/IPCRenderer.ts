@@ -36,17 +36,24 @@ import {
 	EncodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
+
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
+
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
+
 import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
+
 import StubChannels from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
+
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
+
 import {
 	LocalFileSystemChannel,
 	LocalFileSystemRoute,
 } from "@codeeditorland/wind/Target/Service/Generated/IPCStat.js";
 
 import { Claim } from "./Claim.js";
+
 import {
 	InvokeMountain,
 	Invoke as InvokeTauri,
@@ -1792,9 +1799,7 @@ class IPCRendererImpl implements IPCRenderer {
 			if (Disposed) return;
 
 			const Obj = RawPayload as
-				| { RequestIdentifier?: unknown }
-				| null
-				| undefined;
+				{ RequestIdentifier?: unknown } | null | undefined;
 
 			// Sky's `InstallCommands` bridge owns every round-trip command
 			// request: it runs the command through the workbench command

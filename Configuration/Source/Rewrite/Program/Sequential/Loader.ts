@@ -19,7 +19,9 @@
  */
 
 import { SyncDescriptor } from "../platform/instantiation/common/descriptors.js";
+
 import { registerSingleton } from "../platform/instantiation/common/extensions.js";
+
 import {
 	IUserDataInitializationService,
 	UserDataInitializationService,

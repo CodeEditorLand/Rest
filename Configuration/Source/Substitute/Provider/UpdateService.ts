@@ -87,12 +87,16 @@
 
 /*! LAND_SUBSTITUTE_UPDATE */
 import { Emitter } from "../../../../base/common/event.js";
+
 import { Disposable } from "../../../../base/common/lifecycle.js";
+
 import { IConfigurationService } from "../../../../platform/configuration/common/configuration.js";
+
 import {
 	InstantiationType,
 	registerSingleton,
 } from "../../../../platform/instantiation/common/extensions.js";
+
 import {
 	IUpdateService,
 	State,
