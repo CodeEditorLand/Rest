@@ -85,6 +85,7 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	std::fs::write(Target.join("package.json"), {
 		let Eliminated:&str = include_str!("Compatibility/Manifest.json");
+
 		Eliminated
 	})
 	.map_err(|Cause| {
@@ -96,6 +97,7 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	std::fs::write(Target.join("index.cjs"), {
 		let Eliminated:&str = include_str!("Compatibility/Telemetry.cjs");
+
 		Eliminated
 	})
 	.map_err(|Cause| {

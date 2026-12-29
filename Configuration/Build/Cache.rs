@@ -1220,7 +1220,9 @@ fn Collect(
 
 	Collected {
 		Evicted,
+
 		Orphans:Orphan_Objects(Context, &Referenced),
+
 		Temps:Snapshot.Temps_Removed,
 	}
 }

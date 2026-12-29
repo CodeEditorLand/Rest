@@ -178,6 +178,7 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 			"{}\nclass VSCodeNodeModuleFactory {{",
 			({
 				let Eliminated:&str = include_str!("APIBinding.fragment");
+
 				Eliminated
 			})
 			.trim_end()
@@ -216,6 +217,7 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 			({
 				let Eliminated:&str =
 					include_str!("ReleaseSharedModule.fragment");
+
 				Eliminated
 			})
 			.trim_end()

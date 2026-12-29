@@ -14,8 +14,10 @@
 //! - Constructs `Partial::Struct` values directly; the scratch scan path is
 //!   covered by the other FactScanCache modules.
 
-use LibraryRest::Fact::Analysis::Mine::Hit::Struct as Hit;
-use LibraryRest::Fact::Scan::{Merge, Partial};
+use LibraryRest::Fact::{
+	Analysis::Mine::Hit::Struct as Hit,
+	Scan::{Merge, Partial},
+};
 
 #[test]
 pub fn Fn() {
@@ -67,17 +69,15 @@ pub fn Fn() {
 
 	First.Services.push(Service);
 
-	First.References
+	First
+		.References
 		.push((String::from("ITerminalService"), Declaring.clone()));
 
-	First.References
+	First
+		.References
 		.push((String::from("ITerminalService"), First_Referrer.clone()));
 
-	First.Mined.push(Hit {
-		Motif:String::from("sharedMotif"),
-
-		Line:10,
-	});
+	First.Mined.push(Hit { Motif:String::from("sharedMotif"), Line:10 });
 
 	let mut Second = Partial::Struct::default();
 
@@ -85,17 +85,15 @@ pub fn Fn() {
 
 	Second.Scanned = 1;
 
-	Second.References
+	Second
+		.References
 		.push((String::from("ITerminalService"), First_Referrer.clone()));
 
-	Second.References
+	Second
+		.References
 		.push((String::from("ITerminalService"), Second_Referrer.clone()));
 
-	Second.Mined.push(Hit {
-		Motif:String::from("sharedMotif"),
-
-		Line:20,
-	});
+	Second.Mined.push(Hit { Motif:String::from("sharedMotif"), Line:20 });
 
 	let Merged = Merge::Fn(vec![First, Second], &[]);
 

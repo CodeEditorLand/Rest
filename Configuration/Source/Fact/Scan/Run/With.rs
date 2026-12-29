@@ -186,7 +186,9 @@ pub fn Configured(
 		let Enum_Table:bbtree::unsync::BBTreeMap<String, String> =
 			Hosted::Remap::GroupByKey::Fn(
 				Enum_Entries,
+
 				&Hosted::Remap::KeepKey::KeepKey::<String>::New(),
+
 				Hosted::Remap::CollisionPolicy::CollisionPolicy::<NeverCombine>::LastWinsSequential,
 			)
 			.expect("the enum table key projection is total")

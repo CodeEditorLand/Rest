@@ -78,6 +78,7 @@ impl Scratch {
 				let Eliminated:&'static str = Box::leak(
 					self.Root.to_string_lossy().into_owned().into_boxed_str(),
 				);
+
 				Eliminated
 			},
 
@@ -86,6 +87,7 @@ impl Scratch {
 			Source:{
 				let Eliminated:&'static str =
 					Box::leak(String::from("src").into_boxed_str());
+
 				Eliminated
 			},
 

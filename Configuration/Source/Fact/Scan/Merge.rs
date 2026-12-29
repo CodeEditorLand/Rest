@@ -9,8 +9,8 @@
 //! - `MUST` sum per-kind hit counts, union each name's reference file set and
 //!   keep the first mined-motif location in walk order through
 //!   `Hosted::Remap::GroupByKey::Fn` with `CollisionPolicy::Reduce` and
-//!   `FoldOrder::SourceOrder` over `(key, walk index)` source keys
-//!   (mechanism: `FoldByKey`).
+//!   `FoldOrder::SourceOrder` over `(key, walk index)` source keys (mechanism:
+//!   `FoldByKey`).
 //! - `MUST` compute every service's `Dependents` from the collected references
 //!   (mechanism: `Operational::Reduce::Referrers::Fn`).
 //! - `MUST` mark a mined motif `Claimed` when a declared `FactKind` callee list
@@ -25,8 +25,9 @@
 //! - Does not drop a rare motif: every motif is kept; the review frontier ranks
 //!   by declaration shape, not here.
 //! - Does not deduplicate `Parts`; the caller supplies them in walk order.
-//! - Record-list ordering and dedup stay with `Operational::Reduce::By_Key::Fn`;
-//!   this file owns only the keyed accumulations through `Hosted::Remap`.
+//! - Record-list ordering and dedup stay with
+//!   `Operational::Reduce::By_Key::Fn`; this file owns only the keyed
+//!   accumulations through `Hosted::Remap`.
 //!
 //! Because: the parallel collect finishes in any order; the fold is the one
 //! place order is restored and derived values (dependents, keys, motif counts)
@@ -276,8 +277,8 @@ fn FoldByKey<K, V, C>(
 	Combine:C,
 ) -> std::collections::BTreeMap<K, V>
 where
-	K:Clone + Eq + Ord + std::hash::Hash + std::fmt::Debug + Send + Sync,
-	C:Combine<Value = V>, {
+	K: Clone + Eq + Ord + std::hash::Hash + std::fmt::Debug + Send + Sync,
+	C: Combine<Value = V>, {
 	let Entries:Vec<Entry<(K, usize), V>> = Pairs
 		.into_iter()
 		.enumerate()
@@ -293,11 +294,7 @@ where
 	GroupByKey::Fn(
 		Entries,
 		&Plan,
-		CollisionPolicy::Reduce {
-			Combine,
-
-			Order:FoldOrder::SourceOrder,
-		},
+		CollisionPolicy::Reduce { Combine, Order:FoldOrder::SourceOrder },
 	)
 	.expect("the merge key projection is total")
 }
@@ -355,7 +352,6 @@ impl Combine for AccumulateMined {
 #[cfg(test)]
 mod Tests {
 	use crate::Fact::Analysis::Mine::Hit::Struct as Hit;
-
 	use super::*;
 
 	#[test]
@@ -505,7 +501,6 @@ mod Tests {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Hosted::Remap::{
 	CollisionPolicy::CollisionPolicy,
 	Combine::Combine,

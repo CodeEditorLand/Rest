@@ -856,6 +856,7 @@ pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
 		|| Relative.contains('\0')
 		|| {
 			let Eliminated:Vec<&str> = Relative.split('/').collect();
+
 			Eliminated
 		}
 		.iter()
@@ -901,6 +902,7 @@ fn Previous_Digest(At:&Path) -> Option<String> {
 	{
 		let Eliminated:serde_json::Value =
 			serde_json::from_str(&std::fs::read_to_string(At).ok()?).ok()?;
+
 		Eliminated
 	}
 	.get("digest")

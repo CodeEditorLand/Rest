@@ -53,6 +53,7 @@ pub fn Fn(
 				}
 			})
 			.collect();
+
 		Eliminated
 	})
 	.map_err(|Cause| format!("fact tree promptLocations: {Cause}"))?;
@@ -73,6 +74,7 @@ pub fn Fn(
 				}
 			})
 			.collect();
+
 		Eliminated
 	})
 	.map_err(|Cause| format!("fact tree constants: {Cause}"))?;

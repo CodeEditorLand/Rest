@@ -36,6 +36,7 @@ if (
 
 		fileService.registerProvider(
 			Schemas.file,
+
 			this._register(
 				new DiskFileSystemProviderClient(
 					Connection.getChannel("localFilesystem"),

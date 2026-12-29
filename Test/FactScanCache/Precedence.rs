@@ -99,8 +99,14 @@ pub fn LastWinsSequential_Pins_Enum_Then_Const_Order() {
 		Entry::New(String::from("Shared.Override"), String::from("enum-value")),
 		Entry::New(String::from("Shared.Value"), String::from("enum-second")),
 		Entry::New(String::from("SHARED_COMMAND"), String::from("const-first")),
-		Entry::New(String::from("Shared.Override"), String::from("const-value")),
-		Entry::New(String::from("SHARED_COMMAND"), String::from("const-second")),
+		Entry::New(
+			String::from("Shared.Override"),
+			String::from("const-value"),
+		),
+		Entry::New(
+			String::from("SHARED_COMMAND"),
+			String::from("const-second"),
+		),
 	];
 
 	let Table = GroupByKey::Fn(

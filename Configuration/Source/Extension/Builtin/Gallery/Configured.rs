@@ -37,6 +37,7 @@ fn Service_Of(Product:&Path) -> Option<String> {
 		let Eliminated:serde_json::Value =
 			serde_json::from_str(&std::fs::read_to_string(Product).ok()?)
 				.ok()?;
+
 		Eliminated
 	}
 	.get("extensionsGallery")?

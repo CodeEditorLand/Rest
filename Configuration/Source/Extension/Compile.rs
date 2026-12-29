@@ -821,6 +821,7 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 
 	if Source.contains({
 		let Eliminated:&str = "LAND_GIT_WORKTREE_RETRY";
+
 		Eliminated
 	}) {
 		return Ok(());
