@@ -597,6 +597,65 @@ fn Literal(Text:&str) -> String {
 	Out
 }
 
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
+}
+
+/// Intern one string into a small pool and return its `u8` index.
+fn Byte_Intern(Pool:&mut Vec<&str>, Value:&str) -> u8 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u8;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u8
+}
+
+/// Append one string array declaration.
+fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+	Out.push_str(&format!("const {}:&[&'static str] = &[\n", Name));
+
+	for Value in Values {
+		Out.push_str(&format!("\t{},\n", Literal(Value)));
+	}
+
+	Out.push_str("];\n\n");
+}
+
+/// Append one `u16` column declaration, sixteen values per line.
+fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
+	Out.push_str(&format!("const {}:&[u16] = &[\n", Name));
+
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		Out.push_str(&format!("\t{},\n", Line.join(", ")));
+	}
+
+	Out.push_str("];\n\n");
+}
+
+/// Append one `u8` column declaration, sixteen values per line.
+fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
+	Out.push_str(&format!("const {}:&[u8] = &[\n", Name));
+
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		Out.push_str(&format!("\t{},\n", Line.join(", ")));
+	}
+
+	Out.push_str("];\n\n");
+}
+
 /// Render the typed compile-time Mountain projections of the API rows and the
 /// d.ts inventory/surface pairs.
 ///
@@ -623,53 +682,108 @@ pub(super) fn Emit_Mountain(
 // Typed compile-time projection of the declared `vscode.d.ts` API signature\n\
 // rows consumed by `IPC::ReactorSchema`; regenerate with `Rest Inspect Fact`.\n\n\
 /// One declared `vscode.d.ts` API signature row.\n\
+#[derive(Clone, Copy, Debug)]\n\
 pub struct Row {\n\
-\tpub ID:&'static str,\n\
-\tpub Plane:&'static str,\n\
-\tpub Mechanism:&'static str,\n\
-\tpub Key:&'static str,\n\
-\tpub Method:&'static str,\n\
-\tpub Signature:&'static str,\n\
-\tpub Owner:&'static str,\n\
-\tpub Provider:&'static str,\n\
-\tpub Source:&'static str,\n\
-\tpub Status:&'static str,\n\
-\tpub Derivation:&'static str,\n\
-}\n\n\
-/// Every declared `vscode.d.ts` API signature row, in store key order.\n\
-pub const Rows:&[Row] = &[\n",
+	pub ID:&'static str,\n\
+	pub Plane:&'static str,\n\
+	pub Mechanism:&'static str,\n\
+	pub Key:&'static str,\n\
+	pub Method:&'static str,\n\
+	pub Signature:&'static str,\n\
+	pub Owner:&'static str,\n\
+	pub Provider:&'static str,\n\
+	pub Source:&'static str,\n\
+	pub Status:&'static str,\n\
+	pub Derivation:&'static str,\n\
+}\n\n",
 	);
 
+	let mut Pool:Vec<&str> = Vec::new();
+	let mut Id_Column:Vec<u16> = Vec::new();
+	let mut Key_Column:Vec<u16> = Vec::new();
+	let mut Signature_Column:Vec<u16> = Vec::new();
+	let mut Method_Column:Vec<u16> = Vec::new();
+	let mut Owner_Column:Vec<u16> = Vec::new();
+	let mut Plane_Pool:Vec<&str> = Vec::new();
+	let mut Plane_Column:Vec<u8> = Vec::new();
+	let mut Mechanism_Pool:Vec<&str> = Vec::new();
+	let mut Mechanism_Column:Vec<u8> = Vec::new();
+	let mut Provider_Pool:Vec<&str> = Vec::new();
+	let mut Provider_Column:Vec<u8> = Vec::new();
+	let mut Source_Pool:Vec<&str> = Vec::new();
+	let mut Source_Column:Vec<u8> = Vec::new();
+	let mut Status_Pool:Vec<&str> = Vec::new();
+	let mut Status_Column:Vec<u8> = Vec::new();
+	let mut Derivation_Pool:Vec<&str> = Vec::new();
+	let mut Derivation_Column:Vec<u8> = Vec::new();
+
 	for Each in &Sorted {
-		Out.push_str(&format!(
-			"\tRow {{ ID: {}, Plane: {}, Mechanism: {}, Key: {}, Method: {}, Signature: {}, Owner: {}, Provider: {}, Source: {}, Status: {}, Derivation: {} }},\n",
+		Id_Column.push(Intern(&mut Pool, &Each.ID));
 
-			Literal(&Each.ID),
+		Key_Column.push(Intern(&mut Pool, &Each.Key));
 
-			Literal(&Each.Plane),
+		Signature_Column.push(Intern(&mut Pool, &Each.Signature));
 
-			Literal(&Each.Mechanism),
+		Method_Column.push(Intern(&mut Pool, &Each.Method));
 
-			Literal(&Each.Key),
+		Owner_Column.push(Intern(&mut Pool, &Each.Owner));
 
-			Literal(&Each.Method),
+		Plane_Column.push(Byte_Intern(&mut Plane_Pool, &Each.Plane));
 
-			Literal(&Each.Signature),
+		Mechanism_Column.push(Byte_Intern(&mut Mechanism_Pool, &Each.Mechanism));
 
-			Literal(&Each.Owner),
+		Provider_Column.push(Byte_Intern(&mut Provider_Pool, &Each.Provider));
 
-			Literal(&Each.Provider),
+		Source_Column.push(Byte_Intern(&mut Source_Pool, &Each.Source));
 
-			Literal(&Each.Source),
+		Status_Column.push(Byte_Intern(&mut Status_Pool, &Each.Status));
 
-			Literal(&Each.Status),
-
-			Literal(&Each.Derivation),
-		));
+		Derivation_Column.push(Byte_Intern(&mut Derivation_Pool, &Each.Derivation));
 	}
 
-	Out.push_str("];\n");
+	Push_Strings(&mut Out, "STRINGS", &Pool);
 
+	Push_Column_U16(&mut Out, "ROW_ID", &Id_Column);
+
+	Push_Column_U16(&mut Out, "ROW_KEY", &Key_Column);
+
+	Push_Column_U16(&mut Out, "ROW_SIGNATURE", &Signature_Column);
+
+	Push_Column_U16(&mut Out, "ROW_METHOD", &Method_Column);
+
+	Push_Column_U16(&mut Out, "ROW_OWNER", &Owner_Column);
+
+	Push_Strings(&mut Out, "PLANE_STRINGS", &Plane_Pool);
+
+	Push_Column_U8(&mut Out, "PLANE", &Plane_Column);
+
+	Push_Strings(&mut Out, "MECHANISM_STRINGS", &Mechanism_Pool);
+
+	Push_Column_U8(&mut Out, "MECHANISM", &Mechanism_Column);
+
+	Push_Strings(&mut Out, "PROVIDER_STRINGS", &Provider_Pool);
+
+	Push_Column_U8(&mut Out, "PROVIDER", &Provider_Column);
+
+	Push_Strings(&mut Out, "SOURCE_STRINGS", &Source_Pool);
+
+	Push_Column_U8(&mut Out, "SOURCE", &Source_Column);
+
+	Push_Strings(&mut Out, "STATUS_STRINGS", &Status_Pool);
+
+	Push_Column_U8(&mut Out, "STATUS", &Status_Column);
+
+	Push_Strings(&mut Out, "DERIVATION_STRINGS", &Derivation_Pool);
+
+	Push_Column_U8(&mut Out, "DERIVATION", &Derivation_Column);
+
+	Out.push_str("const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	let Count = Sorted.len();
+
+	Out.push_str(&format!("const fn Build_Rows() -> [Row; {}] {{\n\tlet mut Rows:[Row; {}] = [Row {{\n\t\tID:\"\",\n\t\tPlane:\"\",\n\t\tMechanism:\"\",\n\t\tKey:\"\",\n\t\tMethod:\"\",\n\t\tSignature:\"\",\n\t\tOwner:\"\",\n\t\tProvider:\"\",\n\t\tSource:\"\",\n\t\tStatus:\"\",\n\t\tDerivation:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Row {{\n\t\t\tID:Text(STRINGS, ROW_ID, Index),\n\t\t\tPlane:PLANE_STRINGS[PLANE[Index] as usize],\n\t\t\tMechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],\n\t\t\tKey:Text(STRINGS, ROW_KEY, Index),\n\t\t\tMethod:Text(STRINGS, ROW_METHOD, Index),\n\t\t\tSignature:Text(STRINGS, ROW_SIGNATURE, Index),\n\t\t\tOwner:Text(STRINGS, ROW_OWNER, Index),\n\t\t\tProvider:PROVIDER_STRINGS[PROVIDER[Index] as usize],\n\t\t\tSource:SOURCE_STRINGS[SOURCE[Index] as usize],\n\t\t\tStatus:STATUS_STRINGS[STATUS[Index] as usize],\n\t\t\tDerivation:DERIVATION_STRINGS[DERIVATION[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n", Count, Count, Count, Count));
+
+	Out.push_str("/// Every declared `vscode.d.ts` API signature row, in store key order.\npub const Rows:&[Row] = &Build_Rows();\n");
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
 		&Out,
