@@ -72,6 +72,10 @@
 //!   refresh their last-used time through `Manager::Refresh` at most once per
 //!   `LAND_REACTOR_REST_CACHE_REFRESH_SECS` (default 300 s) using a
 //!   non-blocking lock attempt.
+//! - `MUST` hold an advisory manager slot lease while a restore reads its
+//!   verified object and while a record stores its object and entry, so a
+//!   concurrent collection in another worktree sharing the cache never evicts
+//!   the row or its object under an in-flight restore or record.
 //! - Counters `Hits`, `Misses`, `Repairs` (a row matched this input digest but
 //!   its output was missing or altered) and `Pruned` (`Evicted` rows plus
 //!   `Temps` and orphan `Objects` removed) live in fixed-size atomics and are
@@ -1029,6 +1033,8 @@ pub(crate) fn Store_Bundle(
 
 	let Manager = Manager_For(Context);
 
+	let _Lease = Manager.Lease(&Manager_Key);
+
 	if Manager
 		.Write(
 			&Manager_Key,
@@ -1102,6 +1108,8 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 
 	Context.Counters.Miss(true);
 
+	let _Lease = Manager_For(Context).Lease(&Manager_Key);
+
 	if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
 		Refresh(Context, &Manager_Key, &Entry);
 
@@ -1143,6 +1151,8 @@ fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
 	}
 
 	Context.Counters.Miss(true);
+
+	let _Lease = Manager_For(Context).Lease(&Manager_Key);
 
 	if let Some(Bytes) = Read_Object(&Context.Dir, &Entry.Output) {
 		Refresh(Context, &Manager_Key, &Entry);
@@ -1423,6 +1433,10 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 	};
 
 	let Manager = Manager_For(Context);
+
+	// Hold an advisory slot lease while storing the object/entry so a
+	// concurrent collection in another worktree never evicts the row under us.
+	let _Lease = Manager.Lease(&Manager_Key);
 
 	if Manager
 		.Write(&Manager_Key, &Payload { Input:Key.Input.clone(), Output })
