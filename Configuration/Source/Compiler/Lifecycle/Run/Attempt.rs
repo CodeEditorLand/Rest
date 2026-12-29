@@ -182,3 +182,5 @@ use crate::{
 	Configuration,
 };
 use super::{Diagnostic, Driver, Failure, Summary, Walk};
+
+use Hosted::Time::Clock as _;
