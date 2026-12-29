@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Relative>, <Text>, <SHA>, <Config>, <CacheEnabled>) ->
-//!   Symbols::Struct`: returns the file's enum pairs and const pairs.
+//! - `Fn(<Path>, <Relative>, <Text>, <SHA>, <Config>, <Session>) ->
+//!   Symbols::Struct`: returns the file's enum pairs and const pairs; the
+//!   shared typed redb cache session is `None` when the cache is off.
 //! - `MUST` treat a file whose text has neither `enum ` nor (`const ` with a
 //!   quote) as empty without parsing or touching the cache.
 //! - `MUST` parse at most once with a fresh allocator; a parse with diagnostics
@@ -33,7 +34,7 @@ pub fn Fn(
 
 	Config:&Hosted::FactScan::Configuration::Struct,
 
-	Cache_Enabled:bool,
+	Session:Option<&Store::Cache::FactScan::Session::Struct>,
 ) -> super::Struct {
 	let mut Out = super::Struct::default();
 
@@ -50,16 +51,18 @@ pub fn Fn(
 		return Out;
 	}
 
-	let Key = match (Cache_Enabled, SHA) {
-		(true, Some(SHA)) => {
+	let Key = match (Session, SHA) {
+		(Some(_), Some(SHA)) => {
 			Some(Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA))
 		},
 
 		_ => None,
 	};
 
-	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
-		if let Some((Enums, Consts)) = Cache::Store::Read::Fn(Config, Key)
+	if let (Some(Session), Some(Key), Some(SHA)) =
+		(Session, Key.as_deref(), SHA)
+	{
+		if let Some((Enums, Consts)) = Cache::Store::Read::Fn(Session, Key)
 			.and_then(|Record| {
 				Cache::Record::Into_Symbols(
 					Record,
@@ -99,7 +102,9 @@ pub fn Fn(
 		}
 	}
 
-	if let (Some(Key), Some(SHA)) = (Key.as_deref(), SHA) {
+	if let (Some(Session), Some(Key), Some(SHA)) =
+		(Session, Key.as_deref(), SHA)
+	{
 		let Record = Cache::Record::Symbols(
 			Key,
 			&Config.Version,
@@ -109,7 +114,7 @@ pub fn Fn(
 			Out.Consts.clone(),
 		);
 
-		match Cache::Store::Write::Fn(Config, &Record) {
+		match Cache::Store::Write::Fn(Session, &Record) {
 			Ok(Wrote) => Out.Wrote = Wrote,
 
 			Err(_) => Out.Error = true,

@@ -36,7 +36,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	);
 
 	if Marker_Present && !Legacy_Bundles && !Appender_Changed {
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let mut Current = match Appender {
@@ -59,7 +59,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let Edits = {
@@ -77,7 +77,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	if !Edits.is_empty() {
@@ -88,36 +88,46 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Current = Rewritten;
 	}
 
-	if std::fs::write(
-		&Path,
-		match Marker_Present {
-			true => Current,
+	let Final = match Marker_Present {
+		true => Current,
 
-			false => {
-				let Ok(Marked) = Patch::Fn::Fn(
-					&Current,
-					&[Patch::Edit::Struct {
-						End:0,
+		false => {
+			let Ok(Marked) = Patch::Fn::Fn(
+				&Current,
+				&[Patch::Edit::Struct {
+					End:0,
 
-						Expected:String::new(),
+					Expected:String::new(),
 
-						Replacement:format!("{Marker}\n"),
+					Replacement:format!("{Marker}\n"),
 
-						Start:0,
-					}],
-				) else {
-					return Report::default();
-				};
+					Start:0,
+				}],
+			) else {
+				return Report::default();
+			};
 
-				Marked
-			},
+			Marked
 		},
-	)
-	.is_ok()
-	{
-		Report { Written:vec![Path], Unchanged:0 }
-	} else {
-		Report::default()
+	};
+
+	match Hosted::File::WriteChanged::Fn(&Path, &Final) {
+		Ok(true) => {
+			Report {
+				Written:vec![Path],
+				Unchanged:0,
+				Refused:Vec::new(),
+			}
+		},
+
+		Ok(false) => Report { Unchanged:1, ..Report::default() },
+
+		Err(Cause) => {
+			Report {
+				Refused:vec![format!("{}: {Cause}", Path.display())],
+				..Report::default()
+			}
+		},
 	}
 }
 

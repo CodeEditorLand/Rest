@@ -11,22 +11,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Text = crate::Rewrite::Shapes::Payload::Live::Accessor_Text::Fn();
 
-	if let Ok(Existing) = std::fs::read_to_string(&Path) {
-		if Existing.trim_end() == Text.trim_end() {
-			return Report { Written:Vec::new(), Unchanged:1 };
-		}
-	}
+	match Hosted::File::WriteChanged::Fn(&Path, &Text) {
+		Ok(true) => Report {
+			Written:vec![Path],
+			Unchanged:0,
+			Refused:Vec::new(),
+		},
 
-	if let Some(Parent) = Path.parent() {
-		if std::fs::create_dir_all(Parent).is_err() {
-			return Report::default();
-		}
-	}
+		Ok(false) => Report {
+			Written:Vec::new(),
+			Unchanged:1,
+			Refused:Vec::new(),
+		},
 
-	match std::fs::write(&Path, &Text) {
-		Ok(_) => Report { Written:vec![Path], Unchanged:0 },
-
-		Err(_) => Report::default(),
+		Err(Cause) => Report {
+			Refused:vec![format!("{}: {Cause}", Path.display())],
+			..Report::default()
+		},
 	}
 }
 

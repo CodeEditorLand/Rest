@@ -841,7 +841,12 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 		));
 	};
 
-	std::fs::write(&File, Source.replacen(Original, Adapted, 1))
+	Hosted::File::WriteChanged::Fn(
+		&File,
+		&Source.replacen(Original, Adapted, 1),
+	)
+	.map(|_| ())
+	.map_err(std::io::Error::other)
 }
 
 /// Convert every per-file extension `out/` tree that still carries ESM

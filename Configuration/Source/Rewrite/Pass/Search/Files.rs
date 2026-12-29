@@ -55,8 +55,15 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 			},
 
 			false => {
-				if std::fs::write(&Path, Service).is_ok() {
-					Result.Written.push(Path);
+				match Hosted::File::WriteChanged::Fn(&Path, &Service) {
+					Ok(true) => Result.Written.push(Path),
+
+					Ok(false) => Result.Unchanged += 1,
+
+					Err(Cause) => Result.Refused.push(format!(
+						"{}: {Cause}",
+						Path.display()
+					)),
 				}
 			},
 		}
@@ -75,8 +82,15 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 		if Finder.Found {
-			if std::fs::write(&Path, Replacement()).is_ok() {
-				Result.Written.push(Path);
+			match Hosted::File::WriteChanged::Fn(&Path, &Replacement()) {
+				Ok(true) => Result.Written.push(Path),
+
+				Ok(false) => Result.Unchanged += 1,
+
+				Err(Cause) => Result.Refused.push(format!(
+					"{}: {Cause}",
+					Path.display()
+				)),
 			}
 
 			return;

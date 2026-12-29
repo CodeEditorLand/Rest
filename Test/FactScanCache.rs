@@ -1,5 +1,5 @@
 //! # Test::FactScanCache: parity, invalidation, determinism, corruption,
-//! precedence and merge behavior of the opt-in fact-scan path
+//! precedence and merge behavior of the per-file fact-scan cache path
 //!
 //! ## Contract
 //!

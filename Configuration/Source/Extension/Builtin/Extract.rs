@@ -3,12 +3,19 @@
 //! ## Contract
 //!
 //! - `Fn(&[u8], &Path, Option<&Value>) -> Result<usize, String>`: opens the
-//!   archive in memory, writes every file whose name starts with `extension/`
-//!   below `Destination` with that prefix removed, skips directory entries, and
-//!   returns the number of files written.
-//! - `MUST` refuse an entry that is empty after the prefix, contains a
+//!   archive in memory, streams every file whose name starts with `extension/`
+//!   below `Destination` with that prefix removed through
+//!   `Hosted::File::WriteAtomicStream::Fn` (unique sibling temporary, then
+//!   atomic replace), skips directory entries, and returns the number of files
+//!   written.
+//! - `MUST` validate an entry name before creating any directory, temporary or
+//!   output file: refuse an entry that is empty after the prefix, contains a
 //!   backslash or colon, or has an empty, `.` or `..` path segment, so no
 //!   archive entry can escape `Destination` (mechanism: `Relative`).
+//! - `MUST` propagate an archive, entry-name, entry-read, temporary-write or
+//!   publish error as `Err` naming the cause; the in-flight entry's temporary
+//!   is removed by `WriteAtomicStream` and no partial entry is published to
+//!   `Destination` (mechanism: `Result`).
 //! - `MUST` inject `metadata` as the top-level `__metadata` field of the
 //!   extracted `package.json` when the pin carries metadata, matching
 //!   upstream's `jsonEditor({ __metadata: metadata })` step (mechanism:
@@ -21,8 +28,17 @@
 //! - Only `extension/**` is extracted; `[Content_Types].xml`,
 //!   `extension.vsixmanifest` and the package signature are intentionally
 //!   omitted, as upstream's built-in extension sync does.
+//! - Entry bytes are streamed through `std::io::copy`, never buffered whole, so
+//!   a large VSIX entry uses a bounded copy buffer instead of a
+//!   destination-sized allocation; the archive bytes themselves are still held
+//!   in memory because the caller passes `&[u8]`.
+//! - Extraction is atomic per entry, not per archive: entries published before
+//!   a later failure remain in `Destination`; callers that need all-or-nothing
+//!   staging extract into a temporary directory and publish it (as
+//!   `Extension::Builtin::Fn::Stage_Archive` does).
 //! - File permissions and timestamps from the archive are not preserved; the
-//!   extracted files are ordinary staged files.
+//!   extracted files are ordinary staged files. An existing destination file
+//!   keeps its permissions across the atomic replace.
 
 /// Extract the `extension/**` entries of a VSIX into `Destination`.
 pub fn Fn(
@@ -63,17 +79,7 @@ pub fn Fn(
 
 		let Output = Destination.join(&Relative);
 
-		if let Some(Parent) = Output.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Cause| {
-				format!("create {}: {Cause}", Parent.display())
-			})?;
-		}
-
-		let mut File = std::fs::File::create(&Output)
-			.map_err(|Cause| format!("create {}: {Cause}", Output.display()))?;
-
-		std::io::copy(&mut Entry, &mut File)
-			.map_err(|Cause| format!("write {}: {Cause}", Output.display()))?;
+		Hosted::File::WriteAtomicStream::Fn(&Output, &mut Entry)?;
 
 		if Relative.as_path() == Path::new("package.json") {
 			Has_Package = true;
@@ -138,7 +144,8 @@ fn Inject_Metadata(
 		format!("serialize {}: {Cause}", Manifest.display())
 	})?;
 
-	std::fs::write(Manifest, Written)
+	Hosted::File::WriteChangedBytes::Fn(Manifest, &Written)
+		.map(|_| ())
 		.map_err(|Cause| format!("write {}: {Cause}", Manifest.display()))
 }
 

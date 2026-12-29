@@ -193,8 +193,8 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 				},
 
 				false => {
-					match std::fs::write(Path, &Next) {
-						Ok(_) => {
+					match Hosted::File::WriteChanged::Fn(Path, &Next) {
+						Ok(true) => {
 							File_Result {
 								Matched:Matched_Here,
 
@@ -206,6 +206,18 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 							}
 						},
 
+						Ok(false) => {
+							File_Result {
+								Matched:Matched_Here,
+
+								Refused:None,
+
+								Unchanged:true,
+
+								Written:None,
+							}
+						},
+
 						Err(Cause) => {
 							File_Result {
 								Matched:Matched_Here,
@@ -213,7 +225,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 								Refused:Some(Refusal {
 									Module,
 
-									Reason:Cause.to_string(),
+									Reason:Cause,
 								}),
 
 								Unchanged:false,

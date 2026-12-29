@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Write!(<Path>, <Text>) -> ()`: writes `<Text>` to `<Path>` and maps an
-//!   `io::Error` to an `anyhow::Error` that names the path.
-//! - `MUST` bind `<Path>` once and name the same path in the error (mechanism:
-//!   `let Value = $Path` and `AsRef::<Path>`).
-//! - Refuses a swallowed cause: the `io::Error` is kept in the message
-//!   (mechanism: `map_err`).
+//! - `Write!(<Path>, <Text>) -> ()`: writes `<Text>` to `<Path>` through the
+//!   shared `Hosted::File::WriteChanged` owner (atomic replace, missing
+//!   parents created, identical bytes skipped) and maps a failure to an
+//!   `anyhow::Error` that names the path.
+//! - `MUST` bind `<Path>` and `<Text>` once and name the same path in the
+//!   error (mechanism: `let Value = $Path`/`let Text_Value = $Text` and
+//!   `AsRef`).
+//! - Refuses a swallowed cause: the owner's failure text is kept in the
+//!   message (mechanism: `map_err`).
 //! - Refuses a caller needing `anyhow::Context` in scope: it builds its own
 //!   error with `::anyhow::anyhow!`.
 //!
@@ -15,15 +18,17 @@
 //!
 //! - Expands to `?`, so the enclosing function must return a compatible
 //!   `Result`.
-//! - Does not create directories or normalise the path.
+//! - Does not normalise the path; parent-directory creation and atomic
+//!   replacement belong to `Hosted::File::WriteChanged`.
 //!
-//! Because: the `?` on `write` otherwise loses which of many paths failed.
+//! Because: the `?` on a raw write otherwise loses which of many paths failed
+//! and leaves a torn file behind.
 
-/// Write a text file, naming it in the error.
+/// Write a text file atomically, naming it in the error.
 ///
 /// # Errors
 ///
-/// Returns an `anyhow::Error` naming `<Path>` and the underlying `io::Error`
+/// Returns an `anyhow::Error` naming `<Path>` and the underlying owner failure
 /// when the file cannot be written.
 #[macro_export]
 macro_rules! Write {
@@ -36,7 +41,12 @@ macro_rules! Write {
 		let Path:&::std::path::Path =
 			::std::convert::AsRef::<::std::path::Path>::as_ref(&Value);
 
-		::std::fs::write(Path, $Text).map_err(|Cause| {
+		let Text_Value = $Text;
+
+		let Text:&str =
+			::std::convert::AsRef::<str>::as_ref(&Text_Value);
+
+		::Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)
 		})?
 	}};

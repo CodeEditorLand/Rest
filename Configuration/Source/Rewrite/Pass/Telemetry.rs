@@ -18,7 +18,8 @@
 //!   legacy bundle subpath or the unguarded appender is repaired without adding
 //!   a second marker.
 //! - Refuses a missing module or a skip by returning `Report::default()`
-//!   (mechanism: `let Ok(Text) = ... else`).
+//!   (mechanism: `let Ok(Text) = ... else`); a failed write is recorded in
+//!   `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!

@@ -106,16 +106,17 @@ pub fn Fn(
 		.write_all(Line.as_bytes())
 		.map_err(|Each| format!("receipt write: {Each}"))?;
 
-		R!((std::fs::write(
+		Hosted::File::WriteChanged::Fn(
 			Cursor,
 
-			serde_json::json!({
+			&serde_json::json!({
 				"Blob":Blob,
 				"Date":Each.Date,
 				"Rev":Each.Rev,
 			})
 			.to_string(),
-		)) |> Context("cursor write"))?;
+		)
+		.map_err(|Each| format!("cursor write: {Each}"))?;
 
 		Receipts.push(Receipt);
 	}

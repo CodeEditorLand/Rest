@@ -16,7 +16,8 @@
 //! - Refuses a missing module, a skip, a module without the `handle(...)`
 //!   method or its `try {` body, or an empty compiled resolver by returning
 //!   `Report::default()` or `Unchanged` as appropriate; it never writes a
-//!   partially rewritten module.
+//!   partially rewritten module. A failed write is recorded in
+//!   `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!

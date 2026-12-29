@@ -56,10 +56,10 @@
 .NOTES
 	After the build, run the staged suite with the Rest-owned runner:
 	  node Element/Rest/Test/Upstream/Run.mjs --variant Full
-	Test packages are a separate artifact root; normal packaging refuses a tree
-	containing `vs/land-test` (package only with the external `-TestBuild`
-	flow). This script writes to `Target`/`Element/Rest/Target` and must not be
-	run while builds are paused.
+	Packaging is owned by `Build::Package` (`Maintain Build Package Stage`); the
+	typed package owner does not yet derive test-build evidence, so packages
+	record `buildKind=product` and `test: null`. This script writes to
+	`Target`/`Element/Rest/Target` and must not be run while builds are paused.
 #>
 [CmdletBinding()]
 param(

@@ -13,6 +13,9 @@
 //! - `Manifest_Declares_Every_Extension_Dependency`: every dependency name
 //!   derived by `Catalog::Dependency_Names` appears in Rest's `package.json`
 //!   `dependencies`.
+//! - `Extension::Builtin::Extract` streams large entries through the shared
+//!   atomic writer and a failed extraction leaves no temporary file or escaped
+//!   entry and removes its staging directory (mechanism: `assert`).
 //! - Refuses a missing source root or an undeclared package by failing the
 //!   assertion with the offending names (mechanism: `assert`).
 //!
@@ -64,6 +67,10 @@ pub mod BuiltinExtensionPinsComeFromProductJson;
 pub mod BuiltinExtensionStagesFromVerifiedCache;
 #[path = "Extension/BuiltinExtensionRejectsUnverifiedArchive.rs"]
 pub mod BuiltinExtensionRejectsUnverifiedArchive;
+#[path = "Extension/BuiltinExtensionExtractStreamsLargeEntry.rs"]
+pub mod BuiltinExtensionExtractStreamsLargeEntry;
+#[path = "Extension/BuiltinExtensionExtractCleansFailedEntries.rs"]
+pub mod BuiltinExtensionExtractCleansFailedEntries;
 #[path = "Extension/BuiltinExtensionFetchesFromConfiguredGallery.rs"]
 pub mod BuiltinExtensionFetchesFromConfiguredGallery;
 #[path = "Extension/WebviewBuildsUpstreamMermaidAndPDFOutputs.rs"]

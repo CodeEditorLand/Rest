@@ -38,6 +38,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let mut Unchanged = 0usize;
 
+	let mut Refused:Vec<String> = Vec::new();
+
 	for Name in Names {
 		let Ok(Bytes) = std::fs::read(Prepared.join(*Name)) else {
 			continue;
@@ -45,29 +47,30 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 		let Target = Target_Dir.join(*Name);
 
-		if std::fs::read(&Target).ok().as_deref() == Some(Bytes.as_slice()) {
-			Unchanged += 1;
+		match Hosted::File::WriteChangedBytes::Fn(&Target, &Bytes) {
+			Ok(true) => Written.push(Target),
 
-			continue;
-		}
+			Ok(false) => Unchanged += 1,
 
-		if std::fs::write(&Target, &Bytes).is_ok() {
-			Written.push(Target);
+			Err(Cause) => {
+				Refused.push(format!("{}: {Cause}", Target.display()))
+			},
 		}
 	}
 
 	let Stylesheet_Target = Target_Dir.join(Stylesheet_Name);
 
-	if std::fs::read(&Stylesheet_Target).ok().as_deref()
-		== Some(Stylesheet.as_bytes())
-	{
-		Unchanged += 1;
-	} else if std::fs::write(&Stylesheet_Target, Stylesheet.as_bytes()).is_ok()
-	{
-		Written.push(Stylesheet_Target);
+	match Hosted::File::WriteChanged::Fn(&Stylesheet_Target, Stylesheet) {
+		Ok(true) => Written.push(Stylesheet_Target),
+
+		Ok(false) => Unchanged += 1,
+
+		Err(Cause) => {
+			Refused.push(format!("{}: {Cause}", Stylesheet_Target.display()))
+		},
 	}
 
-	Report { Written, Unchanged }
+	Report { Written, Unchanged, Refused }
 }
 
 use std::path::{Path, PathBuf};

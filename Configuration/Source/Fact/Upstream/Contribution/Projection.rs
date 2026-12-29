@@ -1514,33 +1514,6 @@ fn Refuse_Errors(Model:&Model) -> Result<(), String> {
 	Ok(())
 }
 
-fn Write_Changed(Path:&Path, Text:&str) -> Result<(), String> {
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Why| {
-			format!("contribution projection dir {}: {Why}", Parent.display())
-		})?;
-	}
-
-	let Existing = std::fs::read_to_string(Path).unwrap_or_default();
-
-	let Subject = Path.display().to_string();
-
-	if Hosted::Derivation::Drift::Verify_Text(
-		&Subject,
-		&Existing,
-		Text,
-		"Rest Fact",
-	)
-	.is_some()
-	{
-		std::fs::write(Path, Text).map_err(|Why| {
-			format!("contribution projection write {}: {Why}", Path.display())
-		})?;
-	}
-
-	Ok(())
-}
-
 /// Derive once, refuse error findings, write the typed Rust and TypeScript
 /// registries when their bytes changed, and return 1.
 pub fn Write(
@@ -1585,12 +1558,28 @@ pub fn Write(
 		&Rows(&Model),
 	)?;
 
-	Write_Changed(&RustDir.join(Artifact_Name), &Render_Rust(&Model))?;
+	let Rust_Path = RustDir.join(Artifact_Name);
 
-	Write_Changed(
-		&TypeScriptDir.join(TypeScript_Name),
+	Hosted::File::WriteChanged::Fn(&Rust_Path, &Render_Rust(&Model))
+		.map_err(|Why| {
+			format!(
+				"contribution projection write {}: {Why}",
+				Rust_Path.display()
+			)
+		})?;
+
+	let TypeScript_Path = TypeScriptDir.join(TypeScript_Name);
+
+	Hosted::File::WriteChanged::Fn(
+		&TypeScript_Path,
 		&Render_TypeScript(&Model),
-	)?;
+	)
+	.map_err(|Why| {
+		format!(
+			"contribution projection write {}: {Why}",
+			TypeScript_Path.display()
+		)
+	})?;
 
 	Ok(1)
 }

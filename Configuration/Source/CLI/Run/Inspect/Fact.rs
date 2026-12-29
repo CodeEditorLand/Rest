@@ -8,6 +8,19 @@
 //! - `MUST` carry the `Claimed` flag of an existing mined row onto the fresh
 //!   scan.
 //! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
+//! - `MUST` reuse unchanged per-file facts through the shared
+//!   `Hosted::FactScan` cache (on by default; a false `LAND_FACT_CACHE`
+//!   disables it): a cold scan parses and collects every candidate file, a
+//!   warm scan parses and collects only files whose content, declared kinds or
+//!   merged enum/const table changed, and both produce the same outcome rows.
+//! - `MUST` publish only changed rows into `Target/Knowledge.redb`: the
+//!   `Store` family writers diff each encoded row against its stored bytes,
+//!   remove stale keys and leave unchanged rows untouched, while the table
+//!   digest, projection metadata and commitlog write set stay identical to a
+//!   full replace.
+//! - Prints the scan counters (`scan\t...`), the scan wall time
+//!   (`scan_total\t...`) and the publish/commit wall times (`publish\t...`)
+//!   as diagnostics; none of them is part of the committed snapshot.
 //! - Refuses a scan error or any failed required fact pass (mechanism:
 //!   `anyhow::Result`; required passes go through `Record::Require`, every
 //!   failure is collected, and the verb returns an error after the remaining
@@ -76,14 +89,20 @@ pub fn Fn() -> anyhow::Result<()> {
 		}
 	}
 
+	let Scan_Started = Instant::now();
+
 	let Outcome = crate::Fact::Scan::Run::With::Fn(
 		&crate::Layout::Default::Fn::Fn(),
 		&Kinds,
 	)?;
 
+	let Scan_Ms = Scan_Started.elapsed().as_millis();
+
 	// Typed scan counters and phase timings: one diagnostic line on stdout;
 	// the committed manifest and table schema are unchanged.
 	println!("scan\t{}", Outcome.Stats.Line());
+
+	println!("scan_total\tms={Scan_Ms}");
 
 	let Matched = Outcome
 		.Matched
@@ -93,6 +112,8 @@ pub fn Fn() -> anyhow::Result<()> {
 		.join(" ");
 
 	println!("matched\t{Matched}");
+
+	let Publish_Started = Instant::now();
 
 	FactTable::Mine::Fn(&Store, &Outcome);
 
@@ -211,6 +232,13 @@ pub fn Fn() -> anyhow::Result<()> {
 			&Rows,
 		)?;
 
+		// The typed store rows are the canonical stored form. Derive both
+		// projections from the value read back from the store, so this writer
+		// and the `Facts::Check` validator (which reads the same stored value)
+		// derive from one input instead of the raw scan object.
+		let Stored =
+			Store::Upstream::Contribution::Value(std::path::Path::new(&Store))?;
+
 		// One typed configuration model projected from the same fact: keys,
 		// types, defaults, scopes, descriptions and enums with a provenance
 		// header and drift/exhaustiveness findings. `Write` refuses any error
@@ -221,7 +249,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		crate::Fact::Upstream::Contribution::ConfigurationModel::Write(
 			std::path::Path::new("Configuration/Generated"),
 			std::path::Path::new(&Store),
-			&Rows,
+			&Stored,
 		)?;
 
 		// One typed contribution registry from the same contribution fact plus
@@ -233,7 +261,7 @@ pub fn Fn() -> anyhow::Result<()> {
 			std::path::Path::new("Configuration/Generated"),
 			std::path::Path::new("../Sky/Source/Generated"),
 			std::path::Path::new(&Store),
-			&Rows,
+			&Stored,
 		)
 	});
 
@@ -351,6 +379,8 @@ pub fn Fn() -> anyhow::Result<()> {
 		FactTable::Product::Seal_Digests(&Store),
 	);
 
+	let Publish_Ms = Publish_Started.elapsed().as_millis();
+
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
 			"required facts failed: {}",
@@ -360,9 +390,17 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// Every required pass wrote into the staging directory; commit the tables
 	// atomically and write the manifest last as the commit marker.
+	let Commit_Started = Instant::now();
+
 	Stage
 		.Commit(Outcome.Scanned, Outcome.Skipped)
 		.map_err(anyhow::Error::msg)?;
+
+	let Commit_Ms = Commit_Started.elapsed().as_millis();
+
+	println!(
+		"publish\tpublish_ms={Publish_Ms} commit_ms={Commit_Ms}"
+	);
 
 	println!(
 		"facts committed: Target/Knowledge.redb (FactSnapshot/FactScan rows)"
@@ -370,5 +408,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
+
+use std::time::Instant;
 
 use super::super::Service::Record;

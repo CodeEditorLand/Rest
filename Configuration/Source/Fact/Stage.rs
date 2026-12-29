@@ -16,7 +16,7 @@
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
 //!   (`Fact::Manifest::Commit_From`), writes any staged table whose bytes
-//!   differ into the final directory through `Hosted::File::WriteChangedAtomic`
+//!   differ into the final directory through `Hosted::File::WriteChanged`
 //!   (the fact pass stages no JSON table, so this is normally empty), and
 //!   publishes the snapshot as the typed `Store::Upstream::FactSnapshot`
 //!   metadata row LAST as the commit marker. On any error the snapshot row is
@@ -43,7 +43,7 @@
 
 use std::{
 	path::{Path, PathBuf},
-	time::{Duration, SystemTime, UNIX_EPOCH},
+	time::Duration,
 };
 
 /// Lock wait before refusing: a full scan can take several minutes.
@@ -87,10 +87,7 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 
 	Clean_Stale_Staging(Final);
 
-	let Nanos = SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Each| Each.as_nanos())
-		.unwrap_or(0);
+	let Nanos = Hosted::Time::Now_Nanos::Fn();
 
 	let Staging =
 		Final.join(format!(".staging-{}-{Nanos}", std::process::id()));
@@ -201,7 +198,7 @@ impl Stage {
 					format!("fact table {Name} is not UTF-8: {Why}")
 				})?;
 
-			Hosted::File::WriteChangedAtomic::Fn(
+			Hosted::File::WriteChanged::Fn(
 				&self.Final.join(Name),
 				&Text,
 			)?;

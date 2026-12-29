@@ -37,9 +37,12 @@ targets in `Element/Rest/Cargo.toml` (run with `cargo test -p Rest`).
 - **Electron oracle:** `LAND_ELECTRON_ORACLE=1` (truthy) gates every oracle
   subcommand; `install` is the only command that downloads dependencies and it
   is never automatic.
-- **Packaging:** test trees are a separate artifact root; normal packaging
-  refuses a tree containing `vs/land-test`. Package only through the explicit
-  external `-TestBuild` flow.
+- **Packaging:** packaging is owned by `Build::Package` (`Maintain Build Package
+  Stage|Verify|Probe|Ledger`; `Maintain Build --Package` stages after the
+  build). The typed package owner does not yet derive test-build evidence
+  (`buildKind=test`, `Test_Metadata`); product packages record
+  `buildKind=product` and `test: null`, and packaging does not refuse a tree
+  containing `vs/land-test`.
 
 ## Build the test tree (only when builds are allowed)
 

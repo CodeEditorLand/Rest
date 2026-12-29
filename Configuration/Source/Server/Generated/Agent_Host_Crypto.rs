@@ -86,7 +86,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		std::process::id()
 	));
 
-	std::fs::write(&Entry, &Entry_Text).map_err(|Cause| {
+	Hosted::File::WriteChanged::Fn(&Entry, &Entry_Text).map_err(|Cause| {
 		anyhow::anyhow!("agent host crypto entry {}: {Cause}", Entry.display())
 	})?;
 

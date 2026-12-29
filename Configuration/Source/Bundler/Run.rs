@@ -1,4 +1,21 @@
 //! # Bundler::Run: run one Rolldown bundle
+//!
+//! ## Contract
+//!
+//! - `Fn(Options) -> Result<(), String>`: builds one `rolldown::Bundler`,
+//!   resolves the bundle cache session (`Cache::Session`) from the request and
+//!   Rolldown's normalized output layout, and either returns a verified hit,
+//!   restores verified outputs through write-if-changed, or runs
+//!   `Bundler::write` and records the emitted files with their verified
+//!   dependency closure.
+//! - `MUST` keep the miss path byte-identical to the uncached write: Rolldown
+//!   writes the same files it wrote before, and the cache only records them.
+//! - Refuses a Rolldown build or write error as `Err` (mechanism: `Result`).
+//!
+//! ## Limits
+//!
+//! - The cache is skipped when `LAND_REACTOR_BUILD` disables the shared cache
+//!   gate or when Rolldown would clean the output directory.
 
 /// Run one Rolldown bundle.
 pub fn Fn(Options:Options) -> Result<(), String> {
@@ -87,6 +104,15 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 			_ => None,
 		};
+
+	// The identity is computed from the request before `Bundler::new` consumes
+	// the moved option fields; Rolldown's normalized output layout is mixed in
+	// below once the bundler has resolved it.
+	let Cache_Base = match Hosted::Cache::Enabled::Fn() {
+		true => Cache::Base_Identity(&Options),
+
+		false => String::new(),
+	};
 
 	let mut Bundler = Bundler::new(BundlerOptions {
 		input:Some(
@@ -184,6 +210,57 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	})
 	.map_err(|Each| format!("rolldown: {Each:?}"))?;
 
+	// Resolve the bundle cache session from Rolldown's effective output layout.
+	// A clean-output build never skips its write path.
+	let (Cache_Session, Cache_CWD) = {
+		let Normalized = Bundler.options();
+
+		let CWD = Normalized.cwd.clone();
+
+		let Out_Dir = Normalized.out_dir.clone();
+
+		let File = Normalized.file.clone();
+
+		let Session = if Normalized.clean_dir {
+			None
+		} else {
+			let Identity =
+				Cache::Identity(&Cache_Base, &CWD, &Out_Dir, File.as_deref());
+
+			let Dist = {
+				let Given = PathBuf::from(&Out_Dir);
+
+				if Given.is_absolute() { Given } else { CWD.join(Given) }
+			};
+
+			Cache::Session::Of(&Identity, &CWD, &Dist)
+		};
+
+		(Session, CWD)
+	};
+
+	if let Some(Session) = &Cache_Session {
+		match Session.Begin() {
+			Cache::Decision::Hit => {
+				Cache::Report();
+
+				return Ok(());
+			},
+
+			Cache::Decision::Restore(Files) => {
+				let Outcome = Session
+					.Restore(&Files)
+					.map_err(|Each| format!("restore bundle: {Each}"));
+
+				Cache::Report();
+
+				return Outcome;
+			},
+
+			Cache::Decision::Rebuild(_Reason) => {},
+		}
+	}
+
 	// Rolldown spawns its module-loader work onto the active Tokio runtime. A
 	// synchronous caller with no runtime would otherwise drop those tasks
 	// before they start, so host the write on a small temporary runtime.
@@ -200,7 +277,26 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		},
 	};
 
-	Written.map_err(|Each| format!("rolldown write: {Each:?}"))?;
+	let Output = Written.map_err(|Each| format!("rolldown write: {Each:?}"))?;
+
+	if let Some(Session) = &Cache_Session {
+		let Dependencies = Cache::Dependencies(&Bundler, &Cache_CWD);
+
+		let Files:Vec<(String, Vec<u8>)> = Output
+			.assets
+			.iter()
+			.map(|Asset| {
+				(
+					Hosted::Path::Slash::Fn(Asset.filename()),
+					Asset.content_as_bytes().to_vec(),
+				)
+			})
+			.collect();
+
+		Session.Finish(&Files, Dependencies);
+
+		Cache::Report();
+	}
 
 	Ok(())
 }
@@ -216,4 +312,10 @@ use rolldown::{
 	TreeshakeOptions,
 };
 
-use super::{Match_Pattern::Fn as Match_Pattern, Options::Struct as Options};
+use std::path::PathBuf;
+
+use super::{
+	Cache,
+	Match_Pattern::Fn as Match_Pattern,
+	Options::Struct as Options,
+};

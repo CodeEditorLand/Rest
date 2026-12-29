@@ -22,12 +22,15 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if let Ok(Text) = std::fs::read_to_string(&Path) {
 		match Browser_Scanner(&Text) {
 			Some(Next) => {
-				if Next == Text {
-					Report.Unchanged += 1;
-				} else if std::fs::write(&Path, Next).is_ok() {
-					Report.Written.push(Path);
-				} else {
-					Report.Unchanged += 1;
+				match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+					Ok(true) => Report.Written.push(Path),
+
+					Ok(false) => Report.Unchanged += 1,
+
+					Err(Cause) => Report.Refused.push(format!(
+						"{}: {Cause}",
+						Path.display()
+					)),
 				}
 			},
 
@@ -53,12 +56,15 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 		match Electron_Scanner(&Text, &ElectronImports, &ElectronWrapper) {
 			Some(Next) => {
-				if Next == Text {
-					Report.Unchanged += 1;
-				} else if std::fs::write(&Electron, Next).is_ok() {
-					Report.Written.push(Electron);
-				} else {
-					Report.Unchanged += 1;
+				match Hosted::File::WriteChanged::Fn(&Electron, &Next) {
+					Ok(true) => Report.Written.push(Electron),
+
+					Ok(false) => Report.Unchanged += 1,
+
+					Err(Cause) => Report.Refused.push(format!(
+						"{}: {Cause}",
+						Electron.display()
+					)),
 				}
 			},
 

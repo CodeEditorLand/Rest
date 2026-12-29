@@ -8,6 +8,9 @@ pub struct Struct {
 
 	/// The icon that already matched the prepared overlay (or was left alone).
 	pub Unchanged:usize,
+
+	/// Write failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 use std::path::PathBuf;

@@ -267,6 +267,9 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 
 	let mut Digests = serde_json::Map::new();
 
+	let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(Path)
+		.map_err(|Why| format!("store snapshot: {Why}"))?;
+
 	for Family in [
 		"Service",
 		"Consumer",
@@ -283,13 +286,15 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 		"Surface",
 		"Mined",
 	] {
-		let Digest = Store::Foundation::Family::Table_Digest::Fn(Path, Family)
+		let Digest = Store_Snapshot.Digest(Family)
 			.map_err(|Why| format!("store digest {Family}: {Why}"))?;
 
 		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));
 	}
 
 	let Count = Digests.len();
+
+	drop(Store_Snapshot);
 
 	Store::Foundation::Family::Write_Metadata::Fn(
 		Path,

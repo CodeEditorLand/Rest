@@ -8,6 +8,9 @@ pub struct Struct {
 
 	/// The server module that already carried the marker or lacked the anchor.
 	pub Unchanged:usize,
+
+	/// Write failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 use std::path::PathBuf;

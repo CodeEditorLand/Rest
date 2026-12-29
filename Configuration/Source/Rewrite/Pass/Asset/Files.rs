@@ -19,7 +19,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let Allocator = Allocator::default();
@@ -37,7 +37,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let mut Finder = Finder { Found:None };
@@ -51,7 +51,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	};
 
 	// The guard is inserted at the `if` keyword. The existing indentation
@@ -86,10 +86,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	};
 
-	if std::fs::write(&Path, Next).is_ok() {
-		Report { Written:vec![Path], Unchanged:0 }
-	} else {
-		Report::default()
+	match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+		Ok(true) => {
+			Report {
+				Written:vec![Path],
+				Unchanged:0,
+				Refused:Vec::new(),
+			}
+		},
+
+		Ok(false) => Report { Unchanged:1, ..Report::default() },
+
+		Err(Cause) => {
+			Report {
+				Refused:vec![format!("{}: {Cause}", Path.display())],
+				..Report::default()
+			}
+		},
 	}
 }
 

@@ -30,9 +30,9 @@
 //!   A `High` candidate can still be reachable from the sessions window, the
 //!   extension host, the standalone editor or the browser/electron boot
 //!   entries. The compiled-tree importer guard is the authority that keeps such
-//!   modules; in the current tree every one of the 120 `High` candidates has an
-//!   importer, so the opt-in pass blanks none until the graph walks every
-//!   shipped entry.
+//!   modules: the opt-in pass blanks only a candidate with no compiled
+//!   importer and no textual reference in the compiled tree, never one whose
+//!   graph walk missed a shipped entry.
 //! - The guard walks compiled `.js` with OXC through the shared
 //!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` for relative static
 //!   `import`/`export ... from`, literal dynamic `import("...")` and literal
@@ -41,8 +41,8 @@
 //!   a computed specifier with no textual trace would not be seen.
 //! - `Disable::Fn` replaces the module body with `Disable::Body`; this pass
 //!   never deletes files.
-//! - The guard scans the whole compiled tree once per build only when enabled
-//!   (about 100 MB / 7,750 files in the current tree).
+//! - The guard scans the whole compiled tree once per build only when enabled;
+//!   the scan cost scales with the compiled `.js` file count of that tree.
 
 use std::{
 	collections::{BTreeMap, BTreeSet},

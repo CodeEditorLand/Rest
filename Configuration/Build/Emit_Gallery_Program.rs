@@ -31,11 +31,8 @@ pub(super) fn Fn(
 	)
 	.join("Rewrite/Program/Boot/GalleryProduct.js");
 
-	if let Some(Parent) = Out.parent() {
-		std::fs::create_dir_all(Parent)?;
-	}
-
-	std::fs::write(Out, Program)?;
+	Hosted::File::WriteChanged::Fn(&Out, &Program)
+		.map_err(std::io::Error::other)?;
 
 	Ok(())
 }

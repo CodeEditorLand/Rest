@@ -13,32 +13,13 @@
 /// Everything else is matched literally; a renamed identifier or changed
 /// string still returns `None`.
 pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
-	let Compiled = Compiled_For(Anchor)?;
+	let Pattern = Pattern_Of(Anchor);
+
+	let Compiled = Hosted::Regex::Cache::Fn(&Pattern).ok()?;
 
 	let Found = Compiled.find(Text)?;
 
 	Some((Found.start(), Found.end()))
-}
-
-/// Compile the anchor's tolerant pattern once per distinct anchor text.
-fn Compiled_For(Anchor:&str) -> Option<Regex> {
-	static CACHE:LazyLock<Mutex<HashMap<String, Option<Regex>>>> =
-		LazyLock::new(|| Mutex::new(HashMap::new()));
-
-	let mut Cache =
-		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	if let Some(Entry) = Cache.get(Anchor) {
-		return Entry.clone();
-	}
-
-	let Pattern = Pattern_Of(Anchor);
-
-	let Entry = Regex::new(&Pattern).ok();
-
-	Cache.insert(Anchor.to_string(), Entry.clone());
-
-	Entry
 }
 
 /// Build the tolerant regex pattern for one anchor.
@@ -121,10 +102,3 @@ fn Pattern_Of(Anchor:&str) -> String {
 
 	Pattern
 }
-
-use std::{
-	collections::HashMap,
-	sync::{LazyLock, Mutex},
-};
-
-use regex::Regex;

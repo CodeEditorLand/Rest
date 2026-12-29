@@ -61,7 +61,8 @@
 //!   sheets are skipped under `SkipUI`, the macOS titlebar offset sheet is not)
 //!   and applies the webview shell patches to the owned `pre/index.html`; a
 //!   `Webview::Effect::Refused` reason is recorded in `Report.Refused` (with
-//!   the file) rather than counted `Unchanged`.
+//!   the file) rather than counted `Unchanged`, and a failed write is recorded
+//!   in `Report.Refused` instead of being swallowed.
 //! - `MUST NOT` prepend a program twice: the marker comment is the evidence
 //!   (mechanism: `Text.contains`).
 //!

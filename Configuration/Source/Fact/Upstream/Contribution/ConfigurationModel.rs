@@ -901,24 +901,11 @@ pub fn Write(
 
 	let Text = Render(&Model);
 
-	std::fs::create_dir_all(Dir).map_err(|Why| {
-		format!("configuration model dir {}: {Why}", Dir.display())
-	})?;
-
 	let Path = Dir.join("ConfigurationModel.rs");
 
-	if Hosted::Derivation::Drift::Verify_Text(
-		Artifact_Path,
-		&std::fs::read_to_string(&Path).unwrap_or_default(),
-		&Text,
-		"Rest Fact",
-	)
-	.is_some()
-	{
-		std::fs::write(&Path, Text).map_err(|Why| {
-			format!("configuration model write {}: {Why}", Path.display())
-		})?;
-	}
+	Hosted::File::WriteChanged::Fn(&Path, &Text).map_err(|Why| {
+		format!("configuration model write {}: {Why}", Path.display())
+	})?;
 
 	Publish_To(StorePath, &Model)?;
 

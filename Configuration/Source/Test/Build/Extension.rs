@@ -1518,7 +1518,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		}
 
 		if Cleaned != Text {
-			std::fs::write(File, Cleaned).map_err(|Cause| {
+			Hosted::File::WriteChanged::Fn(File, &Cleaned).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot write {}: {Cause}",
 					File.display()
@@ -1583,14 +1583,16 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 			continue;
 		}
 
-		std::fs::write(&File, format!("\"use strict\";\n{Text}")).map_err(
-			|Cause| {
+		Hosted::File::WriteChanged::Fn(
+			&File,
+			&format!("\"use strict\";\n{Text}"),
+		)
+		.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot write {}: {Cause}",
 					File.display()
 				)
-			},
-		)?;
+			})?;
 	}
 
 	Ok(())

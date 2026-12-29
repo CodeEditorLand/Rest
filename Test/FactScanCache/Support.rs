@@ -228,39 +228,54 @@ fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	}
 }
 
-/// Number of `.json` records below the cache's `records/` directory.
+/// Number of records in the scratch tree's typed redb cache.
 pub fn Record_Count(Scratch:&Scratch) -> usize {
-	Files(&Scratch.Cache.join("records"))
+	Store::Cache::FactScan::Count::Fn(&Scratch.Config(true))
+		.expect("count cache records")
+}
+
+/// Number of `.json` or `.tmp` files below the cache directory; must stay `0`
+/// (no JSON intermediate and no temporary record file).
+pub fn Artifact_Count(Scratch:&Scratch) -> usize {
+	Files(&Scratch.Cache)
 		.iter()
 		.filter(|Each| {
-			Each.extension().and_then(|Extension| Extension.to_str())
-				== Some("json")
+			matches!(
+				Each.extension().and_then(|Extension| Extension.to_str()),
+				Some("json") | Some("tmp")
+			)
 		})
 		.count()
 }
 
-/// Number of `.tmp` files below the cache's `records/` directory.
-pub fn Temp_Count(Scratch:&Scratch) -> usize {
-	Files(&Scratch.Cache.join("records"))
-		.iter()
-		.filter(|Each| {
-			Each.extension().and_then(|Extension| Extension.to_str())
-				== Some("tmp")
-		})
-		.count()
+/// Open the scratch cache session with the test configuration.
+pub fn Open_Session(Scratch:&Scratch) -> Store::Cache::FactScan::Session::Struct {
+	Store::Cache::FactScan::Session::Open(&Scratch.Config(true))
+		.expect("open cache database")
 }
 
-/// The `.json` record whose text contains every `Needle`, if any.
-pub fn Record_Containing(Scratch:&Scratch, Needles:&[&str]) -> Option<PathBuf> {
-	Files(&Scratch.Cache.join("records"))
-		.into_iter()
-		.filter(|Each| {
-			Each.extension().and_then(|Extension| Extension.to_str())
-				== Some("json")
-		})
-		.find(|Each| {
-			std::fs::read_to_string(Each).is_ok_and(|Text| {
-				Needles.iter().all(|Needle| Text.contains(*Needle))
-			})
-		})
+/// The content-addressed key of the cached record for `Relative` of the given
+/// payload kind (`Symbols` or `Contribution`).
+pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
+	let Config = Scratch.Config(true);
+
+	for Key in Store::Cache::FactScan::Keys::Fn(&Config).expect("list cache keys") {
+		let Some(Record) = Store::Cache::FactScan::Read::Fn::<Cache::Record::Data>(
+			&Config, &Key,
+		) else {
+			continue;
+		};
+
+		if Record.Relative != Relative {
+			continue;
+		}
+
+		let Is_Symbols = matches!(Record.Data, Cache::Record::Data::Symbols { .. });
+
+		if Is_Symbols == Symbols {
+			return Key;
+		}
+	}
+
+	panic!("no cache record for {Relative} (symbols={Symbols})");
 }

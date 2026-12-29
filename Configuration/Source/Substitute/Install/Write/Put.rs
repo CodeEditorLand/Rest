@@ -2,33 +2,14 @@
 
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
 pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
-	match std::fs::read_to_string(Path) {
-		Ok(Current) => {
-			if Current == Text {
-				return Outcome::Unchanged;
-			}
-		},
+	match Hosted::File::WriteChanged::Fn(Path, Text) {
+		Ok(true) => Outcome::Written,
+
+		Ok(false) => Outcome::Unchanged,
 
 		Err(Cause) => {
-			if Cause.kind() != std::io::ErrorKind::NotFound {
-				return Outcome::Refused(format!(
-					"{}: {Cause}",
-					Path.display()
-				));
-			}
+			Outcome::Refused(format!("{}: {Cause}", Path.display()))
 		},
-	}
-
-	if let Some(Parent) = Path.parent() {
-		if let Err(Cause) = std::fs::create_dir_all(Parent) {
-			return Outcome::Refused(format!("{}: {Cause}", Path.display()));
-		}
-	}
-
-	match std::fs::write(Path, Text) {
-		Ok(_) => Outcome::Written,
-
-		Err(Cause) => Outcome::Refused(format!("{}: {Cause}", Path.display())),
 	}
 }
 

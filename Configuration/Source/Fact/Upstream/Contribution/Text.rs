@@ -22,8 +22,6 @@
 
 use std::collections::HashMap;
 
-use regex::Regex;
-
 /// Skip one string, template literal or comment starting at `Index`.
 pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 	let Bytes = Text.as_bytes();
@@ -145,7 +143,7 @@ pub fn Line(Text:&str, Index:usize) -> u64 {
 pub fn Consts(Text:&str) -> HashMap<String, String> {
 	let mut Out:HashMap<String, String> = HashMap::new();
 
-	let Ok(Pattern) = Regex::new(
+	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::[^=]+)?=\s*['"]([^'"]+)['"]"#,
 	) else {
 		return Out;
@@ -214,8 +212,10 @@ pub fn Top_Keys(
 
 	let Bytes = Text.as_bytes();
 
-	let Type_Pattern =
-		Regex::new(r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#).ok();
+	let Type_Pattern = Hosted::Regex::Cache::Fn(
+		r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#,
+	)
+	.ok();
 
 	let mut Out:Vec<(String, usize, String)> = Vec::new();
 

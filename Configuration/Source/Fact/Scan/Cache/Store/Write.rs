@@ -2,31 +2,29 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Config>, <Record>) -> Result<bool, String>`: delegates to
-//!   `Hosted::FactScan::Store::Write::Fn` — refuses a record whose `Schema` is
-//!   not `Cache::Schema`; encodes the record once; returns `Ok(false)` when the
-//!   record path already holds exactly these bytes; otherwise writes them to a
-//!   unique temporary sibling (`<Key>.<pid>.<n>.tmp`) and renames it onto the
-//!   record path, returning `Ok(true)`.
-//! - `MUST` replace an existing record only when its bytes differ (a corrupt or
-//!   truncated record under the same key is healed); a concurrent writer that
+//! - `Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the record into
+//!   the typed binary envelope and writes it in one redb write transaction on
+//!   the held session; refuses a record whose `Schema` is not `Cache::Schema`
+//!   or whose `Key` is empty; returns `Ok(false)` when the stored record bytes
+//!   already equal the encoding and `Ok(true)` when this call created or
+//!   healed the record.
+//! - `MUST` replace an existing record only when its record bytes differ (a
+//!   corrupt or foreign record under the same key is healed); a writer that
 //!   stored the identical bytes turns the race into `Ok(false)`.
-//! - `MUST` remove its temporary file on every failure; `MUST NOT` leave a
-//!   partially written `<Key>.json` visible.
+//! - `MUST NOT` expose a partially written record: redb commits the record in
+//!   one transaction.
 //!
 //! ## Limits
 //!
-//! - No fsync: a crash may lose a record, which only costs a recomputation.
+//! - Advisory: a crash may lose a record, which only costs a recomputation.
 //! - A failed write is reported to the caller, which counts it and keeps the
 //!   computed value.
-//! - On Windows a differing existing record is removed before the retried
-//!   rename; a reader in that window sees a miss, never a partial record.
 
 /// Write one record atomically, healing a differing record under the same key.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Session:&super::Session,
 
 	Record:&super::super::Record::Struct,
 ) -> Result<bool, String> {
-	Hosted::FactScan::Store::Write::Fn(Config, Record)
+	Session.Write(Record)
 }

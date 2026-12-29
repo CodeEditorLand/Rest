@@ -85,9 +85,13 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		})?;
 	}
 
-	std::fs::write(&URL_File, format!("{}\n", Reload.URL())).map_err(
-		|Error| anyhow::anyhow!("write {}: {Error}", URL_File.display()),
-	)?;
+	Hosted::File::WriteChanged::Fn(
+		&URL_File,
+		&format!("{}\n", Reload.URL()),
+	)
+	.map_err(|Error| {
+		anyhow::anyhow!("write {}: {Error}", URL_File.display())
+	})?;
 
 	let Sky = Land.join("Element/Sky/Target");
 

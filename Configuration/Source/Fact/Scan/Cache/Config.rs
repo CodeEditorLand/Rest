@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Hosted::FactScan::Configuration::Struct` is the shared configuration
-//!   type: whether the cache is enabled, its `Directory`, its byte budget (`0`
+//!   type: whether the cache is enabled, its `Directory` (holding the
+//!   Store-owned `records.redb` cache database), its byte budget (`0`
 //!   disables pruning), the collector version every key carries, and the scan
 //!   thread count (`0` = the process-wide rayon pool).
 //! - `From_Env::Fn()`: resolves the gate and every override from the
-//!   environment with safe defaults: off, `<configured target>/fact-cache`, 512
-//!   MiB, the collector version and the global rayon pool.
+//!   environment with safe defaults: on (the typed environment accessor's
+//!   default; an explicit false value disables), `<configured target>/fact-cache`,
+//!   512 MiB, the collector version and the global rayon pool.
 //! - `MUST` keep the cache outside the committed tree: the default directory is
 //!   `<LandRoot>/Target/fact-cache` (or `$CARGO_TARGET_DIR/fact-cache`), both
 //!   ignored build output.

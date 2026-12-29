@@ -5,7 +5,8 @@
 //! - `Fn(&Candidate) -> Outcome`: writes the body after `data:text/javascript,`
 //!   to the candidate's destination, returning `Unchanged` when the destination
 //!   already holds it and `Published` when written.
-//! - `MUST` create the destination's parent directory before writing.
+//! - `MUST` create the destination's parent directory before writing
+//!   (mechanism: `Hosted::File::WriteChanged`).
 //! - Refuses a non-`NotFound` read error or a write error with
 //!   `Outcome::Refused` and the cause (mechanism: `Result` matched into
 //!   `Outcome`).
@@ -44,15 +45,10 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 		},
 	}
 
-	match Destination
-		.parent()
-		.map(|Parent| std::fs::create_dir_all(Parent))
-		.unwrap_or(Ok(()))
-		.and_then(|_| std::fs::write(Destination, Body))
-	{
+	match Hosted::File::WriteChanged::Fn(Destination, Body) {
 		Ok(_) => Outcome::Published(Each.clone()),
 
-		Err(Cause) => Outcome::Refused(Cause.to_string()),
+		Err(Cause) => Outcome::Refused(Cause),
 	}
 }
 

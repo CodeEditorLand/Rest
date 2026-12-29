@@ -70,6 +70,27 @@ impl Runner {
 
 		let Accessor = crate::Expose::Accessor::Files::Fn(&Out, Disable);
 
+		let Refused:Vec<String> = [
+			&Builtins.Refused,
+			&Static_Aliases.Refused,
+			&Searches.Refused,
+			&Filesystems.Refused,
+			&Telemetry.Refused,
+			&Asset.Refused,
+			&Icons.Refused,
+			&Accessor.Refused,
+		]
+		.into_iter()
+		.flat_map(|Each| Each.iter().cloned())
+		.collect();
+
+		if !Refused.is_empty() {
+			return Err(format!(
+				"tree rewrite refused: {}",
+				Refused.join("; ")
+			));
+		}
+
 		Ok(Builtins.Written.len()
 			+ Static_Aliases.Written.len()
 			+ ExtHostAPIBinding.Written.len()

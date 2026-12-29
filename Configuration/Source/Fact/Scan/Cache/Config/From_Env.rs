@@ -4,9 +4,10 @@
 //!
 //! - `Fn() -> Hosted::FactScan::Configuration::Struct`: delegates to
 //!   `Hosted::FactScan::Configuration::Resolve::Fn` with the Rest default
-//!   directory `<LandRoot>/Target/fact-cache` and `Cache::Version::Fn()`.
-//! - `MUST` keep the Rest defaults: the gate is off unless `LAND_FACT_CACHE` is
-//!   truthy, `LAND_FACT_CACHE_DIR` overrides the directory,
+//!   directory `<LandRoot>/Target/fact-cache` (holding the Store-owned
+//!   `records.redb` cache database) and `Cache::Version::Fn()`.
+//! - `MUST` keep the Rest defaults: the gate is on unless `LAND_FACT_CACHE`
+//!   names a false value, `LAND_FACT_CACHE_DIR` overrides the directory,
 //!   `LAND_FACT_CACHE_MAX_BYTES` overrides the byte budget and
 //!   `LAND_FACT_SCAN_THREADS` clamps the scan thread count to `1..=64`.
 //!

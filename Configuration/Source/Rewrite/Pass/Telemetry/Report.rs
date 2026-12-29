@@ -9,6 +9,9 @@ pub struct Struct {
 	/// The module that already carried the marker and guarded shapes (or had
 	/// no owned telemetry shape).
 	pub Unchanged:usize,
+
+	/// Write failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 use std::path::{Path, PathBuf};

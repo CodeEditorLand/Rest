@@ -3,28 +3,31 @@
 //!
 //! ## Contract
 //!
-//! - A truncated contribution record is a miss: the file is recomputed, the
+//! - A corrupt contribution record is a miss: the file is recomputed, the
 //!   record is healed, and the outcome equals the uncached baseline.
-//! - A record for another file copied over a record is rejected by identity:
+//! - A record for another file written under a key is rejected by identity:
 //!   the file is recomputed and the outcome is unchanged.
-//! - A truncated symbol record is recomputed in the symbol pre-pass; the
+//! - A corrupt symbol record is recomputed in the symbol pre-pass; the
 //!   rebuilt table has the same digest, so contributions stay hits.
-//! - An abandoned `*.tmp` file is ignored by the scan.
+//! - A foreign file in the cache directory is ignored by the scan.
 //! - Pruning to a tiny budget removes every record; the next run recomputes all
 //!   files and still produces the baseline.
 //! - The post-scan prune enforces the budget automatically.
+//! - The cache directory holds only the Store-owned redb database; no JSON or
+//!   temporary record file is written.
 
 use LibraryRest::Fact::{Analysis::Kinds::Defaults, Scan::Cache};
 
 use super::Support::{
+	Artifact_Count,
 	FILES,
+	Find_Key,
+	Open_Session,
 	Populate,
-	Record_Containing,
 	Record_Count,
 	SYMBOL_FILES,
 	Scratch,
 	Snapshot,
-	Temp_Count,
 };
 
 #[test]
@@ -47,14 +50,20 @@ pub fn Fn() {
 
 	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
 
-	// 1. Truncated contribution record: a miss that is recomputed and healed.
-	let Record = Record_Containing(
-		&Scratch,
-		&["\"Relative\":\"vs/product/c.ts\"", "\"Kind\":\"Contribution\""],
-	)
-	.expect("c.ts contribution record exists");
+	assert_eq!(
+		Artifact_Count(&Scratch),
+		0,
+		"only the typed redb cache database is written"
+	);
 
-	std::fs::write(&Record, b"{\"Schema\":").expect("truncate record");
+	// 1. Corrupt contribution record: a miss that is recomputed and healed.
+	let Contribution_Key = Find_Key(&Scratch, "vs/product/c.ts", false);
+
+	{
+		let Session = Open_Session(&Scratch);
+
+		assert_eq!(Session.Write_Raw(&Contribution_Key, b"corrupt"), Ok(true));
+	}
 
 	let Healed = Scratch.Run(&Kinds, &Enabled);
 
@@ -68,7 +77,7 @@ pub fn Fn() {
 
 	assert_eq!(Snapshot(&Healed), Baseline);
 
-	assert_eq!(Temp_Count(&Scratch), 0);
+	assert_eq!(Artifact_Count(&Scratch), 0);
 
 	// The healed record is reused on the next warm run.
 	let Warm = Scratch.Run(&Kinds, &Enabled);
@@ -77,16 +86,22 @@ pub fn Fn() {
 
 	assert_eq!(Warm.Stats.Parsed, 0);
 
-	// 2. A record for another file copied over c.ts's record: rejected by
+	// 2. A record for another file written under c.ts's key: rejected by
 	// identity, c.ts recomputed, outcome unchanged.
-	let Other = Record_Containing(
-		&Scratch,
-		&["\"Relative\":\"vs/product/d.ts\"", "\"Kind\":\"Contribution\""],
-	)
-	.expect("d.ts contribution record exists");
+	let Other_Key = Find_Key(&Scratch, "vs/product/d.ts", false);
 
-	std::fs::write(&Record, &std::fs::read(&Other).expect("read d.ts record"))
-		.expect("overwrite c.ts record");
+	let Other_Bytes =
+		Store::Cache::FactScan::Read_Raw::Fn(&Enabled, &Other_Key)
+			.expect("d.ts contribution record exists");
+
+	{
+		let Session = Open_Session(&Scratch);
+
+		assert_eq!(
+			Session.Write_Raw(&Contribution_Key, &Other_Bytes),
+			Ok(true)
+		);
+	}
 
 	let Swapped = Scratch.Run(&Kinds, &Enabled);
 
@@ -96,15 +111,15 @@ pub fn Fn() {
 
 	assert_eq!(Snapshot(&Swapped), Baseline);
 
-	// 3. Truncated symbol record: the symbol pre-pass recomputes that file;
+	// 3. Corrupt symbol record: the symbol pre-pass recomputes that file;
 	// the rebuilt table is identical (same digest), so contributions stay hits.
-	let Symbol = Record_Containing(
-		&Scratch,
-		&["\"Relative\":\"vs/product/a.ts\"", "\"Kind\":\"Symbols\""],
-	)
-	.expect("a.ts symbol record exists");
+	let Symbol_Key = Find_Key(&Scratch, "vs/product/a.ts", true);
 
-	std::fs::write(&Symbol, b"not json").expect("corrupt symbol record");
+	{
+		let Session = Open_Session(&Scratch);
+
+		assert_eq!(Session.Write_Raw(&Symbol_Key, b"not a record"), Ok(true));
+	}
 
 	let Symbol_Healed = Scratch.Run(&Kinds, &Enabled);
 
@@ -118,17 +133,20 @@ pub fn Fn() {
 
 	assert_eq!(Snapshot(&Symbol_Healed), Baseline);
 
-	// 4. An abandoned temporary file is ignored by the scan.
-	let Temp = Scratch.Cache.join("records").join("zz").join("abandoned.tmp");
+	// 4. A foreign temporary file in the cache directory is ignored by the
+	// scan and untouched by the Store-owned prune/clear.
+	let Foreign = Scratch.Cache.join("records").join("zz").join("abandoned.tmp");
 
-	std::fs::create_dir_all(Temp.parent().expect("temp parent"))
-		.expect("create temp shard");
+	std::fs::create_dir_all(Foreign.parent().expect("foreign parent"))
+		.expect("create foreign directory");
 
-	std::fs::write(&Temp, b"partial garbage").expect("write abandoned temp");
+	std::fs::write(&Foreign, b"partial garbage").expect("write foreign file");
 
-	let With_Temp = Scratch.Run(&Kinds, &Enabled);
+	let With_Foreign = Scratch.Run(&Kinds, &Enabled);
 
-	assert_eq!(Snapshot(&With_Temp), Baseline);
+	assert_eq!(Snapshot(&With_Foreign), Baseline);
+
+	std::fs::remove_file(&Foreign).expect("remove foreign file");
 
 	// 5. Prune to a tiny budget removes every record; the next run recomputes
 	// all files and still produces the baseline.
@@ -146,8 +164,6 @@ pub fn Fn() {
 	);
 
 	assert_eq!(Record_Count(&Scratch), 0);
-
-	assert!(Temp.exists(), "a fresh temporary file is not pruned");
 
 	let After_Prune = Scratch.Run(&Kinds, &Enabled);
 

@@ -52,7 +52,8 @@
 //! - `MUST` swallow a fetch/parse error through `this.logService.error` so the
 //!   scanner still resolves with the promises it has.
 //! - Refuses a missing module or a skip by returning `Report::default()`
-//!   (mechanism: `if let Ok(Text) = ...`).
+//!   (mechanism: `if let Ok(Text) = ...`); a failed write is recorded in
+//!   `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!

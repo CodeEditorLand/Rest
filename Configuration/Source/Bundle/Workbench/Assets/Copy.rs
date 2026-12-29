@@ -52,19 +52,14 @@ pub(in crate::Bundle::Workbench) fn Fn(
 			continue;
 		}
 
-		if let Some(Parent) = Destination.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Cause| {
-				anyhow!("asset dir {}: {Cause}", Parent.display())
-			})?;
-		}
-
 		let Bytes = std::fs::read(Path).map_err(|Cause| {
 			anyhow!("asset read {}: {Cause}", Path.display())
 		})?;
 
-		std::fs::write(&Destination, &Bytes).map_err(|Cause| {
-			anyhow!("asset write {}: {Cause}", Destination.display())
-		})?;
+		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes)
+			.map_err(|Cause| {
+				anyhow!("asset write {}: {Cause}", Destination.display())
+			})?;
 
 		Assets.push(Asset {
 			Path:Relative.clone(),

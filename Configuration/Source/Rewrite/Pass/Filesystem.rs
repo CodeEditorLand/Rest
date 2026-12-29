@@ -18,7 +18,8 @@
 //!   `HTMLFileSystemProvider` import and the
 //!   `WebFileSystemAccess.supported(mainWindow)` registration `if`, is reported
 //!   `Unchanged`.
-//! - Refuses a missing module or a skip by returning `Report::default()`.
+//! - Refuses a missing module or a skip by returning `Report::default()`; a
+//!   failed write is recorded in `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!
@@ -46,6 +47,9 @@ pub struct Report {
 
 	/// The module that already carried the marker (or lacked an anchor).
 	pub Unchanged:usize,
+
+	/// Write failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 /// Rewrite `web.main.js` under `Root` to register the Mountain-backed provider.
@@ -61,7 +65,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let Allocator = Allocator::default();
@@ -79,7 +83,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let mut Finder = Finder { Import_End:None, Registration:None };
@@ -97,7 +101,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	};
 
 	let Raw = Registration();
@@ -138,10 +142,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	};
 
-	match std::fs::write(&Path, Rewritten) {
-		Ok(()) => Report { Written:vec![Path], Unchanged:0 },
+	match Hosted::File::WriteChanged::Fn(&Path, &Rewritten) {
+		Ok(true) => {
+			Report {
+				Written:vec![Path],
+				Unchanged:0,
+				Refused:Vec::new(),
+			}
+		},
 
-		Err(_) => Report::default(),
+		Ok(false) => Report { Unchanged:1, ..Report::default() },
+
+		Err(Cause) => {
+			Report {
+				Refused:vec![format!("{}: {Cause}", Path.display())],
+				..Report::default()
+			}
+		},
 	}
 }
 

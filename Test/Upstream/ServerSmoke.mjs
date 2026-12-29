@@ -413,9 +413,10 @@ async function main() {
 			);
 		}
 		if (expected) {
-			// `Package-Variant.ps1 -TestBuild` records the test package variant
-			// as `RestTest` (flavor `Full`, profile the built route profile);
-			// accept that variant alongside the route preset names.
+			// A package manifest may carry legacy test-build evidence
+			// (`buildKind=test` or `testBuild`); the typed package owner derives
+			// `buildKind=product` with `test: null`. Accept `RestTest` alongside
+			// the route preset names when that evidence is present.
 			const testBuild =
 				build.buildKind === "test" || Boolean(build.testBuild);
 			const acceptedVariants = [

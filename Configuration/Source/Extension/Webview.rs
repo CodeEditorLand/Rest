@@ -375,7 +375,8 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			));
 
-			std::fs::write(&Temp, Source).map_err(|Cause| {
+			Hosted::File::WriteAtomicBytes::Fn(&Temp, Source.as_bytes())
+				.map_err(|Cause| {
 				anyhow!(
 					"write webview shim {} for {Specifier}: {Cause}",
 					Temp.display()
@@ -542,7 +543,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
-	std::fs::write(&Temp, &Diagram_Css)
+	Hosted::File::WriteChanged::Fn(&Temp, &Diagram_Css)
 		.map_err(|Cause| anyhow!("write {}: {Cause}", Temp.display()))?;
 
 	let Outcome = Bundle(crate::Bundler::Options::Struct {
@@ -946,10 +947,12 @@ fn Replace_File(Source:&Path, Destination:&Path) -> Result<()> {
 fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
 	let Data = format!("data:font/ttf;base64,{}", Encode_Base64(Font));
 
-	let Pattern = regex::Regex::new(
+	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"url\(\s*["']?[^)"']*codicon\.ttf[^)"']*["']?\s*\)"#,
 	)
-	.expect("codicon font url pattern");
+	else {
+		return Stylesheet.to_string();
+	};
 
 	let Replacement = format!("url(\"{Data}\")");
 
@@ -960,10 +963,12 @@ fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
 /// codicon stylesheet text, as upstream's `css-text` plugin's nested esbuild
 /// does when it bundles the stylesheet.
 fn Inline_Codicon_Import(Stylesheet:&str, Codicon:&str) -> String {
-	let Pattern = regex::Regex::new(
+	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"@import\s+(?:url\(\s*)?["']@vscode/codicons/dist/codicon\.css["']\s*\)?\s*;?"#,
 	)
-	.expect("codicon import pattern");
+	else {
+		return Stylesheet.to_string();
+	};
 
 	let Replacement = format!("{Codicon}\n");
 
@@ -1013,19 +1018,8 @@ fn Encode_Base64(Data:&[u8]) -> String {
 /// Write `Bytes` to `Destination` only when they differ from the existing
 /// file (or it is absent), creating the destination's parent first.
 fn Write_If_Changed(Destination:&Path, Bytes:&[u8]) -> Result<bool> {
-	if std::fs::read(Destination).map(|Old| Old == Bytes).unwrap_or(false) {
-		return Ok(false);
-	}
-
-	if let Some(Parent) = Destination.parent() {
-		std::fs::create_dir_all(Parent)
-			.map_err(|Cause| anyhow!("create {}: {Cause}", Parent.display()))?;
-	}
-
-	std::fs::write(Destination, Bytes)
-		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
-
-	Ok(true)
+	Hosted::File::WriteChangedBytes::Fn(Destination, Bytes)
+		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))
 }
 
 /// Stage `@vscode/codicons`' stylesheet and font for the simple-browser

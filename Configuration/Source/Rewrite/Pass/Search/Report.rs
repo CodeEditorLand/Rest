@@ -8,6 +8,9 @@ pub struct Struct {
 
 	/// The module that already carried the marker (or lacked the original).
 	pub Unchanged:usize,
+
+	/// Write failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 use std::path::{Path, PathBuf};

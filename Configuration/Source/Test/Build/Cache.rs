@@ -146,19 +146,17 @@ pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
 		},
 	};
 
-	if let Some(Parent) = Destination.parent() {
-		fs::create_dir_all(Parent)
-			.map_err(|Cause| format!("{}: {Cause}", Parent.display()))?;
-	}
-
-	fs::write(Destination, Compiled.Code.as_bytes())
+	Hosted::File::WriteChangedBytes::Fn(Destination, Compiled.Code.as_bytes())
 		.map_err(|Cause| format!("{}: {Cause}", Destination.display()))?;
 
 	let Map_Target = format!("{}.map", Destination.display());
 
 	match Map_Bytes {
 		Some(Bytes) => {
-			fs::write(&Map_Target, Bytes)
+			Hosted::File::WriteChangedBytes::Fn(
+				std::path::Path::new(&Map_Target),
+				Bytes,
+			)
 				.map_err(|Cause| format!("{Map_Target}: {Cause}"))?;
 		},
 

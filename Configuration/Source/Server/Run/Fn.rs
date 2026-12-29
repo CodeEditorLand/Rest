@@ -532,6 +532,31 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Icon.Unchanged
 	);
 
+	let Refused:Vec<String> = [
+		&Builtins.Refused,
+		&Static_Aliases.Refused,
+		&Searches.Refused,
+		&Filesystem.Refused,
+		&Telemetry.Refused,
+		&Asset.Refused,
+		&Icon.Refused,
+		&Accessor.Refused,
+	]
+	.into_iter()
+	.flat_map(|Each| Each.iter().cloned())
+	.collect();
+
+	for Each in &Refused {
+		println!("refused\trewrite: {Each}");
+	}
+
+	if !Refused.is_empty() {
+		return Err(anyhow::anyhow!(
+			"tree rewrite refused: {}",
+			Refused.join("; ")
+		));
+	}
+
 	// A map describes the text the compile produced; the transform pass
 	// rewrote some of those modules, so their maps and map comments go.
 	let mut Rewritten = Realised.Written.clone();

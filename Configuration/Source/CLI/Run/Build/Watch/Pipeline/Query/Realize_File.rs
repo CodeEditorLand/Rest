@@ -27,7 +27,7 @@ impl Runner {
 		{
 			crate::Realize::Outcome::Enum::Realized(Next) => {
 				if Next != Text {
-					std::fs::write(&At, Next)
+					Hosted::File::WriteChanged::Fn(&At, &Next)
 						.map_err(|Each| format!("write {Module}: {Each}"))?;
 				}
 			},

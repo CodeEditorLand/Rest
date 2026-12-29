@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Write(&Path, &Self) -> Result<()>`: writes one manifest as pretty JSON
-//!   with a trailing newline.
+//!   with a trailing newline through `Hosted::File::WriteChanged` (atomic,
+//!   missing parents created, identical bytes skipped).
 //! - Refuses a serialise or write failure as `Err` (mechanism: `anyhow`).
 //!
 //! ## Limits
 //!
-//! - It does not create the parent directory.
+//! - Nothing at this level: the shared file owner decides parent creation and
+//!   replacement policy.
 
 impl Struct {
 	/// Write one manifest as pretty JSON with a trailing newline.
@@ -16,7 +18,8 @@ impl Struct {
 		let Text = serde_json::to_string_pretty(Manifest)
 			.map_err(|Each| anyhow!("manifest serialise: {Each}"))?;
 
-		std::fs::write(At, format!("{Text}\n"))
+		Hosted::File::WriteChanged::Fn(At, &format!("{Text}\n"))
+			.map(|_| ())
 			.map_err(|Each| anyhow!("manifest write {}: {Each}", At.display()))
 	}
 }

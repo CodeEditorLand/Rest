@@ -20,13 +20,12 @@ use std::{
 	path::Path,
 };
 
-use regex::Regex;
 use serde_json::{Value, json};
 
 use super::Text as TextScan;
 
-fn Re(Pattern:&str) -> Result<Regex, String> {
-	Regex::new(Pattern)
+fn Re(Pattern:&str) -> Result<std::sync::Arc<regex::Regex>, String> {
+	Hosted::Regex::Cache::Fn(Pattern)
 		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
 }
 

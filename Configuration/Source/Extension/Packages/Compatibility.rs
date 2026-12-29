@@ -83,27 +83,29 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	Copy_Directory(&Installed, &Target.join("vendor"))?;
 
-	std::fs::write(Target.join("package.json"), {
-		let Eliminated:&str = include_str!("Compatibility/Manifest.json");
+	let Manifest_Path = Target.join("package.json");
 
-		Eliminated
-	})
+	Hosted::File::WriteChanged::Fn(
+		&Manifest_Path,
+		include_str!("Compatibility/Manifest.json"),
+	)
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"write compatibility manifest {}: {Cause}",
-			Target.join("package.json").display()
+			Manifest_Path.display()
 		)
 	})?;
 
-	std::fs::write(Target.join("index.cjs"), {
-		let Eliminated:&str = include_str!("Compatibility/Telemetry.cjs");
+	let Index_Path = Target.join("index.cjs");
 
-		Eliminated
-	})
+	Hosted::File::WriteChanged::Fn(
+		&Index_Path,
+		include_str!("Compatibility/Telemetry.cjs"),
+	)
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"write compatibility facade {}: {Cause}",
-			Target.join("index.cjs").display()
+			Index_Path.display()
 		)
 	})?;
 

@@ -11,7 +11,7 @@
 //!   compile-time Rust projection of the `vscode-api` rows and the
 //!   `vscode.d.ts` inventory/surface pairs into
 //!   `Element/Mountain/Configuration/Generated/Fact/{VSCodeAPI,VSCodeDts}.rs`
-//!   through `Hosted::File::WriteChangedAtomic`.
+//!   through `Hosted::File::WriteChanged`.
 //! - `MUST` refuse a duplicate protocol method or schema method key naming the
 //!   key.
 //!
@@ -670,7 +670,7 @@ pub const Rows:&[Row] = &[\n",
 
 	Out.push_str("];\n");
 
-	Hosted::File::WriteChangedAtomic::Fn(
+	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
 		&Out,
 	)?;
@@ -710,7 +710,7 @@ pub const Surface:&[Entry] = &[\n",
 
 	Out.push_str("];\n");
 
-	Hosted::File::WriteChangedAtomic::Fn(
+	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_Dts_Path),
 		&Out,
 	)?;

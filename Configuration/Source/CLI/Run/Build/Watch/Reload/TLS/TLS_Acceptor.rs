@@ -37,11 +37,20 @@ pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 			let Key_PEM = Key.serialize_pem();
 
-			std::fs::create_dir_all(TLSDir)?;
+			Hosted::File::WriteAtomic::Fn(&Cert_Path, &Cert_PEM).map_err(
+				|Cause| {
+					anyhow::anyhow!(
+						"write {}: {Cause}",
+						Cert_Path.display()
+					)
+				},
+			)?;
 
-			std::fs::write(&Cert_Path, &Cert_PEM)?;
-
-			std::fs::write(&Key_Path, &Key_PEM)?;
+			Hosted::File::WriteAtomic::Fn(&Key_Path, &Key_PEM).map_err(
+				|Cause| {
+					anyhow::anyhow!("write {}: {Cause}", Key_Path.display())
+				},
+			)?;
 
 			(Cert_PEM, Key_PEM)
 		},

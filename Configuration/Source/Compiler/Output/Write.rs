@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Output, Code, Map) -> anyhow::Result<()>`: creates `Output`'s parent
-//!   directory when it has one, writes `Code` to `Output`, and writes `Map` to
-//!   `<Output>.map` when one is present.
+//! - `Fn(Output, Code, Map) -> anyhow::Result<()>`: writes `Code` to `Output`
+//!   and writes `Map` to `<Output>.map` when one is present, both through
+//!   `Write!` (missing parents created, identical bytes skipped).
 //! - `MUST` keep the map beside its module: the map is written under the
 //!   module's own path with `.map` appended, the name the `sourceMappingURL`
 //!   comment in the code points at (mechanism: shared base name).
-//! - Refuses a missing parent directory: it is created before the write
-//!   (mechanism: `std::fs::create_dir_all`).
-//! - Refuses a silent write failure: `Write!` names the file in the error
-//!   (mechanism: `anyhow::Result`/`?`).
+//! - Refuses a silent write failure: `Write!` names the file in the error and
+//!   delegates atomic replacement to `Hosted::File::WriteChanged` (mechanism:
+//!   `anyhow::Result`/`?`).
 //!
 //! ## Limits
 //!
@@ -23,17 +22,9 @@
 ///
 /// # Errors
 ///
-/// Returns an error when the parent directory cannot be created or when either
-/// file cannot be written; `Write!` names the file in the message.
+/// Returns an error when either file cannot be written; `Write!` names the
+/// file in the message.
 pub fn Fn(Output:&Path, Code:&str, Map:&Option<String>) -> anyhow::Result<()> {
-	match Output.parent() {
-		Some(Parent) => {
-			std::fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
-
 	Write!(Output, Code);
 
 	match Map {

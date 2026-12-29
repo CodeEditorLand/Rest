@@ -41,7 +41,10 @@ targets = [
 workspace = true
 
 [lib]
-crate-type = ["staticlib", "cdylib", "rlib"]
+# Library consumers (Maintain, Mountain's build script, Water) link the rlib;
+# the CLI ships as the `Rest` binary and no artifact or script consumes a
+# staticlib/cdylib, so building them only adds dead codegen and link work.
+crate-type = ["rlib"]
 name = "LibraryRest"
 path = "Configuration/Source/Library.rs"
 
@@ -82,7 +85,7 @@ Syntactic = { workspace = true }
 # --- External crates ---
 anyhow = { workspace = true }
 bbtree = { workspace = true }
-clap = { workspace = true, features = ["derive"] }
+clap = { workspace = true }
 futures = { workspace = true }
 globset = { workspace = true }
 notify = { workspace = true }
@@ -118,7 +121,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-Composite = { workspace = true }
 Fact = { workspace = true }
 # Tests construct and inspect programs through the upstream OXC toolkit that
 # the `Syntactic::TypeScript::Oxc` facade re-exports; production code only

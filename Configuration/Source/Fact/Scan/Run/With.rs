@@ -4,10 +4,14 @@
 //!
 //! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: derives every
 //!   fact from one walk with the given declared kinds plus any promoted from
-//!   the store, using the cache settings resolved from the environment.
+//!   the store, using the cache settings resolved from the environment (the
+//!   per-file cache is on by default; a false `LAND_FACT_CACHE` disables it,
+//!   and a cold cache still performs the full scan and collect).
 //! - `Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
 //!   explicit cache configuration (tests and embedders); the outcome's `Stats`
-//!   carries the typed counters and phase timings.
+//!   carries the typed counters and phase timings. When the cache is enabled
+//!   it opens one typed redb cache session (`Store::Cache::FactScan`) for the
+//!   whole scan and shares its writer handle across the parallel workers.
 //! - `MUST` read each candidate file once, hash that text once, and share both
 //!   the text and the digest between the symbol pre-pass, the per-file
 //!   collector and the cache key.
@@ -18,10 +22,10 @@
 //!   `Hosted::Remap::GroupByKey::Fn` with `CollisionPolicy::LastWinsSequential`
 //!   (mechanism: `NeverCombine`).
 //! - `MUST` treat the cache as advisory: a missing, corrupt or stale record is
-//!   a miss that runs the collector; a failed cache write is counted and never
-//!   fails the scan.
-//! - `MUST NOT` write anything except optional cache records under the
-//!   configured cache directory; the fact tree is written by the caller from
+//!   a miss that runs the collector; a failed cache open, read or write is
+//!   counted and never fails the scan.
+//! - `MUST NOT` write anything except optional cache records in the configured
+//!   Store-owned cache database; the fact tree is written by the caller from
 //!   the returned outcome.
 //!
 //! ## Limits
@@ -72,6 +76,27 @@ pub fn Configured(
 	let Cache_Enabled = Cache_Config.Enabled
 		&& !Cache_Config.Directory.as_os_str().is_empty()
 		&& Kinds_Digest.is_some();
+
+	// One held writer handle for the whole scan: parallel workers share it,
+	// redb serializes write transactions and allows concurrent readers. A
+	// failed open is a counted cache error; the scan continues uncached.
+	let mut Cache_Open_Errors = 0usize;
+
+	let Cache_Session = if Cache_Enabled {
+		match Cache::Store::Open::Fn(Cache_Config) {
+			Ok(Session) => Session,
+
+			Err(_) => {
+				Cache_Open_Errors += 1;
+
+				None
+			},
+		}
+	} else {
+		None
+	};
+
+	let Session = Cache_Session.as_ref();
 
 	let Threads = Cache_Config.Threads;
 
@@ -141,7 +166,7 @@ pub fn Configured(
 					Each.Text.as_deref(),
 					Each.SHA.as_deref(),
 					Cache_Config,
-					Cache_Enabled,
+					Session,
 				)
 			})
 			.collect();
@@ -235,11 +260,11 @@ pub fn Configured(
 					None
 				};
 
-				if let (Some(Key), Some(SHA)) =
-					(Key.as_deref(), Each.SHA.as_deref())
+				if let (Some(Session), Some(Key), Some(SHA)) =
+					(Session, Key.as_deref(), Each.SHA.as_deref())
 				{
 					if let Some(Payload) =
-						Cache::Store::Read::Fn(Cache_Config, Key).and_then(
+						Cache::Store::Read::Fn(Session, Key).and_then(
 							|Record| {
 								Cache::Record::Into_Contribution(
 									Record,
@@ -270,8 +295,8 @@ pub fn Configured(
 
 				Parsed.fetch_add(1, Ordering::Relaxed);
 
-				if let (Some(Key), Some(SHA)) =
-					(Key.as_deref(), Each.SHA.as_deref())
+				if let (Some(Session), Some(Key), Some(SHA)) =
+					(Session, Key.as_deref(), Each.SHA.as_deref())
 				{
 					let Record = Cache::Record::Contribution(
 						Key,
@@ -283,7 +308,7 @@ pub fn Configured(
 						Part.clone(),
 					);
 
-					match Cache::Store::Write::Fn(Cache_Config, &Record) {
+					match Cache::Store::Write::Fn(Session, &Record) {
 						Ok(true) => {
 							Cache_Writes.fetch_add(1, Ordering::Relaxed);
 						},
@@ -328,14 +353,18 @@ pub fn Configured(
 		Merged
 	});
 
-	if Cache_Enabled {
-		match Cache::Store::Prune::Fn(
-			Cache_Config,
-			&Hosted::Time::System_Clock::New(),
-		) {
-			Ok(Removed) => Outcome.Stats.Pruned = Removed,
+	Outcome.Stats.Cache_Errors += Cache_Open_Errors;
 
-			Err(_) => Outcome.Stats.Cache_Errors += 1,
+	if Cache_Enabled {
+		if let Some(Session) = Cache_Session.as_ref() {
+			match Session.Prune(
+				Cache_Config.Max_Bytes,
+				&Hosted::Time::System_Clock::New(),
+			) {
+				Ok(Removed) => Outcome.Stats.Pruned = Removed,
+
+				Err(_) => Outcome.Stats.Cache_Errors += 1,
+			}
 		}
 	}
 

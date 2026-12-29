@@ -8,6 +8,9 @@ pub struct Struct {
 
 	/// Whether the accessor file already held the compiled text.
 	pub Unchanged:usize,
+
+	/// Failures the pass refused to ignore.
+	pub Refused:Vec<String>,
 }
 
 use std::path::PathBuf;

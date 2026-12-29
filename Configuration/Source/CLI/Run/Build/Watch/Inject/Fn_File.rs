@@ -21,7 +21,7 @@ pub fn Fn(File:&Path, Port:u16) -> bool {
 		return false;
 	}
 
-	std::fs::write(File, Next).is_ok()
+	Hosted::File::WriteChanged::Fn(File, &Next).unwrap_or(false)
 }
 
 use std::path::Path;

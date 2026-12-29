@@ -12,7 +12,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 	let Comment = Sandbox_Comment();
 
-	let Compiled = match Compiled_For(Pattern) {
+	let Compiled = match Hosted::Regex::Cache::Fn(Pattern) {
 		Ok(Each) => Each,
 
 		Err(Cause) => {
@@ -61,32 +61,6 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		},
 	}
 }
-
-/// Compile one sandbox pattern once per distinct pattern text.
-fn Compiled_For(Pattern:&str) -> Result<Regex, String> {
-	static CACHE:LazyLock<Mutex<HashMap<String, Result<Regex, String>>>> =
-		LazyLock::new(|| Mutex::new(HashMap::new()));
-
-	let mut Cache =
-		CACHE.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	if let Some(Entry) = Cache.get(Pattern) {
-		return Entry.clone();
-	}
-
-	let Entry = Regex::new(Pattern).map_err(|Cause| Cause.to_string());
-
-	Cache.insert(Pattern.to_string(), Entry.clone());
-
-	Entry
-}
-
-use std::{
-	collections::HashMap,
-	sync::{LazyLock, Mutex},
-};
-
-use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Sandbox::Const as Marker_Sandbox,

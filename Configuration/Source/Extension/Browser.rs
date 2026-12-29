@@ -495,19 +495,8 @@ pub(super) fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
 	let Bytes = std::fs::read(Source)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Source.display()))?;
 
-	if std::fs::read(Destination).map(|Old| Old == Bytes).unwrap_or(false) {
-		return Ok(false);
-	}
-
-	if let Some(Parent) = Destination.parent() {
-		std::fs::create_dir_all(Parent)
-			.map_err(|Cause| anyhow!("create {}: {Cause}", Parent.display()))?;
-	}
-
-	std::fs::write(Destination, &Bytes)
-		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
-
-	Ok(true)
+	Hosted::File::WriteChangedBytes::Fn(Destination, &Bytes)
+		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))
 }
 
 /// Bundle the auxiliary browser worker products upstream's per-extension
@@ -583,17 +572,13 @@ async fn Workers(
 			if let Some(Text) = Inlined_Javascript_Libs(Base, &Directory)? {
 				let Parent = Directory.join("server/dist/browser");
 
-				std::fs::create_dir_all(&Parent).map_err(|Cause| {
-					anyhow!("create {}: {Cause}", Parent.display())
-				})?;
-
 				let Temp = Parent.join(format!(
 					".land-javascriptLibs.tmp-{}-{}.js",
 					std::process::id(),
 					NEXT.fetch_add(1, Ordering::Relaxed)
 				));
 
-				std::fs::write(&Temp, Text).map_err(|Cause| {
+				Hosted::File::WriteChanged::Fn(&Temp, &Text).map_err(|Cause| {
 					anyhow!("write {}: {Cause}", Temp.display())
 				})?;
 
@@ -642,21 +627,13 @@ async fn Workers(
 	if Markdown.is_dir() && Worker.is_file() {
 		let Destination = Markdown.join("dist/browser/serverWorkerMain.js");
 
-		if let Some(Parent) = Destination.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Cause| {
-				anyhow!("create {}: {Cause}", Parent.display())
-			})?;
-		}
-
 		let Bytes = std::fs::read(&Worker)
 			.map_err(|Cause| anyhow!("read {}: {Cause}", Worker.display()))?;
 
-		if !std::fs::read(&Destination).map(|Old| Old == Bytes).unwrap_or(false)
-		{
-			std::fs::write(&Destination, &Bytes).map_err(|Cause| {
+		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes)
+			.map_err(|Cause| {
 				anyhow!("write {}: {Cause}", Destination.display())
 			})?;
-		}
 
 		Written += 1;
 

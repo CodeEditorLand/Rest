@@ -68,8 +68,17 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 				}
 
 				if Product_Changed || Shell {
-					if std::fs::write(&Path, Next).is_ok() {
-						Report.Written.push(Path);
+					match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+						Ok(true) => Report.Written.push(Path),
+
+						Ok(false) => Report.Unchanged += 1,
+
+						Err(Cause) => {
+							Report.Refused.push(Refusal {
+								Path,
+								Reason:Cause,
+							})
+						},
 					}
 				} else if !Refused_Here {
 					Report.Unchanged += 1;
@@ -121,8 +130,14 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		}
 
-		if std::fs::write(&Path, Next).is_ok() {
-			Report.Written.push(Path);
+		match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+			Ok(true) => Report.Written.push(Path),
+
+			Ok(false) => Report.Unchanged += 1,
+
+			Err(Cause) => {
+				Report.Refused.push(Refusal { Path, Reason:Cause })
+			},
 		}
 	}
 

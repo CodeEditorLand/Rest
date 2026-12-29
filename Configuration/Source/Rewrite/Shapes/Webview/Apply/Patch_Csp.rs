@@ -10,7 +10,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		false => {},
 	}
 
-	let Compiled = match Compiled_Pattern.as_ref() {
+	let Compiled = match Hosted::Regex::Cache::Fn(Csp_Pattern) {
 		Ok(Each) => Each,
 
 		Err(Cause) => {
@@ -56,15 +56,6 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		},
 	}
 }
-
-/// The CSP pattern compiled once per process instead of on every shell rewrite.
-static Compiled_Pattern:LazyLock<Result<Regex, String>> = LazyLock::new(|| {
-	Regex::new(Csp_Pattern).map_err(|Cause| Cause.to_string())
-});
-
-use std::sync::LazyLock;
-
-use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Csp::Const as Marker_Csp,

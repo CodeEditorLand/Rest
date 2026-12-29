@@ -15,13 +15,13 @@ use LibraryRest::Fact::Analysis::Kinds::Defaults;
 
 use super::Support::{
 	FILES,
+	Artifact_Count,
 	Populate,
 	Record_Count,
 	SCANNED,
 	SYMBOL_FILES,
 	Scratch,
 	Snapshot,
-	Temp_Count,
 };
 
 #[test]
@@ -96,7 +96,11 @@ pub fn Fn() {
 
 	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
 
-	assert_eq!(Temp_Count(&Scratch), 0, "no temporary record is left behind");
+	assert_eq!(
+		Artifact_Count(&Scratch),
+		0,
+		"no JSON or temporary record file is left behind"
+	);
 
 	// Warm run: every record is reused and the outcome stays byte-identical.
 	let Warm_Outcome = Scratch.Run(&Kinds, &Enabled);

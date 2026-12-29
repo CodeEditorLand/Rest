@@ -4,8 +4,9 @@
 //!
 //! - `Fn(<Source>, <Output>, <Kind>) -> anyhow::Result<()>`: reads the worker
 //!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` with the source
-//!   path rendered with `/` separators and a `// Worker source` line, creates
-//!   the output directory and writes the result to `<Output>`.
+//!   path rendered with `/` separators and a `// Worker source` line, and
+//!   writes the result to `<Output>` through `Write!` (which creates missing
+//!   parents through `Hosted::File::WriteChanged`).
 //! - `MUST NOT` compile the worker's TypeScript: the caller compiles it with
 //!   `Compiler::Struct::Compile` first; this function only wraps the text it
 //!   reads.
@@ -46,14 +47,6 @@ pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
 		.Text(&Bootstrap::Fn(Kind, &Entry, &[]))
 		.Text("\n// Worker source\n")
 		.Text(&Text);
-
-	match Output.parent() {
-		Some(Parent) => {
-			std::fs::create_dir_all(Parent)?;
-		},
-
-		None => {},
-	}
 
 	Write!(Output, Result.Finish());
 

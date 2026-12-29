@@ -13,7 +13,8 @@
 //!   it, and `Server::Stylesheet` also bundles it).
 //! - Idempotent: a second run with the same prepared bytes reports `Unchanged`.
 //! - Refuses a skip, an absent prepared file or an absent target directory by
-//!   returning `Report::default()`, leaving the upstream icon in place.
+//!   returning `Report::default()`, leaving the upstream icon in place; a
+//!   failed write is recorded in `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!

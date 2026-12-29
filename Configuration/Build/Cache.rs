@@ -37,6 +37,15 @@
 //!   `Finish(Archive)` records a verified tree object without writing an output
 //!   file itself. Extension compilation uses the `extension-tree` namespace and
 //!   runtime package placement uses the `extension-packages` namespace.
+//! - `Load_Bundle(Context, Identity) / Store_Bundle(Context, Identity, Archive)
+//!   / Read_Bundle_Object(Context, Digest) / Refresh_Bundle(Context, Key,
+//!   Used)`: storage for Rolldown bundle records under the `rest-bundle`
+//!   namespace. The identity digest is the manager slot name and payload
+//!   input; the archive object holds the bundle's files, output list and
+//!   verified source-dependency closure. `Bundler::Cache` owns the identity,
+//!   closure verification, archive codec and hit/restore/rebuild decision;
+//!   this owner stores the object, publishes the record atomically and runs the
+//!   same collection pass as every other record.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
 //!   malformed, stale or unwritable manager entry or object degrades to a
 //!   miss/compile and the existing output write still runs. Output write
@@ -125,6 +134,9 @@ const OBJECTS:&str = "objects";
 
 /// Cache namespace of single-output compile records in the shared manager.
 const NAMESPACE:&str = "rest-build";
+
+/// Cache namespace of Rolldown bundle records in the shared manager.
+pub(crate) const BUNDLE_NAMESPACE:&str = "rest-bundle";
 
 /// Prefix of sibling temp files written by this cache (objects and cached
 /// output writes); the shared manager sweeps the same prefix below its root.
@@ -482,13 +494,15 @@ impl Session {
 
 	/// Write verified object bytes to the output path atomically.
 	pub(crate) fn Restore(&self, Bytes:&[u8]) -> std::io::Result<()> {
-		Write_Atomic(&self.Out, Bytes)
+		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Bytes)
+			.map_err(std::io::Error::other)
 	}
 
 	/// Write the freshly compiled output atomically and record it in the
 	/// cache. Output write errors propagate; cache I/O errors never do.
 	pub(crate) fn Finish(&self, Code:&[u8]) -> std::io::Result<()> {
-		Write_Atomic(&self.Out, Code)?;
+		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Code)
+			.map_err(std::io::Error::other)?;
 
 		Record(&self.Context, &self.Key, Code);
 
@@ -755,7 +769,13 @@ fn Manager_With_Limits(
 
 /// The manager key of one compile or tree record.
 fn Manager_Key(Key:&Key) -> Option<Hosted::Cache::Key::Key> {
-	Hosted::Cache::Key::Key::Of(&Key.Namespace, &Key.Name, FORMAT, &Key.Input)
+	let Source = if Key.Namespace == BUNDLE_NAMESPACE {
+		FORMAT
+	} else {
+		Key.Input.as_str()
+	};
+
+	Hosted::Cache::Key::Key::Of(&Key.Namespace, &Key.Name, FORMAT, Source)
 		.ok()
 }
 
@@ -832,45 +852,14 @@ fn Read(Dir:&Path) -> BTreeMap<String, Entry> {
 	Entries
 }
 
-/// Write `Bytes` to `At` through a sibling temp file and a rename, creating
-/// parent directories; the temp file is removed on any failure.
-fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-	if let Some(Parent) = At.parent() {
-		if !Parent.as_os_str().is_empty() {
-			std::fs::create_dir_all(Parent)?;
-		}
-	}
-
-	let Temp = At.with_file_name(format!(
-		"{TEMP_PREFIX}{}-{}",
-		std::process::id(),
-		NEXT.fetch_add(1, Ordering::Relaxed)
-	));
-
-	if let Err(Why) = std::fs::write(&Temp, Bytes) {
-		let _ = std::fs::remove_file(&Temp);
-
-		return Err(Why);
-	}
-
-	match std::fs::rename(&Temp, At) {
-		Ok(()) => Ok(()),
-
-		Err(Why) => {
-			let _ = std::fs::remove_file(&Temp);
-
-			Err(Why)
-		},
-	}
-}
-
 /// SHA-256 digest of `Bytes` as 64 lower-case hex characters, for callers
 /// building content-addressed keys or tree archives.
 pub(crate) fn Digest(Bytes:&[u8]) -> String { Hash::Digest(Bytes) }
 
 /// Write one file through the cache's sibling temp file and rename.
 pub(crate) fn Write_File(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-	Write_Atomic(At, Bytes)
+	Hosted::File::WriteAtomicBytes::Fn(At, Bytes)
+		.map_err(std::io::Error::other)
 }
 
 /// SHA-256 of an existing file's bytes; an I/O error is `Err`.
@@ -892,7 +881,8 @@ fn Read_Object(Dir:&Path, Expected:&str) -> Option<Vec<u8>> {
 
 /// Store one output blob under its content digest, atomically.
 fn Write_Object(Dir:&Path, Digest:&str, Bytes:&[u8]) -> std::io::Result<()> {
-	Write_Atomic(&Object_Path(Dir, Digest), Bytes)
+	Hosted::File::WriteAtomicBytes::Fn(&Object_Path(Dir, Digest), Bytes)
+		.map_err(std::io::Error::other)
 }
 
 /// Look up the valid record for `Key` through the shared manager; a missing,
@@ -919,6 +909,155 @@ fn Lookup(
 	}
 
 	Some((Entry, Manager_Key))
+}
+
+/// Outcome of reading one bundle record from the shared manager.
+pub(crate) enum Bundle_Load {
+	/// The record exists and names the archive object for this identity.
+	Found {
+		Output:String,
+
+		Used:u64,
+
+		Manager_Key:Hosted::Cache::Key::Key,
+	},
+
+	/// No record exists for this identity.
+	Missing,
+
+	/// The slot holds a record for another producer or schema.
+	Stale,
+
+	/// The record envelope or payload is unreadable or mismatched.
+	Corrupt,
+}
+
+/// The manager key of one bundle record: the identity digest is the slot name,
+/// the schema tag is both producer and source.
+fn Bundle_Key(Identity:&str) -> Option<Hosted::Cache::Key::Key> {
+	Hosted::Cache::Key::Key::Of(BUNDLE_NAMESPACE, Identity, FORMAT, FORMAT)
+		.ok()
+}
+
+/// Read one bundle record keyed by its identity digest.
+pub(crate) fn Load_Bundle(Context:&Context, Identity:&str) -> Bundle_Load {
+	let Some(Manager_Key) = Bundle_Key(Identity) else {
+		return Bundle_Load::Corrupt;
+	};
+
+	let Manager = Manager_For(Context);
+
+	match Manager.Read_Entry(&Manager_Key) {
+		Hosted::Cache::Manager::Read::Hit(Envelope) => {
+			let Ok(Payload) =
+				serde_json::from_value::<Payload>(Envelope.Payload)
+			else {
+				return Bundle_Load::Corrupt;
+			};
+
+			if Payload.Input != Identity
+				|| !Hosted::Digest::Is_Canonical::Fn(&Payload.Output)
+			{
+				return Bundle_Load::Corrupt;
+			}
+
+			Bundle_Load::Found {
+				Output:Payload.Output,
+
+				Used:Envelope.Updated,
+
+				Manager_Key,
+			}
+		},
+
+		Hosted::Cache::Manager::Read::Miss => Bundle_Load::Missing,
+
+		Hosted::Cache::Manager::Read::Stale => Bundle_Load::Stale,
+
+		Hosted::Cache::Manager::Read::Corrupt => Bundle_Load::Corrupt,
+	}
+}
+
+/// Read the archive object named by `Expected` only when its bytes still hash
+/// to that digest.
+pub(crate) fn Read_Bundle_Object(
+	Context:&Context,
+
+	Expected:&str,
+) -> Option<Vec<u8>> {
+	Read_Object(&Context.Dir, Expected)
+}
+
+/// Refresh one bundle hit's last-used timestamp at most once per `Refresh`
+/// through the manager's non-blocking refresh. Best effort.
+pub(crate) fn Refresh_Bundle(
+	Context:&Context,
+
+	Manager_Key:&Hosted::Cache::Key::Key,
+
+	Used:u64,
+) {
+	let Now = Hosted::Time::Now_Millis::Fn();
+
+	let Interval =
+		u64::try_from(Context.Limits.Refresh.as_millis()).unwrap_or(u64::MAX);
+
+	if Now.saturating_sub(Used) < Interval {
+		return;
+	}
+
+	let _ = Manager_For(Context).Refresh(Manager_Key);
+}
+
+/// Store one bundle archive under its content digest, publish the record for
+/// `Identity` atomically, then run the shared collection pass. Every cache I/O
+/// failure is ignored; the bundle output is already written.
+pub(crate) fn Store_Bundle(
+	Context:&Context,
+
+	Identity:&str,
+
+	Archive:&[u8],
+) -> bool {
+	let Output = Hash::Digest(Archive);
+
+	if Write_Object(&Context.Dir, &Output, Archive).is_err() {
+		return false;
+	}
+
+	let Some(Manager_Key) = Bundle_Key(Identity) else {
+		return false;
+	};
+
+	let Manager = Manager_For(Context);
+
+	if Manager
+		.Write(
+			&Manager_Key,
+			&Payload { Input:Identity.to_string(), Output },
+		)
+		.is_err()
+	{
+		return false;
+	}
+
+	let Keep = Key {
+		Namespace:BUNDLE_NAMESPACE.to_string(),
+
+		Name:Identity.to_string(),
+
+		Path:Logical_Path(BUNDLE_NAMESPACE, Identity),
+
+		Input:Identity.to_string(),
+	};
+
+	let Report = Collect(Context, &Manager, &Keep);
+
+	let Objects = Remove_Orphans(&Report.Orphans);
+
+	Context.Counters.Pruned(Report.Evicted, Report.Temps, Objects);
+
+	true
 }
 
 /// Refresh one hit row's last-used timestamp at most once per `Refresh`
@@ -1223,8 +1362,42 @@ fn Collect(
 
 		Orphans:Orphan_Objects(Context, &Referenced),
 
-		Temps:Snapshot.Temps_Removed,
+		Temps:Snapshot.Temps_Removed
+			.saturating_add(Sweep_Hosted_Temps(
+				&Context.Dir,
+				Limits.Temp_Grace,
+			))
+			.saturating_add(Sweep_Hosted_Temps(
+				&Context.Dir.join(OBJECTS),
+				Limits.Temp_Grace,
+			)),
 	}
+}
+
+/// Remove stale sibling temporaries left by
+/// `Hosted::File::WriteAtomicBytes` in `Dir`.
+fn Sweep_Hosted_Temps(Dir:&Path, Grace:std::time::Duration) -> u64 {
+	let Ok(Entries) = std::fs::read_dir(Dir) else {
+		return 0;
+	};
+
+	let mut Removed = 0u64;
+
+	for Entry in Entries.flatten() {
+		let Name = Entry.file_name();
+
+		if !Hosted::File::WriteAtomicBytes::Is_Temp(&Name.to_string_lossy()) {
+			continue;
+		}
+
+		if Older_Than(&Entry.path(), Grace)
+			&& std::fs::remove_file(Entry.path()).is_ok()
+		{
+			Removed += 1;
+		}
+	}
+
+	Removed
 }
 
 /// Remove the orphan objects collection marked; returns how many were removed.

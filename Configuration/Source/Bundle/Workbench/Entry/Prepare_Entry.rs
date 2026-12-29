@@ -43,11 +43,10 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		std::process::id()
 	));
 
-	if let Err(Cause) = std::fs::write(&Temp, Rewritten) {
-		let _ = std::fs::remove_file(&Temp);
-
-		return Err(anyhow!("entry temp write {}: {Cause}", Temp.display()));
-	}
+	Hosted::File::WriteAtomic::Fn(&Temp, &Rewritten)
+		.map_err(|Cause| {
+			anyhow!("entry temp write {}: {Cause}", Temp.display())
+		})?;
 
 	Ok((Temp.clone(), Some(Temp)))
 }

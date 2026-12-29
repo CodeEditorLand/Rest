@@ -36,7 +36,8 @@
 //!   cancelled provider token sends a `MountainIPCReceiveMessage` `Cancel`
 //!   envelope for that id so Mountain aborts the search task and flips the
 //!   ripgrep cancellation flag (`IPC::Cancellation::BindCurrent::Fn`).
-//! - Refuses a missing module or a skip by returning `Report::default()`.
+//! - Refuses a missing module or a skip by returning `Report::default()`; a
+//!   failed write is recorded in `Report.Refused` instead of being swallowed.
 //!
 //! ## Limits
 //!

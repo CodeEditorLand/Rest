@@ -27,25 +27,14 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 		let Target = Root.join(Asset.File);
 
-		if std::fs::read_to_string(&Target).ok().as_deref()
-			== Some(Content.as_str())
-		{
-			Report.Unchanged += 1;
+		match Hosted::File::WriteChanged::Fn(&Target, &Content) {
+			Ok(true) => Report.Written.push(Target),
 
-			continue;
-		}
+			Ok(false) => Report.Unchanged += 1,
 
-		if let Some(Parent) = Target.parent() {
-			if let Err(Why) = std::fs::create_dir_all(Parent) {
-				Hosted::BestEffort_Stderr!(
-					"asset directory {}: {Why}\n",
-					Parent.display()
-				);
-			}
-		}
-
-		if std::fs::write(&Target, Content.as_bytes()).is_ok() {
-			Report.Written.push(Target);
+			Err(Cause) => {
+				Report.Refused.push(Refusal { Path:Target, Reason:Cause })
+			},
 		}
 	}
 
@@ -59,7 +48,7 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::Report::Struct as Report,
+		Contract::{Refusal::Struct as Refusal, Report::Struct as Report},
 		Live::{Asset_Text::Fn as Asset_Text, Live_Dir::Fn as Live_Dir},
 		Table::Asset_Table::Const as Asset_Table,
 	},

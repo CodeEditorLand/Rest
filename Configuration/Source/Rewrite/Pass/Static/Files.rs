@@ -14,7 +14,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let Some(Handle) = Text.find("handle(req, res, parsedUrl, pathname)")
@@ -25,7 +25,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	};
 
 	let Some(Try_Offset) = Text[Handle..].find("try {") else {
@@ -35,7 +35,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	};
 
 	let Resolver = crate::Rewrite::Contract::Live_Compiled::Fn(
@@ -50,7 +50,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			 nothing was rewritten"
 		);
 
-		return Report { Written:Vec::new(), Unchanged:1 };
+		return Report { Unchanged:1, ..Report::default() };
 	}
 
 	let Insert_At = Handle + Try_Offset + "try {".len();
@@ -81,10 +81,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Next.push('\n');
 	}
 
-	if std::fs::write(&Path, Next).is_ok() {
-		Report { Written:vec![Path], Unchanged:0 }
-	} else {
-		Report::default()
+	match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+		Ok(true) => {
+			Report {
+				Written:vec![Path],
+				Unchanged:0,
+				Refused:Vec::new(),
+			}
+		},
+
+		Ok(false) => Report { Unchanged:1, ..Report::default() },
+
+		Err(Cause) => {
+			Report {
+				Refused:vec![format!("{}: {Cause}", Path.display())],
+				..Report::default()
+			}
+		},
 	}
 }
 

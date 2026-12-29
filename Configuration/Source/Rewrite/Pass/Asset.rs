@@ -14,7 +14,8 @@
 //! - `MUST` be marker-guarded (`/* LAND_ASSET_ORIGIN */`) and idempotent: a
 //!   module that already carries the marker, or does not carry the compiled
 //!   `vscode-file` conversion anchor, is reported `Unchanged`.
-//! - Refuses a missing module or a skip by returning `Report::default()`.
+//! - Refuses a missing module or a skip by returning `Report::default()`; a
+//!   failed write is recorded in `Report.Refused` instead of being swallowed.
 //! - Declares the `Asset` categories `Matching` (report, marker, original and
 //!   tree), `Mounts` (mount, user, user mount and files); each category router
 //!   declares its children from `Asset/<Child>.rs`.

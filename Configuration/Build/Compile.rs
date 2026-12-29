@@ -156,11 +156,8 @@ pub(super) fn Fn(
 	if let Some(Session) = &Cached {
 		Session.Finish(Code.as_bytes())?;
 	} else {
-		if let Some(Parent) = Out.parent() {
-			std::fs::create_dir_all(Parent)?;
-		}
-
-		std::fs::write(Out, Code)?;
+		Hosted::File::WriteChanged::Fn(Out, &Code)
+			.map_err(std::io::Error::other)?;
 	}
 
 	use Syntactic::TypeScript::Oxc::{

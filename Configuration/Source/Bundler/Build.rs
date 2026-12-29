@@ -20,12 +20,7 @@ pub fn Fn(
 		let Code =
 			crate::Transpile::Fn(&Source, &Entry.to_string_lossy(), None)?;
 
-		if let Some(Parent) = Out.parent() {
-			std::fs::create_dir_all(Parent)
-				.map_err(|Each| format!("mkdir {}: {Each}", Out.display()))?;
-		}
-
-		std::fs::write(Out, Code)
+		Hosted::File::WriteChanged::Fn(Out, &Code)
 			.map_err(|Each| format!("write {}: {Each}", Out.display()))?;
 
 		return Ok(());
