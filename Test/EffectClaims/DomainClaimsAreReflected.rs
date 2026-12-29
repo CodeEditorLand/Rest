@@ -119,18 +119,23 @@ pub fn Fn() {
 		.expect("the generated effect claims module is present");
 
 	assert!(
-		GeneratedText.contains(
-			"\"Clipboard\" => &[\"Clipboard.Read\", \"readText\", \"Clipboard.Write\", \"writeText\"],"
-		),
+		GeneratedText.contains("    (\"Clipboard\", \"Clipboard.Read\", \"Exact\"),")
+			&& GeneratedText.contains("    (\"Clipboard\", \"readText\", \"Exact\"),")
+			&& GeneratedText
+				.contains("const EXACT_METHODS: &[&'static str] = &Build_Exact();")
+			&& GeneratedText.contains(
+				"pub fn Claims(Domain: &str) -> &'static [&'static str] {"
+			),
 
-		"the generated Claims table lists Clipboard's methods"
+		"the generated Claims table derives Clipboard's methods from Rows"
 	);
 
 	assert!(
 		GeneratedText.contains(
 			"pub fn Matches(Domain: &str, MethodName: &str) -> bool {"
-		) && GeneratedText
-			.contains("\"Grove\" => &[(\"grove:\", \"Prefix\")],"),
+		) && GeneratedText.contains(
+			"const KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();"
+		) && GeneratedText.contains("    (\"Grove\", \"grove:\", \"Prefix\"),"),
 		"the generated module exposes the kind-aware Grove matcher"
 	);
 
