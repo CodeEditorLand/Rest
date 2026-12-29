@@ -13,7 +13,7 @@
 //! - Refuses a verb error by returning it; the default walk's `Parallel` error
 //!   is mapped to an `anyhow::Error`.
 //! - `MUST` initialize the process-wide Rayon pool once from
-//!   `Hosted::Execution::Topology::Maintain().Rayon` when a verb is dispatched
+//!   `Hosted::Execution::Topology::Topology::Maintain().Rayon` when a verb is dispatched
 //!   so every direct `par_iter` pass shares the memory-aware worker count
 //!   (mechanism: `Hosted::Execution::Rayon::Ensure_Global`).
 //!
@@ -30,7 +30,7 @@
 pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
-			Hosted::Execution::Topology::Maintain().Rayon,
+			Hosted::Execution::Topology::Topology::Maintain().Rayon,
 		);
 	}
 

@@ -599,7 +599,7 @@ fn Literal(Text:&str) -> String {
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}
@@ -610,7 +610,7 @@ fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
 }
 
 /// Intern one string into a small pool and return its `u8` index.
-fn Byte_Intern(Pool:&mut Vec<&str>, Value:&str) -> u8 {
+fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u8;
 	}
