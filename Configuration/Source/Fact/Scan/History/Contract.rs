@@ -10,6 +10,8 @@
 
 pub mod Change;
 
+pub mod Cursor;
+
 pub mod Receipt;
 
 pub mod Revision;

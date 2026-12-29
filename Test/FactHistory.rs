@@ -14,6 +14,15 @@
 //!   receipt lines and a cursor on the first run, appends 0 new lines on a
 //!   second run with the same cursor, and `--JSON` prints an object carrying
 //!   the `Receipts`, `Timeline` and `Changes` keys.
+//! - `cli_history_refuses_malformed_and_unknown_cursor`: the CLI refuses a
+//!   malformed, foreign-field, empty-field or unknown-revision cursor without
+//!   appending a receipt line, and refuses a malformed receipt line.
+//! - `cursor_rejects_foreign_and_empty_fields`: the cursor record decodes only
+//!   the exact `Blob`/`Date`/`Rev` schema, serializes in that order and refuses
+//!   an empty field.
+//! - `receipt_rejects_foreign_and_inconsistent_rows`: a receipt line with an
+//!   unknown field fails decoding; `Validate` refuses unsorted or duplicated
+//!   `IDs`, a mismatched `Digest` and an empty identity field.
 //! - `MUST` fail on any violation; no silent skip.
 //!
 //! ## Limits
@@ -47,3 +56,12 @@ pub mod Support;
 pub mod HistoryReplaysAppTs;
 #[path = "FactHistory/CLIHistoryResumesAndEmitsJSON.rs"]
 pub mod CLIHistoryResumesAndEmitsJSON;
+
+#[path = "FactHistory/CLIHistoryRefusesMalformedAndUnknownCursor.rs"]
+pub mod CLIHistoryRefusesMalformedAndUnknownCursor;
+
+#[path = "FactHistory/CursorRejectsForeignAndEmptyFields.rs"]
+pub mod CursorRejectsForeignAndEmptyFields;
+
+#[path = "FactHistory/ReceiptRejectsForeignAndInconsistentRows.rs"]
+pub mod ReceiptRejectsForeignAndInconsistentRows;

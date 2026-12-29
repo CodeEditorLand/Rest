@@ -26,5 +26,25 @@ pub fn Fn(
 
 	Record:&super::super::Record::Struct,
 ) -> Result<bool, String> {
-	Session.Write(Record)
+	let Payload = super::super::Record::Codec::Encode(&Record.Data)?;
+
+	let Envelope = ::Store::Cache::FactScan::Record::Envelope {
+		Schema:Record.Schema.clone(),
+
+		Key:Record.Key.clone(),
+
+		Version:Record.Version.clone(),
+
+		Relative:Record.Relative.clone(),
+
+		Content_SHA256:Record.Content_SHA256.clone(),
+
+		Kinds_SHA256:Record.Kinds_SHA256.clone(),
+
+		Enums_SHA256:Record.Enums_SHA256.clone(),
+
+		Payload,
+	};
+
+	Session.Write(&Envelope)
 }

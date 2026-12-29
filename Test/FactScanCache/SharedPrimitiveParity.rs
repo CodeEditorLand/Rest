@@ -6,9 +6,9 @@
 //! - `Cache::Schema` stays `land.fact-cache/1`.
 //! - Contribution and symbol keys equal the historical NUL-separated SHA-256
 //!   material computed independently here.
-//! - A contribution record serializes with the historical field order and
-//!   `Data` tag/content shape; a symbol record carries empty kinds/enums
-//!   digests and the historical `Symbols` shape.
+//! - The payload codec round-trips both payload shapes (contribution and
+//!   symbols) through compact binary bytes and rejects unknown tags, truncation
+//!   and trailing bytes as a miss.
 //!
 //! ## Limits
 //!
@@ -51,15 +51,23 @@ pub fn Fn() {
 		LibraryRest::Fact::Scan::Partial::Struct::default(),
 	);
 
-	assert!(
-		serde_json::to_string(&Record)
-			.expect("contribution record encodes")
-			.starts_with(&format!(
-				"{{\"Schema\":\"{Schema}\",\"Key\":\"{Contribution}\",\"Version\":\"v1\",\
-		 \"Relative\":\"vs/a.ts\",\"Content_SHA256\":\"content\",\
-		 \"Kinds_SHA256\":\"kinds\",\"Enums_SHA256\":\"enums\",\
-		 \"Data\":{{\"Kind\":\"Contribution\",\"Value\":{{"
-			))
+	let Contribution_Bytes =
+		Cache::Record::Codec::Encode(&Record.Data).expect("contribution encodes");
+
+	let Contribution_Back =
+		Cache::Record::Codec::Decode(&Contribution_Bytes)
+			.expect("contribution decodes");
+
+	let Cache::Record::Data::Contribution(Payload) = Contribution_Back else {
+		panic!("contribution payload keeps its shape");
+	};
+
+	assert_eq!(Payload.Module, "");
+
+	assert_eq!(
+		Cache::Record::Codec::Encode(&Cache::Record::Data::Contribution(Payload))
+			.expect("contribution re-encodes"),
+		Contribution_Bytes
 	);
 
 	let Symbol_Record = Cache::Record::Symbols(
@@ -71,15 +79,32 @@ pub fn Fn() {
 		vec![(String::from("B"), String::from("b"))],
 	);
 
+	let Symbol_Bytes =
+		Cache::Record::Codec::Encode(&Symbol_Record.Data).expect("symbols encode");
+
+	let Symbol_Back = Cache::Record::Codec::Decode(&Symbol_Bytes)
+		.expect("symbols decode");
+
+	let Cache::Record::Data::Symbols { Enums, Consts } = Symbol_Back else {
+		panic!("symbols payload keeps its shape");
+	};
+
+	assert_eq!(Enums, vec![(String::from("A"), String::from("a"))]);
+
+	assert_eq!(Consts, vec![(String::from("B"), String::from("b"))]);
+
+	assert!(Cache::Record::Codec::Decode(&[]).is_none());
+
+	assert!(Cache::Record::Codec::Decode(&[9]).is_none());
+
 	assert!(
-		serde_json::to_string(&Symbol_Record)
-			.expect("symbol record encodes")
-			.starts_with(&format!(
-				"{{\"Schema\":\"{Schema}\",\"Key\":\"{Symbols}\",\"Version\":\"v1\",\
-		 \"Relative\":\"vs/a.ts\",\"Content_SHA256\":\"content\",\
-		 \"Kinds_SHA256\":\"\",\"Enums_SHA256\":\"\",\
-		 \"Data\":{{\"Kind\":\"Symbols\",\"Value\":{{\"Enums\":[[\"A\",\"a\"]],\
-		 \"Consts\":[[\"B\",\"b\"]]}}"
-			))
+		Cache::Record::Codec::Decode(&Symbol_Bytes[..Symbol_Bytes.len() - 1])
+			.is_none()
 	);
+
+	let mut Trailing = Symbol_Bytes.clone();
+
+	Trailing.push(0);
+
+	assert!(Cache::Record::Codec::Decode(&Trailing).is_none());
 }

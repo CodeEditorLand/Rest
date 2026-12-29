@@ -257,12 +257,10 @@ pub fn Open_Session(Scratch:&Scratch) -> Store::Cache::FactScan::Session::Struct
 /// The content-addressed key of the cached record for `Relative` of the given
 /// payload kind (`Symbols` or `Contribution`).
 pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
-	let Config = Scratch.Config(true);
+	let Session = Open_Session(Scratch);
 
-	for Key in Store::Cache::FactScan::Keys::Fn(&Config).expect("list cache keys") {
-		let Some(Record) = Store::Cache::FactScan::Read::Fn::<Cache::Record::Data>(
-			&Config, &Key,
-		) else {
+	for Key in Session.Keys().expect("list cache keys") {
+		let Some(Record) = Cache::Store::Read::Fn(&Session, &Key) else {
 			continue;
 		};
 

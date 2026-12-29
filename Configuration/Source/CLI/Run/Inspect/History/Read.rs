@@ -4,12 +4,14 @@
 //!
 //! - `Fn(&Path) -> anyhow::Result<Vec<Receipt::Struct>>`: reads every JSONL
 //!   receipt already written to `Out`.
-//! - Refuses an unreadable or unparsable receipt file as `Err` (mechanism:
-//!   `anyhow`).
+//! - Refuses an unreadable, unparsable or inconsistent receipt file as `Err`
+//!   (mechanism: `anyhow` and `Receipt::Validate`).
 //!
 //! ## Limits
 //!
-//! - Blank lines are skipped; a malformed line fails the whole read.
+//! - Blank lines are skipped; a malformed line, a foreign field, an `IDs` list
+//!   that is not strictly sorted and deduplicated, or a `Digest` that does not
+//!   match `IDs` fails the whole read.
 
 /// Read every JSONL receipt already written to `Out`.
 pub(super) fn Fn(
@@ -29,12 +31,16 @@ pub(super) fn Fn(
 			continue;
 		}
 
-		Rows.push(
-			serde_json::from_str::<
-				crate::Fact::Scan::History::Contract::Receipt::Struct,
-			>(Line)
-			.map_err(|Each| anyhow::anyhow!("receipt parse: {Each}"))?,
-		);
+		let Receipt = serde_json::from_str::<
+			crate::Fact::Scan::History::Contract::Receipt::Struct,
+		>(Line)
+		.map_err(|Each| anyhow::anyhow!("receipt parse: {Each}"))?;
+
+		Receipt
+			.Validate()
+			.map_err(|Each| anyhow::anyhow!("receipt invalid: {Each}"))?;
+
+		Rows.push(Receipt);
 	}
 
 	Ok(Rows)

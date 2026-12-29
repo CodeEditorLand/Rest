@@ -56,6 +56,13 @@ pub fn Fn() {
 		"the first run prints a summary"
 	);
 
+	let Second = Run(&[]);
+
+	assert!(
+		String::from_utf8_lossy(&Second.stdout).contains("replayed=0"),
+		"the second run replays nothing"
+	);
+
 	assert_eq!(
 		std::fs::read_to_string(&Out)
 			.expect("the receipt file is read")
@@ -63,11 +70,6 @@ pub fn Fn() {
 			.count(),
 		First_Lines,
 		"the second run appends 0 new lines"
-	);
-
-	assert!(
-		String::from_utf8_lossy(&Run(&[]).stdout).contains("replayed=0"),
-		"the second run replays nothing"
 	);
 
 	let JSON = Run(&["--JSON"]);

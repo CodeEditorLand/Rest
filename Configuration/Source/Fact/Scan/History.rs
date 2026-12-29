@@ -3,11 +3,12 @@
 //! ## Contract
 //!
 //! - Declares the leaves: `Revision` and `Receipt` (one revision and one replay
-//!   receipt), `TimelineRow` and `Change` (timeline and diff rows), `Revisions`
-//!   (`git log`), `Blob` (`git show` + digest), `ReplayText` (one blob replayed
-//!   through `Scan::Collect::Fn`), `Replay` (one revision), `Run` (every
-//!   revision with a cursor and a blob memo), `Timeline` (first and last
-//!   sighting per id) and `Changes` (ids added and removed per revision).
+//!   receipt), `Cursor` (the external resumable cursor record), `TimelineRow`
+//!   and `Change` (timeline and diff rows), `Revisions` (`git log`), `Blob`
+//!   (`git show` + digest), `ReplayText` (one blob replayed through
+//!   `Scan::Collect::Fn`), `Replay` (one revision), `Run` (every revision with
+//!   a cursor and a blob memo), `Timeline` (first and last sighting per id) and
+//!   `Changes` (ids added and removed per revision).
 //! - `MUST` replay with the same `Scan::Collect::Fn` the current-tree pass uses
 //!   (default kinds, empty enum table) so a receipt compares with a live scan
 //!   (mechanism: `ReplayText::Fn`).

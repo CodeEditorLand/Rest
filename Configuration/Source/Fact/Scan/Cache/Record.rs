@@ -5,6 +5,8 @@
 //! - `Struct`: `Hosted::FactScan::Record::Struct<Data>` — the shared envelope
 //!   (`Schema`, `Key`, `Version`, `Relative`, `Content_SHA256`, `Kinds_SHA256`,
 //!   `Enums_SHA256`, `Data`).
+//! - `Codec`: the compact binary payload codec for `Data` (postcard with an
+//!   explicit payload tag byte; no JSON intermediate).
 //! - `Data`: `Contribution(Partial::Struct)` for one file's collected rows, or
 //!   `Symbols { Enums, Consts }` for one file's enum/const pairs.
 //! - `Contribution`/`Symbols`: build a contribution or symbol record envelope.
@@ -20,6 +22,8 @@
 //! - Validation is structural identity plus the two payload invariants; it does
 //!   not re-run the collectors.
 //! - A record is advisory: callers fall back to computing the value.
+
+pub mod Codec;
 
 /// The typed value one Rest fact-scan record holds.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]

@@ -34,7 +34,7 @@ pub fn Fn(
 
 	Config:&Hosted::FactScan::Configuration::Struct,
 
-	Session:Option<&Store::Cache::FactScan::Session::Struct>,
+	Session:Option<&Cache::Store::Session>,
 ) -> super::Struct {
 	let mut Out = super::Struct::default();
 

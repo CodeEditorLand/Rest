@@ -18,8 +18,8 @@
 //!   its timestamps and may evict a still-useful record, which only costs one
 //!   recomputation.
 //! - `Max_Bytes == 0` disables the budget.
-//! - Record reads and writes are lock-free: a concurrent reader may miss a
-//!   record this prune removes.
+//! - Reads use redb read transactions; a concurrent prune may turn a read into
+//!   a miss.
 
 /// Prune the cache directory to its byte budget.
 pub fn Fn(

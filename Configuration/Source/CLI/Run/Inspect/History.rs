@@ -16,6 +16,10 @@
 //!   replayed count stays this run's (mechanism: JSONL read after `Run`).
 //! - `MUST` print `Receipts`, `Timeline` and `Changes` keys for `JSON` and only
 //!   the human summary otherwise (mechanism: `match` on `JSON`).
+//! - `MUST` treat `Out` (JSONL receipts) and `Cursor` (resumable record) as the
+//!   verb's external contract: `Replay::Run::Fn` validates the cursor schema
+//!   and refuses a malformed or unknown-revision cursor, and `Read::Fn`
+//!   validates every receipt line before building the reports.
 //! - Refuses a `Run` or receipt-read error by returning it (mechanism:
 //!   `anyhow::Result`).
 //!

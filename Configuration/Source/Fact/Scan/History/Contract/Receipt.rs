@@ -7,6 +7,14 @@
 //!   `kind|id` list.
 //! - `MUST` carry the blob digest and the id digest so two replays can be
 //!   compared (mechanism: `ReplayText::Fn`).
+//! - `MUST` decode only the exact `Rev`, `Date`, `Blob`, `Digest`, `Scanned`,
+//!   `Skipped`, `Services`, `Channels`, `Commands`, `Schemas` and `IDs` fields
+//!   (`#[serde(deny_unknown_fields)]`), so a foreign receipt line fails the
+//!   read.
+//! - `Validate` `MUST` refuse an empty `Rev`/`Date`/`Blob`/`Digest`, an `IDs`
+//!   list that is not strictly sorted and deduplicated, or a `Digest` that is
+//!   not the SHA-256 of `IDs.join("\n")` (mechanism: `windows(2)` and
+//!   `Projective::File::Digest_Of::Fn`).
 //!
 //! ## Limits
 //!
@@ -15,6 +23,7 @@
 
 /// One replayed revision's receipt.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Struct {
 	/// The commit hash.
 	pub Rev:String,
@@ -49,4 +58,38 @@ pub struct Struct {
 	/// The sorted `kind|id` list.
 	#[serde(rename = "IDs")]
 	pub IDs:Vec<String>,
+}
+
+impl Struct {
+	/// Refuse an empty identity or digest, an `IDs` list that is not strictly
+	/// sorted and deduplicated, or a `Digest` that does not match `IDs`.
+	pub fn Validate(&self) -> Result<(), String> {
+		for (Name, Value) in [
+			("Rev", &self.Rev),
+			("Date", &self.Date),
+			("Blob", &self.Blob),
+			("Digest", &self.Digest),
+		] {
+			if Value.is_empty() {
+				return Err(format!("receipt has an empty {Name}"));
+			}
+		}
+
+		if self.IDs.windows(2).any(|Pair| Pair[0] >= Pair[1]) {
+			return Err(
+				"receipt IDs are not strictly sorted and deduplicated".to_string(),
+			);
+		}
+
+		let Computed = Projective::File::Digest_Of::Fn(&self.IDs.join("\n"));
+
+		if Computed != self.Digest {
+			return Err(format!(
+				"receipt digest mismatch: stored {} computed {Computed}",
+				self.Digest
+			));
+		}
+
+		Ok(())
+	}
 }

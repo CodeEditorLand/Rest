@@ -834,7 +834,7 @@ fn Rolldown_Identity() -> &'static str {
 						Base.join("rolldown").join("Cargo.toml"),
 					)
 					.map(|Bytes| Rest_Cache::Digest(&Bytes))
-					.unwrap_or_else(|| String::from("-"));
+					.unwrap_or_else(|_| String::from("-"));
 
 					let Core =
 						Tree_Archive::Tag(&Base.join("rolldown").join("src"));

@@ -7,6 +7,25 @@
 //!   last `Rev`), memoises by blob SHA-256 so an unchanged blob is not
 //!   re-collected, appends one JSON line per revision to `<Out>` and writes
 //!   `<Cursor>` after each revision.
+//! - `Out` is the external JSONL receipt report of the `Rest History` CLI verb
+//!   (default `Target/History/<slug>.jsonl`): one typed `Receipt::Struct` line
+//!   per revision, read back and validated by
+//!   `CLI::Run::Inspect::History::Read::Fn`; `Cursor` is the external resume
+//!   document (default `<Out>.cursor`) owned by `Contract::Cursor::Struct`.
+//! - `MUST` read a missing cursor as "start from the first revision" and
+//!   refuse an unreadable, malformed, empty-field or foreign-field cursor, or
+//!   one whose `Rev` is not in `<Path>`'s history, with `Err` (mechanism:
+//!   `Contract::Cursor::Validate` plus the history membership check), so a bad
+//!   cursor never silently replays duplicates or nothing.
+//! - `MUST` append the receipt line before rewriting the cursor through
+//!   `Hosted::File::WriteChanged::Fn` (unique temporary sibling plus rename;
+//!   identical bytes are left untouched) so the cursor is the single commit
+//!   point and is never advanced past a failed receipt write (mechanism:
+//!   ordered append, then atomic `WriteChanged`).
+//! - `Out`/`Cursor` stay the validated external JSON contract rather than
+//!   `Store::Derived` or `Hosted::Cache::Manager` entries because the CLI
+//!   exposes both paths as user-chosen artifacts: the report is read by
+//!   callers and the cursor is one resume record, not a keyed cache.
 //! - Refuses a git, JSON or file write failure with `Err` (mechanism:
 //!   `Result`/`?`).
 //!
@@ -15,6 +34,10 @@
 //! - Replays one file at a time; a multi-file replay is a caller loop.
 //! - A memo hit still rewrites the receipt line and the cursor for the new
 //!   revision.
+//! - The receipt append and cursor rewrite are two files, not one
+//!   transaction: a crash between them leaves the receipt line ahead of the
+//!   cursor, so the next run appends that revision again (at-least-once
+//!   receipt lines; the cursor never skips a revision).
 
 /// Replay every revision of `Path` (resuming after the cursor's last `Rev`),
 /// memoised by blob SHA-256; appends one JSON receipt per revision to `Out`
@@ -30,12 +53,41 @@ pub fn Fn(
 ) -> Result<Vec<super::super::Contract::Receipt::Struct>, String> {
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
-	let Resumed:Option<String> = std::fs::read_to_string(Cursor)
-		.ok()
-		.and_then(|Text| serde_json::from_str::<serde_json::Value>(&Text).ok())
-		.and_then(
-			|Value| R!(Value |> Key("Rev") |> Texted |> Map(str::to_string)),
-		);
+	let Resumed:Option<super::super::Contract::Cursor::Struct> =
+		match std::fs::read_to_string(Cursor) {
+			Ok(Text) => {
+				let Record = serde_json::from_str::<
+					super::super::Contract::Cursor::Struct,
+				>(&Text)
+				.map_err(|Each| {
+					format!("cursor parse {}: {Each}", Cursor.display())
+				})?;
+
+				Record.Validate().map_err(|Each| {
+					format!("cursor {}: {Each}", Cursor.display())
+				})?;
+
+				Some(Record)
+			},
+
+			Err(Each) if Each.kind() == std::io::ErrorKind::NotFound => None,
+
+			Err(Each) => {
+				return Err(format!(
+					"cursor read {}: {Each}",
+					Cursor.display()
+				));
+			},
+		};
+
+	if let Some(Record) = &Resumed {
+		if !Revisions.iter().any(|Each| Each.Rev == Record.Rev) {
+			return Err(format!(
+				"cursor revision {} is not in the history of {Path}",
+				Record.Rev
+			));
+		}
+	}
 
 	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::Struct> =
 		BBTreeMap::new();
@@ -62,7 +114,10 @@ pub fn Fn(
 
 	for Each in Revisions {
 		if !Started {
-			if Some(&Each.Rev) == Resumed.as_ref() {
+			if Resumed
+				.as_ref()
+				.is_some_and(|Record| Record.Rev == Each.Rev)
+			{
 				Started = true;
 			}
 
@@ -106,16 +161,18 @@ pub fn Fn(
 		.write_all(Line.as_bytes())
 		.map_err(|Each| format!("receipt write: {Each}"))?;
 
-		Hosted::File::WriteChanged::Fn(
-			Cursor,
+		let Record = super::super::Contract::Cursor::Struct {
+			Blob,
 
-			&serde_json::json!({
-				"Blob":Blob,
-				"Date":Each.Date,
-				"Rev":Each.Rev,
-			})
-			.to_string(),
-		)
+			Date:Each.Date.clone(),
+
+			Rev:Each.Rev.clone(),
+		};
+
+		let Record_Text =
+			R!((serde_json::to_string(&Record)) |> Context("cursor json"))?;
+
+		Hosted::File::WriteChanged::Fn(Cursor, &Record_Text)
 		.map_err(|Each| format!("cursor write: {Each}"))?;
 
 		Receipts.push(Receipt);

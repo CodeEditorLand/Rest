@@ -43,6 +43,8 @@ pub fn Fn() {
 
 	assert_eq!(A.Scanned, 1, "the newest revision parses");
 
+	assert!(A.Validate().is_ok(), "the replayed receipt validates");
+
 	let Oldest = Revisions.last().expect("at least one revision");
 
 	let C = LibraryRest::Fact::Scan::History::Replay::Replay::Fn(
@@ -52,6 +54,8 @@ pub fn Fn() {
 		&Oldest.Date,
 	)
 	.expect("the oldest revision replays");
+
+	assert!(C.Validate().is_ok(), "the oldest receipt validates");
 
 	assert!(
 		!LibraryRest::Fact::Scan::History::Report::Timeline::Fn(&[

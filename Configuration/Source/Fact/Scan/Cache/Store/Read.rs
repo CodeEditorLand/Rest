@@ -20,5 +20,25 @@ pub fn Fn(
 
 	Key:&str,
 ) -> Option<super::super::Record::Struct> {
-	Session.Read::<super::super::Record::Data>(Key)
+	let Envelope = Session.Read(Key)?;
+
+	let Data = super::super::Record::Codec::Decode(&Envelope.Payload)?;
+
+	Some(Hosted::FactScan::Record::Struct {
+		Schema:Envelope.Schema,
+
+		Key:Envelope.Key,
+
+		Version:Envelope.Version,
+
+		Relative:Envelope.Relative,
+
+		Content_SHA256:Envelope.Content_SHA256,
+
+		Kinds_SHA256:Envelope.Kinds_SHA256,
+
+		Enums_SHA256:Envelope.Enums_SHA256,
+
+		Data,
+	})
 }
