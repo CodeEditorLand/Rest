@@ -33,7 +33,8 @@
 //!   compile — for `Full`, every `test`/`tests` directory under `<Out>/vs`;
 //!   otherwise the output directory of each effective selected root. Only
 //!   directories below `<Out>` are removed; product modules outside a test
-//!   directory and the build cache under `vs/land-test/.cache` are kept.
+//!   directory and the shared compile cache (`Hosted::Cache::Shared::Root`)
+//!   are kept.
 //!
 //! ## Limits
 //!

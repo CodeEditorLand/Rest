@@ -60,7 +60,9 @@
 //! - One-shot synchronous build body; the async `Test::Stage::Run::Fn` wrapper
 //!   runs it on Tokio's blocking pool. It carries no cancellation token or
 //!   deadline of its own.
-//! - The compile cache lives inside `<Out>`; a clean staging run starts cold.
+//! - The compile cache lives in the shared cache base
+//!   (`Hosted::Cache::Shared::Root`), not inside `<Out>`, so a clean staging
+//!   run and other worktrees or agents reuse verified compiled modules.
 //! - The runtime companion's package staging is owned by `Test::Stage::Runtime`
 //!   and runs only from the local pnpm store; no network install happens here.
 
