@@ -33,14 +33,15 @@
 //!   `Fact::Scan`, so this collector runs as a side pass from
 //!   `CLI::Run::Inspect::Fact::Fn`, not from `Fact::Scan`.
 //! - Publishes the typed rows and the generated Mountain projection; it does
-//!   not touch the existing fact tables or pins (`surfaces.json`,
-//!   `proxies.json`, `schemas.json`, ...).
+//!   not touch the `Store::Contract` schema/proxy fact tables, which live as
+//!   typed rows in `Target/Knowledge.redb`, not JSON files or pins.
 //! - Does not sort or validate the model; rows are stored as parsed (redb key
 //!   order makes every read deterministic).
 //!
 //! Because: Rest already owns the VS Code schema parser (`crate::Schema`), and
-//! consumers read the generated fact tree; writing the borrowed model there
-//! lets consumers read one derived schema instead of hand-writing a copy.
+//! consumers read the typed `Store::Upstream::VSCode*` rows and the generated
+//! Mountain projection; publishing the borrowed model there lets consumers read
+//! one derived schema instead of hand-writing a copy.
 
 pub mod Fn;
 

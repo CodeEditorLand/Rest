@@ -1,16 +1,17 @@
-//! # Model::Plan::Read::Workarounds: the workarounds rows from the store or generated tree
+//! # Model::Plan::Read::Workarounds: the workarounds rows from the typed redb store
 //!
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Workflow::Workaround::Type>, String>`:
-//!   reads the `workarounds` rows from the store when `Knowledge.redb` exists,
-//!   else the generated `Generated/Fact/workarounds.json` table.
+//!   reads the `workarounds` rows through the typed `Store::Workflow::Workaround::Read`
+//!   family reader from `Knowledge.redb`; never from a generated JSON table.
 //!
 //! ## Limits
 //!
-//! - A missing tree reads as an empty row set.
+//! - A missing store surfaces the shared reader's error; callers that choose a
+//!   default collapse it to an empty row set.
 
-/// Store-or-generated-tree reader for the `workarounds` table.
+/// Typed-store reader for the `workarounds` table.
 pub(crate) fn Fn(
 	Store:&std::path::Path,
 ) -> Result<Vec<Store::Workflow::Workaround::Type>, String> {
