@@ -1,5 +1,5 @@
-//! # Test::FactScanCache: parity, invalidation, determinism and corruption of
-//! the opt-in per-file fact-scan cache
+//! # Test::FactScanCache: parity, invalidation, determinism, corruption,
+//! precedence and merge behavior of the opt-in fact-scan path
 //!
 //! ## Contract
 //!
@@ -17,6 +17,12 @@
 //!   prune bounds the cache.
 //! - `SharedPrimitiveParity`: the shared `Hosted::FactScan` primitive keeps
 //!   Rest's exact key material and record envelope bytes.
+//! - `Precedence`: two-file enum/const table collisions keep the later file's
+//!   value within each category, and the last-wins merge stream pins enum
+//!   entries before const entries (const overriding a synthetic colliding key).
+//! - `MergeReferences`: a two-part `Merge::Fn` unions reference sets, derives
+//!   `Dependents` and `Consumers` after the union, and keeps the earliest
+//!   walk-order mined sample.
 //!
 //! ## Limits
 //!
@@ -64,3 +70,9 @@ pub mod CorruptionAndPruning;
 
 #[path = "FactScanCache/SharedPrimitiveParity.rs"]
 pub mod SharedPrimitiveParity;
+
+#[path = "FactScanCache/Precedence.rs"]
+pub mod Precedence;
+
+#[path = "FactScanCache/MergeReferences.rs"]
+pub mod MergeReferences;

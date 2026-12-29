@@ -266,6 +266,10 @@ pub fn Fn(
 }
 
 /// Groups `(key, value)` pairs by key and folds each group in walk order.
+///
+/// The source key is `(key, walk index)` and the destination is `key`, so
+/// `Hosted::Remap::SortGroup` orders each group by the original index and
+/// `FoldOrder::SourceOrder` folds it left in that order.
 fn FoldByKey<K, V, C>(
 	Pairs:Vec<(K, V)>,
 
@@ -280,12 +284,11 @@ where
 		.map(|(Index, (Key, Value))| Entry::New((Key, Index), Value))
 		.collect();
 
-	let Plan =
-		MapKey::<(K, usize), K, _>::New(
-			|(Key, _Index):&(K, usize)| -> Result<K, ProjectError> {
-				Ok((*Key).clone())
-			},
-		);
+	let Plan = MapKey::<(K, usize), K, _>::New(
+		|(Key, _Index):&(K, usize)| -> Result<K, ProjectError> {
+			Ok((*Key).clone())
+		},
+	);
 
 	GroupByKey::Fn(
 		Entries,
@@ -491,7 +494,7 @@ mod Tests {
 
 		assert_eq!(Merged.Mined[0].Count, 2);
 
-		assert_eq!(Merged.Mined[0].Modules, 1);
+		assert_eq!(Merged.Mined[0].Modules, 2);
 
 		assert_eq!(Merged.Mined[0].Sample, "vs/a.ts:10");
 

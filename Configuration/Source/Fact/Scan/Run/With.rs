@@ -126,7 +126,8 @@ pub fn Configured(
 		// Phase 2: the cross-file key table (`Enum.Member -> value` plus the
 		// all-caps string constants `NAME -> value`) is a pre-pass over the
 		// already-read text. Each file's pairs are extracted (or reused from
-		// the cache) in parallel, then merged here in walk order: all enum
+		// the cache) in parallel, then merged here in walk order through
+		// `Hosted::Remap::GroupByKey::Fn` with `LastWinsSequential`: all enum
 		// pairs first, then all const pairs, each later file winning on the
 		// same key, exactly as the sequential pre-pass merged them.
 		let Symbols_Started = Instant::now();
