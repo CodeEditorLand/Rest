@@ -40,8 +40,8 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	// user-installed one of the same id.
 	// `HOME` is the POSIX spelling; native Windows shells set `USERPROFILE`
 	// instead, so both roots are read before the user roots are skipped.
-	match Hosted::Environment::Read::Os("HOME")
-		.or_else(|| Hosted::Environment::Read::Os("USERPROFILE"))
+	match Hosted::Environment::Read::OS("HOME")
+		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
 	{
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {

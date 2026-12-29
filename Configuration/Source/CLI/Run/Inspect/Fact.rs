@@ -89,14 +89,16 @@ pub fn Fn() -> anyhow::Result<()> {
 		}
 	}
 
-	let Scan_Started = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Scan_Started = Clock.Uptime();
 
 	let Outcome = crate::Fact::Scan::Run::With::Fn(
 		&crate::Layout::Default::Fn::Fn(),
 		&Kinds,
 	)?;
 
-	let Scan_Ms = Scan_Started.elapsed().as_millis();
+	let Scan_Ms = Clock.Uptime().saturating_sub(Scan_Started).as_millis();
 
 	// Typed scan counters and phase timings: one diagnostic line on stdout;
 	// the committed manifest and table schema are unchanged.
@@ -113,7 +115,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	println!("matched\t{Matched}");
 
-	let Publish_Started = Instant::now();
+	let Publish_Started = Clock.Uptime();
 
 	FactTable::Mine::Fn(&Store, &Outcome);
 
@@ -379,7 +381,8 @@ pub fn Fn() -> anyhow::Result<()> {
 		FactTable::Product::Seal_Digests(&Store),
 	);
 
-	let Publish_Ms = Publish_Started.elapsed().as_millis();
+	let Publish_Ms =
+		Clock.Uptime().saturating_sub(Publish_Started).as_millis();
 
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
@@ -390,13 +393,13 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	// Every required pass wrote into the staging directory; commit the tables
 	// atomically and write the manifest last as the commit marker.
-	let Commit_Started = Instant::now();
+	let Commit_Started = Clock.Uptime();
 
 	Stage
 		.Commit(Outcome.Scanned, Outcome.Skipped)
 		.map_err(anyhow::Error::msg)?;
 
-	let Commit_Ms = Commit_Started.elapsed().as_millis();
+	let Commit_Ms = Clock.Uptime().saturating_sub(Commit_Started).as_millis();
 
 	println!(
 		"publish\tpublish_ms={Publish_Ms} commit_ms={Commit_Ms}"
@@ -408,7 +411,5 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Ok(())
 }
-
-use std::time::Instant;
 
 use super::super::Service::Record;

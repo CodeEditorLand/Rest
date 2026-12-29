@@ -1,16 +1,17 @@
-//! # Test::Build::Jobs: the bounded worker count for the test compile
+//! # Test::Build::Jobs: the memory-aware bounded worker count for test compiles
 //!
 //! ## Contract
 //!
-//! - `Max`: the hard ceiling of the default worker count (16), matching the
-//!   product compiler's parallel cap.
-//! - `Fn() -> usize`: reads `LandTestJobs` and returns the bounded worker
-//!   count; unset, blank or unparsable values fall back to the default.
-//! - `Fn_From(Option<&str>) -> usize`: the pure form for tests. The default is
-//!   `available_parallelism().min(Max)`, at least one. A positive explicit
-//!   value is clamped to `1..=available_parallelism()` so a typo can never
-//!   spawn more workers than the machine has cores; zero/negative/garbage
-//!   values fall back to the default.
+//! - `Fn() -> usize`: reads `LandTestJobs` through the typed environment
+//!   registry and resolves the Compiler workload with
+//!   `Hosted::Execution::Worker`.
+//! - `Fn_From(Option<&str>) -> usize`: the raw-override form for tests,
+//!   resolving through `Hosted::Execution::Worker::Resolve_Raw` with live host
+//!   resources.
+//! - The adaptive default is bounded by CPU parallelism and available memory
+//!   with the Compiler per-worker estimate; a positive explicit override is
+//!   clamped to CPU parallelism; zero, negative, blank or unparsable text uses
+//!   the adaptive default.
 //! - `MUST` be deterministic for a given machine and environment value: the
 //!   count decides only scheduling, never output bytes.
 //!
@@ -21,29 +22,22 @@
 //! - The count is not part of the content-addressed artifact digest: the same
 //!   sources and config emit identical bytes under any worker count.
 
-/// The default worker ceiling.
-pub const Max:usize = 16;
-
 /// Read `LandTestJobs` and return the bounded worker count.
-pub fn Fn() -> usize { Fn_From(std::env::var("LandTestJobs").ok().as_deref()) }
+pub fn Fn() -> usize {
+	Hosted::Execution::Worker::Resolve_Environment(
+		Hosted::Execution::Worker::Workload::Compiler,
+
+		Hosted::Environment::Typed::ReadLandTestJobs(),
+	)
+}
 
 /// Pure bounded worker count from an optional raw value.
 pub fn Fn_From(Raw:Option<&str>) -> usize {
-	let Available = std::thread::available_parallelism()
-		.map(|Each| Each.get())
-		.unwrap_or(4)
-		.max(1);
+	Hosted::Execution::Worker::Resolve_Raw(
+		Hosted::Execution::Worker::Workload::Compiler,
 
-	let Default = Available.min(Max);
+		Hosted::Execution::Worker::Resources::Read(),
 
-	match Raw
-		.map(str::trim)
-		.filter(|Each| !Each.is_empty())
-		.and_then(|Each| Each.parse::<usize>().ok())
-		.filter(|Each| *Each > 0)
-	{
-		Some(Value) => Value.min(Available).max(1),
-
-		None => Default,
-	}
+		Raw,
+	)
 }

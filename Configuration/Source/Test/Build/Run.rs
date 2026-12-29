@@ -13,9 +13,10 @@
 //!   3. `Test::Build::Compile::Clean` removes stale test outputs for the
 //!      selected roots;
 //!   4. `Test::Build::Compile::Fn` compiles every TypeScript test/helper at
-//!      build time through Rest's OXC pipeline on a bounded worker pool
-//!      (`LandTestJobs`), reusing the content-addressed compile cache, and
-//!      carries fixtures/JavaScript tests verbatim;
+//!      build time through Rest's OXC pipeline on the memory-aware Hosted
+//!      compiler worker pool (`LandTestJobs` override), reusing the
+//!      content-addressed compile cache, and carries fixtures/JavaScript tests
+//!      verbatim;
 //!   5. `Test::Stage::Rewrite::Outputs` applies the shared `Realize` syntax
 //!      transforms with the active product fold rules (`Define::Rules::Fn` for
 //!      `ProductFlavor`), so test modules receive the same compile-time defines

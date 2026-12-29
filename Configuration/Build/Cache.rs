@@ -194,7 +194,7 @@ impl Context {
 
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
-		let Target = PathBuf::from(Hosted::Environment::Read::Os("OUT_DIR")?);
+		let Target = PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?);
 
 		Some(Self {
 			Dir:Self::Dir_Of(&Workspace),

@@ -5,6 +5,8 @@
 //! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::Enum>`:
 //!   walks the roots (`Walk`), compiles every file (`Driver`), prints the
 //!   summary (`Summary`) and returns the verdict.
+//! - `With_Clock(<Options>, <Parallel>, <Clock>, <Report>)`: the same run over
+//!   an injected `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
 //! - Refuses a build with no root: returns `Failure::Enum::Pipeline`
 //!   (mechanism: `Result`).
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
@@ -15,8 +17,9 @@
 //! ## Limits
 //!
 //! - A declaration file (`.d.ts`) is skipped by `Walk`.
-//! - `Parallel` caps workers at the machine parallelism or 16, whichever is
-//!   smaller; a single-core machine takes the sequential path.
+//! - `Parallel` sizes workers with the memory-aware Hosted compiler worker
+//!   budget bounded by CPU parallelism; `Parallel` false runs one worker and a
+//!   single-core host resolves one worker.
 
 /// Compile every matching file below the entry root, handing each failed file
 /// to `Report` as it happens.
@@ -34,6 +37,34 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	Parallel:bool,
 
+	Report:Report,
+) -> Result<(), Failure::Enum> {
+	With_Clock(
+		Options,
+		Parallel,
+		Arc::new(Hosted::Time::System_Clock::New()),
+		Report,
+	)
+	.await
+}
+
+/// Compile every matching file below the entry root over an injected clock.
+///
+/// # Errors
+///
+/// Returns `Failure::Enum::Pipeline` when no compilation root was selected, and
+/// `Failure::Enum::Diagnostic` with every failed file when any file failed.
+///
+/// # Panics
+///
+/// Panics when the compiler's metric mutex is poisoned.
+pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
+	Options:Configuration::Request::Compile::Struct,
+
+	Parallel:bool,
+
+	Clock:Arc<dyn Hosted::Time::Clock>,
+
 	mut Report:Report,
 ) -> Result<(), Failure::Enum> {
 	let _ = tracing_subscriber::fmt::try_init();
@@ -45,7 +76,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 	// between runs of identical input, and the per-file sum cannot explain
 	// it, so each phase reports its own span and the remainder is visible
 	// as the difference rather than guessed at.
-	let Started = std::time::Instant::now();
+	let Started = Clock.Uptime();
 
 	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
@@ -55,7 +86,10 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 		)));
 	}
 
-	let Compiler = Arc::new(Compiler::Struct::Fn(Options.Config.clone()));
+	let Compiler = Arc::new(Compiler::Struct::With_Clock(
+		Options.Config.clone(),
+		Arc::clone(&Clock),
+	));
 
 	let Output = Options.Output.clone();
 
@@ -63,11 +97,11 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	println!("Compiling {} to {}", Roots.join(", "), Output);
 
-	let WalkStarted = std::time::Instant::now();
+	let WalkStarted = Clock.Uptime();
 
 	let Files = Walk::Fn(&Roots, &Options.Exclude, &Pattern);
 
-	let Walked = WalkStarted.elapsed();
+	let Walked = Clock.Uptime().saturating_sub(WalkStarted);
 
 	#[cfg(feature = "Console")]
 	let FileCount = Files.len();
@@ -75,23 +109,26 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
 
 	let Workers = match Parallel {
-		true => {
-			std::thread::available_parallelism()
-				.map(|Each| Each.get())
-				.unwrap_or(4)
-				.min(16)
-		},
+		true => Hosted::Execution::Worker::Resolve(
+			Hosted::Execution::Worker::Workload::Compiler,
+
+			Hosted::Execution::Worker::Resources::Read(),
+
+			None,
+		),
 
 		false => 1,
 	};
 
-	let CompileStarted = std::time::Instant::now();
+	let CompileStarted = Clock.Uptime();
 
 	let (Count, Failed) =
 		Driver::Fn(&Compiler, Files, &Output, Workers, &mut Report).await;
 
+	let Finished = Clock.Uptime();
+
 	Summary::Fn::Fn(&Summary::Struct {
-		Compiled:CompileStarted.elapsed(),
+		Compiled:Finished.saturating_sub(CompileStarted),
 
 		Count,
 
@@ -102,7 +139,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 		#[cfg(feature = "Console")]
 		FileCount,
 
-		Started,
+		Wall:Finished.saturating_sub(Started),
 
 		#[cfg(feature = "Console")]
 		Telemetry_Start,

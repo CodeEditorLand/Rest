@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the counts, phase durations, start time, parallel flag and
+//! - `Struct`: the counts, phase durations, wall duration, parallel flag and
 //!   `Console`-only telemetry fields one build reports.
 //! - `Fn(Each: &Struct)`: prints total processed, successful, failed, elapsed,
 //!   walk, compile, per-file sum, lock wait and wall times; under `Console` it
@@ -36,8 +36,8 @@ pub struct Struct {
 	/// Time spent compiling.
 	pub Compiled:std::time::Duration,
 
-	/// When the run started.
-	pub Started:std::time::Instant,
+	/// Total wall duration of the run on the compiler clock.
+	pub Wall:std::time::Duration,
 
 	/// Whether the run used the concurrent driver.
 	pub Parallel:bool,

@@ -134,9 +134,10 @@ sequenceDiagram
 - `Walk` builds one entry per call through `Build::Fn`, using the default
   compiler options. `Compile` and `Watch` build their options from the shared
   flags through `Configuration/Source/CLI/Run/Options.rs`.
-- When `--Parallel` is set, per-file compilation fans out across files with at
-  most `REST_WORKERS` builds in flight (or the machine's parallelism when
-  `REST_WORKERS` is unset, zero, or unparseable).
+- When `--Parallel` is set, per-file compilation fans out across files through
+  the shared `Hosted::Execution::Worker` memory-aware compiler budget: bounded
+  by CPU parallelism and available memory, or by a positive `REST_WORKERS`
+  override clamped to CPU parallelism.
 - A file that fails to compile makes the run fail; `Compiler::Lifecycle::Run`
   reports each diagnostic and returns an error rather than exiting zero.
 
@@ -282,7 +283,7 @@ sequenceDiagram
 | :---------------- | :---------------------------------- | :------------------------ | :------------------------------------------------------------------------------------ |
 | Input path        | `-i`, `--Input`                     | required for `Compile`    | Directory or file to compile                                                          |
 | Output path       | `-o`, `--Output`                    | required for `Compile`    | Destination directory for compiled JavaScript                                         |
-| Parallel mode     | `--Parallel` / `REST_WORKERS`       | off / CPU count           | Enable multi-core parallel compilation and bound its fan-out                          |
+| Parallel mode     | `--Parallel` / `REST_WORKERS`       | off / adaptive memory-aware | Enable parallel compilation with the memory-aware bounded fan-out                   |
 | Target            | `--Target`                          | `esnext`                  | ECMAScript target                                                                     |
 | Module            | `--Module`                          | `esmodule`                | Module format (`commonjs`, `esmodule`)                                                |
 | Class fields mode | `--UseDefineForClassFields`         | `false` (VS Code default) | `useDefineForClassFields`; off matches VS Code's gulp build                           |

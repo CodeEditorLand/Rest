@@ -80,7 +80,7 @@ impl Struct {
 
 		Rebase:Option<&Rebase::Context::Struct<'_>>,
 	) -> anyhow::Result<String> {
-		let Begin = Instant::now();
+		let Begin = self.Clock.Uptime();
 
 		// The body lives in one closure so a failed parse, transform, emit,
 		// format or write reaches the single `Error` counter below instead of
@@ -136,18 +136,20 @@ impl Struct {
 				// The wait is measured, not assumed: the counter is shared by
 				// every worker, and a build that spends its time queueing here
 				// looks exactly like a build whose files got slower.
-				let LockStarted = std::time::Instant::now();
+				let LockStarted = self.Clock.Uptime();
 
 				let mut Totals = self
 					.Metric
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
-				let Waited = LockStarted.elapsed();
+				let Locked = self.Clock.Uptime();
+
+				let Waited = Locked.saturating_sub(LockStarted);
 
 				Totals.Count += 1;
 
-				Totals.Elapsed += Begin.elapsed();
+				Totals.Elapsed += Locked.saturating_sub(Begin);
 
 				Totals.Waiting += Waited;
 			}
@@ -169,7 +171,7 @@ impl Struct {
 #[cfg(test)]
 mod Tests;
 
-use std::{path::Path, time::Instant};
+use std::path::Path;
 
 use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 use super::{

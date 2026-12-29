@@ -40,7 +40,7 @@ pub fn Fn(Each:&Struct) {
 
 	println!("Lock wait: {:?}", Each.Totals.Waiting);
 
-	println!("Wall: {:?}\n", Each.Started.elapsed());
+	println!("Wall: {:?}\n", Each.Wall);
 
 	#[cfg(feature = "Console")]
 	{

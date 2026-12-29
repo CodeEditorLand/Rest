@@ -223,8 +223,9 @@ output (`.js`, `.cjs`, `.mjs`) and, when requested, a sibling `.js.map`.
 [`Rest`][Rest] ⛱️ compiles files in parallel with `rayon`:
 
 - `Compile --Parallel` and `Walk --Parallel` fan out per-file builds
-- The fan-out is bounded by `REST_WORKERS` when it is a positive integer, and
-  otherwise by the machine's parallelism
+- The fan-out is resolved by `Hosted::Execution::Worker` for the Compiler
+  workload: bounded by CPU parallelism and available memory, or by a positive
+  `REST_WORKERS` override clamped to CPU parallelism
   (`Configuration/Source/CLI/Path/Parallel/Workers.rs`)
 - Each entry is compiled with the default compiler options on the `Walk` path;
   `Compile` and `Watch` honour the shared compiler flags through
@@ -317,7 +318,7 @@ and `Configuration/Source/Server/Gate/Product.rs`:
 | `Mangle`         | `false`   | Rename `#private` class members to short names                                                                                                   |
 | `Lean`           | none      | Comma-separated named deltas that drop runtime packages from placement                                                                           |
 | `ProductFlavor`  | none      | Active variant that scopes the store's fold rules                                                                                                |
-| `REST_WORKERS`   | CPU count | Parallel worker count for the walk/compile fan-out                                                                                               |
+| `REST_WORKERS`   | adaptive  | Explicit cap for the memory-aware walk/compile fan-out, clamped to CPU parallelism                                                               |
 
 ### Output Configuration ⚙️
 
@@ -433,7 +434,7 @@ sequenceDiagram
 | Mechanism                                 | Effect                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------- |
 | One allocator scope per file              | Parse, transform, and codegen share one AST lifetime with no escape             |
-| `rayon` fan-out with a bounded worker set | Parallel compilation across files, capped by `REST_WORKERS` or the machine      |
+| `rayon` fan-out with a bounded worker set | Parallel compilation across files via the memory-aware Hosted worker budget     |
 | Single-pass `OXC` pipeline                | Type stripping, decorators, class fields, JSX, and codegen run in-process       |
 | `rolldown` bundling                       | One bundling call per workbench request                                         |
 | Staged tree swap                          | All tree phases write to a staging root; the live tree changes only at the swap |

@@ -14,7 +14,7 @@
 //! - `ConfigForcesSourceMaps`: `Test::Build::Config::Fn` keeps the product
 //!   dialect but forces source maps on and minify/mangle off; `Fingerprint`
 //!   changes with emitted-bytes options; `Jobs::Fn_From` is bounded by the
-//!   machine and the 16-worker ceiling.
+//!   memory-aware Hosted compiler worker budget and CPU parallelism.
 //! - `CompileArtifactAndCertificate`: `Test::Build::Run::Fn_With` on a
 //!   synthetic upstream tree emits `.js` + `.map` (type-stripped, CSS/static-
 //!   block rewritten, no product payload), leaves product modules untouched,
@@ -33,6 +33,11 @@
 //!   artifact/certificate bytes across passes and fresh targets; the second
 //!   pass is a content-addressed compile-cache hit; a source edit changes the
 //!   plan/artifact/certificate and only unchanged modules hit the cache.
+//! - `CacheNegativeControls`: the compile-cache key changes with the
+//!   configuration digest, module path and source bytes; cold, stale,
+//!   truncated, wrongly typed, poisoned-digest and foreign-slot records are
+//!   misses that never write the destination; a stale temp sibling is ignored,
+//!   collection sweeps it, and eviction misses until `Store` records again.
 //! - `CheckDetectsDrift`: drifted outputs, missing maps, tampered artifact
 //!   digests and tampered manifest provenance are reported; a missing
 //!   certificate is an error.
@@ -107,6 +112,9 @@ pub mod FreshnessVerifiesInputRoots;
 
 #[path = "TestBuild/DeterministicAndCacheHit.rs"]
 pub mod DeterministicAndCacheHit;
+
+#[path = "TestBuild/CacheNegativeControls.rs"]
+pub mod CacheNegativeControls;
 
 #[path = "TestBuild/CheckDetectsDrift.rs"]
 pub mod CheckDetectsDrift;

@@ -2,33 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> usize`: `REST_WORKERS` when a positive integer, otherwise the
-//!   machine's parallelism.
+//! - `Fn() -> usize`: resolves the Compiler workload through
+//!   `Hosted::Execution::Worker` with the typed `REST_WORKERS` override
+//!   (`Hosted::Environment::Typed::ReadRestWorkers`); the adaptive default is
+//!   bounded by CPU parallelism and available memory and a positive explicit
+//!   override is clamped to CPU parallelism.
 //!
 //! ## Limits
 //!
-//! - A zero or unparseable `REST_WORKERS` falls back to `Machine`.
+//! - Zero, negative or unparseable `REST_WORKERS` falls back to the adaptive
+//!   default; no local cap, machine probe or raw environment read exists here.
 
-/// How many builds may run at once: `REST_WORKERS` when positive, otherwise
-/// the machine's parallelism.
+/// How many builds may run at once.
 pub(super) fn Fn() -> usize {
-	match std::env::var("REST_WORKERS") {
-		Ok(Value) => {
-			match Value.trim().parse::<usize>() {
-				Ok(Count) => {
-					match Count {
-						0 => Machine::Fn(),
+	Hosted::Execution::Worker::Resolve_Environment(
+		Hosted::Execution::Worker::Workload::Compiler,
 
-						_ => Count,
-					}
-				},
-
-				Err(_) => Machine::Fn(),
-			}
-		},
-
-		Err(_) => Machine::Fn(),
-	}
+		Hosted::Environment::Typed::ReadRestWorkers(),
+	)
 }
-
-use super::Machine;

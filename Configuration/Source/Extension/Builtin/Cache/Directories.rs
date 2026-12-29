@@ -17,7 +17,7 @@ pub fn Fn() -> Vec<PathBuf> {
 	let mut Directories = Vec::new();
 
 	if let Some(Override) =
-		Hosted::Environment::Read::Os("LandBuiltinExtensionCache")
+		Hosted::Environment::Read::OS("LandBuiltinExtensionCache")
 			.filter(|Each| !Each.is_empty())
 	{
 		Directories.push(PathBuf::from(Override));
@@ -27,8 +27,8 @@ pub fn Fn() -> Vec<PathBuf> {
 		Common::Profile::Layout::Build::BuiltinExtensionCacheDirectory::Const,
 	));
 
-	if let Some(Home) = Hosted::Environment::Read::Os("HOME")
-		.or_else(|| Hosted::Environment::Read::Os("USERPROFILE"))
+	if let Some(Home) = Hosted::Environment::Read::OS("HOME")
+		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
 	{
 		let Home = PathBuf::from(Home);
 

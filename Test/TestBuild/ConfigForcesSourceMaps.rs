@@ -78,22 +78,17 @@ pub fn Fn() {
 		}
 	);
 
-	let Available = std::thread::available_parallelism()
-		.map(|Each| Each.get())
-		.unwrap_or(4)
-		.max(1);
+	let Available = Hosted::Execution::Environment::Available_Parallelism();
 
 	let Default = Jobs::Fn_From(None);
 
-	assert!(Default >= 1 && Default <= Jobs::Max && Default <= Available);
+	assert!(Default >= 1 && Default <= Available);
 
-	assert_eq!(Jobs::Fn_From(Some("0")), Default);
+	for Raw in [Some("0"), Some("-3"), Some("garbage"), Some("   ")] {
+		let Fallback = Jobs::Fn_From(Raw);
 
-	assert_eq!(Jobs::Fn_From(Some("-3")), Default);
-
-	assert_eq!(Jobs::Fn_From(Some("garbage")), Default);
-
-	assert_eq!(Jobs::Fn_From(Some("   ")), Default);
+		assert!(Fallback >= 1 && Fallback <= Available);
+	}
 
 	assert_eq!(Jobs::Fn_From(Some("1")), 1);
 

@@ -239,10 +239,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 					break;
 				};
 
-				let Now = Instant::now();
-
 				for Each in Watch_Events_Of(&Event) {
-					match Session.Notify(&Each.Path, Each.Kind, Now) {
+					match Session.Notify(&Each.Path, Each.Kind) {
 						Hosted::Watch::Submit_Outcome::Full => {
 							println!(
 								"[watch] warning: pending change limit \
@@ -256,7 +254,7 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 					}
 				}
 
-				if let Some(Arm) = Session.Arm_After(Now) {
+				if let Some(Arm) = Session.Arm_After() {
 					let Wake = Wake_Send.clone();
 
 					Timer.Arm(Arm.Delay, Arm.Generation, move |Generation| {
@@ -270,9 +268,7 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 					break;
 				};
 
-				let Now = Instant::now();
-
-				let Events = match Session.Drain(Generation, Now) {
+				let Events = match Session.Drain(Generation) {
 					Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
 
 					Hosted::Watch::Tick_Outcome::Pending => Vec::new(),
@@ -285,7 +281,7 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 					Hosted::Watch::Tick_Outcome::Closed => break,
 				};
 
-				if let Some(Arm) = Session.Arm_After(Now) {
+				if let Some(Arm) = Session.Arm_After() {
 					let Wake = Wake_Send.clone();
 
 					Timer.Arm(Arm.Delay, Arm.Generation, move |Generation| {
@@ -582,7 +578,7 @@ mod Test {
 use std::{
 	path::PathBuf,
 	sync::{Arc, Mutex},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use notify::Watcher as _;

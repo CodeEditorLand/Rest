@@ -285,13 +285,15 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Each phase is timed where it runs. These run one after another on one
 	// thread, so the spans are additive - unlike the per-file compile, whose
 	// sum counts every worker at once.
-	let CarryStarted = std::time::Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let CarryStarted = Clock.Uptime();
 
 	let Assets = Carry::Fn(&Source, &Out, Exclude)?;
 
-	let CarrySpan = CarryStarted.elapsed();
+	let CarrySpan = Clock.Uptime().saturating_sub(CarryStarted);
 
-	let StripStarted = std::time::Instant::now();
+	let StripStarted = Clock.Uptime();
 
 	// The transform family runs here live: the CSS import strip the workbench
 	// needs to mount (a browser refuses a CSS import as a module script), the
@@ -579,9 +581,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Dropped = Map::Fn(&Rewritten)?;
 
-	let StripSpan = StripStarted.elapsed();
+	let StripSpan = Clock.Uptime().saturating_sub(StripStarted);
 
-	let GenerateStarted = std::time::Instant::now();
+	let GenerateStarted = Clock.Uptime();
 
 	Generated::Fn(&Paths)?;
 
@@ -593,7 +595,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// usable on a minimal NLS fixture.
 	crate::Server::Generated::Agent_Host_Crypto::Fn(&Paths)?;
 
-	let GenerateSpan = GenerateStarted.elapsed();
+	let GenerateSpan = Clock.Uptime().saturating_sub(GenerateStarted);
 
 	println!(
 		"carried	{} asset(s) \\ stripped {} module(s) \\ {} map(s) dropped \\ \
@@ -603,7 +605,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 		Dropped
 	);
 
-	let PlaceStarted = std::time::Instant::now();
+	let PlaceStarted = Clock.Uptime();
 
 	Artifact::Server::Fn::Fn(&Paths)?;
 
@@ -621,16 +623,20 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `extensions/node_modules`.
 	Extension::Packages::Fn(&Paths)?;
 
-	let PlaceSpan = PlaceStarted.elapsed();
+	let PlaceSpan = Clock.Uptime().saturating_sub(PlaceStarted);
 
 	// After the placements: the manifest describes the extensions that are
 	// now in the tree, so it is derived from the tree this run produced.
-	let ManifestStarted = std::time::Instant::now();
+	let ManifestStarted = Clock.Uptime();
 
 	Extension::Manifest::Fn::Fn(&Paths)?;
 
 	// Then their entry points: per-file `out/` targets this compiler produces;
 	// the bundled ones are counted, not guessed at.
+
+	let ManifestSpan = Clock.Uptime().saturating_sub(ManifestStarted);
+
+	let ExtensionsStarted = Clock.Uptime();
 
 	println!(
 		"phases\tcarry {:?} \\ strip {:?} \\ generate {:?} \\ place {:?} \\ \
@@ -639,8 +645,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 		StripSpan,
 		GenerateSpan,
 		PlaceSpan,
-		ManifestStarted.elapsed(),
-		std::time::Instant::now().elapsed()
+		ManifestSpan,
+		Clock.Uptime().saturating_sub(ExtensionsStarted)
 	);
 
 	Extension::Compile::Fn(&Paths).await?;

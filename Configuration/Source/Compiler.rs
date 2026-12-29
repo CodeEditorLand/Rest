@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Config, Metric }`: the typed options and the shared running
-//!   totals.
-//! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals.
+//! - `Struct { Config, Metric, Clock }`: the typed options, the shared running
+//!   totals and the monotonic clock every per-file phase span reads.
+//! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals and
+//!   a fresh `Hosted::Time::System_Clock`; `Struct::With_Clock(Config, Clock)`
+//!   injects a `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
 //! - `Compile(&self, <FilePath>, <Input>, <Output>) -> Result<String>`: parses,
 //!   transforms, generates and emits one source in a single scope, writes the
 //!   output and map, records `Count`/`Elapsed`/`Waiting` on success and `Error`
@@ -40,6 +42,9 @@ pub struct Struct {
 
 	/// The running totals a build reports.
 	pub Metric:Arc<Mutex<Metric::Struct>>,
+
+	/// Monotonic clock for per-file phase timing.
+	pub Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
 use std::sync::{Arc, Mutex};

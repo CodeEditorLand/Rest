@@ -263,18 +263,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 	// Rolldown spawns its module-loader work onto the active Tokio runtime. A
 	// synchronous caller with no runtime would otherwise drop those tasks
-	// before they start, so host the write on a small temporary runtime.
-	let Written = match tokio::runtime::Handle::try_current() {
-		Ok(_) => futures::executor::block_on(Bundler.write()),
+	// before they start, so drive the write on the process-wide shared
+	// Hosted::Execution runtime (or the caller's runtime when one is current).
+	let Written = match Hosted::Execution::Runtime::Available() {
+		true => futures::executor::block_on(Bundler.write()),
 
-		Err(_) => {
-			let Runtime = R!((tokio::runtime::Builder::new_multi_thread()
-				.worker_threads(2)
-				.enable_all()
-				.build()) |> Context("rolldown runtime"))?;
-
-			Runtime.block_on(Bundler.write())
-		},
+		false => Hosted::Execution::Runtime::Block_On(Bundler.write()),
 	};
 
 	let Output = Written.map_err(|Each| format!("rolldown write: {Each:?}"))?;

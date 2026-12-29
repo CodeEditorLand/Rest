@@ -12,6 +12,9 @@
 //!   carries the typed counters and phase timings. When the cache is enabled
 //!   it opens one typed redb cache session (`Store::Cache::FactScan`) for the
 //!   whole scan and shares its writer handle across the parallel workers.
+//! - `Configured_With_Clock(<Paths>, <Kinds>, <CacheConfig>, <Clock>)`: the
+//!   same walk whose phase timings and cache prune read the injected
+//!   `Hosted::Time::Clock` monotonic uptime.
 //! - `MUST` read each candidate file once, hash that text once, and share both
 //!   the text and the digest between the symbol pre-pass, the per-file
 //!   collector and the cache key.
@@ -60,6 +63,22 @@ pub fn Configured(
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
 	Cache_Config:&Hosted::FactScan::Configuration::Struct,
+) -> anyhow::Result<super::super::Outcome::Struct> {
+	let Clock = Hosted::Time::System_Clock::New();
+
+	Configured_With_Clock(Paths, Kinds, Cache_Config, &Clock)
+}
+
+/// Derive all facts from one walk with an explicit cache configuration and an
+/// injected monotonic clock for phase timings.
+pub fn Configured_With_Clock(
+	Paths:&Layout::Struct,
+
+	Kinds:&[Store::Knowledge::FactKind::Type],
+
+	Cache_Config:&Hosted::FactScan::Configuration::Struct,
+
+	Clock:&dyn Hosted::Time::Clock,
 ) -> anyhow::Result<super::super::Outcome::Struct> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
@@ -113,7 +132,7 @@ pub fn Configured(
 
 		// Phase 1: read every candidate once and hash that text once. A read
 		// failure stays as `None` and is counted as `Skipped` by the collector.
-		let Read_Started = Instant::now();
+		let Read_Started = Clock.Uptime();
 
 		let Sources:Vec<Source> = Candidate_Paths
 			.into_par_iter()
@@ -144,7 +163,8 @@ pub fn Configured(
 			})
 			.collect();
 
-		Stats.Read_Ms = Read_Started.elapsed().as_millis();
+		Stats.Read_Ms =
+			Clock.Uptime().saturating_sub(Read_Started).as_millis();
 
 		Stats.Bytes_Read = Sources.iter().map(|Each| Each.Bytes).sum();
 
@@ -155,7 +175,7 @@ pub fn Configured(
 		// `Hosted::Remap::GroupByKey::Fn` with `LastWinsSequential`: all enum
 		// pairs first, then all const pairs, each later file winning on the
 		// same key, exactly as the sequential pre-pass merged them.
-		let Symbols_Started = Instant::now();
+		let Symbols_Started = Clock.Uptime();
 
 		let Extracted:Vec<Symbols::Struct> = Sources
 			.par_iter()
@@ -226,12 +246,13 @@ pub fn Configured(
 			String::new()
 		};
 
-		Stats.Symbols_Ms = Symbols_Started.elapsed().as_millis();
+		Stats.Symbols_Ms =
+			Clock.Uptime().saturating_sub(Symbols_Started).as_millis();
 
 		// Phase 3: collect each file. A cache hit returns the stored partial
 		// without parsing; a miss runs every collector on the one parse and
 		// stores the partial for the next run.
-		let Collect_Started = Instant::now();
+		let Collect_Started = Clock.Uptime();
 
 		let Cached = AtomicUsize::new(0);
 
@@ -325,7 +346,8 @@ pub fn Configured(
 			})
 			.collect();
 
-		Stats.Collect_Ms = Collect_Started.elapsed().as_millis();
+		Stats.Collect_Ms =
+			Clock.Uptime().saturating_sub(Collect_Started).as_millis();
 
 		Stats.Cached = Cached.load(Ordering::Relaxed);
 
@@ -338,11 +360,12 @@ pub fn Configured(
 		Stats.Cache_Errors += Cache_Errors.load(Ordering::Relaxed);
 
 		// Phase 4: fold the per-file results in walk order.
-		let Merge_Started = Instant::now();
+		let Merge_Started = Clock.Uptime();
 
 		let mut Merged = super::super::Merge::Fn(Parts, Kinds);
 
-		Stats.Merge_Ms = Merge_Started.elapsed().as_millis();
+		Stats.Merge_Ms =
+			Clock.Uptime().saturating_sub(Merge_Started).as_millis();
 
 		Stats.Scanned = Merged.Scanned;
 
@@ -357,10 +380,7 @@ pub fn Configured(
 
 	if Cache_Enabled {
 		if let Some(Session) = Cache_Session.as_ref() {
-			match Session.Prune(
-				Cache_Config.Max_Bytes,
-				&Hosted::Time::System_Clock::New(),
-			) {
+			match Session.Prune(Cache_Config.Max_Bytes, Clock) {
 				Ok(Removed) => Outcome.Stats.Pruned = Removed,
 
 				Err(_) => Outcome.Stats.Cache_Errors += 1,
@@ -386,7 +406,6 @@ impl Hosted::Remap::Combine::Combine for NeverCombine {
 use std::{
 	path::Path,
 	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
-	time::Instant,
 };
 
 use rayon::prelude::*;

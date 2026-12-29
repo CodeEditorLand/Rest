@@ -19,13 +19,13 @@
 //!
 //! - Each `Build::Fn` compiles one file with the default compiler options; the
 //!   `compile` verb is the one that takes explicit flags.
-//! - `Workers` is `REST_WORKERS` when a positive integer, otherwise machine
-//!   parallelism (default 4, minimum 1).
+//! - `Workers` resolves the Compiler workload through
+//!   `Hosted::Execution::Worker` with the typed `REST_WORKERS` override: the
+//!   memory-aware adaptive default bounded by CPU parallelism and available
+//!   memory, or a positive override clamped to CPU parallelism.
 
 pub mod Fn;
 
 pub mod Glob_Pattern;
-
-pub mod Machine;
 
 pub mod Workers;
