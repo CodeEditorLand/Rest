@@ -94,9 +94,12 @@
 //!   Artifact placement and extension manifest derivation remain external
 //!   side-effect stages and never use this cache.
 //! - The cache directory is `LAND_REACTOR_REST_CACHE` (absolute, or relative to
-//!   the workspace root) or
-//!   `<workspace>/Target/build-reactor/rest-build-cache`; the workspace root is
-//!   the nearest ancestor `Cargo.toml` with a `[workspace]` table. Single
+//!   the workspace root) or the shared
+//!   `<Hosted::Cache::Shared::Root>/rest-build-cache`, i.e.
+//!   `<main-workspace>/Target/build-reactor/rest-build-cache` shared by every
+//!   worktree and agent of the checkout (`LAND_SHARED_CACHE` overrides the
+//!   shared base); the workspace root is the nearest ancestor `Cargo.toml`
+//!   with a `[workspace]` table. Single
 //!   output records live in the `rest-build` manager namespace with name the
 //!   output path relative to `OUT_DIR` (absolute only when outside it), so a
 //!   new `OUT_DIR` can restore verified objects without recompiling; tree
@@ -231,8 +234,8 @@ impl Context {
 	}
 
 	/// The cache directory for one workspace: `LAND_REACTOR_REST_CACHE`
-	/// (absolute, or relative to the workspace) or the default under
-	/// `<workspace>/Target/build-reactor/rest-build-cache`.
+	/// (absolute, or relative to the workspace) or the shared
+	/// `<Hosted::Cache::Shared::Root>/rest-build-cache`.
 	fn Dir_Of(Workspace:&Path) -> PathBuf {
 		match Hosted::Environment::Read::String("LAND_REACTOR_REST_CACHE") {
 			Some(Explicit) if !Explicit.trim().is_empty() => {
@@ -241,12 +244,7 @@ impl Context {
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }
 			},
 
-			_ => {
-				Workspace
-					.join("Target")
-					.join("build-reactor")
-					.join("rest-build-cache")
-			},
+			_ => Hosted::Cache::Shared::Root(Workspace).join("rest-build-cache"),
 		}
 	}
 

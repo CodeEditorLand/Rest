@@ -20,8 +20,9 @@
 //!   declared fact kinds and of the merged cross-file enum/const table. Records
 //!   are stored as typed binary envelopes in the Store-owned redb cache
 //!   database (`Store::Cache::FactScan`) and are immutable once written.
-//! - The cache database lives below the configured target
-//!   (`Target/fact-cache/records.redb`), never in the committed tree, and is
+//! - The cache database lives in the shared cache base
+//!   (`Target/build-reactor/fact-cache/records.redb` of the main workspace),
+//!   never in the committed tree, and is
 //!   bounded by `LAND_FACT_CACHE_MAX_BYTES` (512 MiB default) with oldest-first
 //!   pruning. It is advisory and separate from the durable `Knowledge.redb`
 //!   store, so pruning or clearing it never touches committed facts.

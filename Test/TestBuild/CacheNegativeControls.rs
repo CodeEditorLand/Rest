@@ -260,7 +260,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 	Limits.Temp_Grace = std::time::Duration::ZERO;
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
-		Path::new(&Out_Text).join(Cache::Dir_Under_Out),
+		Cache::Directory(&Out_Text),
 		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
 	);
 
@@ -302,7 +302,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 }
 
 fn Manager_Of(Out:&str) -> Hosted::Cache::Manager::Manager {
-	let Root = Path::new(Out).join(Cache::Dir_Under_Out);
+	let Root = Cache::Directory(Out);
 
 	let mut Limits = Hosted::Cache::Limits::default();
 
@@ -326,9 +326,7 @@ fn Entry_Key(Key:&str) -> Hosted::Cache::Key::Key {
 }
 
 fn Entry_Path(Out:&str, Key:&str) -> PathBuf {
-	Path::new(Out)
-		.join(Cache::Dir_Under_Out)
-		.join(Entry_Key(Key).Relative_Path())
+	Cache::Directory(Out).join(Entry_Key(Key).Relative_Path())
 }
 
 fn Write_Destination(Destination:&Path, Code:&str, Map:Option<&str>) {

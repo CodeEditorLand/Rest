@@ -9,11 +9,13 @@
 //!   thread count (`0` = the process-wide rayon pool).
 //! - `From_Env::Fn()`: resolves the gate and every override from the
 //!   environment with safe defaults: on (the typed environment accessor's
-//!   default; an explicit false value disables), `<configured target>/fact-cache`,
-//!   512 MiB, the collector version and the global rayon pool.
+//!   default; an explicit false value disables),
+//!   `<Hosted::Cache::Shared::Root>/fact-cache`, 512 MiB, the collector
+//!   version and the global rayon pool.
 //! - `MUST` keep the cache outside the committed tree: the default directory is
-//!   `<LandRoot>/Target/fact-cache` (or `$CARGO_TARGET_DIR/fact-cache`), both
-//!   ignored build output.
+//!   `<main-workspace>/Target/build-reactor/fact-cache` shared by every
+//!   worktree and agent of the checkout (or `$CARGO_TARGET_DIR/fact-cache`),
+//!   both ignored build output.
 //!
 //! ## Limits
 //!

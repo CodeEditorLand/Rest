@@ -2,9 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Dir_Under_Out`: the cache directory below `<Out>`
-//!   (`vs/land-test/.cache/compile`), inside the disposable Rest staging tree;
-//!   product packaging never selects it.
+//! - `Directory(Out) -> PathBuf`: the shared compile-cache directory for the
+//!   workspace that owns `Out`,
+//!   `<Hosted::Cache::Shared::Root(Out)>/rest-test-compile` (the main
+//!   checkout's `Target/build-reactor/rest-test-compile` for linked worktrees,
+//!   `LAND_SHARED_CACHE` overrides the shared base), so every worktree and
+//!   agent of one checkout reuses compiled modules.
 //! - `Key(<Config_Digest>, <Relative>, <Source>) -> String`: SHA-256 over the
 //!   cache schema, the test compile config digest, the module's source path and
 //!   its bytes. Any source edit, config change or policy-version bump changes
@@ -27,12 +30,11 @@
 //!
 //! ## Limits
 //!
-//! - The cache lives inside the Rest tree being staged. It is reusable when the
-//!   staging root is seeded additively or the stage is called directly; a clean
-//!   `Rest Server` run rebuilds the tree and starts with a cold cache.
-//! - No eviction: the directory is discarded with the disposable tree. Old keys
-//!   are inert and the manager policy disables entry/age/byte caps; only an
-//!   explicit `Collect`/`Clear` (none here) would prune.
+//! - The cache lives in the shared cache base outside the disposable Rest
+//!   staging tree, so a clean `Rest Server` run no longer discards it. Old
+//!   keys are inert; `Store` runs the manager's guarded `Collect_Keeping` under
+//!   the shared `LAND_REACTOR_REST_CACHE` limits (4096 entries, 30-day age,
+//!   512 MiB) and the Rest build cache collection prunes the same root.
 //! - Only compiled TypeScript modules are cached; carried fixtures are copied
 //!   by `Server::Carry::Fn` / explicit fixture carry and hashed by the
 //!   artifact.
@@ -50,8 +52,11 @@ use serde::{Deserialize, Serialize};
 /// Cache schema tag mixed into every key and metadata record.
 pub const Schema:u32 = 1;
 
-/// Directory below `<Out>` holding cached compile objects.
-pub const Dir_Under_Out:&str = "vs/land-test/.cache/compile";
+/// Shared directory holding cached compile objects for the workspace owning
+/// `Out`.
+pub fn Directory(Out:&str) -> std::path::PathBuf {
+	Hosted::Cache::Shared::Root(Path::new(Out)).join("rest-test-compile")
+}
 
 /// Cache namespace for compiled upstream test modules.
 pub const Namespace:&str = "rest-test-compile";
@@ -88,20 +93,13 @@ pub fn Key(Config_Digest:&str, Relative:&str, Source:&[u8]) -> String {
 
 /// Open the shared manager and typed key for one content-addressed entry.
 fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
-	let Root = Path::new(Out).join(Dir_Under_Out);
+	let Root = Directory(Out);
 
 	let Producer = format!("land-test-compile/{Schema}");
 
 	let Entry_Key = Cache_Key::Of(Namespace, Key, &Producer, Key).ok()?;
 
-	let mut Limits = Limits::default();
-
-	// The tree is disposable: no entry, age or byte cap is enforced here.
-	Limits.Max_Entries = 0;
-
-	Limits.Max_Age = None;
-
-	Limits.Max_Bytes = None;
+	let Limits = Limits::From_Env("LAND_REACTOR_REST_CACHE");
 
 	Some((
 		Manager::New(Root, Policy::Persistent().With_Limits(Limits)),
@@ -200,5 +198,9 @@ pub fn Store(Out:&str, Key:&str, Destination:&Path) -> Result<(), String> {
 		return Err("test compile cache key is invalid".to_string());
 	};
 
-	Manager.Write(&Entry_Key, &Compiled)
+	Manager.Write(&Entry_Key, &Compiled)?;
+
+	let _ = Manager.Collect_Keeping(&Entry_Key);
+
+	Ok(())
 }

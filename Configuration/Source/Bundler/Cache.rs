@@ -57,7 +57,9 @@
 //!   path still exists) is not observed; the cache records only the inputs
 //!   Rolldown reports and the adjacent `package.json` manifests.
 //! - Only the shared Rest cache directory (`LAND_REACTOR_REST_CACHE` or
-//!   `<workspace>/Target/build-reactor/rest-build-cache`) is used; records live
+//!   `<Hosted::Cache::Shared::Root>/rest-build-cache`, the main checkout's
+//!   `Target/build-reactor/rest-build-cache` for linked worktrees) is used;
+//!   records live
 //!   in its `rest-bundle` namespace and archives in its `objects/` directory
 //!   under the shared manager lock and collection limits.
 //! - The cache is skipped when Rolldown would clean the output directory
