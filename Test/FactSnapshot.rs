@@ -10,6 +10,10 @@
 //!   creates the lock and a staging directory; dropping the stage without
 //!   `Commit` removes the staging directory, releases the lock and leaves the
 //!   final fact tree untouched (no partial table, no manifest).
+//! - `Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging`: a leftover
+//!   `.fact.lock` recording a dead PID is taken over immediately and the
+//!   matching `.staging-<pid>-<nanos>` directory is removed, while a live
+//!   holder's staging directory and an unparseable staging name are preserved.
 //! - `Commit_From_Refuses_Missing_Side_Pass_Input`: building the manifest for a
 //!   staged tree refuses when a required side-pass input is absent, naming the
 //!   input; nothing is written.
@@ -21,6 +25,8 @@
 //!   relative to the Land root, so the all-or-nothing commit path is covered by
 //!   the manifest-last protocol and the host's atomic write helper rather than
 //!   by a full scan in a test.
+//! - Liveness tests spawn one short-lived child (dead PID) and one long-running
+//!   child (live PID), which is killed and waited for before the test ends.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -57,6 +63,59 @@ fn Temp(Name:&str) -> PathBuf {
 	std::fs::create_dir_all(&Root).expect("temp dir");
 
 	Root
+}
+
+/// Spawns a short-lived child, waits for it to exit and returns its now-dead
+/// PID so dead-holder takeover is proven through the real OS liveness probe.
+fn Dead_PID() -> u32 {
+	#[cfg(windows)]
+	let mut Child = std::process::Command::new("cmd")
+		.args(["/C", "exit", "0"])
+		.spawn()
+		.expect("spawn short-lived child");
+
+	#[cfg(not(windows))]
+	let mut Child = std::process::Command::new("sh")
+		.args(["-c", "exit 0"])
+		.spawn()
+		.expect("spawn short-lived child");
+
+	let PID = Child.id();
+
+	let _ = Child.wait();
+
+	assert!(
+		!Hosted::Platform::Process::Is_Alive(PID),
+		"spawned child PID {PID} must be dead"
+	);
+
+	PID
+}
+
+/// Spawns a long-running child and returns its PID with the child handle; the
+/// caller kills and waits for it before the test ends.
+fn Live_Child() -> (u32, std::process::Child) {
+	#[cfg(windows)]
+	let Child = std::process::Command::new("ping")
+		.args(["-n", "30", "127.0.0.1"])
+		.stdout(std::process::Stdio::null())
+		.spawn()
+		.expect("spawn live child");
+
+	#[cfg(not(windows))]
+	let Child = std::process::Command::new("sleep")
+		.arg("30")
+		.spawn()
+		.expect("spawn live child");
+
+	let PID = Child.id();
+
+	assert!(
+		Hosted::Platform::Process::Is_Alive(PID),
+		"spawned child PID {PID} must be alive"
+	);
+
+	(PID, Child)
 }
 
 #[test]
@@ -185,6 +244,88 @@ fn Stage_Drops_Uncommitted_Tree_And_Releases_Lock() {
 	drop(Second);
 
 	assert!(!Final.join(".fact.lock").exists());
+}
+
+#[test]
+fn Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging() {
+	let Root = Temp("stage-dead");
+
+	let Final = Root.join("Generated/Fact");
+
+	std::fs::create_dir_all(&Final).expect("fact dir");
+
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Dead = Dead_PID();
+
+	let Seeded = format!("pid={Dead} at=0\n");
+
+	std::fs::write(Final.join(".fact.lock"), &Seeded)
+		.expect("seed dead lock");
+
+	let Dead_Staging = Final.join(format!(".staging-{Dead}-1"));
+
+	std::fs::create_dir_all(&Dead_Staging).expect("seed dead staging");
+
+	std::fs::write(Dead_Staging.join("commands.json"), "[]")
+		.expect("seed dead staged table");
+
+	let (Live, mut Live_Process) = Live_Child();
+
+	let Live_Staging = Final.join(format!(".staging-{Live}-1"));
+
+	std::fs::create_dir_all(&Live_Staging).expect("seed live staging");
+
+	let Foreign_Staging = Final.join(".staging-foreign-1");
+
+	std::fs::create_dir_all(&Foreign_Staging)
+		.expect("seed foreign staging");
+
+	let Stage = LibraryRest::Fact::Stage::Begin(&Final, &Store_Path)
+		.expect("dead lock is taken over");
+
+	assert!(
+		!Dead_Staging.exists(),
+		"dead PID staging directory must be removed"
+	);
+
+	assert!(
+		Live_Staging.is_dir(),
+		"live PID staging directory must be preserved"
+	);
+
+	assert!(
+		Foreign_Staging.is_dir(),
+		"unparseable staging name must be preserved"
+	);
+
+	let Text =
+		std::fs::read_to_string(Final.join(".fact.lock")).expect("lock text");
+
+	assert!(
+		Text.contains(&format!("pid={}", std::process::id())),
+		"new holder records its PID: {Text}"
+	);
+
+	let Staging = Stage.Dir().to_path_buf();
+
+	assert!(Staging.is_dir());
+
+	drop(Stage);
+
+	assert!(!Staging.exists(), "own staging directory must be removed");
+
+	assert!(
+		!Final.join(".fact.lock").exists(),
+		"lock must be released"
+	);
+
+	let _ = Live_Process.kill();
+
+	let _ = Live_Process.wait();
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]

@@ -3,10 +3,15 @@
 //! ## Contract
 //!
 //! - `Begin(<Final>, <Store>) -> Result<Stage, String>`: takes the fact
-//!   generation lock (`<Final>/.fact.lock`) and creates a unique staging
-//!   directory beside the final tree (`<Final>/.staging-<pid>-<nanos>`). A
-//!   second generation waits for the lock (bounded wait); a lock older than one
-//!   hour is treated as stale.
+//!   generation lock (`<Final>/.fact.lock`) through the shared
+//!   `Hosted::FactScan::Lock::Exclusive::Fn` owner and creates a unique
+//!   staging directory beside the final tree (`<Final>/.staging-<pid>-<nanos>`).
+//!   A second generation waits for the lock (bounded wait); a lock whose
+//!   recorded PID is no longer alive is taken over immediately, and a lock
+//!   older than one hour is the fallback for unparseable/foreign locks. After
+//!   taking the lock it removes abandoned `.staging-<pid>-<nanos>` directories
+//!   whose recorded PID is not alive, leaving live owners and foreign names
+//!   untouched.
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
@@ -32,12 +37,13 @@
 //! - The lock is advisory between processes that both use `Fact::Stage`; it is
 //!   not a filesystem lock shared with arbitrary readers.
 //! - It does not fsync; see `Hosted::File::WriteAtomic`.
+//! - Liveness is delegated to `Hosted::Platform::Process::Is_Alive`: a staging
+//!   directory whose PID has been reused by a newer process is left alone, and
+//!   an unparseable staging name is never removed.
 
 use std::{
-	fs::OpenOptions,
-	io::Write as _,
 	path::{Path, PathBuf},
-	time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+	time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 /// Lock wait before refusing: a full scan can take several minutes.
@@ -52,7 +58,7 @@ pub struct Stage {
 
 	Staging:PathBuf,
 
-	Lock:PathBuf,
+	_Lock:Hosted::FactScan::Lock::Exclusive::Guard,
 
 	Store_Path:PathBuf,
 
@@ -71,56 +77,15 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 
 	let Lock = Final.join(".fact.lock");
 
-	let Deadline = Instant::now() + Lock_Wait;
+	let Guard = Hosted::FactScan::Lock::Exclusive::Fn(
+		&Lock,
+		Lock_Wait,
+		Lock_Stale,
+		None,
+		&Hosted::Time::System_Clock::New(),
+	)?;
 
-	loop {
-		match OpenOptions::new().write(true).create_new(true).open(&Lock) {
-			Ok(mut File) => {
-				let _ = writeln!(
-					File,
-					"pid={} at={}",
-					std::process::id(),
-					SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.map(|Each| Each.as_secs())
-						.unwrap_or(0)
-				);
-
-				break;
-			},
-
-			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				if std::fs::metadata(&Lock)
-					.ok()
-					.and_then(|Each| Each.modified().ok())
-					.and_then(|Each| Each.elapsed().ok())
-					.is_some_and(|Elapsed| Elapsed > Lock_Stale)
-				{
-					let _ = std::fs::remove_file(&Lock);
-
-					continue;
-				}
-
-				if Instant::now() >= Deadline {
-					return Err(format!(
-						"fact generation lock {} is held by another run; wait \
-						 for it to finish or remove the lock when no Rest Fact \
-						 is running",
-						Lock.display()
-					));
-				}
-
-				std::thread::sleep(Duration::from_millis(250));
-			},
-
-			Err(Why) => {
-				return Err(format!(
-					"fact generation lock {}: {Why}",
-					Lock.display()
-				));
-			},
-		}
-	}
+	Clean_Stale_Staging(Final);
 
 	let Nanos = SystemTime::now()
 		.duration_since(UNIX_EPOCH)
@@ -131,8 +96,6 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 		Final.join(format!(".staging-{}-{Nanos}", std::process::id()));
 
 	if let Err(Why) = std::fs::create_dir_all(&Staging) {
-		let _ = std::fs::remove_file(&Lock);
-
 		return Err(format!("fact staging {}: {Why}", Staging.display()));
 	}
 
@@ -141,12 +104,51 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 
 		Staging,
 
-		Lock,
+		_Lock:Guard,
 
 		Store_Path:Store_Path.to_path_buf(),
 
 		Done:false,
 	})
+}
+
+/// Removes abandoned `.staging-<pid>-<nanos>` directories whose recorded PID
+/// is no longer alive. Live owners and unparseable/foreign names stay.
+fn Clean_Stale_Staging(Final:&Path) {
+	let Ok(Entries) = std::fs::read_dir(Final) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Name = Entry.file_name();
+
+		let Some(Name) = Name.to_str() else {
+			continue;
+		};
+
+		let Some(Rest) = Name.strip_prefix(".staging-") else {
+			continue;
+		};
+
+		let Some((PID_Text, _)) = Rest.split_once('-') else {
+			continue;
+		};
+
+		let Ok(PID) = PID_Text.parse::<u32>() else {
+			continue;
+		};
+
+		if PID == 0 || PID == std::process::id() {
+			continue;
+		}
+
+		let Is_Directory =
+			Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
+
+		if Is_Directory && !Hosted::Platform::Process::Is_Alive(PID) {
+			let _ = std::fs::remove_dir_all(Entry.path());
+		}
+	}
 }
 
 impl Stage {
@@ -220,9 +222,5 @@ impl Stage {
 }
 
 impl Drop for Stage {
-	fn drop(&mut self) {
-		let _ = std::fs::remove_dir_all(&self.Staging);
-
-		let _ = std::fs::remove_file(&self.Lock);
-	}
+	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Staging); }
 }
