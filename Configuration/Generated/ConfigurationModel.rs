@@ -34,6 +34,7 @@ pub struct Property {
 	pub Source:&'static str,
 }
 
+/// Packed configuration column PROPERTY_KEYS.
 const PROPERTY_KEYS:&[&'static str] = &[
 	"accessibility.debugWatchVariableAnnouncements",
 	"accessibility.openChatEditedFiles",
@@ -1216,6 +1217,7 @@ const PROPERTY_KEYS:&[&'static str] = &[
 	"workbench.welcomePage.walkthroughs.openOnInstall",
 ];
 
+/// Packed configuration column PROPERTY_DESCRIPTION_STRINGS.
 const PROPERTY_DESCRIPTION_STRINGS:&[&'static str] = &[
 	"",
 	"%css.completion.completePropertyWithSemicolon.desc%",
@@ -1834,6 +1836,7 @@ const PROPERTY_DESCRIPTION_STRINGS:&[&'static str] = &[
 	"%typescript.validate.enable%",
 ];
 
+/// Packed configuration column PROPERTY_DESCRIPTION.
 const PROPERTY_DESCRIPTION:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -1911,6 +1914,7 @@ const PROPERTY_DESCRIPTION:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed configuration column PROPERTY_DEFAULT_STRINGS.
 const PROPERTY_DEFAULT_STRINGS:&[&'static str] = &[
 	"",
 	"true",
@@ -2021,6 +2025,7 @@ const PROPERTY_DEFAULT_STRINGS:&[&'static str] = &[
 	"\"peek\"",
 ];
 
+/// Packed configuration column PROPERTY_DEFAULT.
 const PROPERTY_DEFAULT:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2098,6 +2103,7 @@ const PROPERTY_DEFAULT:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed configuration column PROPERTY_ENUM_STRINGS.
 const PROPERTY_ENUM_STRINGS:&[&'static str] = &[
 	"\"collapse\"",
 	"\"expand\"",
@@ -2283,6 +2289,7 @@ const PROPERTY_ENUM_STRINGS:&[&'static str] = &[
 	"\"view\"",
 ];
 
+/// Packed configuration column PROPERTY_ENUM_ITEM.
 const PROPERTY_ENUM_ITEM:&[u16] = &[
 	0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3,
 	4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4,
@@ -2321,6 +2328,7 @@ const PROPERTY_ENUM_ITEM:&[u16] = &[
 	128, 7, 129, 9, 8, 48, 25, 9, 8, 130, 131,
 ];
 
+/// Packed configuration column PROPERTY_ENUM_START.
 const PROPERTY_ENUM_START:&[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2398,6 +2406,7 @@ const PROPERTY_ENUM_START:&[u16] = &[
 	555, 555, 555, 555, 555, 555, 555, 555, 555, 555, 555, 555,
 ];
 
+/// Packed configuration column PROPERTY_TYPE_STRINGS.
 const PROPERTY_TYPE_STRINGS:&[&'static str] = &[
 	"",
 	"string",
@@ -2409,6 +2418,7 @@ const PROPERTY_TYPE_STRINGS:&[&'static str] = &[
 	"null",
 ];
 
+/// Packed configuration column PROPERTY_TYPE.
 const PROPERTY_TYPE:&[u8] = &[
 	0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2486,6 +2496,7 @@ const PROPERTY_TYPE:&[u8] = &[
 	2, 2, 2, 1, 3, 1, 3, 2, 2, 2, 2,
 ];
 
+/// Packed configuration column PROPERTY_SCOPE_STRINGS.
 const PROPERTY_SCOPE_STRINGS:&[&'static str] = &[
 	"",
 	"resource",
@@ -2496,6 +2507,7 @@ const PROPERTY_SCOPE_STRINGS:&[&'static str] = &[
 	"application",
 ];
 
+/// Packed configuration column PROPERTY_SCOPE.
 const PROPERTY_SCOPE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2573,6 +2585,7 @@ const PROPERTY_SCOPE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed configuration column PROPERTY_EXTENSION_STRINGS.
 const PROPERTY_EXTENSION_STRINGS:&[&'static str] = &[
 	"source",
 	"vscode.css-language-features",
@@ -2601,6 +2614,7 @@ const PROPERTY_EXTENSION_STRINGS:&[&'static str] = &[
 	"vscode.vscode-test-resolver",
 ];
 
+/// Packed configuration column PROPERTY_EXTENSION.
 const PROPERTY_EXTENSION:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2678,11 +2692,13 @@ const PROPERTY_EXTENSION:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
+/// Packed configuration column PROPERTY_SOURCE_STRINGS.
 const PROPERTY_SOURCE_STRINGS:&[&'static str] = &[
 	"source",
 	"manifest",
 ];
 
+/// Packed configuration column PROPERTY_SOURCE.
 const PROPERTY_SOURCE:&[u8] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2765,12 +2781,10 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 }
 
 const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {
-	let Code = Column[Index];
-
-	if Code == 0 {
+	if Column[Index] == 0 {
 		None
 	} else {
-		Some(Pool[Code as usize])
+		Some(Pool[Column[Index] as usize])
 	}
 }
 
@@ -2788,6 +2802,7 @@ const fn Build_Enum_Items() -> [&'static str; 555] {
 	Out
 }
 
+/// Packed configuration column PROPERTY_ENUM_ITEMS.
 const PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();
 
 const fn Enum_Slice(Index:usize) -> &'static [&'static str] {
@@ -2837,6 +2852,7 @@ pub struct DefaultRow {
 	pub Extension:&'static str,
 }
 
+/// Packed configuration column DEFAULT_KEY_STRINGS.
 const DEFAULT_KEY_STRINGS:&[&'static str] = &[
 	"[abcLang]",
 	"[chatagent]",
@@ -2873,12 +2889,14 @@ const DEFAULT_KEY_STRINGS:&[&'static str] = &[
 	"workbench.editorAssociations",
 ];
 
+/// Packed configuration column DEFAULT_KEY.
 const DEFAULT_KEY:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 	16, 17, 18, 19, 20, 21, 22, 22, 23, 24, 25, 26, 27, 28, 29, 30,
 	31, 32,
 ];
 
+/// Packed configuration column DEFAULT_VALUE_STRINGS.
 const DEFAULT_VALUE_STRINGS:&[&'static str] = &[
 	"{\"editor.lineNumbers\":\"off\",\"editor.tabSize\":2}",
 	"{\"editor.insertSpaces\":true,\"editor.tabSize\":2,\"editor.autoIndent\":\"advanced\",\"editor.unicodeHighlight.ambiguousCharacters\":false,\"editor.unicodeHighlight.invisibleCharacters\":false,\"diffEditor.ignoreTrimWhitespace\":false,\"editor.wordWrap\":\"on\",\"editor.quickSuggestions\":{\"comments\":\"off\",\"strings\":\"on\",\"other\":\"on\"},\"editor.wordBasedSuggestions\":\"off\"}",
@@ -2901,12 +2919,14 @@ const DEFAULT_VALUE_STRINGS:&[&'static str] = &[
 	"{\"*.copilotmd\":\"vscode.markdown.preview.editor\"}",
 ];
 
+/// Packed configuration column DEFAULT_VALUE.
 const DEFAULT_VALUE:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 2, 8, 9, 10, 5, 5, 1, 2,
 	4, 11, 11, 12, 5, 10, 13, 14, 1, 3, 12, 5, 15, 16, 1, 11,
 	17, 18,
 ];
 
+/// Packed configuration column DEFAULT_EXTENSION_STRINGS.
 const DEFAULT_EXTENSION_STRINGS:&[&'static str] = &[
 	"vscode.vscode-api-tests",
 	"vscode.prompt",
@@ -2934,6 +2954,7 @@ const DEFAULT_EXTENSION_STRINGS:&[&'static str] = &[
 	"GitHub.copilot-chat",
 ];
 
+/// Packed configuration column DEFAULT_EXTENSION.
 const DEFAULT_EXTENSION:&[u16] = &[
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 11, 1, 12,
 	13, 14, 14, 15, 5, 16, 17, 18, 1, 19, 20, 5, 21, 22, 1, 14,

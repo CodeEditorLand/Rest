@@ -8,8 +8,9 @@
 //!   the tables in `Target/Knowledge.redb` and returns the number of rows
 //!   published. No JSON fact file is written.
 //! - `Emit_Mountain(<API>, <Dts>) -> Result<(), String>`: renders the typed
-//!   compile-time Rust projection of the `vscode-api` rows and the
-//!   `vscode.d.ts` inventory/surface pairs into
+//!   compile-time Rust projection of the `vscode-api` rows (packed into a
+//!   shared string pool, index columns and a const `Build_Rows` builder) and
+//!   the `vscode.d.ts` inventory/surface pairs into
 //!   `Element/Mountain/Configuration/Generated/Fact/{VSCodeAPI,VSCodeDts}.rs`
 //!   through `Hosted::File::WriteChanged`.
 //! - `MUST` refuse a duplicate protocol method or schema method key naming the
@@ -621,7 +622,7 @@ fn Byte_Intern(Pool:&mut Vec<&str>, Value:&str) -> u8 {
 
 /// Append one string array declaration.
 fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
-	Out.push_str(&format!("const {}:&[&'static str] = &[\n", Name));
+	Out.push_str(&format!("/// Packed vscode API column {Name}.\nconst {}:&[&'static str] = &[\n", Name));
 
 	for Value in Values {
 		Out.push_str(&format!("\t{},\n", Literal(Value)));
@@ -632,7 +633,7 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
 
 /// Append one `u16` column declaration, sixteen values per line.
 fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-	Out.push_str(&format!("const {}:&[u16] = &[\n", Name));
+	Out.push_str(&format!("/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n"));
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
@@ -645,7 +646,7 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 
 /// Append one `u8` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	Out.push_str(&format!("const {}:&[u8] = &[\n", Name));
+	Out.push_str(&format!("/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n"));
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

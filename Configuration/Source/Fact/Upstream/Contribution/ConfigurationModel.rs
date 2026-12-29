@@ -16,7 +16,8 @@
 //! - `Canonical(&Model) -> String`: deterministic text hashed into `Digest`.
 //! - `Render(&Model) -> String`: emits one Rust artifact with a provenance
 //!   header, schema tag, digest and `'static` tables (`PROPERTIES`,
-//!   `DEFAULTS`).
+//!   `DEFAULTS`) decoded from direct key arrays, shared string pools and index
+//!   columns by const builders.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
@@ -673,7 +674,7 @@ fn Byte_Intern(Pool:&mut Vec<String>, Value:&str) -> u8 {
 
 /// Append one string array declaration.
 fn Push_Strings(Out:&mut String, Name:&str, Values:&[String]) {
-	let _ = writeln!(Out, "const {}:&[&'static str] = &[", Name);
+	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {}:&[&'static str] = &[", Name);
 
 	for Value in Values {
 		let _ = writeln!(Out, "\t{},", Rust_Str(Value));
@@ -684,7 +685,7 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[String]) {
 
 /// Append one `u16` column declaration, sixteen values per line.
 fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-	let _ = writeln!(Out, "const {}:&[u16] = &[", Name);
+	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {Name}:&[u16] = &[");
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
@@ -697,7 +698,7 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 
 /// Append one `u8` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	let _ = writeln!(Out, "const {}:&[u8] = &[", Name);
+	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {Name}:&[u8] = &[");
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
@@ -842,7 +843,7 @@ pub fn Render(Model:&Model) -> String {
 
 	Enum_Start.push(Enum_Item_Column.len() as u16);
 
-	let _ = writeln!(Out, "const PROPERTY_KEYS:&[&'static str] = &[");
+	let _ = writeln!(Out, "/// Packed configuration column PROPERTY_KEYS.\nconst PROPERTY_KEYS:&[&'static str] = &[");
 
 	Out.push_str(&Keys);
 
@@ -884,11 +885,11 @@ pub fn Render(Model:&Model) -> String {
 
 	let _ = writeln!(Out, "const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n");
 
-	let _ = writeln!(Out, "const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {{\n\tlet Code = Column[Index];\n\n\tif Code == 0 {{\n\t\tNone\n\t}} else {{\n\t\tSome(Pool[Code as usize])\n\t}}\n}}\n");
+	let _ = writeln!(Out, "const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {{\n\tif Column[Index] == 0 {{\n\t\tNone\n\t}} else {{\n\t\tSome(Pool[Column[Index] as usize])\n\t}}\n}}\n");
 
 	let _ = writeln!(Out, "const fn Build_Enum_Items() -> [&'static str; {}] {{\n\tlet mut Out:[&'static str; {}] = [\"\"; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = PROPERTY_ENUM_STRINGS[PROPERTY_ENUM_ITEM[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n", Enum_Item_Count, Enum_Item_Count, Enum_Item_Count, Enum_Item_Count);
 
-	let _ = writeln!(Out, "const PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n");
+	let _ = writeln!(Out, "/// Packed configuration column PROPERTY_ENUM_ITEMS.\nconst PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n");
 
 	let _ = writeln!(Out, "const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\t&PROPERTY_ENUM_ITEMS[PROPERTY_ENUM_START[Index] as usize..PROPERTY_ENUM_START[Index + 1] as usize]\n}}\n");
 
