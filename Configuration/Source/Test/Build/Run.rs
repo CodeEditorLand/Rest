@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Target>, <Dependency>, <Out_Dir>, <Source_Dir>, <Config>) ->
+//! - `Fn(<Target>, <Dependency>, <Out_Directory>, <Source_Dir>, <Config>) ->
 //!   anyhow::Result<Summary>`: reads the selection from `Test::Gate::Roots::Fn`
 //!   (`LandTestRoots`: explicit roots, default `vs/base/test/common`, or the
 //!   full-suite selector `all`/`unit`), resolves it against the pinned upstream
@@ -43,7 +43,7 @@
 //!   It returns the typed `Summary`; it never executes a test.
 //! - `Fn_With(..., <Selected>)`: the same program with an explicit root
 //!   selection, for tests and callers that already resolved the selector.
-//! - `MUST` write only below `<Target>` (`<Target>/<Out_Dir>`, `<Target>/src`,
+//! - `MUST` write only below `<Target>` (`<Target>/<Out_Directory>`, `<Target>/src`,
 //!   `<Target>/test-runtime`, `<Target>/test-runtime.json`,
 //!   `<Target>/extensions/<extension>/out/...`,
 //!   `<Target>/extensions/vscode-api-tests/...`, `<Target>/test/**`) so
@@ -75,7 +75,7 @@ pub fn Fn(
 
 	Dependency:&str,
 
-	Out_Dir:&str,
+	Out_Directory:&str,
 
 	Source_Dir:&str,
 
@@ -83,7 +83,7 @@ pub fn Fn(
 ) -> anyhow::Result<super::Summary::Summary> {
 	let Selected = crate::Test::Gate::Roots::Fn()?;
 
-	Fn_With(Target, Dependency, Out_Dir, Source_Dir, Config, &Selected)
+	Fn_With(Target, Dependency, Out_Directory, Source_Dir, Config, &Selected)
 }
 
 /// Build with an explicit root selection (no process-environment read).
@@ -92,7 +92,7 @@ pub fn Fn_With(
 
 	Dependency:&str,
 
-	Out_Dir:&str,
+	Out_Directory:&str,
 
 	Source_Dir:&str,
 
@@ -100,7 +100,7 @@ pub fn Fn_With(
 
 	Selected:&[String],
 ) -> anyhow::Result<super::Summary::Summary> {
-	let Out = crate::Join!(Target, Out_Dir);
+	let Out = crate::Join!(Target, Out_Directory);
 
 	let Source = crate::Join!(Dependency, Source_Dir);
 

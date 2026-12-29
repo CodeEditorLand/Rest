@@ -6,7 +6,7 @@
 //!   normalized entry paths and entry names, every bundler option and define,
 //!   the raw output destination and the Rolldown identity. Computed before
 //!   `Options` is consumed by `Bundler::new`.
-//! - `Identity(Base, CWD, Out_Dir, File) -> String`: mixes Rolldown's
+//! - `Identity(Base, CWD, Out_Directory, File) -> String`: mixes Rolldown's
 //!   normalized working directory, output directory and output file into the
 //!   base identity. Any change to the entry list, entry names, options,
 //!   defines, output layout, Rolldown sources/lockfile or Rest's bundler
@@ -577,7 +577,7 @@ pub(crate) fn Identity(
 
 	CWD:&Path,
 
-	Out_Dir:&str,
+	Out_Directory:&str,
 
 	File:Option<&str>,
 ) -> String {
@@ -591,7 +591,7 @@ pub(crate) fn Identity(
 		&Hosted::Path::Slash::Fn(&CWD.to_string_lossy()),
 	);
 
-	Field(&mut Material, "normalized-out-dir", Out_Dir);
+	Field(&mut Material, "normalized-out-dir", Out_Directory);
 
 	Field(&mut Material, "normalized-file", File.unwrap_or(""));
 

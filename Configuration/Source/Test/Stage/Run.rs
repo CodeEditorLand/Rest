@@ -8,7 +8,7 @@
 //!   Tokio's blocking pool through `tokio::task::spawn_blocking`; a worker
 //!   panic is surfaced as an `Err`, and every leaf's typed `anyhow::Result`
 //!   outcome is returned unchanged.
-//! - `Test::Build::Run::Fn(<Target>, <Dependency>, <Out_Dir>, <Source_Dir>,
+//! - `Test::Build::Run::Fn(<Target>, <Dependency>, <Out_Directory>, <Source_Dir>,
 //!   <Config>)` is the one owner of the stage body: it resolves the selection
 //!   (`Test::Gate::Roots::Fn`: `LandTestRoots` explicit roots, default
 //!   `vs/base/test/common`, or the full-suite selector `all`/`unit`), expands
@@ -84,14 +84,14 @@ fn Blocking(
 
 	Dependency:&str,
 
-	Out_Dir:&str,
+	Out_Directory:&str,
 
 	Source_Dir:&str,
 
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
 	crate::Test::Build::Run::Fn(
-		Target, Dependency, Out_Dir, Source_Dir, Config,
+		Target, Dependency, Out_Directory, Source_Dir, Config,
 	)?;
 
 	Ok(())
