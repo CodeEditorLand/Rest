@@ -104,7 +104,7 @@ const FakeVSCode = {
 	},
 };
 
-class FakeUriEventHandler {
+class FakeURIEventHandler {
 	constructor() {
 		this.Disposed = false;
 	}
@@ -114,22 +114,22 @@ class FakeUriEventHandler {
 }
 
 class FakeGitHubSessionEngine {
-	constructor(Context, UriHandler) {
+	constructor(Context, URIHandler) {
 		this.Context = Context;
-		this.UriHandler = UriHandler;
+		this.URIHandler = URIHandler;
 		Calls.engines.push(this);
 	}
 	dispose() {}
 }
 
 class FakeGitHubEnterpriseAuthenticationProvider {
-	constructor(Context, UriHandler) {
+	constructor(Context, URIHandler) {
 		this.Context = Context;
-		this.UriHandler = UriHandler;
+		this.URIHandler = URIHandler;
 		Calls.enterpriseProviders.push(this);
 	}
-	async update(Uris, Options) {
-		Calls.enterpriseUpdates.push({ Options, Uris });
+	async update(URIs, Options) {
+		Calls.enterpriseUpdates.push({ Options, URIs });
 	}
 	dispose() {}
 }
@@ -147,7 +147,7 @@ const Fakes = {
 	},
 	"./github.js": {
 		GitHubSessionEngine: FakeGitHubSessionEngine,
-		UriEventHandler: FakeUriEventHandler,
+		UriEventHandler: FakeURIEventHandler,
 	},
 	"./githubEnterprise.js": {
 		GitHubEnterpriseAuthenticationProvider:
@@ -196,13 +196,13 @@ try {
 
 	Check("wires the engine, URI handler and enterprise provider", () => {
 		assert.equal(Calls.engines.length, 1);
-		assert.ok(Calls.engines[0].UriHandler instanceof FakeUriEventHandler);
+		assert.ok(Calls.engines[0].URIHandler instanceof FakeURIEventHandler);
 		assert.equal(Calls.uriHandlers.length, 1);
-		assert.equal(Calls.uriHandlers[0], Calls.engines[0].UriHandler);
+		assert.equal(Calls.uriHandlers[0], Calls.engines[0].URIHandler);
 		assert.equal(Calls.enterpriseProviders.length, 1);
 		assert.equal(
-			Calls.enterpriseProviders[0].UriHandler,
-			Calls.engines[0].UriHandler,
+			Calls.enterpriseProviders[0].URIHandler,
+			Calls.engines[0].URIHandler,
 		);
 		// uri handler, its registration, engine, provider registration,
 		// enterprise provider, two configuration listeners and the trust
@@ -212,7 +212,7 @@ try {
 
 	Check("initializes enterprise configuration with the trusted URIs", () => {
 		assert.equal(Calls.enterpriseUpdates.length, 1);
-		assert.deepEqual(Calls.enterpriseUpdates[0].Uris, []);
+		assert.deepEqual(Calls.enterpriseUpdates[0].URIs, []);
 		assert.equal(Calls.enterpriseUpdates[0].Options.legacyUri, undefined);
 		assert.equal(Calls.showErrorMessage.length, 0);
 	});

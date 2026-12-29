@@ -29,8 +29,8 @@ const Sheets = [
 	],
 ];
 
-function stripComments(Css) {
-	return Css.replace(/\/\*[\s\S]*?\*\//g, "");
+function stripComments(CSS) {
+	return CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
 for (const [Name, Marker, GatedSelector] of Sheets) {
@@ -48,8 +48,8 @@ for (const [Name, Marker, GatedSelector] of Sheets) {
 		`${Name} keeps the runtime-gated selector ${GatedSelector}`,
 	);
 
-	const Css = stripComments(Text);
-	const SelectorBlocks = [...Css.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(
+	const CSS = stripComments(Text);
+	const SelectorBlocks = [...CSS.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(
 		(Match) => Match[1].trim(),
 	);
 
@@ -67,12 +67,12 @@ for (const [Name, Marker, GatedSelector] of Sheets) {
 	}
 
 	assert.ok(
-		!Css.includes("html.land-runtime *"),
+		!CSS.includes("html.land-runtime *"),
 		`${Name} does not apply a blanket reset to every runtime element`,
 	);
 
 	assert.ok(
-		!/^\s*(\.monaco-editor|\.xterm|\.terminal-)/m.test(Css),
+		!/^\s*(\.monaco-editor|\.xterm|\.terminal-)/m.test(CSS),
 		`${Name} carries no ungated product selector`,
 	);
 }
