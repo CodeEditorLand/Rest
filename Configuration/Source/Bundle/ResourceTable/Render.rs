@@ -42,15 +42,17 @@ pub fn Rust(Table:&Table) -> String {
 		 unused_imports)]\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const SCHEMA:&str = {};\n\n",
 		Constant::Quote(super::Model::SCHEMA)
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const DIGEST:&str = {};\n\n",
 		Constant::Quote(&Table.Digest)
-	));
+	);
 
 	Out.push_str(
 		"#[derive(Debug, Clone, Copy)]\npub struct Row {\n\tpub Host:&'static \
@@ -64,7 +66,8 @@ pub fn Rust(Table:&Table) -> String {
 	Out.push_str("pub const ROWS:&[Row] = &[\n");
 
 	for Row in &Table.Rows {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\tRow {{ Host:{}, Source:{}, Variant:{}, Destination:{}, \
 			 Mode:{}, Kind:{}, MIME:{}, Route:{}, Bytes:{}, SHA256:{} }},\n",
 			Constant::Quote(&Row.Host),
@@ -81,7 +84,7 @@ pub fn Rust(Table:&Table) -> String {
 
 				None => String::from("None"),
 			}
-		));
+		);
 	}
 
 	Out.push_str("];\n");
@@ -91,26 +94,29 @@ pub fn Rust(Table:&Table) -> String {
 
 		match Row.Mode {
 			Mode::Include_Bytes => {
-				Out.push_str(&format!(
+				let _ = write!(
+					Out,
 					"\npub const {Name}:&[u8] = include_bytes!(concat!(env!(\
 					 \"CARGO_MANIFEST_DIR\"), \"/\", {}));\n",
 					Constant::Quote(&Row.Source)
-				));
+				);
 			},
 
 			Mode::Include_String => {
-				Out.push_str(&format!(
+				let _ = write!(
+					Out,
 					"\npub const {Name}:&str = include_str!(concat!(env!(\
 					 \"CARGO_MANIFEST_DIR\"), \"/\", {}));\n",
 					Constant::Quote(&Row.Source)
-				));
+				);
 			},
 
 			Mode::Constant => {
-				Out.push_str(&format!(
+				let _ = write!(
+					Out,
 					"\npub const {Name}:&str = {};\n",
 					Constant::Quote(&Row.Destination)
-				));
+				);
 			},
 
 			Mode::Disk | Mode::Embed => {},
@@ -139,10 +145,11 @@ pub mod Runtime {
 		for Host in super::super::Collect::Hosts() {
 			let Table = super::super::Collect::From_Host(&Host);
 
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"pub mod {} {{\n",
 				super::Constant::Module(&Host)
-			));
+			);
 
 			for Row in &Table.Rows {
 				let Name = super::Constant::Alias(&Row.Destination)
@@ -151,10 +158,11 @@ pub mod Runtime {
 						super::Constant::Name("", &Row.Destination)
 					});
 
-				Out.push_str(&format!(
+				let _ = write!(
+					Out,
 					"\tpub const {Name}:&str = {};\n",
 					super::Constant::Quote(&Row.Destination)
-				));
+				);
 			}
 
 			if Table.Rows.iter().any(|Row| {
@@ -183,10 +191,11 @@ pub mod Runtime {
 				.map(String::from)
 				.unwrap_or_else(|| super::Constant::Name("", &Row.Destination));
 
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"\tpub const {Name}:&str = {};\n",
 				super::Constant::Quote(&Row.Destination)
-			));
+			);
 		}
 
 		Out.push_str("}\n\n");
@@ -198,13 +207,14 @@ pub mod Runtime {
 		Out.push_str("pub const ROWS:&[(&str, &str, &str, &str)] = &[\n");
 
 		for Row in &super::super::Collect::From_Hosts().Rows {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"\t({}, {}, {}, {}),\n",
 				super::Constant::Quote(&Row.Host),
 				super::Constant::Quote(&Row.Source),
 				super::Constant::Quote(&Row.Destination),
 				super::Constant::Quote(Row.Mode.As_Str())
-			));
+			);
 		}
 
 		Out.push_str("];\n");
@@ -212,6 +222,8 @@ pub mod Runtime {
 		Out
 	}
 }
+
+use std::fmt::Write as _;
 
 use super::{
 	Constant,

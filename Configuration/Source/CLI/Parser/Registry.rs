@@ -1105,10 +1105,11 @@ fn Bash() -> String {
 
 	Buffer.push_str("\tif [ \"$COMP_CWORD\" -eq 1 ]; then\n");
 
-	Buffer.push_str(&format!(
+	let _ = write!(
+		Buffer,
 		"\t\tCOMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") )\n",
 		Verb_Words()
-	));
+	);
 
 	Buffer.push_str("\t\treturn 0\n");
 
@@ -1121,11 +1122,12 @@ fn Bash() -> String {
 	Buffer.push_str("\tcase \"$verb\" in\n");
 
 	for Verb in Verbs() {
-		Buffer.push_str(&format!(
+		let _ = write!(
+			Buffer,
 			"\t\t{}) flags=\"{}\" ;;\n",
 			Verb.Name,
 			Flag_Words(Verb)
-		));
+		);
 	}
 
 	Buffer.push_str("\tesac\n");
@@ -1138,7 +1140,8 @@ fn Bash() -> String {
 				continue;
 			}
 
-			Buffer.push_str(&format!(
+			let _ = write!(
+				Buffer,
 				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") ); return 0 ;;\n",
 
 				Verb.Name,
@@ -1146,7 +1149,7 @@ fn Bash() -> String {
 				Each.Flag.Name,
 
 				Each.Flag.Values.join(" ")
-			));
+			);
 		}
 	}
 
@@ -1175,10 +1178,11 @@ fn Zsh() -> String {
 
 	Buffer.push_str("\tlocal -a verbs flags\n");
 
-	Buffer.push_str(&format!(
+	let _ = write!(
+		Buffer,
 		"\tverbs=({})\n",
 		Verbs().iter().map(|Each| Each.Name).collect::<Vec<_>>().join(" ")
-	));
+	);
 
 	Buffer.push_str("\tif (( CURRENT == 2 )); then\n");
 
@@ -1193,11 +1197,12 @@ fn Zsh() -> String {
 	Buffer.push_str("\tcase $verb in\n");
 
 	for Verb in Verbs() {
-		Buffer.push_str(&format!(
+		let _ = write!(
+			Buffer,
 			"\t\t{}) flags=({}) ;;\n",
 			Verb.Name,
 			Flag_Words(Verb)
-		));
+		);
 	}
 
 	Buffer.push_str("\tesac\n");
@@ -1210,13 +1215,14 @@ fn Zsh() -> String {
 				continue;
 			}
 
-			Buffer.push_str(&format!(
+			let _ = write!(
+				Buffer,
 				"\t\t{}:--{}) _values '{}' {} ;;\n",
 				Verb.Name,
 				Each.Flag.Name,
 				Each.Flag.Name.to_ascii_lowercase(),
 				Each.Flag.Values.join(" ")
-			));
+			);
 		}
 	}
 
@@ -1247,14 +1253,15 @@ fn PowerShell() -> String {
 
 	Buffer.push_str("\tif ($tokens.Count -le 2) {\n");
 
-	Buffer.push_str(&format!(
+	let _ = write!(
+		Buffer,
 		"\t\t$candidates = @({})\n",
 		Verbs()
 			.iter()
 			.map(|Each| format!("'{}'", Each.Name))
 			.collect::<Vec<_>>()
 			.join(", ")
-	));
+	);
 
 	Buffer.push_str("\t} else {\n");
 
@@ -1263,7 +1270,8 @@ fn PowerShell() -> String {
 	Buffer.push_str("\t\tswitch ($verb) {\n");
 
 	for Verb in Verbs() {
-		Buffer.push_str(&format!(
+		let _ = write!(
+			Buffer,
 			"\t\t\t'{}' {{ $candidates = @({}) }}\n",
 			Verb.Name,
 			Verb.Flags
@@ -1271,7 +1279,7 @@ fn PowerShell() -> String {
 				.map(|Each| format!("'--{}'", Each.Flag.Name))
 				.collect::<Vec<_>>()
 				.join(", ")
-		));
+		);
 	}
 
 	Buffer.push_str("\t\t\tdefault { $candidates = @() }\n");
@@ -1604,3 +1612,5 @@ mod Tests {
 		assert_eq!(Complete("Bundle", "--For"), vec![String::from("--Format")]);
 	}
 }
+
+use std::fmt::Write as _;

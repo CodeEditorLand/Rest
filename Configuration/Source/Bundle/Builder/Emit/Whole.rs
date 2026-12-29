@@ -123,7 +123,7 @@ impl Struct {
 
 		let SourceMapPath = match &Map {
 			Some(JSON) => {
-				All.push_str(&format!("//# sourceMappingURL={Name}.map\n"));
+				let _ = write!(All, "//# sourceMappingURL={Name}.map\n");
 
 				let Map_Path = format!("{}.map", Destination.display());
 
@@ -153,6 +153,8 @@ mod Concatenate;
 
 #[cfg(test)]
 mod Tests;
+
+use std::fmt::Write as _;
 
 use std::path::Path;
 
