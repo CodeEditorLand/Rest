@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Contract::Command::Type>, String>`:
-//!   reads the `commands` rows through the typed `Store::Contract::Command::Read`
-//!   family reader from `Knowledge.redb`; never from a generated JSON table.
+//!   reads the `commands` rows through the typed
+//!   `Store::Contract::Command::Read` family reader from `Knowledge.redb`;
+//!   never from a generated JSON table.
 //!
 //! ## Limits
 //!

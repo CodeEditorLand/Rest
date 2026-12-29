@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Contract::Proxy::Type>, String>`: reads
-//!   the `proxies` rows through the typed `Store::Contract::Proxy::Read`
-//!   family reader from `Knowledge.redb`; never from a generated JSON table.
+//!   the `proxies` rows through the typed `Store::Contract::Proxy::Read` family
+//!   reader from `Knowledge.redb`; never from a generated JSON table.
 //!
 //! ## Limits
 //!

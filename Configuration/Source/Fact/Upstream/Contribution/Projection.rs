@@ -28,10 +28,10 @@
 //!   `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>` builds those typed rows,
 //!   keyed `<Table>/<Index>`.
-//! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`:
-//!   reads the typed `Command`/`Menu`/`Keybinding` rows from the shared redb
-//!   store at `StorePath` (no staged JSON fact tables), derives once, writes
-//!   both typed artifacts only when their bytes changed, and returns 1.
+//! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`: reads the
+//!   typed `Command`/`Menu`/`Keybinding` rows from the shared redb store at
+//!   `StorePath` (no staged JSON fact tables), derives once, writes both typed
+//!   artifacts only when their bytes changed, and returns 1.
 //! - `Check(StorePath, &Contributions, Rust_Committed, TypeScript_Committed)`:
 //!   re-derives from the same typed store rows and refuses a stale Rust or
 //!   TypeScript artifact without writing anything.

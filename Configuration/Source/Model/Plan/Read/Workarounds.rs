@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Workflow::Workaround::Type>, String>`:
-//!   reads the `workarounds` rows through the typed `Store::Workflow::Workaround::Read`
-//!   family reader from `Knowledge.redb`; never from a generated JSON table.
+//!   reads the `workarounds` rows through the typed
+//!   `Store::Workflow::Workaround::Read` family reader from `Knowledge.redb`;
+//!   never from a generated JSON table.
 //!
 //! ## Limits
 //!

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Contract::Channel::Type>, String>`:
-//!   reads the `channels` rows through the typed `Store::Contract::Channel::Read`
-//!   family reader from `Knowledge.redb`; never from a generated JSON table.
+//!   reads the `channels` rows through the typed
+//!   `Store::Contract::Channel::Read` family reader from `Knowledge.redb`;
+//!   never from a generated JSON table.
 //!
 //! ## Limits
 //!

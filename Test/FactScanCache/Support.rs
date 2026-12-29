@@ -97,6 +97,7 @@ impl Scratch {
 	/// disabled, global pool.
 	pub fn Config(
 		&self,
+
 		Enabled:bool,
 	) -> Hosted::FactScan::Configuration::Struct {
 		Hosted::FactScan::Configuration::Struct {
@@ -128,6 +129,7 @@ impl Scratch {
 	/// Run the scan with the default kinds and return the outcome snapshot.
 	pub fn Snapshot(
 		&self,
+
 		Config:&Hosted::FactScan::Configuration::Struct,
 	) -> String {
 		let Kinds = Defaults::Fn();

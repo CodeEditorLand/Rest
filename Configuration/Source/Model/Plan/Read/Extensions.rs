@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>) -> Result<Vec<Store::Interface::Extension::Type>, String>`:
-//!   reads the `extensions` rows through the typed `Store::Interface::Extension::Read`
-//!   family reader from `Knowledge.redb`; never from a generated JSON table.
+//!   reads the `extensions` rows through the typed
+//!   `Store::Interface::Extension::Read` family reader from `Knowledge.redb`;
+//!   never from a generated JSON table.
 //!
 //! ## Limits
 //!
