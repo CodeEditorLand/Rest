@@ -125,7 +125,7 @@ node Element/Rest/Test/Upstream/Automate.mjs --electron-oracle --browser `
 
 # Stage + Node lane only (first run owner: upstream-test-runner).
 node Element/Rest/Test/Upstream/Automate.mjs --node --variant Full --jobs 4 `
-  --report-directory C:\Users\Nikola\Developer\Application\CodeEditorLand\.notes\build-matrix\inspections\upstream-test-runner-artifacts\automation
+  --report-directory Target/tmp/land-test/reports/node-lane
 ```
 
 Outputs under `<repo>/Target/tmp/land-test/automation/<UTC timestamp>/` (or

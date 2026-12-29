@@ -27,8 +27,9 @@
  * - `Is_Main_Module(ScriptPath, ModuleURL) -> boolean`: whether `ScriptPath`
  *   names this module, comparing `realpathSync.native` results so a junction
  *   or symlink spelling of the package (`process.argv[1]` keeps the launcher's
- *   spelling, e.g. `C:\Users\...\.notes\...`) still matches the resolved
- *   `import.meta.url` (`file:///D:/...`). Windows comparisons fold case.
+ *   spelling, e.g. a directory junction on another drive) still matches the
+ *   resolved `import.meta.url` (the physical `file://` URL). Windows
+ *   comparisons fold case.
  * - `Is_Main() -> boolean`: `import.meta.main` when the Node runtime provides
  *   it (Node >= 22.18 / 24.2, including the bundled Node 24.24), otherwise
  *   `Is_Main_Module()`.
@@ -87,7 +88,8 @@ export const Resolve_Server_Arguments = (
  * `process.argv[1]` keeps the spelling the launcher used; `import.meta.url`
  * is the physical path the ESM loader resolved. Exact string equality between
  * the two fails whenever the package is reached through a junction (for
- * example `.notes` under `C:\Users\...` pointing at `D:\...`).
+ * example a launcher directory junction pointing at the physical package
+ * directory).
  */
 export const Is_Main_Module = (
 	ScriptPath = process.argv[1],

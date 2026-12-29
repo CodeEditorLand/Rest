@@ -8,9 +8,9 @@
  *
  * The spawn tests copy the entry as `serve.js` beside a stub `out/server-main.js`
  * that starts an HTTP server, then launch it as main through a directory
- * symlink (or Windows junction when symlink creation is not permitted) - the
- * `.notes`/`C:\Users\...` layout where `process.argv[1]` keeps the link
- * spelling while `import.meta.url` is the real path. Set `LAND_SERVE_GENERATED` to run
+ * symlink (or Windows junction when symlink creation is not permitted) - a
+ * linked layout where `process.argv[1]` keeps the link spelling while
+ * `import.meta.url` is the real path. Set `LAND_SERVE_GENERATED` to run
  * the same main/import checks against a built `serve.js`; when unset the repo
  * `Element/Rest/Target/Microsoft/VSCode/serve.js` is used when present.
  */
@@ -109,7 +109,7 @@ function CreateAlias(Real) {
 		`land-serve-alias-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
 	);
 
-	// Prefer a real directory symlink (the `C:\Users\...` -> `D:\...` shape);
+	// Prefer a real directory symlink (the cross-drive link shape);
 	// fall back to a Windows junction when symlink creation is not permitted.
 	for (const Type of process.platform === "win32"
 		? ["dir", "junction"]
