@@ -221,21 +221,21 @@ pub fn Fn() {
 		"ESM text inside a template literal is not static ESM syntax"
 	);
 
-	let Api_Test =
+	let API_Test =
 		std::fs::read_to_string(Target.join(
 			"extensions/vscode-api-tests/out/singlefolder-tests/a.test.js",
 		))
 		.expect("compiled api test");
 
 	assert!(
-		Api_Test.starts_with("\"use strict\";\n"),
+		API_Test.starts_with("\"use strict\";\n"),
 		"the API test begins with the strict directive"
 	);
 
 	assert!(
-		Api_Test.contains("require(\"../utils.js\")")
-			|| Api_Test.contains("require('../utils.js')"),
-		"a shared vscode-api-tests helper is required internally: {Api_Test}"
+		API_Test.contains("require(\"../utils.js\")")
+			|| API_Test.contains("require('../utils.js')"),
+		"a shared vscode-api-tests helper is required internally: {API_Test}"
 	);
 
 	assert_eq!(
@@ -362,7 +362,7 @@ pub fn Fn() {
 
 	assert_eq!(Git_Suite["workspace"], serde_json::Value::Null);
 
-	let Api_Suite = Extensions["suites"]
+	let API_Suite = Extensions["suites"]
 		.as_array()
 		.expect("extension suites")
 		.iter()
@@ -370,13 +370,13 @@ pub fn Fn() {
 		.expect("api suite row");
 
 	assert_eq!(
-		Api_Suite["workspace"],
+		API_Suite["workspace"],
 		"extensions/vscode-api-tests/testWorkspace"
 	);
 
-	assert_eq!(Api_Suite["tests"], 2);
+	assert_eq!(API_Suite["tests"], 2);
 
-	assert_eq!(Api_Suite["helpers"], 1);
+	assert_eq!(API_Suite["helpers"], 1);
 
 	let Typescript_Suite = Extensions["suites"]
 		.as_array()

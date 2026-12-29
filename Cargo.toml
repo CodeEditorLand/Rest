@@ -41,7 +41,7 @@ targets = [
 workspace = true
 
 [lib]
-# Library consumers (Maintain, Mountain's build script, Water) link the rlib;
+# Library consumers (Maintain, Mountain's build script) link the rlib;
 # the CLI ships as the `Rest` binary and no artifact or script consumes a
 # staticlib/cdylib, so building them only adds dead codegen and link work.
 crate-type = ["rlib"]

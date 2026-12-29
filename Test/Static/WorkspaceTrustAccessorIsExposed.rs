@@ -23,7 +23,7 @@ pub fn Fn() {
 	// The exposed interface is the upstream owner; the method Sky calls must
 	// exist there (no parallel implementation).
 	let Upstream = include_str!(
-		"../../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/workspace/common/workspaceTrust.ts"
+		"../../../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/workspace/common/workspaceTrust.ts"
 	);
 
 	assert!(

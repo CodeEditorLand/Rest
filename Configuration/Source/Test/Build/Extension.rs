@@ -947,13 +947,13 @@ fn Output_Relative(Relative:&str) -> Option<String> {
 fn Clean(Target:&str) -> anyhow::Result<()> {
 	let Target_Path = Path::new(Target);
 
-	let Api = Target_Path.join("extensions/vscode-api-tests");
+	let API = Target_Path.join("extensions/vscode-api-tests");
 
-	if Api.is_dir() {
-		std::fs::remove_dir_all(&Api).map_err(|Cause| {
+	if API.is_dir() {
+		std::fs::remove_dir_all(&API).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot remove stale {}: {Cause}",
-				Api.display()
+				API.display()
 			)
 		})?;
 	}

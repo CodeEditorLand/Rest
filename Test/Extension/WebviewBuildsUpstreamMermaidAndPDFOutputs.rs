@@ -279,14 +279,14 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 		Stylesheet.display()
 	);
 
-	let Css = std::fs::read_to_string(&Stylesheet)
+	let CSS = std::fs::read_to_string(&Stylesheet)
 		.expect("read pdf preview stylesheet");
 
-	let Viewer = Css.find("--button-primary-bg-color").unwrap_or_else(|| {
+	let Viewer = CSS.find("--button-primary-bg-color").unwrap_or_else(|| {
 		panic!("the pdf.js viewer stylesheet must be part of index.css")
 	});
 
-	let Preview = Css.find("#pageError:empty").unwrap_or_else(|| {
+	let Preview = CSS.find("#pageError:empty").unwrap_or_else(|| {
 		panic!("the pdf-preview index.css rules must be part of index.css")
 	});
 
@@ -296,12 +296,12 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 	);
 
 	assert!(
-		Css.contains("images/loading-icon.gif"),
+		CSS.contains("images/loading-icon.gif"),
 		"the viewer stylesheet must keep its relative image URLs"
 	);
 
 	assert!(
-		!Css.contains("@import"),
+		!CSS.contains("@import"),
 		"the combined stylesheet must not leave an @import behind"
 	);
 

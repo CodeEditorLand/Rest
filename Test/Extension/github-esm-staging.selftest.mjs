@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const Here = path.dirname(fileURLToPath(import.meta.url));
 const Land = path.resolve(Here, "../../../..");
 const Rest = path.join(Land, "Element/Rest");
-const UpstreamGithub = path.join(
+const UpstreamGitHub = path.join(
 	Land,
 	"Dependency/Microsoft/Dependency/Editor/extensions/github",
 );
@@ -43,7 +43,7 @@ async function CheckAsync(Name, Function) {
 
 Check("pinned github manifest is an ESM package with telemetry 1.x", () => {
 	const Manifest = JSON.parse(
-		fs.readFileSync(path.join(UpstreamGithub, "package.json"), "utf8"),
+		fs.readFileSync(path.join(UpstreamGitHub, "package.json"), "utf8"),
 	);
 	assert.equal(Manifest.type, "module");
 	assert.equal(Manifest.main, "./out/extension.js");
@@ -66,11 +66,11 @@ Check("pinned github manifest is an ESM package with telemetry 1.x", () => {
 
 Check("pinned github sources use named telemetry and createRequire", () => {
 	assert.match(
-		fs.readFileSync(path.join(UpstreamGithub, "src/auth.ts"), "utf8"),
+		fs.readFileSync(path.join(UpstreamGitHub, "src/auth.ts"), "utf8"),
 		/createRequire\(import\.meta\.url\)\('@vscode\/internal-github'\)/,
 	);
 	assert.match(
-		fs.readFileSync(path.join(UpstreamGithub, "src/extension.ts"), "utf8"),
+		fs.readFileSync(path.join(UpstreamGitHub, "src/extension.ts"), "utf8"),
 		/import \{ TelemetryReporter \} from '@vscode\/extension-telemetry';/,
 	);
 });
@@ -190,7 +190,7 @@ try {
 			'const internal = createRequire(import.meta.url)("@vscode/internal-github");',
 			"export const Reporter = TelemetryReporter;",
 			"export const Internal = internal;",
-			"export const Url = import.meta.url;",
+			"export const URL = import.meta.url;",
 			"",
 		].join("\n"),
 	);
@@ -236,7 +236,7 @@ try {
 				assert.equal(new Loaded.Reporter("key").key, "key");
 				assert.equal(Loaded.Internal, FakeGitHub);
 				assert.match(
-					Loaded.Url,
+					Loaded.URL,
 					/\/extensions\/github\/out\/extension\.js$/,
 				);
 			},

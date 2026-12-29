@@ -504,13 +504,13 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 		}
 	}
 
-	let Codicon_Css = std::fs::read_to_string(&Stylesheet)
+	let Codicon_CSS = std::fs::read_to_string(&Stylesheet)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Stylesheet.display()))?;
 
 	let Codicon_Font = std::fs::read(&Font)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Font.display()))?;
 
-	let Inlined = Inline_Codicon_Font(&Codicon_Css, &Codicon_Font);
+	let Inlined = Inline_Codicon_Font(&Codicon_CSS, &Codicon_Font);
 
 	let Output = Directory.join(MERMAID_OUTPUT);
 
@@ -527,10 +527,10 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 
 	let Diagram = Directory.join("preview-src/shared/diagramStyles.css");
 
-	let Diagram_Css = std::fs::read_to_string(&Diagram)
+	let Diagram_CSS = std::fs::read_to_string(&Diagram)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Diagram.display()))?;
 
-	let Diagram_Css = Inline_Codicon_Import(&Diagram_Css, &Inlined);
+	let Diagram_CSS = Inline_Codicon_Import(&Diagram_CSS, &Inlined);
 
 	// Rolldown has no CSS-text loader plugin hook here, so the processed
 	// stylesheet is written to a temporary `.css` module and aliased over the
@@ -543,7 +543,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
-	Hosted::File::WriteChanged::Fn(&Temp, &Diagram_Css)
+	Hosted::File::WriteChanged::Fn(&Temp, &Diagram_CSS)
 		.map_err(|Cause| anyhow!("write {}: {Cause}", Temp.display()))?;
 
 	let Outcome = Bundle(crate::Bundler::Options::Struct {
@@ -1303,7 +1303,7 @@ mod Tests {
 	/// The codicon font URL (with its cache-busting query) becomes a
 	/// `data:font/ttf;base64` URL and every other rule is preserved.
 	#[test]
-	fn Inline_Codicon_Font_Replaces_Only_The_Font_Url() {
+	fn Inline_Codicon_Font_Replaces_Only_The_Font_URL() {
 		let Inlined = super::Inline_Codicon_Font(
 			"@font-face {\n\tsrc: \
 			url(\"./codicon.ttf?c5a03e48\") format(\"truetype\");\n}\n\

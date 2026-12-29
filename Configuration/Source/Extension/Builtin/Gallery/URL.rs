@@ -13,11 +13,11 @@
 //! - Does not encode URL segments; pins come from the trusted product document
 //!   and are already restricted to safe segments by `Pin::Fn`.
 
-/// Build the exact-version VSIX download URL for `Pin` on `ServiceUrl`.
-pub fn Fn(ServiceUrl:&str, Pin:&Pin::Struct) -> Option<String> {
-	let ServiceUrl = ServiceUrl.trim().trim_end_matches('/');
+/// Build the exact-version VSIX download URL for `Pin` on `ServiceURL`.
+pub fn Fn(ServiceURL:&str, Pin:&Pin::Struct) -> Option<String> {
+	let ServiceURL = ServiceURL.trim().trim_end_matches('/');
 
-	if ServiceUrl.is_empty() {
+	if ServiceURL.is_empty() {
 		return None;
 	}
 
@@ -27,15 +27,15 @@ pub fn Fn(ServiceUrl:&str, Pin:&Pin::Struct) -> Option<String> {
 		return None;
 	}
 
-	if ServiceUrl.ends_with("/api") {
+	if ServiceURL.ends_with("/api") {
 		return Some(format!(
-			"{ServiceUrl}/{Publisher}/{Name}/{Version}/file/{Publisher}.{Name}-{Version}.vsix",
+			"{ServiceURL}/{Publisher}/{Name}/{Version}/file/{Publisher}.{Name}-{Version}.vsix",
 			Version = Pin.Version
 		));
 	}
 
 	Some(format!(
-		"{ServiceUrl}/publishers/{Publisher}/vsextensions/{Name}/{Version}/vspackage",
+		"{ServiceURL}/publishers/{Publisher}/vsextensions/{Name}/{Version}/vspackage",
 		Version = Pin.Version
 	))
 }

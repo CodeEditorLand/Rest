@@ -943,10 +943,10 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
 	let F = Fixture::New();
 
-	let Github = F.Extensions().join("github");
+	let GitHub = F.Extensions().join("github");
 
 	Write(
-		&Github.join("package.json"),
+		&GitHub.join("package.json"),
 		r#"{"name":"github","publisher":"vscode","version":"0.0.1","type":"module","main":"./out/extension.js"}"#,
 	);
 
@@ -955,7 +955,7 @@ fn GitHub_Telemetry_Requirement_Uses_Compatibility_Facade() {
 	super::Compatibility::Apply(&F.Extensions()).expect("compatibility facade");
 
 	let Target =
-		Github.join("node_modules").join("@vscode").join("extension-telemetry");
+		GitHub.join("node_modules").join("@vscode").join("extension-telemetry");
 
 	let Manifest:serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Target.join("package.json"))

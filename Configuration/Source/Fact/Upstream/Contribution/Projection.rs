@@ -1256,7 +1256,7 @@ pub fn Render_Rust(Model:&Model) -> String {
 	Out
 }
 
-fn Json_Row<T:serde::Serialize>(Row:&T) -> String {
+fn JSON_Row<T:serde::Serialize>(Row:&T) -> String {
 	serde_json::to_string(Row).unwrap_or_else(|_| String::from("null"))
 }
 
@@ -1269,7 +1269,7 @@ fn Render_TypeScript_Array<T:serde::Serialize>(
 	let _ = writeln!(Out, "export const {Name}: readonly {Row_Type}[] = [");
 
 	for Row in Rows {
-		let _ = writeln!(Out, "\t{},", Json_Row(Row));
+		let _ = writeln!(Out, "\t{},", JSON_Row(Row));
 	}
 
 	let _ = writeln!(Out, "];\n");
@@ -1286,19 +1286,19 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	let _ = writeln!(
 		Out,
 		"export const CONTRIBUTION_SCHEMA = {};",
-		Json_Row(&Model.Schema)
+		JSON_Row(&Model.Schema)
 	);
 
 	let _ = writeln!(
 		Out,
 		"export const CONTRIBUTION_DIGEST = {};",
-		Json_Row(&Model.Digest)
+		JSON_Row(&Model.Digest)
 	);
 
 	let _ = writeln!(
 		Out,
 		"export const CONTRIBUTION_SOURCE = {};",
-		Json_Row(&Source_Path)
+		JSON_Row(&Source_Path)
 	);
 
 	Out

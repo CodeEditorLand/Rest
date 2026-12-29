@@ -1,14 +1,14 @@
 #[path = "Worker/NonWorkerURLIsAbsent.rs"]
 pub mod NonWorkerURLIsAbsent;
 
-#[path = "Worker/BrowserUriWorkerDescriptorBecomesAnAbsoluteURL.rs"]
-pub mod BrowserUriWorkerDescriptorBecomesAnAbsoluteURL;
+#[path = "Worker/BrowserURIWorkerDescriptorBecomesAnAbsoluteURL.rs"]
+pub mod BrowserURIWorkerDescriptorBecomesAnAbsoluteURL;
 
-#[path = "Worker/BrowserUriBoundIframePathBecomesAnAbsoluteURL.rs"]
-pub mod BrowserUriBoundIframePathBecomesAnAbsoluteURL;
+#[path = "Worker/BrowserURIBoundIframePathBecomesAnAbsoluteURL.rs"]
+pub mod BrowserURIBoundIframePathBecomesAnAbsoluteURL;
 
-#[path = "Worker/BrowserUriNonWorkerPathIsAbsent.rs"]
-pub mod BrowserUriNonWorkerPathIsAbsent;
+#[path = "Worker/BrowserURINonWorkerPathIsAbsent.rs"]
+pub mod BrowserURINonWorkerPathIsAbsent;
 
 #[path = "Worker/LowerCaseWorkerMainEntryBecomesAnAbsoluteURL.rs"]
 pub mod LowerCaseWorkerMainEntryBecomesAnAbsoluteURL;

@@ -1361,7 +1361,7 @@ mod Tests {
 	/// The clap command tree and the typed rows agree on verbs, flags, shorts,
 	/// aliases, defaults, possible values and positionals.
 	#[test]
-	fn Cli_Matches_Registry() {
+	fn CLI_Matches_Registry() {
 		let Command = crate::CLI::Parser::Root::Struct::command();
 
 		let Clap_Verbs:BTreeSet<String> = Command

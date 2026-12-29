@@ -12,7 +12,9 @@
 //!   the pnpm link resolve the declaration beside the compiled module. Returns
 //!   the number of `.d.ts` files written.
 //! - `MUST` run `tsrs` in-process (mechanism: `tsrs_execute::execute::
-//!   command_line`), the same compiler `Water::Typecheck` uses.
+//!   command_line`), the same vendored compiler the shared
+//!   `Syntactic::TypeScript::Validate` session owns
+//!   (`Substrate/Syntactic/Source/TypeScript/Validate/Support/Execute.rs`).
 //! - Refuses a missing pinned `uri.ts`, a non-Success exit status, or an empty
 //!   emission (mechanism: `Result`).
 //!

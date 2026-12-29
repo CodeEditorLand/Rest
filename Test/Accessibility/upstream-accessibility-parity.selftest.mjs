@@ -216,7 +216,7 @@ check(
 
 // --- Land-owned Rest CSS overrides --------------------------------------------
 
-const interactivityCss = readText(
+const interactivityCSS = readText(
 	"Element/Rest/Configuration/Source/Rewrite/Style/WorkbenchInteractivity.css",
 );
 
@@ -240,7 +240,7 @@ const rules = ((css) => {
 					.filter(Boolean),
 			};
 		});
-})(interactivityCss);
+})(interactivityCSS);
 function findRule(selector) {
 	const rule = rules.find((each) => each.selectors.includes(selector));
 	assert.ok(rule, `missing rule for ${selector}`);
@@ -329,7 +329,7 @@ check(
 	"Rest CSS contrast override stays runtime-gated and scoped to the Dark 2026 theme class",
 	() => {
 		assert.ok(
-			interactivityCss.includes(
+			interactivityCSS.includes(
 				"__LAND_WORKBENCH_INTERACTIVITY_CSS_V2__",
 			),
 		);
@@ -348,7 +348,7 @@ check(
 			}
 		}
 		assert.ok(
-			!interactivityCss.includes("statusBarItem-prominentBackground"),
+			!interactivityCSS.includes("statusBarItem-prominentBackground"),
 		);
 	},
 );

@@ -61,8 +61,8 @@ pub mod RestoredUpstreamOriginalsStayShipped;
 pub mod BlockedUpstreamOriginalsStayExcluded;
 #[path = "Extension/WebviewBundleResolvesRelativeStagingRoot.rs"]
 pub mod WebviewBundleResolvesRelativeStagingRoot;
-#[path = "Extension/BuiltinExtensionPinsComeFromProductJson.rs"]
-pub mod BuiltinExtensionPinsComeFromProductJson;
+#[path = "Extension/BuiltinExtensionPinsComeFromProductJSON.rs"]
+pub mod BuiltinExtensionPinsComeFromProductJSON;
 #[path = "Extension/BuiltinExtensionStagesFromVerifiedCache.rs"]
 pub mod BuiltinExtensionStagesFromVerifiedCache;
 #[path = "Extension/BuiltinExtensionRejectsUnverifiedArchive.rs"]

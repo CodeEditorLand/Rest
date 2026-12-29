@@ -139,7 +139,7 @@ fn Text(Value:&Value, Key:&str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-fn Json_Text(Value:&Value) -> String {
+fn JSON_Text(Value:&Value) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
 }
 
@@ -206,7 +206,7 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 			let Enum:Vec<String> = Row
 				.get("Enum")
 				.and_then(Value::as_array)
-				.map(|Items| Items.iter().map(Json_Text).collect())
+				.map(|Items| Items.iter().map(JSON_Text).collect())
 				.unwrap_or_default();
 
 			let Markdown = Text(Row, "MarkdownDescription");
@@ -224,7 +224,7 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 					Type:Text(Row, "Type"),
 
-					Default:Row.get("Default").map(Json_Text),
+					Default:Row.get("Default").map(JSON_Text),
 
 					Scope:Text(Row, "Scope"),
 
@@ -260,7 +260,7 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 				Value:Row
 					.get("Value")
-					.map(Json_Text)
+					.map(JSON_Text)
 					.unwrap_or_else(|| String::from("null")),
 
 				Extension:ID.clone(),

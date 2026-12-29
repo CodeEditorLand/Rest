@@ -18,9 +18,9 @@
 //!   `WorkerEntryInStagingTreeGetsTreeRelativeURL` and
 //!   `StaticTemplateWorkerEntryBecomesAnAbsoluteURL` cover the staging root
 //!   strip and a static template literal;
-//!   `BrowserUriWorkerDescriptorBecomesAnAbsoluteURL`,
-//!   `BrowserUriBoundIframePathBecomesAnAbsoluteURL`,
-//!   `BrowserUriNonWorkerPathIsAbsent` and
+//!   `BrowserURIWorkerDescriptorBecomesAnAbsoluteURL`,
+//!   `BrowserURIBoundIframePathBecomesAnAbsoluteURL`,
+//!   `BrowserURINonWorkerPathIsAbsent` and
 //!   `LowerCaseWorkerMainEntryBecomesAnAbsoluteURL` cover the
 //!   `FileAccess.asBrowserUri` worker/iframe descriptor form, its file-local
 //!   string constant, non-worker refusal and lowercase `workerMain` entries.
