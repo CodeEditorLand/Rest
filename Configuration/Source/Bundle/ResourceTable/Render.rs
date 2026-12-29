@@ -221,6 +221,8 @@ pub mod Runtime {
 
 		Out
 	}
+
+	use std::fmt::Write as _;
 }
 
 use std::fmt::Write as _;
