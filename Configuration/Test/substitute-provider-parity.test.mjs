@@ -82,10 +82,9 @@ function materializeProvider(templateName, modulePath) {
 	source = source.replace(
 		/(\bfrom\s+|\bimport\s+)(["'])(\.\.?\/[^"']+)\2/g,
 		(_match, prefix, quote, specifier) => {
-			const resolved = path.posix.normalize(
+			const insideOutput = path.posix.normalize(
 				path.posix.join(directory, specifier),
-			);
-			const insideOutput = resolved.replace(/^vs\//, "");
+			).replace(/^vs\//, "");
 			return `${prefix}${quote}${pathToFileURL(path.join(OUT_VS, insideOutput)).href}${quote}`;
 		},
 	);
@@ -111,8 +110,7 @@ test(
 				"vs/platform/extensionManagement/common/CELGalleryService.js",
 			)
 		);
-		const native = await import(pathToFileURL(NATIVE_GALLERY).href);
-		const prototype = native.AbstractExtensionGalleryService.prototype;
+		const prototype = (await import(pathToFileURL(NATIVE_GALLERY).href)).AbstractExtensionGalleryService.prototype;
 		const calls = [];
 		const saved = {
 			getExtensions: prototype.getExtensions,
@@ -142,25 +140,22 @@ test(
 				provider.ExtensionGalleryServiceWithNoStorageService.prototype,
 			);
 			const options = { pageSize: 7, text: "extension" };
-			const pager = await instance.query(options, "query-token");
-			assert.deepEqual(pager.firstPage, ["upstream-query"]);
+			assert.deepEqual((await instance.query(options, "query-token")).firstPage, ["upstream-query"]);
 			assert.deepEqual(calls[0], {
 				method: "query",
 				options,
 				token: "query-token",
 			});
 
-			const extensions = await instance.getExtensions(
+			assert.deepEqual(await instance.getExtensions(
 				[{ id: "publisher.extension" }],
 				{ compatible: true },
 				"get-token",
-			);
-			assert.deepEqual(extensions, ["upstream-getExtensions"]);
+			), ["upstream-getExtensions"]);
 			assert.equal(calls[1].method, "getExtensions");
 			assert.equal(calls[1].arg2, "get-token");
 
-			const control = await instance.getExtensionsControlManifest();
-			assert.deepEqual(control, { upstream: true });
+			assert.deepEqual(await instance.getExtensionsControlManifest(), { upstream: true });
 			assert.equal(calls[2].method, "getExtensionsControlManifest");
 
 			// With the Land host invoke installed, Mountain remains the path.
@@ -172,8 +167,7 @@ test(
 				},
 			};
 			instance.landProductService = { version: "1.118.0" };
-			const hosted = await instance.query({ text: "hosted" }, "token");
-			assert.deepEqual(hosted.firstPage, []);
+			assert.deepEqual((await instance.query({ text: "hosted" }, "token")).firstPage, []);
 			assert.equal(invoked.length, 1);
 			assert.equal(invoked[0].method, "MountainIPCInvoke");
 			assert.equal(invoked[0].params.method, "extensions:search");
@@ -212,12 +206,11 @@ test("Land runtime override stylesheets only apply under html.land-runtime", () 
 				`${stylesheet} has an unscoped selector: ${selector}`,
 			);
 		}
-		const program = fs.readFileSync(
+		assert.ok(
+			fs.readFileSync(
 			path.join(rewriteSource, "Program/Payload", payload),
 			"utf8",
-		);
-		assert.ok(
-			program.includes('classList.add("land-runtime")'),
+		).includes('classList.add("land-runtime")'),
 			`${payload} adds the runtime class before boot`,
 		);
 	}

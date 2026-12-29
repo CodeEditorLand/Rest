@@ -120,9 +120,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 
 	let Root = Path::new(Paths.Target).join(Paths.Extension);
 
-	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
-	Place(&Requirements, &Root, &Shared, Context.as_ref())?;
+	Place(&Requirements, &Root, &Shared, Rest_Cache::Context::For_Target(Path::new(Paths.Target)).as_ref())?;
 
 	Compatibility::Apply(&Root)
 }
@@ -199,11 +198,9 @@ pub(crate) fn Plan_Requirements(
 	let mut Aliases:Vec<(String, String)> = Vec::new();
 
 	for (Package, Alias) in Shared {
-		let Target_Installed = Installed(Package);
 
-		let Alias_Installed = Installed(Alias);
 
-		match Target_Installed || !Alias_Installed {
+		match Installed(Package) || !Installed(Alias) {
 			false => {
 				if !Requirements
 					.iter()

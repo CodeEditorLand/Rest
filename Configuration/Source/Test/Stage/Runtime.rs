@@ -788,13 +788,11 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					.unwrap_or(false)
 			});
 
-		let Modules_Root = Target_Path.join(Modules_Dir);
 
-		let Modules_Present = Planned.iter().all(|Each| {
-			Modules_Root.join(&Each.Name).join("package.json").is_file()
-		});
 
-		if Fixtures_Present && Modules_Present {
+		if Fixtures_Present && Planned.iter().all(|Each| {
+			Target_Path.join(Modules_Dir).join(&Each.Name).join("package.json").is_file()
+		}) {
 			Write_Manifest(&Manifest_Path, &Text)?;
 
 			Report.Reused = true;
@@ -849,13 +847,12 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 /// Refuse a relative fixture path that could escape `<Target>/src` or name a
 /// drive/device path.
 pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
-	let Segments:Vec<&str> = Relative.split('/').collect();
 
 	if !Relative.starts_with("vs/")
 		|| Relative.contains('\\')
 		|| Relative.contains(':')
 		|| Relative.contains('\0')
-		|| Segments
+		|| { let Eliminated: Vec<&str> = Relative.split('/').collect(); Eliminated }
 			.iter()
 			.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
 	{
@@ -896,11 +893,9 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 /// The digest recorded in an existing `<Target>/test-runtime.json`, when that
 /// file is valid JSON carrying a string `digest`.
 fn Previous_Digest(At:&Path) -> Option<String> {
-	let Text = std::fs::read_to_string(At).ok()?;
 
-	let JSON:serde_json::Value = serde_json::from_str(&Text).ok()?;
 
-	JSON.get("digest").and_then(|Each| Each.as_str()).map(str::to_string)
+	{ let Eliminated: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(At).ok()?).ok()?; Eliminated }.get("digest").and_then(|Each| Each.as_str()).map(str::to_string)
 }
 
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
@@ -1076,13 +1071,12 @@ fn Plan_Closure(
 	// Supplement missing sibling links from the package manifest (also the
 	// path used by tests with a synthetic store that has no links).
 	for (Dep_Name, Range) in Dependencies {
-		let Already = Dependencies_Dirs.iter().any(|Each| {
+
+		if Dependencies_Dirs.iter().any(|Each| {
 			Read_Package(Each)
 				.map(|(Found, ..)| Found == Dep_Name)
 				.unwrap_or(false)
-		});
-
-		if Already {
+		}) {
 			continue;
 		}
 
@@ -1260,9 +1254,8 @@ pub(super) fn Find_Package(
 
 /// Whether an exact upstream pin (not a range) was requested.
 fn Exact_Pin(Requested:&str) -> bool {
-	let First = Requested.trim().chars().next();
 
-	matches!(First, Some(Char) if Char.is_ascii_digit())
+	matches!(Requested.trim().chars().next(), Some(Char) if Char.is_ascii_digit())
 		&& !Requested.contains('*')
 		&& !Requested.contains(' ')
 }
@@ -1277,7 +1270,8 @@ fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
 		None => (Version, None),
 	};
 
-	let Parts = Core
+
+	(Core
 		.split('.')
 		.map(|Each| {
 			Each.parse::<u64>().unwrap_or_else(|_| {
@@ -1288,9 +1282,7 @@ fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
 					.unwrap_or(0)
 			})
 		})
-		.collect();
-
-	(Parts, Pre)
+		.collect(), Pre)
 }
 
 /// Semver ordering with a release above its prereleases.
@@ -1388,7 +1380,6 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 
 			let Minor = Target_Parts.get(1).copied().unwrap_or(0);
 
-			let Patch = Target_Parts.get(2).copied().unwrap_or(0);
 
 			if Major > 0 {
 				Version_Parts.first().copied().unwrap_or(0) == Major
@@ -1398,7 +1389,7 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 			} else {
 				Version_Parts.first().copied().unwrap_or(0) == 0
 					&& Version_Parts.get(1).copied().unwrap_or(0) == 0
-					&& Version_Parts.get(2).copied().unwrap_or(0) == Patch
+					&& Version_Parts.get(2).copied().unwrap_or(0) == Target_Parts.get(2).copied().unwrap_or(0)
 			}
 		},
 

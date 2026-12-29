@@ -34,7 +34,6 @@ import process from "node:process";
 const VERSION = "1.0.0";
 const DEFAULT_TIMEOUT_MS = 60_000;
 const HEALTH_POLL_MS = 250;
-const REQUEST_TIMEOUT_MS = 10_000;
 const LOG_LIMIT = 2_000_000;
 
 const EXPECTED_BY_MODE = {
@@ -95,7 +94,115 @@ The server is always started as:
 with cwd = <app dir>. The server is killed before the script returns.
 `;
 
-function parseArgs(argv) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isPortOpen(port, host = "127.0.0.1", timeoutMs = 700) {
+	return new Promise((resolve) => {
+		const socket = net.connect({ host, port });
+		let settled = false;
+		const done = (open) => {
+			if (settled) return;
+			settled = true;
+			socket.destroy();
+			resolve(open);
+		};
+		socket.setTimeout(timeoutMs);
+		socket.once("connect", () => done(true));
+		socket.once("timeout", () => done(false));
+		socket.once("error", () => done(false));
+	});
+}
+
+// Raw WebSocket upgrade probe: no dependency, no frame I/O. The upstream
+// server upgrades any path and then waits for the persistent protocol
+// handshake, so a `101 Switching Protocols` response proves the HTTP server's
+// `upgrade` listener is wired and the `--without-connection-token` flag was
+// accepted. The socket is destroyed immediately after the response headers.
+function probeWebSocketUpgrade(port, host = "127.0.0.1", timeoutMs = 5000) {
+	return new Promise((resolve) => {
+		const socket = net.connect({ host, port });
+		let settled = false;
+		let text = "";
+		const finish = (result) => {
+			if (settled) return;
+			settled = true;
+			socket.destroy();
+			resolve(result);
+		};
+		socket.setTimeout(timeoutMs);
+		socket.once("connect", () => {
+			socket.write(
+				`GET / HTTP/1.1\r\nHost: ${host}:${port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${randomBytes(16).toString("base64")}\r\nSec-WebSocket-Version: 13\r\n\r\n`,
+			);
+		});
+		socket.on("data", (chunk) => {
+			text += chunk.toString("latin1");
+			const end = text.indexOf("\r\n\r\n");
+			if (end < 0) return;
+			const statusLine = text.slice(0, text.indexOf("\r\n"));
+			const match = /^HTTP\/\d(?:\.\d)?\s+(\d{3})/.exec(statusLine);
+			finish({
+				headers: text.slice(0, end),
+				status: match ? Number(match[1]) : 0,
+				statusLine,
+			});
+		});
+		socket.once("timeout", () =>
+			finish({ headers: "", status: 0, statusLine: "timeout" }),
+		);
+		socket.once("error", (error) =>
+			finish({ headers: "", status: 0, statusLine: error.message }),
+		);
+	});
+}
+
+function inferMode(build, appDir) {
+	const haystack =
+		`${build?.variant ?? ""} ${build?.profile ?? ""} ${appDir}`.toLowerCase();
+	if (/headless/.test(haystack)) return "headless";
+	if (/browser|web-browser/.test(haystack)) return "browser";
+	if (/node|debug-server-node/.test(haystack)) return "node";
+	return "unknown";
+}
+
+function hasMagic(buffer, hexes) {
+	return hexes.includes(buffer.subarray(0, 4).toString("hex"));
+}
+
+function extractAssetRefs(html, baseURL) {
+	const refs = [];
+	const seen = new Set();
+	const origin = new URL(baseURL).origin;
+	let match;
+	while ((match = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi.exec(html)) !== null) {
+		const raw = (match[1] ?? match[2] ?? "").trim();
+		if (
+			!raw ||
+			raw.startsWith("#") ||
+			raw.startsWith("data:") ||
+			raw.startsWith("blob:") ||
+			raw.startsWith("javascript:") ||
+			raw.includes("{{")
+		)
+			continue;
+		let url;
+		try {
+			url = new URL(raw, baseURL);
+		} catch {
+			continue;
+		}
+		if (url.origin !== origin) continue;
+		if (seen.has(url.href)) continue;
+		seen.add(url.href);
+		refs.push({ raw, url: url.href });
+	}
+	return refs;
+}
+
+async function main() {
+	let args;
+	try {
+		args = ((argv) => {
 	const out = {
 		help: false,
 		json: false,
@@ -159,90 +266,18 @@ function parseArgs(argv) {
 		);
 	}
 	return out;
-}
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function isPortOpen(port, host = "127.0.0.1", timeoutMs = 700) {
-	return new Promise((resolve) => {
-		const socket = net.connect({ host, port });
-		let settled = false;
-		const done = (open) => {
-			if (settled) return;
-			settled = true;
-			socket.destroy();
-			resolve(open);
-		};
-		socket.setTimeout(timeoutMs);
-		socket.once("connect", () => done(true));
-		socket.once("timeout", () => done(false));
-		socket.once("error", () => done(false));
-	});
-}
-
-// Raw WebSocket upgrade probe: no dependency, no frame I/O. The upstream
-// server upgrades any path and then waits for the persistent protocol
-// handshake, so a `101 Switching Protocols` response proves the HTTP server's
-// `upgrade` listener is wired and the `--without-connection-token` flag was
-// accepted. The socket is destroyed immediately after the response headers.
-function probeWebSocketUpgrade(port, host = "127.0.0.1", timeoutMs = 5000) {
-	return new Promise((resolve) => {
-		const socket = net.connect({ host, port });
-		let settled = false;
-		let text = "";
-		const finish = (result) => {
-			if (settled) return;
-			settled = true;
-			socket.destroy();
-			resolve(result);
-		};
-		socket.setTimeout(timeoutMs);
-		socket.once("connect", () => {
-			const key = randomBytes(16).toString("base64");
-			socket.write(
-				`GET / HTTP/1.1\r\nHost: ${host}:${port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`,
-			);
-		});
-		socket.on("data", (chunk) => {
-			text += chunk.toString("latin1");
-			const end = text.indexOf("\r\n\r\n");
-			if (end < 0) return;
-			const statusLine = text.slice(0, text.indexOf("\r\n"));
-			const match = /^HTTP\/\d(?:\.\d)?\s+(\d{3})/.exec(statusLine);
-			finish({
-				headers: text.slice(0, end),
-				status: match ? Number(match[1]) : 0,
-				statusLine,
-			});
-		});
-		socket.once("timeout", () =>
-			finish({ headers: "", status: 0, statusLine: "timeout" }),
-		);
-		socket.once("error", (error) =>
-			finish({ headers: "", status: 0, statusLine: error.message }),
-		);
-	});
-}
-
-async function getFreePort(exclude = new Set()) {
-	for (let attempt = 0; attempt < 20; attempt++) {
-		const port = await new Promise((resolve, reject) => {
-			const srv = net.createServer();
-			srv.unref();
-			srv.once("error", reject);
-			srv.listen(0, "127.0.0.1", () => {
-				const address = srv.address();
-				const found =
-					typeof address === "object" && address ? address.port : 0;
-				srv.close(() => resolve(found));
-			});
-		});
-		if (port > 0 && !exclude.has(port)) return port;
+})(process.argv.slice(2));
+	} catch (error) {
+		console.error(`server-smoke: ${error.message}\n\n${USAGE}`);
+		process.exit(2);
 	}
-	throw new Error("Could not pick a free loopback port");
-}
+	if (args.help) {
+		console.log(USAGE);
+		return 0;
+	}
 
-function resolveAppDir(packageArg) {
+	const startedAt = Date.now();
+	const appDir = ((packageArg) => {
 	const abs = path.resolve(packageArg);
 	if (
 		existsSync(path.join(abs, "serve.js")) &&
@@ -256,72 +291,7 @@ function resolveAppDir(packageArg) {
 	)
 		return nested;
 	return abs;
-}
-
-function inferMode(build, appDir) {
-	const haystack =
-		`${build?.variant ?? ""} ${build?.profile ?? ""} ${appDir}`.toLowerCase();
-	if (/headless/.test(haystack)) return "headless";
-	if (/browser|web-browser/.test(haystack)) return "browser";
-	if (/node|debug-server-node/.test(haystack)) return "node";
-	return "unknown";
-}
-
-function hasMagic(buffer, hexes) {
-	const head = buffer.subarray(0, 4).toString("hex");
-	return hexes.includes(head);
-}
-
-function tail(text, max = 4000) {
-	return text.length > max ? text.slice(-max) : text;
-}
-
-function extractAssetRefs(html, baseURL) {
-	const refs = [];
-	const seen = new Set();
-	const origin = new URL(baseURL).origin;
-	const re = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-	let match;
-	while ((match = re.exec(html)) !== null) {
-		const raw = (match[1] ?? match[2] ?? "").trim();
-		if (
-			!raw ||
-			raw.startsWith("#") ||
-			raw.startsWith("data:") ||
-			raw.startsWith("blob:") ||
-			raw.startsWith("javascript:") ||
-			raw.includes("{{")
-		)
-			continue;
-		let url;
-		try {
-			url = new URL(raw, baseURL);
-		} catch {
-			continue;
-		}
-		if (url.origin !== origin) continue;
-		if (seen.has(url.href)) continue;
-		seen.add(url.href);
-		refs.push({ raw, url: url.href });
-	}
-	return refs;
-}
-
-async function main() {
-	let args;
-	try {
-		args = parseArgs(process.argv.slice(2));
-	} catch (error) {
-		console.error(`server-smoke: ${error.message}\n\n${USAGE}`);
-		process.exit(2);
-	}
-	if (args.help) {
-		console.log(USAGE);
-		return 0;
-	}
-
-	const startedAt = Date.now();
-	const appDir = resolveAppDir(args.package);
+})(args.package);
 	const nodeExe = path.join(appDir, "node.exe");
 	const serveJs = path.join(appDir, "serve.js");
 	const packageRoot = path.dirname(appDir);
@@ -508,7 +478,23 @@ async function main() {
 	let port = args.port;
 	if (port === 0) {
 		try {
-			port = await getFreePort();
+			port = await (async (exclude = new Set()) => {
+	for (let attempt = 0; attempt < 20; attempt++) {
+		const port = await new Promise((resolve, reject) => {
+			const srv = net.createServer();
+			srv.unref();
+			srv.once("error", reject);
+			srv.listen(0, "127.0.0.1", () => {
+				const address = srv.address();
+				const found =
+					typeof address === "object" && address ? address.port : 0;
+				srv.close(() => resolve(found));
+			});
+		});
+		if (port > 0 && !exclude.has(port)) return port;
+	}
+	throw new Error("Could not pick a free loopback port");
+})();
 		} catch (error) {
 			addCheck("port-selection", false, true, error.message);
 			result.durationMs = Date.now() - startedAt;
@@ -643,7 +629,7 @@ async function main() {
 		try {
 			const response = await fetch(url, {
 				redirect: "manual",
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				signal: AbortSignal.timeout(10_000),
 			});
 			const buf = Buffer.from(await response.arrayBuffer());
 			return {
@@ -712,14 +698,12 @@ async function main() {
 			new URL(r.url).pathname.includes("/static/"),
 		);
 		const missingRefs = refResults.filter((r) => !r.ok);
-		const rootOk =
-			root.status === 200 &&
+		addCheck("root-html", root.status === 200 &&
 			root.contentType.toLowerCase().includes("text/html") &&
 			Object.values(markers).every(Boolean) &&
 			staticRefs.length > 0 &&
 			missingRefs.length === 0 &&
-			refResults.length >= 3;
-		const rootDetail = [
+			refResults.length >= 3, true, [
 			`GET / -> HTTP ${root.status ?? "ERR"}${root.error ? ` (${root.error})` : ""}`,
 			`content-type=${root.contentType || "none"}`,
 			`markers=${Object.entries(markers)
@@ -729,8 +713,7 @@ async function main() {
 			missingRefs.length
 				? `failed refs=${missingRefs.map((r) => `${new URL(r.url).pathname}(${r.status ?? r.error})`).join(",")}`
 				: "all referenced assets 200",
-		].join("; ");
-		addCheck("root-html", rootOk, true, rootDetail);
+		].join("; "));
 		result.root = {
 			assetRefs: refResults,
 			baseURL:
@@ -1010,14 +993,12 @@ async function main() {
 				.toString("utf8")
 				.includes("AbstractExtensionsScannerService"),
 		};
-		const scannerOk =
+		addCheck(
+			"js-builtin-scanner",
 			scanner.status === 200 &&
 			extScanner.status === 200 &&
 			Object.values(scannerMarkers).every(Boolean) &&
-			Object.values(extScannerMarkers).every(Boolean);
-		addCheck(
-			"js-builtin-scanner",
-			scannerOk,
+			Object.values(extScannerMarkers).every(Boolean),
 			true,
 			`${scannerPath} -> HTTP ${scanner.status ?? "ERR"} ${JSON.stringify(scannerMarkers)}; ${extScannerPath} -> HTTP ${extScanner.status ?? "ERR"} ${JSON.stringify(extScannerMarkers)}`,
 		);
@@ -1122,7 +1103,9 @@ async function main() {
 		...(result.server ?? {}),
 		exit: exitInfo,
 		extensionHostStarted: markerSeen,
-		logTail: tail(logText, 8000),
+		logTail: ((text, max = 4000) => {
+	return text.length > max ? text.slice(-max) : text;
+})(logText, 8000),
 	};
 
 	// ---- stop server and confirm the port is closed -----------------------------
@@ -1225,15 +1208,13 @@ async function finish(result, args, child, dataDir) {
 	if (args.json) {
 		process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 	} else {
-		const title = `Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profiles.join(" | ")})` : ""}`;
-		console.log(title);
+		console.log(`Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profiles.join(" | ")})` : ""}`);
 		console.log(`Package: ${result.appDir}`);
 		console.log(
 			`URL: ${result.url ?? "(not started)"}   pid=${result.server?.pid ?? "-"}`,
 		);
 		for (const check of result.checks) {
-			const tag = check.ok ? "PASS" : check.required ? "FAIL" : "WARN";
-			console.log(`[${tag}] ${check.id} — ${check.detail}`);
+			console.log(`[${check.ok ? "PASS" : check.required ? "FAIL" : "WARN"}] ${check.id} — ${check.detail}`);
 		}
 		for (const warning of result.warnings) console.log(`[WARN] ${warning}`);
 		console.log(

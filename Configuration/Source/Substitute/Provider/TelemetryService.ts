@@ -160,10 +160,8 @@ let TelemetryService = class TelemetryService extends NativeTelemetryService {
 	}
 
 	constructor(config, configurationService, productService) {
-		const Hosted = HasHostInvoke();
-
 		super(
-			Hosted
+			HasHostInvoke()
 				? {
 						...config,
 						// Land sends immediately and never buffers startup events.

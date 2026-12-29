@@ -75,9 +75,8 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 		if Finder.Found {
-			let Service = Replacement();
 
-			if std::fs::write(&Path, Service).is_ok() {
+			if std::fs::write(&Path, Replacement()).is_ok() {
 				Result.Written.push(Path);
 			}
 
@@ -110,21 +109,19 @@ impl<'a> Visit<'a> for Finder {
 				if Callee.name.as_str() == "registerSingleton"
 					&& It.arguments.len() >= 2
 				{
-					let First = matches!(
+
+
+					if matches!(
 						&It.arguments[0],
 
 						Argument::Identifier(Ident) if Ident.name.as_str() == "ISearchService"
-					);
-
-					let Second = matches!(
+					) && matches!(
 						&It.arguments[1],
 
 						Argument::Identifier(Ident)
 							if Ident.name.as_str() == "SearchService"
 								|| Ident.name.as_str() == "RemoteSearchService"
-					);
-
-					if First && Second {
+					) {
 						self.Found = true;
 					}
 				}

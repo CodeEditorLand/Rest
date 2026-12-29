@@ -109,17 +109,14 @@ pub(crate) fn Unwrap(Candidate:&Candidate) -> Option<Candidate> {
 
 	let Text = Text.trim();
 
-	let Double = format!("module.exports = require(\"{Name}\");");
 
-	let Single = format!("module.exports = require('{Name}');");
 
-	if Text != Double && Text != Single {
+	if Text != format!("module.exports = require(\"{Name}\");") && Text != format!("module.exports = require('{Name}');") {
 		return None;
 	}
 
-	let Directory = super::ResolveFrom::Fn(&Candidate.RealDirectory, Name)?;
 
-	let Real = Candidate_At(Directory, false)?;
+	let Real = Candidate_At(super::ResolveFrom::Fn(&Candidate.RealDirectory, Name)?, false)?;
 
 	match Real.RealDirectory == Candidate.RealDirectory {
 		true => None,

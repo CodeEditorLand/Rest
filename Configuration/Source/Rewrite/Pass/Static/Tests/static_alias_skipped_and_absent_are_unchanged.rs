@@ -8,9 +8,8 @@ fn static_alias_skipped_and_absent_are_unchanged() {
 
 	let _ = std::fs::remove_dir_all(&Dir);
 
-	let Missing = Files(&Dir, false);
 
-	assert_eq!(Missing, Default::default());
+	assert_eq!(Files(&Dir, false), Default::default());
 
 	std::fs::create_dir_all(Dir.join("vs/server/node")).unwrap();
 
@@ -18,9 +17,8 @@ fn static_alias_skipped_and_absent_are_unchanged() {
 
 	std::fs::write(&Path, "export const STATIC_PATH = `/static`;\n").unwrap();
 
-	let Skipped = Files(&Dir, true);
 
-	assert_eq!(Skipped, Default::default());
+	assert_eq!(Files(&Dir, true), Default::default());
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).unwrap(),

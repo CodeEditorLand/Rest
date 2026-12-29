@@ -45,10 +45,9 @@ pub fn Fn() {
 	// dependency so the workspace installs it.
 	let Runtime = LibraryRest::Extension::Packages::Runtime_Dependencies();
 
-	let Workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../pnpm-workspace.yaml");
 
-	if Workspace.is_file() {
+	if PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../pnpm-workspace.yaml").is_file() {
 		assert!(
 			!Runtime.is_empty(),
 			"pnpm-workspace.yaml packageExtensions runtime edges were not derived"

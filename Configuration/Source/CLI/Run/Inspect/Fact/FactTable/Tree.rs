@@ -33,7 +33,8 @@ pub fn Fn(
 
 	Outcome:&crate::Fact::Scan::Outcome::Struct,
 ) -> Result<usize, String> {
-	let PromptLocations:Vec<Store::Upstream::PromptLocation::Type> = Outcome
+
+	Store::Upstream::PromptLocation::Write(Store_Path, &{ let Eliminated: Vec<Store::Upstream::PromptLocation::Type> = Outcome
 		.PromptLocations
 		.iter()
 		.map(|Each| {
@@ -51,12 +52,11 @@ pub fn Fn(
 				Origin:Each.Origin.clone(),
 			}
 		})
-		.collect();
-
-	Store::Upstream::PromptLocation::Write(Store_Path, &PromptLocations)
+		.collect(); Eliminated })
 		.map_err(|Cause| format!("fact tree promptLocations: {Cause}"))?;
 
-	let Constants:Vec<Store::Upstream::Constant::Type> = Outcome
+
+	Store::Upstream::Constant::Write(Store_Path, &{ let Eliminated: Vec<Store::Upstream::Constant::Type> = Outcome
 		.Constants
 		.iter()
 		.map(|Each| {
@@ -70,12 +70,11 @@ pub fn Fn(
 				Origin:Each.Origin.clone(),
 			}
 		})
-		.collect();
-
-	Store::Upstream::Constant::Write(Store_Path, &Constants)
+		.collect(); Eliminated })
 		.map_err(|Cause| format!("fact tree constants: {Cause}"))?;
 
-	let Scan = Store::Upstream::FactScan::Type {
+
+	Store::Upstream::FactScan::Write(Store_Path, &[Store::Upstream::FactScan::Type {
 		Key:String::from("Rest.Fact"),
 
 		Matched:Outcome
@@ -93,9 +92,7 @@ pub fn Fn(
 		Scanned:Outcome.Scanned,
 
 		Skipped:Outcome.Skipped,
-	};
-
-	Store::Upstream::FactScan::Write(Store_Path, &[Scan])
+	}])
 		.map_err(|Cause| format!("fact tree scan coverage: {Cause}"))?;
 
 	Ok(0)

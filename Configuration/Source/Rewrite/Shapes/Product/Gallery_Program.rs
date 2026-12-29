@@ -38,10 +38,8 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 		})?;
 
 	for Name in ["serviceUrl", "itemUrl", "resourceUrlTemplate"] {
-		let Value =
-			Gallery.get(Name).and_then(serde_json::Value::as_str).unwrap_or("");
 
-		if Value.is_empty() {
+		if Gallery.get(Name).and_then(serde_json::Value::as_str).unwrap_or("").is_empty() {
 			return Err(format!(
 				"product.json extensionsGallery.{Name} is missing or empty"
 			));
@@ -52,7 +50,9 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 
 	let Text = Gallery.to_string();
 
-	let Value = Parse_Expression(&Allocator, &Text, SourceType::ts())
+
+
+	let Statement = Statement::from(Const("__LandGallery", Parse_Expression(&Allocator, &Text, SourceType::ts())
 		.map_err(|Diagnostics| {
 			let Messages = Diagnostics
 				.iter()
@@ -63,11 +63,7 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 			format!(
 				"product.json extensionsGallery does not parse as one expression: {Messages}"
 			)
-		})?;
-
-	let Declaration = Const("__LandGallery", Value, &Allocator);
-
-	let Statement = Statement::from(Declaration);
+		})?, &Allocator));
 
 	Ok(Emit_Node(&Statement, Context::default().with_typescript()))
 }

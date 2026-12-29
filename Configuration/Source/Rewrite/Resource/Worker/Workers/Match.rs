@@ -41,11 +41,10 @@ impl<'a> Struct<'a> {
 			},
 		};
 
-		let Second = R!(Take_Some_Or(Node.arguments.get(1), Each, {
-			return;
-		}));
 
-		match Second {
+		match R!(Take_Some_Or(Node.arguments.get(1), Each, {
+			return;
+		})) {
 			Argument::ImportMeta(_) => {},
 
 			_ => {

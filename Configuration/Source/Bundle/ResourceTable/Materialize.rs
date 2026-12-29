@@ -69,9 +69,8 @@ pub fn Bytes(Row:&Row, Source_Root:&Path) -> Result<Vec<u8>> {
 		Source_Root.join(&Row.Source)
 	};
 
-	let Port = Local::Struct::New();
 
-	Port.Read(&Source).map_err(|Each| {
+	Local::Struct::New().Read(&Source).map_err(|Each| {
 		anyhow!(
 			"resource materialize read {} ({}): {Each}",
 			Row.Destination,

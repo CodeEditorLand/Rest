@@ -90,13 +90,12 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				let Stale = std::fs::metadata(&Lock)
+
+				if std::fs::metadata(&Lock)
 					.ok()
 					.and_then(|Each| Each.modified().ok())
 					.and_then(|Each| Each.elapsed().ok())
-					.is_some_and(|Elapsed| Elapsed > Lock_Stale);
-
-				if Stale {
+					.is_some_and(|Elapsed| Elapsed > Lock_Stale) {
 					let _ = std::fs::remove_file(&Lock);
 
 					continue;
@@ -192,11 +191,10 @@ impl Stage {
 		for Name in &Names {
 			let Path = self.Staging.join(Name);
 
-			let Bytes = std::fs::read(&Path).map_err(|Why| {
-				format!("fact staging read {}: {Why}", Path.display())
-			})?;
 
-			let Text = String::from_utf8(Bytes).map_err(|Why| {
+			let Text = String::from_utf8(std::fs::read(&Path).map_err(|Why| {
+				format!("fact staging read {}: {Why}", Path.display())
+			})?).map_err(|Why| {
 				format!("fact table {Name} is not UTF-8: {Why}")
 			})?;
 

@@ -93,15 +93,13 @@ pub fn Fn(
 	for (Name, Directory) in Directories {
 		Scanned += 1;
 
-		let Manifest = std::fs::read_to_string(Directory.join("package.json"))
+
+		match std::fs::read_to_string(Directory.join("package.json"))
 			.ok()
-			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok());
-
-		match Manifest {
+			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok()) {
 			Some(Manifest) => {
-				let Parsed = Hosted::ExtensionManifest::Parse(&Name, &Manifest);
 
-				Rows.push(Hosted::ExtensionManifest::ToFactRow(&Parsed, &Name));
+				Rows.push(Hosted::ExtensionManifest::ToFactRow(&Hosted::ExtensionManifest::Parse(&Name, &Manifest), &Name));
 			},
 
 			None => {
@@ -246,9 +244,8 @@ mod Test {
 
 	#[test]
 	fn generator_sections_cover_every_upstream_activation_events_generator() {
-		let Source = Editor().join("src/vs");
 
-		let mut Pending = vec![Source];
+		let mut Pending = vec![Editor().join("src/vs")];
 
 		let mut Found:std::collections::BTreeSet<String> =
 			std::collections::BTreeSet::new();
@@ -283,11 +280,10 @@ mod Test {
 							{
 								let Trimmed = Rest.trim_start();
 
-								let Quoted = Trimmed
-									.strip_prefix('\'')
-									.or_else(|| Trimmed.strip_prefix('"'));
 
-								if let Some(Key) = Quoted.and_then(|Each| {
+								if let Some(Key) = Trimmed
+									.strip_prefix('\'')
+									.or_else(|| Trimmed.strip_prefix('"')).and_then(|Each| {
 									Each.split(|Character| {
 										Character == '\'' || Character == '"'
 									})
@@ -377,11 +373,10 @@ mod Test {
 				.expect("implicit activation events row");
 
 			for Profile in Profiles {
-				let ID = Profile
-					.as_str()
-					.or_else(|| Profile.get("id").and_then(Value::as_str));
 
-				let Some(ID) = ID else {
+				let Some(ID) = Profile
+					.as_str()
+					.or_else(|| Profile.get("id").and_then(Value::as_str)) else {
 					continue;
 				};
 
@@ -424,10 +419,9 @@ mod Test {
 		let Shipped:Vec<&Value> = Rows
 			.iter()
 			.filter(|Each| {
-				let Directory = Each["Directory"].as_str().unwrap_or_default();
 
 				Hosted::ExtensionManifest::IsShippedBuiltin(
-					Directory, &Excluded, Deny, TestOnly,
+					Each["Directory"].as_str().unwrap_or_default(), &Excluded, Deny, TestOnly,
 				)
 			})
 			.collect();
@@ -470,9 +464,8 @@ mod Test {
 				continue;
 			};
 
-			let Parsed = Hosted::ExtensionManifest::Parse(&Name, &Manifest);
 
-			Runtime_IDs.push(Parsed.ID);
+			Runtime_IDs.push(Hosted::ExtensionManifest::Parse(&Name, &Manifest).ID);
 		}
 
 		Runtime_IDs.sort();

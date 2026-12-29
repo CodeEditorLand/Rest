@@ -1349,7 +1349,6 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::Type {
 /// activation row is keyed by its table and index; the runtime command gateway
 /// keeps only the folded routed/relay/argument-bearing command rows.
 pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
-	let Provenance = Derived_Provenance;
 
 	let Source_Digest = Model.Digest.as_str();
 
@@ -1358,7 +1357,7 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 			Kind:Store::Derived::Kind::Enum::ContributionRegistry,
 			Key,
 			Values,
-			Provenance:Provenance.to_string(),
+			Provenance:Derived_Provenance.to_string(),
 			Source_Digest:Source_Digest.to_string(),
 		}
 	};
@@ -1635,23 +1634,21 @@ pub fn Check(
 
 	Refuse_Errors(&Model)?;
 
-	let Fresh_Rust = Render_Rust(&Model);
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
 		Rust_Committed,
-		&Fresh_Rust,
+		&Render_Rust(&Model),
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
 	}
 
-	let Fresh_TypeScript = Render_TypeScript(&Model);
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
 		TypeScript_Committed,
-		&Fresh_TypeScript,
+		&Render_TypeScript(&Model),
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -1928,17 +1925,16 @@ mod Tests {
 			}
 		]);
 
-		let Model = Derive(
+
+		assert!(
+			Derive(
 			&Sample(),
 			&Sample_Commands(),
 			&Menus,
 			&Sample_Keybindings(),
 			&Sample_Routes(),
 		)
-		.expect("derive projection");
-
-		assert!(
-			Model
+		.expect("derive projection")
 				.Findings
 				.iter()
 				.any(|Each| Each.Code == "UnresolvedMenuCommand")

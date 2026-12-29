@@ -1114,12 +1114,10 @@ fn Collect(
 			continue;
 		}
 
-		let Object =
-			std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
-				.ok()
-				.filter(|Meta| Meta.is_file());
 
-		if Object.is_none() && !Output_Path(Context, &Path).is_file() {
+		if std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
+				.ok()
+				.filter(|Meta| Meta.is_file()).is_none() && !Output_Path(Context, &Path).is_file() {
 			if let Some(Dead_Key) = Manager_Key_Of_Envelope(&Envelope) {
 				Dead.push(Dead_Key);
 			}
@@ -1154,7 +1152,6 @@ fn Collect(
 		.saturating_add(Snapshot.Evicted)
 		.saturating_add(Snapshot.Corrupt_Removed);
 
-	let Temps = Snapshot.Temps_Removed;
 
 	// Referenced-object byte cap, oldest-used first, ties by logical path.
 	if let Some(Max_Bytes) = Limits.Max_Bytes {
@@ -1170,14 +1167,12 @@ fn Collect(
 				continue;
 			};
 
-			let Size =
-				std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
+
+			Survivors.push((Path, Envelope.Updated, std::fs::metadata(Object_Path(&Context.Dir, &Entry.Output))
 					.ok()
 					.filter(|Meta| Meta.is_file())
 					.map(|Meta| Meta.len())
-					.unwrap_or(0);
-
-			Survivors.push((Path, Envelope.Updated, Size, Record_Key));
+					.unwrap_or(0), Record_Key));
 		}
 
 		let mut Total =
@@ -1218,9 +1213,8 @@ fn Collect(
 		}
 	}
 
-	let Orphans = Orphan_Objects(Context, &Referenced);
 
-	Collected { Evicted, Orphans, Temps }
+	Collected { Evicted, Orphans: Orphan_Objects(Context, &Referenced), Temps: Snapshot.Temps_Removed }
 }
 
 /// Remove the orphan objects collection marked; returns how many were removed.
@@ -1249,9 +1243,8 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 
 	let Manager = Manager_For(Context);
 
-	let Row = Payload { Input:Key.Input.clone(), Output };
 
-	if Manager.Write(&Manager_Key, &Row).is_err() {
+	if Manager.Write(&Manager_Key, &Payload { Input:Key.Input.clone(), Output }).is_err() {
 		Trace(
 			Context,
 			&format!("miss (cache write failed; not recorded): {}", Key.Path),

@@ -72,11 +72,8 @@ export const Resolve_Server_Arguments = (
 ) => {
 	const Next = Array.isArray(Arguments) ? [...Arguments] : [];
 
-	const Requested =
-		Is_Smoke_Test_Driver_Enabled(Environment?.Smoke) ||
-		Is_Smoke_Test_Driver_Enabled(Environment?.VSCODE_SMOKE_TEST_DRIVER);
-
-	if (Requested && !Next.includes("--enable-smoke-test-driver")) {
+	if ((Is_Smoke_Test_Driver_Enabled(Environment?.Smoke) ||
+		Is_Smoke_Test_Driver_Enabled(Environment?.VSCODE_SMOKE_TEST_DRIVER)) && !Next.includes("--enable-smoke-test-driver")) {
 		Next.push("--enable-smoke-test-driver");
 	}
 

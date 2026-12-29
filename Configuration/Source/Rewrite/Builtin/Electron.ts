@@ -142,8 +142,6 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 					);
 
 		return rows.map((row) => {
-			const Normalized = row.normalized;
-
 			const {
 				schema: _Schema,
 				identifier: _Identifier,
@@ -152,7 +150,7 @@ ExtensionsScannerService.prototype.scanSystemExtensions = async function (
 				implicitActivationEvents: _ImplicitActivationEvents,
 				activationEvents,
 				...ManifestFields
-			} = Normalized;
+			} = row.normalized;
 
 			return {
 				identifier: { id: row.id },

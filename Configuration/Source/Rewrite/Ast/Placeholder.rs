@@ -398,11 +398,10 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 				Quote == '\'',
 			);
 
-			let Escaped = Literal
-				.get(1..Literal.len().saturating_sub(1))
-				.unwrap_or(&Literal);
 
-			Next = Next.replace(Token, Escaped);
+			Next = Next.replace(Token, Literal
+				.get(1..Literal.len().saturating_sub(1))
+				.unwrap_or(&Literal));
 
 			Changed = true;
 		}
@@ -454,140 +453,129 @@ mod tests {
 
 	#[test]
 	fn without_header_drops_leading_comments_and_substitutes_the_body() {
-		let Out = Fn_Without_Header(
+
+		assert_eq!(Fn_Without_Header(
 			"// @ts-nocheck\n/* __LAND_NAME__ */\nconst a = __LAND_NAME__; /* __LAND_NAME__ */\n",
 			&[("__LAND_NAME__", "Land")],
-		);
-
-		assert_eq!(Out, "const a = Land; /* Land */\n");
+		), "const a = Land; /* Land */\n");
 	}
 
 	#[test]
 	fn without_header_keeps_a_leading_legal_marker_and_substitutes_the_body() {
-		let Out = Fn_Without_Header(
-			"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
-			&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
-		);
 
 		assert_eq!(
-			Out,
+			Fn_Without_Header(
+			"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
+			&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
+		),
 			"/*! Sequential dynamic import loader */\nconst Imports = [\"./a.js\"];\n"
 		);
 	}
 
 	#[test]
 	fn substitutes_unaliased_reexport_names_and_specifier() {
-		let Out = Fn(
+
+		assert_eq!(
+			Fn(
 			"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
 			&[
 				("__LAND_ORIGINAL__", "registerSingleton"),
 				("__LAND_SPECIFIER__", "./extensions.js"),
 			],
-		);
-
-		assert_eq!(
-			Out,
+		),
 			"export { registerSingleton } from \"./extensions.js\";"
 		);
 	}
 
 	#[test]
 	fn substitutes_aliased_and_default_reexports() {
-		let Alias = Fn(
+
+		assert_eq!(
+			Fn(
 			"export { __LAND_REPLACEMENT__ as __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
 			&[
 				("__LAND_REPLACEMENT__", "NewName"),
 				("__LAND_ORIGINAL__", "OldName"),
 				("__LAND_SPECIFIER__", "./provider.js"),
 			],
-		);
-
-		assert_eq!(
-			Alias,
+		),
 			"export { NewName as OldName } from \"./provider.js\";"
 		);
 
-		let Default = Fn(
+
+		assert_eq!(Fn(
 			"export { default } from \"__LAND_SPECIFIER__\";",
 			&[("__LAND_SPECIFIER__", "./provider.js")],
-		);
-
-		assert_eq!(Default, "export { default } from \"./provider.js\";");
+		), "export { default } from \"./provider.js\";");
 	}
 
 	#[test]
 	fn substitutes_every_occurrence_in_literals_and_comments() {
-		let Out = Fn(
-			"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
-			&[("__LAND_NAME__", "Land")],
-		);
 
 		assert_eq!(
-			Out,
+			Fn(
+			"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
+			&[("__LAND_NAME__", "Land")],
+		),
 			"/* Land */\nconst a = \"Land-Land\";\nconst b = Land + Land;\n"
 		);
 	}
 
 	#[test]
 	fn substitutes_template_literal_quasis_with_expressions() {
-		let Out = Fn(
+
+		assert_eq!(Fn(
 			"const a = `pre __LAND_X__ ${value} post __LAND_X__`;",
 			&[("__LAND_X__", "A${B}")],
-		);
-
-		assert_eq!(Out, "const a = `pre A\\${B} ${value} post A\\${B}`;");
+		), "const a = `pre A\\${B} ${value} post A\\${B}`;");
 	}
 
 	#[test]
 	fn substitutes_regex_pattern_tokens() {
-		let Out = Fn(
+
+		assert_eq!(
+			Fn(
 			"const r = /__LAND_SCHEME__\\/__LAND_PATH__/g;",
 			&[
 				("__LAND_SCHEME__", "vscode-file://vscode-app/"),
 				("__LAND_PATH__", "Static/Application/"),
 			],
-		);
-
-		assert_eq!(
-			Out,
+		),
 			"const r = /vscode-file:\\/\\/vscode-app\\/\\/Static\\/Application\\//g;"
 		);
 	}
 
 	#[test]
 	fn substitutes_top_level_await_in_a_module_fragment() {
-		let Out = Fn(
+
+		assert_eq!(Fn(
 			"await __LAND_ANCHOR__;\n",
 			&[("__LAND_ANCHOR__", "result.main(configuration)")],
-		);
-
-		assert_eq!(Out, "await result.main(configuration);\n");
+		), "await result.main(configuration);\n");
 	}
 
 	#[test]
 	fn substitutes_import_meta_and_top_level_await_in_a_module_fragment() {
-		let Out = Fn_Without_Header(
+
+		assert_eq!(
+			Fn_Without_Header(
 			"// @ts-nocheck\nconst Imports = __LAND_IMPORTS__;\nconst Target = new URL(\"__LAND_PATH__\", import.meta.url);\nawait import(Imports[0]);\n",
 			&[
 				("__LAND_IMPORTS__", "[\"./a.js\"]"),
 				("__LAND_PATH__", "./a.js"),
 			],
-		);
-
-		assert_eq!(
-			Out,
+		),
 			"const Imports = [\"./a.js\"];\nconst Target = new URL(\"./a.js\", import.meta.url);\nawait import(Imports[0]);\n"
 		);
 	}
 
 	#[test]
 	fn keeps_top_level_return_in_a_commonjs_fragment() {
-		let Out = Fn(
+
+		assert_eq!(Fn(
 			"return __LAND_ANCHOR__;\n",
 			&[("__LAND_ANCHOR__", "result.main(configuration)")],
-		);
-
-		assert_eq!(Out, "return result.main(configuration);\n");
+		), "return result.main(configuration);\n");
 	}
 
 	#[test]

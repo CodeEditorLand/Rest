@@ -75,28 +75,26 @@ mod tests {
 
 	#[test]
 	fn preserves_await_and_options_argument() {
-		let Next = Fn(
+
+		assert_eq!(
+			Fn(
 			"const result = await import(workbenchUrl, { with: { type: \"json\" } });",
 			"../main.js",
 		)
-		.expect("rewritten");
-
-		assert_eq!(
-			Next,
+		.expect("rewritten"),
 			"const result = await import(\"../main.js\", { with: { type: \"json\" } });"
 		);
 	}
 
 	#[test]
 	fn rewrites_every_computed_import_and_ignores_text_decoys() {
-		let Text = concat!(
+
+		let Next = Fn(concat!(
 			"const label = \"import(workbenchUrl)\";\n",
 			"// import(workbenchUrl) in a comment\n",
 			"const a = await import(workbenchUrl);\n",
 			"const b = import(workbenchUrl);\n",
-		);
-
-		let Next = Fn(Text, "../main.js").expect("rewritten");
+		), "../main.js").expect("rewritten");
 
 		assert_eq!(Next.matches("import(\"../main.js\")").count(), 2);
 

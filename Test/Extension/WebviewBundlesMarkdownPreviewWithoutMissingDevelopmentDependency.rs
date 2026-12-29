@@ -39,11 +39,10 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 	)
 	.expect("copy markdown-language-features package.json");
 
-	let Written = LibraryRest::Extension::Webview::Fn(&Root).await.expect(
-		"markdown-language-features preview builds from upstream sources",
-	);
 
-	assert!(Written >= 1, "the preview bundle must be written");
+	assert!(LibraryRest::Extension::Webview::Fn(&Root).await.expect(
+		"markdown-language-features preview builds from upstream sources",
+	) >= 1, "the preview bundle must be written");
 
 	let Built = Extension.join("media/index.js");
 

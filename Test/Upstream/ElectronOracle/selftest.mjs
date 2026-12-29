@@ -167,15 +167,14 @@ test("truthy gate reaches check and reports missing prerequisites clearly", () =
 });
 
 test("manifest -> runlist is deterministic and rejects unsafe ids", () => {
-	const manifest = parseManifest(
+	const built = buildRunList(parseManifest(
 		makeManifest([
 			"vs/base/test/common/strings.test",
 			"vs/base/test/common/arrays.test",
 			"vs/base/test/common/strings.test",
 		]),
 		"fixture",
-	);
-	const built = buildRunList(manifest);
+	));
 	assert.deepEqual(built.lines, [
 		"vs/base/test/common/strings.test.js",
 		"vs/base/test/common/arrays.test.js",
@@ -222,7 +221,7 @@ test("manifest -> runlist is deterministic and rejects unsafe ids", () => {
 test("oracle normalization derives modules, states and signatures", () => {
 	const outDir = path.join(tempDir(), "out");
 	const file = (module) => path.join(outDir, ...`${module}.js`.split("/"));
-	const raw = {
+	const normalized = normalizeOracleReport({
 		failures: [
 			{
 				duration: 4,
@@ -255,8 +254,7 @@ test("oracle normalization derives modules, states and signatures", () => {
 			},
 		],
 		stats: { failures: 1, passes: 1, pending: 1, suites: 2, tests: 3 },
-	};
-	const normalized = normalizeOracleReport(raw, {
+	}, {
 		landOut: outDir,
 		manifestModules: [
 			"vs/base/test/common/strings.test",
@@ -367,7 +365,7 @@ test("diff classifies every category", () => {
 		fullTitle: `suite ${name} ${title}`,
 		title,
 	});
-	const oracleRaw = {
+	const diff = diffReports(normalizeOracleReport({
 		failures: [
 			fail("b", "fails", "boom"),
 			fail("d", "fails", "only oracle"),
@@ -390,12 +388,10 @@ test("diff classifies every category", () => {
 			},
 		],
 		stats: {},
-	};
-	const oracle = normalizeOracleReport(oracleRaw, {
+	}, {
 		landOut: outDir,
 		manifestModules: ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(mod),
-	});
-	const land = normalizeLandReports([
+	}), normalizeLandReports([
 		{
 			failed: 0,
 			failures: [],
@@ -475,18 +471,16 @@ test("diff classifies every category", () => {
 			pending: 0,
 			state: "passed",
 		},
-	]);
-	const diff = diffReports(oracle, land, {
+	]), {
 		manifestModules: ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(mod),
 	});
 	assert.equal(diff.schema, DIFF_SCHEMA);
-	const byName = Object.fromEntries(
+	assert.deepEqual(Object.fromEntries(
 		diff.modules.map((entry) => [
 			entry.module.split("/").pop().replace(".test", ""),
 			entry.category,
 		]),
-	);
-	assert.deepEqual(byName, {
+	), {
 		a: "agree-pass",
 		b: "shared-candidate",
 		c: "land-divergence",
@@ -533,12 +527,11 @@ test("pins and install manifest stay fixed to the upstream Electron build", () =
 		validateUpstreamPins(pkg, remote, ORACLE_PINS.nodeVersion).ok,
 		true,
 	);
-	const drifted = {
+	const result = validateUpstreamPins(
+		{
 		...pkg,
 		nativeBuild: { ...pkg.nativeBuild, target: "45.8.3" },
-	};
-	const result = validateUpstreamPins(
-		drifted,
+	},
 		remote,
 		ORACLE_PINS.nodeVersion,
 	);
@@ -561,8 +554,7 @@ test("Mocha JSON extraction tolerates leading Electron noise", () => {
 		pending: [],
 		stats: { tests: 1 },
 	};
-	const stdout = `some Electron log\n${JSON.stringify(report, null, 2)}\n`;
-	assert.deepEqual(extractMochaJSON(stdout), report);
+	assert.deepEqual(extractMochaJSON(`some Electron log\n${JSON.stringify(report, null, 2)}\n`), report);
 	assert.equal(extractMochaJSON("no report here"), null);
 });
 

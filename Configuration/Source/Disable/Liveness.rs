@@ -251,10 +251,9 @@ pub fn Guard(
 					continue;
 				}
 
-				let Named = Text.contains(Stem.as_str())
-					|| (Base.len() >= 8 && Text.contains(Base.as_str()));
 
-				if Named {
+				if Text.contains(Stem.as_str())
+					|| (Base.len() >= 8 && Text.contains(Base.as_str())) {
 					Mentions
 						.entry(Compiled.clone())
 						.or_default()
@@ -287,15 +286,14 @@ pub fn Guard(
 			continue;
 		}
 
-		let Probe = Selection::Struct {
+
+		if Retained::Fn(&Selection::Struct {
 			Subject:Subject::Enum::Contribution(format!(
 				"ContributionLiveness:{Compiled}"
 			)),
 
 			Module:Compiled.clone(),
-		};
-
-		if Retained::Fn(&Probe) {
+		}) {
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
 				Disposition:String::from("kept"),
@@ -305,12 +303,11 @@ pub fn Guard(
 			continue;
 		}
 
-		let Already = !matches!(
+
+		if !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),
 			crate::Disable::Outcome::Enum::NotOwned
-		);
-
-		if Already {
+		) {
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
 				Disposition:String::from("kept"),

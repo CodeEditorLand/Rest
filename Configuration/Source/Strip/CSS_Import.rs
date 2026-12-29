@@ -56,20 +56,18 @@ pub(crate) fn Fn(
 
 		let Source = Declaration.source.value.as_str().unwrap_or("");
 
-		let Side_Effect = Declaration
+
+		if !Declaration
 			.specifiers
 			.as_ref()
 			.map(|Each| Each.is_empty())
-			.unwrap_or(true);
-
-		if !Side_Effect || !Source.ends_with(".css") {
+			.unwrap_or(true) || !Source.ends_with(".css") {
 			continue;
 		}
 
-		let Next = Replacement(Source)?;
 
 		Edits
-			.Replace(Declaration.span, Next)
+			.Replace(Declaration.span, Replacement(Source)?)
 			.map_err(|Each| vec![Each.to_string()])?;
 	}
 

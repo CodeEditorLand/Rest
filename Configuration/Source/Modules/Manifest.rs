@@ -182,18 +182,16 @@ mod Tests {
 
 		assert!(!Both.Optional);
 
-		let Only = Edges
+
+		assert!(!Edges
 			.iter()
 			.find(|Each| Each.Name == "only")
-			.expect("required edge");
+			.expect("required edge").Optional);
 
-		assert!(!Only.Optional);
 
-		let Maybe = Edges
+		assert!(Edges
 			.iter()
 			.find(|Each| Each.Name == "maybe")
-			.expect("optional edge");
-
-		assert!(Maybe.Optional);
+			.expect("optional edge").Optional);
 	}
 }

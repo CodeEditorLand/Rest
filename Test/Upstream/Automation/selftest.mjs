@@ -181,8 +181,7 @@ test("parseArguments selects stages in fixed order with defaults", () => {
 });
 
 test("parseArguments expands --all in fixed stage order", () => {
-	const options = parseArguments(["--all"]);
-	assert.deepEqual(options.stages, [...STAGES]);
+	assert.deepEqual(parseArguments(["--all"]).stages, [...STAGES]);
 });
 
 test("parseArguments accepts inline values, repeated modules and passthroughs", () => {
@@ -563,11 +562,10 @@ test("executeCommand enforces a wall-clock timeout and terminates the process", 
 // ---------------------------------------------------------------------------
 
 test("classifyHarnessReport distinguishes pass, load defect, test failure and missing report", () => {
-	const passed = classifyHarnessReport(
+	assert.equal(classifyHarnessReport(
 		harnessReport([{ module: "vs/a.test", passed: 3, state: "passed" }]),
 		0,
-	);
-	assert.equal(passed.classification, "passed");
+	).classification, "passed");
 
 	const loadDefect = classifyHarnessReport(
 		harnessReport([{ failed: 1, module: "vs/b.test", state: "error" }]),

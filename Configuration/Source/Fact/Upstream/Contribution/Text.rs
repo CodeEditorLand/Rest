@@ -32,7 +32,6 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 
 	match Byte {
 		b'\'' | b'"' => {
-			let Quote = Byte;
 
 			let mut At = Index + 1;
 
@@ -43,7 +42,7 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 					continue;
 				}
 
-				if Bytes[At] == Quote {
+				if Bytes[At] == Byte {
 					return Some(At + 1);
 				}
 
@@ -244,10 +243,9 @@ pub fn Top_Keys(
 						break;
 					};
 
-					let Inner = Text[At + 1..At + 1 + End].trim();
 
 					Consts
-						.get(Inner)
+						.get(Text[At + 1..At + 1 + End].trim())
 						.map(|Value| (Value.clone(), At + 1 + End + 1))
 				},
 

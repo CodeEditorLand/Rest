@@ -24,10 +24,9 @@ fn Gallery_Program_Matches_Product_JSON() {
 
 	assert!(Rendered.ends_with(";\n"), "{Rendered}");
 
-	let Body = &Rendered[Prefix.len()..Rendered.len() - 2];
 
 	let Parsed:serde_json::Value =
-		serde_json::from_str(Body).expect("rendered gallery is JSON");
+		serde_json::from_str(&Rendered[Prefix.len()..Rendered.len() - 2]).expect("rendered gallery is JSON");
 
 	assert_eq!(Parsed, Product["extensionsGallery"]);
 

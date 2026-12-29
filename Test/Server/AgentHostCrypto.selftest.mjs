@@ -128,16 +128,15 @@ if (fs.existsSync(ModulePath)) {
 	);
 	const Pair = Module.sodium.crypto_box_keypair();
 	const Box = Module.sodium.crypto_box_seal(Plaintext, Pair.publicKey);
-	const Opened = new TextDecoder().decode(
+	Check(
+		"libsodium seal/open roundtrip",
+		new TextDecoder().decode(
 		Module.sodium.crypto_box_seal_open(
 			Box,
 			Pair.publicKey,
 			Pair.privateKey,
 		),
-	);
-	Check(
-		"libsodium seal/open roundtrip",
-		Opened === "land-agent-host-crypto-selftest",
+	) === "land-agent-host-crypto-selftest",
 	);
 	const Kem = new Module.DhkemX25519HkdfSha256();
 	const Suite = new Module.CipherSuite({
@@ -154,12 +153,11 @@ if (fs.existsSync(ModulePath)) {
 		enc: Sender.enc,
 		recipientKey: Keys.privateKey,
 	});
-	const HpkeOpened = new TextDecoder().decode(
-		await Recipient.open(Ciphertext),
-	);
 	Check(
 		"HPKE seal/open roundtrip",
-		HpkeOpened === "land-agent-host-crypto-selftest",
+		new TextDecoder().decode(
+		await Recipient.open(Ciphertext),
+	) === "land-agent-host-crypto-selftest",
 	);
 } else {
 	console.log(`skip generated module not present at ${ModulePath}`);

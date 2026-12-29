@@ -5,11 +5,9 @@
 /// asset stay intact for a later re-enable.
 #[test]
 fn PartZIndex_Disabled_And_Stylesheet_Is_External() {
-	let Module = "vs/code/browser/workbench/workbench.js";
 
-	let Text = "export const workbench = 1;\n";
 
-	let First = match Apply(Module, Text, false, false) {
+	let First = match Apply("vs/code/browser/workbench/workbench.js", "export const workbench = 1;\n", false, false) {
 		Some(Effect::Rewritten(Each)) => Each,
 
 		Other => {

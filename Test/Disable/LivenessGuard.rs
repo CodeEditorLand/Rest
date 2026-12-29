@@ -107,9 +107,8 @@ pub fn Fn() {
 
 	assert_eq!(Verdict("vs/fixture/kept.js").Reason, "required-entry");
 
-	let Again = Liveness::Guard(&Root, &Rows, &Existing);
 
-	assert_eq!(Again, Verdicts, "the guard is deterministic");
+	assert_eq!(Liveness::Guard(&Root, &Rows, &Existing), Verdicts, "the guard is deterministic");
 
 	let Sorted:Vec<String> =
 		Verdicts.iter().map(|Each| Each.Module.clone()).collect();

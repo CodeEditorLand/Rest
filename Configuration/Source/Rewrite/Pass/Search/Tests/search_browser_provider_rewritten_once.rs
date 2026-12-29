@@ -22,10 +22,9 @@ fn search_browser_provider_rewritten_once() {
 
 	std::fs::write(&Electron, Original()).expect("write");
 
-	let First = Files(&Dir, false);
 
 	assert_eq!(
-		First.Written.len(),
+		Files(&Dir, false).Written.len(),
 		2,
 		"both search registrations are rewritten from one compiled shim"
 	);

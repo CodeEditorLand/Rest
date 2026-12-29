@@ -111,10 +111,9 @@ pub fn Fn(
 
 	let Compiler = Compiler::Struct::Fn(Test_Config.clone());
 
-	let Jobs = super::Jobs::Fn();
 
 	let Pool = Hosted::Execution::Rayon::Build_Named(
-		Jobs,
+		super::Jobs::Fn(),
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,
 		"land-test-compile",
 	)

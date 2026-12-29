@@ -35,11 +35,10 @@ pub fn Fn(
 		})
 		.collect();
 
-	let Count = Typed.len();
 
 	Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed)?;
 
-	Ok(Count)
+	Ok(Typed.len())
 }
 
 use std::path::Path;

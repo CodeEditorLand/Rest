@@ -69,10 +69,8 @@ pub fn Fn() {
 		let mut Static_Suites = 0usize;
 
 		for File in &Files {
-			let Name =
-				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-			if !Name.ends_with(".test.ts") {
+			if !File.file_name().and_then(|Each| Each.to_str()).unwrap_or("").ends_with(".test.ts") {
 				continue;
 			}
 
@@ -140,10 +138,8 @@ pub fn Fn() {
 				continue;
 			}
 
-			let Name =
-				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-			if Name.ends_with(".test.ts") {
+			if File.file_name().and_then(|Each| Each.to_str()).unwrap_or("").ends_with(".test.ts") {
 				Compiled_Tests += 1;
 			} else {
 				Compiled_Helpers += 1;
@@ -265,17 +261,14 @@ pub fn Fn() {
 	let mut Staged_Tests = 0usize;
 
 	for Suite in Extension::Suites {
-		let Root = Target.join(Suite.Tests_Path);
 
 		let mut Files:Vec<PathBuf> = Vec::new();
 
-		Collect_Js(&Root, &mut Files);
+		Collect_Js(&Target.join(Suite.Tests_Path), &mut Files);
 
 		for File in Files {
-			let Name =
-				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-			if !Name.ends_with(".test.js") {
+			if !File.file_name().and_then(|Each| Each.to_str()).unwrap_or("").ends_with(".test.js") {
 				continue;
 			}
 
@@ -313,10 +306,8 @@ pub fn Fn() {
 		Collect_Js(&Root, &mut Files);
 
 		for File in Files {
-			let Name =
-				File.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
-			if Name.ends_with(".test.js") {
+			if File.file_name().and_then(|Each| Each.to_str()).unwrap_or("").ends_with(".test.js") {
 				continue;
 			}
 

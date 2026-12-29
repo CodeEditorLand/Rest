@@ -35,8 +35,7 @@ function stripComments(Css) {
 }
 
 for (const [Name, Marker, GatedSelector] of Sheets) {
-	const File = path.join(Rest, "Configuration/Source/Rewrite/Style", Name);
-	const Text = fs.readFileSync(File, "utf8");
+	const Text = fs.readFileSync(path.join(Rest, "Configuration/Source/Rewrite/Style", Name), "utf8");
 
 	assert.ok(
 		Text.includes(Marker),
@@ -95,13 +94,11 @@ assert.ok(
 	"BundlePath writes the bundle beside the compiled tree",
 );
 
-const StylesheetSource = fs.readFileSync(
+assert.ok(
+	fs.readFileSync(
 	path.join(Rest, "Configuration/Source/Server/Stylesheet.rs"),
 	"utf8",
-);
-
-assert.ok(
-	StylesheetSource.includes("remove_file(&Legacy)"),
+).includes("remove_file(&Legacy)"),
 	"Stylesheet removes a stale in-tree bundle from additive rebuilds",
 );
 

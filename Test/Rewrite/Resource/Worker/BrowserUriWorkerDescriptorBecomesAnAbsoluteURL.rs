@@ -2,15 +2,14 @@
 /// under `/Static/Application/`.
 #[test]
 pub fn Fn() {
-	let Source = concat!(
+
+	let Text = match Rewrite::Resource::Worker::Fn(
+		concat!(
 		"const Descriptor = new WebWorkerDescriptor({\n",
 		"\tesmModuleLocation: () => FileAccess.asBrowserUri(\"vs/workbench/api/worker/extensionHostWorkerMain.js\"),\n",
 		"\tlabel: \"extensionHostWorker\",\n",
 		"});\n",
-	);
-
-	let Text = match Rewrite::Resource::Worker::Fn(
-		Source,
+	),
 		"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
 	)
 	.expect("the module parses")

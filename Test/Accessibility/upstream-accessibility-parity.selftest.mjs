@@ -137,20 +137,17 @@ function relativeLuminance(color) {
 function contrastRatio(first, second) {
 	const firstLuminance = relativeLuminance(first);
 	const secondLuminance = relativeLuminance(second);
-	const lighter = Math.max(firstLuminance, secondLuminance);
-	const darker = Math.min(firstLuminance, secondLuminance);
-	return (lighter + 0.05) / (darker + 0.05);
+	return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
 }
 function mixHex(foreground, background, foregroundWeight) {
 	const foregroundChannels = parseHex(foreground);
 	const backgroundChannels = parseHex(background);
-	const mixed = foregroundChannels.map((channel, index) =>
+	return `#${foregroundChannels.map((channel, index) =>
 		Math.round(
 			channel * foregroundWeight +
 				backgroundChannels[index] * (1 - foregroundWeight),
 		),
-	);
-	return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+	).map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
 const darkTheme = parseJSONC(readText(`${themeRoot}/2026-dark.json`));
@@ -217,9 +214,8 @@ const interactivityCss = readText(
 	"Element/Rest/Configuration/Source/Rewrite/Style/WorkbenchInteractivity.css",
 );
 
-function cssRules(css) {
-	const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
-	return withoutComments
+const rules = ((css) => {
+	return css.replace(/\/\*[\s\S]*?\*\//g, "")
 		.split("}")
 		.map((block) => block.trim())
 		.filter((block) => block.includes("{"))
@@ -237,8 +233,7 @@ function cssRules(css) {
 					.filter(Boolean),
 			};
 		});
-}
-const rules = cssRules(interactivityCss);
+})(interactivityCss);
 function findRule(selector) {
 	const rule = rules.find((each) => each.selectors.includes(selector));
 	assert.ok(rule, `missing rule for ${selector}`);
@@ -248,11 +243,10 @@ function findRule(selector) {
 check(
 	"Rest CSS overrides getting-started level labels with the theme foreground",
 	() => {
-		const rule = findRule(
-			"html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels",
-		);
 		assert.ok(
-			rule.declarations.includes(
+			findRule(
+			"html.land-runtime .monaco-workbench .gettingStartedContainer .gettingStartedSlide .getting-started-category .category-levels",
+		).declarations.includes(
 				"color: var(--vscode-foreground) !important",
 			),
 		);
@@ -298,9 +292,8 @@ check(
 				"background-color: #297aa0 !important",
 			),
 		);
-		const active = findRule(`${prefix} a:active:not(.disabled)`);
 		assert.ok(
-			active.declarations.includes(
+			findRule(`${prefix} a:active:not(.disabled)`).declarations.includes(
 				"background-color: #297aa0 !important",
 			),
 		);

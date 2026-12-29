@@ -116,7 +116,8 @@ pub const FRONTEND_ROOTS:&[Frontend_Root] = &[
 
 /// Build the resource table of one materialized asset graph.
 pub fn From_Graph(Graph:&Graph, Host:&str) -> Table {
-	let Rows = Graph
+
+	Table::Assemble(Graph
 		.Nodes
 		.iter()
 		.map(|Node| {
@@ -144,35 +145,32 @@ pub fn From_Graph(Graph:&Graph, Host:&str) -> Table {
 				SHA256:Node.SHA256.clone(),
 			}
 		})
-		.collect();
-
-	Table::Assemble(Rows)
+		.collect())
 }
 
 /// Build the resource table of one host's `Host_Entry` rows.
 pub fn From_Host(Host:&str) -> Table {
-	let Rows = Store::Interface::Host::Declaration::Entry::Defaults()
+
+	Table::Assemble(Store::Interface::Host::Declaration::Entry::Defaults()
 		.into_iter()
 		.filter(|Entry| Entry.Host == Host)
 		.map(|Entry| Host_Row(Entry))
-		.collect();
-
-	Table::Assemble(Rows)
+		.collect())
 }
 
 /// Build one resource table from every host's `Host_Entry` rows.
 pub fn From_Hosts() -> Table {
-	let Rows = Store::Interface::Host::Declaration::Entry::Defaults()
+
+	Table::Assemble(Store::Interface::Host::Declaration::Entry::Defaults()
 		.into_iter()
 		.map(Host_Row)
-		.collect();
-
-	Table::Assemble(Rows)
+		.collect())
 }
 
 /// Build the resource table of the fixed frontend source roots.
 pub fn From_Frontend() -> Table {
-	let Rows = FRONTEND_ROOTS
+
+	Table::Assemble(FRONTEND_ROOTS
 		.iter()
 		.map(|Root| {
 			let (Variant, Kind, MIME, Route) =
@@ -200,16 +198,15 @@ pub fn From_Frontend() -> Table {
 				SHA256:None,
 			}
 		})
-		.collect();
-
-	Table::Assemble(Rows)
+		.collect())
 }
 
 /// Build the generated Rust-constant projection of one asset graph.
 pub fn Include_From_Graph(Graph:&Graph, Host:&str, Prefix:&str) -> Table {
 	let Prefix = Prefix.trim_end_matches('/');
 
-	let Rows = Graph
+
+	Table::Assemble(Graph
 		.Nodes
 		.iter()
 		.filter_map(|Node| {
@@ -262,9 +259,7 @@ pub fn Include_From_Graph(Graph:&Graph, Host:&str, Prefix:&str) -> Table {
 				SHA256:Node.SHA256.clone(),
 			})
 		})
-		.collect();
-
-	Table::Assemble(Rows)
+		.collect())
 }
 
 /// One `Host_Entry` row as a resource row.

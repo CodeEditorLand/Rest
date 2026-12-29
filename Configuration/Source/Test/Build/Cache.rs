@@ -103,9 +103,8 @@ fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
 
 	Limits.Max_Bytes = None;
 
-	let Manager = Manager::New(Root, Policy::Persistent().With_Limits(Limits));
 
-	Some((Manager, Entry_Key))
+	Some((Manager::New(Root, Policy::Persistent().With_Limits(Limits)), Entry_Key))
 }
 
 /// Restore a verified cache object to `Destination`; `Ok(false)` is a miss.

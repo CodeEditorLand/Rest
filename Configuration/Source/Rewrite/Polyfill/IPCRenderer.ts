@@ -1801,19 +1801,16 @@ class IPCRendererImpl implements IPCRenderer {
 			const Obj = RawPayload as
 				{ RequestIdentifier?: unknown } | null | undefined;
 
-			const RequestIdentifier =
-				typeof Obj?.RequestIdentifier === "string" &&
-				Obj.RequestIdentifier.length > 0
-					? Obj.RequestIdentifier
-					: undefined;
-
 			// Sky's `InstallCommands` bridge owns every round-trip command
 			// request: it runs the command through the workbench command
 			// service and resolves Mountain's pending request with the real
 			// serialized result. Executing it here as well would run the
 			// command twice and race the reply, so only fire-and-forget
 			// payloads go through the upstream `vscode:runAction` listener.
-			if (RequestIdentifier) return;
+			if (typeof Obj?.RequestIdentifier === "string" &&
+				Obj.RequestIdentifier.length > 0
+					? Obj.RequestIdentifier
+					: undefined) return;
 
 			const Mapped = Wire.Map ? Wire.Map(RawPayload) : RawPayload;
 

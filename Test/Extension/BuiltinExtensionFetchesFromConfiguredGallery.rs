@@ -54,13 +54,12 @@ pub async fn Fn() {
 			"unexpected gallery request: {Request}"
 		);
 
-		let Header = format!(
+
+		Stream.write_all(format!(
 			"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\n\
 			 Content-Length: {}\r\nConnection: close\r\n\r\n",
 			Body.len()
-		);
-
-		Stream.write_all(Header.as_bytes()).await.expect("write header");
+		).as_bytes()).await.expect("write header");
 
 		Stream.write_all(&Body).await.expect("write body");
 
@@ -126,11 +125,10 @@ pub async fn Fn() {
 		Require:true,
 	};
 
-	let Reused = LibraryRest::Extension::Builtin::Fn::Stage_With(&Offline)
-		.await
-		.expect("stage offline from cache written by the fetch");
 
-	assert_eq!(Reused.Staged, vec![String::from("ms-vscode.js-debug@1.151.0")]);
+	assert_eq!(LibraryRest::Extension::Builtin::Fn::Stage_With(&Offline)
+		.await
+		.expect("stage offline from cache written by the fetch").Staged, vec![String::from("ms-vscode.js-debug@1.151.0")]);
 
 	assert!(
 		ExtensionsRoot

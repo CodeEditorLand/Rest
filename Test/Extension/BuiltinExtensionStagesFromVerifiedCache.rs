@@ -11,23 +11,21 @@ pub async fn Fn() {
 
 	std::fs::create_dir_all(&Cache).expect("cache directory");
 
-	let Package = r#"{"publisher":"ms-vscode","name":"js-debug","version":"1.151.0","main":"./src/extension.js"}"#;
 
 	let Archive = Archive_With(&[
-		("extension/package.json", Package.as_bytes()),
+		("extension/package.json", r#"{"publisher":"ms-vscode","name":"js-debug","version":"1.151.0","main":"./src/extension.js"}"#.as_bytes()),
 		("extension/src/extension.js", b"\"use strict\";\n"),
 		("extension.vsixmanifest", b"<vsix/>"),
 		("[Content_Types].xml", b"<Types/>"),
 	]);
 
-	let SHA256 = Hosted::Digest::Bytes::Fn(&Archive);
 
 	let Pin = LibraryRest::Extension::Builtin::Pin::Struct {
 		Name:"ms-vscode.js-debug".to_string(),
 
 		Version:"1.151.0".to_string(),
 
-		SHA256,
+		SHA256: Hosted::Digest::Bytes::Fn(&Archive),
 
 		Metadata:Some(serde_json::json!({
 			"id": "25629058-ddac-4e17-abba-74678e126c5d"
@@ -96,10 +94,9 @@ pub async fn Fn() {
 		"staging must not leave hidden temporary directories behind"
 	);
 
-	let Target:&'static str =
-		Box::leak(Root.to_string_lossy().into_owned().into_boxed_str());
 
-	let Paths = LibraryRest::Layout::Struct {
+
+	LibraryRest::Extension::Manifest::Fn::Fn(&LibraryRest::Layout::Struct {
 		Dependency:"",
 
 		Extension:"extensions",
@@ -108,10 +105,8 @@ pub async fn Fn() {
 
 		Source:"",
 
-		Target,
-	};
-
-	LibraryRest::Extension::Manifest::Fn::Fn(&Paths)
+		Target: { let Eliminated: &'static str = Box::leak(Root.to_string_lossy().into_owned().into_boxed_str()); Eliminated },
+	})
 		.expect("write extension manifest");
 
 	let Generated:serde_json::Value = serde_json::from_str(

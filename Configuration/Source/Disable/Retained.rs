@@ -54,11 +54,9 @@ fn Policy() -> &'static [String] {
 	static CACHED:OnceLock<Vec<String>> = OnceLock::new();
 
 	CACHED.get_or_init(|| {
-		let Policy:serde_json::Value =
-			serde_json::from_str(include_str!("../../DisablePolicy.json"))
-				.expect("Configuration/DisablePolicy.json is valid JSON");
 
-		Policy
+		{ let Eliminated: serde_json::Value = serde_json::from_str(include_str!("../../DisablePolicy.json"))
+				.expect("Configuration/DisablePolicy.json is valid JSON"); Eliminated }
 			.get("Retained")
 			.and_then(serde_json::Value::as_array)
 			.map(|Rows| {

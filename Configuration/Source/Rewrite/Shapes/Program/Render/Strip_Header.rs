@@ -19,7 +19,8 @@ pub(crate) fn Fn(Program:&str) -> &str {
 		return Program.trim_start();
 	}
 
-	let Start = if let Some(Each) = Parsed.program.hashbang.as_ref() {
+
+	Program.get(if let Some(Each) = Parsed.program.hashbang.as_ref() {
 		Each.span.start as usize
 	} else if let Some(Each) = Parsed.program.directives.first() {
 		Each.span.start as usize
@@ -27,9 +28,7 @@ pub(crate) fn Fn(Program:&str) -> &str {
 		Each.span().start as usize
 	} else {
 		return "";
-	};
-
-	Program.get(Start..).unwrap_or(Program)
+	}..).unwrap_or(Program)
 }
 
 use Syntactic::{

@@ -188,8 +188,7 @@ mod Tests {
 			"the generated bundle must not be a `**/*.css` module under out"
 		);
 
-		let Legacy = Legacy_BundlePath(&Out.to_string_lossy());
 
-		assert_eq!(Legacy, Out.join("vs/code/browser/workbench/workbench.css"));
+		assert_eq!(Legacy_BundlePath(&Out.to_string_lossy()), Out.join("vs/code/browser/workbench/workbench.css"));
 	}
 }

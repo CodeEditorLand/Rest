@@ -243,7 +243,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// `node_modules` beside `out/`: the node server resolves them from there,
 	// and the tree only compiles, it does not install.
 
-	let Requirements:Vec<crate::Modules::Place::Requirement> = Packages
+
+	crate::Modules::Place::Fn(
+		&{ let Eliminated: Vec<crate::Modules::Place::Requirement> = Packages
 		.iter()
 		.map(|Each| {
 			crate::Modules::Place::Requirement {
@@ -258,10 +260,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 				Scope:None,
 			}
 		})
-		.collect();
-
-	crate::Modules::Place::Fn(
-		&Requirements,
+		.collect(); Eliminated },
 		&std::path::Path::new(Paths.Target).join("node_modules"),
 		&[],
 	)?;

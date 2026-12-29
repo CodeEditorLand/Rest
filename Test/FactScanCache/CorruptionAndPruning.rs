@@ -85,9 +85,8 @@ pub fn Fn() {
 	)
 	.expect("d.ts contribution record exists");
 
-	let Other_Bytes = std::fs::read(&Other).expect("read d.ts record");
 
-	std::fs::write(&Record, &Other_Bytes).expect("overwrite c.ts record");
+	std::fs::write(&Record, &std::fs::read(&Other).expect("read d.ts record")).expect("overwrite c.ts record");
 
 	let Swapped = Scratch.Run(&Kinds, &Enabled);
 
@@ -137,13 +136,12 @@ pub fn Fn() {
 
 	Budget.Max_Bytes = 1;
 
-	let Removed = Cache::Store::Prune::Fn(
+
+	assert_eq!(Cache::Store::Prune::Fn(
 		&Budget,
 		&Hosted::Time::Manual_Clock::New(1_700_000_000_000),
 	)
-	.expect("prune");
-
-	assert_eq!(Removed, FILES + SYMBOL_FILES);
+	.expect("prune"), FILES + SYMBOL_FILES);
 
 	assert_eq!(Record_Count(&Scratch), 0);
 

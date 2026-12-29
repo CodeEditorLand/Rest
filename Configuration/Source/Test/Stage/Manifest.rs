@@ -302,9 +302,8 @@ pub fn Render_With(
 		Manifest["extensions"] = Block.clone();
 	}
 
-	let Text = format!("{}\n", serde_json::to_string_pretty(&Manifest)?);
 
-	Ok((Text, Count))
+	Ok((format!("{}\n", serde_json::to_string_pretty(&Manifest)?), Count))
 }
 
 /// Write `vs/land-test/manifest.json` without a build block; returns the count.

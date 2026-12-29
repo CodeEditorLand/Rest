@@ -54,7 +54,7 @@
 			return window.location.origin + "/Static/Application/";
 		};
 
-		const InstallStylesheet = (): void => {
+		((): void => {
 			try {
 				const Link = document.createElement("link");
 
@@ -68,9 +68,7 @@
 
 				(document.head ?? document.documentElement).appendChild(Link);
 			} catch {}
-		};
-
-		InstallStylesheet();
+		})();
 
 		function Initialise(): void {
 			((): void => {

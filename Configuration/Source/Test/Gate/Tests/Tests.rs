@@ -157,9 +157,8 @@ fn Discover_Expands_To_Every_Test_Directory() {
 		"vs/sessions/test".to_string(),
 	];
 
-	let Discovered = Roots::Discover(&Source).expect("discover");
 
-	assert_eq!(Discovered, Expected);
+	assert_eq!(Roots::Discover(&Source).expect("discover"), Expected);
 
 	assert_eq!(
 		Roots::Resolve(&Source, &[Roots::All.to_string()])

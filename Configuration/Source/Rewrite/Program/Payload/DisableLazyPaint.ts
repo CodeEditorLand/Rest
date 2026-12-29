@@ -84,7 +84,7 @@
 			return window.location.origin + "/Static/Application/";
 		};
 
-		const InstallStylesheet = (): void => {
+		((): void => {
 			try {
 				const Link = document.createElement("link");
 
@@ -98,9 +98,7 @@
 
 				(document.head ?? document.documentElement).appendChild(Link);
 			} catch {}
-		};
-
-		InstallStylesheet();
+		})();
 
 		// ----- requestAnimationFrame + IntersectionObserver overrides -----
 		// Why these overrides exist: WKWebView under Tauri does not always

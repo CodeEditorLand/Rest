@@ -52,10 +52,9 @@ function Check(Name, Condition, Detail) {
 }
 
 const Files = fs.readFileSync(FilesSource, "utf8");
-const MarkerRust = fs.readFileSync(MarkerSource, "utf8");
 Check(
 	"pass marker matches the rewritten module marker",
-	MarkerRust.includes(`"${Marker}"`),
+	fs.readFileSync(MarkerSource, "utf8").includes(`"${Marker}"`),
 );
 for (const Line of [
 	'"handle(req, res, parsedUrl, pathname)"',
@@ -197,10 +196,9 @@ if (fs.existsSync(CompiledModule)) {
 		} finally {
 			fs.rmSync(Temp, { force: true });
 		}
-		const Second = Apply(Next);
 		Check(
 			"second pass is a no-op once the marker is present",
-			Second === Next,
+			Apply(Next) === Next,
 		);
 	}
 } else {

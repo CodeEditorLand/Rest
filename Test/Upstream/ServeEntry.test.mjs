@@ -476,8 +476,7 @@ test("Is_Main_Module matches a junction spelling against the real module URL", (
 });
 
 test("serve.js runs as main through a junction path and answers health", async () => {
-	const Result = await AssertServeMainListens(EntrySource);
-	assert.ok(Result.Port > 0);
+	assert.ok((await AssertServeMainListens(EntrySource)).Port > 0);
 });
 
 test("importing serve.js as a helper does not start the server", () => {
@@ -491,9 +490,8 @@ test("generated serve.js runs as main and answers health (rebuild Rest before ex
 		);
 		return;
 	}
-	const GeneratedText = readFileSync(GeneratedServe, "utf8");
 	assert.match(
-		GeneratedText,
+		readFileSync(GeneratedServe, "utf8"),
 		/import\.meta\.main|realpathSync/,
 		`generated serve.js at ${GeneratedServe} is stale (pre-junction-fix exact path comparison): rebuild Rest with \`cargo build -p Rest --bin Rest\` and restage so Artifact/Server/Serve.js is recompiled and placed`,
 	);

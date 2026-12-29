@@ -84,7 +84,8 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 		for (Index, Source) in Map_Sources.iter().enumerate() {
 			let Source = Source.unwrap_or_default();
 
-			let Folded = match Root.is_empty() || Source.is_empty() {
+
+			Sources.push(Some(Cow::Owned(match Root.is_empty() || Source.is_empty() {
 				true => Source.to_string(),
 
 				false => {
@@ -94,9 +95,7 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 						false => format!("{Root}/{Source}"),
 					}
 				},
-			};
-
-			Sources.push(Some(Cow::Owned(Folded)));
+			})));
 
 			// A map without `sourcesContent` contributes `None` rows so the
 			// array stays aligned with `sources` across chunks.

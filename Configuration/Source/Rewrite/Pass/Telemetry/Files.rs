@@ -88,7 +88,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Current = Rewritten;
 	}
 
-	let Next = match Marker_Present {
+
+	if std::fs::write(&Path, match Marker_Present {
 		true => Current,
 
 		false => {
@@ -109,9 +110,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 			Marked
 		},
-	};
-
-	if std::fs::write(&Path, Next).is_ok() {
+	}).is_ok() {
 		Report { Written:vec![Path], Unchanged:0 }
 	} else {
 		Report::default()
@@ -170,11 +169,10 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 			return;
 		};
 
-		let Literal = Syntactic::TypeScript::Emit::String::Fn(&Next);
 
 		let Span = It.span;
 
-		self.Push(Span.start as usize, Span.end as usize, Literal);
+		self.Push(Span.start as usize, Span.end as usize, Syntactic::TypeScript::Emit::String::Fn(&Next));
 	}
 
 	fn visit_template_literal(
@@ -186,11 +184,10 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 			let Value = It.quasis[0].value.raw.as_str();
 
 			if let Some(Next) = Self::Replace(Value) {
-				let Literal = Syntactic::TypeScript::Emit::String::Fn(&Next);
 
 				let Span = It.span;
 
-				self.Push(Span.start as usize, Span.end as usize, Literal);
+				self.Push(Span.start as usize, Span.end as usize, Syntactic::TypeScript::Emit::String::Fn(&Next));
 			}
 
 			return;

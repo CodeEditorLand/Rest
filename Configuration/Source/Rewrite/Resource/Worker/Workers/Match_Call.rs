@@ -16,13 +16,12 @@ impl<'a> Struct<'a> {
 			return;
 		}
 
-		let Is_File_Access = match &Member.object {
+
+		if !(match &Member.object {
 			Expression::Identifier(Each) => Each.name.as_str() == "FileAccess",
 
 			_ => false,
-		};
-
-		if !Is_File_Access {
+		}) {
 			return;
 		}
 

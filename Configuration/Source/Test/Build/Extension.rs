@@ -582,10 +582,9 @@ pub fn Fn(
 
 	let Compiler = Compiler::Struct::Fn(Extension_Config.clone());
 
-	let Jobs = super::Jobs::Fn();
 
 	let Pool = Hosted::Execution::Rayon::Build_Named(
-		Jobs,
+		super::Jobs::Fn(),
 		Hosted::Execution::Topology::RAYON_STACK_BYTES,
 		"land-test-extension",
 	)
@@ -924,10 +923,8 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 
 /// The output path relative to a compile output root.
 fn Output_Relative(Relative:&str) -> Option<String> {
-	let Extension =
-		Path::new(Relative).extension().and_then(|Each| Each.to_str())?;
 
-	let Compiled = match Extension {
+	let Compiled = match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
 		"ts" | "tsx" => "js",
 
 		"mts" => "mjs",
@@ -1357,14 +1354,13 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	let mut Stale = false;
 
 	for File in &Files {
-		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+
+		if Has_Esm_Syntax(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
 				File.display()
 			)
-		})?;
-
-		if Has_Esm_Syntax(&Text) {
+		})?) {
 			Stale = true;
 
 			break;
@@ -1391,14 +1387,13 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	let mut Entries:Vec<PathBuf> = Vec::new();
 
 	for File in &Files {
-		let Relative = File.strip_prefix(Out).map_err(|Cause| {
+
+		Entries.push(Out_Plain.join(File.strip_prefix(Out).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: relative path {}: {Cause}",
 				File.display()
 			)
-		})?;
-
-		Entries.push(Out_Plain.join(Relative));
+		})?));
 	}
 
 	let Temp = std::env::temp_dir().join(format!(
@@ -1422,7 +1417,8 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		External.push((*Pattern).to_string());
 	}
 
-	let Options = crate::Bundler::Options::Struct {
+
+	if let Err(Cause) = crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
 		Alias:Vec::new(),
 
 		Banner:None,
@@ -1466,9 +1462,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		Target:None,
 
 		TreeShaking:false,
-	};
-
-	if let Err(Cause) = crate::Bundler::Run::Fn(Options) {
+	}) {
 		let _ = std::fs::remove_dir_all(&Temp);
 
 		return Err(anyhow::anyhow!(
@@ -1535,14 +1529,13 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	}
 
 	for File in &Final_Files {
-		let Text = std::fs::read_to_string(File).map_err(|Cause| {
+
+		if Has_Esm_Syntax(&std::fs::read_to_string(File).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot read {}: {Cause}",
 				File.display()
 			)
-		})?;
-
-		if Has_Esm_Syntax(&Text) {
+		})?) {
 			return Err(anyhow::anyhow!(
 				"test extension: CommonJS conversion left ESM syntax in {}",
 				File.display()
@@ -1592,9 +1585,8 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 			continue;
 		}
 
-		let Updated = format!("\"use strict\";\n{Text}");
 
-		std::fs::write(&File, Updated).map_err(|Cause| {
+		std::fs::write(&File, format!("\"use strict\";\n{Text}")).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test extension: cannot write {}: {Cause}",
 				File.display()

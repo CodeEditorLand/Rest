@@ -273,10 +273,8 @@ const IdentifierOf = (Value) => {
 
 /** The gallery item link: the product's item page, else the build-generated gallery's, else the editor's extension URI. */
 const DetailsLink = (ProductService, Identifier, Publisher, Name) => {
-	const Generated = (globalThis as any).__LAND_EXTENSIONS_GALLERY__;
-
 	const Configured =
-		ProductService?.extensionsGallery?.itemUrl ?? Generated?.itemUrl;
+		ProductService?.extensionsGallery?.itemUrl ?? (globalThis as any).__LAND_EXTENSIONS_GALLERY__?.itemUrl;
 
 	if (typeof Configured !== "string" || Configured.length === 0) {
 		// No gallery template is known (isolated substitute without the boot

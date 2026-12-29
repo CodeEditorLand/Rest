@@ -17,12 +17,11 @@ pub fn Fn() {
 
 	assert!(First.Refused.is_empty(), "{:?}", First.Refused);
 
-	let Native = std::fs::read_to_string(
+
+	assert_eq!(std::fs::read_to_string(
 		Root.join("vs/platform/telemetry/common/CELNativeTelemetryService.js"),
 	)
-	.expect("the upstream telemetry module is copied beside the provider");
-
-	assert_eq!(Native, Upstream);
+	.expect("the upstream telemetry module is copied beside the provider"), Upstream);
 
 	let Provider = std::fs::read_to_string(
 		Root.join("vs/platform/telemetry/common/CELTelemetryService.js"),

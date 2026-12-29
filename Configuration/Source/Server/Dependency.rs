@@ -103,15 +103,14 @@ pub fn Fn(
 				continue;
 			}
 
-			let Dev_Only = match Dev_Declared {
+
+			if match Dev_Declared {
 				Some(Dev) => {
 					Dev.contains_key(&Name) && !Declared.contains_key(&Name)
 				},
 
 				None => false,
-			};
-
-			if Dev_Only {
+			} {
 				continue;
 			}
 
@@ -277,11 +276,9 @@ mod Tests {
 		)
 		.expect("compiled module");
 
-		let Leaked:&'static str =
-			Box::leak(Editor.to_string_lossy().into_owned().into_boxed_str());
 
 		let Paths = crate::Layout::Struct {
-			Dependency:Leaked,
+			Dependency:{ let Eliminated: &'static str = Box::leak(Editor.to_string_lossy().into_owned().into_boxed_str()); Eliminated },
 
 			Extension:"extensions",
 

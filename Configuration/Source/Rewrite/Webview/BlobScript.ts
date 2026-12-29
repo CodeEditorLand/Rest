@@ -281,7 +281,7 @@
 
 		if (!base) return html;
 
-		var rewritten = html.replace(
+		return html.replace(
 			/vscode-webview-resource:\/\/[^"'\s)]+/g,
 
 			function (match) {
@@ -291,9 +291,7 @@
 
 				return base + (slash >= 0 ? after.slice(slash + 1) : after);
 			},
-		);
-
-		return rewritten.replace(
+		).replace(
 			/https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/([^"'\s)]+)/g,
 
 			function (_match, path) {

@@ -35,9 +35,8 @@ pub fn Fn() {
 
 	Write(&Legacy, ".stale { color: black; }\n");
 
-	let Count = LibraryRest::Server::Stylesheet::Fn(&Paths).expect("stylesheet bundle");
 
-	assert_eq!(Count, 2, "only the two module stylesheets are bundled");
+	assert_eq!(LibraryRest::Server::Stylesheet::Fn(&Paths).expect("stylesheet bundle"), 2, "only the two module stylesheets are bundled");
 
 	assert!(
 		!Legacy.exists(),
@@ -61,9 +60,8 @@ pub fn Fn() {
 		"no product stylesheet bundle is written under out"
 	);
 
-	let Again = LibraryRest::Server::Stylesheet::Fn(&Paths).expect("stylesheet bundle again");
 
-	assert_eq!(Again, 2, "the bundle does not include itself on a rerun");
+	assert_eq!(LibraryRest::Server::Stylesheet::Fn(&Paths).expect("stylesheet bundle again"), 2, "the bundle does not include itself on a rerun");
 
 	assert_eq!(
 		std::fs::read_to_string(&Bundle).expect("bundle text"),

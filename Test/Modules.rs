@@ -421,12 +421,11 @@ fn PlacesScopedConflictUnderTheExtension() {
 
 	let NodeModules = Work.join("node_modules");
 
-	let VirtualStore = NodeModules.join(".pnpm");
 
 	Package(&NodeModules.join("scoped-lib"), "scoped-lib", "2.1.0", &[]);
 
 	Package(
-		&VirtualStore.join("scoped-lib@1.5.0/node_modules/scoped-lib"),
+		&NodeModules.join(".pnpm").join("scoped-lib@1.5.0/node_modules/scoped-lib"),
 		"scoped-lib",
 		"1.5.0",
 		&[],

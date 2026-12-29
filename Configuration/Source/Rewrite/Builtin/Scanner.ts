@@ -111,18 +111,14 @@ class BuiltinScanner {
 					);
 				}
 
-				const rows = (
+				this.builtinExtensionsPromises = (
 					data && data.extensions ? data.extensions : []
 				).filter(
 					(row) =>
 						row &&
 						row.normalized &&
 						row.normalized.schema === "Land.ExtensionManifest/1",
-				);
-
-				this.builtinExtensionsPromises = rows.map(async (row) => {
-					const Normalized = row.normalized;
-
+				).map(async (row) => {
 					const {
 						schema: _Schema,
 						identifier: _Identifier,
@@ -131,7 +127,7 @@ class BuiltinScanner {
 						implicitActivationEvents: _ImplicitActivationEvents,
 						activationEvents,
 						...ManifestFields
-					} = Normalized;
+					} = row.normalized;
 
 					return {
 						identifier: { id: row.id },

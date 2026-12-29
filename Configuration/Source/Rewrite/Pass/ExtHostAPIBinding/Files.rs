@@ -12,9 +12,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Interceptor_Exists = Interceptor_Path.is_file();
 
-	let Service_Exists = Service_Path.is_file();
 
-	if !Service_Exists {
+	if !Service_Path.is_file() {
 		// Products without the Node extension-host service do not load
 		// CommonJS extension entry points and need no API-binding rewrite.
 		return Report::default();
@@ -52,20 +51,18 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report { Unchanged:2, ..Report::default() };
 	}
 
-	let Next_Interceptor = match Interceptor_Done {
+
+
+	let (Next_Interceptor, Next_Service) =
+		match (match Interceptor_Done {
 		true => Ok(Interceptor_Text),
 
 		false => Rewrite_Interceptor(&Interceptor_Text),
-	};
-
-	let Next_Service = match Service_Done {
+	}, match Service_Done {
 		true => Ok(Service_Text),
 
 		false => Rewrite_Service(&Service_Text),
-	};
-
-	let (Next_Interceptor, Next_Service) =
-		match (Next_Interceptor, Next_Service) {
+	}) {
 			(Ok(A), Ok(B)) => (A, B),
 
 			(Err(A), Err(B)) => {
@@ -178,18 +175,17 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 	let With_Helpers = Replace_Once(
 		Text,
 		"class VSCodeNodeModuleFactory {",
-		&format!("{}\nclass VSCodeNodeModuleFactory {{", Helpers.trim_end()),
+		&format!("{}\nclass VSCodeNodeModuleFactory {{", ({ let Eliminated: &str = include_str!("APIBinding.fragment"); Eliminated }).trim_end()),
 		"VSCodeNodeModuleFactory",
 	)?;
 
-	let With_Load = Replace_Once(
+
+	Ok(Mark(Replace_Once(
 		&With_Helpers,
 		"\t\tconst ext = this._extensionPaths.findSubstr(parent);",
 		include_str!("LoadExtension.fragment").trim_end(),
 		"VSCodeNodeModuleFactory.load",
-	)?;
-
-	Ok(Mark(With_Load))
+	)?))
 }
 
 fn Rewrite_Service(Text:&str) -> Result<String, String> {
@@ -207,22 +203,19 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 		"CommonJS require",
 	)?;
 
-	let With_Release = Replace_Once(
+
+	Ok(Mark(Replace_Once(
 		&With_Require,
 		"\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {",
 		&format!(
 			"{}\n\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {{",
-			Release.trim_end()
+			({ let Eliminated: &str = include_str!("ReleaseSharedModule.fragment"); Eliminated }).trim_end()
 		),
 		"_loadCommonJSModule",
-	)?;
-
-	Ok(Mark(With_Release))
+	)?))
 }
 
-const Helpers:&str = include_str!("APIBinding.fragment");
 
-const Release:&str = include_str!("ReleaseSharedModule.fragment");
 
 use std::path::{Path, PathBuf};
 

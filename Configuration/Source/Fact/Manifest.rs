@@ -177,9 +177,8 @@ pub fn Commit_From(
 			format!("fact staging read {}: {Why}", Path.display())
 		})?;
 
-		let Text = String::from_utf8_lossy(&Bytes);
 
-		Snapshot.Add_Table(Name, Row_Count(Name, &Text), &Bytes);
+		Snapshot.Add_Table(Name, Row_Count(Name, &String::from_utf8_lossy(&Bytes)), &Bytes);
 	}
 
 	for Relative in Inputs {

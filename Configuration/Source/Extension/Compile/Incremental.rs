@@ -217,9 +217,8 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 		let Runtime = Out.join(RUNTIME_CHUNK);
 
 		if Runtime.is_file() {
-			let Bytes = std::fs::read(&Runtime).ok()?;
 
-			Files.push((RUNTIME_CHUNK.to_string(), Bytes));
+			Files.push((RUNTIME_CHUNK.to_string(), std::fs::read(&Runtime).ok()?));
 		}
 	}
 

@@ -22,7 +22,8 @@ pub fn Fn(
 	Read:&dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
 	super::CSS_Import::Fn(Text, FilePath, &|Source| {
-		let Next = match Read(Source) {
+
+		Ok(match Read(Source) {
 			Some(Stylesheet) => {
 				// A `<style>` element resolves a relative `url(...)` against
 				// the document, not the stylesheet's original directory. A
@@ -60,9 +61,7 @@ pub fn Fn(
 					&Syntactic::TypeScript::Emit::String::Fn(Source),
 				)
 			},
-		};
-
-		Ok(Next)
+		})
 	})
 }
 

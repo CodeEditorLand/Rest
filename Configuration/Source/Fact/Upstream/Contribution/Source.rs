@@ -96,11 +96,10 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			continue;
 		}
 
-		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
-			format!("contribution source {}: {Why}", Path.display())
-		})?;
 
-		Files.push((Relative, Text));
+		Files.push((Relative, std::fs::read_to_string(&Path).map_err(|Why| {
+			format!("contribution source {}: {Why}", Path.display())
+		})?));
 	}
 
 	let Known:HashMap<String, usize> = Files
@@ -115,17 +114,16 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	let Dynamic = Re(r#"import\(\s*['"]([^'"]+)['"]\s*\)"#)?;
 
-	let Entries = [
-		("common", "vs/workbench/workbench.common.main.ts"),
-		("desktop", "vs/workbench/workbench.desktop.main.ts"),
-		("web", "vs/workbench/workbench.web.main.ts"),
-	];
 
 	let mut Reach:BTreeMap<String, u8> = BTreeMap::new();
 
 	let mut Importers:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
-	for (Side, Entry) in Entries {
+	for (Side, Entry) in [
+		("common", "vs/workbench/workbench.common.main.ts"),
+		("desktop", "vs/workbench/workbench.desktop.main.ts"),
+		("web", "vs/workbench/workbench.web.main.ts"),
+	] {
 		if !Known.contains_key(Entry) {
 			return Err(format!(
 				"contribution workbench entry {} is missing",
@@ -296,16 +294,15 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				let Slice = &Mutated[Matched.start()..End];
 
 				if let Some(Captures) = ID.captures(Slice) {
-					let Resolved = Captures
+
+					if let Some(ID) = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())
 						.or_else(|| {
 							Captures.get(2).and_then(|Each| {
 								Consts.get(Each.as_str()).cloned()
 							})
-						});
-
-					if let Some(ID) = Resolved {
+						}) {
 						Containers.entry(ID).or_insert((
 							Relative.clone(),
 							TextScan::Line(Mutated, Matched.start()),
@@ -324,16 +321,15 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				let Slice = &Mutated[Matched.start()..End];
 
 				if let Some(Captures) = ID.captures(Slice) {
-					let Resolved = Captures
+
+					if let Some(ID) = Captures
 						.get(1)
 						.map(|Each| Each.as_str().to_string())
 						.or_else(|| {
 							Captures.get(2).and_then(|Each| {
 								Consts.get(Each.as_str()).cloned()
 							})
-						});
-
-					if let Some(ID) = Resolved {
+						}) {
 						Views.entry(ID).or_insert((
 							Relative.clone(),
 							TextScan::Line(Mutated, Matched.start()),

@@ -80,12 +80,11 @@ if (fs.existsSync(CompiledModule)) {
 		Check("rewrite stamps the marker", Next.startsWith(Marker + "\n"));
 		Check("rewrite installs the reconciling method", Next.includes(With));
 		Check("rewrite removes the bare old body", !Next.includes(Find));
-		const Second = Next.includes(Marker)
-			? Next
-			: Marker + "\n" + Next.replace(Find, With);
 		Check(
 			"second pass is a no-op once the marker is present",
-			Second === Next,
+			(Next.includes(Marker)
+			? Next
+			: Marker + "\n" + Next.replace(Find, With)) === Next,
 		);
 		const Start = Next.indexOf("\tisFocused() {\n\t\tconst focused");
 		const End =

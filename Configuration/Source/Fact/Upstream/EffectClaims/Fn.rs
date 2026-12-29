@@ -150,10 +150,8 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 
 			Claims = match Delegated {
 				true => {
-					let GeneratedClaims =
-						Generated.get(&Domain).cloned().unwrap_or_default();
 
-					Prune::Fn(GeneratedClaims, &CurrentArms)
+					Prune::Fn(Generated.get(&Domain).cloned().unwrap_or_default(), &CurrentArms)
 				},
 
 				false => Forms::Fn(&Matches.block.stmts),

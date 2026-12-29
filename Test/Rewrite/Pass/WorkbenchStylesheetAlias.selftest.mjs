@@ -13,9 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 const Rest = path.resolve(Here, "../../..");
-const Alias = path.join(Rest, "Configuration/Source/Rewrite/Static/Alias.ts");
-
-const { ResolveStaticPath } = await import(pathToFileURL(Alias).href);
+const { ResolveStaticPath } = await import(pathToFileURL(path.join(Rest, "Configuration/Source/Rewrite/Static/Alias.ts")).href);
 
 // The generated workbench stylesheet bundle lives beside `out`, not in it, so
 // the browser unit-test renderer's CSS preload never loads a duplicate bundle.

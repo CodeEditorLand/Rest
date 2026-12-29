@@ -575,8 +575,7 @@ for (const Mode of ["none", "manual"]) {
 
 // Every wire method the provider can emit names a Mountain update handler.
 Check("provider emits only the nine Mountain update wire methods", () => {
-	const Emitted = [...new Set(Calls.map((Each) => Each.Method))].sort();
-	assert.deepEqual(Emitted, [
+	assert.deepEqual([...new Set(Calls.map((Each) => Each.Method))].sort(), [
 		"update:_applySpecificUpdate",
 		"update:_getInitialState",
 		"update:applyUpdate",

@@ -222,9 +222,8 @@ fn Electron_Scanner(
 
 			Statement::VariableDeclaration(Decl) => {
 				for Declarator in &Decl.declarations {
-					let Name = Declarator.id.get_identifier_name();
 
-					match Name.as_ref().map(|Each| Each.as_str()) {
+					match Declarator.id.get_identifier_name().as_ref().map(|Each| Each.as_str()) {
 						Some("ExtensionsScannerService") => {
 							if Class_Start.is_none() {
 								Class_Start = Some(Decl.span.start as usize);
@@ -321,10 +320,8 @@ fn Electron_Scanner(
 
 	// Remove the legacy marker comment and its wrapper statements.
 	let Removal = Marker.map(|(Start, Marker_End)| {
-		let End =
-			Wrapper_End.unwrap_or(Text.len()).max(Marker_End).min(Text.len());
 
-		(Start, End)
+		(Start, Wrapper_End.unwrap_or(Text.len()).max(Marker_End).min(Text.len()))
 	});
 
 	if let Some((Start, End)) = Removal {

@@ -155,9 +155,8 @@ pub fn Scoped(
 ) -> anyhow::Result<()> {
 	let Destination = Root.join("node_modules");
 
-	let Resolved = Plan(Requirements, &Destination, Some(Root), Aliases);
 
-	Publish(Resolved, &Destination)
+	Publish(Plan(Requirements, &Destination, Some(Root), Aliases), &Destination)
 }
 
 /// Resolve the closure and publish every copy. Warnings, missing packages and
@@ -333,7 +332,13 @@ pub(crate) fn Plan(
 					false => Candidate,
 				};
 
-				let Child = Intern(
+
+				Demands.push(Demand {
+					Parent:None,
+
+					Scope,
+
+					Child: Intern(
 					Candidate,
 					&Requirement.Name,
 					&Roots,
@@ -342,14 +347,7 @@ pub(crate) fn Plan(
 					&mut Pending,
 					&mut Node_Version,
 					&mut Npm_Version,
-				);
-
-				Demands.push(Demand {
-					Parent:None,
-
-					Scope,
-
-					Child,
+				),
 
 					Name:Requirement.Name.clone(),
 
@@ -602,9 +600,8 @@ pub(crate) fn Plan(
 				.map(|Each| Each.Child)
 				.collect();
 
-			let Needs_Scope = Relevant.iter().any(|Child| Loads_VSCode[*Child]);
 
-			if !Needs_Scope
+			if !Relevant.iter().any(|Child| Loads_VSCode[*Child])
 				&& Relevant.iter().all(|Child| Some(*Child) == HoistedChild)
 			{
 				continue;
@@ -745,7 +742,8 @@ pub(crate) fn Plan(
 	for Demand in &Demands {
 		match Demand.Parent {
 			None => {
-				let Resolved_Child = match (&Demand.Scope, Scope_Root) {
+
+				if let Some(Child) = match (&Demand.Scope, Scope_Root) {
 					(Some(Scope), Some(Root)) => {
 						Placements
 							.get(
@@ -759,9 +757,7 @@ pub(crate) fn Plan(
 					},
 
 					_ => Hoisted.get(&Demand.Name).copied(),
-				};
-
-				if let Some(Child) = Resolved_Child {
+				} {
 					if !Semver::Accepts(
 						&Demand.Range,
 						Nodes[Child].Version.as_deref(),
@@ -1033,7 +1029,10 @@ fn Better(
 	Nodes:&[Node],
 ) -> bool {
 	let Score = |Child:usize| -> (usize, usize, usize) {
-		let Shared = Demands
+
+
+
+		(Demands
 			.iter()
 			.filter(|Each| {
 				Each.Name == Name
@@ -1041,23 +1040,17 @@ fn Better(
 					&& Each.Scope.is_none()
 					&& Each.Child == Child
 			})
-			.count();
-
-		let Top = Demands
+			.count(), Demands
 			.iter()
 			.filter(|Each| {
 				Each.Name == Name
 					&& Each.Parent.is_none()
 					&& Each.Child == Child
 			})
-			.count();
-
-		let Total = Demands
+			.count(), Demands
 			.iter()
 			.filter(|Each| Each.Name == Name && Each.Child == Child)
-			.count();
-
-		(Shared, Top, Total)
+			.count())
 	};
 
 	let (AShared, ATop, ATotal) = Score(A);
@@ -1107,18 +1100,16 @@ fn Resolve_Placed<'a>(
 	let mut Cursor = Some(From);
 
 	while let Some(Directory) = Cursor {
-		let Candidate = Directory.join("node_modules").join(Name);
 
-		if let Some((Target, Node)) = Placements.get_key_value(&Candidate) {
+		if let Some((Target, Node)) = Placements.get_key_value(&Directory.join("node_modules").join(Name)) {
 			return Some((Target, *Node));
 		}
 
 		if Directory.file_name().and_then(|Each| Each.to_str())
 			== Some("node_modules")
 		{
-			let Sibling = Directory.join(Name);
 
-			if let Some((Target, Node)) = Placements.get_key_value(&Sibling) {
+			if let Some((Target, Node)) = Placements.get_key_value(&Directory.join(Name)) {
 				return Some((Target, *Node));
 			}
 		}
@@ -1180,14 +1171,11 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 					continue;
 				}
 
-				let Path = Entry.path();
 
-				let Specifiers =
-					Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(
-						&Text, &Path,
-					);
 
-				if Specifiers.iter().any(|Each| Each == "vscode") {
+				if Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(
+						&Text, &Entry.path(),
+					).iter().any(|Each| Each == "vscode") {
 					return true;
 				}
 			}

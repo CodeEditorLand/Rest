@@ -120,22 +120,7 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 
 	let Has_Test = Segments.iter().any(|Each| *Each == "test");
 
-	let Node_Excluded_Segment = Segments.iter().any(|Each| {
-		matches!(
-			*Each,
-			"browser"
-				| "electron-browser"
-				| "electron-main"
-				| "electron-utility"
-		)
-	});
 
-	let Browser_Excluded_Segment = Segments.iter().any(|Each| {
-		matches!(
-			*Each,
-			"node" | "electron-browser" | "electron-main" | "electron-utility"
-		)
-	});
 
 	let Node_Named_Exclusion = Module
 		== "vs/platform/environment/test/node/nativeModules.test"
@@ -143,19 +128,28 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 		|| Module.starts_with("vs/workbench/contrib/testing/test/")
 		|| Module == "vs/sessions/test/web.test";
 
-	let Node_Runner =
-		Has_Test && !Node_Excluded_Segment && !Node_Named_Exclusion;
 
-	let Browser_Runner = !Browser_Excluded_Segment;
 
-	let Electron_Runner = Has_Test;
 
-	let Node = Node_Runner && !Requirements.Electron && !Requirements.CSS;
+	let Node = (Has_Test && !Segments.iter().any(|Each| {
+		matches!(
+			*Each,
+			"browser"
+				| "electron-browser"
+				| "electron-main"
+				| "electron-utility"
+		)
+	}) && !Node_Named_Exclusion) && !Requirements.Electron && !Requirements.CSS;
 
 	let Browser =
-		Browser_Runner && !Requirements.Node_Builtin && !Requirements.Electron;
+		(!Segments.iter().any(|Each| {
+		matches!(
+			*Each,
+			"node" | "electron-browser" | "electron-main" | "electron-utility"
+		)
+	})) && !Requirements.Node_Builtin && !Requirements.Electron;
 
-	let Electron = Electron_Runner;
+	let Electron = Has_Test;
 
 	Struct {
 		Layer,
@@ -299,12 +293,10 @@ impl<'a> Visit<'a> for Specifier_Collector {
 /// resolves it to the vendored upstream shim, so it is not a node-only
 /// dependency.
 fn Is_Node_Builtin(Specifier:&str) -> bool {
-	let Name = Specifier.strip_prefix("node:").unwrap_or(Specifier);
 
-	let Head = Name.split('/').next().unwrap_or("");
 
 	matches!(
-		Head,
+		Specifier.strip_prefix("node:").unwrap_or(Specifier).split('/').next().unwrap_or(""),
 		"fs" | "path"
 			| "os"
 			| "util"

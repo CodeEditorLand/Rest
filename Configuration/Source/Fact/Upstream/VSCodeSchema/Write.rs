@@ -308,7 +308,8 @@ pub(super) fn Publish(
 	 -> Result<(), String> {
 		let Key = format!("{}@{}", Method.Namespace, Method.Name);
 
-		let Row = Store::Upstream::VSCodeSchemaMethod::Type {
+
+		if Schema_Methods.insert(Key.clone(), Store::Upstream::VSCodeSchemaMethod::Type {
 			Owner:Method.Namespace.clone(),
 
 			Name:Method.Name.clone(),
@@ -334,9 +335,7 @@ pub(super) fn Publish(
 			Signature:Method.Signature.clone(),
 
 			Targets:Method.Target.clone(),
-		};
-
-		if Schema_Methods.insert(Key.clone(), Row).is_some() {
+		}).is_some() {
 			return Err(format!("vscode schema method key {Key} repeats"));
 		}
 

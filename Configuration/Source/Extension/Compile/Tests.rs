@@ -362,11 +362,10 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	let Entry = Server.join("out").join("node").join("serverMain.js");
 
-	let Helper = Server.join("out").join("helper.js");
 
 	assert!(Entry.is_file(), "nested server entry emitted");
 
-	assert!(Helper.is_file(), "nested server helper emitted");
+	assert!(Server.join("out").join("helper.js").is_file(), "nested server helper emitted");
 
 	let Text = std::fs::read_to_string(&Entry).expect("read server entry");
 
@@ -647,12 +646,11 @@ fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
 
 	let File = Out.join("git.js");
 
-	let Original = "async deleteWorktree(path, options) {\n\t\tconst args = \
+
+	std::fs::write(&File, "async deleteWorktree(path, options) {\n\t\tconst args = \
 		[\"worktree\", \"remove\"];\n\t\tif (options?.force) {\n\t\t\t\
 		args.push(\"--force\");\n\t\t}\n\t\targs.push(path);\n\t\tawait \
-		this.exec(args);\n\t}\n";
-
-	std::fs::write(&File, Original).expect("write git.js");
+		this.exec(args);\n\t}\n").expect("write git.js");
 
 	Adapt_Git_Worktree(Root.path()).expect("adapts the staged module");
 

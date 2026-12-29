@@ -36,13 +36,12 @@ pub fn Fn_From(Raw:Option<&str>) -> usize {
 
 	let Default = Available.min(Max);
 
-	let Requested = Raw
+
+	match Raw
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
 		.and_then(|Each| Each.parse::<usize>().ok())
-		.filter(|Each| *Each > 0);
-
-	match Requested {
+		.filter(|Each| *Each > 0) {
 		Some(Value) => Value.min(Available).max(1),
 
 		None => Default,

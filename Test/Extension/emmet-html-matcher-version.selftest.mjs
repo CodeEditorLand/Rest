@@ -37,10 +37,9 @@ function Check(Name, Function) {
 const Sample = "<div><span>Hello</span></div>";
 
 Check("upstream emmet declares html-matcher ^0.3.3 and locks 0.3.3", () => {
-	const Manifest = JSON.parse(
+	assert.equal(JSON.parse(
 		fs.readFileSync(path.join(UpstreamEmmet, "package.json"), "utf8"),
-	);
-	assert.equal(Manifest.dependencies["@emmetio/html-matcher"], "^0.3.3");
+	).dependencies["@emmetio/html-matcher"], "^0.3.3");
 	const Lock = fs.readFileSync(path.join(Upstream, "pnpm-lock.yaml"), "utf8");
 	assert.match(
 		Lock,
@@ -69,8 +68,7 @@ Check(
 Check(
 	"root lockfile records the alias importer and 0.3.3 package entries",
 	() => {
-		const YAML = Need("yaml");
-		const Documents = YAML.parseAllDocuments(
+		const Documents = Need("yaml").parseAllDocuments(
 			fs.readFileSync(path.join(Land, "pnpm-lock.yaml"), "utf8"),
 		);
 		assert.deepEqual(
@@ -80,11 +78,9 @@ Check(
 			[],
 		);
 		const Lock = Documents[Documents.length - 1].toJS();
-		const Importer =
-			Lock.importers["Element/Rest"].dependencies[
+		assert.deepEqual(Lock.importers["Element/Rest"].dependencies[
 				"@emmetio/html-matcher-0.3"
-			];
-		assert.deepEqual(Importer, {
+			], {
 			specifier: "npm:@emmetio/html-matcher@0.3.3",
 			version: "@emmetio/html-matcher@0.3.3",
 		});
@@ -102,7 +98,7 @@ Check(
 	},
 );
 
-function FindMatcher033() {
+const Matcher033 = (() => {
 	const Override = process.env.EMMET_HTML_MATCHER_033;
 	if (Override) {
 		return Override;
@@ -112,9 +108,7 @@ function FindMatcher033() {
 		"node_modules/.pnpm/@emmetio+html-matcher@0.3.3/node_modules/@emmetio/html-matcher",
 	);
 	return fs.existsSync(path.join(Store, "package.json")) ? Store : undefined;
-}
-
-const Matcher033 = FindMatcher033();
+})();
 if (Matcher033) {
 	Check("installed 0.3.3 parses HTML into a tree with children", () => {
 		const Matcher = Need(Matcher033);
@@ -130,8 +124,7 @@ if (Matcher033) {
 		Check(
 			"installed 1.3.0 default export is not the 0.3.3 parser API",
 			() => {
-				const Matcher = Need(Matcher130);
-				assert.equal(Matcher.default(Sample), null);
+				assert.equal(Need(Matcher130).default(Sample), null);
 			},
 		);
 	}
@@ -161,14 +154,12 @@ if (Matcher033) {
 				};
 				try {
 					delete Need.cache[Compiled];
-					const ParseDocument = Need(Compiled);
-					const Document = {
+					const Root = Need(Compiled).getRootNode({
 						getText: () => Sample,
 						languageId: "html",
 						uri: { toString: () => "file:///emmet-selftest.html" },
 						version: 1,
-					};
-					const Root = ParseDocument.getRootNode(Document, false);
+					}, false);
 					assert.ok(
 						Root,
 						"compiled parseDocument returned null/undefined",

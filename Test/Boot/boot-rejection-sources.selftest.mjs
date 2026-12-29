@@ -156,11 +156,10 @@ Check("the renderer expects code-action kinds as plain strings", () => {
 	) {
 		return;
 	}
-	const MainThread = Read(
-		`${Compiled}/vs/workbench/api/browser/mainThreadLanguageFeatures.js`,
-	);
 	assert.match(
-		MainThread,
+		Read(
+		`${Compiled}/vs/workbench/api/browser/mainThreadLanguageFeatures.js`,
+	),
 		/providedCodeActionKinds:\s*metadata\.providedKinds/,
 	);
 });
@@ -245,15 +244,12 @@ Check(
 Check(
 	"persisted loopback font URLs are rebased onto the current origin",
 	() => {
-		const Stored =
-			'@font-face { src: url("http://localhost:18945/Static/extensions/theme-seti/icons/seti.woff") format("woff"); }';
 		const Current = "http://localhost:23262";
-		const Rebased = Stored.replace(
+		assert.equal(
+			'@font-face { src: url("http://localhost:18945/Static/extensions/theme-seti/icons/seti.woff") format("woff"); }'.replace(
 			/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+/g,
 			Current,
-		);
-		assert.equal(
-			Rebased,
+		),
 			'@font-face { src: url("http://localhost:23262/Static/extensions/theme-seti/icons/seti.woff") format("woff"); }',
 		);
 		assert.equal(

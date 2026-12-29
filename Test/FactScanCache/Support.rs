@@ -73,19 +73,16 @@ impl Scratch {
 
 	/// The scan layout pointing at this scratch tree.
 	pub fn Layout(&self) -> LibraryRest::Layout::Struct {
-		let Dependency:&'static str = Box::leak(
-			self.Root.to_string_lossy().into_owned().into_boxed_str(),
-		);
 
-		let Source:&'static str =
-			Box::leak(String::from("src").into_boxed_str());
 
 		LibraryRest::Layout::Struct {
-			Dependency,
+			Dependency: { let Eliminated: &'static str = Box::leak(
+			self.Root.to_string_lossy().into_owned().into_boxed_str(),
+		); Eliminated },
 
 			Target:"",
 
-			Source,
+			Source: { let Eliminated: &'static str = Box::leak(String::from("src").into_boxed_str()); Eliminated },
 
 			Out:"",
 

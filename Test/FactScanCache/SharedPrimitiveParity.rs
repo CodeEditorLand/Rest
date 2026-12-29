@@ -41,7 +41,6 @@ pub fn Fn() {
 
 	assert_eq!(Symbols, Expected_Symbols);
 
-	let Partial = LibraryRest::Fact::Scan::Partial::Struct::default();
 
 	let Record = Cache::Record::Contribution(
 		&Contribution,
@@ -50,13 +49,11 @@ pub fn Fn() {
 		"content",
 		"kinds",
 		"enums",
-		Partial,
+		LibraryRest::Fact::Scan::Partial::Struct::default(),
 	);
 
-	let Text =
-		serde_json::to_string(&Record).expect("contribution record encodes");
 
-	assert!(Text.starts_with(&format!(
+	assert!(serde_json::to_string(&Record).expect("contribution record encodes").starts_with(&format!(
 		"{{\"Schema\":\"{Schema}\",\"Key\":\"{Contribution}\",\"Version\":\"v1\",\
 		 \"Relative\":\"vs/a.ts\",\"Content_SHA256\":\"content\",\
 		 \"Kinds_SHA256\":\"kinds\",\"Enums_SHA256\":\"enums\",\
@@ -72,10 +69,8 @@ pub fn Fn() {
 		vec![(String::from("B"), String::from("b"))],
 	);
 
-	let Text =
-		serde_json::to_string(&Symbol_Record).expect("symbol record encodes");
 
-	assert!(Text.starts_with(&format!(
+	assert!(serde_json::to_string(&Symbol_Record).expect("symbol record encodes").starts_with(&format!(
 		"{{\"Schema\":\"{Schema}\",\"Key\":\"{Symbols}\",\"Version\":\"v1\",\
 		 \"Relative\":\"vs/a.ts\",\"Content_SHA256\":\"content\",\
 		 \"Kinds_SHA256\":\"\",\"Enums_SHA256\":\"\",\

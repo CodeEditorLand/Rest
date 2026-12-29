@@ -172,9 +172,8 @@ fn validate_refuses_missing_and_duplicate() {
 
 	Validate::Fn(&Graph, &["index.html"]).expect("present");
 
-	let Missing = Validate::Fn(&Graph, &["Worker.js"]);
 
-	assert!(Missing.is_err(), "missing required asset must fail");
+	assert!(Validate::Fn(&Graph, &["Worker.js"]).is_err(), "missing required asset must fail");
 
 	let mut Duplicate = Graph.clone();
 
@@ -255,9 +254,8 @@ fn write_and_read_round_trip() {
 
 	assert_eq!(First, Second, "unchanged graph must not rewrite the file");
 
-	let Read_Back = Read::Fn(&At).expect("read");
 
-	assert_eq!(Read_Back, Graph);
+	assert_eq!(Read::Fn(&At).expect("read"), Graph);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

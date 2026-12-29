@@ -51,17 +51,15 @@ function Check(Name, Condition, Detail) {
 }
 
 function ExtractConcat(Source, Name) {
-	const Pattern = new RegExp(
+	const Match = Source.match(new RegExp(
 		`const ${Name}:&str = concat!\\(([\\s\\S]*?)\\n\\);`,
-	);
-	const Match = Source.match(Pattern);
+	));
 	if (!Match) {
 		throw new Error(`Rust source is missing const ${Name}`);
 	}
-	const Parts = [...Match[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((Each) =>
+	return [...Match[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((Each) =>
 		JSON.parse(`"${Each[1]}"`),
-	);
-	return Parts.join("");
+	).join("");
 }
 
 const Rust = fs.readFileSync(RustSourcePath, "utf8");
@@ -139,8 +137,7 @@ Check(
 	"missing-anchor text is Absent and unchanged",
 	MissingResult.Status === "Absent" && MissingResult.Text === MissingAnchor,
 );
-const PartialInput = `const prefix = true;\n${Anchors.LogFind}const suffix = true;\n`;
-const PartialResult = ApplyGuard(PartialInput);
+const PartialResult = ApplyGuard(`const prefix = true;\n${Anchors.LogFind}const suffix = true;\n`);
 Check(
 	"only the present anchor is rewritten on a partial module",
 	PartialResult.Status === "Rewritten" &&
@@ -209,7 +206,13 @@ if (CompiledPath) {
 }
 
 function LoadAppender(Source, Overrides = {}) {
-	const Stripped = Source.replace(/^import .*$/gm, "")
+	return new Function(
+		"onUnexpectedError",
+		"validateTelemetryData",
+		"mixin",
+		"isWeb",
+		"importAMDNodeModule",
+		`"use strict";\n${Source.replace(/^import .*$/gm, "")
 		.replace(
 			/export function applyEnvelopeDefaults/g,
 			"function applyEnvelopeDefaults",
@@ -217,16 +220,8 @@ function LoadAppender(Source, Overrides = {}) {
 		.replace(
 			/export class AbstractOneDataSystemAppender/g,
 			"class AbstractOneDataSystemAppender",
-		);
-	const Factory = new Function(
-		"onUnexpectedError",
-		"validateTelemetryData",
-		"mixin",
-		"isWeb",
-		"importAMDNodeModule",
-		`"use strict";\n${Stripped}\nreturn AbstractOneDataSystemAppender;`,
-	);
-	return Factory(
+		)}\nreturn AbstractOneDataSystemAppender;`,
+	)(
 		Overrides.onUnexpectedError ?? (() => {}),
 		Overrides.validateTelemetryData ??
 			((Data) => ({
@@ -478,8 +473,7 @@ async function Main() {
 						this.tracked.push(Item);
 					},
 				};
-				const Instance = new Loaded(false, "test", null, () => Client);
-				Instance.log("event", {});
+				new Loaded(false, "test", null, () => Client).log("event", {});
 				Check(
 					"writable data property: missing version falls back to Unknown",
 					Client.pluginVersionString === "Unknown" &&

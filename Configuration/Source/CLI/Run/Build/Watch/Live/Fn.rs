@@ -561,12 +561,11 @@ mod Test {
 
 		assert_eq!(Any[0].Kind, Hosted::Watch::Kind::Modify);
 
-		let Access = Watch_Events_Of(&Event_Of(
+
+		assert!(Watch_Events_Of(&Event_Of(
 			notify::EventKind::Access(notify::event::AccessKind::Any),
 			&["f.ts"],
-		));
-
-		assert!(Access.is_empty());
+		)).is_empty());
 	}
 
 	use std::path::PathBuf;

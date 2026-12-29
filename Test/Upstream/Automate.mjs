@@ -147,9 +147,6 @@ const SERVER_SMOKE_ENTRY = path.join(HERE, "ServerSmoke.mjs");
 // Marker strings embedded in Rest.exe: the TestStage build carries the
 // test-build program identity; a default build carries only the refusal text.
 const TESTSTAGE_MARKER = "land.test.build.rest";
-const REFUSAL_MARKER =
-	"this Rest binary was built without the TestStage feature";
-
 const STAGE_OPTION_TO_STAGE = new Map([
 	["prepare", "prepare"],
 	["node", "node"],
@@ -703,7 +700,7 @@ export function inspectTestStageBinary(
 		Buffer.from(TESTSTAGE_MARKER, "utf8"),
 	);
 	result.hasRefusalMarker = buffer.includes(
-		Buffer.from(REFUSAL_MARKER, "utf8"),
+		Buffer.from("this Rest binary was built without the TestStage feature", "utf8"),
 	);
 	result.testStage = result.hasTestStageMarker
 		? true
@@ -867,12 +864,10 @@ function listImageProcesses(imageName) {
 export function inspectActiveProcesses() {
 	const rest = listImageProcesses("Rest.exe");
 	const maintain = listImageProcesses("Maintain.exe");
-	const cargo = listImageProcesses("cargo.exe");
-	const rustc = listImageProcesses("rustc.exe");
 	return {
 		available: rest.available && maintain.available,
 		blocking: [...rest.processes, ...maintain.processes],
-		compilers: [...cargo.processes, ...rustc.processes],
+		compilers: [...listImageProcesses("cargo.exe").processes, ...listImageProcesses("rustc.exe").processes],
 	};
 }
 
@@ -1307,8 +1302,7 @@ export function classifyHarnessReport(report, exitCode) {
 			failingModules: [],
 		};
 	}
-	const modules = Array.isArray(report.modules) ? report.modules : [];
-	const failing = modules.filter((module) =>
+	const failing = (Array.isArray(report.modules) ? report.modules : []).filter((module) =>
 		["failed", "error", "missing", "empty"].includes(module.state),
 	);
 	const summary = failing.map(
@@ -2097,8 +2091,7 @@ async function runElectronOracleStage(context) {
 		return finishStageRecord(stage);
 	}
 
-	const normalizedAfter = snapshotFile(paths.normalizedReportPath);
-	const normalizedFresh = isFreshFile(normalizedBefore, normalizedAfter);
+	const normalizedFresh = isFreshFile(normalizedBefore, snapshotFile(paths.normalizedReportPath));
 	stage.evidence.normalizedReportFresh = normalizedFresh;
 	if (normalizedFresh) {
 		fs.copyFileSync(paths.normalizedReportPath, normalizedCopy);
@@ -2507,10 +2500,9 @@ async function runServerSmokeStage(context) {
 	} else if (smoke) {
 		stage.status = "failed";
 		stage.classification = "land-regression";
-		const failedChecks = (smoke.checks ?? [])
+		stage.detail = `server smoke failed (exit ${command.exitCode}): ${(smoke.checks ?? [])
 			.filter((check) => check.required && !check.ok)
-			.map((check) => `${check.id}: ${check.detail}`);
-		stage.detail = `server smoke failed (exit ${command.exitCode}): ${failedChecks.slice(0, 5).join("; ") || "see report"}`;
+			.map((check) => `${check.id}: ${check.detail}`).slice(0, 5).join("; ") || "see report"}`;
 	} else {
 		stage.status = "failed";
 		stage.classification = "indeterminate";
@@ -2683,10 +2675,9 @@ export function finalizeSummary(summary, options = {}) {
 				),
 		),
 	];
-	const oracleStage = stages.find(
+	const oracleDiff = stages.find(
 		(stage) => stage.stage === "electron-oracle",
-	);
-	const oracleDiff = oracleStage?.evidence?.oracleDiff ?? null;
+	)?.evidence?.oracleDiff ?? null;
 	summary.finishedAt = new Date().toISOString();
 	summary.durationMilliseconds = summary.startedAt
 		? Date.parse(summary.finishedAt) - Date.parse(summary.startedAt)
@@ -2994,7 +2985,7 @@ export async function main(argv = process.argv.slice(2)) {
 	return summary.summary.exitCode;
 }
 
-function isMainModule() {
+if ((() => {
 	try {
 		return (
 			typeof process.argv[1] === "string" &&
@@ -3004,8 +2995,6 @@ function isMainModule() {
 	} catch {
 		return false;
 	}
-}
-
-if (isMainModule()) {
+})()) {
 	process.exitCode = await main(process.argv.slice(2));
 }
