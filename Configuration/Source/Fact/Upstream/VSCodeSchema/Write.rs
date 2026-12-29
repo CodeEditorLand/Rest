@@ -700,7 +700,7 @@ pub struct Row {\n\
 	);
 
 	let mut Pool:Vec<&str> = Vec::new();
-	let mut Id_Column:Vec<u16> = Vec::new();
+	let mut ID_Column:Vec<u16> = Vec::new();
 	let mut Key_Column:Vec<u16> = Vec::new();
 	let mut Signature_Column:Vec<u16> = Vec::new();
 	let mut Method_Column:Vec<u16> = Vec::new();
@@ -719,7 +719,7 @@ pub struct Row {\n\
 	let mut Derivation_Column:Vec<u8> = Vec::new();
 
 	for Each in &Sorted {
-		Id_Column.push(Intern(&mut Pool, &Each.ID));
+		ID_Column.push(Intern(&mut Pool, &Each.ID));
 
 		Key_Column.push(Intern(&mut Pool, &Each.Key));
 
@@ -744,7 +744,7 @@ pub struct Row {\n\
 
 	Push_Strings(&mut Out, "STRINGS", &Pool);
 
-	Push_Column_U16(&mut Out, "ROW_ID", &Id_Column);
+	Push_Column_U16(&mut Out, "ROW_ID", &ID_Column);
 
 	Push_Column_U16(&mut Out, "ROW_KEY", &Key_Column);
 
