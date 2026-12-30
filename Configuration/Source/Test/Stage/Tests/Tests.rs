@@ -51,6 +51,8 @@
 
 use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
+
 use super::{Classify, Compile, Harness, Layer, Manifest, Rewrite, Runtime};
 use crate::Configuration;
 
@@ -503,7 +505,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 		"explicit",
 		&Report,
 		Harness::Files,
-		&std::collections::BTreeMap::new(),
+		&BBTreeMap::new(),
 	)
 	.expect("manifest");
 
@@ -596,7 +598,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			"explicit",
 			&Reversed,
 			Harness::Files,
-			&std::collections::BTreeMap::new(),
+			&BBTreeMap::new(),
 		)
 		.expect("second manifest"),
 		Modules
@@ -641,7 +643,7 @@ fn Compile_Rewrite_Carry_And_Manifest() {
 			"explicit",
 			&Reversed,
 			Harness::Files,
-			&std::collections::BTreeMap::new(),
+			&BBTreeMap::new(),
 		)
 		.is_err(),
 		"missing compiled output must be refused"
@@ -781,7 +783,7 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 		"all",
 		&Report,
 		Harness::Files,
-		&std::collections::BTreeMap::new(),
+		&BBTreeMap::new(),
 	)
 	.expect("full corpus manifest");
 

@@ -4,10 +4,7 @@
 /// details link from the product/generated gallery instead of a URL literal.
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("rest-gallery-provider-fallback-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = Scratch::Dir::Fn("rest-gallery-provider-fallback", "tree");
 
 	Write(
 		&Root,
@@ -72,9 +69,10 @@ pub fn Fn() {
 		"isEnabled no longer requires a product.json extensionsGallery object"
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 use LibraryRest::Substitute;
+use TestSupport::Scratch;
 
 use crate::Support::Write::Fn as Write;

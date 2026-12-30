@@ -212,10 +212,7 @@ pub fn Fn(
 		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
 	});
 
-	let ReferenceMap:std::collections::HashMap<
-		String,
-		std::collections::HashSet<String>,
-	> = References
+	let ReferenceMap:BBTreeMap<String, BBTreeSet<String>> = References
 		.iter()
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
 		.collect();
@@ -271,11 +268,7 @@ pub fn Fn(
 /// The source key is `(key, walk index)` and the destination is `key`, so
 /// `Hosted::Remap::SortGroup` orders each group by the original index and
 /// `FoldOrder::SourceOrder` folds it left in that order.
-fn FoldByKey<K, V, C>(
-	Pairs:Vec<(K, V)>,
-
-	Combine:C,
-) -> std::collections::BTreeMap<K, V>
+fn FoldByKey<K, V, C>(Pairs:Vec<(K, V)>, Combine:C) -> BBTreeMap<K, V>
 where
 	K: Clone + Eq + Ord + std::hash::Hash + std::fmt::Debug + Send + Sync,
 	C: Combine<Value = V>, {
@@ -500,7 +493,7 @@ mod Tests {
 	}
 }
 
-use bbtree::unsync::BBTreeSet;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::Remap::{
 	CollisionPolicy::CollisionPolicy,
 	Combine::Combine,

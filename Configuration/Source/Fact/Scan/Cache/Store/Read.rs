@@ -1,11 +1,12 @@
-//! # Fact::Scan::Cache::Store::Read: decode one record or miss
+//! # Fact::Scan::Cache::Store::Read: decode one record from its Relative shard or miss
 //!
 //! ## Contract
 //!
-//! - `Fn(<Session>, <Key>) -> Option<Record::Struct>`: reads the
-//!   content-addressed key from the held typed redb cache session and decodes
-//!   the shared envelope specialised to `Record::Data`; a missing, corrupt,
-//!   foreign or undecodable record is `None`.
+//! - `Fn(<Session>, <Relative>, <Key>) -> Option<Record::Struct>`: reads the
+//!   content-addressed key from the shard selected by `Relative` in the held
+//!   typed redb cache session and decodes the shared envelope specialised to
+//!   `Record::Data`; a missing, corrupt, foreign or undecodable record is
+//!   `None`.
 //! - `MUST` treat every external-data failure (missing key, corrupt bytes,
 //!   foreign schema or key) as a miss, never as an error of the scan.
 //!
@@ -14,13 +15,15 @@
 //! - Identity and payload validation belong to `Record::Into_Contribution` /
 //!   `Record::Into_Symbols`, not here.
 
-/// Read and decode one cache record, or return `None` on any failure.
+/// Read and decode one cache record from its `Relative` shard, or `None`.
 pub fn Fn(
 	Session:&super::Session,
 
+	Relative:&str,
+
 	Key:&str,
 ) -> Option<super::super::Record::Struct> {
-	let Envelope = Session.Read(Key)?;
+	let Envelope = Session.Read(Relative, Key)?;
 
 	let Data = super::super::Record::Codec::Decode(&Envelope.Payload)?;
 

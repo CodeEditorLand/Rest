@@ -371,9 +371,9 @@ fn Finalize(Tree:Pending_Tree, Context:&Rest_Cache::Context) {
 async fn Convert_All(
 	Base:&Path,
 
-	Verified:&BTreeSet<PathBuf>,
+	Verified:&BBTreeSet<PathBuf>,
 
-	Pending:&mut BTreeMap<PathBuf, Pending_Tree>,
+	Pending:&mut BBTreeMap<PathBuf, Pending_Tree>,
 
 	Context:&Rest_Cache::Context,
 ) -> Result<(usize, usize)> {
@@ -381,7 +381,7 @@ async fn Convert_All(
 
 	let mut Modules = 0usize;
 
-	let mut Seen:BTreeSet<PathBuf> = BTreeSet::new();
+	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	// Trees are adapted only after every pending tree has been converted to
 	// CommonJS: adapting git's still-ESM `out/git.js` before Rolldown converts
@@ -466,11 +466,11 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 	let mut Missing = 0usize;
 
-	let mut Verified:BTreeSet<PathBuf> = BTreeSet::new();
+	let mut Verified:BBTreeSet<PathBuf> = BBTreeSet::new();
 
-	let mut Pending:BTreeMap<PathBuf, Pending_Tree> = BTreeMap::new();
+	let mut Pending:BBTreeMap<PathBuf, Pending_Tree> = BBTreeMap::new();
 
-	let mut Decided:BTreeSet<PathBuf> = BTreeSet::new();
+	let mut Decided:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	for Each in std::fs::read_dir(Base)? {
 		let Directory = Each?.path();
@@ -1220,17 +1220,19 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 					anyhow::anyhow!("relative path {}: {Cause}", Path.display())
 				})?);
 
-			if let Some(Parent) = Target.parent() {
-				std::fs::create_dir_all(Parent)?;
-			}
+			match Hosted::File::CopyChanged::Fn(&Path, &Target) {
+				Ok(_) => {},
 
-			std::fs::copy(&Path, &Target).map_err(|Cause| {
-				anyhow::anyhow!(
-					"copy {} to {}: {Cause}",
-					Path.display(),
-					Target.display()
-				)
-			})?;
+				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
+				| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
+				| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+					return Err(anyhow::anyhow!(
+						"copy {} to {}: {Why}",
+						Path.display(),
+						Target.display()
+					));
+				},
+			}
 
 			Count += 1;
 		}
@@ -1250,11 +1252,9 @@ mod Incremental;
 #[cfg(test)]
 mod Tests;
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use anyhow::Result;
 
 use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};

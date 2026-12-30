@@ -24,10 +24,7 @@ pub(crate) fn Fn<'a, 'b>(
 	None
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

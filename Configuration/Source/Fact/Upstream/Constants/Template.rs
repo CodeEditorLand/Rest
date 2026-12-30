@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&TemplateLiteral, &BTreeMap) -> Option<String>`: each quasi's cooked
+//! - `Fn(&TemplateLiteral, &BBTreeMap) -> Option<String>`: each quasi's cooked
 //!   text plus each substitution resolved through the constant table.
 //! - Refuses a quasi without cooked text or a substitution that does not
 //!   resolve with `None` (mechanism: `Option`/`?`).
@@ -18,7 +18,7 @@
 pub fn Fn(
 	Template:&TemplateLiteral<'_>,
 
-	Constants:&BTreeMap<String, String>,
+	Constants:&BBTreeMap<String, String>,
 ) -> Option<String> {
 	let mut Out = String::new();
 
@@ -33,6 +33,5 @@ pub fn Fn(
 	Some(Out)
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral;

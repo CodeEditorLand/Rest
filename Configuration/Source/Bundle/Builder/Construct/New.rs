@@ -12,11 +12,11 @@
 impl Struct {
 	/// Create a builder with the given options.
 	pub fn Fn(Config:Configuration::Stage::Bundle::Struct) -> Self {
-		Self { Config, ModuleGraph:HashMap::new(), Processed:Vec::new() }
+		Self { Config, ModuleGraph:BBTreeMap::new(), Processed:Vec::new() }
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Configuration;
 use super::super::Struct;

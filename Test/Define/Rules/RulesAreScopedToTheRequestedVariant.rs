@@ -2,10 +2,7 @@
 /// one it returns all rows.
 #[test]
 pub fn Fn() {
-	let At = std::env::temp_dir()
-		.join(format!("rest-define-variant-{}.redb", std::process::id()));
-
-	let _ = std::fs::remove_file(&At);
+	let At = Scratch::File::Fn("rest-define-variant", "freeze", "redb");
 
 	let mut First = Store::Build::Freeze::Type {
 		Derivation:"test".to_string(),
@@ -57,9 +54,10 @@ pub fn Fn() {
 
 	assert_eq!(Define::Rules::Fn(&At, None).expect("all rules").len(), 2);
 
-	let _ = std::fs::remove_file(&At);
+	Scratch::Clean::Fn(&At);
 }
 
 use LibraryRest::Define;
+use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

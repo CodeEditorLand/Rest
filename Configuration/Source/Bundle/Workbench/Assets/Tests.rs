@@ -5,7 +5,6 @@ use crate::Bundle::{
 		Hash::Bytes as Hash_Bytes,
 		Model::{
 			Asset::Struct as Asset,
-			File::Struct as File,
 			Inputs::Struct as Inputs,
 			Manifest::Struct as Manifest,
 			Producer::Struct as Producer,
@@ -17,6 +16,8 @@ use crate::Bundle::{
 		Entry::Collect_Files,
 	},
 };
+
+use Common::Bundle::Manifest::Model::File::Struct as File;
 
 /// One file under a root, creating its parent directories.
 fn Write(Root:&Path, Relative:&str, Text:&str) {

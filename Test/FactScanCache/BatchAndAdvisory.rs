@@ -20,6 +20,7 @@ use super::Support::{
 	FILES,
 	Open_Session,
 	Populate,
+	RECORDS,
 	Record_Count,
 	SYMBOL_FILES,
 	Scratch,
@@ -60,9 +61,13 @@ pub fn Batch_Commit() {
 
 	assert_eq!(Cold.Stats.Symbols_Parsed, SYMBOL_FILES);
 
+	assert_eq!(Cold.Stats.Index_Updates, FILES);
+
+	assert_eq!(Cold.Stats.Manifest_Writes, 1);
+
 	assert_eq!(Snapshot(&Cold), Baseline);
 
-	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
+	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	assert_eq!(Artifact_Count(&Scratch), 0);
 
@@ -77,6 +82,14 @@ pub fn Batch_Commit() {
 	assert_eq!(Warm.Stats.Symbols_Parsed, 0);
 
 	assert_eq!(Warm.Stats.Cache_Writes, 0);
+
+	assert_eq!(Warm.Stats.Index_Hits, FILES);
+
+	assert_eq!(Warm.Stats.Index_Misses, 0);
+
+	assert_eq!(Warm.Stats.Index_Updates, 0);
+
+	assert_eq!(Warm.Stats.Manifest_Writes, 0);
 
 	assert_eq!(Warm.Stats.Cache_Errors, 0);
 
@@ -103,7 +116,7 @@ pub fn Advisory_Read_Only_Fallback() {
 
 	assert_eq!(Cold.Stats.Cache_Read_Only, false);
 
-	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
+	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	// Hold the single writer handle while another scan runs: the scan falls
 	// back to a read-only advisory session, reuses every warm record, skips
@@ -122,6 +135,12 @@ pub fn Advisory_Read_Only_Fallback() {
 
 	assert_eq!(Concurrent.Stats.Cache_Writes, 0);
 
+	assert_eq!(Concurrent.Stats.Index_Hits, FILES);
+
+	assert_eq!(Concurrent.Stats.Index_Updates, 0);
+
+	assert_eq!(Concurrent.Stats.Manifest_Writes, 0);
+
 	assert_eq!(Concurrent.Stats.Cached, FILES);
 
 	assert_eq!(Concurrent.Stats.Parsed, 0);
@@ -136,7 +155,7 @@ pub fn Advisory_Read_Only_Fallback() {
 
 	assert_eq!(
 		Record_Count(&Scratch),
-		FILES + SYMBOL_FILES,
+		RECORDS,
 		"read-only prune removed nothing"
 	);
 
@@ -173,6 +192,10 @@ pub fn Advisory_Read_Only_Fallback() {
 	assert_eq!(Uncached.Stats.Cache_Errors, 1);
 
 	assert_eq!(Uncached.Stats.Cache_Writes, 0);
+
+	assert_eq!(Uncached.Stats.Index_Hits, 0);
+
+	assert_eq!(Uncached.Stats.Index_Misses, FILES);
 
 	assert_eq!(Uncached.Stats.Cached, 0);
 

@@ -9,7 +9,7 @@
 //!   for runnable tests, and the SHA-256/byte length of the source bytes read
 //!   at plan time.
 //! - `Plan { Entries, Roots, Exclude }`: the complete selection. `Entries` is
-//!   sorted byte-wise by `Relative` (mechanism: `BTreeMap` keyed by the
+//!   sorted byte-wise by `Relative` (mechanism: `BBTreeMap` keyed by the
 //!   relative path), `Roots` is the effective root list (covered roots dropped
 //!   by `Effective_Roots`, sorted), and `Exclude` is the exclusion list the
 //!   selection was made under.
@@ -44,10 +44,9 @@
 //! - The plan does not write; `Test::Build::Compile::Fn` owns compilation and
 //!   `Stage::Manifest` owns the module classification.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 /// One selected upstream file and its source digest.
 pub struct Entry {
@@ -107,7 +106,7 @@ pub fn Fn(
 ) -> anyhow::Result<Plan> {
 	let Effective = Effective_Roots(Roots);
 
-	let mut Entries:BTreeMap<String, Entry> = BTreeMap::new();
+	let mut Entries:BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for Root in &Effective {
 		let Input = Path::new(Source_Root).join(Root);
@@ -264,14 +263,13 @@ pub fn Fn(
 
 			let Carried = !Compile && !Carry_Fixture && !Carry_Test;
 
-			let Bytes = std::fs::read(Path).map_err(|Cause| {
+			let (Source_SHA256, Source_Bytes) =
+				Hosted::Digest::Stream::Read(Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test plan: cannot read {}: {Cause}",
 					Path.display()
 				)
-			})?;
-
-			let Source_SHA256 = Hosted::Digest::Bytes::Fn(&Bytes);
+				})?;
 
 			Entries.insert(
 				Relative.clone(),
@@ -284,7 +282,7 @@ pub fn Fn(
 					Output,
 					Path:Path.to_path_buf(),
 					Relative,
-					Source_Bytes:Bytes.len() as u64,
+					Source_Bytes,
 					Source_SHA256,
 					Test,
 				},

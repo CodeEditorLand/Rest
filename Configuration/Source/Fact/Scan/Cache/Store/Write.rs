@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the record into
-//!   the typed binary envelope and buffers it on the held session for the
-//!   bounded batch commit; refuses a record whose `Schema` is not
-//!   `Cache::Schema` or whose `Key` is empty; returns `Ok(false)` when the
-//!   buffered or stored record bytes already equal the encoding (or the session
-//!   is a read-only advisory fallback) and `Ok(true)` when this call created or
-//!   healed the record.
+//!   the typed binary envelope and buffers it in the `Record.Relative` shard's
+//!   bounded batch on the held sharded session; refuses a record whose `Schema`
+//!   is not `Cache::Schema` or whose `Key` is empty; returns `Ok(false)` when
+//!   the buffered or stored record bytes already equal the encoding (or that
+//!   shard session is a read-only advisory fallback) and `Ok(true)` when this
+//!   call created or healed the record.
 //! - `MUST` replace an existing record only when its record bytes differ (a
 //!   corrupt or foreign record under the same key is healed); a writer that
 //!   stored the identical bytes turns the race into `Ok(false)`.

@@ -10,10 +10,7 @@ pub fn Fn() {
 		"the pinned Editor source has vs/base/common/uri.ts"
 	);
 
-	let Out = std::env::temp_dir()
-		.join(format!("rest-declare-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Out);
+	let Out = Scratch::Dir::Fn("rest-declare", "closure");
 
 	assert!(
 		LibraryRest::Declare::Fn::Fn(&Out, &Source).expect("declares") >= 1,
@@ -31,7 +28,9 @@ pub fn Fn() {
 		"uri.d.ts declares the URI class"
 	);
 
-	let _ = std::fs::remove_dir_all(&Out);
+	Scratch::Clean::Fn(&Out);
 }
 
 use std::path::PathBuf;
+
+use TestSupport::Scratch;

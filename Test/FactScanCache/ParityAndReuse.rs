@@ -5,11 +5,12 @@
 //! - Cache disabled: the outcome is the uncached baseline, no cache directory
 //!   is created, and every file goes through the collector.
 //! - Cold enabled run: every file is collected, every symbol-bearing file is
-//!   parsed, `FILES + SYMBOL_FILES` records are written with no temporary left
-//!   behind, and the outcome equals the uncached baseline byte for byte.
+//!   parsed, `FILES + SYMBOL_FILES` contribution/symbol records plus one index
+//!   entry per file and one manifest are written with no temporary left behind,
+//!   and the outcome equals the uncached baseline byte for byte.
 //! - Warm enabled run: every contribution and symbol record is reused (`Parsed
-//!   == 0`, `Symbols_Parsed == 0`), no record is rewritten, and the outcome
-//!   still equals the baseline.
+//!   == 0`, `Symbols_Parsed == 0`), no file text is read, no record is
+//!   rewritten, and the outcome still equals the baseline.
 
 use LibraryRest::Fact::Analysis::Kinds::Defaults;
 
@@ -17,6 +18,7 @@ use super::Support::{
 	Artifact_Count,
 	FILES,
 	Populate,
+	RECORDS,
 	Record_Count,
 	SCANNED,
 	SYMBOL_FILES,
@@ -83,6 +85,14 @@ pub fn Fn() {
 
 	assert_eq!(Cold_Outcome.Stats.Cache_Writes, FILES + SYMBOL_FILES);
 
+	assert_eq!(Cold_Outcome.Stats.Index_Updates, FILES);
+
+	assert_eq!(Cold_Outcome.Stats.Manifest_Writes, 1);
+
+	assert_eq!(Cold_Outcome.Stats.Index_Hits, 0);
+
+	assert_eq!(Cold_Outcome.Stats.Index_Misses, FILES);
+
 	assert_eq!(
 		Cold_Outcome.Stats.Bytes_Read,
 		Baseline_Outcome.Stats.Bytes_Read
@@ -94,7 +104,7 @@ pub fn Fn() {
 		"cold cache output equals uncached output"
 	);
 
-	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
+	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	assert_eq!(
 		Artifact_Count(&Scratch),
@@ -115,9 +125,22 @@ pub fn Fn() {
 
 	assert_eq!(Warm_Outcome.Stats.Cache_Writes, 0);
 
+	assert_eq!(Warm_Outcome.Stats.Bytes_Read, 0);
+
+	assert_eq!(Warm_Outcome.Stats.Index_Hits, FILES);
+
+	assert_eq!(Warm_Outcome.Stats.Index_Misses, 0);
+
+	assert_eq!(Warm_Outcome.Stats.Index_Updates, 0);
+
+	assert_eq!(Warm_Outcome.Stats.Manifest_Writes, 0);
+
 	assert_eq!(Warm_Outcome.Stats.Cache_Errors, 0);
 
-	assert_eq!(Warm_Outcome.Stats.Bytes_Cached, Warm_Outcome.Stats.Bytes_Read);
+	assert_eq!(
+		Warm_Outcome.Stats.Bytes_Cached, Cold_Outcome.Stats.Bytes_Read,
+		"warm cache serves every file's bytes from the index"
+	);
 
 	assert_eq!(
 		Snapshot(&Warm_Outcome),

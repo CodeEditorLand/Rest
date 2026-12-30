@@ -17,7 +17,7 @@ pub(super) fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let At = std::path::Path::new("../Sky/Public/product.json");
 
-	Directives.Watch(&At.display().to_string());
+	Directives.Watch_Existing(&At.display().to_string());
 
 	let Text = std::fs::read_to_string(At)?;
 

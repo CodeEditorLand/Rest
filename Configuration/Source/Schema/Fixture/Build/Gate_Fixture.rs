@@ -20,10 +20,7 @@ pub(crate) fn Fn(
 	Syntactic::TypeScript::Validate::Gate::Fn(Label, &Overlay, Path)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

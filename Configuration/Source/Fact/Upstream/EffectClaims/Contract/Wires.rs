@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Channel>) -> Result<BTreeSet<String>, String>`: parses the channel
+//! - `Fn(<Channel>) -> Result<BBTreeSet<String>, String>`: parses the channel
 //!   source with `syn` and collects the wire strings of every `DefineChannels!`
 //!   `Variant => "wire"` row.
 //! - Refuses an unreadable or unparseable file, and a `DefineChannels!` token
@@ -16,14 +16,14 @@
 
 /// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
 /// `Variant => "wire"` table.
-pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
+pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
 	let Text = std::fs::read_to_string(Channel).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
 
 	let Source = R!((syn::parse_file(&Text)) |> Context(Channel.display()))?;
 
-	let mut Wires:BTreeSet<String> = BTreeSet::new();
+	let mut Wires:BBTreeSet<String> = BBTreeSet::new();
 
 	for Item in &Source.items {
 		let syn::Item::Macro(Each) = Item else {
@@ -51,6 +51,7 @@ pub fn Fn(Channel:&Path) -> Result<BTreeSet<String>, String> {
 	Ok(Wires)
 }
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use syn::parse::Parser as _;

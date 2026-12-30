@@ -4,7 +4,8 @@
 //!
 //! - `Directory(Out) -> PathBuf`: the shared compile-cache directory for the
 //!   workspace that owns `Out`,
-//!   `<Hosted::Cache::Shared::Root(Out)>/rest-test-compile` (the main
+//!   `Hosted::Cache::Layout::Directory(Out, Kind::Rest_Test_Compile)`
+//!   (`<Hosted::Cache::Shared::Root(Out)>/rest-test-compile`, the main
 //!   checkout's `Target/build-reactor/rest-test-compile` for linked worktrees,
 //!   `LAND_SHARED_CACHE` overrides the shared base), so every worktree and
 //!   agent of one checkout reuses compiled modules.
@@ -55,7 +56,10 @@ pub const Schema:u32 = 1;
 /// Shared directory holding cached compile objects for the workspace owning
 /// `Out`.
 pub fn Directory(Out:&str) -> std::path::PathBuf {
-	Hosted::Cache::Shared::Root(Path::new(Out)).join("rest-test-compile")
+	Hosted::Cache::Layout::Directory(
+		Path::new(Out),
+		Hosted::Cache::Layout::Kind::Rest_Test_Compile,
+	)
 }
 
 /// Cache namespace for compiled upstream test modules.

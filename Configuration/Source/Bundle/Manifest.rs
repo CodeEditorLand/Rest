@@ -33,3 +33,6 @@ pub mod Read;
 pub mod Verify;
 
 pub mod Write;
+
+#[cfg(test)]
+mod Tests;

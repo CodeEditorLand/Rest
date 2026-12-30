@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Expression, &BTreeMap) -> Option<String>`: resolves a string literal,
-//!   a template (`Template::Fn`), a constant identifier, `a + b` or a
+//! - `Fn(&Expression, &BBTreeMap) -> Option<String>`: resolves a string
+//!   literal, a template (`Template::Fn`), a constant identifier, `a + b` or a
 //!   parenthesised expression through the constant table.
 //! - Refuses an identifier absent from the table and any other expression with
 //!   `None` (mechanism: `Option`/`match`).
@@ -19,7 +19,7 @@
 pub fn Fn(
 	Expression:&Expression<'_>,
 
-	Constants:&BTreeMap<String, String>,
+	Constants:&BBTreeMap<String, String>,
 ) -> Option<String> {
 	match Expression {
 		Expression::StringLiteral(Lit) => {
@@ -50,6 +50,5 @@ pub fn Fn(
 	}
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::{BinaryOperator, Expression};

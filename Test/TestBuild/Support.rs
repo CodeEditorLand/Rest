@@ -4,13 +4,7 @@ use std::path::{Path, PathBuf};
 
 /// Write one UTF-8 file below `Root`, creating parent directories.
 pub fn Write(Root:&Path, Relative:&str, Text:&str) {
-	let Path = Root.join(Relative);
-
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent).expect("fixture dir");
-	}
-
-	std::fs::write(Path, Text).expect("fixture file");
+	TestSupport::Scratch::Write::Fn(Root, Relative, Text);
 }
 
 /// The default product compiler config the synthetic tests build under.

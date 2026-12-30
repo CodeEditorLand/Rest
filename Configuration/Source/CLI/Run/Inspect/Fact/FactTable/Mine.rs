@@ -4,7 +4,9 @@
 //!
 //! - `Fn(<Store>, &Fact::Scan::Outcome::Struct)`: writes the five mined tables
 //!   the `facts` verb owns (state families, events, keybindings, extension
-//!   points, menus).
+//!   points, menus) in one shard-group publish transaction covering the
+//!   `Lifecycle`, `Inventory` and `Interface` shards, and seals those shard
+//!   manifests in the same commit.
 //! - `MUST` report every write through `Record`, which prints `not written:
 //!   {why}` on failure.
 //!
@@ -13,10 +15,26 @@
 //! - It does not merge `mined` claims; `Fact::Fn` owns that merge.
 //! - Writes only the five tables; the product tables are `Product::Fn`.
 
-/// Write the five mined tables the `facts` verb owns.
+/// Write the five mined tables the `facts` verb owns in one shard-group
+/// transaction.
 pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 	let Path = std::path::Path::new(Store);
 
+	if let Err(Why) = Store::Shard::Publish::Group::Fn(
+		Path,
+		&[Shard::Lifecycle, Shard::Inventory, Shard::Interface],
+		|| Publish(Path, Outcome),
+	) {
+		eprintln!("not written: {Why}");
+	}
+}
+
+/// Write the five mined tables inside the shard-group transaction.
+fn Publish(
+	Path:&std::path::Path,
+
+	Outcome:&crate::Fact::Scan::Outcome::Struct,
+) -> Result<usize, String> {
 	let Scanned = Outcome.Scanned;
 
 	let Skipped = Outcome.Skipped;
@@ -74,6 +92,10 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		Scanned,
 		Skipped,
 	);
+
+	Ok(0)
 }
+
+use Store::Shard::Enum::Enum as Shard;
 
 use crate::CLI::Run::Service::Record;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Key>, &CallExpression, &BTreeMap) -> Option<Row>`: builds one row
+//! - `Fn(<Key>, &CallExpression, &BBTreeMap) -> Option<Row>`: builds one row
 //!   from a `Row(Variant, Page, RouteID, Routes, Extra?)` call: the first three
 //!   string arguments, the route-id array, the optional `Extra` object's `Boot`
 //!   and `PackName`, and the embedder derived from the route's `Shape.Shell`

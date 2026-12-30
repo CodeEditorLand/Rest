@@ -127,10 +127,7 @@ pub(crate) fn Fn<'a>(
 	))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

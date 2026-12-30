@@ -54,7 +54,7 @@
 /// or the channel file cannot be read, or when a leaf or legacy domain source
 /// or the channel file does not parse.
 pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
-	let Wires:BTreeSet<String> = Wires::Fn(Channel)?
+	let Wires:BBTreeSet<String> = Wires::Fn(Channel)?
 		.into_iter()
 		.map(|Each| Normalise::Fn(&Each))
 		.collect();
@@ -118,135 +118,150 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 		A.0.cmp(&B.0).then_with(|| B.2.cmp(&A.2)).then_with(|| A.1.cmp(&B.1))
 	});
 
-	let mut Out:Vec<Row::Struct> = Vec::new();
+	// Each domain source is independent; parse and derive its rows concurrently
+	// on the shared Hosted Rayon pool and fold in sorted source order below so
+	// first-error and first-source-wins (leaf directory before same-named flat
+	// module) semantics match a sequential pass.
+	let Outcomes:Vec<Result<Domain_Outcome, String>> =
+		super::super::Contribution::Parallel_Map(&Sources, |(Domain, Path, Leaf)| {
+			let Leaf = *Leaf;
 
-	let mut Handled:BTreeSet<String> = BTreeSet::new();
+			let mut Claims:Vec<(String, &'static str)>;
 
-	for (Domain, Path, Leaf) in Sources {
-		let mut Claims:Vec<(String, &'static str)>;
+			if Leaf {
+				let MatchesPath = Path.join("Matches.rs");
 
-		if Leaf {
-			let MatchesPath = Path.join("Matches.rs");
+				let Text = std::fs::read_to_string(&MatchesPath)
+					.map_err(|Cause| {
+						format!(
+							"effect claims leaf {}: {Cause}",
+							MatchesPath.display()
+						)
+					})?;
 
-			let Text =
-				std::fs::read_to_string(&MatchesPath).map_err(|Cause| {
+				let Source = syn::parse_file(&Text).map_err(|Cause| {
 					format!(
 						"effect claims leaf {}: {Cause}",
 						MatchesPath.display()
 					)
 				})?;
 
-			let Source = syn::parse_file(&Text).map_err(|Cause| {
-				format!("effect claims leaf {}: {Cause}", MatchesPath.display())
-			})?;
+				let Some(Matches) = Function::Fn(&Source, "Fn") else {
+					return Ok(Domain_Outcome::Skipped);
+				};
 
-			let Some(Matches) = Function::Fn(&Source, "Fn") else {
-				continue;
-			};
+				let Delegated = Delegates::Fn(&Matches.block);
 
-			let Delegated = Delegates::Fn(&Matches.block);
+				let CurrentArms = CurrentArms::Fn(Path)?;
 
-			let CurrentArms = CurrentArms::Fn(&Path)?;
-
-			Claims = match Delegated {
-				true => {
-					Prune::Fn(
-						Generated.get(&Domain).cloned().unwrap_or_default(),
+				Claims = match Delegated {
+					true => Prune::Fn(
+						Generated.get(Domain).cloned().unwrap_or_default(),
 						&CurrentArms,
-					)
-				},
+					),
 
-				false => Forms::Fn(&Matches.block.stmts),
-			};
+					false => Forms::Fn(&Matches.block.stmts),
+				};
 
-			if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
-				&& !CurrentArms.is_empty()
-			{
-				Claims.clear();
-			}
+				if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
+					&& !CurrentArms.is_empty()
+				{
+					Claims.clear();
+				}
 
-			if Claims.is_empty() {
-				for Arm in CurrentArms {
-					Claims.push((Arm, "Exact"));
+				if Claims.is_empty() {
+					for Arm in CurrentArms {
+						Claims.push((Arm, "Exact"));
+					}
+				}
+			} else {
+				let Text = std::fs::read_to_string(Path).map_err(|Cause| {
+					format!("effect claims legacy {}: {Cause}", Path.display())
+				})?;
+
+				let Source = syn::parse_file(&Text).map_err(|Cause| {
+					format!("effect claims legacy {}: {Cause}", Path.display())
+				})?;
+
+				let Some(Matches) = Function::Fn(&Source, "Matches") else {
+					return Ok(Domain_Outcome::Skipped);
+				};
+
+				let Delegated = Delegates::Fn(&Matches.block);
+
+				let CurrentArms:Vec<String> = Function::Fn(&Source, "CreateEffect")
+					.map(|Effect| Arms::Fn(&Effect.block.stmts))
+					.unwrap_or_default();
+
+				Claims = match Delegated {
+					true => Prune::Fn(
+						Generated.get(Domain).cloned().unwrap_or_default(),
+						&CurrentArms,
+					),
+
+					false => Forms::Fn(&Matches.block.stmts),
+				};
+
+				if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
+					&& !CurrentArms.is_empty()
+				{
+					Claims.clear();
+				}
+
+				if Claims.is_empty() {
+					for Arm in CurrentArms {
+						Claims.push((Arm, "Exact"));
+					}
 				}
 			}
-		} else {
-			let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
-				format!("effect claims legacy {}: {Cause}", Path.display())
-			})?;
 
-			let Source = syn::parse_file(&Text).map_err(|Cause| {
-				format!("effect claims legacy {}: {Cause}", Path.display())
-			})?;
+			let Rows = match Claims.is_empty() {
+				true => vec![Row::Struct {
+					Domain:Domain.clone(),
 
-			let Some(Matches) = Function::Fn(&Source, "Matches") else {
-				continue;
+					Method:String::from("*"),
+
+					Kind:String::from("Gate"),
+
+					Known:false,
+				}],
+
+				false => Claims
+					.into_iter()
+					.map(|(Method, Kind)| {
+						let Known = Kind == "Exact"
+							&& Resolves::Fn(&Wires, &Normalise::Fn(&Method));
+
+						Row::Struct {
+							Domain:Domain.clone(),
+
+							Method,
+
+							Kind:String::from(Kind),
+
+							Known,
+						}
+					})
+					.collect(),
 			};
 
-			if Handled.contains(&Domain) {
-				continue;
-			}
+			Ok(Domain_Outcome::Done { Domain:Domain.clone(), Leaf, Rows })
+		});
 
-			let Delegated = Delegates::Fn(&Matches.block);
+	let mut Out:Vec<Row::Struct> = Vec::new();
 
-			let CurrentArms:Vec<String> = Function::Fn(&Source, "CreateEffect")
-				.map(|Effect| Arms::Fn(&Effect.block.stmts))
-				.unwrap_or_default();
+	let mut Handled:BBTreeSet<String> = BBTreeSet::new();
 
-			Claims = match Delegated {
-				true => {
-					Prune::Fn(
-						Generated.get(&Domain).cloned().unwrap_or_default(),
-						&CurrentArms,
-					)
-				},
+	for Outcome in Outcomes {
+		let Domain_Outcome::Done { Domain, Leaf, Rows } = Outcome? else {
+			continue;
+		};
 
-				false => Forms::Fn(&Matches.block.stmts),
-			};
-
-			if Claims.iter().all(|(_, Kind)| *Kind == "Gate")
-				&& !CurrentArms.is_empty()
-			{
-				Claims.clear();
-			}
-
-			if Claims.is_empty() {
-				for Arm in CurrentArms {
-					Claims.push((Arm, "Exact"));
-				}
-			}
-		}
-
-		if Claims.is_empty() {
-			Handled.insert(Domain.clone());
-
-			Out.push(Row::Struct {
-				Domain,
-
-				Method:String::from("*"),
-
-				Kind:String::from("Gate"),
-
-				Known:false,
-			});
-
+		if !Leaf && Handled.contains(&Domain) {
 			continue;
 		}
 
-		for (Method, Kind) in Claims {
-			let Known = Kind == "Exact"
-				&& Resolves::Fn(&Wires, &Normalise::Fn(&Method));
-
-			Out.push(Row::Struct {
-				Domain:Domain.clone(),
-
-				Method,
-
-				Kind:String::from(Kind),
-
-				Known,
-			});
-		}
+		Out.extend(Rows);
 
 		Handled.insert(Domain);
 	}
@@ -254,10 +269,16 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 	Ok(Out)
 }
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+/// One domain source's independent effect-claims derivation.
+enum Domain_Outcome {
+	Skipped,
+
+	Done { Domain:String, Leaf:bool, Rows:Vec<Row::Struct> },
+}
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 use super::{
 	Contract::{Generated, Normalise, Prune, Resolves, Row, Wires},

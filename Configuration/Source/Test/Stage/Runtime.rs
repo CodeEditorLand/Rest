@@ -85,10 +85,9 @@
 //! from their real path and import packages from `node_modules`, while the
 //! product tree must stay free of test-only modules.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Schema version of `<Target>/test-runtime.json`.
 pub const Schema:u32 = 1;
@@ -351,7 +350,7 @@ pub struct Report {
 	pub Fixtures:Vec<String>,
 
 	/// SHA-256 digest of every staged fixture file, keyed by relative path.
-	pub Fixture_Digests:BTreeMap<String, String>,
+	pub Fixture_Digests:BBTreeMap<String, String>,
 
 	/// Every staged package name (direct and transitive), sorted.
 	pub Modules:Vec<String>,
@@ -361,11 +360,11 @@ pub struct Report {
 
 	/// Manifest module id -> reason it cannot load without an unavailable
 	/// test-only package.
-	pub Unavailable:BTreeMap<String, String>,
+	pub Unavailable:BBTreeMap<String, String>,
 
 	/// Extension test module id (or `extension-runner`) -> reason it cannot
 	/// load without an unavailable extension test-only package.
-	pub Extension_Unavailable:BTreeMap<String, String>,
+	pub Extension_Unavailable:BBTreeMap<String, String>,
 
 	/// Content-addressed digest of the staging plan (fixture bytes, selected
 	/// package versions and closure).
@@ -482,7 +481,8 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	// ------------------------------------------------------------------
 	// Plan the curated fixtures with their content digests.
 	// ------------------------------------------------------------------
-	let mut Fixture_Plan:BTreeMap<String, (PathBuf, String)> = BTreeMap::new();
+	let mut Fixture_Plan:BBTreeMap<String, (PathBuf, String)> =
+		BBTreeMap::new();
 
 	for Each in Fixtures {
 		Validate_Relative(Each.Path)?;
@@ -557,7 +557,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		}
 	}
 
-	let Fixture_Digests:BTreeMap<String, String> = Fixture_Plan
+	let Fixture_Digests:BBTreeMap<String, String> = Fixture_Plan
 		.iter()
 		.map(|(Relative, (_, Digest))| (Relative.clone(), Digest.clone()))
 		.collect();
@@ -571,13 +571,13 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let mut Planned:Vec<Planned_Package> = Vec::new();
 
-	let mut By_Name:BTreeMap<String, PathBuf> = BTreeMap::new();
+	let mut By_Name:BBTreeMap<String, PathBuf> = BBTreeMap::new();
 
 	let mut Packages_Status:Vec<Package_Status> = Vec::new();
 
-	let mut Unavailable:BTreeMap<String, String> = BTreeMap::new();
+	let mut Unavailable:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Extension_Unavailable:BTreeMap<String, String> = BTreeMap::new();
+	let mut Extension_Unavailable:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Extension, Each) in Packages
 		.iter()
@@ -604,7 +604,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 		match Chosen {
 			Some((Version, Real)) => {
-				let mut Visited:BTreeSet<PathBuf> = BTreeSet::new();
+				let mut Visited:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 				Plan_Closure(
 					Store_Path,
@@ -686,7 +686,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		}
 	}
 
-	let mut Staged_Modules:BTreeSet<String> = BTreeSet::new();
+	let mut Staged_Modules:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Planned {
 		Staged_Modules.insert(Each.Name.clone());
@@ -1056,9 +1056,9 @@ fn Plan_Closure(
 
 	Planned:&mut Vec<Planned_Package>,
 
-	Visited:&mut BTreeSet<PathBuf>,
+	Visited:&mut BBTreeSet<PathBuf>,
 
-	By_Name:&mut BTreeMap<String, PathBuf>,
+	By_Name:&mut BBTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
 	let Canonical =
 		std::fs::canonicalize(Real).unwrap_or_else(|_| Real.to_path_buf());

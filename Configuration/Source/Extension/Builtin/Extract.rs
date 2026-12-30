@@ -128,11 +128,12 @@ fn Inject_Metadata(
 
 	Metadata:&serde_json::Value,
 ) -> Result<(), String> {
-	let Text = std::fs::read_to_string(Manifest)
+	let File = std::fs::File::open(Manifest)
 		.map_err(|Cause| format!("read {}: {Cause}", Manifest.display()))?;
 
-	let mut Document:serde_json::Value = serde_json::from_str(&Text)
-		.map_err(|Cause| format!("parse {}: {Cause}", Manifest.display()))?;
+	let mut Document:serde_json::Value =
+		serde_json::from_reader(std::io::BufReader::new(File))
+			.map_err(|Cause| format!("parse {}: {Cause}", Manifest.display()))?;
 
 	let Some(Object) = Document.as_object_mut() else {
 		return Err(format!("{} is not a JSON object", Manifest.display()));

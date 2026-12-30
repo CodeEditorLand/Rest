@@ -2,10 +2,7 @@
 /// parameter rules and `Define::Fn` folds a member read.
 #[test]
 pub fn Fn() {
-	let At = std::env::temp_dir()
-		.join(format!("rest-define-product-{}.redb", std::process::id()));
-
-	let _ = std::fs::remove_file(&At);
+	let At = Scratch::File::Fn("rest-define-product", "freeze", "redb");
 
 	let mut Row = Store::Build::Freeze::Type {
 		Derivation:"Element/Sky/Public/product.json".to_string(),
@@ -73,9 +70,10 @@ pub fn Fn() {
 
 	assert!(!Out.contains("product/common/product.js"), "{Out}");
 
-	let _ = std::fs::remove_file(&At);
+	Scratch::Clean::Fn(&At);
 }
 
 use LibraryRest::Define;
+use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Program) -> BTreeMap<String, String>`: reads the top-level
+//! - `Fn(&Program) -> BBTreeMap<String, String>`: reads the top-level
 //!   `RouteCatalog` object literal and maps each entry's id to its
 //!   `Shape.Shell` string; a missing `Shape` or `Shell` contributes no entry.
 //! - Refuses a malformed entry by skipping it (mechanism: `Option`/`continue`).
@@ -14,8 +14,8 @@
 //! - A duplicate id overwrites the earlier entry.
 
 /// The `RouteID -> Shape.Shell` map from a parsed `RouteCatalog.ts` program.
-pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+pub fn Fn(Program:&Program<'_>) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Each in &Program.body {
 		let Some(Decl) =
@@ -97,8 +97,7 @@ pub fn Fn(Program:&Program<'_>) -> BTreeMap<String, String> {
 	Out
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	Expression,

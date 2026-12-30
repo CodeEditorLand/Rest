@@ -12,8 +12,6 @@
 
 pub mod Asset;
 
-pub mod File;
-
 pub mod Inputs;
 
 pub mod Manifest;

@@ -476,12 +476,18 @@ pub(super) async fn Bundle_With(
 	}
 
 	if let Err(Cause) = std::fs::rename(&Temp, Destination) {
-		std::fs::copy(&Temp, Destination).map_err(|Copy| {
-			anyhow!(
-				"write {}: {Copy} (rename failed: {Cause})",
-				Destination.display()
-			)
-		})?;
+		match Hosted::File::CopyChanged::Fn(&Temp, Destination) {
+			Ok(_) => {},
+
+			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
+			| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
+			| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				return Err(anyhow!(
+					"write {}: {Why} (rename failed: {Cause})",
+					Destination.display()
+				));
+			},
+		}
 
 		let _ = std::fs::remove_file(&Temp);
 	}
@@ -490,13 +496,24 @@ pub(super) async fn Bundle_With(
 }
 
 /// Copy `Source` to `Destination` only when the bytes differ (or the
-/// destination is absent), creating the destination's parent first.
+/// destination is absent), streaming both files in bounded chunks through
+/// `Hosted::File::CopyChanged` and creating the destination's parent first.
 pub(super) fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
-	let Bytes = std::fs::read(Source)
-		.map_err(|Cause| anyhow!("read {}: {Cause}", Source.display()))?;
+	match Hosted::File::CopyChanged::Fn(Source, Destination) {
+		Ok(Changed) => Ok(Changed),
 
-	Hosted::File::WriteChangedBytes::Fn(Destination, &Bytes)
-		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))
+		Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+			Err(anyhow!("read {}: {Why}", Source.display()))
+		},
+
+		Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+			Err(anyhow!("read {}: {Why}", Source.display()))
+		},
+
+		Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(anyhow!("write {}: {Why}", Destination.display()))
+		},
+	}
 }
 
 /// Bundle the auxiliary browser worker products upstream's per-extension
@@ -627,12 +644,7 @@ async fn Workers(
 	if Markdown.is_dir() && Worker.is_file() {
 		let Destination = Markdown.join("dist/browser/serverWorkerMain.js");
 
-		let Bytes = std::fs::read(&Worker)
-			.map_err(|Cause| anyhow!("read {}: {Cause}", Worker.display()))?;
-
-		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes).map_err(
-			|Cause| anyhow!("write {}: {Cause}", Destination.display()),
-		)?;
+		Copy_If_Changed(&Worker, &Destination)?;
 
 		Written += 1;
 
@@ -672,8 +684,7 @@ fn Inlined_Javascript_Libs(
 
 	let mut Queue:Vec<String> = vec!["es2020.full".to_string()];
 
-	let mut Seen:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Files:Vec<(String, String)> = Vec::new();
 
@@ -747,6 +758,7 @@ use std::{
 	sync::atomic::Ordering,
 };
 
+use bbtree::unsync::BBTreeSet;
 use anyhow::{Result, anyhow};
 
 #[cfg(test)]

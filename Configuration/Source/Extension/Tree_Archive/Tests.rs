@@ -44,3 +44,40 @@ fn Tag_Is_Absent_Or_Empty_Dash_And_Refuses_An_Unreadable_Tree() {
 
 	assert_ne!(First, Tag(&Tree).expect("changed tag"));
 }
+
+#[test]
+fn Tag_Streams_Large_Multi_Chunk_Source_Equivalently() {
+	let Temp = tempfile::tempdir().expect("tempdir");
+
+	let Tree = Temp.path().join("tree");
+
+	std::fs::create_dir_all(&Tree).expect("tree");
+
+	let Bytes:Vec<u8> =
+		(0..(3 * 64 * 1024 + 123)).map(|Index| (Index % 251) as u8).collect();
+
+	std::fs::write(Tree.join("Large.rs"), &Bytes).expect("large source");
+
+	// The original material fold: relative path, NUL, SHA-256 hex of the file
+	// bytes, newline, hashed with Digest::Bytes.
+	let mut Material = Vec::new();
+
+	Material.extend_from_slice(b"Large.rs");
+
+	Material.push(0);
+
+	Material.extend_from_slice(Hosted::Digest::Bytes::Fn(&Bytes).as_bytes());
+
+	Material.push(b'\n');
+
+	let Expected = Hosted::Digest::Bytes::Fn(&Material);
+
+	assert_eq!(Tag(&Tree).expect("tag"), Expected);
+
+	assert_eq!(
+		Hosted::Digest::Stream::Read(&Tree.join("Large.rs"))
+			.expect("stream read")
+			.0,
+		Hosted::Digest::Bytes::Fn(&Bytes)
+	);
+}

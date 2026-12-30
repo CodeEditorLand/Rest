@@ -11,7 +11,7 @@
 //!   `normalized` typed row from `Hosted::ExtensionManifest`; the raw
 //!   `package.json` `manifest` value is not a cross-Element boundary.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
-//!   already seen (mechanism: `HashSet::insert`).
+//!   already seen (mechanism: `BBTreeSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
 //!   `anyhow::Result`/`?`); an unreadable extension root contributes no
 //!   extensions.
@@ -52,7 +52,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 		None => {},
 	}
 
-	let mut Seen:HashSet<String> = HashSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut All:Vec<Found> = Vec::new();
 
@@ -162,8 +162,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
 	Ok(())
 }
 
-use std::{collections::HashSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use anyhow::Result;
 use serde_json::{Value, json};
 

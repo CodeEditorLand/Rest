@@ -4,7 +4,7 @@
 /// `declare namespace <Name>` aliases for every qualified type reference and
 /// `type <Name> = unknown;` for every undeclared bare type reference.
 pub(crate) fn Fn(Program:&Program<'_>) -> String {
-	let mut Declared:BTreeSet<String> = BTreeSet::new();
+	let mut Declared:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Program.body {
 		match Each {
@@ -47,11 +47,9 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 	Lines.join("\n")
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,

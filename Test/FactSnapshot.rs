@@ -53,16 +53,7 @@ use Hosted::FactSnapshot::{Check_Manifest, Freshness, Manifest, Sources};
 
 /// One unique temp directory for a test.
 fn Temp(Name:&str) -> PathBuf {
-	let Root = std::env::temp_dir().join(format!(
-		"land-rest-factsnapshot-test-{}-{Name}",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("temp dir");
-
-	Root
+	Scratch::Dir::Fn("land-rest-factsnapshot-test", Name)
 }
 
 /// Spawns a short-lived child, waits for it to exit and returns its now-dead
@@ -140,6 +131,28 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 	Manifest.Add_Table("commands.json", 1, Table_Bytes);
 
 	Manifest.Add_Input("input.json", Input_Bytes);
+
+	let mut Streamed = Manifest::New("Rest Fact", "1");
+
+	Streamed
+		.Add_Input_File("input.json", &Root.join("input.json"))
+		.expect("streamed input digest");
+
+	assert_eq!(
+		Streamed.Inputs, Manifest.Inputs,
+		"streaming input digest equals Add_Input over the same bytes"
+	);
+
+	let mut File_Manifest = Manifest::New("Rest Fact", "1");
+
+	File_Manifest
+		.Add_Table_File("commands.json", 1, &Directory.join("commands.json"))
+		.expect("streamed table digest");
+
+	assert_eq!(
+		File_Manifest.Tables, Manifest.Tables,
+		"streamed table digest and row count equal Add_Table over the same bytes"
+	);
 
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -320,7 +333,7 @@ fn Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging() {
 
 	let _ = Live_Process.wait();
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 #[test]
@@ -342,3 +355,14 @@ fn Commit_From_Refuses_Missing_Side_Pass_Input() {
 		"a refused manifest must not be written"
 	);
 }
+
+#[path = "FactSnapshot/StageCache.rs"]
+mod StageCache;
+
+#[path = "FactSnapshot/SidePassBatch.rs"]
+mod SidePassBatch;
+
+#[path = "FactSnapshot/SidePassCache.rs"]
+mod SidePassCache;
+
+use TestSupport::Scratch;

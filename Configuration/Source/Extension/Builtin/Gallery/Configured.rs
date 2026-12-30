@@ -34,9 +34,10 @@ pub fn Fn(Target:&Path) -> Option<String> {
 /// Read `extensionsGallery.serviceUrl` from one product document.
 fn Service_Of(Product:&Path) -> Option<String> {
 	{
-		let Eliminated:serde_json::Value =
-			serde_json::from_str(&std::fs::read_to_string(Product).ok()?)
-				.ok()?;
+		let Eliminated:serde_json::Value = serde_json::from_reader(
+			std::io::BufReader::new(std::fs::File::open(Product).ok()?),
+		)
+		.ok()?;
 
 		Eliminated
 	}

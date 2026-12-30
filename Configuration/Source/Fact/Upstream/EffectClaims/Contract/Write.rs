@@ -37,7 +37,11 @@ pub fn Fn(
 		})
 		.collect();
 
-	Store::Upstream::EffectClaim::Write(Store_Path, &Typed)?;
+	Store::Shard::Publish::Fn(
+		Store_Path,
+		Store::Shard::Enum::Enum::Upstream,
+		|| Store::Upstream::EffectClaim::Write(Store_Path, &Typed),
+	)?;
 
 	Ok(Typed.len())
 }

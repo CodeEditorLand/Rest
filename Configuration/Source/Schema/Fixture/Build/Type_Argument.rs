@@ -33,10 +33,7 @@ pub(crate) fn Fn(Type:&str) -> Result<Option<String>, String> {
 	)))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

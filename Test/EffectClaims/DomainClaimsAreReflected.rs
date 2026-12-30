@@ -57,7 +57,7 @@ pub fn Fn() {
 	let Domains:Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each.Domain.as_str())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect();
 
@@ -250,4 +250,5 @@ pub fn Fn() {
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeSet;
 use LibraryRest::Fact::Upstream::EffectClaims;

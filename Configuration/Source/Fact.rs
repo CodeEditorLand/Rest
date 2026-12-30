@@ -26,6 +26,9 @@ pub mod Analysis;
 /// The content-addressed snapshot committed with the generated fact tree.
 pub mod Manifest;
 
+/// The fact families, their inputs and the sections and outputs they feed.
+pub mod Family;
+
 /// The lock and staged all-or-nothing write of one fact generation.
 pub mod Stage;
 

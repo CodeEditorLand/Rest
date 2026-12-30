@@ -5,7 +5,9 @@
 //! - `Publish(<Store>, <Model>, <Protocol>, <Inventory>, <Dts>, <API>, <Types>,
 //!   <Proxies>) -> Result<usize, String>`: converts every derived VS Code
 //!   side-pass fact into its typed `Store::Upstream::VSCode*` rows, replaces
-//!   the tables in `Target/Knowledge.redb` and returns the number of rows
+//!   the tables in `Target/Knowledge.redb` inside one
+//!   `Store::Shard::Publish::Fn(Upstream)` transaction (joining an enclosing
+//!   side-pass batch and deferring its seal) and returns the number of rows
 //!   published. No JSON fact file is written.
 //! - `Emit_Mountain(<API>, <Dts>) -> Result<(), String>`: renders the typed
 //!   compile-time Rust projection of the `vscode-api` rows (packed into a
@@ -37,6 +39,31 @@ pub(super) const Mountain_Dts_Path:&str =
 /// Returns a message when a row key repeats or a typed table cannot be
 /// written.
 pub(super) fn Publish(
+	Store_Path:&Path,
+
+	Model:&crate::Schema::Shape::Model::Struct,
+
+	Protocol:&crate::Schema::Protocol::Struct,
+
+	Inventory:&crate::Schema::Inventory::Protocol::Struct,
+
+	Dts:&crate::Schema::Inventory::Dts::Struct,
+
+	API:&[Store::Inventory::Surface::Type],
+
+	Types:&[Store::Contract::Schema::Type],
+
+	Proxies:&[Store::Contract::Proxy::Type],
+) -> Result<usize, String> {
+	Store::Shard::Publish::Fn(
+		Store_Path,
+		Store::Shard::Enum::Enum::Upstream,
+		|| Publish_Rows(Store_Path, Model, Protocol, Inventory, Dts, API, Types, Proxies),
+	)
+}
+
+/// Publish the prepared rows inside the active Upstream shard transaction.
+fn Publish_Rows(
 	Store_Path:&Path,
 
 	Model:&crate::Schema::Shape::Model::Struct,
@@ -108,10 +135,10 @@ pub(super) fn Publish(
 
 	Store::Upstream::VSCodeProtocolShape::Write(Store_Path, &Shapes)?;
 
-	let mut Methods:BTreeMap<
+	let mut Methods:BBTreeMap<
 		String,
 		Store::Upstream::VSCodeProtocolMethod::Type,
-	> = BTreeMap::new();
+	> = BBTreeMap::new();
 
 	for (Shape_Name, Shape) in Protocol.Shapes.iter() {
 		for (Method_Name, Signature) in Shape.Methods.iter() {
@@ -295,14 +322,14 @@ pub(super) fn Publish(
 
 	Store::Upstream::VSCodeSchemaInterface::Write(Store_Path, &Interfaces)?;
 
-	let mut Schema_Methods:BTreeMap<
+	let mut Schema_Methods:BBTreeMap<
 		String,
 		Store::Upstream::VSCodeSchemaMethod::Type,
-	> = BTreeMap::new();
+	> = BBTreeMap::new();
 
 	let mut Push_Method = |Method:&crate::Schema::Shape::Method::Struct,
 
-	                       Schema_Methods:&mut BTreeMap<
+	                       Schema_Methods:&mut BBTreeMap<
 		String,
 		Store::Upstream::VSCodeSchemaMethod::Type,
 	>|
@@ -885,4 +912,6 @@ pub const Surface:&[Entry] = &[\n",
 	Ok(())
 }
 
-use std::{collections::BTreeMap, fmt::Write as _, path::Path};
+use std::{fmt::Write as _, path::Path};
+
+use bbtree::unsync::BBTreeMap;

@@ -476,7 +476,7 @@ pub(crate) fn Plan(
 
 	// One hoisted version per package name: the one satisfying the most
 	// top-level requirements, then the most transitive demands.
-	let mut Hoisted:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Hoisted:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Names:Vec<String> =
 		Demands.iter().map(|Each| Each.Name.clone()).collect();
@@ -517,7 +517,7 @@ pub(crate) fn Plan(
 		}
 	}
 
-	let mut Placements:BTreeMap<PathBuf, usize> = BTreeMap::new();
+	let mut Placements:BBTreeMap<PathBuf, usize> = BBTreeMap::new();
 
 	let mut Ambiguous = false;
 
@@ -1092,7 +1092,7 @@ fn Resolve_Placed<'a>(
 
 	Name:&str,
 
-	Placements:&'a BTreeMap<PathBuf, usize>,
+	Placements:&'a BBTreeMap<PathBuf, usize>,
 ) -> Option<(&'a PathBuf, usize)> {
 	let mut Cursor = Some(From);
 
@@ -1255,10 +1255,9 @@ fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
 	!Positive || Matched
 }
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Engines,

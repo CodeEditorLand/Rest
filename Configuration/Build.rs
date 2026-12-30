@@ -4,9 +4,11 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
 //!   through `Compositional::Environment::Manifest::Package_Boilerplate::Fn`,
-//!   emits `CARGO_PKG_VERSION` from the manifest's version, declares the
-//!   `../../Target/Knowledge.redb` rerun trigger, compiles the runtime and
-//!   rewrite-program TypeScript, and emits the directives.
+//!   emits `CARGO_PKG_VERSION` from the manifest's version, watches
+//!   `../../Target/Knowledge.redb` when the store exists (an absent store is
+//!   never watched: Cargo treats a watched missing path as stale on every
+//!   build), compiles the runtime and rewrite-program TypeScript, and emits
+//!   the directives.
 //! - `Compile::Fn(&mut Build, &Path, &Path, Option<&str>) -> Result<(), Box<dyn
 //!   Error>>`: compiles one TypeScript file to `Out` with the OXC pipeline
 //!   (parse, transform, codegen), and watches the source. The extension map and
@@ -88,7 +90,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	// A `Fact::*!` expansion reads the store at compile time; without this
 	// trigger a re-derived fact would leave a stale expansion cached.
-	Directives.Watch("../../Target/Knowledge.redb");
+	Directives.Watch_Existing("../../Target/Knowledge.redb");
 
 	Runtime::Fn(&mut Directives)?;
 

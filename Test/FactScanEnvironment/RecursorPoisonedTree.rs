@@ -4,13 +4,10 @@
 /// broken module as skipped instead of crashing.
 #[test]
 pub fn Fn() {
-	let Scratch = std::env::temp_dir()
-		.join(format!("rest-scan-poison-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Scratch);
+	let Root = Scratch::Dir::Fn("rest-scan-poison", "tree");
 
 	let Write = |Relative:&str, Text:&str| {
-		let At = Scratch.join(Relative);
+		let At = Root.join(Relative);
 
 		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
 
@@ -25,7 +22,7 @@ pub fn Fn() {
 
 	Write("vs/product/broken.ts", "export const = ;\n");
 
-	let First = LibraryRest::Fact::Scan::File::Fn::Fn(&Scratch);
+	let First = LibraryRest::Fact::Scan::File::Fn::Fn(&Root);
 
 	let Names:Vec<&str> =
 		First.iter().map(|(_, Relative)| Relative.as_str()).collect();
@@ -52,7 +49,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Names,
-		LibraryRest::Fact::Scan::File::Fn::Fn(&Scratch)
+		LibraryRest::Fact::Scan::File::Fn::Fn(&Root)
 			.iter()
 			.map(|(_, Relative)| Relative.as_str())
 			.collect::<Vec<&str>>(),
@@ -63,11 +60,11 @@ pub fn Fn() {
 
 	let Enums = bbtree::unsync::BBTreeMap::new();
 
-	let Broken = std::fs::read_to_string(Scratch.join("vs/product/broken.ts"))
+	let Broken = std::fs::read_to_string(Root.join("vs/product/broken.ts"))
 		.expect("the broken module reads");
 
 	let Part = LibraryRest::Fact::Scan::Collect::Fn(
-		&Scratch.join("vs/product/broken.ts"),
+		&Root.join("vs/product/broken.ts"),
 		"vs/product/broken.ts",
 		Some(&Broken),
 		&Kinds,
@@ -79,7 +76,7 @@ pub fn Fn() {
 	assert_eq!(Part.Scanned, 0, "a syntax-error module contributes no facts");
 
 	let Unreadable = LibraryRest::Fact::Scan::Collect::Fn(
-		&Scratch.join("vs/product/absent.ts"),
+		&Root.join("vs/product/absent.ts"),
 		"vs/product/absent.ts",
 		None,
 		&Kinds,
@@ -93,9 +90,11 @@ pub fn Fn() {
 
 	assert_eq!(Unreadable.Scanned, 0);
 
-	let _ = std::fs::remove_dir_all(&Scratch);
+	Scratch::Clean::Fn(&Root);
 }
 
 use std::path::PathBuf;
+
+use TestSupport::Scratch;
 
 use crate::Support::Upstream::Fn as Upstream;

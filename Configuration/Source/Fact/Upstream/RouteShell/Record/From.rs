@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program, <Relative>, &BTreeMap) -> Vec<Row>`: finds the
+//! - `Fn(<Text>, &Program, <Relative>, &BBTreeMap) -> Vec<Row>`: finds the
 //!   top-level `ShellTable` object literal and reflects its rows in source
 //!   order through `Rows::Fn`.
 //! - Refuses a program with no `ShellTable` with an empty list (mechanism: loop
@@ -22,7 +22,7 @@ pub fn Fn<'a>(
 
 	Relative:&str,
 
-	Catalog:&BTreeMap<String, String>,
+	Catalog:&BBTreeMap<String, String>,
 ) -> Vec<Common::RouteShell::Row::Row> {
 	for Each in &Program.body {
 		let Some(Decl) =
@@ -53,8 +53,7 @@ pub fn Fn<'a>(
 	Vec::new()
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::{
 	BindingPattern,
 	Expression,

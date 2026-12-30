@@ -38,7 +38,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 		return Ok(None);
 	}
 
-	let mut Map:HashMap<String, String> = HashMap::new();
+	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Index, Name) in Collect.Names.iter().enumerate() {
 		Map.insert(Name.clone(), Short(Index));
@@ -49,7 +49,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 	struct Renamer<'a, 'm> {
 		Text:&'a str,
 
-		Map:&'m HashMap<String, String>,
+		Map:&'m BBTreeMap<String, String>,
 
 		Edits:Vec<Patch::Edit::Struct>,
 	}
@@ -95,8 +95,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 	}
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::{
 	Text::Patch,
 	TypeScript::{

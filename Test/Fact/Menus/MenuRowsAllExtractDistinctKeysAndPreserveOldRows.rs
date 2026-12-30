@@ -44,8 +44,7 @@ pub fn Fn() {
 		}
 	}
 
-	let Keys:std::collections::HashSet<String> =
-		Rows.iter().map(|Each| Each.Key()).collect();
+	let Keys:BBTreeSet<String> = Rows.iter().map(|Each| Each.Key()).collect();
 
 	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Target/Knowledge.redb");
@@ -57,24 +56,18 @@ pub fn Fn() {
 	let Old:Vec<Store::Inventory::Menu::Type> =
 		Store::Inventory::Menu::Read(&Store).expect("old menus table reads");
 
-	let New_Tuples:std::collections::HashSet<(
-		String,
-		String,
-		String,
-		String,
-		Option<u32>,
-	)> = Rows
-		.iter()
-		.map(|Each| {
-			(
-				Each.Command.clone(),
-				Each.Group.clone(),
-				Each.When.clone(),
-				Each.Module.clone(),
-				Each.Line,
-			)
-		})
-		.collect();
+	let New_Tuples:BBTreeSet<(String, String, String, String, Option<u32>)> =
+		Rows.iter()
+			.map(|Each| {
+				(
+					Each.Command.clone(),
+					Each.Group.clone(),
+					Each.When.clone(),
+					Each.Module.clone(),
+					Each.Line,
+				)
+			})
+			.collect();
 
 	let mut Missing = 0usize;
 
@@ -110,3 +103,5 @@ pub fn Fn() {
 
 	assert_eq!(Missing, 0);
 }
+
+use bbtree::unsync::BBTreeSet;

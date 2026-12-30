@@ -8,7 +8,9 @@ pub(in crate::Reach::Explore) fn Fn(
 ) -> String {
 	let mut Item:Vec<(&String, &usize)> = Map.iter().collect();
 
-	Item.sort_by(|A, B| B.1.cmp(A.1).then(A.0.cmp(B.0)));
+	// BBTreeMap iteration is already key-ascending; the stable sort keeps that
+	// key order for equal counts.
+	Item.sort_by(|A, B| B.1.cmp(A.1));
 
 	Item.into_iter()
 		.take(Limit)

@@ -77,7 +77,12 @@ const MAGIC:&[u8] = b"land-rest-bundle-archive/1\0";
 const FILES_MAGIC:&[u8] = b"land-rest-bundle-files/1\0";
 
 /// Identity schema tag mixed into every bundle identity.
-const SCHEMA:&str = "land-rest-bundle/1";
+const SCHEMA:&str = "land-rest-bundle/2";
+
+/// Semantic bundler generator tag folded into the Rolldown identity; bump when
+/// bundler behavior changes outside the hashed Rest sources (never on an
+/// unrelated package-version bump).
+const GENERATOR:&str = "rest-bundler/1";
 
 /// Maximum dependencies or outputs in one archive.
 const MAX_ENTRIES:usize = 100_000;
@@ -229,8 +234,8 @@ impl Session {
 		};
 
 		for (Path, Digest) in &Archive.Dependencies {
-			let Matches = std::fs::read(Path)
-				.map(|Bytes| Rest_Cache::Digest(&Bytes) == *Digest)
+			let Matches = Hosted::Digest::Stream::Read(Path)
+				.map(|(SHA256, _)| SHA256 == *Digest)
 				.unwrap_or(false);
 
 			if !Matches {
@@ -239,8 +244,8 @@ impl Session {
 		}
 
 		let Outputs_Match = Archive.Outputs.iter().all(|(Relative, Digest)| {
-			std::fs::read(self.Out_Root.join(Relative))
-				.map(|Bytes| Rest_Cache::Digest(&Bytes) == *Digest)
+			Hosted::Digest::Stream::Read(self.Out_Root.join(Relative))
+				.map(|(SHA256, _)| SHA256 == *Digest)
 				.unwrap_or(false)
 		});
 
@@ -585,13 +590,13 @@ pub(crate) fn Dependencies(
 ) -> Vec<(String, String)> {
 	let Root = Hosted::Cache::Clean::Fn(CWD);
 
-	let mut Paths:BTreeSet<String> = BTreeSet::new();
+	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
 
 	for File in Bundler.watch_files().files() {
 		Paths.insert(File.to_string());
 	}
 
-	let mut Manifests:BTreeSet<String> = BTreeSet::new();
+	let mut Manifests:BBTreeSet<String> = BBTreeSet::new();
 
 	for Watched in &Paths {
 		let mut Current = Path::new(Watched).parent();
@@ -618,8 +623,8 @@ pub(crate) fn Dependencies(
 	Paths
 		.into_iter()
 		.map(|Path| {
-			let Digest = std::fs::read(&Path)
-				.map(|Bytes| Rest_Cache::Digest(&Bytes))
+			let Digest = Hosted::Digest::Stream::Read(&Path)
+				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_default();
 
 			(Path, Digest)
@@ -783,8 +788,10 @@ fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
 	Material.extend_from_slice(Value.as_bytes());
 }
 
-/// The Rolldown identity: Rest crate version, workspace `Cargo.lock`, the
-/// Rolldown manifest and core/option sources and the Rest bundler sources.
+/// The Rolldown identity: semantic bundler generator tag, workspace
+/// `Cargo.lock`, the Rolldown manifest and core/option sources and the Rest
+/// bundler sources. The Rest package version is not part of the identity, so a
+/// package-version bump alone keeps warm bundles.
 fn Rolldown_Identity() -> Option<&'static str> {
 	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
@@ -796,8 +803,10 @@ fn Rolldown_Identity() -> Option<&'static str> {
 
 			let Lock = Workspace
 				.as_deref()
-				.and_then(|Root| std::fs::read(Root.join("Cargo.lock")).ok())
-				.map(|Bytes| Rest_Cache::Digest(&Bytes))
+				.and_then(|Root| {
+					Hosted::Digest::Stream::Read(&Root.join("Cargo.lock")).ok()
+				})
+				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_else(|| String::from("-"));
 
 			let Rolldown = match Workspace.as_deref() {
@@ -810,8 +819,10 @@ fn Rolldown_Identity() -> Option<&'static str> {
 						.join("crates");
 
 					let Manifest =
-						std::fs::read(Base.join("rolldown").join("Cargo.toml"))
-							.map(|Bytes| Rest_Cache::Digest(&Bytes))
+						Hosted::Digest::Stream::Read(
+							&Base.join("rolldown").join("Cargo.toml"),
+						)
+							.map(|(SHA256, _)| SHA256)
 							.unwrap_or_else(|_| String::from("-"));
 
 					let Core =
@@ -845,8 +856,7 @@ fn Rolldown_Identity() -> Option<&'static str> {
 			);
 
 			Some(format!(
-				"{};lock={Lock};rolldown={Rolldown};rest={Rest}",
-				env!("CARGO_PKG_VERSION"),
+				"{GENERATOR};lock={Lock};rolldown={Rolldown};rest={Rest}"
 			))
 		})
 		.as_deref()
@@ -944,7 +954,7 @@ impl Archive {
 			return None;
 		}
 
-		let Expected:BTreeMap<&str, &str> = Outputs
+		let Expected:BBTreeMap<&str, &str> = Outputs
 			.iter()
 			.map(|(Relative, Digest)| (Relative.as_str(), Digest.as_str()))
 			.collect();
@@ -1027,7 +1037,6 @@ mod Tests {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::{
 		OnceLock,
@@ -1035,6 +1044,7 @@ use std::{
 	},
 };
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use rolldown::Bundler;
 
 use crate::{

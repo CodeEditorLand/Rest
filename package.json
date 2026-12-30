@@ -170,10 +170,6 @@
 		"@codeeditorland/rest-linux-x64": "0.0.1",
 		"@codeeditorland/rest-win32-x64": "0.0.1"
 	},
-	"devDependencies": {
-		"@types/node": "26.6.12",
-		"typescript": "7.1.2"
-	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true

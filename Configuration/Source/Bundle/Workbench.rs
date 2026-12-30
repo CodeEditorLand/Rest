@@ -39,8 +39,6 @@
 //! - The transformed Electron and Sessions entries are temporary siblings of
 //!   the compiled entry and are removed after the bundle attempt.
 
-pub mod Entries;
-
 pub mod Assets;
 
 pub mod Entry;

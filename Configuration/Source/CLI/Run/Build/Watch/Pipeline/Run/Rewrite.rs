@@ -36,7 +36,8 @@ impl Runner {
 					.map_err(|Each| Each.to_string())?;
 			}
 
-			std::fs::copy(File, &Dest).map_err(|Each| Each.to_string())?;
+			Hosted::File::CopyChanged::Fn(File, &Dest)
+				.map_err(|Why| Why.to_string())?;
 
 			let Sheets = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(
 				&self.Out(),

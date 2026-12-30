@@ -927,12 +927,18 @@ fn Replace_File(Source:&Path, Destination:&Path) -> Result<()> {
 	}
 
 	if let Err(Cause) = std::fs::rename(Source, Destination) {
-		std::fs::copy(Source, Destination).map_err(|Copy| {
-			anyhow!(
-				"write {}: {Copy} (rename failed: {Cause})",
-				Destination.display()
-			)
-		})?;
+		match Hosted::File::CopyChanged::Fn(Source, Destination) {
+			Ok(_) => {},
+
+			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
+			| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
+			| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				return Err(anyhow!(
+					"write {}: {Why} (rename failed: {Cause})",
+					Destination.display()
+				));
+			},
+		}
 
 		let _ = std::fs::remove_file(Source);
 	}

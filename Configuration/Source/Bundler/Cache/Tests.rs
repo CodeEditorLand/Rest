@@ -114,6 +114,27 @@ fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
 	assert_ne!(Base_Identity(&Changed).expect("minified identity"), Defined);
 }
 
+/// The Rolldown identity is semantic: the Rest package version is not part of
+/// it, so rebuilding or bumping the package version alone keeps warm bundles.
+#[test]
+fn Rolldown_Identity_Is_Semantic_Not_Package_Version() {
+	let First = Rolldown_Identity().expect("rolldown identity");
+
+	assert_eq!(Some(First), Rolldown_Identity());
+
+	assert_eq!(First.split(';').next(), Some(GENERATOR));
+
+	assert_eq!(GENERATOR, "rest-bundler/1");
+
+	assert_eq!(SCHEMA, "land-rest-bundle/2");
+
+	assert!(First.contains(";lock="), "{First}");
+
+	assert!(First.contains(";rolldown="), "{First}");
+
+	assert!(First.contains(";rest="), "{First}");
+}
+
 #[test]
 fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
 	let F = Fixture();

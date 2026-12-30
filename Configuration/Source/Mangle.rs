@@ -8,7 +8,7 @@
 //!   writes, `in` checks and accessors; `Ok(None)` when the module declares no
 //!   `#private` name.
 //! - `MUST` map distinct original names to distinct short names in the same
-//!   module (mechanism: one `HashMap<String, String>` filled once per module
+//!   module (mechanism: one `BBTreeMap<String, String>` filled once per module
 //!   and applied to every span).
 //! - `MUST` apply all edits through `Patch::Fn::Fn`, so a drifted span refuses
 //!   the whole rename instead of half-applying it (mechanism:

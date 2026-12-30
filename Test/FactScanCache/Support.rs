@@ -33,6 +33,10 @@ pub const SCANNED:usize = 4;
 /// `b.ts`, which contains `const ` and a quoted import.
 pub const SYMBOL_FILES:usize = 3;
 
+/// Records a cold scan writes: one contribution and one index entry per
+/// candidate file, one symbol record per symbol-bearing file and one manifest.
+pub const RECORDS:usize = FILES + FILES + SYMBOL_FILES + 1;
+
 /// One isolated scratch tree.
 pub struct Scratch {
 	pub Root:PathBuf,
@@ -40,17 +44,16 @@ pub struct Scratch {
 	pub Src:PathBuf,
 
 	pub Cache:PathBuf,
+
+	_Guard:TestSupport::Scratch::Temp::Guard,
 }
 
 impl Scratch {
 	/// Create an empty scratch tree.
 	pub fn New(Name:&str) -> Self {
-		let Root = std::env::temp_dir().join(format!(
-			"land-fact-scan-cache-{Name}-{}",
-			std::process::id()
-		));
+		let Guard = TestSupport::Scratch::Temp::Fn("land-fact-scan-cache", Name);
 
-		let _ = std::fs::remove_dir_all(&Root);
+		let Root = Guard.Root.clone();
 
 		let Src = Root.join("src");
 
@@ -58,17 +61,12 @@ impl Scratch {
 
 		let Cache = Root.join("cache");
 
-		Scratch { Root, Src, Cache }
+		Scratch { Root, Src, Cache, _Guard:Guard }
 	}
 
 	/// Write one candidate module under `src/`.
 	pub fn Write(&self, Relative:&str, Text:&str) {
-		let At = self.Src.join(Relative);
-
-		std::fs::create_dir_all(At.parent().expect("module parent"))
-			.expect("create module directory");
-
-		std::fs::write(&At, Text).expect("write module");
+		TestSupport::Scratch::Write::Fn(&self.Src, Relative, Text);
 	}
 
 	/// The scan layout pointing at this scratch tree.
@@ -145,10 +143,6 @@ impl Scratch {
 
 		Snapshot(&self.Run(&Kinds, Config))
 	}
-}
-
-impl Drop for Scratch {
-	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 /// Write the standard five-module fixture tree.
@@ -239,6 +233,52 @@ pub fn Record_Count(Scratch:&Scratch) -> usize {
 		.expect("count cache records")
 }
 
+/// The path-keyed index key of `Relative` under the test configuration.
+pub fn Index_Key(Scratch:&Scratch, Relative:&str) -> String {
+	Cache::Key::Index::Fn(&Scratch.Config(true).Version, Relative)
+}
+
+/// The indexed-path manifest key under the test configuration.
+pub fn Manifest_Key(Scratch:&Scratch) -> String {
+	Cache::Key::Index_Manifest::Fn(&Scratch.Config(true).Version)
+}
+
+/// Read the index entry and content hash of `Relative` from the scratch cache.
+pub fn Read_Index(
+	Scratch:&Scratch,
+
+	Relative:&str,
+) -> Option<(Cache::Index::Entry, String)> {
+	let Session = Open_Session(Scratch);
+
+	let Key = Index_Key(Scratch, Relative);
+
+	Cache::Store::Read::Fn(&Session, &Key).and_then(|Record| {
+		Cache::Record::Into_Index(
+			Record,
+			&Key,
+			&Scratch.Config(true).Version,
+			Relative,
+		)
+	})
+}
+
+/// Read the manifest paths from the scratch cache, or `None` when absent or
+/// corrupt.
+pub fn Manifest_Paths(Scratch:&Scratch) -> Option<Vec<String>> {
+	let Session = Open_Session(Scratch);
+
+	let Key = Manifest_Key(Scratch);
+
+	Cache::Store::Read::Fn(&Session, &Key).and_then(|Record| {
+		Cache::Record::Into_Index_Manifest(
+			Record,
+			&Key,
+			&Scratch.Config(true).Version,
+		)
+	})
+}
+
 /// Number of `.json` or `.tmp` files below the cache directory; must stay `0`
 /// (no JSON intermediate and no temporary record file).
 pub fn Artifact_Count(Scratch:&Scratch) -> usize {
@@ -275,13 +315,27 @@ pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
 			continue;
 		}
 
-		let Is_Symbols =
-			matches!(Record.Data, Cache::Record::Data::Symbols { .. });
+		let Matches = if Symbols {
+			matches!(Record.Data, Cache::Record::Data::Symbols { .. })
+		} else {
+			matches!(Record.Data, Cache::Record::Data::Contribution(_))
+		};
 
-		if Is_Symbols == Symbols {
+		if Matches {
 			return Key;
 		}
 	}
 
 	panic!("no cache record for {Relative} (symbols={Symbols})");
+}
+
+/// The kinds and merged enum/const digests carried by the current `a.ts`
+/// contribution record, for standalone garbage-collection reference tests.
+pub fn Digests(Scratch:&Scratch) -> (String, String) {
+	let Key = Find_Key(Scratch, "vs/product/a.ts", false);
+
+	let Record = Store::Cache::FactScan::Read::Fn(&Scratch.Config(true), &Key)
+		.expect("a.ts contribution record");
+
+	(Record.Kinds_SHA256, Record.Enums_SHA256)
 }

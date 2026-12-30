@@ -4,8 +4,7 @@
 /// no rows.
 #[test]
 pub fn Fn() {
-	let Base = std::env::temp_dir()
-		.join(format!("effect-claims-leaf-{}", std::process::id()));
+	let Base = Scratch::Dir::Fn("effect-claims-leaf", "tree");
 
 	let Domains =
 		Base.join("Configuration/Source/Track/Effect/CreateEffectForRequest");
@@ -353,7 +352,7 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 	let Reflected:Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each.Domain.as_str())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect();
 
@@ -473,9 +472,11 @@ pub fn CreateEffect<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32>
 		);
 	}
 
-	let _ = std::fs::remove_dir_all(&Base);
+	Scratch::Clean::Fn(&Base);
 }
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeSet;
 use LibraryRest::Fact::Upstream::EffectClaims;
+use TestSupport::Scratch;

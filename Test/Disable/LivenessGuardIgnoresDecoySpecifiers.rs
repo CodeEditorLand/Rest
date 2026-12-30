@@ -8,10 +8,7 @@
 
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("land-disable-liveness-decoy-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = Scratch::Dir::Fn("land-disable-liveness-decoy", "guard");
 
 	let Directory = Root.join("vs").join("fixture");
 
@@ -78,7 +75,8 @@ pub fn Fn() {
 		"a reformatted multi-line static import is still an import edge"
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 use LibraryRest::Disable::Liveness;
+use TestSupport::Scratch;

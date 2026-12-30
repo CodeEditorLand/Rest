@@ -37,10 +37,7 @@ pub(crate) fn Fn(Model:&Model) -> Result<Vec<String>, String> {
 	Ok(Types)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

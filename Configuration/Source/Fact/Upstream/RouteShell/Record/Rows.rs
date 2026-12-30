@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&ObjectExpression, <Text>, <Relative>, &BTreeMap) -> Vec<Row>`: one
+//! - `Fn(&ObjectExpression, <Text>, <Relative>, &BBTreeMap) -> Vec<Row>`: one
 //!   row per property whose value is a `Row(...)` call, in source order, with
 //!   its origin at the call's start offset.
 //! - `MUST` keep declaration order (mechanism: iterate the object properties in
@@ -23,7 +23,7 @@ pub fn Fn(
 
 	Relative:&str,
 
-	Catalog:&BTreeMap<String, String>,
+	Catalog:&BBTreeMap<String, String>,
 ) -> Vec<Common::RouteShell::Row::Row> {
 	let mut Out:Vec<Common::RouteShell::Row::Row> = Vec::new();
 
@@ -58,8 +58,7 @@ pub fn Fn(
 	Out
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{Expression, ObjectExpression, ObjectPropertyKind},
 	GetSpan,

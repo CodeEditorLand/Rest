@@ -6,7 +6,9 @@
 //!
 //! ## Limits
 //!
-//! - It records only name and package version.
+//! - It records only the producer name and its semantic producer version; the
+//!   Rest package version is not recorded so cached bundle output stays stable
+//!   across unrelated package-version bumps.
 
 /// The producer identity recorded in the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -15,7 +17,7 @@ pub struct Struct {
 	/// The producer's name.
 	pub Name:String,
 
-	/// The producer's package version.
+	/// The producer's semantic version (`PRODUCER_VERSION`).
 	pub Version:String,
 }
 

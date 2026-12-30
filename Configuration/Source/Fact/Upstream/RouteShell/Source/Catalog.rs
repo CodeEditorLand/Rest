@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Sky>) -> Result<BTreeMap<String, String>, String>`: finds Wind's
+//! - `Fn(<Sky>) -> Result<BBTreeMap<String, String>, String>`: finds Wind's
 //!   route catalog above the Sky file, parses it with OXC and returns the
 //!   `RouteID -> Shape.Shell` map through `Shapes::Fn`.
 //! - Refuses a missing catalog, an unreadable file or a parse error with `Err`
@@ -14,7 +14,7 @@
 //! - Reads the first ancestor that holds the pointer path.
 
 /// Find and parse Wind's route catalog above the Sky file.
-pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
+pub fn Fn(Sky:&Path) -> Result<BBTreeMap<String, String>, String> {
 	let Catalog = Sky
 		.ancestors()
 		.map(|Each| Each.join(super::CatalogPointer::Const))
@@ -45,4 +45,6 @@ pub fn Fn(Sky:&Path) -> Result<BTreeMap<String, String>, String> {
 	Ok(super::super::Shape::Shapes::Fn(&Parsed.program))
 }
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

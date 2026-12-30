@@ -139,6 +139,24 @@ fn Find_Installed() -> Option<PathBuf> {
 	None
 }
 
+/// Copy one vendor file, streaming both files in bounded chunks through
+/// `Hosted::File::CopyChanged` and creating the destination parent first.
+fn Copy_File(Path:&Path, Target:&Path) -> anyhow::Result<()> {
+	match Hosted::File::CopyChanged::Fn(Path, Target) {
+		Ok(_) => Ok(()),
+
+		Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
+		| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
+		| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(anyhow::anyhow!(
+				"copy telemetry vendor {} to {}: {Why}",
+				Path.display(),
+				Target.display()
+			))
+		},
+	}
+}
+
 /// Copy a package tree into the facade's vendor directory, skipping nested
 /// `node_modules` and following symlinked directories to their contents.
 fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
@@ -182,13 +200,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 		if File_Type.is_dir() {
 			Copy_Directory(&Path, &Target)?;
 		} else if File_Type.is_file() {
-			std::fs::copy(&Path, &Target).map_err(|Cause| {
-				anyhow::anyhow!(
-					"copy telemetry vendor {} to {}: {Cause}",
-					Path.display(),
-					Target.display()
-				)
-			})?;
+			Copy_File(&Path, &Target)?;
 		} else if File_Type.is_symlink() {
 			if std::fs::metadata(&Path)
 				.map_err(|Cause| {
@@ -201,13 +213,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 			{
 				Copy_Directory(&Path, &Target)?;
 			} else {
-				std::fs::copy(&Path, &Target).map_err(|Cause| {
-					anyhow::anyhow!(
-						"copy telemetry vendor {} to {}: {Cause}",
-						Path.display(),
-						Target.display()
-					)
-				})?;
+				Copy_File(&Path, &Target)?;
 			}
 		}
 	}

@@ -21,8 +21,7 @@ pub fn Fn(
 ) -> Vec<Store::Inventory::Surface::Type> {
 	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
-	let mut Seen:std::collections::HashSet<String> =
-		std::collections::HashSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for API in &Model.API {
 		let Key = format!("{}.{}", API.Namespace, API.Name);
@@ -64,5 +63,7 @@ pub fn Fn(
 
 	Out
 }
+
+use bbtree::unsync::BBTreeSet;
 
 use super::Declared_Signature;

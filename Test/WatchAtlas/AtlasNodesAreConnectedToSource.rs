@@ -19,8 +19,6 @@ pub fn Fn() {
 	);
 }
 
-use std::collections::BTreeSet;
-
 use Composite::Structure::Atlas::{
 	Atlas::Struct as Atlas,
 	Node::Struct as Node,

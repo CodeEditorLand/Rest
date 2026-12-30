@@ -15,12 +15,14 @@
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
-//!   (`Fact::Manifest::Commit_From`), writes any staged table whose bytes
-//!   differ into the final directory through `Hosted::File::WriteChanged` (the
-//!   fact pass stages no JSON table, so this is normally empty), and publishes
-//!   the snapshot as the typed `Store::Upstream::FactSnapshot` metadata row
-//!   LAST as the commit marker. On any error the snapshot row is not written;
-//!   the next freshness check reports the missing snapshot and regenerates.
+//!   (`Fact::Manifest::Commit_From`), copies any staged table whose bytes differ
+//!   into the final directory through `Hosted::File::CopyChanged::Text` (bounded
+//!   streaming compare and atomic copy that still refuses a non-UTF-8 staged
+//!   table; the fact pass stages no JSON table, so this is normally empty), and
+//!   publishes the snapshot as the typed `Store::Upstream::FactSnapshot`
+//!   metadata row LAST as the commit marker. On any error the snapshot row is
+//!   not written; the next freshness check reports the missing snapshot and
+//!   regenerates.
 //! - `Drop`: removes the staging directory and releases the lock when the stage
 //!   was not committed; a failed generation therefore leaves the final fact
 //!   tree untouched.
@@ -189,15 +191,28 @@ impl Stage {
 		for Name in &Names {
 			let Path = self.Staging.join(Name);
 
-			let Text =
-				String::from_utf8(std::fs::read(&Path).map_err(|Why| {
-					format!("fact staging read {}: {Why}", Path.display())
-				})?)
-				.map_err(|Why| {
-					format!("fact table {Name} is not UTF-8: {Why}")
-				})?;
+			let Target = self.Final.join(Name);
 
-			Hosted::File::WriteChanged::Fn(&self.Final.join(Name), &Text)?;
+			match Hosted::File::CopyChanged::Text::Fn(&Path, &Target) {
+				Ok(_) => {},
+
+				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+					return Err(format!(
+						"fact staging read {}: {Why}",
+						Path.display()
+					));
+				},
+
+				Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+					return Err(format!(
+						"fact table {Name} is not UTF-8: {Why}"
+					));
+				},
+
+				Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+					return Err(Why);
+				},
+			}
 		}
 
 		// The commit marker: the typed snapshot row is written only after every

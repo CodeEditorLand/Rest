@@ -80,9 +80,11 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 			false => TLS.join("cert.pem"),
 		};
 
-		std::fs::copy(&Cert, Parent.join("cert.pem")).map_err(|Error| {
-			anyhow::anyhow!("stage certificate {}: {Error}", Cert.display())
-		})?;
+		Hosted::File::CopyChanged::Fn(&Cert, &Parent.join("cert.pem")).map_err(
+			|Why| {
+				anyhow::anyhow!("stage certificate {}: {Why}", Cert.display())
+			},
+		)?;
 	}
 
 	Hosted::File::WriteChanged::Fn(&URL_File, &format!("{}\n", Reload.URL()))

@@ -96,6 +96,26 @@ fn Assert_CommonJs(Bytes:&[u8], Label:&str) {
 	);
 }
 
+/// The extension compile generator identity is semantic: no Rest package
+/// version field, so a package-version bump alone keeps warm trees.
+#[test]
+fn Generator_Tag_Is_Semantic_Not_Package_Version() {
+	let First = Incremental::Generator_Tag().expect("generator tag");
+
+	assert_eq!(Some(First), Incremental::Generator_Tag());
+
+	assert!(
+		First.starts_with("land-rest-extension-tree/2\0lock="),
+		"{First}"
+	);
+
+	assert!(!First.contains("crate="), "{First}");
+
+	assert!(First.contains("\0compiler="), "{First}");
+
+	assert!(First.contains("\0cache="), "{First}");
+}
+
 #[tokio::test]
 async fn Miss_Then_Hit_Then_Source_Change_Miss() {
 	let F = Fixture::New(

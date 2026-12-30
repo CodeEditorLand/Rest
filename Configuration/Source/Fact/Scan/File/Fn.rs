@@ -7,8 +7,8 @@
 //!   fixture is skipped because test fixtures are not product facts.
 //! - `MUST` normalise path separators in the relative name to `/` (mechanism:
 //!   `replace`).
-//! - Refuses a non-TypeScript entry: only `ts` and `tsx` extensions are
-//!   candidates (mechanism: `match`/`continue`).
+//! - Refuses a non-candidate entry through `Fact::Scan::File::Is_Candidate::Fn`:
+//!   only `.ts`/`.tsx` product files that are not test fixtures are candidates.
 //! - Refuses a walk entry error as a panic: a failed entry is skipped
 //!   (mechanism: `Take_Ok_Or` + `continue`).
 //!
@@ -34,18 +34,12 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 
 		let Path = Entry.path();
 
-		let Extension = crate::Classify::Extension::Fn(Path);
-
-		if Extension != Some("ts") && Extension != Some("tsx") {
-			continue;
-		}
-
 		let Relative = R!(Path
 			.strip_prefix(Root)
 			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 			|> Default);
 
-		if Is_Test::Fn(&Relative) {
+		if !super::Is_Candidate::Fn(&Relative) {
 			continue;
 		}
 
@@ -56,5 +50,3 @@ pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
 }
 
 use std::path::{Path, PathBuf};
-
-use super::Is_Test;

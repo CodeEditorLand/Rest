@@ -59,11 +59,9 @@
 //!   `Written.Certificate_Digest` and recorded in the manifest's `build` block,
 //!   not in its own `Outputs`.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
 	Derivation::{Certificate, Key, MachineVersion},
@@ -218,41 +216,38 @@ pub fn Assemble(
 
 		let Output_Path = Path::new(Out).join(&Each.Output);
 
-		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read source {}: {Cause}",
-				Source_Path.display()
-			)
-		})?;
-
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read output {}: {Cause}",
-				Output_Path.display()
-			)
-		})?;
+		let (Source_SHA256, Source_Bytes) =
+			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read source {}: {Cause}",
+					Source_Path.display()
+				)
+			})?;
+	
+		let (Output_SHA256, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		let Map_Path = format!("{}.map", Output_Path.display());
 
-		let (Map, Map_SHA256, Map_Bytes) = match std::fs::read(&Map_Path) {
-			Ok(Bytes) => {
-				(
-					true,
-					Some(Hosted::Digest::Bytes::Fn(&Bytes)),
-					Some(Bytes.len() as u64),
-				)
-			},
+		let (Map, Map_SHA256, Map_Bytes) =
+			match Hosted::Digest::Stream::Read(&Map_Path) {
+				Ok((SHA256, Bytes)) => (true, Some(SHA256), Some(Bytes)),
 
-			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
-				(false, None, None)
-			},
+				Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
+					(false, None, None)
+				},
 
-			Err(Why) => {
-				return Err(anyhow::anyhow!(
-					"test artifact: cannot read map {Map_Path}: {Why}"
-				));
-			},
-		};
+				Err(Why) => {
+					return Err(anyhow::anyhow!(
+						"test artifact: cannot read map {Map_Path}: {Why}"
+					));
+				},
+			};
 
 		Modules.push(Module_Row {
 			Format:Each.Format,
@@ -262,11 +257,11 @@ pub fn Assemble(
 			Map_SHA256,
 			Module:Each.Module.clone(),
 			Output:Each.Output.clone(),
-			Output_Bytes:Output_Bytes.len() as u64,
-			Output_SHA256:Hosted::Digest::Bytes::Fn(&Output_Bytes),
+			Output_Bytes,
+			Output_SHA256,
 			Source:Each.Source.clone(),
-			Source_Bytes:Source_Bytes.len() as u64,
-			Source_SHA256:Hosted::Digest::Bytes::Fn(&Source_Bytes),
+			Source_Bytes,
+			Source_SHA256,
 		});
 	}
 
@@ -285,28 +280,28 @@ pub fn Assemble(
 
 		let Source_Path = Path::new(Source).join(&Each.Relative);
 
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read fixture output {}: {Cause}",
-				Output_Path.display()
-			)
-		})?;
-
-		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read fixture source {}: {Cause}",
-				Source_Path.display()
-			)
-		})?;
-
-		let Output_SHA = Hosted::Digest::Bytes::Fn(&Output_Bytes);
-
-		if Output_SHA != Hosted::Digest::Bytes::Fn(&Source_Bytes) {
+		let (Output_SHA, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read fixture output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
+	
+		let (Source_SHA, _) =
+			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read fixture source {}: {Cause}",
+					Source_Path.display()
+				)
+			})?;
+	
+		if Output_SHA != Source_SHA {
 			Fixtures_Verbatim = false;
 		}
 
 		Fixtures.push(Fixture_Row {
-			Bytes:Output_Bytes.len() as u64,
+			Bytes:Output_Bytes,
 			Path:Each.Relative.clone(),
 			SHA256:Output_SHA,
 		});
@@ -319,7 +314,7 @@ pub fn Assemble(
 	for Name in crate::Test::Stage::Harness::Files {
 		let Path = Path::new(Out).join("vs/land-test").join(Name);
 
-		let Bytes = std::fs::read(&Path).map_err(|Cause| {
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot read harness {}: {Cause}",
 				Path.display()
@@ -327,9 +322,9 @@ pub fn Assemble(
 		})?;
 
 		Harness.push(Harness_Row {
-			Bytes:Bytes.len() as u64,
+			Bytes,
 			Name:(*Name).to_string(),
-			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256,
 		});
 	}
 
@@ -342,12 +337,13 @@ pub fn Assemble(
 	for Each in &Extensions.Modules {
 		let Output_Path = Path::new(Target).join(&Each.Output);
 
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read extension output {}: {Cause}",
-				Output_Path.display()
-			)
-		})?;
+		let (Output_SHA256, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		let (Source_SHA256, Source_Bytes) = match Each.Source.is_empty() {
 			true => (String::new(), 0u64),
@@ -355,19 +351,13 @@ pub fn Assemble(
 			false => {
 				let Source_Path = Upstream.join(&Each.Source);
 
-				let Source_Bytes =
-					std::fs::read(&Source_Path).map_err(|Cause| {
-						anyhow::anyhow!(
-							"test artifact: cannot read extension source \
-							 {}: {Cause}",
-							Source_Path.display()
-						)
-					})?;
-
-				(
-					Hosted::Digest::Bytes::Fn(&Source_Bytes),
-					Source_Bytes.len() as u64,
-				)
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension source \
+						 {}: {Cause}",
+						Source_Path.display()
+					)
+				})?
 			},
 		};
 
@@ -382,9 +372,9 @@ pub fn Assemble(
 
 			Output:Each.Output.clone(),
 
-			Output_Bytes:Output_Bytes.len() as u64,
+			Output_Bytes,
 
-			Output_SHA256:Hosted::Digest::Bytes::Fn(&Output_Bytes),
+			Output_SHA256,
 
 			Source:Each.Source.clone(),
 
@@ -407,32 +397,30 @@ pub fn Assemble(
 
 		let Output_Path = Path::new(Target).join(&Each.Path);
 
-		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read extension fixture source {}: \
-				 {Cause}",
-				Source_Path.display()
-			)
-		})?;
-
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read extension fixture output {}: \
-				 {Cause}",
-				Output_Path.display()
-			)
-		})?;
-
-		let Source_SHA = Hosted::Digest::Bytes::Fn(&Source_Bytes);
-
-		let Output_SHA = Hosted::Digest::Bytes::Fn(&Output_Bytes);
+		let (Source_SHA, _) =
+			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension fixture source {}: \
+					 {Cause}",
+					Source_Path.display()
+				)
+			})?;
+	
+		let (Output_SHA, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension fixture output {}: \
+					 {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		if Source_SHA != Output_SHA {
 			Extension_Fixtures_Verbatim = false;
 		}
 
 		Extension_Fixtures.push(super::Extension::File_Row {
-			Bytes:Output_Bytes.len() as u64,
+			Bytes:Output_Bytes,
 
 			Path:Each.Path.clone(),
 
@@ -449,32 +437,30 @@ pub fn Assemble(
 
 		let Output_Path = Path::new(Target).join(&Each.Path);
 
-		let Source_Bytes = std::fs::read(&Source_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read extension runner source {}: \
-				 {Cause}",
-				Source_Path.display()
-			)
-		})?;
-
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read extension runner output {}: \
-				 {Cause}",
-				Output_Path.display()
-			)
-		})?;
-
-		let Source_SHA = Hosted::Digest::Bytes::Fn(&Source_Bytes);
-
-		let Output_SHA = Hosted::Digest::Bytes::Fn(&Output_Bytes);
+		let (Source_SHA, _) =
+			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension runner source {}: \
+					 {Cause}",
+					Source_Path.display()
+				)
+			})?;
+	
+		let (Output_SHA, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension runner output {}: \
+					 {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		if Source_SHA != Output_SHA {
 			Extension_Fixtures_Verbatim = false;
 		}
 
 		Extension_Runner.push(super::Extension::File_Row {
-			Bytes:Output_Bytes.len() as u64,
+			Bytes:Output_Bytes,
 
 			Path:Each.Path.clone(),
 
@@ -813,7 +799,7 @@ pub fn Write(
 		Path::new(Target).join(super::Program::Runtime_Relative_Target);
 
 	if Runtime_At.is_file() {
-		let Bytes = std::fs::read(&Runtime_At).map_err(|Cause| {
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Runtime_At).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot read {}: {Cause}",
 				Runtime_At.display()
@@ -821,18 +807,18 @@ pub fn Write(
 		})?;
 
 		Outputs.push(DigestRow {
-			Bytes:Bytes.len() as u64,
+			Bytes,
 			Kind:String::from("File"),
 			Path:super::Program::Runtime_Relative_Target.to_string(),
 			Policy:String::from("BuildOnly"),
-			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256,
 		});
 	}
 
 	for Fixture in &Runtime.Fixtures {
 		let At = Path::new(Target).join("src").join(Fixture);
 
-		let Bytes = std::fs::read(&At).map_err(|Cause| {
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot read runtime fixture {}: {Cause}",
 				At.display()
@@ -840,11 +826,11 @@ pub fn Write(
 		})?;
 
 		Outputs.push(DigestRow {
-			Bytes:Bytes.len() as u64,
+			Bytes,
 			Kind:String::from("File"),
 			Path:format!("src/{Fixture}"),
 			Policy:String::from("BuildOnly"),
-			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256,
 		});
 	}
 
@@ -1039,7 +1025,7 @@ pub fn Write(
 		.iter()
 		.any(|Each| Each.Path == super::Program::Runtime_Relative_Target);
 
-	let Allowed_Extension_Outputs:BTreeSet<String> = Assembled
+	let Allowed_Extension_Outputs:BBTreeSet<String> = Assembled
 		.Extension_Modules
 		.iter()
 		.map(|Each| Each.Output.clone())
@@ -1185,7 +1171,7 @@ pub fn Write(
 		));
 	}
 
-	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	for (Meta_Key, Value) in [
 		("program", serde_json::json!(super::Program::ID)),
@@ -1394,13 +1380,8 @@ fn Resolve_Input(
 				},
 			};
 
-			match std::fs::read(&At) {
-				Ok(Bytes) => {
-					Some(Ok((
-						Hosted::Digest::Bytes::Fn(&Bytes),
-						Bytes.len() as u64,
-					)))
-				},
+			match Hosted::Digest::Stream::Read(&At) {
+				Ok((SHA256, Bytes)) => Some(Ok((SHA256, Bytes))),
 
 				Err(Cause) => {
 					Some(Err(format!(

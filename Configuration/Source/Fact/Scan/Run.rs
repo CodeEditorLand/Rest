@@ -8,9 +8,11 @@
 //!   with the given declared kinds plus any promoted from the store.
 //! - `With::Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
 //!   explicit per-file cache configuration and typed `Stats` on the outcome.
-//! - `Source`: one candidate file's path, walk-relative name, the text read
-//!   once for both the symbol pre-pass and the per-file collector, and the
-//!   content SHA-256 computed once from that text.
+//! - `Source`: one candidate file's path, walk-relative name, the text read on
+//!   demand once for both the symbol pre-pass and the per-file collector, the
+//!   content SHA-256 computed once from that text, and the per-file index entry
+//!   whose trusted metadata `Stamp` (size, mtime, change/ctime, file id,
+//!   volume, attributes) can carry the digest without reading the file.
 //!
 //! ## Limits
 //!

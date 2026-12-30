@@ -45,9 +45,9 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 		return Vec::new();
 	};
 
-	let mut Constants:BTreeMap<String, (String, u32)> = BTreeMap::new();
+	let mut Constants:BBTreeMap<String, (String, u32)> = BBTreeMap::new();
 
-	let mut Table:BTreeMap<String, String> = BTreeMap::new();
+	let mut Table:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
 
@@ -108,8 +108,7 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 	Out
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{BindingPattern, Program},
 	GetSpan,

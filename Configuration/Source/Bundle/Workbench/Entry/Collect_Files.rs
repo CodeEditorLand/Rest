@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - It reads every file into memory to hash it.
+//! - It streams each file in bounded chunks through
+//!   `Hosted::Digest::Stream::Read` to obtain its length and SHA-256.
 
 /// Every file in the staging directory, sorted by path.
 pub(in crate::Bundle::Workbench) fn Fn(
@@ -40,7 +41,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 			continue;
 		}
 
-		let Bytes = std::fs::read(Path).map_err(|Cause| {
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(Path).map_err(|Cause| {
 			anyhow!("bundle read {}: {Cause}", Path.display())
 		})?;
 
@@ -49,9 +50,9 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 			Kind:Kind_Of::Fn(&Relative, Entry).to_string(),
 
-			Bytes:Bytes.len() as u64,
+			Bytes,
 
-			SHA256:Hash_Bytes::Fn(&Bytes),
+			SHA256,
 		});
 	}
 
@@ -60,12 +61,45 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	Ok(Files)
 }
 
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	#[test]
+	fn collect_files_streams_large_multi_chunk_file() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-rest-collect-files-{}",
+			std::process::id()
+		));
+	
+		let _ = std::fs::remove_dir_all(&Root);
+	
+		std::fs::create_dir_all(&Root).expect("scratch");
+	
+		let Bytes:Vec<u8> =
+			(0..(3 * 64 * 1024 + 123)).map(|Index| (Index % 251) as u8).collect();
+	
+		std::fs::write(Root.join("large.js"), &Bytes).expect("large file");
+	
+		std::fs::write(Root.join("manifest.json"), b"{}").expect("manifest");
+	
+		let Files = Fn(&Root, "Main").expect("collect files");
+	
+		assert_eq!(Files.len(), 1);
+	
+		assert_eq!(Files[0].Path, "large.js");
+	
+		assert_eq!(Files[0].Bytes, Bytes.len() as u64);
+	
+		assert_eq!(Files[0].SHA256, Hosted::Digest::Bytes::Fn(&Bytes));
+	
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
 use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::Bundle::Manifest::{
-	Hash::Bytes as Hash_Bytes,
-	Model::File::Struct as File,
-};
+use Common::Bundle::Manifest::Model::File::Struct as File;
 use super::Kind_Of;

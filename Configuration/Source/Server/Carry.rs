@@ -95,7 +95,13 @@ fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 			None => {},
 		}
 
-		std::fs::copy(Entry.path(), &Target)?;
+		Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(|Why| {
+			anyhow::anyhow!(
+				"copy {} to {}: {Why}",
+				Entry.path().display(),
+				Target.display()
+			)
+		})?;
 
 		Carried += 1;
 	}

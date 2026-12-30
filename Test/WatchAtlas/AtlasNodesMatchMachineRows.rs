@@ -3,13 +3,13 @@ pub fn Fn() {
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
-	let States:BTreeSet<String> = Nodes
+	let States:BBTreeSet<String> = Nodes
 		.iter()
 		.filter(|Each| Each.Kind == "State")
 		.map(|Each| Each.ID.rsplit('.').next().unwrap_or("").to_string())
 		.collect();
 
-	let Expected_States:BTreeSet<String> =
+	let Expected_States:BBTreeSet<String> =
 		Machine::States::Fn().into_iter().collect();
 
 	assert_eq!(States, Expected_States, "Atlas states match Machine::States");
@@ -38,8 +38,7 @@ pub fn Fn() {
 	}
 }
 
-use std::collections::BTreeSet;
-
+use bbtree::unsync::BBTreeSet;
 use Composite::Structure::Atlas::{
 	Atlas::Struct as Atlas,
 	Node::Struct as Node,

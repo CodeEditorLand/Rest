@@ -3,9 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<Store>, &Fact::Scan::Outcome::Struct)`: writes the tables the server
-//!   product owns (services, consumers, channels, commands, keybindings, state
-//!   families, events, conditions, proxies, schemas), then merges S2 shapes,
-//!   surfaces, invocations, sequences and flows by id.
+//!   product owns (services, consumers, channels, commands, conditions,
+//!   proxies, schemas), then merges S2 shapes, surfaces, invocations, sequences
+//!   and flows by id, in one shard-group publish transaction covering the
+//!   `Contract`, `Projection` and `Inventory` shards; the shard manifests are
+//!   sealed in the same commit. The five mined tables (`statefamilies`,
+//!   `events`, `keybindings`, `extensionpoints`, `menus`) are owned only by
+//!   `FactTable::Mine::Fn`, so a fact pass writes each table once.
 //! - `MUST` report every write through `Record`, which prints `not written:
 //!   {why}` on failure.
 //! - `MUST` dedup merged rows by id (mechanism: `sort_by` + `dedup_by`).
@@ -16,11 +20,25 @@
 //! - Read failures on merge inputs fall back to an empty row set (`Default`).
 
 /// Write the tables the server product owns (services, consumers, channels,
-/// commands, keybindings, state families, events, conditions, proxies,
-/// schemas).
+/// commands, conditions, proxies, schemas) in one shard-group transaction.
 pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 	let Path = std::path::Path::new(Store);
 
+	if let Err(Why) = Store::Shard::Publish::Group::Fn(
+		Path,
+		&[Shard::Contract, Shard::Projection, Shard::Inventory],
+		|| Publish(Path, Outcome),
+	) {
+		eprintln!("not written: {Why}");
+	}
+}
+
+/// Write the product tables inside the shard-group transaction.
+fn Publish(
+	Path:&std::path::Path,
+
+	Outcome:&crate::Fact::Scan::Outcome::Struct,
+) -> Result<usize, String> {
 	let Scanned = Outcome.Scanned;
 
 	let Skipped = Outcome.Skipped;
@@ -79,30 +97,6 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		),
 		Scanned,
 		Skipped,
-	);
-
-	Record::Scoped::Fn(
-		"keybindings",
-		Store::Inventory::Keybinding::Write_With(
-			Path,
-			&Outcome.Keybindings,
-			Scanned,
-			Skipped,
-			"rest:oxc:registerKeybinding",
-			"keybindings",
-		),
-		Scanned,
-		Skipped,
-	);
-
-	Record::Plain::Fn(
-		"statefamilies",
-		Store::Lifecycle::StateFamily::Write(Path, &Outcome.StateFamilies),
-	);
-
-	Record::Plain::Fn(
-		"events",
-		Store::Lifecycle::Event::Write(Path, &Outcome.Events),
 	);
 
 	Record::Scoped::Fn(
@@ -251,12 +245,34 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 		"s2_flows",
 		Store::Inventory::S2::Family::Flow::Write(Path, &Flows),
 	);
+
+	Ok(0)
 }
 
+/// Store-backed scanned fact family names whose canonical table digest is
+/// sealed by `Seal_Digests` and verified by the Rest Fact stage state digest.
+pub const Store_Tables:&[&str] = &[
+	"Service",
+	"Consumer",
+	"Channel",
+	"Schema",
+	"Proxy",
+	"Condition",
+	"Command",
+	"Keybinding",
+	"ExtensionPoint",
+	"Menu",
+	"StateFamily",
+	"Event",
+	"Surface",
+	"Mined",
+];
+
 /// Seal the canonical digest of every store-backed scanned fact table in the
-/// store metadata (`Metadata/Rest.Fact/StoreTables`). `Facts::Check` compares
-/// these digests to detect drift in tables that no longer have a JSON manifest
-/// entry.
+/// store metadata (`Metadata/Rest.Fact/StoreTables`) and seal every knowledge
+/// shard manifest (`Store::Shard::Seal::All`) so `Facts::Check` and
+/// `Store::Shard::Verify` detect drift in tables that no longer have a JSON
+/// manifest entry.
 ///
 /// # Errors
 ///
@@ -270,22 +286,7 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 	let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(Path)
 		.map_err(|Why| format!("store snapshot: {Why}"))?;
 
-	for Family in [
-		"Service",
-		"Consumer",
-		"Channel",
-		"Schema",
-		"Proxy",
-		"Condition",
-		"Command",
-		"Keybinding",
-		"ExtensionPoint",
-		"Menu",
-		"StateFamily",
-		"Event",
-		"Surface",
-		"Mined",
-	] {
+	for Family in Store_Tables {
 		let Digest = Store_Snapshot
 			.Digest(Family)
 			.map_err(|Why| format!("store digest {Family}: {Why}"))?;
@@ -304,7 +305,11 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 	)
 	.map_err(|Why| format!("store digest metadata: {Why}"))?;
 
+	Store::Shard::Seal::All::Fn(Path)?;
+
 	Ok(Count)
 }
+
+use Store::Shard::Enum::Enum as Shard;
 
 use crate::CLI::Run::Service::Record;

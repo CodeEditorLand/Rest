@@ -2,10 +2,7 @@
 /// rusts only a compiled module nothing imports or mentions.
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("land-disable-liveness-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = Scratch::Dir::Fn("land-disable-liveness", "guard");
 
 	let Dir = Root.join("vs").join("fixture");
 
@@ -122,7 +119,7 @@ pub fn Fn() {
 
 	assert_eq!(Sorted, Ordered, "verdicts are sorted by module");
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 /// The generated table compiled into Rest is structurally sound and sorted.
@@ -163,3 +160,4 @@ pub fn Table_Is_Well_Formed() {
 }
 
 use LibraryRest::{Disable, Disable::Liveness};
+use TestSupport::Scratch;

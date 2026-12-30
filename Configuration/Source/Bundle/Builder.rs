@@ -10,8 +10,8 @@
 //! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
 //!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
 //!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
-//! - `Struct::Graph(&self) -> &HashMap<String, Vec<String>>`: the module graph
-//!   collected so far.
+//! - `Struct::Graph(&self) -> &BBTreeMap<String, Vec<String>>`: the module
+//!   graph collected so far.
 //! - `Struct::Processed(&self) -> &[String]`: the files the build processed.
 //! - `MUST` list only files actually written in the returned outcome.
 //! - Refuses a missing `OutputDir` by creating it, and a Rolldown failure by
@@ -48,12 +48,12 @@ pub struct Struct {
 	Config:Configuration::Stage::Bundle::Struct,
 
 	/// The module graph collected while the entries were read.
-	ModuleGraph:HashMap<String, Vec<String>>,
+	ModuleGraph:BBTreeMap<String, Vec<String>>,
 
 	/// The files the build processed.
 	Processed:Vec<String>,
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Configuration;

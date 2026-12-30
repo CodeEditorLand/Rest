@@ -82,27 +82,38 @@ pub fn Fn(
 
 	Directories.sort_by(|A, B| A.0.cmp(&B.0));
 
-	let mut Rows:Vec<Value> = Vec::new();
+	// Each extension manifest is independent; read and parse them concurrently
+	// on the shared Hosted Rayon pool and fold in sorted directory order so
+	// skipped-directory notes keep the sequential order.
+	let Outcomes:Vec<Option<Value>> =
+		super::Parallel_Map(&Directories, |(Name, Directory)| {
+			std::fs::File::open(Directory.join("package.json"))
+				.ok()
+				.and_then(|File| {
+					serde_json::from_reader::<_, Value>(
+						std::io::BufReader::new(File),
+					)
+					.ok()
+				})
+				.map(|Manifest| {
+					Hosted::ExtensionManifest::ToFactRow(
+						&Hosted::ExtensionManifest::Parse(Name, &Manifest),
+						Name,
+					)
+				})
+		});
 
-	let mut Scanned = 0usize;
+	let Scanned = Directories.len();
+
+	let mut Rows:Vec<Value> = Vec::new();
 
 	let mut Skipped = 0usize;
 
 	let mut Skipped_Directories:Vec<String> = Vec::new();
 
-	for (Name, Directory) in Directories {
-		Scanned += 1;
-
-		match std::fs::read_to_string(Directory.join("package.json"))
-			.ok()
-			.and_then(|Text| serde_json::from_str::<Value>(&Text).ok())
-		{
-			Some(Manifest) => {
-				Rows.push(Hosted::ExtensionManifest::ToFactRow(
-					&Hosted::ExtensionManifest::Parse(&Name, &Manifest),
-					&Name,
-				));
-			},
+	for ((Name, _), Outcome) in Directories.into_iter().zip(Outcomes) {
+		match Outcome {
+			Some(Row) => Rows.push(Row),
 
 			None => {
 				Skipped += 1;
@@ -121,6 +132,7 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Test {
+	use bbtree::unsync::BBTreeSet;
 	use Hosted::ExtensionManifest::{
 		Generator_Sections,
 		Implicit_Activation_Events,
@@ -248,8 +260,7 @@ mod Test {
 	fn generator_sections_cover_every_upstream_activation_events_generator() {
 		let mut Pending = vec![Editor().join("src/vs")];
 
-		let mut Found:std::collections::BTreeSet<String> =
-			std::collections::BTreeSet::new();
+		let mut Found:BBTreeSet<String> = BBTreeSet::new();
 
 		while let Some(Directory) = Pending.pop() {
 			let Ok(Entries) = std::fs::read_dir(&Directory) else {
@@ -302,7 +313,7 @@ mod Test {
 			}
 		}
 
-		let Declared:std::collections::BTreeSet<String> =
+		let Declared:BBTreeSet<String> =
 			Generator_Sections.iter().map(|Each| Each.to_string()).collect();
 
 		assert_eq!(
@@ -517,6 +528,66 @@ mod Test {
 			TestOnly,
 			Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		);
+	}
+
+	#[test]
+	fn parallel_manifest_scan_matches_repeated_and_concurrent_results() {
+		let Editor = std::env::temp_dir()
+			.join(format!("land-contribution-manifests-{}", std::process::id()));
+
+		let _ = std::fs::remove_dir_all(&Editor);
+
+		let Extensions = Editor.join("extensions");
+
+		std::fs::create_dir_all(Extensions.join("ExtA")).expect("create ExtA");
+
+		std::fs::create_dir_all(Extensions.join("ExtB")).expect("create ExtB");
+
+		std::fs::create_dir_all(Extensions.join("ExtC")).expect("create ExtC");
+
+		std::fs::write(
+			Extensions.join("ExtA/package.json"),
+			r#"{"name":"ext-a","publisher":"test","version":"1.0.0","contributes":{"commands":[{"command":"test.alpha","title":"Alpha"}]}}"#,
+		)
+		.expect("write ExtA manifest");
+
+		std::fs::write(Extensions.join("ExtB/package.json"), "{ not json")
+			.expect("write ExtB manifest");
+
+		let Sequential = super::Fn(&Editor).expect("sequential manifests");
+
+		assert_eq!(Sequential.1, 3, "three extension directories scanned");
+
+		assert_eq!(Sequential.2, 2, "invalid and missing manifests are skipped");
+
+		assert_eq!(
+			Sequential.3,
+			vec![String::from("ExtB"), String::from("ExtC")],
+			"skipped directories keep sorted directory order"
+		);
+
+		assert_eq!(Sequential.0.len(), 1, "one valid manifest row");
+
+		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
+			let Handles:Vec<_> = (0..4)
+				.map(|_| Scope.spawn(|| super::Fn(&Editor)))
+				.collect();
+
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("manifest worker"))
+				.collect()
+		});
+
+		for Each in Concurrent {
+			assert_eq!(
+				Each.expect("concurrent manifests"),
+				Sequential,
+				"concurrent manifest scan equals the sequential pass"
+			);
+		}
+
+		let _ = std::fs::remove_dir_all(&Editor);
 	}
 }
 

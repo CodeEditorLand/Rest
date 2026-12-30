@@ -81,7 +81,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		},
 	};
 
-	let Define:Option<std::collections::HashMap<String, String>> =
+	let Define:Option<BBTreeMap<String, String>> =
 		match Options.Define.is_empty() {
 			true => None,
 
@@ -304,6 +304,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use rolldown::{
 	Bundler,
 	BundlerOptions,

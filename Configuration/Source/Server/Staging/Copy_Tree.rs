@@ -25,7 +25,13 @@ pub fn Fn(From:&Path, To:&Path) -> anyhow::Result<()> {
 				None => {},
 			}
 
-			std::fs::copy(Entry.path(), &Target)?;
+			Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(|Why| {
+				anyhow::anyhow!(
+					"copy {} to {}: {Why}",
+					Entry.path().display(),
+					Target.display()
+				)
+			})?;
 		}
 	}
 

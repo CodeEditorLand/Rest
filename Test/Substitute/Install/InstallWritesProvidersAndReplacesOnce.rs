@@ -2,10 +2,7 @@
 /// module, writes the re-exports and is idempotent.
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("rest-substitute-install-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = Scratch::Dir::Fn("rest-substitute-install", "tree");
 
 	Write(
 		&Root,
@@ -135,10 +132,11 @@ pub fn Fn() {
 		Second.Written
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 use LibraryRest::Substitute;
+use TestSupport::Scratch;
 
 use crate::Support::{
 	Contract::Fn as Contract,

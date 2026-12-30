@@ -75,7 +75,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		})
 		.collect();
 
-	let mut Constants:HashMap<String, String> = HashMap::new();
+	let mut Constants:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Each in Parts {
 		for (Name, Value) in Each? {
@@ -142,8 +142,9 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	Ok(Found { Names:Collector.Names, Unresolved:Collector.Unresolved })
 }
 
-use std::{collections::HashMap, path::Path, sync::Arc};
+use std::{path::Path, sync::Arc};
 
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::{
 	Oxc::{Allocator, SourceType},
 	Traverse::Visit,

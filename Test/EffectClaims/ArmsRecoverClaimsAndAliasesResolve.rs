@@ -3,8 +3,7 @@
 /// dotted aliases resolve.
 #[test]
 pub fn Fn() {
-	let Base = std::env::temp_dir()
-		.join(format!("effect-claims-{}", std::process::id()));
+	let Base = Scratch::Dir::Fn("effect-claims", "arms");
 
 	let Domains =
 		Base.join("Configuration/Source/Track/Effect/CreateEffectForRequest");
@@ -88,9 +87,10 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 		"leaf arms build the claims and normalise the alias: {Rows:?}"
 	);
 
-	let _ = std::fs::remove_dir_all(&Base);
+	Scratch::Clean::Fn(&Base);
 }
 
 use std::path::PathBuf;
 
 use LibraryRest::Fact::Upstream::EffectClaims;
+use TestSupport::Scratch;

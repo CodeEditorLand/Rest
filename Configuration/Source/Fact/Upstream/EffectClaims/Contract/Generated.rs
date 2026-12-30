@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Domains>) -> BTreeMap<String, Vec<(String, &'static str)>>`: reads
+//! - `Fn(<Domains>) -> BBTreeMap<String, Vec<(String, &'static str)>>`: reads
 //!   the `Generated/Rest/EffectClaims.rs` module under the domains'
 //!   `Configuration` ancestor and returns the `Rows` table as `domain ->
 //!   [(method, kind)]`.
@@ -19,8 +19,9 @@
 
 /// The `(domain -> [(method, kind)])` rows of the committed generated module
 /// under the domains' `Configuration` ancestor, when it exists.
-pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
-	let mut Out:BTreeMap<String, Vec<(String, &'static str)>> = BTreeMap::new();
+pub fn Fn(Domains:&Path) -> BBTreeMap<String, Vec<(String, &'static str)>> {
+	let mut Out:BBTreeMap<String, Vec<(String, &'static str)>> =
+		BBTreeMap::new();
 
 	let Some(Configuration) = Domains
 		.parent()
@@ -91,6 +92,7 @@ pub fn Fn(Domains:&Path) -> BTreeMap<String, Vec<(String, &'static str)>> {
 	Out
 }
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use syn::{Expr, Item};

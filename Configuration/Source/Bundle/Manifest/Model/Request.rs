@@ -63,7 +63,7 @@ pub struct Struct {
 
 	/// Compile-time defines passed to Rolldown.
 	#[serde(default)]
-	pub Defines:BTreeMap<String, serde_json::Value>,
+	pub Defines:BBTreeMap<String, serde_json::Value>,
 
 	/// Externals; a bundled workbench must not declare any.
 	#[serde(default)]
@@ -82,6 +82,5 @@ pub struct Struct {
 	pub OutDir:String,
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

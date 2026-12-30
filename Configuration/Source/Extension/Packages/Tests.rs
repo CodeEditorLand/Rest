@@ -233,6 +233,26 @@ impl Fixture {
 	}
 }
 
+/// The runtime package placement generator identity is semantic: no Rest
+/// package version field, so a package-version bump alone keeps warm trees.
+#[test]
+fn Generator_Tag_Is_Semantic_Not_Package_Version() {
+	let First = super::Incremental::Generator_Tag().expect("generator tag");
+
+	assert_eq!(Some(First), super::Incremental::Generator_Tag());
+
+	assert!(
+		First.starts_with("land-rest-extension-packages/6\0lock="),
+		"{First}"
+	);
+
+	assert!(!First.contains("crate="), "{First}");
+
+	assert!(First.contains("\0modules="), "{First}");
+
+	assert!(First.contains("\0cache="), "{First}");
+}
+
 #[test]
 fn Miss_Then_Hit_Then_Source_Change_Miss() {
 	let F = Fixture::New();

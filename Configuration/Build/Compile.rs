@@ -22,7 +22,7 @@ pub(super) fn Fn(
 
 	Format:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	Directives.Watch(&File.display().to_string());
+	Directives.Watch_Existing(&File.display().to_string());
 
 	let Source = std::fs::read_to_string(File)?;
 

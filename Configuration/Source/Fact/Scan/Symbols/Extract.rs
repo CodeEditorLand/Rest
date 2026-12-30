@@ -5,6 +5,11 @@
 //! - `Fn(<Path>, <Relative>, <Text>, <SHA>, <Config>, <Session>) ->
 //!   Symbols::Struct`: returns the file's enum pairs and const pairs; the
 //!   shared typed redb cache session is `None` when the cache is off.
+//! - `Read_Indexed(<Relative>, <SHA>, <Config>, <Session>) ->
+//!   Option<Symbols::Struct>`: the no-text fast path for a file whose matching
+//!   index entry says it needs the pre-pass: returns the cached pairs (`Cached`
+//!   true) when the symbol record for the content hash is valid, else `None` so
+//!   the caller reads the text once and calls `Fn`.
 //! - `MUST` treat a file whose text has neither `enum ` nor (`const ` with a
 //!   quote) as empty without parsing or touching the cache.
 //! - `MUST` parse at most once with a fresh allocator; a parse with diagnostics
@@ -16,10 +21,6 @@
 //!
 //! - The record key covers the collector version, the walk-relative path and
 //!   the content SHA-256; the output does not depend on other files.
-
-use std::path::Path;
-
-use super::super::Cache;
 
 /// Extract one file's enum and const pairs, reusing or storing the cache
 /// record when enabled.
@@ -62,8 +63,8 @@ pub fn Fn(
 	if let (Some(Session), Some(Key), Some(SHA)) =
 		(Session, Key.as_deref(), SHA)
 	{
-		if let Some((Enums, Consts)) = Cache::Store::Read::Fn(Session, Key)
-			.and_then(|Record| {
+		if let Some((Enums, Consts)) =
+			Cache::Store::Read::Fn(Session, Relative, Key).and_then(|Record| {
 				Cache::Record::Into_Symbols(
 					Record,
 					Key,
@@ -123,3 +124,45 @@ pub fn Fn(
 
 	Out
 }
+
+/// Reuse one file's cached enum/const pairs from its content hash without
+/// reading the file text; `None` when the symbol record must be recomputed
+/// from the file text.
+pub fn Read_Indexed(
+	Relative:&str,
+
+	SHA:&str,
+
+	Config:&Hosted::FactScan::Configuration::Struct,
+
+	Session:Option<&Cache::Store::Session>,
+) -> Option<super::Struct> {
+	let Session = Session?;
+
+	let Key = Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA);
+
+	let (Enums, Consts) =
+		Cache::Store::Read::Fn(Session, Relative, &Key).and_then(|Record| {
+			Cache::Record::Into_Symbols(
+				Record,
+				&Key,
+				&Config.Version,
+				Relative,
+				SHA,
+			)
+		})?;
+
+	let mut Out = super::Struct::default();
+
+	Out.Enums = Enums;
+
+	Out.Consts = Consts;
+
+	Out.Cached = true;
+
+	Some(Out)
+}
+
+use std::path::Path;
+
+use super::super::Cache;

@@ -40,10 +40,7 @@ pub(crate) fn Fn(Model:&Model) -> Result<(String, String), String> {
 	Ok((Syntactic::TypeScript::Emit::Program::Fn(&Program), Prelude))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use Syntactic::TypeScript::{
 	Oxc::{

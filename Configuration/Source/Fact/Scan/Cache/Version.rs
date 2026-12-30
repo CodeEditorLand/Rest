@@ -1,33 +1,33 @@
-//! # Fact::Scan::Cache::Version: the collector version every key carries
+//! # Fact::Scan::Cache::Version: the semantic version every key carries
 //!
 //! ## Contract
 //!
 //! - `Fn() -> String`: delegates to `Hosted::FactScan::Version::Fn` with Rest's
-//!   `Collector_Version` and package version, producing
-//!   `<Collector_Version>|<Rest package version>|<executable size>:<executable
-//!   mtime nanos>`.
-//! - `MUST` include the running executable's size and modification time so a
-//!   rebuilt `Rest` binary (any collector, parser or facade change compiled
-//!   into it) automatically stops matching records written by an older build.
-//! - The explicit `Collector_Version` stays as the lever for changes that do
-//!   not rebuild the binary (for example a changed cache layout or an
-//!   externally supplied config).
+//!   `Collector_Version` and the payload codec's `Record::Codec::Version`,
+//!   producing `<Schema>|<Collector_Version>|<Codec_Version>`.
+//! - `MUST` be purely semantic: a rebuilt `Rest` binary, a changed executable
+//!   size or modification time and an unrelated package-version bump keep the
+//!   same version, so warm fact-cache records stay valid across rebuilds.
+//! - Bump `Collector_Version` when any per-file collector, the symbol pre-pass
+//!   or the OXC parse facade changes what a file contributes; bump
+//!   `Record::Codec::Version` when the payload codec or payload shape changes;
+//!   `Schema` changes only with the envelope layout. Any bump changes every key
+//!   and envelope `Version`, so old records miss and the bounded prune evicts
+//!   the stale generation.
 //!
 //! ## Limits
 //!
-//! - A binary copied with its modification time and size preserved keeps the
-//!   same stamp; bump `Collector_Version` in that case.
-//! - When the executable metadata cannot be read the stamp is `unknown`; the
-//!   explicit `Collector_Version` and package version still apply.
-//! - Debug and release binaries have different stamps, so alternating builds
-//!   keep two record generations; the bounded prune (when `Max_Bytes > 0`)
-//!   evicts the generation whose envelope `Version` differs from the current
-//!   configuration `Version` before applying its byte budget.
+//! - A semantic extraction change without a version bump is not detected; the
+//!   version trusts the producer's bump discipline.
+//! - Alternating debug and release builds share one generation now; a stale
+//!   generation left by the old executable-stamped version is evicted by the
+//!   bounded prune (any envelope whose `Version` differs from the current
+//!   configuration `Version`).
 
-/// The collector version, package version and running executable stamp.
+/// The semantic schema, collector and payload codec version.
 pub fn Fn() -> String {
 	Hosted::FactScan::Version::Fn(
 		super::Collector_Version,
-		env!("CARGO_PKG_VERSION"),
+		super::Record::Codec::Version,
 	)
 }

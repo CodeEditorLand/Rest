@@ -15,7 +15,7 @@ pub(super) fn Fn(
 	// triggers alone cannot see a newly added `.ts`/`.cts` payload (or a
 	// removed one), so the script would not rerun and its output would stay
 	// stale.
-	Directives.Watch(&Dir.display().to_string());
+	Directives.Watch_Existing(&Dir.display().to_string());
 
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;

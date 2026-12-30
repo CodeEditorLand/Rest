@@ -38,8 +38,6 @@
 //! - A missing certificate or malformed JSON is an `Err`; consistency problems
 //!   inside a readable artifact are returned in `Report.Problems`.
 
-use std::collections::BTreeMap;
-
 /// Read-only verification outcome.
 pub struct Report {
 	/// Deterministic findings; empty means verified.
@@ -178,7 +176,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let mut Helpers_Count = 0usize;
 
-	let mut Module_Output_SHA:BTreeMap<String, String> = BTreeMap::new();
+	let mut Module_Output_SHA:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Modules) = Artifact["modules"].as_array() {
 		for Each in Modules {
@@ -214,15 +212,15 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 				));
 			}
 
-			match std::fs::read(Out.join(Output)) {
-				Ok(Bytes) => {
-					if Hosted::Digest::Bytes::Fn(&Bytes) != Output_SHA {
+			match Hosted::Digest::Stream::Read(&Out.join(Output)) {
+				Ok((SHA256, Bytes)) => {
+					if SHA256 != Output_SHA {
 						Problems.push(format!(
 							"module `{Output}`: output digest mismatch"
 						));
 					}
 
-					if Bytes.len() as u64 != Output_Bytes {
+					if Bytes != Output_Bytes {
 						Problems.push(format!(
 							"module `{Output}`: output byte length mismatch"
 						));
@@ -245,9 +243,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			}
 
 			if Map {
-				match std::fs::read(&Out.join(format!("{Output}.map"))) {
-					Ok(Bytes) => {
-						if Hosted::Digest::Bytes::Fn(&Bytes)
+				match Hosted::Digest::Stream::Read(&Out.join(format!("{Output}.map"))) {
+					Ok((SHA256, _)) => {
+						if SHA256
 							!= Each["mapSHA256"].as_str().unwrap_or("")
 						{
 							Problems.push(format!(
@@ -276,9 +274,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			let Path = Each["path"].as_str().unwrap_or("");
 
-			match std::fs::read(Out.join(Path)) {
-				Ok(Bytes) => {
-					if Hosted::Digest::Bytes::Fn(&Bytes)
+			match Hosted::Digest::Stream::Read(&Out.join(Path)) {
+				Ok((SHA256, _)) => {
+					if SHA256
 						!= Each["sha256"].as_str().unwrap_or("")
 					{
 						Problems
@@ -304,9 +302,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			let Name = Each["name"].as_str().unwrap_or("");
 
-			match std::fs::read(&Out.join("vs/land-test").join(Name)) {
-				Ok(Bytes) => {
-					if Hosted::Digest::Bytes::Fn(&Bytes)
+			match Hosted::Digest::Stream::Read(&Out.join("vs/land-test").join(Name)) {
+				Ok((SHA256, _)) => {
+					if SHA256
 						!= Each["sha256"].as_str().unwrap_or("")
 					{
 						Problems
@@ -328,7 +326,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let mut Extension_Helpers_Count = 0usize;
 
-	let mut Extension_Output_SHA:BTreeMap<String, String> = BTreeMap::new();
+	let mut Extension_Output_SHA:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Modules) = Artifact["extensions"]["modules"].as_array() {
 		for Each in Modules {
@@ -361,16 +359,16 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 				));
 			}
 
-			match std::fs::read(Root.join(Output)) {
-				Ok(Bytes) => {
-					if Hosted::Digest::Bytes::Fn(&Bytes) != Output_SHA {
+			match Hosted::Digest::Stream::Read(&Root.join(Output)) {
+				Ok((SHA256, Bytes)) => {
+					if SHA256 != Output_SHA {
 						Problems.push(format!(
 							"extension module `{Output}`: output digest \
 							 mismatch"
 						));
 					}
 
-					if Bytes.len() as u64 != Output_Bytes {
+					if Bytes != Output_Bytes {
 						Problems.push(format!(
 							"extension module `{Output}`: output byte length \
 							 mismatch"
@@ -395,9 +393,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			for Each in Files {
 				let Path = Each["path"].as_str().unwrap_or("");
 
-				match std::fs::read(Root.join(Path)) {
-					Ok(Bytes) => {
-						if Hosted::Digest::Bytes::Fn(&Bytes)
+				match Hosted::Digest::Stream::Read(&Root.join(Path)) {
+					Ok((SHA256, Bytes)) => {
+						if SHA256
 							!= Each["sha256"].as_str().unwrap_or("")
 						{
 							Problems.push(format!(
@@ -405,7 +403,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 							));
 						}
 
-						if Bytes.len() as u64
+						if Bytes
 							!= Each["bytes"].as_u64().unwrap_or(0)
 						{
 							Problems.push(format!(
@@ -555,3 +553,5 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 		Problems,
 	})
 }
+
+use bbtree::unsync::BBTreeMap;

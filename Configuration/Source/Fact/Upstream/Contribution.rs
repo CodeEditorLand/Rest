@@ -35,3 +35,30 @@ pub mod Source;
 pub mod Text;
 
 pub mod Write;
+
+/// Ordered parallel map for contribution side-pass work: native targets use the
+/// shared Hosted Rayon pool, wasm keeps the sequential loop.
+#[cfg(not(target_family = "wasm"))]
+pub(super) fn Parallel_Map<Item, Out>(
+	Items:&[Item],
+
+	Work:impl Fn(&Item) -> Out + Sync,
+) -> Vec<Out>
+where
+	Item: Sync,
+	Out: Send, {
+	Hosted::Execution::Rayon::Map(Items, Work)
+}
+
+/// Ordered parallel map for contribution side-pass work: wasm has no Rayon pool.
+#[cfg(target_family = "wasm")]
+pub(super) fn Parallel_Map<Item, Out>(
+	Items:&[Item],
+
+	Work:impl Fn(&Item) -> Out + Sync,
+) -> Vec<Out>
+where
+	Item: Sync,
+	Out: Send, {
+	Items.iter().map(|Each| Work(Each)).collect()
+}

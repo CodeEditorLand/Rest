@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>) -> Result<usize, String>`: derives the VS Code schema model
+//! - `Derive() -> Result<Prepared, String>`: derives the VS Code schema model
 //!   through `crate::Schema::Operation::Model_Fn::Fn`, parses the protocol and
-//!   `vscode.d.ts` sources, publishes every derived row as a typed
-//!   `Store::Upstream::VSCode*` family in `Target/Knowledge.redb` through
-//!   `Write::Publish`, and emits the typed Mountain compile-time projection;
-//!   returns the number of rows published.
+//!   `vscode.d.ts` sources and returns the pure prepared inputs (no store or
+//!   file write).
+//! - `Publish(<Store>, <Prepared>) -> Result<usize, String>`: publishes every
+//!   derived row as a typed `Store::Upstream::VSCode*` family in
+//!   `Target/Knowledge.redb` inside one `Store::Shard::Publish::Fn(Upstream)`
+//!   transaction and emits the typed Mountain compile-time projection; returns
+//!   the number of rows published.
+//! - `Fn(<Store>) -> Result<usize, String>`: `Derive` followed by `Publish`.
 //! - `MUST` compute the Editor root from
 //!   `crate::Layout::Default::Fn::Fn().Dependency`, never from a hard-coded
 //!   checkout path.
@@ -18,13 +22,29 @@
 //!
 //! - Does not sort or validate the model; rows are stored as parsed.
 
-/// Derive the VS Code schema and publish the typed facts into `<Store>`.
+/// Pure prepared inputs of the VS Code schema side pass.
+pub struct Prepared {
+	Model:crate::Schema::Shape::Model::Struct,
+
+	Protocol:crate::Schema::Protocol::Struct,
+
+	Inventory:crate::Schema::Inventory::Protocol::Struct,
+
+	Dts:crate::Schema::Inventory::Dts::Struct,
+
+	API:Vec<Store::Inventory::Surface::Type>,
+
+	Types:Vec<Store::Contract::Schema::Type>,
+
+	Proxies:Vec<Store::Contract::Proxy::Type>,
+}
+
+/// Derive the VS Code schema inputs without touching the store or files.
 ///
 /// # Errors
 ///
-/// Returns a message when the upstream source cannot be parsed, a row key
-/// repeats, or the store or projection file cannot be written.
-pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
+/// Returns a message when the upstream source cannot be parsed.
+pub fn Derive() -> Result<Prepared, String> {
 	let Editor = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
 
 	let Features =
@@ -69,9 +89,38 @@ pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
 
 	let Proxies = crate::Fact::Declaration::Proxies::Declared::Fn(&Protocol);
 
+	Ok(Prepared { Model, Protocol, Inventory, Dts, API, Types, Proxies })
+}
+
+/// Publish one prepared VS Code schema into `<Store>`.
+///
+/// # Errors
+///
+/// Returns a message when a row key repeats, the store cannot be written or a
+/// projection file cannot be written.
+pub fn Publish(Store_Path:&Path, Prepared:&Prepared) -> Result<usize, String> {
 	Write::Publish(
-		Store_Path, &Model, &Protocol, &Inventory, &Dts, &API, &Types, &Proxies,
+		Store_Path,
+		&Prepared.Model,
+		&Prepared.Protocol,
+		&Prepared.Inventory,
+		&Prepared.Dts,
+		&Prepared.API,
+		&Prepared.Types,
+		&Prepared.Proxies,
 	)
+}
+
+/// Derive the VS Code schema and publish the typed facts into `<Store>`.
+///
+/// # Errors
+///
+/// Returns a message when the upstream source cannot be parsed, a row key
+/// repeats, or the store or projection file cannot be written.
+pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
+	let Prepared = Derive()?;
+
+	Publish(Store_Path, &Prepared)
 }
 
 use std::path::{Path, PathBuf};

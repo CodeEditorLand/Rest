@@ -7,8 +7,6 @@ pub fn Fn(Node:&Node, Key:&str) -> String {
 		.unwrap_or_default()
 }
 
-use std::collections::BTreeSet;
-
 use Composite::Structure::Atlas::{
 	Atlas::Struct as Atlas,
 	Node::Struct as Node,

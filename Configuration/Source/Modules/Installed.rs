@@ -22,8 +22,9 @@
 //!   canonical path is only its identity, so a workspace link's contents are
 //!   read through the link.
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
 /// One installed candidate for a package name.
@@ -52,16 +53,16 @@ pub(crate) struct Candidate {
 pub(crate) struct Catalog {
 	Roots:Vec<PathBuf>,
 
-	Entries:BTreeMap<String, Vec<Candidate>>,
+	Entries:BBTreeMap<String, Vec<Candidate>>,
 
-	Virtual:BTreeMap<String, Vec<PathBuf>>,
+	Virtual:BBTreeMap<String, Vec<PathBuf>>,
 }
 
 impl Catalog {
 	/// Index the workspace-root links and `.pnpm` virtual-store entries of
 	/// `Roots`; candidates are read lazily per package name.
 	pub(crate) fn New(Roots:Vec<PathBuf>) -> Self {
-		let mut Virtual:BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
+		let mut Virtual:BBTreeMap<String, Vec<PathBuf>> = BBTreeMap::new();
 
 		for Root in &Roots {
 			let Store = Root.join(".pnpm");
@@ -92,7 +93,7 @@ impl Catalog {
 			}
 		}
 
-		Self { Roots, Entries:BTreeMap::new(), Virtual }
+		Self { Roots, Entries:BBTreeMap::new(), Virtual }
 	}
 
 	/// Every installed candidate for `Name`: the workspace-root links first,

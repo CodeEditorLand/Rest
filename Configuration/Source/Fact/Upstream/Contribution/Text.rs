@@ -7,8 +7,8 @@
 //! - `Matching(Text, Open) -> Option<usize>`: the index of the `}` matching the
 //!   `{` at `Open`, skipping strings and comments.
 //! - `Line(Text, Index) -> u64`: the 1-based line of `Index`.
-//! - `Consts(Text) -> HashMap<String, String>`: same-file `const NAME = '...'`
-//!   string literals.
+//! - `Consts(Text) -> BBTreeMap<String, String>`: same-file `const NAME =
+//!   '...'` string literals.
 //! - `Top_Keys(Text, Open, Consts) -> Vec<(String, usize, String)>`: the
 //!   top-level `properties` keys of the object at `Open` as `(key, index,
 //!   type)`, where `type` is the first string literal of the property's `type`
@@ -19,8 +19,6 @@
 //!
 //! - Not a full TypeScript parser: templates with `${}` are skipped as one
 //!   literal, and only same-file simple constants resolve.
-
-use std::collections::HashMap;
 
 /// Skip one string, template literal or comment starting at `Index`.
 pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
@@ -140,8 +138,8 @@ pub fn Line(Text:&str, Index:usize) -> u64 {
 }
 
 /// Same-file simple `const NAME = '...'` string literals.
-pub fn Consts(Text:&str) -> HashMap<String, String> {
-	let mut Out:HashMap<String, String> = HashMap::new();
+pub fn Consts(Text:&str) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::[^=]+)?=\s*['"]([^'"]+)['"]"#,
@@ -204,7 +202,7 @@ pub fn Top_Keys(
 
 	Open:usize,
 
-	Consts:&HashMap<String, String>,
+	Consts:&BBTreeMap<String, String>,
 ) -> Vec<(String, usize, String)> {
 	let Some(Close) = Matching(Text, Open) else {
 		return Vec::new();
@@ -325,3 +323,5 @@ pub fn String_At(Text:&str, At:usize) -> Option<(String, usize)> {
 
 /// Skip whitespace from `At`.
 pub fn Whitespace(Text:&str, At:usize) -> usize { Skip_Whitespace(Text, At) }
+
+use bbtree::unsync::BBTreeMap;

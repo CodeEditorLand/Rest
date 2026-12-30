@@ -80,11 +80,9 @@
 //!   and Asset workloads; telemetry is best-effort observation and never
 //!   changes the emitted modules, fixtures or returned errors.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use rayon::prelude::*;
 
 use crate::{Compiler, Configuration};
@@ -791,7 +789,7 @@ pub fn Fn(
 		Remove_Maps(&Path::new(Target).join(Each.Output))?;
 	}
 
-	let Planned_Outputs:BTreeSet<String> =
+	let Planned_Outputs:BBTreeSet<String> =
 		Plan.iter().map(|Each| Each.Output.clone()).collect();
 
 	let mut Modules:Vec<Module_Row> = Vec::new();
@@ -799,12 +797,13 @@ pub fn Fn(
 	for Each in &Plan {
 		let Output_Path = Path::new(Target).join(&Each.Output);
 
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test extension: compiled output missing at {}: {Cause}",
-				Output_Path.display()
-			)
-		})?;
+		let (Output_SHA256, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test extension: compiled output missing at {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		Modules.push(Module_Row {
 			Extension:Each.Extension.clone(),
@@ -825,9 +824,9 @@ pub fn Fn(
 
 			Output:Each.Output.clone(),
 
-			Output_Bytes:Output_Bytes.len() as u64,
+			Output_Bytes,
 
-			Output_SHA256:Hosted::Digest::Bytes::Fn(&Output_Bytes),
+			Output_SHA256,
 
 			Source:Each.Source.clone(),
 
@@ -864,7 +863,7 @@ pub fn Fn(
 				continue;
 			}
 
-			let Bytes = std::fs::read(&File).map_err(|Cause| {
+			let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&File).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test extension: cannot read generated {}: {Cause}",
 					File.display()
@@ -882,9 +881,9 @@ pub fn Fn(
 
 				Output:Relative,
 
-				Output_Bytes:Bytes.len() as u64,
+				Output_Bytes:Bytes,
 
-				Output_SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+				Output_SHA256:SHA256,
 
 				Source:String::new(),
 
@@ -974,12 +973,13 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 
 			let Suite = Suite_Of(Each.ID, &Relative).map(str::to_string);
 
-			let Bytes = std::fs::read(Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test extension: cannot read {}: {Cause}",
-					Path.display()
-				)
-			})?;
+			let (Source_SHA256, Source_Bytes) =
+				Hosted::Digest::Stream::Read(Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test extension: cannot read {}: {Cause}",
+						Path.display()
+					)
+				})?;
 
 			Entries.push(Plan_Entry {
 				Extension:Each.Extension.to_string(),
@@ -990,9 +990,9 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 
 				Source,
 
-				Source_Bytes:Bytes.len() as u64,
+				Source_Bytes,
 
-				Source_SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+				Source_SHA256,
 
 				Suite,
 
@@ -1085,7 +1085,7 @@ fn Copy_One(
 
 	let To = Target.join(Relative);
 
-	let Bytes = std::fs::read(&From).map_err(|Cause| {
+	let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&From).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: cannot read {}: {Cause}",
 			From.display()
@@ -1101,20 +1101,20 @@ fn Copy_One(
 		})?;
 	}
 
-	std::fs::copy(&From, &To).map_err(|Cause| {
+	Hosted::File::CopyChanged::Fn(&From, &To).map_err(|Why| {
 		anyhow::anyhow!(
-			"test extension: cannot copy {} -> {}: {Cause}",
+			"test extension: cannot copy {} -> {}: {Why}",
 			From.display(),
 			To.display()
 		)
 	})?;
 
 	Ok(File_Row {
-		Bytes:Bytes.len() as u64,
+		Bytes,
 
 		Path:Relative.to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+		SHA256,
 	})
 }
 
@@ -1280,9 +1280,9 @@ fn Copy_Js(
 				})?;
 			}
 
-			std::fs::copy(&Path, &Target).map_err(|Cause| {
+			Hosted::File::CopyChanged::Fn(&Path, &Target).map_err(|Why| {
 				anyhow::anyhow!(
-					"test extension: cannot copy {} -> {}: {Cause}",
+					"test extension: cannot copy {} -> {}: {Why}",
 					Path.display(),
 					Target.display()
 				)
@@ -1721,7 +1721,7 @@ static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 pub fn Manifest_Value(
 	Report:&Report,
 
-	Unavailable:&BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 ) -> serde_json::Value {
 	let Runner_Reason = Unavailable.get("extension-runner").cloned();
 
@@ -1731,11 +1731,11 @@ pub fn Manifest_Value(
 
 	let mut Generated_JSON:Vec<serde_json::Value> = Vec::new();
 
-	let mut Suite_Modules:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Suite_Modules:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut Suite_Tests:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Suite_Tests:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Suite_Helpers:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Suite_Helpers:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Unavailable_Count = 0usize;
 

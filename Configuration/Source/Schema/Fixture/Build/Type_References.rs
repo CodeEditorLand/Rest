@@ -4,20 +4,18 @@
 #[derive(Default)]
 pub(crate) struct Struct {
 	/// Bare type names referenced anywhere in a type position.
-	pub(crate) Bare:BTreeSet<String>,
+	pub(crate) Bare:BBTreeSet<String>,
 
 	/// Qualified type names by namespace (`vscode.DocumentSelector`).
-	pub(crate) Qualified:BTreeMap<String, BTreeSet<String>>,
+	pub(crate) Qualified:BBTreeMap<String, BBTreeSet<String>>,
 }
 
 #[path = "Type_References/ImplVisit.rs"]
 pub mod ImplVisit;
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,

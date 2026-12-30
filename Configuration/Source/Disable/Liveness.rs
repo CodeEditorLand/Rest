@@ -44,10 +44,9 @@
 //! - The guard scans the whole compiled tree once per build only when enabled;
 //!   the scan cost scales with the compiled `.js` file count of that tree.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{Retained, Selection, Subject};
 
@@ -98,7 +97,7 @@ pub struct Verdict {
 }
 
 /// Resolve a relative specifier from `From` against the candidate locators.
-fn Resolve(From:&str, Spec:&str, Known:&BTreeSet<String>) -> Option<String> {
+fn Resolve(From:&str, Spec:&str, Known:&BBTreeSet<String>) -> Option<String> {
 	if !Spec.starts_with('.') {
 		return None;
 	}
@@ -183,7 +182,7 @@ pub fn Guard(
 
 	Existing:&[Selection::Struct],
 ) -> Vec<Verdict> {
-	let mut Selected:BTreeMap<String, &Candidate> = BTreeMap::new();
+	let mut Selected:BBTreeMap<String, &Candidate> = BBTreeMap::new();
 
 	for Row in Rows {
 		if Row.Compiled.is_empty() {
@@ -197,11 +196,11 @@ pub fn Guard(
 		return Vec::new();
 	}
 
-	let Known:BTreeSet<String> = Selected.keys().cloned().collect();
+	let Known:BBTreeSet<String> = Selected.keys().cloned().collect();
 
 	let Files = Compiled_Files(Out);
 
-	let mut Importers:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Importers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Relative, Path) in &Files {
 		let Ok(Text) = std::fs::read_to_string(Path) else {
@@ -238,7 +237,7 @@ pub fn Guard(
 		})
 		.collect();
 
-	let mut Mentions:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Mentions:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	if !Unimported.is_empty() {
 		for (Relative, Path) in &Files {

@@ -29,7 +29,7 @@
 //!   SHA-256-verified cache archive or the configured gallery, before the
 //!   manifest scan runs.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
-//!   already seen (mechanism: `HashSet::insert`).
+//!   already seen (mechanism: `BBTreeSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:
 //!   `anyhow::Result`/`?`); an unreadable extension root contributes no
 //!   extensions.

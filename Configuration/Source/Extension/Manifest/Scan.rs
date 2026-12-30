@@ -42,9 +42,14 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 		// `package.nls.json` holds the strings a manifest refers to as
 		// `%key%`. Resolved here rather than at read time by the consumer,
 		// so every consumer gets the same text.
-		let NLS = R!(std::fs::read_to_string(Directory.join("package.nls.json"))
+		let NLS = R!(std::fs::File::open(Directory.join("package.nls.json"))
 					.ok()
-					.and_then(|Each| serde_json::from_str::<Value>(&Each).ok())
+					.and_then(|File| {
+						serde_json::from_reader::<_, Value>(
+							std::io::BufReader::new(File),
+						)
+						.ok()
+					})
 					.map(|Each| Hosted::ExtensionManifest::Messages(&Each))
 					|> Default);
 

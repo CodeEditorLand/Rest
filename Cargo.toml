@@ -54,8 +54,9 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 default = []
-# Internal development/research only; product builds never enable it.
-Console = ["dep:Console", "Store/Console"]
+# Internal development/research only; product builds never enable it. Store's
+# own telemetry is gated on `debug_assertions` and needs no Store feature.
+Console = ["dep:Console"]
 # Opt-in build-path migration gate: removes the duplicate Rebase parse and
 # reuses the main parse/allocator scope. Default path stays unchanged.
 RestReactorBuild = []
@@ -105,7 +106,6 @@ tokio = { workspace = true, features = [
 	"io-util",
 	"macros",
 	"net",
-	"rt",
 	"rt-multi-thread",
 	"sync",
 	"time"
@@ -139,6 +139,7 @@ oxc_allocator = { workspace = true }
 oxc_codegen = { workspace = true }
 oxc_span = { workspace = true }
 tempfile = { workspace = true }
+TestSupport = { workspace = true, features = ["Hosted"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]

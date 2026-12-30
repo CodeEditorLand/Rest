@@ -14,12 +14,17 @@
 //!   bounded prune evicts the old generation before its byte budget.
 //! - Removing a candidate file removes it from the walk; the outcome equals the
 //!   uncached run on the reduced tree.
+//! - Rewriting every candidate with identical content (a new modification time,
+//!   like a rebuilt checkout or binary stamp change) reuses every record: the
+//!   cache is keyed by content digest and the semantic version, never file or
+//!   executable metadata.
 
 use LibraryRest::Fact::Analysis::Kinds::Defaults;
 
 use super::Support::{
 	FILES,
 	Populate,
+	RECORDS,
 	Record_Count,
 	SCANNED,
 	SYMBOL_FILES,
@@ -60,6 +65,12 @@ pub fn Fn() {
 
 	assert_eq!(Edited.Stats.Cache_Writes, 1);
 
+	assert_eq!(Edited.Stats.Index_Updates, 1);
+
+	assert_eq!(Edited.Stats.Index_Misses, 1);
+
+	assert_eq!(Edited.Stats.Index_Hits, FILES - 1);
+
 	assert_eq!(
 		Snapshot(&Edited),
 		Snapshot(&Scratch.Run(&Kinds, &Disabled)),
@@ -71,6 +82,14 @@ pub fn Fn() {
 	assert_eq!(Warm.Stats.Cached, FILES);
 
 	assert_eq!(Warm.Stats.Parsed, 0);
+
+	assert_eq!(Warm.Stats.Index_Hits, FILES);
+
+	assert_eq!(Warm.Stats.Index_Misses, 0);
+
+	assert_eq!(Warm.Stats.Index_Updates, 0);
+
+	assert_eq!(Warm.Stats.Manifest_Writes, 0);
 
 	// 2. Edit an enum value: the table digest changes, so every contribution
 	// is re-collected while only the edited file's symbol record is reparsed.
@@ -150,7 +169,7 @@ pub fn Fn() {
 
 	assert_eq!(Version_Run.Stats.Parsed, FILES);
 
-	assert_eq!(Record_Count(&Scratch), Records_Before + FILES + SYMBOL_FILES);
+	assert_eq!(Record_Count(&Scratch), Records_Before + RECORDS);
 
 	assert_eq!(Snapshot(&Version_Run), Baseline_Edited);
 
@@ -163,7 +182,10 @@ pub fn Fn() {
 
 	let Evicted = Scratch.Run(&Kinds, &Other_Version_Pruned);
 
-	assert_eq!(Evicted.Stats.Pruned, FILES + SYMBOL_FILES);
+	assert_eq!(
+		Evicted.Stats.Pruned, Records_Before,
+		"every stale-generation record is evicted before the byte budget"
+	);
 
 	assert_eq!(Evicted.Stats.Cached, FILES);
 
@@ -175,9 +197,17 @@ pub fn Fn() {
 
 	assert_eq!(Evicted.Stats.Cache_Writes, 0);
 
+	assert_eq!(Evicted.Stats.Index_Hits, FILES);
+
+	assert_eq!(Evicted.Stats.Index_Misses, 0);
+
+	assert_eq!(Evicted.Stats.Index_Updates, 0);
+
+	assert_eq!(Evicted.Stats.Manifest_Writes, 0);
+
 	assert_eq!(Evicted.Stats.Cache_Errors, 0);
 
-	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
+	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	assert_eq!(Snapshot(&Evicted), Baseline_Edited);
 
@@ -194,4 +224,44 @@ pub fn Fn() {
 	assert_eq!(Removed.Stats.Skipped, 0);
 
 	assert_eq!(Removed.Stats.Scanned, SCANNED);
+
+	// 6. Negative control: rewriting every candidate with identical content (a
+	// new modification time) keeps every record a hit; no executable or file
+	// stamp is part of the key.
+	for Relative in [
+		"vs/product/a.ts",
+		"vs/product/b.ts",
+		"vs/product/c.ts",
+		"vs/product/d.ts",
+	] {
+		let At = Scratch.Src.join(Relative);
+
+		let Text = std::fs::read_to_string(&At).expect("read candidate");
+
+		Scratch.Write(Relative, &Text);
+	}
+
+	let Touched = Scratch.Run(&Kinds, &Enabled);
+
+	assert_eq!(Touched.Stats.Cached, SCANNED);
+
+	assert_eq!(Touched.Stats.Parsed, 0);
+
+	assert_eq!(Touched.Stats.Symbols_Cached, SYMBOL_FILES);
+
+	assert_eq!(Touched.Stats.Symbols_Parsed, 0);
+
+	assert_eq!(Touched.Stats.Cache_Writes, 0);
+
+	assert_eq!(Touched.Stats.Index_Updates, SCANNED);
+
+	assert_eq!(Touched.Stats.Index_Hits, 0);
+
+	assert_eq!(Touched.Stats.Index_Misses, SCANNED);
+
+	assert_eq!(Touched.Stats.Manifest_Writes, 0);
+
+	assert_eq!(Touched.Stats.Cache_Errors, 0);
+
+	assert_eq!(Snapshot(&Touched), Removed_Disabled);
 }

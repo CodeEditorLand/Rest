@@ -12,7 +12,9 @@
 //!
 //! ## Limits
 //!
-//! - It reads every selected asset into memory to hash it.
+//! - Each selected asset is streamed for its digest and copied through
+//!   `Hosted::File::CopyChanged::Fn` (bounded chunk compare/copy); no asset is
+//!   read whole into memory.
 //! - It does not copy source maps, declarations or built-in extensions.
 //! - Records one `Rest.Asset.Bundle` `Hosted::Stage` row around the copy batch
 //!   with wall, CPU and peak working set for the Asset workload; telemetry is
@@ -87,13 +89,28 @@ fn Fn_Inner(Tree:&Path, Staging:&Path) -> Result<Vec<Asset>> {
 			continue;
 		}
 
-		let Bytes = std::fs::read(Path).map_err(|Cause| {
-			anyhow!("asset read {}: {Cause}", Path.display())
-		})?;
-
-		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes).map_err(
-			|Cause| anyhow!("asset write {}: {Cause}", Destination.display()),
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(Path).map_err(
+			|Cause| anyhow!("asset read {}: {Cause}", Path.display()),
 		)?;
+
+		match Hosted::File::CopyChanged::Fn(Path, &Destination) {
+			Ok(_) => {},
+
+			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+				return Err(anyhow!("asset read {}: {Why}", Path.display()));
+			},
+
+			Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+				return Err(anyhow!("asset read {}: {Why}", Path.display()));
+			},
+
+			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				return Err(anyhow!(
+					"asset write {}: {Why}",
+					Destination.display()
+				));
+			},
+		}
 
 		Assets.push(Asset {
 			Path:Relative.clone(),
@@ -102,9 +119,9 @@ fn Fn_Inner(Tree:&Path, Staging:&Path) -> Result<Vec<Asset>> {
 
 			Kind:Kind.to_string(),
 
-			Bytes:Bytes.len() as u64,
+			Bytes,
 
-			SHA256:Hash_Bytes::Fn(&Bytes),
+			SHA256,
 		});
 	}
 
@@ -117,7 +134,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::Bundle::Manifest::{
-	Hash::Bytes as Hash_Bytes,
-	Model::Asset::Struct as Asset,
-};
+use crate::Bundle::Manifest::Model::Asset::Struct as Asset;

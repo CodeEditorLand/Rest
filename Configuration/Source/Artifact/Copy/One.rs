@@ -11,7 +11,8 @@
 //! ## Limits
 //!
 //! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
-//!   content identity.
+//!   content identity; the copy itself streams through `Hosted::File::CopyChanged`
+//!   in bounded chunks and reports `Unchanged` when the bytes already match.
 
 /// Copy one file.
 pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
@@ -45,8 +46,10 @@ pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
 		false => {},
 	}
 
-	match std::fs::copy(Source, Destination) {
-		Ok(_) => Step::Published,
+	match Hosted::File::CopyChanged::Fn(Source, Destination) {
+		Ok(true) => Step::Published,
+
+		Ok(false) => Step::Unchanged,
 
 		Err(Cause) => Step::Refused(Cause.to_string()),
 	}

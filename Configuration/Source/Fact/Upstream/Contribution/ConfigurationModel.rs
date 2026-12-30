@@ -175,9 +175,9 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 		));
 	}
 
-	let mut Properties:BTreeMap<String, Property> = BTreeMap::new();
+	let mut Properties:BBTreeMap<String, Property> = BBTreeMap::new();
 
-	let mut Manifest_Keys:BTreeSet<String> = BTreeSet::new();
+	let mut Manifest_Keys:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Defaults:Vec<DefaultRow> = Vec::new();
 
@@ -646,7 +646,9 @@ fn Rust_Option(Value:&Option<String>) -> String {
 /// Intern one string into a pool and return its `u16` index.
 fn Intern(
 	Pool:&mut Vec<String>,
-	Seen:&mut BTreeMap<String, u16>,
+
+	Seen:&mut BBTreeMap<String, u16>,
+
 	Value:&str,
 ) -> u16 {
 	if let Some(Index) = Seen.get(Value) {
@@ -816,19 +818,19 @@ pub fn Render(Model:&Model) -> String {
 
 	let mut Description_Strings:Vec<String> = Vec::new();
 
-	let mut Description_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Description_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Description_Column:Vec<u16> = Vec::new();
 
 	let mut Default_Strings:Vec<String> = vec![String::new()];
 
-	let mut Default_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Default_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Default_Column:Vec<u16> = Vec::new();
 
 	let mut Enum_Strings:Vec<String> = Vec::new();
 
-	let mut Enum_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Enum_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Enum_Item_Column:Vec<u16> = Vec::new();
 
@@ -978,19 +980,19 @@ pub fn Render(Model:&Model) -> String {
 
 	let mut Default_Key_Strings:Vec<String> = Vec::new();
 
-	let mut Default_Key_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Default_Key_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Default_Key_Column:Vec<u16> = Vec::new();
 
 	let mut Default_Value_Strings:Vec<String> = Vec::new();
 
-	let mut Default_Value_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Default_Value_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Default_Value_Column:Vec<u16> = Vec::new();
 
 	let mut Default_Extension_Strings:Vec<String> = Vec::new();
 
-	let mut Default_Extension_Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Default_Extension_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	let mut Default_Extension_Column:Vec<u16> = Vec::new();
 
@@ -1168,7 +1170,11 @@ pub fn Write(
 		));
 	}
 
-	let Text = Render(&Model);
+	// The generated Rust projection and the typed store rows are independent
+	// pure functions of the model, so they render concurrently on the shared
+	// rayon pool; the file write and the single-writer store publish still run
+	// in the original order.
+	let (Text, Rows) = rayon::join(|| Render(&Model), || Rows(&Model));
 
 	let Path = Dir.join("ConfigurationModel.rs");
 
@@ -1176,7 +1182,7 @@ pub fn Write(
 		format!("configuration model write {}: {Why}", Path.display())
 	})?;
 
-	Publish_To(StorePath, &Model)?;
+	Store::Derived::Publish::Fn(StorePath, &Rows)?;
 
 	Ok(1)
 }
@@ -1367,12 +1373,42 @@ mod Tests {
 
 		assert!(!Own.contains(concat!("ConfigurationModel", ".json")));
 	}
+
+	#[test]
+	fn Parallel_Render_And_Rows_Match_Sequential() {
+		let Model = Derive(&Sample()).expect("derive configuration model");
+
+		let Sequential = (Render(&Model), Rows(&Model));
+
+		let Concurrent:Vec<(String, Vec<Store::Derived::Row::Type>)> =
+			std::thread::scope(|Scope| {
+				let Handles:Vec<_> = (0..4)
+					.map(|_| {
+						Scope.spawn(|| {
+							rayon::join(
+								|| Render(&Model),
+								|| Rows(&Model),
+							)
+						})
+					})
+					.collect();
+
+				Handles
+					.into_iter()
+					.map(|Handle| Handle.join().expect("render worker"))
+					.collect()
+			});
+
+		for Each in Concurrent {
+			assert_eq!(
+				Each, Sequential,
+				"parallel render text and rows equal the sequential pass"
+			);
+		}
+	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;

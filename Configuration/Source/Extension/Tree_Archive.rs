@@ -11,7 +11,9 @@
 //!   lengths `1..=4096`, safe relative paths and no trailing bytes.
 //! - `Tag(Root) -> Result<String, String>`: SHA-256 over every non-test `.rs`
 //!   file below `Root`; `Ok("-")` when absent or empty and `Err` when a
-//!   directory, entry, metadata or file read fails.
+//!   directory, entry, metadata or file read fails. Each file is streamed in
+//!   bounded chunks through `Hosted::Digest::Stream::Read` and folded into one
+//!   `Hosted::Digest::Stream::Struct` without buffering the file or material.
 //! - `Safe_Relative(Relative) -> bool`: non-empty forward-slash relative path
 //!   with no root, `.`/`..` segment, backslash, drive colon or NUL.
 //!
@@ -21,8 +23,6 @@
 //!   otherwise identical.
 
 use std::path::Path;
-
-use crate::Compiler::BuildCache::Cache as Rest_Cache;
 
 /// Encode sorted `(relative path, bytes)` pairs under one archive magic.
 pub fn Encode(Magic:&[u8], Files:&[(String, Vec<u8>)]) -> Vec<u8> {
@@ -118,27 +118,31 @@ pub fn Tag(Root:&Path) -> Result<String, String> {
 
 	Files.sort();
 
-	let mut Material = Vec::new();
+	let mut Hasher = Hosted::Digest::Stream::Struct::New();
+	
+	let mut Any = false;
 
 	for Relative in &Files {
 		let At = Root.join(Relative);
 
-		let Bytes = std::fs::read(&At)
+		let (SHA256, _) = Hosted::Digest::Stream::Read(&At)
 			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
-		Material.extend_from_slice(Relative.as_bytes());
+		Hasher.Update(Relative.as_bytes());
 
-		Material.push(0);
+		Hasher.Update(&[0]);
 
-		Material.extend_from_slice(Rest_Cache::Digest(&Bytes).as_bytes());
+		Hasher.Update(SHA256.as_bytes());
 
-		Material.push(b'\n');
+		Hasher.Update(b"\n");
+	
+		Any = true;
 	}
 
-	if Material.is_empty() {
+	if !Any {
 		Ok(String::from("-"))
 	} else {
-		Ok(Rest_Cache::Digest(&Material))
+		Ok(Hasher.Finish())
 	}
 }
 

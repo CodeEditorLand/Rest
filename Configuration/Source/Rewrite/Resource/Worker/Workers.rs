@@ -10,7 +10,7 @@ pub(crate) struct Struct<'a> {
 
 	pub(super) Found:Vec<(usize, usize, String)>,
 
-	pub(super) Consts:std::collections::BTreeMap<String, String>,
+	pub(super) Consts:BBTreeMap<String, String>,
 }
 
 pub mod ImplVisit;
@@ -19,6 +19,7 @@ pub mod Match;
 
 pub mod Match_Call;
 
+use bbtree::unsync::BBTreeMap;
 use Syntactic::{
 	Text::Patch,
 	TypeScript::{

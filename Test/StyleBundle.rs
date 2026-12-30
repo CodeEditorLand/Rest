@@ -9,9 +9,9 @@
 //! - `MUST` count occurrences rather than check presence, so a duplicated
 //!   shared sheet fails the assertion (mechanism:
 //!   `matches(".Shared").count()`).
-//! - Refuses a fixture in the working tree: the fixtures are written under
-//!   `temp_dir()/rest-style-bundle-<pid>` and removed at the end (mechanism:
-//!   `std::env::temp_dir` and `remove_dir_all`).
+//! - Refuses a fixture in the working tree: the fixtures are written through
+//!   the shared `TestSupport::Scratch::Dir` owner under the OS temporary
+//!   directory and removed through `TestSupport::Scratch::Clean` at the end.
 //! - Refuses a silent bundle failure: a `Bundle::Fn` error fails the test with
 //!   its message (mechanism: `expect`).
 //!

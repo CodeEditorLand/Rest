@@ -41,7 +41,7 @@
 //!   manifest and a failed write leaves no committed file.
 //! - `MUST` sort modules by module id byte-wise and de-duplicate them, so the
 //!   manifest is deterministic across runs, hosts and root order (mechanism:
-//!   `BTreeMap` keyed by module id).
+//!   `BBTreeMap` keyed by module id).
 //! - `MUST NOT` list a module that did not compile: the manifest is a
 //!   projection of `Report.Compiled`, not a fresh wishful walk of the source
 //!   roots. A missing compiled output is an `Err` naming the module.
@@ -63,8 +63,6 @@
 //!
 //! Because: the bridge's `inventory()` and the driver read one list of what
 //! was actually staged, written by the same stage that compiled it.
-
-use std::collections::BTreeMap;
 
 /// Additive build provenance block embedded in the manifest.
 pub struct Build_Info {
@@ -99,7 +97,7 @@ pub fn Render(
 
 	Harness:&[&str],
 
-	Unavailable:&std::collections::BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 
 	Build:Option<&Build_Info>,
 ) -> anyhow::Result<(String, usize)> {
@@ -131,15 +129,15 @@ pub fn Render_With(
 
 	Harness:&[&str],
 
-	Unavailable:&std::collections::BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 
 	Build:Option<&Build_Info>,
 
 	Extensions:Option<&serde_json::Value>,
 ) -> anyhow::Result<(String, usize)> {
-	let mut Modules:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Modules:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
-	let mut Layers:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Layers:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Node_Count = 0usize;
 
@@ -169,7 +167,7 @@ pub fn Render_With(
 
 		let Output_Path = std::path::Path::new(Out).join(&Each.Output);
 
-		let Output_Bytes = std::fs::read(&Output_Path).map_err(|Cause| {
+		let (Output_SHA256, _) = Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: compiled output missing at {}: {Cause}",
 				Output_Path.display()
@@ -191,8 +189,6 @@ pub fn Render_With(
 		}
 
 		let Source_SHA256 = Hosted::Digest::Bytes::Fn(Text.as_bytes());
-
-		let Output_SHA256 = Hosted::Digest::Bytes::Fn(&Output_Bytes);
 
 		let Map_Exists =
 			std::path::Path::new(&format!("{}.map", Output_Path.display()))
@@ -319,7 +315,7 @@ pub fn Fn(
 
 	Harness:&[&str],
 
-	Unavailable:&std::collections::BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 ) -> anyhow::Result<usize> {
 	let (Text, Count) = Render(
 		Out,
@@ -352,7 +348,7 @@ pub fn Fn_With_Build(
 
 	Harness:&[&str],
 
-	Unavailable:&std::collections::BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 
 	Build:&Build_Info,
 ) -> anyhow::Result<(usize, String)> {
@@ -387,7 +383,7 @@ pub fn Fn_With_Build_And_Extensions(
 
 	Harness:&[&str],
 
-	Unavailable:&std::collections::BTreeMap<String, String>,
+	Unavailable:&BBTreeMap<String, String>,
 
 	Build:&Build_Info,
 
@@ -420,3 +416,5 @@ fn Write(Out:&str, Text:&str) -> anyhow::Result<()> {
 		anyhow::anyhow!("test manifest: cannot write {}: {Cause}", At.display())
 	})
 }
+
+use bbtree::unsync::BBTreeMap;

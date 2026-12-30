@@ -70,4 +70,5 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use super::{Asset, File, Inputs, Producer, Runtime};
+use super::{Asset, Inputs, Producer, Runtime};
+use Common::Bundle::Manifest::Model::File;

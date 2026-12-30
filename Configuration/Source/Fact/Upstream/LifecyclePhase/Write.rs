@@ -35,7 +35,11 @@ pub fn Fn(
 		})
 		.collect();
 
-	Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed)?;
+	Store::Shard::Publish::Fn(
+		Store_Path,
+		Store::Shard::Enum::Enum::Upstream,
+		|| Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed),
+	)?;
 
 	Ok(Typed.len())
 }

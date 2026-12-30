@@ -84,10 +84,10 @@ pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
 	let ProductPath =
 		std::path::Path::new(Paths.Dependency).join("product.json");
 
-	let Product:serde_json::Value = match std::fs::read_to_string(&ProductPath)
+	let Product:serde_json::Value = match std::fs::File::open(&ProductPath)
 		.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
-		.and_then(|Text| {
-			serde_json::from_str(&Text)
+		.and_then(|File| {
+			serde_json::from_reader(std::io::BufReader::new(File))
 				.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
 		}) {
 		Ok(Product) => Product,
@@ -450,9 +450,11 @@ fn Stage_Archive(
 	let ManifestPath = Temp.join("package.json");
 
 	let ManifestValue:serde_json::Value =
-		match std::fs::read_to_string(&ManifestPath)
+		match std::fs::File::open(&ManifestPath)
 			.ok()
-			.and_then(|Text| serde_json::from_str(&Text).ok())
+			.and_then(|File| {
+				serde_json::from_reader(std::io::BufReader::new(File)).ok()
+			})
 		{
 			Some(Value) => Value,
 

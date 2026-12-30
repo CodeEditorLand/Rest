@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&BTreeSet, <Claim>) -> bool`: `true` when the normalised claim is in
+//! - `Fn(&BBTreeSet, <Claim>) -> bool`: `true` when the normalised claim is in
 //!   the wire set, directly or after substituting one `Alias::Const` domain
 //!   prefix for its wire prefix.
 //! - `MUST` match the claim as given when it is in the set, before any alias
@@ -16,7 +16,7 @@
 
 /// Whether a normalised exact claim names a channel wire, directly or through
 /// the authored domain-prefix alias map.
-pub fn Fn(Wires:&BTreeSet<String>, Claim:&str) -> bool {
+pub fn Fn(Wires:&BBTreeSet<String>, Claim:&str) -> bool {
 	if Wires.contains(Claim) {
 		return true;
 	}
@@ -32,4 +32,4 @@ pub fn Fn(Wires:&BTreeSet<String>, Claim:&str) -> bool {
 	false
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;

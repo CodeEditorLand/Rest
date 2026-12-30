@@ -81,32 +81,47 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 		+ APIProposals.len()
 		+ WorkbenchModules.len();
 
-	Store::Upstream::ContributionMeta::Write(Store_Path, &[Meta])?;
-
-	Store::Upstream::ContributionExtension::Write(Store_Path, &Extensions)?;
-
-	Store::Upstream::ContributionConfigurationKey::Write(
+	Store::Shard::Publish::Fn(
 		Store_Path,
-		&ConfigurationKeys,
-	)?;
+		Store::Shard::Enum::Enum::Upstream,
+		|| {
+			Store::Upstream::ContributionMeta::Write(Store_Path, &[Meta])?;
 
-	Store::Upstream::ContributionView::Write(Store_Path, &Views)?;
+			Store::Upstream::ContributionExtension::Write(
+				Store_Path,
+				&Extensions,
+			)?;
 
-	Store::Upstream::ContributionViewContainer::Write(
-		Store_Path,
-		&ViewContainers,
-	)?;
+			Store::Upstream::ContributionConfigurationKey::Write(
+				Store_Path,
+				&ConfigurationKeys,
+			)?;
 
-	Store::Upstream::ContributionContextKey::Write(Store_Path, &ContextKeys)?;
+			Store::Upstream::ContributionView::Write(Store_Path, &Views)?;
 
-	Store::Upstream::ContributionAPIProposal::Write(Store_Path, &APIProposals)?;
+			Store::Upstream::ContributionViewContainer::Write(
+				Store_Path,
+				&ViewContainers,
+			)?;
 
-	Store::Upstream::ContributionWorkbenchModule::Write(
-		Store_Path,
-		&WorkbenchModules,
-	)?;
+			Store::Upstream::ContributionContextKey::Write(
+				Store_Path,
+				&ContextKeys,
+			)?;
 
-	Ok(Count)
+			Store::Upstream::ContributionAPIProposal::Write(
+				Store_Path,
+				&APIProposals,
+			)?;
+
+			Store::Upstream::ContributionWorkbenchModule::Write(
+				Store_Path,
+				&WorkbenchModules,
+			)?;
+
+			Ok(Count)
+		},
+	)
 }
 
 /// Decode one section array into its typed rows.

@@ -7,9 +7,10 @@
 //!   extension compile walk selects (the same `node_modules`, `.d.ts` and
 //!   `/test/` exclusions, following symlinks), the effective compile options,
 //!   the CommonJS conversion options and the generator identity (format tag,
-//!   crate version, best-effort workspace `Cargo.lock` and compiler, bundler,
-//!   stage, request and cache source digests; an absent tree tags `-` and an
-//!   unreadable one refuses the key). `None` when the tree cannot be keyed
+//!   best-effort workspace `Cargo.lock` and compiler, bundler, stage, request
+//!   and cache source digests; the Rest package version is not part of it, so a
+//!   package-version bump alone keeps warm trees; an absent tree tags `-` and
+//!   an unreadable one refuses the key). `None` when the tree cannot be keyed
 //!   safely: no `.ts` source, a read failure, an unsafe relative path, or an
 //!   existing `.js` file under `Out` that is not one of the compiled outputs.
 //! - `Plan::Session(Context)` opens a `Cache::Tree_Session` in the
@@ -52,10 +53,11 @@
 //! the tree object records that final state, not the intermediate ESM emit.
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::{
 	Compiler::BuildCache::Cache as Rest_Cache,
@@ -65,8 +67,9 @@ use crate::{
 /// Archive magic and format version. Bump it when the encoding changes.
 const MAGIC:&[u8] = b"land-rest-extension-tree/1\0";
 
-/// Generator format tag included in every fingerprint.
-const TREE_FORMAT:&str = "land-rest-extension-tree/1";
+/// Generator format tag included in every fingerprint; bump when the
+/// generator key material changes.
+const TREE_FORMAT:&str = "land-rest-extension-tree/2";
 
 /// Manifest key namespace for extension output trees.
 const NAMESPACE:&str = "extension-tree";
@@ -167,13 +170,13 @@ impl Plan {
 			return Ok(false);
 		};
 
-		let Expected:BTreeSet<&str> =
+		let Expected:BBTreeSet<&str> =
 			self.Expected.iter().map(String::as_str).collect();
 
 		// The archive holds every source-derived output plus, when Rolldown
 		// emitted it, the shared runtime helper. Anything else (including a
 		// duplicate) is foreign and must not be written.
-		let mut Seen:BTreeSet<&str> = BTreeSet::new();
+		let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 		if Files.iter().any(|(Relative, _)| {
 			!Seen.insert(Relative.as_str())
@@ -235,7 +238,7 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 /// The `.ts` files the extension compile walk would select: `(relative path,
 /// absolute-or-rooted path, content digest)`, sorted by relative path.
 fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
-	let mut Found:BTreeMap<String, (PathBuf, String)> = BTreeMap::new();
+	let mut Found:BBTreeMap<String, (PathBuf, String)> = BBTreeMap::new();
 
 	for Entry in walkdir::WalkDir::new(Source).follow_links(true) {
 		let Ok(Entry) = Entry else {
@@ -269,10 +272,10 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 			return None;
 		}
 
-		let Bytes = std::fs::read(Path).ok()?;
+		let (SHA256, _) = Hosted::Digest::Stream::Read(Path).ok()?;
 
 		Found
-			.insert(Relative, (Path.to_path_buf(), Rest_Cache::Digest(&Bytes)));
+			.insert(Relative, (Path.to_path_buf(), SHA256));
 	}
 
 	Some(
@@ -297,7 +300,8 @@ fn Pure(Out:&Path, Expected:&[String]) -> bool {
 		return false;
 	}
 
-	let Expected:BTreeSet<&str> = Expected.iter().map(String::as_str).collect();
+	let Expected:BBTreeSet<&str> =
+		Expected.iter().map(String::as_str).collect();
 
 	Existing.iter().all(|Relative| {
 		Expected.contains(Relative.as_str()) || Relative == RUNTIME_CHUNK
@@ -385,7 +389,7 @@ fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 }
 
 /// Generator identity for extension compile and CommonJS conversion.
-fn Generator_Tag() -> Option<&'static str> {
+pub(super) fn Generator_Tag() -> Option<&'static str> {
 	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
@@ -396,8 +400,10 @@ fn Generator_Tag() -> Option<&'static str> {
 
 			let Lock = Workspace
 				.as_deref()
-				.and_then(|Root| std::fs::read(Root.join("Cargo.lock")).ok())
-				.map(|Bytes| Rest_Cache::Digest(&Bytes))
+				.and_then(|Root| {
+					Hosted::Digest::Stream::Read(&Root.join("Cargo.lock")).ok()
+				})
+				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_else(|| String::from("-"));
 
 			let Part = |Relative:&str| -> Option<String> {
@@ -430,10 +436,9 @@ fn Generator_Tag() -> Option<&'static str> {
 			);
 
 			Some(format!(
-				"{TREE_FORMAT}\0crate={}\0lock={Lock}\0compiler={Compiler}\0\
+				"{TREE_FORMAT}\0lock={Lock}\0compiler={Compiler}\0\
 				 bundler={Bundler}\0stage={Stage}\0request={Request}\0\
-				 compile={Compile}\0incremental={Incremental}\0cache={Cache}",
-				env!("CARGO_PKG_VERSION"),
+				 compile={Compile}\0incremental={Incremental}\0cache={Cache}"
 			))
 		})
 		.as_deref()

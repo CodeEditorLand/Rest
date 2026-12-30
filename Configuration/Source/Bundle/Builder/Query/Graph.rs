@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Graph(&self) -> &HashMap<String, Vec<String>>`: the module graph
+//! - `Graph(&self) -> &BBTreeMap<String, Vec<String>>`: the module graph
 //!   collected so far.
 //!
 //! ## Limits
@@ -11,9 +11,9 @@
 
 impl Struct {
 	/// The module graph collected so far.
-	pub fn Graph(&self) -> &HashMap<String, Vec<String>> { &self.ModuleGraph }
+	pub fn Graph(&self) -> &BBTreeMap<String, Vec<String>> { &self.ModuleGraph }
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::Struct;

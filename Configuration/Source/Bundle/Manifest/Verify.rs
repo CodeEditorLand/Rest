@@ -43,20 +43,18 @@ impl Struct {
 
 			let At = Dir.join(&Each.Path);
 
-			let Bytes = std::fs::read(&At).map_err(|Cause| {
+			let (Digest, Bytes) = Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
 				anyhow!("manifest file {}: {Cause}", At.display())
 			})?;
 
-			if Bytes.len() as u64 != Each.Bytes {
+			if Bytes != Each.Bytes {
 				bail!(
 					"manifest file {} is {} bytes, expected {}",
 					Each.Path,
-					Bytes.len(),
+					Bytes,
 					Each.Bytes
 				);
 			}
-
-			let Digest = Hash_Bytes::Fn(&Bytes);
 
 			if Digest != Each.SHA256 {
 				bail!(
@@ -109,6 +107,5 @@ use anyhow::{Result, anyhow, bail};
 
 use super::{
 	Constants::Manifest_Schema,
-	Hash::Bytes as Hash_Bytes,
 	Model::Manifest::Struct,
 };

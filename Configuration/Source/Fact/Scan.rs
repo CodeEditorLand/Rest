@@ -8,9 +8,12 @@
 //!   walk with the given declared kinds plus any promoted from the store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
-//! - `MUST` read each candidate file once and share that text between the enum
-//!   pre-pass and the per-file collectors, so every collector sees the same
-//!   enum table (mechanism: `Source` read in `With`, `Enums::Scan`).
+//! - `MUST` read each candidate file's text at most once when it is read and
+//!   share that text between the enum pre-pass and the per-file collectors, so
+//!   every collector sees the same enum table (mechanism: `Source` read in
+//!   `With`, `Enums::Scan`); an unchanged file whose per-file index entry
+//!   matches its metadata and whose cached records are valid is neither read,
+//!   hashed nor parsed.
 //! - Refuses a file that does not parse as a guess: it is counted in `Skipped`,
 //!   not scanned (mechanism: `Partial::Struct` flag).
 //! - `MUST` merge per-file results in walk order, so record lists keep the
@@ -30,7 +33,9 @@
 //!   an OXC `Program` borrows its allocator, so the AST cannot cross that
 //!   barrier without a larger refactor. A cache-enabled cold run parses such a
 //!   file once for both the symbol pre-pass and the collector, and a warm run
-//!   not at all. Every candidate file is read from disk once.
+//!   not at all. Every candidate file whose text is needed is read from disk
+//!   once; a matching index entry with valid cached records skips reading,
+//!   hashing and parsing.
 //! - Test fixtures are excluded by `File::Fn` by path segment and file name; a
 //!   test helper outside a test directory or without a `.test.` name is still
 //!   selected.

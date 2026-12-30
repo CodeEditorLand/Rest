@@ -10,10 +10,11 @@
 //!   placed name, real package name and version, the installed package
 //!   directories, every non-excluded file they contain (relative path and
 //!   SHA-256), the requirements (name, range and scope), the aliases, the
-//!   exclusion patterns and the generator identity (format tag, crate version,
-//!   host triple, best-effort workspace `Cargo.lock` and `Modules`/`Artifact`
-//!   source digests plus the embedded `Packages.rs`, `Incremental.rs` and
-//!   `Cache.rs` sources). A cache miss publishes that same resolved closure
+//!   exclusion patterns and the generator identity (format tag, best-effort
+//!   workspace `Cargo.lock` and `Modules`/`Artifact` source digests plus the
+//!   embedded `Packages.rs`, `Incremental.rs` and `Cache.rs` sources; the Rest
+//!   package version is not part of it, so a package-version bump alone keeps
+//!   warm placements). A cache miss publishes that same resolved closure
 //!   through `Modules::Place::Publish` instead of resolving it again.
 //! - `Plan::Of(Requirements, Root, Aliases) -> (Option<Plan>, Resolved)`:
 //!   returns both the key and the closure it was built from; the closure is the
@@ -63,10 +64,11 @@
 //! be reused and repaired by content without repeating resolution and copies.
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::{
 	Compiler::BuildCache::Cache as Rest_Cache,
@@ -81,10 +83,13 @@ const MAGIC:&[u8] = b"land-rest-extension-packages/1\0";
 /// runtime TypeScript `*.d.ts` retention, per-extension copies of packages
 /// that load the extension API (`vscode`), and the resolved-closure metadata
 /// (destination, placed name, real package and version) in the input digest.
-const PACKAGES_FORMAT:&str = "land-rest-extension-packages/5";
+const PACKAGES_FORMAT:&str = "land-rest-extension-packages/6";
 
 /// Manifest key namespace for placed package trees.
 const NAMESPACE:&str = "extension-packages";
+
+/// Generator format tag already carries the semantic placement version; bump
+/// it (not the Rest package version) when placement semantics change.
 
 /// One placement's key, expected placed files and input fingerprint.
 #[derive(Clone)]
@@ -95,7 +100,7 @@ pub(super) struct Plan {
 
 	/// Expected placed files relative to `Destination` (sorted, forward
 	/// slashes) mapped to the SHA-256 of the source file they are copied from.
-	pub(super) Files:BTreeMap<String, String>,
+	pub(super) Files:BBTreeMap<String, String>,
 
 	/// Number of resolved packages the closure places.
 	pub(super) Packages:usize,
@@ -147,9 +152,9 @@ impl Plan {
 			return None;
 		}
 
-		let mut Files:BTreeMap<String, String> = BTreeMap::new();
+		let mut Files:BBTreeMap<String, String> = BBTreeMap::new();
 
-		let mut Patterns:BTreeSet<String> = BTreeSet::new();
+		let mut Patterns:BBTreeSet<String> = BBTreeSet::new();
 
 		for Placement in &Resolved.Packages {
 			// Exclusions are per placed package: a TypeScript compiler
@@ -203,7 +208,7 @@ impl Plan {
 
 				Collected.push((
 					Relative,
-					Rest_Cache::Digest(&std::fs::read(Entry.path()).ok()?),
+					Hosted::Digest::Stream::Read(Entry.path()).ok()?.0,
 				));
 			}
 
@@ -291,7 +296,7 @@ impl Plan {
 			return Ok(false);
 		};
 
-		let Placed:BTreeMap<String, Vec<u8>> = Decoded.into_iter().collect();
+		let Placed:BBTreeMap<String, Vec<u8>> = Decoded.into_iter().collect();
 
 		if Placed.len() != self.Files.len()
 			|| !self.Files.keys().all(|Key| Placed.contains_key(Key))
@@ -426,7 +431,7 @@ pub(super) fn Place(
 fn Archive_Of(
 	Destination:&Path,
 
-	Files:&BTreeMap<String, String>,
+	Files:&BBTreeMap<String, String>,
 ) -> Option<Vec<u8>> {
 	let mut Placed = Vec::with_capacity(Files.len());
 
@@ -457,7 +462,7 @@ fn Fingerprint(
 
 	Patterns:&[String],
 
-	Files:&BTreeMap<String, String>,
+	Files:&BBTreeMap<String, String>,
 
 	Closure:&[(String, String, String, String)],
 ) -> Option<String> {
@@ -555,7 +560,7 @@ fn Fingerprint(
 }
 
 /// Generator identity for runtime package placement.
-fn Generator_Tag() -> Option<&'static str> {
+pub(super) fn Generator_Tag() -> Option<&'static str> {
 	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
@@ -566,8 +571,10 @@ fn Generator_Tag() -> Option<&'static str> {
 
 			let Lock = Workspace
 				.as_deref()
-				.and_then(|Root| std::fs::read(Root.join("Cargo.lock")).ok())
-				.map(|Bytes| Rest_Cache::Digest(&Bytes))
+				.and_then(|Root| {
+					Hosted::Digest::Stream::Read(&Root.join("Cargo.lock")).ok()
+				})
+				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_else(|| String::from("-"));
 
 			let Part = |Relative:&str| -> Option<String> {
@@ -593,10 +600,9 @@ fn Generator_Tag() -> Option<&'static str> {
 			);
 
 			Some(format!(
-				"{PACKAGES_FORMAT}\0crate={}\0lock={Lock}\0modules={Modules}\0\
+				"{PACKAGES_FORMAT}\0lock={Lock}\0modules={Modules}\0\
 				 artifact={Artifact}\0packages={Packages}\0\
-				 incremental={Incremental}\0cache={Cache}",
-				env!("CARGO_PKG_VERSION"),
+				 incremental={Incremental}\0cache={Cache}"
 			))
 		})
 		.as_deref()

@@ -1,9 +1,6 @@
 /// Write the fixtures and return the entry path and the fixture root.
 pub fn Fn() -> (PathBuf, PathBuf) {
-	let Root = std::env::temp_dir()
-		.join(format!("rest-style-bundle-{}", std::process::id()));
-
-	std::fs::create_dir_all(&Root).expect("the fixture directory is created");
+	let Root = Scratch::Dir::Fn("rest-style-bundle", "fixture");
 
 	std::fs::write(Root.join("shared.css"), ".Shared { color: green; }\n")
 		.expect("shared fixture is written");
@@ -30,3 +27,4 @@ use std::path::PathBuf;
 
 use lightningcss::targets::Targets;
 use LibraryRest::Style::Bundle;
+use TestSupport::Scratch;

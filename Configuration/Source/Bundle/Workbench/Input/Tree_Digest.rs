@@ -8,9 +8,10 @@
 //!
 //! ## Limits
 //!
-//! - It reads every file into memory to hash it; the incremental hash itself is
-//!   `Hosted::Digest::Stream::Struct`, so this file owns only the tree framing
-//!   (relative path, NUL, bytes, NUL).
+//! - Each file is streamed into the incremental `Hosted::Digest::Stream::Struct`
+//!   through `Hosted::Digest::Stream::Read_Into` in bounded chunks, so no file is
+//!   read whole; this file owns only the tree framing (relative path, NUL,
+//!   bytes, NUL).
 
 /// A deterministic digest of the compiled tree's files.
 pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
@@ -33,15 +34,13 @@ pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
 
 		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
-		let Bytes = std::fs::read(Path).map_err(|Cause| {
-			anyhow!("tree read {}: {Cause}", Path.display())
-		})?;
-
 		Hasher.Update(Relative.as_bytes());
 
 		Hasher.Update(&[0u8]);
 
-		Hasher.Update(Bytes.as_slice());
+		Hosted::Digest::Stream::Read_Into(Path, &mut Hasher).map_err(
+			|Cause| anyhow!("tree read {}: {Cause}", Path.display()),
+		)?;
 
 		Hasher.Update(&[0u8]);
 	}

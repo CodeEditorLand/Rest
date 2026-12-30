@@ -4,10 +4,7 @@
 /// loses the upstream module.
 #[test]
 pub fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("rest-telemetry-native-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = Scratch::Dir::Fn("rest-telemetry-native", "tree");
 
 	let Upstream = "export class TelemetryService {}\n// upstream-sentinel\n";
 
@@ -115,9 +112,10 @@ pub fn Fn() {
 		Third.Refused
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	Scratch::Clean::Fn(&Root);
 }
 
 use LibraryRest::Substitute;
+use TestSupport::Scratch;
 
 use crate::Support::Write::Fn as Write;

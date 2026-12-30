@@ -1,10 +1,7 @@
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 pub fn Fn() {
-	let At = std::env::temp_dir()
-		.join(format!("rest-define-global-{}.redb", std::process::id()));
-
-	let _ = std::fs::remove_file(&At);
+	let At = Scratch::File::Fn("rest-define-global", "freeze", "redb");
 
 	let mut Row = Store::Build::Freeze::Type {
 		Derivation:"test".to_string(),
@@ -36,9 +33,10 @@ pub fn Fn() {
 
 	assert_eq!(Rules[0].Literal, "true");
 
-	let _ = std::fs::remove_file(&At);
+	Scratch::Clean::Fn(&At);
 }
 
 use LibraryRest::Define;
+use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

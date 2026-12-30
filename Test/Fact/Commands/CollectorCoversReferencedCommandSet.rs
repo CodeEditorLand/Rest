@@ -42,8 +42,7 @@ pub fn Fn() {
 		"IAction2Options",
 	];
 
-	let mut Found:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Found:BBTreeSet<String> = BBTreeSet::new();
 
 	for (_, Relative, Text) in &Sources {
 		if !Markers.iter().any(|Marker| Text.contains(Marker)) {
@@ -102,3 +101,5 @@ pub fn Fn() {
 		"collector missed Mountain-referenced command ids: {Missing:?}"
 	);
 }
+
+use bbtree::unsync::BBTreeSet;

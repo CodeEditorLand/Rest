@@ -29,8 +29,7 @@ pub(crate) struct Struct {
 	pub(crate) Unresolved:usize,
 
 	/// Extension point names by the constant they are declared under.
-	pub(crate) Constants:
-		std::sync::Arc<std::collections::HashMap<String, String>>,
+	pub(crate) Constants:std::sync::Arc<BBTreeMap<String, String>>,
 
 	/// The enclosing functions, innermost last: name and parameter names.
 	pub(crate) Stack:Vec<(Option<String>, Vec<String>)>,
@@ -39,5 +38,7 @@ pub(crate) struct Struct {
 	pub(crate) Pending:Vec<(String, usize)>,
 
 	/// Arguments of every call to a named function, in call order.
-	pub(crate) Calls:std::collections::HashMap<String, Vec<Vec<String>>>,
+	pub(crate) Calls:BBTreeMap<String, Vec<Vec<String>>>,
 }
+
+use bbtree::unsync::BBTreeMap;

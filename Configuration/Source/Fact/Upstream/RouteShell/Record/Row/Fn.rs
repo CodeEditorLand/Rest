@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Key>, &CallExpression, &BTreeMap) -> Option<Row>`: builds one row
+//! - `Fn(<Key>, &CallExpression, &BBTreeMap) -> Option<Row>`: builds one row
 //!   from a `Row(Variant, Page, RouteID, Routes, Extra?)` call: the first three
 //!   string arguments, the route-id array, the optional `Extra` object's `Boot`
 //!   and `PackName`, and the embedder derived from the route's `Shape.Shell`
@@ -24,7 +24,7 @@ pub fn Fn(
 
 	Call:&CallExpression<'_>,
 
-	Catalog:&BTreeMap<String, String>,
+	Catalog:&BBTreeMap<String, String>,
 ) -> Option<Common::RouteShell::Row::Row> {
 	if !Is_Row::Fn(&Call.callee) {
 		return None;
@@ -92,8 +92,7 @@ pub fn Fn(
 	})
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Argument,
 	CallExpression,

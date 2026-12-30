@@ -1340,8 +1340,7 @@ fn PowerShell() -> String {
 
 #[cfg(test)]
 mod Tests {
-	use std::collections::BTreeSet;
-
+	use bbtree::unsync::BBTreeSet;
 	use clap::CommandFactory;
 
 	use super::*;
@@ -1361,13 +1360,13 @@ mod Tests {
 	fn CLI_Matches_Registry() {
 		let Command = crate::CLI::Parser::Root::Struct::command();
 
-		let Clap_Verbs:BTreeSet<String> = Command
+		let Clap_Verbs:BBTreeSet<String> = Command
 			.get_subcommands()
 			.map(|Each| Each.get_name().to_string())
 			.filter(|Each| Each != "help")
 			.collect();
 
-		let Row_Verbs:BTreeSet<String> =
+		let Row_Verbs:BBTreeSet<String> =
 			Verbs().iter().map(|Each| Each.Name.to_string()).collect();
 
 		assert_eq!(
@@ -1388,13 +1387,13 @@ mod Tests {
 				})
 				.collect();
 
-			let Clap_Flags:BTreeSet<String> = Args
+			let Clap_Flags:BBTreeSet<String> = Args
 				.iter()
 				.filter_map(|Each| Each.get_long())
 				.map(str::to_string)
 				.collect();
 
-			let Row_Flags:BTreeSet<String> = Verb
+			let Row_Flags:BBTreeSet<String> = Verb
 				.Flags
 				.iter()
 				.map(|Each| Each.Flag.Name.to_string())

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Snapshot(Root) -> Result<BTreeMap<PathBuf, Stamp>>`: the modification
+//! - `Snapshot(Root) -> Result<BBTreeMap<PathBuf, Stamp>>`: the modification
 //!   time and byte length of every TypeScript file (`.ts`, `.tsx`, `.mts`,
 //!   `.cts`) under `Root`, sorted by path.
 //! - `Events(Previous, Next) -> Vec<notify::Event>`: one synthetic event per
@@ -42,8 +42,8 @@ pub(crate) struct Stamp {
 }
 
 /// Snapshot every TypeScript file under `Root`, sorted by path.
-pub(crate) fn Snapshot(Root:&Path) -> Result<BTreeMap<PathBuf, Stamp>> {
-	let mut Files:BTreeMap<PathBuf, Stamp> = BTreeMap::new();
+pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
+	let mut Files:BBTreeMap<PathBuf, Stamp> = BBTreeMap::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Item = Each.map_err(|Cause| {
@@ -75,11 +75,12 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BTreeMap<PathBuf, Stamp>> {
 
 /// The events that turn `Previous` into `Next`, sorted by path.
 pub(crate) fn Events(
-	Previous:&BTreeMap<PathBuf, Stamp>,
+	Previous:&BBTreeMap<PathBuf, Stamp>,
 
-	Next:&BTreeMap<PathBuf, Stamp>,
+	Next:&BBTreeMap<PathBuf, Stamp>,
 ) -> Vec<notify::Event> {
-	let Paths:BTreeSet<&PathBuf> = Previous.keys().chain(Next.keys()).collect();
+	let Paths:BBTreeSet<&PathBuf> =
+		Previous.keys().chain(Next.keys()).collect();
 
 	let mut Events = Vec::new();
 
@@ -210,11 +211,11 @@ fn Is_TypeScript(Path:&Path) -> bool {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::Arc,
 };
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use anyhow::{Result, anyhow};
 use tokio::sync::{Notify, mpsc};
 

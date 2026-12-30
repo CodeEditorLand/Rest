@@ -51,6 +51,11 @@
 //!   validation artifact for external checks and is not copied by consumers
 //!   that copy declared rows only.
 
+/// Semantic producer version recorded in the bundle manifest; bump when the
+/// bundle producer's output contract changes (never on a package-version bump,
+/// so a package bump does not change cached bundle output bytes).
+const PRODUCER_VERSION:&str = "land.rest.bundle.v1";
+
 /// Bundle the workbench for one request into `Out`.
 ///
 /// # Errors
@@ -69,11 +74,11 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 	let Variant = Request.Variant.trim().to_ascii_lowercase();
 
 	let Entry_Relative = match Variant.as_str() {
-		"electron" => Entries::Electron::Const,
+		"electron" => Common::Bundle::Workbench::Entries::Electron::Const,
 
-		"browser" | "workbench" => Entries::Browser::Const,
+		"browser" | "workbench" => Common::Bundle::Workbench::Entries::Browser::Const,
 
-		"sessions" => Entries::Sessions::Const,
+		"sessions" => Common::Bundle::Workbench::Entries::Sessions::Const,
 
 		Other => {
 			bail!(
@@ -215,7 +220,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			Alias:Vec::new(),
 
-			EntryFileNames:Some(Entries::File::Const.to_string()),
+			EntryFileNames:Some(Common::Bundle::Workbench::Entries::File::Const.to_string()),
 
 			Define,
 
@@ -233,10 +238,10 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		})
 		.map_err(|Each| anyhow!("rolldown: {Each}"))?;
 
-		if !Staging.join(Entries::File::Const).is_file() {
+		if !Staging.join(Common::Bundle::Workbench::Entries::File::Const).is_file() {
 			bail!(
 				"rolldown did not write the entry chunk {}",
-				Staging.join(Entries::File::Const).display()
+				Staging.join(Common::Bundle::Workbench::Entries::File::Const).display()
 			);
 		}
 
@@ -246,21 +251,21 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		// emitted chunks always win; existing runtime URLs are unchanged.
 		let Copied_Assets = Assets::Copy::Fn(&Tree, &Staging)?;
 
-		let Files = Entry::Collect_Files::Fn(&Staging, Entries::File::Const)?;
+		let Files = Entry::Collect_Files::Fn(&Staging, Common::Bundle::Workbench::Entries::File::Const)?;
 
 		// Static asset graph of the bundle: MIME type, embedded route and the
 		// already-computed SHA-256 of every declared file plus the canonical
 		// metadata digest. Validated before publish and written as an
 		// undeclared sidecar beside the manifest, so consumers that copy only
 		// the declared rows (`files`) are unaffected.
-		let Graph = super::super::AssetGraph::Collect::From_Files(&Files);
+		let Graph = Common::Bundle::AssetGraph::Collect::From_Files(&Files);
 
-		super::super::AssetGraph::Validate::Fn(
+		Common::Bundle::AssetGraph::Validate::Fn(
 			&Graph,
-			&[Entries::File::Const],
+			&[Common::Bundle::Workbench::Entries::File::Const],
 		)?;
 
-		super::super::AssetGraph::Write::Fn(
+		Common::Bundle::AssetGraph::Write::Fn(
 			&Staging.join("asset-graph.json"),
 			&Graph,
 		)?;
@@ -273,7 +278,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			Producer:Producer {
 				Name:String::from("Rest"),
 
-				Version:env!("CARGO_PKG_VERSION").to_string(),
+				Version:PRODUCER_VERSION.to_string(),
 			},
 
 			Profile:Request.Profile.clone(),
@@ -286,7 +291,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 			Base:Base.clone(),
 
-			Entry:Entries::File::Const.to_string(),
+			Entry:Common::Bundle::Workbench::Entries::File::Const.to_string(),
 
 			Shims:Request.Shims.clone(),
 
@@ -344,16 +349,27 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 	Ok(Published)
 }
 
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn Producer_Version_Is_Semantic_Not_Package_Version() {
+		assert_eq!(super::PRODUCER_VERSION, "land.rest.bundle.v1");
+
+		assert_ne!(super::PRODUCER_VERSION, env!("CARGO_PKG_VERSION"));
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow, bail};
 use rolldown::{OutputFormat, Platform};
 
+use Common::Bundle::Manifest::Model::File::Struct as File;
+
 use super::{
 	super::Manifest::{
 		Constants::{Manifest_Schema, Request_Schema},
 		Model::{
-			File::Struct as File,
 			Inputs::Struct as Inputs,
 			Manifest::Struct as Manifest,
 			Producer::Struct as Producer,
@@ -362,7 +378,6 @@ use super::{
 		},
 	},
 	Assets,
-	Entries,
 	Entry,
 	Input,
 	Publish,

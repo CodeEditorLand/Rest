@@ -4,7 +4,8 @@
 //!
 //! - `Fn() -> Hosted::FactScan::Configuration::Struct`: delegates to
 //!   `Hosted::FactScan::Configuration::Resolve::Fn` with the Rest default
-//!   directory `<Hosted::Cache::Shared::Root(LandRoot)>/fact-cache` (the shared
+//!   directory `Hosted::Cache::Layout::Directory(LandRoot, Kind::Fact)`
+//!   (`<Hosted::Cache::Shared::Root(LandRoot)>/fact-cache`, the shared
 //!   main-checkout `Target/build-reactor/fact-cache` holding the Store-owned
 //!   `records.redb` cache database) and `Cache::Version::Fn()`.
 //! - `MUST` keep the Rest defaults: the gate is on unless `LAND_FACT_CACHE`
@@ -20,9 +21,10 @@
 
 /// Resolve the cache configuration from the environment.
 pub fn Fn() -> Hosted::FactScan::Configuration::Struct {
-	let Fallback =
-		Hosted::Cache::Shared::Root(&crate::Fact::Manifest::Land_Root())
-			.join("fact-cache");
+	let Fallback = Hosted::Cache::Layout::Directory(
+		&crate::Fact::Manifest::Land_Root(),
+		Hosted::Cache::Layout::Kind::Fact,
+	);
 
 	Hosted::FactScan::Configuration::Resolve::Fn(
 		&Fallback,

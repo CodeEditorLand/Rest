@@ -25,8 +25,8 @@
 //!
 //! - Does not exercise the store record or `Build::Fn`; only the staging
 //!   renames and the map removal.
-//! - Uses a per-process directory under `std::env::temp_dir()`, not
-//!   `CARGO_TARGET_TMPDIR`.
+//! - Uses a per-process directory from `TestSupport::Scratch::Dir` under the OS
+//!   temporary directory, not `CARGO_TARGET_TMPDIR`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

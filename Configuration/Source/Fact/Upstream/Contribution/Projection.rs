@@ -42,7 +42,7 @@
 //!   decide how to execute commands and render menus. Full rows live in the
 //!   shared redb store under the dedicated
 //!   `Derived::Kind::ContributionRegistry` table; the compiled Rust keeps only
-//!   the folded runtime gateway subset and the in-memory `BTreeMap` index is
+//!   the folded runtime gateway subset and the in-memory `BBTreeMap` index is
 //!   built from those rows.
 //! - `Handler_Key` is the route handler name for a routed command, `Relay` for
 //!   workbench-internal `_workbench.*` commands owned by Sky, and empty when no
@@ -59,7 +59,8 @@
 /// Schema tag of the generated contribution registry.
 pub const Schema:&str = "Land.ContributionRegistry/1";
 
-/// Generated Rust file name inside Mountain's generated configuration directory.
+/// Generated Rust file name inside Mountain's generated configuration
+/// directory.
 pub const Artifact_Name:&str = "ContributionRegistry.rs";
 
 /// Generated TypeScript file name inside Sky's generated source directory.
@@ -313,7 +314,7 @@ fn Push(
 }
 
 fn Command_Entry<'A>(
-	Commands:&'A mut BTreeMap<String, Command>,
+	Commands:&'A mut BBTreeMap<String, Command>,
 
 	ID:&str,
 ) -> &'A mut Command {
@@ -345,7 +346,7 @@ pub fn Derive(
 
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	let mut Command_Map:BTreeMap<String, Command> = BTreeMap::new();
+	let mut Command_Map:BBTreeMap<String, Command> = BBTreeMap::new();
 
 	for Row in Commands_Fact.as_array().map(Vec::as_slice).unwrap_or(&[]) {
 		let ID = Text(Row, "ID");
@@ -383,7 +384,7 @@ pub fn Derive(
 
 	let mut Activations:Vec<Activation> = Vec::new();
 
-	let mut View_Containers:BTreeSet<String> = BTreeSet::new();
+	let mut View_Containers:BBTreeSet<String> = BBTreeSet::new();
 
 	for Extension in Contributions
 		.get("Extensions")
@@ -660,19 +661,19 @@ pub fn Derive(
 		Entry.State = Route.State.clone();
 	}
 
-	let mut Menu_Counts:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Menu_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Menus {
 		*Menu_Counts.entry(Row.Command.clone()).or_insert(0) += 1;
 	}
 
-	let mut Keybinding_Counts:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Keybinding_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Keybindings {
 		*Keybinding_Counts.entry(Row.Command.clone()).or_insert(0) += 1;
 	}
 
-	let mut Activation_Counts:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Activation_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Activations {
 		if let Some(ID) = Row.Event.strip_prefix("onCommand:") {
@@ -682,19 +683,19 @@ pub fn Derive(
 
 	let mut Commands:Vec<Command> = Command_Map.into_values().collect();
 
-	let mut Menu_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+	let mut Menu_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
 	for (Index, Row) in Menus.iter().enumerate() {
 		Menu_Indices.entry(Row.Command.clone()).or_default().push(Index);
 	}
 
-	let mut Keybinding_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+	let mut Keybinding_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
 	for (Index, Row) in Keybindings.iter().enumerate() {
 		Keybinding_Indices.entry(Row.Command.clone()).or_default().push(Index);
 	}
 
-	let mut Enablement:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Enablement:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Row in &Menus {
 		if !Row.When.is_empty() {
@@ -714,7 +715,7 @@ pub fn Derive(
 		}
 	}
 
-	let mut View_Indices:BTreeMap<String, Vec<usize>> = BTreeMap::new();
+	let mut View_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
 	for (Index, Row) in Views.iter().enumerate() {
 		if !Row.Owner.is_empty() {
@@ -765,7 +766,7 @@ pub fn Derive(
 		Row.Keybindings =
 			Keybinding_Indices.get(&Row.ID).cloned().unwrap_or_default();
 
-		let mut View_List:BTreeSet<usize> = BTreeSet::new();
+		let mut View_List:BBTreeSet<usize> = BBTreeSet::new();
 
 		for Owner in &Row.Manifest_Owners {
 			if let Some(Indices) = View_Indices.get(Owner) {
@@ -848,7 +849,7 @@ pub fn Derive(
 
 	When_Clauses.dedup();
 
-	let Known_Commands:BTreeSet<&str> =
+	let Known_Commands:BBTreeSet<&str> =
 		Commands.iter().map(|Each| Each.ID.as_str()).collect();
 
 	for Row in &Menus {
@@ -1235,7 +1236,7 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"/// In-memory BTreeMap view of the runtime gateway rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> std::collections::BTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n"
+		"/// In-memory BBTreeMap view of the runtime gateway rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n"
 	);
 
 	let _ = writeln!(
@@ -1558,29 +1559,31 @@ pub fn Write(
 		&Rows(&Model),
 	)?;
 
+	// The Rust and TypeScript registries are independent pure renders of the
+	// same model, so they render concurrently on the shared rayon pool; the
+	// two files are still written in the original order with identical error
+	// precedence and byte-identical content.
+	let (Rust_Text, TypeScript_Text) = Render_Both(&Model);
+
 	let Rust_Path = RustDir.join(Artifact_Name);
 
-	Hosted::File::WriteChanged::Fn(&Rust_Path, &Render_Rust(&Model)).map_err(
-		|Why| {
-			format!(
-				"contribution projection write {}: {Why}",
-				Rust_Path.display()
-			)
-		},
-	)?;
+	Hosted::File::WriteChanged::Fn(&Rust_Path, &Rust_Text).map_err(|Why| {
+		format!(
+			"contribution projection write {}: {Why}",
+			Rust_Path.display()
+		)
+	})?;
 
 	let TypeScript_Path = TypeScriptDir.join(TypeScript_Name);
 
-	Hosted::File::WriteChanged::Fn(
-		&TypeScript_Path,
-		&Render_TypeScript(&Model),
-	)
-	.map_err(|Why| {
-		format!(
-			"contribution projection write {}: {Why}",
-			TypeScript_Path.display()
-		)
-	})?;
+	Hosted::File::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text).map_err(
+		|Why| {
+			format!(
+				"contribution projection write {}: {Why}",
+				TypeScript_Path.display()
+			)
+		},
+	)?;
 
 	Ok(1)
 }
@@ -1623,10 +1626,14 @@ pub fn Check(
 
 	Refuse_Errors(&Model)?;
 
+	// Render both registries concurrently, then verify in the original order so
+	// the first finding is the same one a sequential pass reports.
+	let (Rust_Text, TypeScript_Text) = Render_Both(&Model);
+
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
 		Rust_Committed,
-		&Render_Rust(&Model),
+		&Rust_Text,
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -1635,13 +1642,18 @@ pub fn Check(
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
 		TypeScript_Committed,
-		&Render_TypeScript(&Model),
+		&TypeScript_Text,
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
 	}
 
 	Ok(())
+}
+
+/// Render the Rust and TypeScript registries concurrently from one model.
+fn Render_Both(Model:&Model) -> (String, String) {
+	rayon::join(|| Render_Rust(Model), || Render_TypeScript(Model))
 }
 
 #[cfg(test)]
@@ -2053,14 +2065,45 @@ mod Tests {
 
 		let _ = std::fs::remove_dir_all(&Facts);
 	}
+
+	#[test]
+	fn Parallel_Render_Both_Matches_Sequential_Renders() {
+		let Model = Derive(
+			&Sample(),
+			&Sample_Commands(),
+			&Sample_Menus(),
+			&Sample_Keybindings(),
+			&[],
+		)
+		.expect("derive projection");
+
+		let Sequential = (Render_Rust(&Model), Render_TypeScript(&Model));
+
+		assert_eq!(Render_Both(&Model), Sequential);
+
+		let Concurrent:Vec<(String, String)> = std::thread::scope(|Scope| {
+			let Handles:Vec<_> = (0..4)
+				.map(|_| Scope.spawn(|| Render_Both(&Model)))
+				.collect();
+
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("render worker"))
+				.collect()
+		});
+
+		for Each in Concurrent {
+			assert_eq!(
+				Each, Sequential,
+				"parallel render bytes equal the sequential renders"
+			);
+		}
+	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	fmt::Write as _,
-	path::Path,
-};
+use std::{fmt::Write as _, path::Path};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 
 use super::ConfigurationModel::Finding;

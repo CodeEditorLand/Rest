@@ -15,8 +15,8 @@
 pub fn Fn(Land:&Path) -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
 
-	for Row in crate::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows {
-		if Row.Mode != crate::Bundle::ResourceTable::Model::Mode::Disk {
+	for Row in Common::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows {
+		if Row.Mode != Common::Bundle::ResourceTable::Model::Mode::Disk {
 			continue;
 		}
 

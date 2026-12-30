@@ -19,12 +19,13 @@ pub fn Fn() {
 		Compiled.Code
 	);
 
-	std::fs::remove_dir_all(&Root).ok();
+	Scratch::Clean::Fn(&Root);
 }
 
 use std::path::PathBuf;
 
 use lightningcss::targets::Targets;
 use LibraryRest::Style::Bundle;
+use TestSupport::Scratch;
 
 use crate::Support::Fixtures::Fn as Fixtures;

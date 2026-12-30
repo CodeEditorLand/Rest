@@ -14,14 +14,20 @@
 //!   `Maintain::Facts::Check` and the snapshot itself is published as the typed
 //!   `Store::Upstream::FactSnapshot` row by `Fact::Stage::Commit`.
 //! - Refuses a missing side-pass input as `Err` naming the path (a fact tree is
-//!   not committed with incomplete provenance).
+//!   not committed with incomplete provenance). Side-pass inputs are digested
+//!   through `Hosted::FactSnapshot::Manifest::Add_Input_File`, which streams
+//!   each file without loading large inputs whole.
 //! - `Land_Root()`: the Land root relative to Rest's working directory, derived
 //!   from `Layout::Default` (never a hard-coded absolute path).
 //!
 //! ## Limits
 //!
-//! - Row counts are read from the staged JSON: an array counts its elements,
-//!   any other document counts 0; the digest, not the count, is authoritative.
+//! - Row counts are streamed from the staged JSON through a buffered reader:
+//!   an array counts its elements without materializing rows, any other
+//!   document, malformed text or trailing garbage counts 0; the digest, not the
+//!   count, is authoritative. Staged table digests are streamed through
+//!   `Hosted::FactSnapshot::Manifest::Add_Table_File`, so a staged table is
+//!   never read whole into memory.
 //! - Store-backed scanned fact tables (`services`, `consumers`, `channels`,
 //!   `schemas`, `proxies`, `conditions`, `commands`, `keybindings`,
 //!   `extensionpoints`, `menus`, `statefamilies`, `events`, `surfaces`,
@@ -91,14 +97,60 @@ pub fn Upstream_Commit(Land_Root:&Path) -> String {
 	}
 }
 
-/// Count the rows in one staged table's JSON text.
-fn Row_Count(Name:&str, Text:&str) -> usize {
+/// Count the rows in one staged table file without materializing any row: the
+/// file is parsed from a buffered reader as a top-level array of `IgnoredAny`
+/// elements, and any other document, malformed text or trailing garbage counts
+/// 0 (the digest, not the count, is authoritative).
+fn Row_Count(Name:&str, Path:&Path) -> usize {
+	let Ok(File) = std::fs::File::open(Path) else {
+		return 0;
+	};
+
+	Row_Count_Reader(Name, std::io::BufReader::new(File))
+}
+
+/// Count top-level array elements from any JSON reader.
+fn Row_Count_Reader<Source:std::io::Read>(Name:&str, Source:Source) -> usize {
 	if Name == "meta.json" {
 		return 0;
 	}
 
-	match serde_json::from_str::<serde_json::Value>(Text) {
-		Ok(serde_json::Value::Array(Rows)) => Rows.len(),
+	struct Count(usize);
+
+	impl<'de> serde::de::Visitor<'de> for Count {
+		type Value = usize;
+
+		fn expecting(
+			&self,
+			Formatter:&mut std::fmt::Formatter<'_>,
+		) -> std::fmt::Result {
+			Formatter.write_str("a JSON array")
+		}
+
+		fn visit_seq<Access>(
+			mut self,
+			mut Seq:Access,
+		) -> Result<usize, Access::Error>
+		where
+			Access: serde::de::SeqAccess<'de>,
+		{
+			while Seq
+				.next_element::<serde::de::IgnoredAny>()?
+				.is_some()
+			{
+				self.0 += 1;
+			}
+
+			Ok(self.0)
+		}
+	}
+
+	let mut Deserializer = serde_json::Deserializer::from_reader(Source);
+
+	let Rows = serde::Deserializer::deserialize_seq(&mut Deserializer, Count(0));
+
+	match (Rows, Deserializer.end()) {
+		(Ok(Rows), Ok(())) => Rows,
 
 		_ => 0,
 	}
@@ -173,24 +225,19 @@ pub fn Commit_From(
 	for Name in &Names {
 		let Path = Staging.join(Name);
 
-		let Bytes = std::fs::read(&Path).map_err(|Why| {
-			format!("fact staging read {}: {Why}", Path.display())
-		})?;
-
-		Snapshot.Add_Table(
-			Name,
-			Row_Count(Name, &String::from_utf8_lossy(&Bytes)),
-			&Bytes,
-		);
+		Snapshot
+			.Add_Table_File(Name, Row_Count(Name, &Path), &Path)
+			.map_err(|Why| {
+				format!("fact staging read {}: {Why}", Path.display())
+			})?;
 	}
 
 	for Relative in Inputs {
 		let Path = Land_Root.join(Relative);
 
-		let Bytes = std::fs::read(&Path)
+		Snapshot
+			.Add_Input_File(*Relative, &Path)
 			.map_err(|Why| format!("fact input {Relative}: {Why}"))?;
-
-		Snapshot.Add_Input(*Relative, &Bytes);
 	}
 
 	for Relative in Input_Directories {
@@ -205,13 +252,42 @@ pub fn Commit_From(
 		for File in Files {
 			let Path = Directory.join(&File);
 
-			let Bytes = std::fs::read(&Path).map_err(|Why| {
-				format!("fact input {Relative}/{File}: {Why}")
-			})?;
+			let Relative_File = format!("{Relative}/{File}");
 
-			Snapshot.Add_Input(&format!("{Relative}/{File}"), &Bytes);
+			Snapshot
+				.Add_Input_File(&Relative_File, &Path)
+				.map_err(|Why| format!("fact input {Relative_File}: {Why}"))?;
 		}
 	}
 
 	Ok(Snapshot)
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Row_Count_Reader;
+
+	fn Count(Text:&str) -> usize {
+		Row_Count_Reader("tables.json", std::io::Cursor::new(Text.as_bytes()))
+	}
+
+	#[test]
+	fn Row_Count_Streams_Array_Elements_Without_Materializing_Rows() {
+		assert_eq!(
+			Row_Count_Reader("meta.json", std::io::Cursor::new(b"[1,2,3]".as_slice())),
+			0
+		);
+
+		assert_eq!(Count("[{\"A\":1},{\"A\":2},{\"A\":3}]"), 3);
+
+		assert_eq!(Count("[]"), 0);
+
+		assert_eq!(Count("{\"A\":1}"), 0);
+
+		assert_eq!(Count("[1,2"), 0);
+
+		assert_eq!(Count("[1,2] trailing"), 0);
+
+		assert_eq!(Count("[[1,2],[3]]"), 2);
+	}
 }
