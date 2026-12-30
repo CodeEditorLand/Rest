@@ -516,3 +516,844 @@ fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
+	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "prune");
+
+	let Store = Root.join("Knowledge.redb");
+
+	let Input_File = Lifecycle_Input(&Root);
+
+	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
+		.expect("create input directory");
+
+	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
+		.expect("write input");
+
+	let Manager = Prune_Manager(&Root);
+
+	let Kind = SidePassCache::Kind::LifecyclePhase;
+
+	let Input0 = Kind.Input_Digest(&Root);
+
+	let Rows0 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 2)];
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows0).expect("write rows");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input0, Some(&Snap), None));
+	}
+
+	let Foreign = Hosted::Cache::Key::Key::Of("other-stage", "keep", "producer", "source")
+		.expect("foreign key");
+
+	Manager.Write(&Foreign, &serde_json::json!({"keep":true}))
+		.expect("write foreign entry");
+
+	let Removed = Hosted::Cache::Key::Key::Of(
+		SidePassCache::Namespace,
+		"removedKind",
+		"producer",
+		"source",
+	)
+	.expect("removed key");
+
+	Manager.Write(&Removed, &serde_json::json!({"bogus":true}))
+		.expect("write removed kind entry");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(&Manager, &Root, &All_Inputs(&Root), Some(&Snap))
+	};
+
+	assert!(Report.Dead >= 1, "removed kind is dead: {Report:?}");
+
+	assert!(Manager.Entries().iter().all(|Entry| {
+		!(Entry.Namespace == SidePassCache::Namespace && Entry.Name == "removedKind")
+	}));
+
+	assert!(Manager.Entries().iter().any(|Entry| {
+		Entry.Namespace == "other-stage" && Entry.Name == "keep"
+	}));
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap)).Is_Hit(),
+			"valid marker survives prune"
+		);
+	}
+
+	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n")
+		.expect("change input");
+
+	let Input1 = Kind.Input_Digest(&Root);
+
+	assert_ne!(Input1, Input0);
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input1.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Dead >= 1, "stale input marker is dead: {Report:?}");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Why(), Why_Rebuilt::Cold, "pruned stale marker is gone");
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+	}
+
+	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 3)];
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("write changed rows");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input1.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Dead >= 1, "stale output marker is dead: {Report:?}");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+	}
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows0).expect("write other rows");
+
+	let Report = SidePassCache::Prune(
+		&Manager,
+		&Root,
+		&Inputs_With(&Root, Kind, Input1.clone()),
+		None,
+	);
+
+	assert_eq!(Report.Dead, 0, "a missing snapshot keeps input-current markers");
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("restore rows");
+
+	let Key = Cache_Key(Kind, &Input1);
+
+	Manager.Write(&Key, &serde_json::json!({"corrupt":true}))
+		.expect("write corrupt payload");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Why(), Why_Rebuilt::Cold);
+	}
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input1.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Dead >= 1, "corrupt marker payload is dead: {Report:?}");
+
+	let Stale = Hosted::Stage::Cache::Marker {
+		Schema:String::from("land.stage-cache/0"),
+
+		Stage:String::from("Rest.Fact.SidePass"),
+
+		Generator:Kind.Generator(),
+
+		Input_Digest:Input1.clone(),
+
+		Configuration_Digest:Kind.Configuration_Digest(),
+
+		Output_Digest:String::new(),
+
+		Outputs:Vec::new(),
+	};
+
+	Manager.Write(&Key, &Stale).expect("write stale schema marker");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input1.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Dead >= 1, "stale owner/schema marker is dead: {Report:?}");
+
+	std::fs::write(Marker_Path(&Manager, Kind, &Input1), b"not a cache entry")
+		.expect("corrupt marker envelope");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input1.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Corrupt_Removed >= 1, "corrupt envelope removed: {Report:?}");
+
+	assert!(!Marker_Path(&Manager, Kind, &Input1).is_file());
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+	}
+
+	assert!(Manager.Entries().iter().any(|Entry| {
+		Entry.Namespace == "other-stage" && Entry.Name == "keep"
+	}));
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
+	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "catalog-prune");
+
+	let Store = Root.join("Knowledge.redb");
+
+	let Extension = Root
+		.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
+
+	std::fs::create_dir_all(&Extension).expect("create extension directory");
+
+	std::fs::write(
+		Extension.join("package.json"),
+		b"{\"name\":\"ext\",\"publisher\":\"pub\",\"version\":\"1.0.0\"}",
+	)
+	.expect("write manifest");
+
+	let Manager = Prune_Manager(&Root);
+
+	let Kind = SidePassCache::Kind::ExtensionCatalog;
+
+	let Input = Kind.Input_Digest(&Root);
+
+	let Row = Extension_Row();
+
+	Store::Interface::Extension::Write(&Store, &[Row.clone()]).expect("write extension");
+
+	let Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			Some(&Surfaces),
+		));
+	}
+
+	let Decision = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+	};
+
+	assert!(Decision.Is_Hit(), "catalog warm probe hits: {:?}", Decision.Why());
+
+	let Digest = Decision
+		.Outputs()
+		.iter()
+		.find(|Each| Each.At == SidePassCache::Catalog_Surfaces_At)
+		.expect("surfaces row")
+		.Digest
+		.clone();
+
+	let Object = Manager.Root().join("objects").join(&Digest);
+
+	assert!(Object.is_file());
+
+	std::fs::write(&Object, b"corrupt").expect("corrupt surfaces object");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Why(), Why_Rebuilt::Output_Missing);
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			Some(&Surfaces),
+		));
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		let Hit = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+
+		assert!(Hit.Is_Hit(), "re-record heals the corrupt object");
+
+		assert_eq!(
+			SidePassCache::Cached_Surfaces(&Manager, Hit.Outputs()),
+			Some(Surfaces.clone())
+		);
+	}
+
+	Store::Interface::Extension::Write(&Store, &[]).expect("clear extensions");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(&Manager, &Root, &All_Inputs(&Root), Some(&Snap))
+	};
+
+	assert!(Report.Dead >= 1, "stale catalog marker is dead: {Report:?}");
+
+	assert!(Report.Objects_Removed >= 1, "orphaned surfaces object swept: {Report:?}");
+
+	assert!(!Object.is_file(), "orphaned cached surfaces object removed");
+
+	Store::Interface::Extension::Write(&Store, &[Row]).expect("restore extensions");
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			Some(&Surfaces),
+		));
+	}
+
+	let Lifecycle = SidePassCache::Kind::LifecyclePhase;
+
+	let Lifecycle_File = Lifecycle_Input(&Root);
+
+	std::fs::create_dir_all(Lifecycle_File.parent().expect("lifecycle parent"))
+		.expect("create lifecycle directory");
+
+	std::fs::write(&Lifecycle_File, b"export enum LifecyclePhase { Starting = 1 }\n")
+		.expect("write lifecycle input");
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
+		.expect("write lifecycle rows");
+
+	let Lifecycle_Input = Lifecycle.Input_Digest(&Root);
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Lifecycle,
+			&Lifecycle_Input,
+			Some(&Snap),
+			None,
+		));
+	}
+
+	let Object2 = {
+		let Snap = Snapshot_Of(&Store);
+
+		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+
+		assert!(Decision.Is_Hit());
+
+		Manager.Root().join("objects").join(
+			Decision
+				.Outputs()
+				.iter()
+				.find(|Each| Each.At == SidePassCache::Catalog_Surfaces_At)
+				.expect("surfaces row")
+				.Digest
+				.clone(),
+		)
+	};
+
+	assert!(Object2.is_file());
+
+	let Report = SidePassCache::Invalidate_Kind(&Manager, Lifecycle);
+
+	assert!(Report.Dead >= 1);
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(!SidePassCache::Probe(&Manager, &Root, Lifecycle, &Lifecycle_Input, Some(&Snap)).Is_Hit());
+
+		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+	}
+
+	assert!(Object2.is_file(), "kind invalidation keeps the other kind's object");
+
+	let Report = SidePassCache::Invalidate(&Manager);
+
+	assert!(Report.Dead >= 1);
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+	}
+
+	assert!(!Object2.is_file(), "invalidate sweeps unreferenced cached object");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
+	let Dir = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "shards");
+
+	let Direct_Root = Dir.join("direct");
+
+	let Sharded_Root = Dir.join("sharded");
+
+	std::fs::create_dir_all(&Direct_Root).expect("direct root");
+
+	std::fs::create_dir_all(&Sharded_Root).expect("sharded root");
+
+	for Root in [&Direct_Root, &Sharded_Root] {
+		let Input_File = Lifecycle_Input(Root);
+
+		std::fs::create_dir_all(Input_File.parent().expect("input parent"))
+			.expect("create input directory");
+
+		std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
+			.expect("write input");
+	}
+
+	let Direct = Direct_Root.join("Knowledge.redb");
+
+	let Sharded = Sharded_Root.join("Knowledge.redb");
+
+	let Rows0 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 2)];
+
+	Store::Upstream::LifecyclePhase::Write(&Direct, &Rows0).expect("direct rows");
+
+	let Shard = Shard::Upstream;
+
+	Store::Shard::Publish::Group::Fn(&Sharded, &[Shard], || {
+		Store::Upstream::LifecyclePhase::Write(&Sharded, &Rows0)
+	})
+	.expect("sharded rows");
+
+	Store::Shard::Seal::All::Fn(&Direct).expect("seal direct");
+
+	Store::Shard::Seal::All::Fn(&Sharded).expect("seal sharded");
+
+	for Each in Store::Shard::All::Fn() {
+		assert_eq!(
+			Store::Shard::Digest::Fn(&Direct, Each).expect("direct digest"),
+			Store::Shard::Digest::Fn(&Sharded, Each).expect("sharded digest")
+		);
+	}
+
+	assert!(Store::Shard::Verify::Fn(&Direct).expect("verify direct").is_empty());
+
+	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify sharded").is_empty());
+
+	assert_eq!(
+		Store::Upstream::LifecyclePhase::Read(&Direct).expect("read direct"),
+		Store::Upstream::LifecyclePhase::Read(&Sharded).expect("read sharded")
+	);
+
+	let Kind = SidePassCache::Kind::LifecyclePhase;
+
+	let Direct_Input = Kind.Input_Digest(&Direct_Root);
+
+	let Sharded_Input = Kind.Input_Digest(&Sharded_Root);
+
+	let Direct_Manager = Manager(&Direct_Root);
+
+	let Sharded_Manager = Manager(&Sharded_Root);
+
+	{
+		let Snap = Snapshot_Of(&Direct);
+
+		assert!(SidePassCache::Record(&Direct_Manager, &Direct_Root, Kind, &Direct_Input, Some(&Snap), None));
+	}
+
+	{
+		let Snap = Snapshot_Of(&Sharded);
+
+		assert!(SidePassCache::Record(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap), None));
+	}
+
+	assert_eq!(Store::Shard::Migrate::Fn(&Direct).expect("migrate"), 0);
+
+	let _ = Store::Derived::Compact::Fn(&Direct).expect("compact");
+
+	Store::Shard::Seal::All::Fn(&Direct).expect("reseal direct");
+
+	assert!(Store::Shard::Verify::Fn(&Direct).expect("verify migrated").is_empty());
+
+	{
+		let Snap = Snapshot_Of(&Direct);
+
+		assert!(
+			SidePassCache::Probe(&Direct_Manager, &Direct_Root, Kind, &Direct_Input, Some(&Snap)).Is_Hit(),
+			"shard migration/compaction preserves the side-pass hit"
+		);
+	}
+
+	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 3)];
+
+	Store::Shard::Publish::Fn(&Sharded, Shard, || {
+		Store::Upstream::LifecyclePhase::Write(&Sharded, &Rows1)
+	})
+	.expect("sharded change");
+
+	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify changed").is_empty());
+
+	{
+		let Snap = Snapshot_Of(&Sharded);
+
+		let Miss = SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap));
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Why(), Why_Rebuilt::Output_Changed);
+	}
+
+	let Report = {
+		let Snap = Snapshot_Of(&Sharded);
+
+		SidePassCache::Prune(
+			&Sharded_Manager,
+			&Sharded_Root,
+			&Inputs_With(&Sharded_Root, Kind, Sharded_Input.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Dead >= 1, "changed shard table evicts stale marker");
+
+	{
+		let Snap = Snapshot_Of(&Sharded);
+
+		let Miss = SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap));
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Why(), Why_Rebuilt::Cold);
+	}
+
+	Store::Shard::Publish::Fn(&Sharded, Shard, || {
+		Store::Upstream::LifecyclePhase::Write(&Sharded, &Rows0)
+	})
+	.expect("sharded restore");
+
+	{
+		let Snap = Snapshot_Of(&Sharded);
+
+		assert!(SidePassCache::Record(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap), None));
+
+		assert!(SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap)).Is_Hit());
+	}
+
+	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify restored").is_empty());
+
+	assert_eq!(
+		Store::Shard::Digest::Fn(&Direct, Shard).expect("direct digest"),
+		Store::Shard::Digest::Fn(&Sharded, Shard).expect("sharded digest")
+	);
+
+	let _ = std::fs::remove_dir_all(&Dir);
+}
+
+#[test]
+fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
+	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "atomic");
+
+	let Store = Root.join("Knowledge.redb");
+
+	let Input_File = Lifecycle_Input(&Root);
+
+	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
+		.expect("create input directory");
+
+	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
+		.expect("write input");
+
+	let Manager = Manager(&Root);
+
+	let Kind = SidePassCache::Kind::LifecyclePhase;
+
+	let Input = Kind.Input_Digest(&Root);
+
+	let Rows0 = vec![Lifecycle_Row("Starting", 1)];
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows0).expect("write rows");
+
+	Store::Shard::Seal::All::Fn(&Store).expect("seal baseline");
+
+	let Digest0 = Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
+		.expect("table digest");
+
+	let Shards0:Vec<String> = Store::Shard::All::Fn()
+		.into_iter()
+		.map(|Each| Store::Shard::Digest::Fn(&Store, Each).expect("shard digest"))
+		.collect();
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+	}
+
+	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 2)];
+
+	let Shard = Shard::Upstream;
+
+	let Shards = [Shard];
+
+	let mut Passes = vec![
+		SidePass::Pass::New("lifecyclePhase", || {
+			Store::Shard::Publish::Fn(&Store, Shard, || {
+				Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+			})
+		}),
+
+		SidePass::Pass::New("failing", || {
+			Err::<usize, String>(String::from("injected failure"))
+		}),
+	];
+
+	let Outcome = SidePass::Publish(&Store, &Shards, &mut Passes);
+
+	assert!(!Outcome.Committed);
+
+	assert!(Outcome.Results.iter().any(|(Name, Result)| {
+		*Name == "failing" && Result.is_err()
+	}));
+
+	assert_eq!(Store::Upstream::LifecyclePhase::Read(&Store).expect("read rows"), Rows0);
+
+	assert_eq!(
+		Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase").expect("table digest"),
+		Digest0
+	);
+
+	let Shards1:Vec<String> = Store::Shard::All::Fn()
+		.into_iter()
+		.map(|Each| Store::Shard::Digest::Fn(&Store, Each).expect("shard digest"))
+		.collect();
+
+	assert_eq!(Shards1, Shards0);
+
+	assert!(Store::Shard::Verify::Fn(&Store).expect("verify").is_empty());
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit(),
+			"failed batch leaves the prior marker valid"
+		);
+	}
+
+	let mut Passes = vec![SidePass::Pass::New("lifecyclePhase", || {
+		Store::Shard::Publish::Fn(&Store, Shard, || {
+			Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		})
+	})];
+
+	let Outcome = SidePass::Publish(&Store, &Shards, &mut Passes);
+
+	assert!(Outcome.Committed, "batch commits: {:?}", Outcome.Error);
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert_eq!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			Why_Rebuilt::Output_Changed
+		);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+
+		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+	}
+
+	assert!(Store::Shard::Verify::Fn(&Store).expect("verify").is_empty());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
+	let Summary = SidePassCache::Summary {
+		Hits:3,
+		Misses:2,
+		Derived:4,
+		Published:1,
+		Pruned:5,
+	};
+
+	assert_eq!(Summary.Line(), "hits=3 misses=2 derived=4 published=1 pruned=5");
+
+	let Counters = SidePassCache::Counters::default();
+
+	assert_eq!(Counters.Snapshot(), None);
+
+	Counters.Record(&Summary);
+
+	assert_eq!(Counters.Snapshot(), Some(Summary));
+
+	Counters.Clear();
+
+	assert_eq!(Counters.Snapshot(), None);
+
+	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "metrics");
+
+	let Store = Root.join("Knowledge.redb");
+
+	let Input_File = Lifecycle_Input(&Root);
+
+	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
+		.expect("create input directory");
+
+	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
+		.expect("write input");
+
+	let Manager = Prune_Manager(&Root);
+
+	let Kind = SidePassCache::Kind::LifecyclePhase;
+
+	let Input = Kind.Input_Digest(&Root);
+
+	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
+		.expect("write rows");
+
+	let Before = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+	}
+
+	{
+		let Snap = Snapshot_Of(&Store);
+
+		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+	}
+
+	let Removed = Hosted::Cache::Key::Key::Of(
+		SidePassCache::Namespace,
+		"removedKind",
+		"producer",
+		"source",
+	)
+	.expect("removed key");
+
+	Manager.Write(&Removed, &serde_json::json!({"bogus":true}))
+		.expect("write removed kind entry");
+
+	let Report = {
+		let Snap = Snapshot_Of(&Store);
+
+		SidePassCache::Prune(
+			&Manager,
+			&Root,
+			&Inputs_With(&Root, Kind, Input.clone()),
+			Some(&Snap),
+		)
+	};
+
+	assert!(Report.Pruned >= 1);
+
+	let After = Hosted::Cache::Metrics::Shared().Snapshot();
+
+	assert!(After.Hits >= Before.Hits + 1);
+
+	assert!(After.Misses >= Before.Misses + 1);
+
+	assert!(After.Writes >= Before.Writes + 1);
+
+	assert!(After.Pruned >= Before.Pruned + Report.Pruned);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+use std::path::{Path, PathBuf};
+
+use Hosted::Stage::Why_Rebuilt;
+
+use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
+
+use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self, Decision};
+
+use Store::Foundation::Family::Snapshot::Type as Snapshot;
+
+use Store::Shard::Enum::Enum as Shard;
+
