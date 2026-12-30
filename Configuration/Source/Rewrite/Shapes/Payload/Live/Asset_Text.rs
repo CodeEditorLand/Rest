@@ -4,10 +4,10 @@
 /// embedded asset.
 pub(crate) fn Fn(Asset:&Asset, Live:Option<&Path>) -> String {
 	if let Some(Dir) = Live {
-		if let Ok(Text) = std::fs::read_to_string(
-			Dir.join("Style").join(format!("{}.css", Asset.Name)),
+		if let Ok(Text) = Hosted::Scan::File::Text(
+			&Dir.join("Style").join(format!("{}.css", Asset.Name)),
 		) {
-			return Text;
+			return Text.to_string();
 		}
 	}
 

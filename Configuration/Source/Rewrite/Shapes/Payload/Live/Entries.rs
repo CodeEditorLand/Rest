@@ -13,9 +13,9 @@ pub fn Fn() -> Vec<Entry> {
 
 			if let Some(Dir) = &Live {
 				if let Ok(Text) =
-					std::fs::read_to_string(Live_Path(Dir, Each.Name))
+					Hosted::Scan::File::Text(&Live_Path(Dir, Each.Name))
 				{
-					Program = Cow::Owned(Text);
+					Program = Cow::Owned(Text.to_string());
 				}
 			}
 
