@@ -162,18 +162,22 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		let Manifest = Directory.join("package.json");
 
-		let File = std::fs::File::open(&Manifest)
-			.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
-
-		let Some(Parsed) = serde_json::from_reader::<_, serde_json::Value>(
-			std::io::BufReader::new(File),
+		let Scanned = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+			"extension-browser-manifest-json",
+			&Manifest,
+			|Text| {
+				serde_json::from_str::<serde_json::Value>(Text)
+					.map_err(|Cause| Cause.to_string())
+			},
 		)
-		.ok()
-		else {
+		.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
+
+		let Ok(Parsed) = Scanned.as_ref() else {
 			continue;
 		};
 
-		let Some(Entry_Text) = R!(Parsed |> Key("browser") |> Texted) else {
+		let Some(Entry_Text) = Parsed.get("browser").and_then(|Each| Each.as_str())
+		else {
 			continue;
 		};
 
@@ -703,7 +707,7 @@ fn Inlined_Javascript_Libs(
 			continue;
 		}
 
-		let Ok(Content) = std::fs::read_to_string(Libs.join(&FileName)) else {
+		let Ok(Content) = Hosted::Scan::File::Text(&Libs.join(&FileName)) else {
 			continue;
 		};
 
@@ -715,12 +719,13 @@ fn Inlined_Javascript_Libs(
 			}
 		}
 
-		Files.push((FileName, Content));
+		Files.push((FileName, Content.to_string()));
 	}
 
 	Files.push((
 		"jquery".to_string(),
-		std::fs::read_to_string(&JQuery)
+		Hosted::Scan::File::Text(&JQuery)
+			.map(|Text| Text.to_string())
 			.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?,
 	));
 

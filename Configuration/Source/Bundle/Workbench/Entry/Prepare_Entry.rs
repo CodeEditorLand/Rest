@@ -47,6 +47,8 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		anyhow!("entry temp write {}: {Cause}", Temp.display())
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Temp);
+
 	Ok((Temp.clone(), Some(Temp)))
 }
 

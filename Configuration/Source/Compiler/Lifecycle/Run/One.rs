@@ -59,7 +59,7 @@ pub fn Fn(
 
 	let Destination = Path::new(Output).join(Relative).with_extension("js");
 
-	let Source = R!(Take_Ok(std::fs::read_to_string(Path), Text, Cause, {
+	let Source = R!(Take_Ok(Hosted::Scan::File::Text(Path), Text, Cause, {
 		return Err(Diagnostic::Struct {
 			File:File.to_string(),
 
@@ -82,7 +82,8 @@ pub fn Fn(
 	let Compiled = Compiler.Compile(File, Source, &Destination);
 
 	#[cfg(feature = "RestReactorBuild")]
-	let Compiled = Compiler.CompileRebased(File, Source, &Destination, &Rebase);
+	let Compiled =
+		Compiler.CompileRebased(File, Source.to_string(), &Destination, &Rebase);
 
 	Compiled.map(|_| ()).map_err(|Cause| {
 		Diagnostic::Struct {

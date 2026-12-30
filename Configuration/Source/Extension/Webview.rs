@@ -504,7 +504,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 		}
 	}
 
-	let Codicon_CSS = std::fs::read_to_string(&Stylesheet)
+	let Codicon_CSS = Hosted::Scan::File::Text(&Stylesheet)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Stylesheet.display()))?;
 
 	let Codicon_Font = std::fs::read(&Font)
@@ -527,7 +527,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 
 	let Diagram = Directory.join("preview-src/shared/diagramStyles.css");
 
-	let Diagram_CSS = std::fs::read_to_string(&Diagram)
+	let Diagram_CSS = Hosted::Scan::File::Text(&Diagram)
 		.map_err(|Cause| anyhow!("read {}: {Cause}", Diagram.display()))?;
 
 	let Diagram_CSS = Inline_Codicon_Import(&Diagram_CSS, &Inlined);

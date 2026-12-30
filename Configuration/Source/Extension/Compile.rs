@@ -817,7 +817,7 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 		return Ok(());
 	}
 
-	let Source = std::fs::read_to_string(&File)?;
+	let Source = Hosted::Scan::File::Text(&File)?;
 
 	if Source.contains({
 		let Eliminated:&str = "LAND_GIT_WORKTREE_RETRY";

@@ -67,19 +67,17 @@ impl Catalog {
 		for Root in &Roots {
 			let Store = Root.join(".pnpm");
 
-			let Ok(Entries) = std::fs::read_dir(&Store) else {
-				continue;
-			};
-
-			let mut Names:Vec<(String, String)> = Vec::new();
-
-			for Entry in Entries.flatten() {
-				let EntryName = Entry.file_name().to_string_lossy().to_string();
-
-				if let Some(Name) = Store_Name(&EntryName) {
-					Names.push((Name, EntryName));
-				}
-			}
+			let mut Names:Vec<(String, String)> = Hosted::Walk::Entries::Fn(&Store)
+				.into_iter()
+				.filter_map(|Entry| {
+					Entry
+						.file_name()
+						.map(|Name| Name.to_string_lossy().to_string())
+				})
+				.filter_map(|EntryName| {
+					Store_Name(&EntryName).map(|Name| (Name, EntryName))
+				})
+				.collect();
 
 			Names.sort();
 

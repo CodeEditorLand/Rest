@@ -16,56 +16,61 @@
 pub fn Fn(Land:&Path) -> Vec<Package> {
 	let mut Out:Vec<Package> = Vec::new();
 
-	let Inputs:Vec<String> =
-		match std::fs::File::open(Land.join("turbo.json")) {
-			Ok(File) => {
-				match serde_json::from_reader::<_, serde_json::Value>(
-					std::io::BufReader::new(File),
-				) {
-					Ok(Value) => {
-						R!(Value
-							|> Key("tasks")
-							|> Child("prepublishOnly")
-							|> Child("inputs")
-							|> Listed)
-						.map(|Each| {
-							Each.iter()
-								.filter_map(|Each| {
-									Each.as_str().map(str::to_string)
-								})
-								.collect()
-						})
-						.unwrap_or_default()
-					},
+	let Inputs:Vec<String> = match Hosted::Scan::File::Parsed::<
+		Result<serde_json::Value, String>,
+	>(
+		"watch-root-turbo-json",
+		&Land.join("turbo.json"),
+		|Text| {
+			serde_json::from_str::<serde_json::Value>(Text)
+				.map_err(|Cause| Cause.to_string())
+		},
+	) {
+		Ok(Scanned) => match Scanned.as_ref() {
+			Ok(Value) => {
+				let Value = Value.clone();
 
-					Err(_) => Vec::new(),
-				}
+				R!(Value
+					|> Key("tasks")
+					|> Child("prepublishOnly")
+					|> Child("inputs")
+					|> Listed)
+				.map(|Each| {
+					Each.iter()
+						.filter_map(|Each| Each.as_str().map(str::to_string))
+						.collect()
+				})
+				.unwrap_or_default()
 			},
 
 			Err(_) => Vec::new(),
-		};
+		},
 
-	let Ok(Entries) = std::fs::read_dir(Land.join("Element")) else {
-		return Out;
+		Err(_) => Vec::new(),
 	};
 
-	for Entry in Entries.flatten() {
-		let Dir = Entry.path();
-
+	for Dir in Hosted::Walk::Entries::Fn(&Land.join("Element")) {
 		if !Dir.is_dir() {
 			continue;
 		}
 
-		let Ok(File) = std::fs::File::open(Dir.join("package.json")) else {
+		let Ok(Scanned) = Hosted::Scan::File::Parsed::<
+			Result<serde_json::Value, String>,
+		>(
+			"watch-root-package-json",
+			&Dir.join("package.json"),
+			|Text| {
+				serde_json::from_str::<serde_json::Value>(Text)
+					.map_err(|Cause| Cause.to_string())
+			},
+		) else {
 			continue;
 		};
 
-		let Ok(Value) =
-			serde_json::from_reader::<_, serde_json::Value>(
-				std::io::BufReader::new(File),
-			)
-		else {
-			continue;
+		let Value = match Scanned.as_ref() {
+			Ok(Value) => Value.clone(),
+
+			Err(_) => continue,
 		};
 
 		let Some(Name) = R!(Value |> Key("name") |> Texted) else {
