@@ -23,7 +23,7 @@ pub fn Fn(Sky:&Path) -> Result<BBTreeMap<String, String>, String> {
 			format!("route catalog not found above {}", Sky.display())
 		})?;
 
-	let Text = std::fs::read_to_string(&Catalog).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&Catalog).map_err(|Cause| {
 		format!("route catalog {}: {Cause}", Catalog.display())
 	})?;
 
