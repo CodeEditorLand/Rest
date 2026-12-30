@@ -115,7 +115,7 @@
 		"find-yarn-workspace-root": "2.0.0",
 		"foundry-local-sdk": "2.5.0",
 		"highlight.js": "11.13.0",
-		"http-proxy-agent": "^9.1.0",
+		"http-proxy-agent": "^9.1.1",
 		"https-proxy-agent": "^9.1.0",
 		"image-size": "~2.4.0",
 		"jschardet": "4.1.0",
