@@ -5,7 +5,8 @@
 //! - `Commit_From(<Staging>, <LandRoot>, <Scanned>, <Skipped>) ->
 //!   Result<Hosted::FactSnapshot::Manifest, String>`: reads every file the
 //!   staged fact generation wrote (except the manifest itself), records its row
-//!   count and SHA-256, records the upstream commit and every side-pass input
+//!   count and SHA-256, records the upstream identity (root, version, commit,
+//!   `src` digest from `Fact::Upstream::Identity`) and every side-pass input
 //!   digest, and returns the manifest. It writes nothing.
 //! - `MUST` record every staged table; the fact pass now stages no JSON table
 //!   (every scanned table, the reflected upstream side passes and the scan
@@ -46,8 +47,9 @@ pub const Generator:&str = "Rest Fact";
 /// Generator version recorded in the manifest.
 pub const Version:&str = "1";
 
-/// Upstream source root relative to the Land root.
-pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
+/// Upstream source root relative to the Land root (pinned default; the active
+/// root is resolved by `Fact::Upstream::Identity`).
+pub const Upstream_Root:&str = crate::Fact::Upstream::Identity::Default_Root;
 
 /// Side-pass inputs outside the scanned source tree, relative to the Land root.
 pub const Inputs:&[&str] = &[
@@ -77,28 +79,6 @@ pub fn Land_Root() -> PathBuf {
 	}
 
 	if Root.as_os_str().is_empty() { PathBuf::from(".") } else { Root }
-}
-
-/// The current upstream commit, or an empty string when git cannot answer.
-pub fn Upstream_Commit(Land_Root:&Path) -> String {
-	let Upstream = Land_Root.join(Upstream_Root);
-
-	let Upstream_Text = Upstream.to_string_lossy().into_owned();
-
-	let Specification = Hosted::Process::Specification::New("git").With_Arguments([
-		"-C",
-		Upstream_Text.as_str(),
-		"rev-parse",
-		"HEAD",
-	]);
-
-	let Cancel = Hosted::Process::Cancellation::New();
-
-	match Hosted::Process::Run::Block(&Specification, &Cancel) {
-		Ok(Outcome) if Outcome.Success => Outcome.Stdout.Text().trim().to_string(),
-
-		_ => String::new(),
-	}
 }
 
 /// Count the rows in one staged table file without materializing any row: the
@@ -194,9 +174,15 @@ pub fn Commit_From(
 ) -> Result<Snapshot, String> {
 	let mut Snapshot = Snapshot::New(Generator, Version);
 
-	Snapshot.Upstream.Root = Upstream_Root.to_string();
+	let Upstream = crate::Fact::Upstream::Identity::Resolve(Land_Root);
 
-	Snapshot.Upstream.Commit = Upstream_Commit(Land_Root);
+	Snapshot.Upstream.Root = Upstream.Root.clone();
+
+	Snapshot.Upstream.Version = Upstream.Version.clone();
+
+	Snapshot.Upstream.Commit = Upstream.Commit.clone();
+
+	Snapshot.Upstream.Digest = Upstream.Digest.clone();
 
 	Snapshot.Upstream.Scanned = Scanned;
 
@@ -224,11 +210,16 @@ pub fn Commit_From(
 	}
 
 	for Relative in Inputs {
-		let Path = Land_Root.join(Relative);
+		let Active = crate::Fact::Upstream::Identity::Input_Relative(
+			Relative,
+			&Upstream.Root,
+		);
+
+		let Path = Land_Root.join(&Active);
 
 		Snapshot
-			.Add_Input_File(*Relative, &Path)
-			.map_err(|Why| format!("fact input {Relative}: {Why}"))?;
+			.Add_Input_File(&Active, &Path)
+			.map_err(|Why| format!("fact input {Active}: {Why}"))?;
 	}
 
 	for Relative in Input_Directories {

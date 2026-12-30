@@ -490,9 +490,11 @@ mod Test {
 
 		assert_eq!(Shipped_IDs, Runtime_IDs);
 
-		// 96 upstream manifests minus 5 product-excluded built-ins minus the
-		// test-only `vscode-test-resolver` (Test disabled) = 90 shipped
-		// upstream built-ins.
+		// 96 upstream manifests minus 5 product-excluded built-ins (the typed
+		// `Exclude::BuiltIn` omissions) minus the test-only
+		// `vscode-test-resolver` (Test disabled) = 90 shipped upstream
+		// built-ins. `microsoft-authentication` ships with its pinned Azure
+		// MSAL closure.
 		assert_eq!(Rows.len(), 96);
 
 		assert_eq!(Shipped_IDs.len(), 90);

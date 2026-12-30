@@ -11,6 +11,9 @@
 //!   appear in `<Text>`.
 //! - `MUST` keep exclusion as data: nothing is deleted by pattern (mechanism:
 //!   both functions only return family rows).
+//! - `BuiltIn::Entries` owns the typed shipping decision for every omitted
+//!   upstream built-in; `Family::Fn` derives the `BuiltIn` family's patterns
+//!   from `BuiltIn::Patterns` so the exclusion and its reason are one table.
 //!
 //! ## Limits
 //!
@@ -33,3 +36,5 @@ pub mod Kind;
 pub mod Path;
 
 pub mod Pattern;
+
+pub mod BuiltIn;

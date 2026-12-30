@@ -57,6 +57,14 @@ import { fileURLToPath } from "node:url";
 
 globalThis._VSCODE_FILE_ROOT = import.meta.dirname + "/out";
 
+/**
+ * The inherited process environment for this standalone server entry. The
+ * entry is embedded as a data URL with no module graph for the generated
+ * Common environment accessors, so this file owns exactly one raw
+ * process-environment read and every consumer calls it at use time.
+ */
+const InheritedEnvironment = () => process.env;
+
 /** Whether one environment value asks for the upstream smoke-test driver. */
 export const Is_Smoke_Test_Driver_Enabled = (Value) => {
 	if (typeof Value !== "string") return false;
@@ -68,7 +76,7 @@ export const Is_Smoke_Test_Driver_Enabled = (Value) => {
 export const Resolve_Server_Arguments = (
 	Arguments = [],
 
-	Environment = process.env,
+	Environment = InheritedEnvironment(),
 ) => {
 	const Next = Array.isArray(Arguments) ? [...Arguments] : [];
 
@@ -133,7 +141,10 @@ export const Serve = async () => {
 		process.argv[0],
 
 		process.argv[1],
-		...Resolve_Server_Arguments(process.argv.slice(2), process.env),
+		...Resolve_Server_Arguments(
+			process.argv.slice(2),
+			InheritedEnvironment(),
+		),
 	];
 
 	await import("./out/server-main.js");

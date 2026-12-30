@@ -11,8 +11,13 @@
 //!   Both register `ISearchService` as a `SearchService` subclass that
 //!   registers `file` and `text` providers on `Schemas.file` calling Mountain's
 //!   `search:findFiles` / `search:findInFiles` through `MountainIPCInvoke`
-//!   (this route has no extension host, so nothing else registers a provider
-//!   and Search returns nothing).
+//!   only when `NativeExtensionHostOwnsSearch()` is false: in native
+//!   extension-host RPC mode (`globalThis.__LAND_EXTHOST_NATIVE_RPC__ === true`)
+//!   the stock node extension host (`NativeExtHostSearch`) registers the
+//!   `file` scheme file/text providers through the stock renderer's
+//!   `MainThreadSearch` customer and the stock search service is the single
+//!   owner; routes without the extension host keep the Mountain fallback
+//!   (nothing else registers a provider there and Search returns nothing).
 //! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
 //!   the compiled `Search/Service.ts` carries; the bare marker text also
 //!   recognises the plain-comment marker an earlier build wrote) and

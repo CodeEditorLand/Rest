@@ -8,7 +8,12 @@
 /// Mountain-backed `SearchService` subclass from `Rewrite/Search/Service.ts`,
 /// and rewrites the browser `searchService.js` with the same compiled shim, so
 /// both registration surfaces share one provider that registers the file and
-/// text providers and forwards cancellation by correlation id. Rest ships no
+/// text providers and forwards cancellation by correlation id. The compiled
+/// shim registers the Mountain provider only when no native extension host
+/// owns search (`NativeExtensionHostOwnsSearch()`); in native
+/// extension-host RPC mode the stock node extension host registers the
+/// `file` scheme providers through the stock renderer's `MainThreadSearch`.
+/// Rest ships no
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::Struct {

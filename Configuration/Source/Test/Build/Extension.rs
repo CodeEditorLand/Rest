@@ -955,7 +955,7 @@ fn Plan(Dependency:&str) -> anyhow::Result<Vec<Plan_Entry>> {
 				.to_string_lossy()
 				.replace('\\', "/");
 
-			if Each.Skip.iter().any(|Prefix| Relative.starts_with(Prefix)) {
+			if Each.Skip.iter().any(|Prefix| Relative.starts_with(*Prefix)) {
 				continue;
 			}
 

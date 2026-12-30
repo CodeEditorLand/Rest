@@ -12,7 +12,7 @@
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
  * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` (Wind's generated channel-event table, including the extension, VFS watcher and terminal property-changed rows) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
  * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls pass VS Code's `[sessionId, requestId, resource, options]` through to Mountain's `file:watch` (which returns a session-scoped `<sessionId>:<requestId>` handle for that shape), and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
- * - `sharedProcessTunnel` has no registry prefix; its `createTunnel`/`startTunnel`/`setAddress`/`setTunnelInUse`/`destroyTunnel` methods map to Mountain's `process:*` tunnel handlers.
+ * - `sharedProcessTunnel` (Electron shared-process tunnel service) has no registry prefix and no Mountain handler: Remote Tunnels and process tunnels are disabled, so the pair falls through to the stub response.
  * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`) and filtered by the `EventListen` argument (a sessionId or handle: payload `sessionId` must equal it, payload `handle` must equal it or start with `<token>:`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
  * - Extension events are reshaped to the workbench's channel shapes: `extensions.onDidInstallExtensions`/`onInstallExtension` read `sky://extensions/installed` and answer `InstallExtensionResult[]`/`InstallExtensionEvent`, while `extensions.onDidUninstallExtension`/`onUninstallExtension` read `sky://extensions/uninstalled` and answer `DidUninstallExtensionEvent`/`UninstallExtensionEvent`.
  * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
@@ -483,21 +483,6 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 // Channel → Tauri routing (binary IPC path)
 // ============================================================================
 
-/** Channel/method pairs whose Mountain handler lives under another prefix. */
-const ChannelFallbacks: Record<string, Record<string, string>> = {
-	sharedProcessTunnel: {
-		createTunnel: "process:createTunnel",
-
-		destroyTunnel: "process:destroyTunnel",
-
-		setAddress: "process:setAddress",
-
-		setTunnelInUse: "process:setTunnelInUse",
-
-		startTunnel: "process:startTunnel",
-	},
-};
-
 /**
  * Map a VS Code ChannelClient `(channel, method)` pair to a Mountain
  * Tauri command name. Returns `null` when the pair should fall through
@@ -512,18 +497,13 @@ const ChannelFallbacks: Record<string, Record<string, string>> = {
  *
  * Route prefixes come from `ResolveRoute` (Wind's `IPC/ChannelRoute.ts`),
  * which derives them from the generated `Channel` registry - the same
- * definition `TauriMainProcessService` uses. `ChannelFallbacks` covers the
- * one shared-process channel the registry does not name.
+ * definition `TauriMainProcessService` uses.
  */
 function MapChannelMethodToTauri(
 	Channel: string,
 
 	Method: string,
 ): string | null {
-	const Fallback = ChannelFallbacks[Channel]?.[Method];
-
-	if (Fallback !== undefined) return Fallback;
-
 	const Prefix = ResolveRoute(Channel);
 
 	if (!Prefix) {

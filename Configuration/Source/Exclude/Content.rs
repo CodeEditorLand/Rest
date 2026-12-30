@@ -18,7 +18,7 @@ pub fn Fn(Text:&str) -> Vec<Exclusion> {
 		.filter(|Each| {
 			match Each.Kind {
 				Kind::Content => {
-					Each.Patterns.iter().any(|Pattern| Text.contains(Pattern))
+					Each.Patterns.iter().any(|Pattern| Text.contains(*Pattern))
 				},
 
 				_ => false,

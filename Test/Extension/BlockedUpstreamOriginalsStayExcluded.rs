@@ -1,9 +1,10 @@
 /// Product exclusions that remain blocked stay excluded from the product tree:
 /// the bundled `copilot` extension whose dependency closure is not installed,
-/// the Microsoft authentication provider whose Azure MSAL closure is absent,
-/// and the upstream test-only extensions (which belong to an opt-in test
-/// build, never the product tree). The restored `github` built-in is no longer
-/// in this set.
+/// the remote `tunnel-forwarding` built-in whose tunnel service, CLI and
+/// GitHub credentials are not shipped, and the upstream test-only extensions
+/// (which belong to an opt-in test build, never the product tree). Every
+/// omission is a typed `Exclude::BuiltIn` decision; the restored `github`
+/// and `microsoft-authentication` built-ins are no longer in this set.
 #[test]
 pub fn Fn() {
 	let Families = LibraryRest::Exclude::Family::Fn();
@@ -15,7 +16,7 @@ pub fn Fn() {
 
 	for Name in [
 		"copilot",
-		"microsoft-authentication",
+		"tunnel-forwarding",
 		"vscode-api-tests",
 		"vscode-colorize-tests",
 		"vscode-colorize-perf-tests",
@@ -27,6 +28,11 @@ pub fn Fn() {
 			"{Name} stays excluded until its dependency/policy blocker is resolved"
 		);
 	}
+
+	assert!(
+		!BuiltIn.Patterns.contains(&"/extensions/microsoft-authentication"),
+		"microsoft-authentication ships with its pinned Azure MSAL closure"
+	);
 
 	// `media-preview` was a stale exclusion: the pinned upstream extensions
 	// tree has no such directory (pdf-preview/mermaid ship their own bundles).

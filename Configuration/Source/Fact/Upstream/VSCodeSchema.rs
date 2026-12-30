@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Store>) -> Result<usize, String>`: derives the VS Code schema model
 //!   through `crate::Schema::Operation::Model_Fn::Fn` from the upstream
-//!   `languageFeatures.ts` and `extHost.api.impl.ts` under the Editor root
-//!   (`crate::Layout::Default::Fn::Fn().Dependency`), parses
+//!   `languageFeatures.ts` and `extHost.api.impl.ts` under the active Editor
+//!   root (`crate::Fact::Upstream::Identity::Resolve_Path`), parses
 //!   `extHost.protocol.ts` through
 //!   `crate::Schema::Inventory::Parse::Protocol::Fn` and
 //!   `crate::Schema::Protocol::Parse::Parse::Fn`, parses `vscode.d.ts` through
@@ -14,9 +14,9 @@
 //!   `Write::Publish`, and emits the typed Mountain compile-time projection
 //!   through `Write::Emit_Mountain`; returns the number of rows published.
 //! - `MUST` compute the Editor root from
-//!   `crate::Layout::Default::Fn::Fn().Dependency`
-//!   (`../../Dependency/Microsoft/Dependency/Editor`), never from a hard-coded
-//!   checkout path (mechanism: `Layout::Default`).
+//!   `crate::Fact::Upstream::Identity::Resolve_Path` (registered
+//!   `LAND_VSCODE_SOURCE` override or the pinned default), never from a
+//!   hard-coded checkout path or a version assumption.
 //! - `MUST` reuse the borrowed parser
 //!   (`crate::Schema::Operation::Model_Fn::Fn`, the Rest parser, not
 //!   `Store::Contract::Schema`) rather than re-deriving the model here

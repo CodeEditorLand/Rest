@@ -297,23 +297,19 @@ pub fn Fn() -> Vec<Exclusion> {
 				"/workbench/contrib/terminalContrib/README.md",
 			],
 		},
-		// The built-ins this product does not ship.
-		//
-		// Ported from Output's `ESBuild/Exclude/BuiltIn.ts`, which is the only
-		// record of the decision: these are product choices, not a mechanical
-		// rule, so each entry is a statement that the product has no use for
-		// that extension. They are path patterns only because the matcher
-		// works on tree paths; the decision they encode is functional, and
-		// once a feature registry exists each line becomes a feature id whose
-		// files are computed instead of listed.
+		// The built-ins this product does not ship. Each omission is a typed
+		// product decision in `Exclude::BuiltIn::Entries` (directory, decision,
+		// capability, reason); this family's patterns are `BuiltIn::Patterns`,
+		// emitted from that one table, so the copy filter, extension catalog,
+		// package placement and product proposal grants all follow the
+		// decisions instead of a second list.
 		//
 		// Restored feature extensions (no longer excluded): `ipynb` (the
 		// notebook serializer), `markdown-math` (the KaTeX notebook
 		// renderer), `notebook-renderers` was never excluded, the
 		// webview/custom-editor built-ins `simple-browser`, `merge-conflict`
-		// and `search-result`, `vscode-test-resolver` (the built-in `test`
-		// remote-authority resolver), the dep-free task detectors `grunt`
-		// and `jake`, `php-language-features` (its runtime dependency
+		// and `search-result`, the dep-free task detectors `grunt` and
+		// `jake`, `php-language-features` (its runtime dependency
 		// `which@2.0.2` is installed under Element/Rest/node_modules),
 		// `npm` (its runtime closure `find-up@5.0.0`,
 		// `find-yarn-workspace-root@2.0.0`, `minimatch@5.1.9`,
@@ -323,7 +319,14 @@ pub fn Fn() -> Vec<Exclusion> {
 		// Extension::Packages), `github-authentication` (its runtime
 		// closure `@vscode/extension-telemetry@0.9.9` and
 		// `vscode-tas-client@0.3.3` is installed under
-		// Element/Rest/node_modules) and `github` (the upstream
+		// Element/Rest/node_modules), `microsoft-authentication` (the
+		// Azure MSAL closure `@azure/ms-rest-azure-env@2.0.0`,
+		// `@azure/msal-node@5.4.3`, `@azure/msal-node-extensions@5.3.2`
+		// and `@azure/msal-node-runtime@0.20.1` is pinned in
+		// Element/Rest/package.json with the upstream keytar package mock
+		// override, and the installed `@vscode/extension-telemetry@0.9.9`
+		// / `vscode-tas-client@0.3.3` serve its default-export telemetry
+		// and tas clients) and `github` (the upstream
 		// `"type": "module"` ESM built-in: its `out/` tree stays ESM for
 		// `import.meta.url`/`createRequire`, the host supplies
 		// `@vscode/internal-github`, and `Extension::Packages` writes a
@@ -334,25 +337,16 @@ pub fn Fn() -> Vec<Exclusion> {
 		// `Extension::Browser`, and their notebook renderer and preview
 		// scripts by `Extension::Webview`.
 		//
-		// Real blockers for the remaining omissions: `copilot` is a bundled
-		// `dist/` build with its own esbuild pipeline and is not shipped;
-		// `microsoft-authentication` needs the Azure MSAL closure
-		// (@azure/msal-node, msal-node-extensions, msal-node-runtime,
-		// ms-rest-azure-env) plus its native runtime/keytar mock that is not
-		// installed; `vscode-api-tests`, `vscode-colorize-tests` and
-		// `vscode-colorize-perf-tests` are upstream test extensions.
+		// `vscode-test-resolver` is not a product-tree omission: it is staged
+		// but withheld from the product inventory by
+		// `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions` until the
+		// `Test` switch admits it (matching upstream's `excludedExtensions`).
 		Exclusion {
 			Identity:"BuiltIn",
 
 			Kind:Kind::Path,
 
-			Patterns:&[
-				"/extensions/microsoft-authentication",
-				"/extensions/vscode-api-tests",
-				"/extensions/vscode-colorize-tests",
-				"/extensions/vscode-colorize-perf-tests",
-				"/extensions/copilot",
-			],
+			Patterns:crate::Exclude::BuiltIn::Patterns,
 		},
 		Exclusion {
 			Identity:"Bootstrap",
@@ -537,6 +531,7 @@ mod Tests {
 			"/extensions/php-language-features",
 			"/extensions/github-authentication",
 			"/extensions/github",
+			"/extensions/microsoft-authentication",
 			"/extensions/npm",
 		] {
 			assert!(
@@ -547,7 +542,7 @@ mod Tests {
 
 		for Omitted in [
 			"/extensions/copilot",
-			"/extensions/microsoft-authentication",
+			"/extensions/tunnel-forwarding",
 			"/extensions/vscode-api-tests",
 			"/extensions/vscode-colorize-tests",
 			"/extensions/vscode-colorize-perf-tests",

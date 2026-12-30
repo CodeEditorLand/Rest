@@ -16,7 +16,16 @@
  * - Registers `ISearchService` as `MountainSearchService`, a `SearchService`
  *   subclass that registers `file` and `text` providers on `Schemas.file`
  *   calling Mountain's `search:findFiles` / `search:findInFiles` through
- *   `MountainIPCInvoke`.
+ *   `MountainIPCInvoke`, but only when no native extension host owns search.
+ * - `NativeExtensionHostOwnsSearch()` reads
+ *   `globalThis.__LAND_EXTHOST_NATIVE_RPC__ === true` (Wind sets it when the
+ *   Cocoon-backed extension-host port is installed). In that native mode the
+ *   stock node extension host (`NativeExtHostSearch`) registers the `file`
+ *   scheme file/text providers through the stock renderer's
+ *   `MainThreadSearch` customer, so the Mountain provider is not registered
+ *   and the stock search service is the single owner; routes without the
+ *   extension host keep the Mountain fallback and the `TierSearch=Mountain`
+ *   IPC handlers.
  * - Maps Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
  *   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
  *   `TextSearchMatch` (`rangeLocations` with 1-based columns), maps the
@@ -470,6 +479,13 @@ const LandSearchProvider = {
 	},
 };
 
+/** Whether the stock Cocoon extension host owns the workbench search service. */
+const NativeExtensionHostOwnsSearch = () => {
+	const Host = globalThis;
+
+	return Host.__LAND_EXTHOST_NATIVE_RPC__ === true;
+};
+
 let MountainSearchService = class MountainSearchService extends SearchService {
 	constructor(
 		modelService,
@@ -502,21 +518,28 @@ let MountainSearchService = class MountainSearchService extends SearchService {
 			uriIdentityService,
 		);
 
-		this.registerSearchResultProvider(
-			Schemas.file,
+		// Native extension-host RPC: the stock node extension host registers the
+		// `file` scheme file/text providers through `MainThreadSearch`
+		// (`$enableExtensionHostSearch` -> `NativeExtHostSearch`), so the stock
+		// search service is the single owner. The Mountain provider stays the
+		// fallback for routes without the Cocoon extension host.
+		if (!NativeExtensionHostOwnsSearch()) {
+			this.registerSearchResultProvider(
+				Schemas.file,
 
-			SearchProviderType.text,
+				SearchProviderType.text,
 
-			LandSearchProvider,
-		);
+				LandSearchProvider,
+			);
 
-		this.registerSearchResultProvider(
-			Schemas.file,
+			this.registerSearchResultProvider(
+				Schemas.file,
 
-			SearchProviderType.file,
+				SearchProviderType.file,
 
-			LandSearchProvider,
-		);
+				LandSearchProvider,
+			);
+		}
 	}
 };
 

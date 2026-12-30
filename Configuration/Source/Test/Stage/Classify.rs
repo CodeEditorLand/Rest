@@ -384,7 +384,7 @@ fn Has_Fixture_Reference(Source:&str) -> bool {
 		"__dirname",
 	]
 	.iter()
-	.any(|Each| Source.contains(Each))
+	.any(|Each| Source.contains(*Each))
 }
 
 use Syntactic::TypeScript::{

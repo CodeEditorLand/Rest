@@ -13,5 +13,5 @@
 pub(super) fn Fn(Name:&str) -> bool {
 	["State", "Phase", "Kind", "Reason", "Mode", "Constants"]
 		.iter()
-		.any(|Suffix| Name.ends_with(Suffix))
+		.any(|Suffix| Name.ends_with(*Suffix))
 }

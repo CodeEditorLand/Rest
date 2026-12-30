@@ -610,7 +610,22 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 	}
 
 	match Source.Kind {
-		Source_Kind::File | Source_Kind::Directory => Path_Matches(File, Value),
+		Source_Kind::File | Source_Kind::Directory => {
+			if Path_Matches(File, Value) {
+				return true;
+			}
+
+			let Root = crate::Fact::Upstream::Identity::Configured_Root();
+
+			if Root != crate::Fact::Upstream::Identity::Default_Root {
+				let Remapped =
+					crate::Fact::Upstream::Identity::Input_Relative(Value, &Root);
+
+				return Path_Matches(File, &Remapped);
+			}
+
+			false
+		},
 
 		Source_Kind::Suffix => File.ends_with(Value),
 
@@ -619,11 +634,35 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 
 			let Entry:Vec<&str> = File.split('/').collect();
 
-			Hosted::Glob::Match_Segments::Fn(&Pattern, &Entry)
+			if Hosted::Glob::Match_Segments::Fn(&Pattern, &Entry) {
+				return true;
+			}
+
+			let Root = crate::Fact::Upstream::Identity::Configured_Root();
+
+			if Root != crate::Fact::Upstream::Identity::Default_Root {
+				let Remapped =
+					crate::Fact::Upstream::Identity::Input_Relative(Value, &Root);
+
+				let Pattern:Vec<&str> = Remapped.split('/').collect();
+
+				return Hosted::Glob::Match_Segments::Fn(&Pattern, &Entry);
+			}
+
+			false
 		},
 
 		Source_Kind::Scan => {
-			match File.strip_prefix(&format!("{Value}/")) {
+			let Root = crate::Fact::Upstream::Identity::Configured_Root();
+
+			let Default_Prefix = format!("{Value}/");
+
+			let Active_Prefix = format!("{Root}/src/");
+
+			match File
+				.strip_prefix(&Default_Prefix)
+				.or_else(|| File.strip_prefix(&Active_Prefix))
+			{
 				Some(Relative) => {
 					crate::Fact::Scan::File::Is_Candidate::Fn(Relative)
 				},

@@ -99,9 +99,11 @@ Check(
 	"disable policy witnesses neither auth nor sync nor update modules",
 	() => {
 		const Witness = new Set(
-			ReadJSON(
-				"Element/Rest/Configuration/DisablePolicy.json",
-			).Witness.map((Each) => Each.Module),
+			[
+				...Read(
+					"Element/Rest/Configuration/Source/Disable/Policy.rs",
+				).matchAll(/Module:"([^"]+)"/g),
+			].map((Each) => Each[1]),
 		);
 		for (const Module of [
 			"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",
@@ -243,16 +245,24 @@ if (Compiled) {
 	Skip("compiled GitHub auth checks", "Rest target tree is absent");
 }
 
-// --- Microsoft authentication blocker --------------------------------------
+// --- Microsoft authentication, Copilot and test-extension decisions --------
 
 const MicrosoftManifest = ReadJSON(
 	"Dependency/Microsoft/Dependency/Editor/extensions/microsoft-authentication/package.json",
 );
+const CopilotManifest = ReadJSON(
+	"Dependency/Microsoft/Dependency/Editor/extensions/copilot/package.json",
+);
 const RestManifest = ReadJSON("Element/Rest/package.json");
+const BuiltInDecisions = Read(
+	"Element/Rest/Configuration/Source/Exclude/BuiltIn.rs",
+);
+const TestOnlyPolicy = Read(
+	"Element/Common/Configuration/Source/Domain/Probe/Extensions/ExtensionScan/Deny/TestOnlyExtensions.rs",
+);
 const AzureDependencies = Object.keys(MicrosoftManifest.dependencies)
 	.filter((Name) => Name.startsWith("@azure/"))
 	.sort();
-const RestFamily = Read("Element/Rest/Configuration/Source/Exclude/Family.rs");
 if (
 	!AzureDependencies.every((Name) =>
 		Exists(`Element/Rest/node_modules/${Name}/package.json`),
@@ -274,8 +284,13 @@ if (
 				);
 			}
 			assert.match(
-				RestFamily,
-				/"\/extensions\/microsoft-authentication"/,
+				BuiltInDecisions,
+				/"microsoft-authentication",\s*Decision::Blocked\s*\{[\s\S]*?@azure\/msal-node/,
+				"microsoft-authentication must carry a typed Blocked decision naming the Azure MSAL closure",
+			);
+			assert.ok(
+				!("vscode.microsoft-authentication" in Product.extensionEnabledApiProposals),
+				"product.json must not grant proposals to the unshipped Microsoft auth extension",
 			);
 			assert.match(
 				MicrosoftManifest.dependencies["vscode-tas-client"],
@@ -302,6 +317,70 @@ if (
 } else {
 	Skip("Microsoft auth exclusion check", "Azure closure is installed");
 }
+
+Check("copilot stays an unshipped proprietary bundled build", () => {
+	assert.equal(CopilotManifest.name, "copilot-chat");
+	assert.match(
+		BuiltInDecisions,
+		/"copilot",\s*Decision::Proprietary/,
+		"copilot must carry a typed Proprietary decision",
+	);
+	assert.equal(
+		Product.defaultChatAgent,
+		undefined,
+		"product.json must not advertise a default chat agent without a shipped chat extension",
+	);
+	assert.ok(
+		!("github.copilot-chat" in Product.extensionEnabledApiProposals),
+		"product.json must not grant proposals to the unshipped copilot extension",
+	);
+});
+
+Check("the three upstream test extensions are test-only and unshipped", () => {
+	for (const Name of [
+		"vscode-api-tests",
+		"vscode-colorize-tests",
+		"vscode-colorize-perf-tests",
+	]) {
+		assert.match(
+			BuiltInDecisions,
+			new RegExp(`"${Name}",\\s*Decision::TestOnly`),
+			`${Name} must carry a typed TestOnly decision`,
+		);
+		assert.ok(
+			!(`vscode.${Name}` in Product.extensionEnabledApiProposals),
+			`product.json must not grant proposals to ${Name}`,
+		);
+	}
+	assert.ok(
+		Product.extensionEnabledApiProposals["vscode.vscode-test-resolver"],
+		"the staged test resolver keeps its grant so the Test switch can admit it",
+	);
+});
+
+Check("test-only policy names pinned upstream test directories only", () => {
+	for (const Name of [
+		"vscode-api-tests",
+		"vscode-test-resolver",
+		"vscode-colorize-tests",
+		"vscode-colorize-perf-tests",
+	]) {
+		assert.ok(
+			TestOnlyPolicy.includes(`"${Name}"`),
+			`TestOnlyExtensions must name ${Name}`,
+		);
+		assert.ok(
+			Exists(
+				`Dependency/Microsoft/Dependency/Editor/extensions/${Name}/package.json`,
+			),
+			`${Name} must be a pinned upstream extension directory`,
+		);
+	}
+	assert.ok(
+		!TestOnlyPolicy.includes("vscode-notebook-tests"),
+		"TestOnlyExtensions must not name an absent upstream directory",
+	);
+});
 
 // --- Settings sync: honest no-provider answers, no fake success ------------
 

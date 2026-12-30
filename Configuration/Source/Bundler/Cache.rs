@@ -992,6 +992,8 @@ impl Archive {
 			}
 		}
 
+		drop(Expected);
+
 		Some(Self { Dependencies, Outputs, Files })
 	}
 }

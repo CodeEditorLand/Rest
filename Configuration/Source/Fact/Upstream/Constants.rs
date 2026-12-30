@@ -40,7 +40,7 @@ pub mod Template;
 /// Collect the requested constants of the pointer entry matching `Relative`.
 pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 	let Some((Suffix, Symbols)) =
-		Pointers::Const.iter().find(|(Suffix, _)| Relative.ends_with(Suffix))
+		Pointers::Const.iter().find(|(Suffix, _)| Relative.ends_with(*Suffix))
 	else {
 		return Vec::new();
 	};

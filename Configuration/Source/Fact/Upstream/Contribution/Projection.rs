@@ -922,6 +922,8 @@ pub fn Derive(
 		}
 	}
 
+	drop(Known_Commands);
+
 	let mut Model = Model {
 		Schema:String::from(Schema),
 

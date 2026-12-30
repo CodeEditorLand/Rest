@@ -79,7 +79,7 @@ fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 
 		let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
-		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(Each))
+		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(*Each))
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()
 		{
 			continue;

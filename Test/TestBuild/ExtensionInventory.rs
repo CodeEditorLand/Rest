@@ -138,7 +138,7 @@ pub fn Fn() {
 				.map(|Each| Each.to_string_lossy().replace('\\', "/"))
 				.unwrap_or_default();
 
-			if Compile.Skip.iter().any(|Prefix| Relative.starts_with(Prefix)) {
+			if Compile.Skip.iter().any(|Prefix| Relative.starts_with(*Prefix)) {
 				continue;
 			}
 

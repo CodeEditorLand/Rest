@@ -25,8 +25,9 @@
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
 //!   family constructors), and pin the switched exact domains.
-//! - `MUST` reflect the generated 694 claim rows, with 690 `Exact` rows and 314
-//!   `MainThread` rows.
+//! - `MUST` reflect the generated 426 claim rows, with 422 `Exact` rows and 46
+//!   `MainThread` rows (44 language-feature support arms plus
+//!   `cancelExtensionTestRun` and `startAISettingsSearch`).
 //!
 //! ## Limits
 //!

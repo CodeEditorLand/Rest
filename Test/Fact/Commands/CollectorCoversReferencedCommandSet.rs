@@ -45,7 +45,7 @@ pub fn Fn() {
 	let mut Found:BBTreeSet<String> = BBTreeSet::new();
 
 	for (_, Relative, Text) in &Sources {
-		if !Markers.iter().any(|Marker| Text.contains(Marker)) {
+		if !Markers.iter().any(|Marker| Text.contains(*Marker)) {
 			continue;
 		}
 

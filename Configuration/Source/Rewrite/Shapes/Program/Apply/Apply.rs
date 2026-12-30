@@ -8,7 +8,7 @@ pub fn Fn(
 
 	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::Struct>,
 ) -> Option<Effect> {
-	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(Suffix))?;
+	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(*Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
 

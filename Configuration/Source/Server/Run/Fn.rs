@@ -837,7 +837,7 @@ fn Is_Test_Module(Name:&str) -> bool {
 		".integrationTest.cjs",
 	]
 	.iter()
-	.any(|Suffix| Base.ends_with(Suffix))
+	.any(|Suffix| Base.ends_with(*Suffix))
 }
 
 #[cfg(test)]

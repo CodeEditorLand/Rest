@@ -10,6 +10,10 @@
 //!   boundaries.
 //! - The upstream browser worker extension host modules stay outside every
 //!   exclusion family (`WorkerHostStaysShipped`).
+//! - `BuiltIn`: every omitted upstream built-in has one typed decision
+//!   (directory, decision, capability, reason); the `BuiltIn` exclusion family
+//!   is derived from it and the test-only decisions match
+//!   `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions`.
 //! - `MUST NOT` let `Exclude::Path` answer for a `Kind::Content` family
 //!   (mechanism: `ContentFamilyNeedsText` asserts the returned kinds).
 //! - `MUST NOT` match a suffix without a segment boundary (mechanism:
@@ -40,6 +44,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Exclude/BuiltIn.rs"]
+pub mod BuiltIn;
 #[path = "Exclude/Content.rs"]
 pub mod Content;
 #[path = "Exclude/Family.rs"]

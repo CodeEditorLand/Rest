@@ -133,7 +133,7 @@ pub fn Fn(
 
 			if Exclude
 				.iter()
-				.any(|Fragment| !Fragment.is_empty() && Text.contains(Fragment))
+				.any(|Fragment| !Fragment.is_empty() && Text.contains(*Fragment))
 			{
 				continue;
 			}
@@ -415,7 +415,7 @@ fn Is_Integration_Test(Name:&str) -> bool {
 fn Is_Script_Test(Name:&str) -> bool {
 	[".test.js", ".test.jsx", ".test.mjs", ".test.cjs"]
 		.iter()
-		.any(|Suffix| Name.ends_with(Suffix))
+		.any(|Suffix| Name.ends_with(*Suffix))
 }
 
 /// The module id of a JavaScript test path (its extension stripped).

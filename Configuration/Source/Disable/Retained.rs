@@ -6,17 +6,16 @@
 //!   would remove service registrations that retained contributions inject.
 //! - `MUST` be the one predicate `Server::Product::Resolve` filters both the
 //!   declared witness and store `Disable` rows through.
-//! - `MUST` read the same `Configuration/DisablePolicy.json` as
-//!   `Disable::Witness::Fn`, so the witness selections and the retained rule
-//!   cannot drift apart.
+//! - `MUST` read the same `Disable::Policy` as `Disable::Witness::Fn`, so the
+//!   witness selections and the retained rule cannot drift apart.
 //!
 //! ## Limits
 //!
 //! - The rule is the `DisabledImpact` finding, not a general reachability
 //!   analysis: only the issue contribution modules are withheld today. The
-//!   authored suffixes live in `DisablePolicy.json` `Retained`; deriving that
-//!   list directly from Maintain's `DisabledImpact` is deferred because Rest
-//!   cannot depend on Maintain.
+//!   authored suffixes live in `Disable::Policy::Retained`; deriving that list
+//!   directly from Maintain's `DisabledImpact` is deferred because Rest cannot
+//!   depend on Maintain.
 
 /// Whether a whole-module disable would remove workbench service registrations
 /// that retained contributions inject.
@@ -42,36 +41,11 @@ pub fn Fn(Selection:&Selection) -> bool {
 	// store modules are `workbench/...` paths without one; compare on the
 	// normalised suffix and require a segment boundary so a longer module name
 	// ending in the same text is not withheld by accident.
-	Policy().iter().any(|Each| {
+	Policy::Retained.iter().any(|Each| {
 		let Suffix = Each.trim_start_matches('/');
 
 		Module == Suffix || Module.ends_with(&format!("/{Suffix}"))
 	})
 }
 
-/// The retained module suffixes from the one disable policy file.
-fn Policy() -> &'static [String] {
-	static CACHED:OnceLock<Vec<String>> = OnceLock::new();
-
-	CACHED.get_or_init(|| {
-		{
-			let Eliminated:serde_json::Value =
-				serde_json::from_str(include_str!("../../DisablePolicy.json"))
-					.expect("Configuration/DisablePolicy.json is valid JSON");
-
-			Eliminated
-		}
-		.get("Retained")
-		.and_then(serde_json::Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter_map(|Row| Row.as_str().map(str::to_string))
-				.collect()
-		})
-		.unwrap_or_default()
-	})
-}
-
-use std::sync::OnceLock;
-
-use super::Selection::Struct as Selection;
+use super::{Policy, Selection::Struct as Selection};

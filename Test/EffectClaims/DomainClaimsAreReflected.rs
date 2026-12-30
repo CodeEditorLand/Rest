@@ -14,18 +14,37 @@ pub fn Fn() {
 	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
 		.expect("the effect claim table is reflected");
 
-	assert_eq!(Rows.len(), 694, "effect claim rows");
+	assert_eq!(Rows.len(), 426, "effect claim rows");
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Exact").count(),
-		690,
+		422,
 		"exact effect claims"
 	);
 
-	assert_eq!(
-		Rows.iter().filter(|Each| Each.Domain == "MainThread").count(),
-		314,
-		"MainThread effect claims"
+	let MainThread:Vec<&str> = Rows
+		.iter()
+		.filter(|Each| Each.Domain == "MainThread")
+		.map(|Each| Each.Method.as_str())
+		.collect();
+
+	assert_eq!(MainThread.len(), 46, "MainThread effect claims");
+
+	assert!(
+		MainThread.contains(&"cancelExtensionTestRun")
+			&& MainThread.contains(&"startAISettingsSearch")
+			&& MainThread.contains(&"provideHover")
+			&& MainThread.contains(&"prepareRename"),
+		"the two live family arms and the language-feature support arms stay claimed: {MainThread:?}"
+	);
+
+	assert!(
+		!MainThread.contains(&"runTests")
+			&& !MainThread.contains(&"registerChatSessionContentProvider")
+			&& !MainThread.contains(&"tryOpenNotebook")
+			&& !MainThread.contains(&"setTunnelProvider")
+			&& !MainThread.contains(&"tryInsertSnippet"),
+		"refused MainThread family arms are pruned from the claim table: {MainThread:?}"
 	);
 
 	let Clipboard:Vec<&str> = Rows

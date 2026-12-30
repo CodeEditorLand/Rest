@@ -169,24 +169,18 @@
  *   `ICommentController` per Mountain controller and feeds
  *   `updateComments`/`updateCommentingRanges`/`setCurrentCommentThread` so the
  *   workbench Comments viewlet paints Mountain thread state.
- * - `Tunnel`/`TunnelService` expose `ITunnelService` from
- *   `vs/platform/tunnel/common/tunnel.js` so Sky's
- *   `InstallTunnelForwarding` bridge can register the extension tunnel
- *   provider on the live workbench tunnel service when Mountain emits
- *   `sky://tunnel/provider-changed`; the provider's `forwardPort` routes
- *   through `cocoon:request` `tunnel.forwardPort` and its `dispose` sends
- *   `ExtHostTunnelService$closeTunnel`. The key resolves to null when the
- *   profile registers no tunnel service; the bridge then stays dormant.
  * - `ChatAgent`/`ChatAgentService` expose `IChatAgentService` from
- *   `vs/workbench/contrib/chat/common/participants/chatAgents.js` so Sky's
- *   `InstallChatAgents` bridge can register the upstream `IChatAgent`
- *   implementation for each extension chat participant Mountain announces on
- *   `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` and
- *   dispose it on unregister; `Chat`/`ChatService` expose `IChatService` from
- *   `vs/workbench/contrib/chat/common/chatService/chatService.js` so the
- *   bridge can resolve inline-reference anchors on the response model when
- *   Mountain emits `sky://chat/anchor-resolve`. The keys resolve to null when
- *   the chat contribution is not loaded; the bridge then stays dormant.
+ *   `vs/workbench/contrib/chat/common/participants/chatAgents.js` and
+ *   `Chat`/`ChatService` expose `IChatService` from
+ *   `vs/workbench/contrib/chat/common/chatService/chatService.js`. Chat and
+ *   language models are owned by the stock renderer: Cocoon raw-relays
+ *   `MainThreadChatAgents2` and `MainThreadLanguageModels` frames to the
+ *   stock workbench customers (`api/browser/mainThreadChatAgents2.ts` and
+ *   `mainThreadLanguageModels.ts`), which own participant registration and
+ *   inline-reference anchors directly. No Sky `InstallChatAgents` bridge
+ *   exists and Mountain emits no `sky://chat/*` events; the keys stay exposed
+ *   for tests and inspection and resolve to null when the chat contribution
+ *   is not loaded.
  * - `OnWorkbenchReady(Workbench)`: stashes `__CEL_WORKBENCH__` and dispatches
  *   `cel:workbench-ready` on `window`.
  * - Imported by the three workbench-creating modules (`web.main.js` and
@@ -272,8 +266,6 @@ import { Registry } from "../../platform/registry/common/platform.js";
 import { IStorageService } from "../../platform/storage/common/storage.js";
 
 import { IThemeService } from "../../platform/theme/common/themeService.js";
-
-import { ITunnelService } from "../../platform/tunnel/common/tunnel.js";
 
 import { IUndoRedoService } from "../../platform/undoRedo/common/undoRedo.js";
 
@@ -399,6 +391,8 @@ import { IWorkbenchThemeService } from "../services/themes/common/workbenchTheme
 import { ITitleService } from "../services/title/browser/titleService.js";
 
 import { IViewsService } from "../services/views/common/viewsService.js";
+
+import { IWorkingCopyService } from "../services/workingCopy/common/workingCopyService.js";
 
 const ViewsRegistryID = "workbench.registry.view";
 
@@ -733,10 +727,9 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			Commands: Resolve(InstantiationService, ICommandService),
 
-			// `IChatAgentService` - Sky's `InstallChatAgents` bridge registers
-			// the upstream `IChatAgent` implementation for each extension chat
-			// participant Mountain announces on `sky://chat/agent-*`, so the
-			// workbench chat view lists and invokes the real ext-host agent.
+			// `IChatAgentService` - exposed for tests and inspection; the stock
+			// renderer's `MainThreadChatAgents2` owns participant registration
+			// over Cocoon's raw-relayed ext-host frames (no Sky chat bridge).
 			// `ChatAgent` is the short alias for the same instance.
 			ChatAgent: Resolve(InstantiationService, IChatAgentService),
 
@@ -746,11 +739,10 @@ export const ExposeAccessor = (InstantiationService) => {
 				IChatAgentService,
 			),
 
-			// `IChatService` - Sky's `InstallChatAgents` bridge resolves
-			// inline-reference anchors on the active response model
-			// (`getSession(resource).getRequests()...response.resolveInlineReference`)
-			// when Mountain emits `sky://chat/anchor-resolve`, mirroring
-			// upstream `MainThreadChatAgents2.$handleAnchorResolve`.
+			// `IChatService` - exposed for tests and inspection; the stock
+			// renderer's `MainThreadChatAgents2.$handleAnchorResolve` resolves
+			// inline-reference anchors on the active response model directly
+			// (no Sky chat bridge or `sky://chat/anchor-resolve` event).
 			Chat: Resolve(InstantiationService, IChatService),
 
 			ChatService: Resolve(InstantiationService, IChatService),
@@ -1157,15 +1149,6 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			ToDisposable: toDisposable,
 
-			// `ITunnelService` - Sky's `InstallTunnelForwarding` bridge mirrors
-			// Mountain's active extension tunnel provider onto this service
-			// (`setTunnelProvider`/`setTunnelFeatures`) so the Ports view and
-			// forwarded-port commands use the real workbench tunnel service;
-			// `TunnelService` is the canonical alias for the same instance.
-			Tunnel: Resolve(InstantiationService, ITunnelService),
-
-			TunnelService: Resolve(InstantiationService, ITunnelService),
-
 			TreeViewByViewID: (ViewID) => {
 				try {
 					return (
@@ -1231,6 +1214,12 @@ export const ExposeAccessor = (InstantiationService) => {
 
 				IWorkbenchThemeService,
 			),
+
+			// `IWorkingCopyService` - Sky's custom-editor working-copy model
+			// registers itself so the stock `WorkingCopyBackupTracker` schedules
+			// custom-document backups and `IWorkingCopyBackupService` persists
+			// their meta across hot exit.
+			WorkingCopy: Resolve(InstantiationService, IWorkingCopyService),
 
 			Workspace: Resolve(InstantiationService, IWorkspaceContextService),
 

@@ -3,13 +3,17 @@
 //
 //   - Rest-owned workbench CSS asset: getting-started level-label contrast and
 //     Dark 2026 prominent status bar contrast (scoped override)
-//   - Sky runtime shim `InstallAccessibility`: progressbar role/name/valuetext,
-//     getting-started list item wrapping, editor-tab action tab stops and the
-//     Tab/focusout keyboard bridge
-//   - wiring of the Sky shim through InstallSkyBridge
+//   - platform/stock accessibility handling: Mountain's OS screen-reader probe
+//     (`SandboxAccessibilitySupport`) is published in the sandbox
+//     configuration, Wind adopts the boolean `accessibilitySupport` into the
+//     configuration the stock workbench `AccessibilityService` reads, and Sky
+//     keeps the renderer-local DOM gap filler for pinned upstream 1.152 gaps
+//     with its progressbar accessible name derived from stock-localized DOM
+//     text (no hardcoded English label)
 //
 // Upstream VS Code stays stock; this test reads only Land-owned assets/sources
-// plus the stock theme JSON needed to prove the contrast arithmetic.
+// plus the stock theme JSON needed to prove the contrast arithmetic and the
+// stock accessibility service that consumes the platform signal.
 //
 // Run: node Element/Rest/Test/Accessibility/upstream-accessibility-parity.selftest.mjs
 
@@ -353,16 +357,32 @@ check(
 	},
 );
 
-// --- Sky runtime accessibility shim -------------------------------------------
+// --- Platform/stock accessibility handling -----------------------------------
+
+const skyBridge = readText(
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+);
+const windConfiguration = readText(
+	"Element/Wind/Source/Function/Install/Function/ResolveConfiguration.ts",
+);
+const mountainAccessibilitySupport = readText(
+	"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/Sandbox/SandboxAccessibilitySupport.rs",
+);
+const mountainSandboxConfiguration = readText(
+	"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+);
+const stockAccessibilityService = readText(
+	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/accessibility/electron-browser/accessibilityService.ts",
+);
+const stockEnvironmentService = readText(
+	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/environment/electron-browser/environmentService.ts",
+);
 
 const skyShim = readText(
 	"Element/Sky/Source/Function/Sky/Bridge/InstallAccessibility.ts",
 );
-const skyBridge = readText(
-	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-);
 
-check("Sky shim installs through InstallSkyBridge", () => {
+check("Sky accessibility gap filler installs through InstallSkyBridge", () => {
 	assert.ok(skyBridge.includes('RunInstaller("InstallAccessibility"'));
 	assert.ok(skyBridge.includes('import("../InstallAccessibility.js")'));
 	assert.ok(
@@ -372,83 +392,120 @@ check("Sky shim installs through InstallSkyBridge", () => {
 	);
 });
 
-check("Sky shim fixes progressbar role, name, values and valuetext", () => {
-	assert.ok(
-		skyShim.includes(
-			'const ProgressAccessibleName = "Walkthrough progress"',
-		),
-	);
-	assert.ok(
-		skyShim.includes('if (Outer?.getAttribute("role") === "progressbar")'),
-	);
-	assert.ok(skyShim.includes('Outer.removeAttribute("role")'));
-	assert.ok(skyShim.includes('Inner.setAttribute("role", "progressbar")'));
-	assert.ok(
-		skyShim.includes(
-			'Inner.setAttribute("aria-label", ProgressAccessibleName)',
-		),
-	);
-	assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemin", "0")'));
-	assert.ok(skyShim.includes('Inner.setAttribute("aria-valuenow", "0")'));
-	assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemax", "0")'));
-	assert.ok(skyShim.includes('Inner.setAttribute("aria-valuetext", Title)'));
-});
-
-check("Sky shim wraps non-li getting-started list children in li", () => {
-	assert.ok(
-		skyShim.includes(
-			'const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);',
-		),
-	);
-	assert.ok(skyShim.includes('const Item = Doc.createElement("li");'));
-	assert.ok(skyShim.includes("List.insertBefore(Item, Child);"));
-	assert.ok(skyShim.includes("Item.appendChild(Child);"));
-	assert.ok(
-		skyShim.includes(
-			".gettingStartedContainer .index-list ul, .gettingStartedContainer .gettingStartedSlideCategories ul",
-		),
-	);
-});
-
 check(
-	"Sky shim strips tab-action tabindex at rest and keeps keyboard access on demand",
+	"Sky gap filler patches pinned upstream DOM gaps and derives the progressbar name from stock-localized text",
 	() => {
+		assert.ok(!skyShim.includes("Walkthrough progress"));
+		assert.ok(skyShim.includes("ResolveProgressAccessibleName"));
+		assert.ok(skyShim.includes('".category-title"'));
+		assert.ok(skyShim.includes('Inner.getAttribute("title")'));
+		assert.ok(
+			skyShim.includes('if (Outer?.getAttribute("role") === "progressbar")'),
+		);
+		assert.ok(skyShim.includes('Outer.removeAttribute("role")'));
+		assert.ok(skyShim.includes('Inner.setAttribute("role", "progressbar")'));
+		assert.ok(skyShim.includes('Inner.setAttribute("aria-label", Name)'));
+		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemin", "0")'));
+		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuenow", "0")'));
+		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemax", "0")'));
+		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuetext", Title)'));
+		assert.ok(
+			skyShim.includes(
+				'const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);',
+			),
+		);
+		assert.ok(skyShim.includes('const Item = Doc.createElement("li");'));
+		assert.ok(skyShim.includes("List.insertBefore(Item, Child);"));
+		assert.ok(skyShim.includes("Item.appendChild(Child);"));
 		assert.ok(
 			skyShim.includes(
 				"Root.querySelectorAll<HTMLElement>('.tab[role=\"tab\"] [tabindex]')",
 			),
 		);
 		assert.ok(skyShim.includes('Element.removeAttribute("tabindex")'));
-		assert.ok(
-			skyShim.includes('Tab.classList.contains("close-action-off")'),
-		);
+		assert.ok(skyShim.includes('Tab.classList.contains("close-action-off")'));
 		assert.ok(skyShim.includes('Tab.classList.contains("sticky-compact")'));
 		assert.ok(skyShim.includes('Action.setAttribute("tabindex", "0")'));
 		assert.ok(skyShim.includes("Action.focus()"));
 		assert.ok(
-			skyShim.includes(
-				'Doc.addEventListener("keydown", OnKeyDown, true)',
-			),
+			skyShim.includes('Doc.addEventListener("keydown", OnKeyDown, true)'),
 		);
 		assert.ok(
 			skyShim.includes(
 				'Doc.addEventListener("focusout", OnFocusOut, true)',
 			),
 		);
-		assert.ok(
-			skyShim.includes('window.addEventListener("blur", OnWindowBlur)'),
-		);
+		assert.ok(skyShim.includes('window.addEventListener("blur", OnWindowBlur)'));
 		assert.ok(skyShim.includes("Observer?.observe(Doc.documentElement"));
 		assert.ok(skyShim.includes("attributes: true"));
 		assert.ok(skyShim.includes("childList: true"));
 		assert.ok(skyShim.includes("subtree: true"));
+		assert.ok(!skyShim.includes("@codeeditorland/rest"));
+		assert.ok(!skyShim.includes("Dependency/Microsoft"));
 	},
 );
 
-check("Sky shim does not import Rest or edit upstream sources", () => {
-	assert.ok(!skyShim.includes("@codeeditorland/rest"));
-	assert.ok(!skyShim.includes("Dependency/Microsoft"));
-});
+check(
+	"Mountain probes the OS screen-reader flag and publishes accessibilitySupport in the sandbox configuration",
+	() => {
+		assert.ok(
+			mountainAccessibilitySupport.includes(
+				"LAND_ACCESSIBILITY_SUPPORT",
+			),
+		);
+		assert.ok(mountainAccessibilitySupport.includes("SPI_GETSCREENREADER"));
+		assert.ok(mountainAccessibilitySupport.includes("SystemParametersInfoW"));
+		assert.ok(mountainAccessibilitySupport.includes("CFPreferencesCopyAppValue"));
+		assert.ok(mountainAccessibilitySupport.includes("voiceOverOnOffKey"));
+		assert.ok(mountainAccessibilitySupport.includes("com.apple.universalaccess"));
+		assert.ok(mountainAccessibilitySupport.includes("ACCESSIBILITY_ENABLED"));
+		assert.ok(mountainAccessibilitySupport.includes("GNOME_ACCESSIBILITY"));
+		assert.ok(mountainAccessibilitySupport.includes("QT_ACCESSIBILITY"));
+		assert.ok(mountainAccessibilitySupport.includes("org.a11y.Status"));
+		assert.ok(mountainAccessibilitySupport.includes("toolkit-accessibility"));
+		assert.ok(mountainAccessibilitySupport.includes("ParseDBusBoolean"));
+		assert.ok(mountainAccessibilitySupport.includes("ParseGSettingsBoolean"));
+		assert.ok(mountainAccessibilitySupport.includes("EnvironmentOverride"));
+		assert.ok(
+			mountainSandboxConfiguration.includes(
+				'"accessibilitySupport": super::SandboxAccessibilitySupport::Fn()',
+			),
+		);
+	},
+);
+
+check(
+	"Wind adopts the host accessibilitySupport boolean for the stock workbench",
+	() => {
+		assert.ok(
+			windConfiguration.includes(
+				'typeof Raw["accessibilitySupport"] === "boolean"',
+			),
+		);
+		assert.ok(
+			windConfiguration.includes(
+				"accessibilitySupport: HostProcess.accessibilitySupport === true",
+			),
+		);
+		assert.ok(!windConfiguration.includes("accessibilitySupport: false"));
+	},
+);
+
+check(
+	"stock workbench AccessibilityService consumes window.accessibilitySupport",
+	() => {
+		assert.ok(
+			stockAccessibilityService.includes(
+				"environmentService.window.accessibilitySupport ? AccessibilitySupport.Enabled : AccessibilitySupport.Disabled",
+			),
+		);
+		assert.ok(
+			stockEnvironmentService.includes(
+				"accessibilitySupport: this.configuration.accessibilitySupport",
+			),
+		);
+	},
+);
 
 // --- Optional compiled-target checks after a rebuild --------------------------
 

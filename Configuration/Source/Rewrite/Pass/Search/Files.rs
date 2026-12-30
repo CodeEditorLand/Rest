@@ -14,7 +14,10 @@ const Owned:&[&str] = &[
 ];
 
 /// Rewrite every owned search service module under `Root` to register the
-/// Mountain provider.
+/// Mountain provider when no native extension host owns search (the compiled
+/// shim checks `NativeExtensionHostOwnsSearch()`; in native extension-host RPC
+/// mode the stock `MainThreadSearch` customer and stock node extension host
+/// own the `file` scheme providers).
 ///
 /// Each upstream module is parsed with OXC and recognised by its
 /// `registerSingleton(ISearchService, SearchService|RemoteSearchService, ...)`

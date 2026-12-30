@@ -41,8 +41,8 @@ pub mod Write;
 #[cfg(not(target_family = "wasm"))]
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
-
-	Work:impl Fn(&Item) -> Out + Sync,
+	
+	Work:impl std::ops::Fn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
@@ -54,8 +54,8 @@ where
 #[cfg(target_family = "wasm")]
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
-
-	Work:impl Fn(&Item) -> Out + Sync,
+	
+	Work:impl std::ops::Fn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,

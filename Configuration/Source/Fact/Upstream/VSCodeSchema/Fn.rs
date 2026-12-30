@@ -13,8 +13,9 @@
 //!   the number of rows published.
 //! - `Fn(<Store>) -> Result<usize, String>`: `Derive` followed by `Publish`.
 //! - `MUST` compute the Editor root from
-//!   `crate::Layout::Default::Fn::Fn().Dependency`, never from a hard-coded
-//!   checkout path.
+//!   `crate::Fact::Upstream::Identity::Resolve_Path` (the registered
+//!   `LAND_VSCODE_SOURCE` override or the pinned default), never from a
+//!   hard-coded checkout path or a version assumption.
 //! - Refuses a parse failure, a repeated row key or an unwritable store or
 //!   projection file as `Err` naming the cause.
 //!
@@ -45,7 +46,9 @@ pub struct Prepared {
 ///
 /// Returns a message when the upstream source cannot be parsed.
 pub fn Derive() -> Result<Prepared, String> {
-	let Editor = PathBuf::from(crate::Layout::Default::Fn::Fn().Dependency);
+	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(
+		&crate::Fact::Manifest::Land_Root(),
+	);
 
 	let Features =
 		Editor.join("src/vs/editor/common/services/languageFeatures.ts");

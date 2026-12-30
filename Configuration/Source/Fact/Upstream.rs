@@ -10,9 +10,13 @@
 
 pub mod Constants;
 
+pub mod Compatibility;
+
 pub mod Contribution;
 
 pub mod EffectClaims;
+
+pub mod Identity;
 
 pub mod LifecyclePhase;
 
