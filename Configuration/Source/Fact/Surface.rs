@@ -14,6 +14,8 @@ pub mod Contribution;
 
 pub mod IPCRendererUse;
 
+pub mod Schema;
+
 pub mod TauriCommand;
 
 pub mod VSCodeAPI;
