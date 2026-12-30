@@ -92,6 +92,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		anyhow::anyhow!("write {}: {Error}", URL_File.display())
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&URL_File);
+
 	let Sky = Land.join("Element/Sky/Target");
 
 	let Patched = Inject::Fn::Fn(&Sky, Reload.Port);
