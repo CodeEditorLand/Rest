@@ -1349,7 +1349,7 @@ use Hosted::Stage::Why_Rebuilt;
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
 
-use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self};
+use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use Store::Foundation::Family::Snapshot::Type as Snapshot;
 
