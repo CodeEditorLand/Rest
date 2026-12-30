@@ -39,8 +39,17 @@
 //!   `Hosted::Stage::Cache` (`Fact::SidePassCache`): an unchanged side pass
 //!   skips both derivation and publish, while changed/missing inputs or
 //!   outputs recompute and re-record; ExtensionCatalog caches its contribution
-//!   surfaces object. The batched side-pass transaction and shard atomicity are
-//!   preserved for the derivations that run.
+//!   surfaces object. After a committed batch, bounded collection prunes
+//!   removed-kind, corrupt, stale-input/output and stale owner/schema markers
+//!   and unreferenced cached objects without touching unrelated stage-cache
+//!   namespaces; the batched side-pass transaction and shard atomicity are
+//!   preserved for the derivations that run. The typed side-pass cache summary
+//!   (`hits/misses/derived/published/pruned`) is recorded for
+//!   `Maintain::Performance::Metrics` and printed as `side_pass_cache	...`;
+//!   store shard migration/compaction that preserves table rows keeps hits,
+//!   row or shard-schema changes invalidate through output digests and
+//!   `Configuration_Digest`, and `SidePassCache::Invalidate` is the explicit
+//!   hook.
 //! - `MUST` wrap the scan and publish in the shared `Hosted::Stage::Cache`
 //!   through `Fact::Stage`: the semantic identity is the scan cache version,
 //!   manifest generator/version, upstream source tree digest, every declared
@@ -50,9 +59,10 @@
 //!   committed `FactSnapshot`, `FactScan` and sealed store-table digest
 //!   metadata. A hit prints the cache diagnostic and returns without scanning
 //!   or publishing; a miss runs the body, commits and records the new state.
-//! - Prints the scan counters (`scan\t...`), the scan wall time
-//!   (`scan_total\t...`) and the publish/commit wall times (`publish\t...`) as
-//!   diagnostics; none of them is part of the committed snapshot.
+//! - Prints the scan counters (`scan\t...`), the side-pass cache summary
+//!   (`side_pass_cache\t...`), the scan wall time (`scan_total\t...`) and the
+//!   publish/commit wall times (`publish\t...`) as diagnostics; none of them is
+//!   part of the committed snapshot.
 //! - Refuses a scan error or any failed required fact pass (mechanism:
 //!   `anyhow::Result`; required passes go through `Record::Require`, every
 //!   failure is collected, and the verb returns an error after the remaining

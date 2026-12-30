@@ -780,9 +780,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	let Row = Extension_Row();
-
-	Store::Interface::Extension::Write(&Store, &[Row.clone()]).expect("write extension");
+	Store::Interface::Extension::Write(&Store, &[Extension_Row()]).expect("write extension");
 
 	let Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
@@ -871,7 +869,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 
 	assert!(!Object.is_file(), "orphaned cached surfaces object removed");
 
-	Store::Interface::Extension::Write(&Store, &[Row]).expect("restore extensions");
+	Store::Interface::Extension::Write(&Store, &[Extension_Row()]).expect("restore extensions");
 
 	{
 		let Snap = Snapshot_Of(&Store);
@@ -1351,7 +1349,7 @@ use Hosted::Stage::Why_Rebuilt;
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
 
-use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self, Decision};
+use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self};
 
 use Store::Foundation::Family::Snapshot::Type as Snapshot;
 
