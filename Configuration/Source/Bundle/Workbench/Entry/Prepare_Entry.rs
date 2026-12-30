@@ -31,7 +31,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		return Ok((Entry_Path.to_path_buf(), None));
 	};
 
-	let Text = std::fs::read_to_string(Entry_Path).map_err(|Each| {
+	let Text = Hosted::Scan::File::Text(Entry_Path).map_err(|Each| {
 		anyhow!("entry read {}: {Each}", Entry_Path.display())
 	})?;
 
