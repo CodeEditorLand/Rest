@@ -19,11 +19,13 @@
 //! - `Render(&Model) -> String`: emits one Rust artifact with a provenance
 //!   header, schema tag, digest and `'static` tables (`PROPERTIES`, `DEFAULTS`)
 //!   decoded from direct key arrays, shared string pools and index columns by
-//!   const builders.
+//!   const builders, plus `Find`/`Find_By_Symbol`/`Resolve_Setting`
+//!   helpers keyed by the derived key or upstream symbol.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
-//!   `Description`, `Owner`, `Enum`, `Source`, `Module`, `Line`; provenance
+//!   `Description`, `Owner`, `Enum`, `Source`, `Symbol`, `Module`, `Line`;
+//!   provenance
 //!   `Rest.Fact.Upstream.Contribution.ConfigurationModel`, source digest =
 //!   `Model.Digest`).
 //! - `Publish_To(&Path, &Model) -> Result<usize, String>`: replaces the

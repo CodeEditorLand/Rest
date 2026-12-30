@@ -14,7 +14,7 @@
 //!   leaf directory coexist.
 //! - `MUST` carry `Clipboard.Read` and `Clipboard.Write` as exact claims of
 //!   `Clipboard`, `grove:` as a prefix of `Grove`, and the shim as a gate.
-//! - `MUST` cover all 27 domain modules in dispatch order names.
+//! - `MUST` cover all 26 domain modules in dispatch order names.
 //! - `MUST` resolve a dotted alias against a channel wire after normalising
 //!   dots/colons and case (`Configuration.Inspect` matches
 //!   `configuration:inspect`).
@@ -30,7 +30,7 @@
 //!   store (previous `Store::Upstream::EffectClaim` rows) gains newly added
 //!   arms such as the Webview custom-editor backup/outline/navigation arms
 //!   while retired exact claims are pruned and Prefix/Gate rows are kept.
-//! - `MUST` reflect the generated 425 claim rows, with 421 `Exact` rows and 46
+//! - `MUST` reflect the generated 413 claim rows, with 409 `Exact` rows and 46
 //!   `MainThread` rows (44 language-feature support arms plus
 //!   `cancelExtensionTestRun` and `startAISettingsSearch`).
 //!

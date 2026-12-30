@@ -27,7 +27,7 @@
 //!   predicate has a literal keeps that predicate as its authority.
 //! - A domain whose predicate delegates to `crate::EffectClaims::Matches` or
 //!   `Claims` keeps its reflected kind (`Exact`/`Prefix`/`Suffix`/`Gate`) from
-//!   the committed generated `Rows` table (`Generated/Rest/EffectClaims.rs`
+//!   the committed generated `Rows` table (the legacy generated EffectClaims file
 //!   under the domains' `Configuration` ancestor), so switching a prefix domain
 //!   does not lose its prefix claim on the next fact scan. Its `Exact` rows are
 //!   pruned against the current `CreateEffect` literal arms (including nested

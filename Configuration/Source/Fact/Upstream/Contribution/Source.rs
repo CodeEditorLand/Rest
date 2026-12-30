@@ -4,7 +4,9 @@
 //!
 //! - `Fn(<Editor>) -> Result<Value, String>`: returns the `ConfigurationKeys`,
 //!   `Views`, `ViewContainers`, `ContextKeys`, `APIProposals` and
-//!   `WorkbenchModules` arrays of the `Land.VSCodeContributions/1` fact.
+//!   `WorkbenchModules` arrays of the `Land.VSCodeContributions/1` fact;
+//!   `ConfigurationKeys` rows carry the resolved upstream `Symbol` expression
+//!   when the key was computed from one.
 //! - `MUST` read the TypeScript candidate list from `Fact::Scan::File::Fn::Fn`,
 //!   the same walk the fact scan uses (mechanism: one call).
 //! - Refuses a missing API proposal registry or unreadable candidate file with
@@ -595,6 +597,21 @@ mod Test {
 
 		std::fs::create_dir_all(&Platform).expect("create platform dir");
 
+		let Chat_Common = Editor.join("src/vs/platform/chat/common");
+
+		let Chat_Workbench_Common =
+			Editor.join("src/vs/workbench/contrib/chat/common");
+
+		let Chat_Browser =
+			Editor.join("src/vs/workbench/contrib/chat/browser");
+
+		std::fs::create_dir_all(&Chat_Common).expect("create chat common dir");
+
+		std::fs::create_dir_all(&Chat_Workbench_Common)
+			.expect("create chat workbench common dir");
+
+		std::fs::create_dir_all(&Chat_Browser).expect("create chat browser dir");
+
 		for Entry in [
 			"workbench.common.main.ts",
 			"workbench.desktop.main.ts",
@@ -627,6 +644,24 @@ mod Test {
 			"export const proposals = {};\n",
 		)
 		.expect("write proposals");
+
+		std::fs::write(
+			Chat_Common.join("chatSettings.ts"),
+			"export const ChatAIDisabledSettingId = 'chat.disableAIFeatures';\n",
+		)
+		.expect("write chat settings");
+
+		std::fs::write(
+			Chat_Workbench_Common.join("constants.ts"),
+			"export { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';\n",
+		)
+		.expect("write chat constants");
+
+		std::fs::write(
+			Chat_Browser.join("chat.shared.contribution.ts"),
+			"import { ChatAIDisabledSettingId } from '../common/constants.js';\nregisterConfiguration({ properties: { [ChatAIDisabledSettingId]: { type: 'boolean' } } });\n",
+		)
+		.expect("write chat contribution");
 
 		Editor
 	}
@@ -674,6 +709,17 @@ mod Test {
 			!Contexts.iter().any(|Each| Each["ID"] == "ignored.key"),
 			"declaration files are excluded"
 		);
+
+		let Configurations = Sequential["ConfigurationKeys"]
+			.as_array()
+			.expect("configuration key rows");
+
+		let Chat = Configurations
+			.iter()
+			.find(|Each| Each["Key"] == "chat.disableAIFeatures")
+			.expect("imported chat setting key");
+
+		assert_eq!(Chat["Symbol"], "ChatAIDisabledSettingId");
 
 		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
 			let Handles:Vec<_> = (0..4)

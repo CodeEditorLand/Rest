@@ -24,6 +24,8 @@ pub mod PromptLocations;
 
 pub mod RouteShell;
 
+pub mod Schema;
+
 pub mod TauriConfig;
 
 pub mod VSCodeSchema;

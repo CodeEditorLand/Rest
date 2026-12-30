@@ -361,8 +361,8 @@ pub fn Evaluate_Setting(
 		NewKey:String::new(),
 	};
 
-	let Renamed_To = Renames.iter().find(|(Category, From, _)| {
-		*Category == Category::Contribution.Key() && *From == Symbol
+	let Renamed_To = Renames.iter().find(|(Kind, From, _)| {
+		*Kind == Category::Contribution.Key() && *From == Symbol
 	});
 
 	match Renamed_To {
@@ -434,6 +434,96 @@ impl Kind for UpstreamNode {
 	type Row = UpstreamFact;
 
 	const Kind:NodeKind::Enum = NodeKind::Enum::Provenance;
+}
+
+impl Common::Surface::Schema::Schema for UpstreamNode {
+	type Policy = Common::Surface::Schema::Policy::Struct;
+
+	type Provenance = Common::Surface::Schema::Provenance::Struct;
+
+	const Name:&'static str = "UpstreamCompatibility";
+
+	fn Columns() -> &'static [&'static str] {
+		&["Category", "Key", "Change", "OldKey", "NewKey", "Decision"]
+	}
+
+	fn Validate(Row:&Self::Row) -> Result<(), String> {
+		match Row {
+			UpstreamFact::Identity(Identity) => {
+				if Identity.Root.trim().is_empty() {
+					Err(String::from("upstream identity node has an empty root"))
+				} else {
+					Ok(())
+				}
+			},
+
+			UpstreamFact::Change(Change) => {
+				if Change.Change.Key.trim().is_empty() {
+					Err(String::from("upstream change node has an empty key"))
+				} else {
+					Ok(())
+				}
+			},
+		}
+	}
+}
+
+/// One `Instance<UpstreamNode>` compatibility/identity row (the single generic primitive).
+pub type Upstream_Instance = Common::Surface::Schema::Instance<UpstreamNode>;
+
+/// Wrap the old/new identities and every overlay row as `Instance<UpstreamNode>` values.
+pub fn Upstream_Instances(
+	Old:&Snapshot,
+
+	New:&Snapshot,
+
+	Overlay:&Overlay,
+) -> Vec<Upstream_Instance> {
+	let Provenance = Common::Surface::Schema::Provenance::Struct {
+		Generator:String::from("Rest.Fact.Upstream.Compatibility"),
+
+		Upstream_Version:New.Version.clone(),
+
+		Upstream_Digest:New.Digest.clone(),
+
+		Certificate:String::new(),
+	};
+
+	let mut Out:Vec<Upstream_Instance> = vec![
+		Common::Surface::Schema::Instance::With_Policy(
+			Identity_ID(Old, "old"),
+			UpstreamFact::Identity(super::Identity::Upstream {
+				Root:Old.Root.clone(),
+				Version:Old.Version.clone(),
+				Commit:Old.Commit.clone(),
+				Digest:Old.Digest.clone(),
+			}),
+			Common::Surface::Schema::Policy::Struct::default(),
+			Provenance.clone(),
+		),
+		Common::Surface::Schema::Instance::With_Policy(
+			Identity_ID(New, "new"),
+			UpstreamFact::Identity(super::Identity::Upstream {
+				Root:New.Root.clone(),
+				Version:New.Version.clone(),
+				Commit:New.Commit.clone(),
+				Digest:New.Digest.clone(),
+			}),
+			Common::Surface::Schema::Policy::Struct::default(),
+			Provenance.clone(),
+		),
+	];
+
+	for Row in &Overlay.Rows {
+		Out.push(Common::Surface::Schema::Instance::With_Policy(
+			Change_ID(&Row.Change),
+			UpstreamFact::Change(Row.clone()),
+			Common::Surface::Schema::Policy::Struct::default(),
+			Provenance.clone(),
+		));
+	}
+
+	Out
 }
 
 /// Stable node identity of one snapshot identity node.

@@ -1029,24 +1029,37 @@ fn Resolve_Object_Target(
 
 	let (Base, Segments) = Path_Segments(Expr)?;
 
-	if !Segments.is_empty() {
-		return None;
-	}
-
 	let Module = Index.Modules.get(Module_Key)?;
 
-	if Module.Objects.contains_key(&Base) {
+	if Segments.is_empty() && Module.Objects.contains_key(&Base) {
 		return Some((Module_Key.to_string(), Base));
 	}
 
-	if let Some(Local) = Module.Exported_Local.get(&Base) {
+	if Segments.is_empty() {
+		if let Some(Local) = Module.Exported_Local.get(&Base) {
 		if Module.Objects.contains_key(Local) {
 			return Some((Module_Key.to_string(), Local.clone()));
+		}
 		}
 	}
 
 	if let Some(Binding) = Module.Imports.get(&Base) {
 		if Binding.Namespace {
+			let (First, Rest) = Segments.split_first()?;
+
+			if !Rest.is_empty() {
+				return None;
+			}
+
+			return Resolve_Exported_Object(
+				Index,
+				&Binding.Target,
+				First,
+				Visited,
+			);
+		}
+
+		if !Segments.is_empty() {
 			return None;
 		}
 
@@ -1240,7 +1253,9 @@ pub fn Extract_Properties(
 
 	Open:usize,
 ) -> Vec<Resolved_Entry> {
-	let Entries = Parse_Object(Text, Open);
+	let Stripped = Strip_Comments(Text);
+
+	let Entries = Parse_Object(&Stripped, Open);
 
 	Resolve_Object_Entries_At(Index, Module, &Entries, &mut BBTreeSet::new())
 }
