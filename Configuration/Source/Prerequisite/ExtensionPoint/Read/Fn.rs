@@ -45,7 +45,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		.par_iter()
 		.map(|Each| -> Result<Vec<(String, String)>, Vec<String>> {
 			let Text =
-				R!(Take_Ok(std::fs::read_to_string(Each), Text, Cause, {
+				R!(Take_Ok(Hosted::Scan::File::Text(Each), Text, Cause, {
 					return Err(vec![format!(
 						"Cannot read {}: {}",
 						Each.display(),
@@ -98,7 +98,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 			};
 
 			let Text = R!(Take_Ok_Or(
-				std::fs::read_to_string(Each),
+				Hosted::Scan::File::Text(Each),
 				Text,
 				_,
 				return Local

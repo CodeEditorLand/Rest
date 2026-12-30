@@ -1158,7 +1158,7 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 					|| Name.ends_with(".mjs"))
 				&& !Name.ends_with(".d.ts")
 			{
-				let Ok(Text) = std::fs::read_to_string(Entry.path()) else {
+				let Ok(Text) = Hosted::Scan::File::Text(Entry.path()) else {
 					continue;
 				};
 

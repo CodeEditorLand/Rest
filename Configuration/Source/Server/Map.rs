@@ -43,7 +43,7 @@ pub fn Fn(Written:&[PathBuf]) -> anyhow::Result<usize> {
 	let mut Dropped = 0usize;
 
 	for Module in Written {
-		let Text = std::fs::read_to_string(Module).map_err(|Why| {
+		let Text = Hosted::Scan::File::Text(Module).map_err(|Why| {
 			anyhow::anyhow!("Cannot read {}: {}", Module.display(), Why)
 		})?;
 

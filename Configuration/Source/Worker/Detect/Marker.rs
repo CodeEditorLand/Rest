@@ -3,7 +3,7 @@
 /// Whether a file's text carries a worker marker.
 pub(crate) fn Fn(Path:&Path) -> bool {
 	let Text =
-		R!(Take_Ok_Or(std::fs::read_to_string(Path), Text, _, return false));
+		R!(Take_Ok_Or(Hosted::Scan::File::Text(Path), Text, _, return false));
 
 	for Each in [
 		"new Worker(",

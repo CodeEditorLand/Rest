@@ -18,4 +18,4 @@ pub(super) fn Fn(Root:&Path) -> usize {
 	Hosted::Scan::Files::Fn(Root, &Options).len()
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;

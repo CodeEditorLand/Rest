@@ -16,7 +16,7 @@
 pub fn Fn(Sky:&Path) -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 	let Sky = Resolve::Fn(Sky)?;
 
-	let Text = std::fs::read_to_string(&Sky)
+	let Text = Hosted::Scan::File::Text(&Sky)
 		.map_err(|Cause| format!("route shell {}: {Cause}", Sky.display()))?;
 
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();

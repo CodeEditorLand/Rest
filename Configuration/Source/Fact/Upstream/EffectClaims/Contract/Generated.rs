@@ -32,7 +32,7 @@ pub fn Fn(Domains:&Path) -> BBTreeMap<String, Vec<(String, &'static str)>> {
 		return Out;
 	};
 
-	let Ok(Text) = std::fs::read_to_string(
+	let Ok(Text) = Hosted::Scan::File::Text(
 		Configuration.join("Generated/Rest/EffectClaims.rs"),
 	) else {
 		return Out;

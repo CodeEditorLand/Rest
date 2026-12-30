@@ -131,7 +131,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			if Leaf {
 				let MatchesPath = Path.join("Matches.rs");
 
-				let Text = std::fs::read_to_string(&MatchesPath)
+				let Text = Hosted::Scan::File::Text(&MatchesPath)
 					.map_err(|Cause| {
 						format!(
 							"effect claims leaf {}: {Cause}",
@@ -175,7 +175,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 					}
 				}
 			} else {
-				let Text = std::fs::read_to_string(Path).map_err(|Cause| {
+				let Text = Hosted::Scan::File::Text(Path).map_err(|Cause| {
 					format!("effect claims legacy {}: {Cause}", Path.display())
 				})?;
 

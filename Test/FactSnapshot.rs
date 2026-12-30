@@ -23,7 +23,11 @@
 //! - `SidePassCache`: per-derivation semantic input/output digests give cold,
 //!   warm, input-change, input-removal, output-change/removal, store-removal and
 //!   generated-file/object-removal cache decisions while leaving rows and
-//!   digests unchanged on a hit.
+//!   digests unchanged on a hit; bounded prune removes removed-kind, stale and
+//!   corrupt markers and sweeps orphaned cached objects while preserving
+//!   unrelated stage-cache namespaces; explicit invalidation hooks, corruption
+//!   healing, shard migration/compaction equivalence, failed-batch atomicity and
+//!   Hosted/Performance metrics counters are covered.
 //! - `MUST` use temp directories only; no test writes the repository fact tree.
 //!
 //! ## Limits

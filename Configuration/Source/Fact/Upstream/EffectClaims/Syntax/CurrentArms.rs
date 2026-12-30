@@ -30,7 +30,7 @@ fn Walk(Directory:&Path, Methods:&mut Vec<String>) -> Result<(), String> {
 	let EffectPath = Directory.join("CreateEffect.rs");
 
 	if EffectPath.is_file() {
-		let Text = std::fs::read_to_string(&EffectPath).map_err(|Cause| {
+		let Text = Hosted::Scan::File::Text(&EffectPath).map_err(|Cause| {
 			format!(
 				"effect claims constructor {}: {Cause}",
 				EffectPath.display()

@@ -95,8 +95,8 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	// failure and the file order match a sequential pass.
 	let Read_Results:Vec<Result<(String, String), String>> =
 		super::Parallel_Map(&Candidates, |(Path, Relative)| {
-			std::fs::read_to_string(Path)
-				.map(|Text| (Relative.clone(), Text))
+			Hosted::Scan::File::Text(Path)
+				.map(|Text| (Relative.clone(), Text.to_string()))
 				.map_err(|Why| {
 					format!("contribution source {}: {Why}", Path.display())
 				})
@@ -313,7 +313,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		.join("src/vs/platform/extensions/common/extensionsApiProposals.ts");
 
 	let Proposal_Text =
-		std::fs::read_to_string(&Proposal_Path).map_err(|Why| {
+		Hosted::Scan::File::Text(&Proposal_Path).map_err(|Why| {
 			format!(
 				"contribution api proposals {}: {Why}",
 				Proposal_Path.display()

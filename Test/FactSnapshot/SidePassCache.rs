@@ -897,7 +897,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
 		.expect("write lifecycle rows");
 
-	let Lifecycle_Input = Lifecycle.Input_Digest(&Root);
+	let Lifecycle_Digest = Lifecycle.Input_Digest(&Root);
 
 	{
 		let Snap = Snapshot_Of(&Store);
@@ -906,7 +906,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 			&Manager,
 			&Root,
 			Lifecycle,
-			&Lifecycle_Input,
+			&Lifecycle_Digest,
 			Some(&Snap),
 			None,
 		));
@@ -939,7 +939,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Lifecycle, &Lifecycle_Input, Some(&Snap)).Is_Hit());
+		assert!(!SidePassCache::Probe(&Manager, &Root, Lifecycle, &Lifecycle_Digest, Some(&Snap)).Is_Hit());
 
 		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
 	}

@@ -17,7 +17,7 @@
 /// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
 /// `Variant => "wire"` table.
 pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
-	let Text = std::fs::read_to_string(Channel).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(Channel).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
 

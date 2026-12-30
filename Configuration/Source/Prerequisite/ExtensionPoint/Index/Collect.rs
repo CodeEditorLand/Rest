@@ -11,23 +11,22 @@
 
 /// Collect the TypeScript files below a directory.
 pub(crate) fn Fn(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
-	let Entries = R!(Take_Ok_Or(std::fs::read_dir(Directory), Each, _, return));
+	let Skip_File = |Name:&str| Name.ends_with(".d.ts");
 
-	for Each in Entries.flatten() {
-		let Path = Each.path();
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["ts"],
+		Suffixes:&[],
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:Some(&Skip_File),
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:false,
+	};
 
-		match Path.is_dir() {
-			true => Fn(&Path, Files),
-
-			false => {
-				let Name = Path.to_string_lossy();
-
-				if Name.ends_with(".ts") && !Name.ends_with(".d.ts") {
-					Files.push(Path);
-				}
-			},
-		}
-	}
+	Files.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 use std::path::Path;

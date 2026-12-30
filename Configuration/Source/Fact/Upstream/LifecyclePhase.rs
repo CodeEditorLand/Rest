@@ -52,7 +52,7 @@ pub fn Fn(
 ) -> Result<Vec<Common::LifecyclePhase::Row::Row>, String> {
 	let Source = Resolve::Fn(Source)?;
 
-	let Text = std::fs::read_to_string(&Source).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&Source).map_err(|Cause| {
 		format!("lifecycle phase {}: {Cause}", Source.display())
 	})?;
 

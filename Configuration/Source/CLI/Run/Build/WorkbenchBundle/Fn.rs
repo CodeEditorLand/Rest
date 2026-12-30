@@ -35,7 +35,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 			)
 		})?;
 
-	let Raw = std::fs::read_to_string(&Request_Path).map_err(|Each| {
+	let Raw = Hosted::Scan::File::Text(&Request_Path).map_err(|Each| {
 		anyhow::anyhow!("request read {Request_Path}: {Each}")
 	})?;
 

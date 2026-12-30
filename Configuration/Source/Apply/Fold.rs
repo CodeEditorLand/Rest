@@ -26,7 +26,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 		}
 
 		let Text =
-			R!(Take_Ok_Or(std::fs::read_to_string(Path), Each, _, continue));
+			R!(Take_Ok_Or(Hosted::Scan::File::Text(Path), Each, _, continue));
 
 		let Module = R!(Path
 			.strip_prefix(Root)

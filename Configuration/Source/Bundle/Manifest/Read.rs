@@ -14,7 +14,7 @@
 impl Struct {
 	/// Read and validate one manifest's schema.
 	pub fn Read(At:&Path) -> Result<Self> {
-		let Text = std::fs::read_to_string(At).map_err(|Each| {
+		let Text = Hosted::Scan::File::Text(At).map_err(|Each| {
 			anyhow!("manifest read {}: {Each}", At.display())
 		})?;
 

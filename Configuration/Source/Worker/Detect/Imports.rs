@@ -3,7 +3,7 @@
 /// The dependencies one worker names.
 pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 	let Text = R!(Take_Ok_Or(
-		std::fs::read_to_string(Path),
+		Hosted::Scan::File::Text(Path),
 		Text,
 		_,
 		return Vec::new()

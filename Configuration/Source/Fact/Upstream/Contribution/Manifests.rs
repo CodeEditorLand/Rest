@@ -87,20 +87,23 @@ pub fn Fn(
 	// skipped-directory notes keep the sequential order.
 	let Outcomes:Vec<Option<Value>> =
 		super::Parallel_Map(&Directories, |(Name, Directory)| {
-			std::fs::File::open(Directory.join("package.json"))
-				.ok()
-				.and_then(|File| {
-					serde_json::from_reader::<_, Value>(
-						std::io::BufReader::new(File),
-					)
-					.ok()
-				})
-				.map(|Manifest| {
-					Hosted::ExtensionManifest::ToFactRow(
-						&Hosted::ExtensionManifest::Parse(Name, &Manifest),
-						Name,
-					)
-				})
+			Hosted::Scan::File::Parsed::<Result<Value, String>>(
+				"contribution-manifest-json",
+				&Directory.join("package.json"),
+				|Text| {
+					serde_json::from_str::<Value>(Text)
+						.map_err(|Cause| Cause.to_string())
+				},
+			)
+			.ok()
+			.and_then(|Scanned| match Scanned.as_ref() {
+				Ok(Manifest) => Some(Hosted::ExtensionManifest::ToFactRow(
+					&Hosted::ExtensionManifest::Parse(Name, Manifest),
+					Name,
+				)),
+
+				Err(_) => None,
+			})
 		});
 
 	let Scanned = Directories.len();
