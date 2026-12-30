@@ -29,6 +29,8 @@ impl Runner {
 				if Next != Text {
 					Hosted::File::WriteChanged::Fn(&At, &Next)
 						.map_err(|Each| format!("write {Module}: {Each}"))?;
+
+					let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 				}
 			},
 
