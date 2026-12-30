@@ -219,7 +219,9 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			&Current,
 			Module,
 			&(|Source:&str| -> Option<String> {
-				std::fs::read_to_string(BaseDir.join(Source)).ok()
+				Hosted::Scan::File::Text(&BaseDir.join(Source))
+					.ok()
+					.map(|Text| Text.to_string())
 			}),
 		) {
 			Ok(Some(Each)) => {

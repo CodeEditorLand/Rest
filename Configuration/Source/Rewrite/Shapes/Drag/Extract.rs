@@ -29,7 +29,7 @@ pub fn Fn(Root:&Path) -> Selectors {
 	let mut Out = Selectors::default();
 
 	for Path in Paths {
-		let Text = match std::fs::read_to_string(&Path) {
+		let Text = match Hosted::Scan::File::Text(&Path) {
 			Ok(Each) => Each,
 
 			Err(_) => {

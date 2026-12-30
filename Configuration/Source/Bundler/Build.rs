@@ -14,7 +14,7 @@ pub fn Fn(
 	Wind:Option<&Path>,
 ) -> Result<(), String> {
 	if !Bundle {
-		let Source = std::fs::read_to_string(Entry)
+		let Source = Hosted::Scan::File::Text(Entry)
 			.map_err(|Each| format!("read {}: {Each}", Entry.display()))?;
 
 		let Code =

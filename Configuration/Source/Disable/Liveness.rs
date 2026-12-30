@@ -203,7 +203,7 @@ pub fn Guard(
 	let mut Importers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Relative, Path) in &Files {
-		let Ok(Text) = std::fs::read_to_string(Path) else {
+		let Ok(Text) = Hosted::Scan::File::Text(Path) else {
 			continue;
 		};
 

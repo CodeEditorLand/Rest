@@ -57,7 +57,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let Entry_Source =
 		Dependency.join("build/next/agentHostCryptoEntry.ts");
 
-	let Entry_Text = std::fs::read_to_string(&Entry_Source).map_err(|Cause| {
+	let Entry_Text = Hosted::Scan::File::Text(&Entry_Source).map_err(|Cause| {
 		anyhow::anyhow!(
 			"agent host crypto entry {}: {Cause}",
 			Entry_Source.display()

@@ -11,9 +11,21 @@
 
 /// Parse one document, or `None` when it cannot be read.
 pub(super) fn Fn(Path:&Path) -> Option<serde_json::Value> {
-	let File = std::fs::File::open(Path).ok()?;
+	let Scanned = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+		"effective-request-json",
+		Path,
+		|Text| {
+			serde_json::from_str::<serde_json::Value>(Text)
+				.map_err(|Cause| Cause.to_string())
+		},
+	)
+	.ok()?;
 
-	serde_json::from_reader(std::io::BufReader::new(File)).ok()
+	match Scanned.as_ref() {
+		Ok(Value) => Some(Value.clone()),
+
+		Err(_) => None,
+	}
 }
 
 

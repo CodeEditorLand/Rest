@@ -28,18 +28,9 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 	let mut Skipped = 0usize;
 
-	let Entries = R!(Take_Ok_Or(
-		std::fs::read_dir(&Root),
-		Each,
-		_,
-		return Outcome { Rows, Surfaces, Scanned, Skipped }
-	));
-
 	let mut Directories:Vec<(String, std::path::PathBuf)> = Vec::new();
 
-	for Entry in Entries.flatten() {
-		let Directory = Entry.path();
-
+	for Directory in Hosted::Walk::Entries::Fn(&Root) {
 		if !Directory.is_dir() {
 			continue;
 		}

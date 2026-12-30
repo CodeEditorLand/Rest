@@ -105,7 +105,7 @@ pub(crate) fn Unwrap(Candidate:&Candidate) -> Option<Candidate> {
 	Npm_Target(Range)?;
 
 	let Text =
-		std::fs::read_to_string(Candidate.Directory.join(Relative)).ok()?;
+		Hosted::Scan::File::Text(&Candidate.Directory.join(Relative)).ok()?;
 
 	let Text = Text.trim();
 

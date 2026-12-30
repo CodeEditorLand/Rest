@@ -81,7 +81,7 @@ pub async fn Fn(
 		_ => Source.with_extension("js"),
 	};
 
-	let Text = std::fs::read_to_string(Source).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(Source).map_err(|Cause| {
 		std::io::Error::other(format!(
 			"Cannot read {}: {Cause}",
 			Source.display()
@@ -93,7 +93,7 @@ pub async fn Fn(
 	);
 
 	let Produced = Compiler
-		.Compile(Entry, Text, &Destination)
+		.Compile(Entry, Text.to_string(), &Destination)
 		.map_err(|Cause| std::io::Error::other(format!("{Cause}")))?;
 
 	let mut Built:BBTreeMap<u64, (String, String)> = BBTreeMap::new();
