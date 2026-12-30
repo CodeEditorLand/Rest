@@ -139,6 +139,12 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		println!("matched\t");
 
+		// A whole-stage hit skips every side-pass probe; record a fresh zero
+		// summary so Performance never reports a stale earlier side-pass run.
+		let SidePass_Summary = SidePassCache::Record_Stage_Hit();
+
+		println!("side_pass_cache\t{}", SidePass_Summary.Line());
+
 		println!("publish\tpublish_ms=0 commit_ms=0");
 
 		println!(
