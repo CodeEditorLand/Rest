@@ -1149,6 +1149,10 @@ fn Collect(
 
 	let Target = Context.Target.clone();
 
+	let Dead_Dir = Dir.clone();
+
+	let Dead_Target = Target.clone();
+
 	let Keep_Path = Keep.Path.clone();
 
 	let Dead = move |Envelope:&Hosted::Cache::Entry::Entry| -> bool {
@@ -1160,11 +1164,11 @@ fn Collect(
 			return false;
 		}
 
-		std::fs::metadata(Object_Path(&Dir, &Entry.Output))
+		std::fs::metadata(Object_Path(&Dead_Dir, &Entry.Output))
 			.ok()
 			.filter(|Meta| Meta.is_file())
 			.is_none()
-			&& !Output_Path(&Target, &Path).is_file()
+			&& !Output_Path(&Dead_Target, &Path).is_file()
 	};
 
 	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {

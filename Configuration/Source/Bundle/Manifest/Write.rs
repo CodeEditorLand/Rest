@@ -19,8 +19,11 @@ impl Struct {
 			.map_err(|Each| anyhow!("manifest serialise: {Each}"))?;
 
 		Hosted::File::WriteChanged::Fn(At, &format!("{Text}\n"))
-			.map(|_| ())
-			.map_err(|Each| anyhow!("manifest write {}: {Each}", At.display()))
+			.map_err(|Each| anyhow!("manifest write {}: {Each}", At.display()))?;
+
+		let _ = Hosted::Scan::Cache::Invalidate_Any(At);
+
+		Ok(())
 	}
 }
 

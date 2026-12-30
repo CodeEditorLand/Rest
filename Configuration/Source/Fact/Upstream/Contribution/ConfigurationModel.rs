@@ -1182,6 +1182,8 @@ pub fn Write(
 		format!("configuration model write {}: {Why}", Path.display())
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
 	Store::Derived::Publish::Fn(StorePath, &Rows)?;
 
 	Ok(1)

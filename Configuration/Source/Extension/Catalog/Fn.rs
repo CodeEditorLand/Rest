@@ -35,6 +35,8 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 		return Outcome { Rows, Surfaces, Scanned, Skipped }
 	));
 
+	let mut Directories:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Entry in Entries.flatten() {
 		let Directory = Entry.path();
 
@@ -42,30 +44,33 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 			continue;
 		}
 
-		let Name = R!(Let_Some(
-			Directory
-				.file_name()
-				.and_then(|Each| Each.to_str())
-				.map(str::to_string),
-			Name,
-			{
-				continue;
-			}
-		));
+		let Some(Name) = Directory
+			.file_name()
+			.and_then(|Each| Each.to_str())
+			.map(str::to_string)
+		else {
+			continue;
+		};
 
 		if Name.starts_with('.') || Name == "node_modules" {
 			continue;
 		}
 
-		Scanned += 1;
+		Directories.push((Name, Directory));
+	}
 
-		let Some(Parsed) = crate::Modules::Manifest::Read_At(&Directory) else {
-			Skipped += 1;
+	// Each extension directory is independent; read and derive its row and
+	// surfaces concurrently on the shared Hosted Rayon pool (wasm sequential)
+	// and fold below; rows and surfaces are sorted by ID afterwards.
+	let Scan_One = |Name:&str,
+	                Directory:&Path|
+	 -> Option<(
+		Store::Interface::Extension::Type,
+		Vec<Store::Inventory::Surface::Type>,
+	)> {
+		let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
 
-			continue;
-		};
-
-		let Manifest = Hosted::ExtensionManifest::Parse(&Name, &Parsed);
+		let Manifest = Hosted::ExtensionManifest::Parse(Name, &Parsed);
 
 		let Publisher = Manifest.Publisher.clone();
 
@@ -75,12 +80,6 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let mut Dependencies = Dependencies_Of::Fn(&Parsed);
 
-		// The json/css/html language servers are separate Node packages under
-		// `<extension>/server` with their own runtime dependencies (for
-		// example `vscode-json-languageservice`). They are not declared by the
-		// extension's top-level manifest, so fold them into the row or package
-		// placement never stages them and the forked server exits with
-		// MODULE_NOT_FOUND.
 		if let Some(Server) =
 			crate::Modules::Manifest::Read_At(&Directory.join("server"))
 		{
@@ -95,20 +94,20 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 
 		let ID = Manifest.ID.clone();
 
-		Surfaces.extend(crate::Fact::Surface::Contribution::From(
+		let File_Surfaces = crate::Fact::Surface::Contribution::From(
 			&Parsed,
 			&ID,
 			&format!("extensions/{Name}/package.json"),
-		));
+		);
 
-		Rows.push(Store::Interface::Extension::Type {
+		let Row = Store::Interface::Extension::Type {
 			Browser:Manifest.Browser.clone(),
 
 			Dependencies,
 
 			Derivation:"rest:extension-catalog".to_string(),
 
-			Directory:Name,
+			Directory:Name.to_string(),
 
 			ID:ID.clone(),
 
@@ -119,9 +118,45 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 			Publisher,
 
 			Version,
-		});
-	}
+		};
 
+		Some((Row, File_Surfaces))
+	};
+
+	#[cfg(not(target_family = "wasm"))]
+	let Outcomes:Vec<Option<(
+		Store::Interface::Extension::Type,
+		Vec<Store::Inventory::Surface::Type>,
+	)>> = Hosted::Execution::Rayon::Map(&Directories, |(Name, Directory)| {
+		Scan_One(Name, Directory)
+	});
+
+	#[cfg(target_family = "wasm")]
+	let Outcomes:Vec<Option<(
+		Store::Interface::Extension::Type,
+		Vec<Store::Inventory::Surface::Type>,
+	)>> = Directories
+		.iter()
+		.map(|(Name, Directory)| Scan_One(Name, Directory))
+		.collect();
+
+	let mut Scanned = 0usize;
+
+	let mut Skipped = 0usize;
+
+	for Outcome in Outcomes {
+		Scanned += 1;
+
+		match Outcome {
+			Some((Row, File_Surfaces)) => {
+				Rows.push(Row);
+
+				Surfaces.extend(File_Surfaces);
+			},
+
+			None => Skipped += 1,
+		}
+	}
 	Rows.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Surfaces.sort_by(|A, B| A.ID.cmp(&B.ID));
@@ -133,3 +168,126 @@ use std::path::Path;
 
 use crate::Layout;
 use super::{Dependencies_Of, Outcome::Struct as Outcome};
+
+#[cfg(test)]
+mod Test {
+	use super::Fn;
+	use crate::Layout;
+
+	fn Scratch(Name:&str) -> (std::path::PathBuf, Layout::Struct) {
+		let Root = std::env::temp_dir().join(format!(
+			"land-extension-catalog-{Name}-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		let Extensions = Root.join("extensions");
+
+		std::fs::create_dir_all(Extensions.join("ExtA")).expect("create ExtA");
+
+		std::fs::create_dir_all(Extensions.join("ExtB")).expect("create ExtB");
+
+		std::fs::write(
+			Extensions.join("ExtA/package.json"),
+			r#"{"name":"ext-a","publisher":"test","version":"1.0.0","contributes":{"commands":[{"command":"test.alpha","title":"Alpha"}]}}"#,
+		)
+		.expect("write ExtA manifest");
+
+		std::fs::write(Extensions.join("ExtB/package.json"), "{ not json")
+			.expect("write ExtB manifest");
+
+		let Dependency:&'static str =
+			Box::leak(Root.to_string_lossy().into_owned().into_boxed_str());
+
+		let Paths = Layout::Struct {
+			Dependency,
+
+			Target:"Target",
+
+			Source:"src",
+
+			Out:"out",
+
+			Extension:"extensions",
+		};
+
+		(Root, Paths)
+	}
+
+	#[test]
+	fn parallel_catalog_scan_matches_repeated_and_concurrent_results() {
+		let (Root, Paths) = Scratch("parallel");
+
+		let Sequential = Fn(&Paths);
+
+		let Again = Fn(&Paths);
+
+		assert_eq!(Sequential.Scanned, 2);
+
+		assert_eq!(Sequential.Skipped, 1);
+
+		assert_eq!(Sequential.Rows.len(), 1);
+
+		let Row_Ids:Vec<String> = Sequential
+			.Rows
+			.iter()
+			.map(|Each| Each.ID.clone())
+			.collect();
+
+		let Surface_Ids:Vec<String> = Sequential
+			.Surfaces
+			.iter()
+			.map(|Each| Each.ID.clone())
+			.collect();
+
+		assert_eq!(Again.Scanned, Sequential.Scanned);
+
+		assert_eq!(Again.Skipped, Sequential.Skipped);
+
+		assert_eq!(
+			Again.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
+			Row_Ids
+		);
+
+		assert_eq!(
+			Again
+				.Surfaces
+				.iter()
+				.map(|Each| Each.ID.clone())
+				.collect::<Vec<_>>(),
+			Surface_Ids
+		);
+
+		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
+			let Handles:Vec<_> =
+				(0..4).map(|_| Scope.spawn(|| Fn(&Paths))).collect();
+
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("catalog worker"))
+				.collect()
+		});
+
+		for Each in Concurrent {
+			assert_eq!(Each.Scanned, Sequential.Scanned);
+
+			assert_eq!(Each.Skipped, Sequential.Skipped);
+
+			assert_eq!(
+				Each.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
+				Row_Ids
+			);
+
+			assert_eq!(
+				Each.Surfaces
+					.iter()
+					.map(|Each| Each.ID.clone())
+					.collect::<Vec<_>>(),
+				Surface_Ids
+			);
+		}
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}

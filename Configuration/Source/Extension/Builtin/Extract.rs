@@ -81,6 +81,8 @@ pub fn Fn(
 
 		Hosted::File::WriteAtomicStream::Fn(&Output, &mut Entry)?;
 
+		let _ = Hosted::Scan::Cache::Invalidate_Any(&Output);
+
 		if Relative.as_path() == Path::new("package.json") {
 			Has_Package = true;
 		}
@@ -146,8 +148,11 @@ fn Inject_Metadata(
 	})?;
 
 	Hosted::File::WriteChangedBytes::Fn(Manifest, &Written)
-		.map(|_| ())
-		.map_err(|Cause| format!("write {}: {Cause}", Manifest.display()))
+		.map_err(|Cause| format!("write {}: {Cause}", Manifest.display()))?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(Manifest);
+
+	Ok(())
 }
 
 use std::path::{Path, PathBuf};

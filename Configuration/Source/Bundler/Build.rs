@@ -23,6 +23,8 @@ pub fn Fn(
 		Hosted::File::WriteChanged::Fn(Out, &Code)
 			.map_err(|Each| format!("write {}: {Each}", Out.display()))?;
 
+		let _ = Hosted::Scan::Cache::Invalidate_Any(Out);
+
 		return Ok(());
 	}
 

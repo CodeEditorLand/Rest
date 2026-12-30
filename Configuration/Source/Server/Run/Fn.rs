@@ -714,6 +714,10 @@ pub async fn Fn() -> anyhow::Result<()> {
 		}
 	}
 
+	let _ = Hosted::Scan::Cache::Collect_After_Write(
+		&crate::Fact::Manifest::Land_Root(),
+	);
+
 	Ok(())
 }
 

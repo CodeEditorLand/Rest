@@ -762,6 +762,10 @@ pub fn Fn() -> anyhow::Result<()> {
 		"facts committed: Target/Knowledge.redb (FactSnapshot/FactScan rows)"
 	);
 
+	// Fact publish and the contribution projections may have replaced generated
+	// files; bound the shared collector scan cache after the fact pass.
+	let _ = Hosted::Scan::Cache::Collect_After_Write(&Land_Root);
+
 	Ok(())
 }
 

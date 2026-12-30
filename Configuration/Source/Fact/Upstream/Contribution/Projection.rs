@@ -1574,6 +1574,8 @@ pub fn Write(
 		)
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Rust_Path);
+
 	let TypeScript_Path = TypeScriptDir.join(TypeScript_Name);
 
 	Hosted::File::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text).map_err(
@@ -1584,6 +1586,8 @@ pub fn Write(
 			)
 		},
 	)?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&TypeScript_Path);
 
 	Ok(1)
 }

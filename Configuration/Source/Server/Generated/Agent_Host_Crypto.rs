@@ -90,6 +90,8 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 		anyhow::anyhow!("agent host crypto entry {}: {Cause}", Entry.display())
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Entry);
+
 	let Outcome = (|| -> anyhow::Result<()> {
 		let mut Options = crate::Bundler::Options::Struct::Fn(
 			Entry.clone(),

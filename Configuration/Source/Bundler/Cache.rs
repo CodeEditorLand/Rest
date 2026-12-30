@@ -277,6 +277,8 @@ impl Session {
 
 			Hosted::File::WriteChangedBytes::Fn(&At, Bytes)
 				.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 		}
 
 		Ok(())
