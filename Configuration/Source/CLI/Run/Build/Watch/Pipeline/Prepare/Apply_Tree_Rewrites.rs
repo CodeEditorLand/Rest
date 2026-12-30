@@ -91,6 +91,8 @@ impl Runner {
 			));
 		}
 
+		let _ = Hosted::Scan::Cache::Invalidate_Prefix(std::path::Path::new(&Out));
+
 		Ok(Builtins.Written.len()
 			+ Static_Aliases.Written.len()
 			+ ExtHostAPIBinding.Written.len()
