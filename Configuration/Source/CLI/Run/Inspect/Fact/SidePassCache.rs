@@ -61,8 +61,6 @@
 //! - Generator `Version` constants are bumped when a derivation or cached
 //!   payload codec changes; schema changes also alter `Configuration_Digest`.
 
-use std::path::Path;
-
 /// Schema tag of one side-pass cache identity.
 pub const Schema:&str = "land.fact-side-pass-cache/1";
 
@@ -837,9 +835,10 @@ pub fn Prune(
 			return true;
 		};
 
-		let Ok(Marker) = serde_json::from_value::<
-			Hosted::Stage::Cache::Marker,
-		>(Entry.Payload.clone())
+		let Ok(Marker) =
+			serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+				Entry.Payload.clone(),
+			)
 		else {
 			return true;
 		};
