@@ -42,9 +42,18 @@ fn search_browser_provider_rewritten_once() {
 		);
 
 		assert!(
-			Text.contains("NativeExtensionHostOwnsSearch")
-				&& Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
-			"Mountain provider gated behind native ownership in {}",
+			Text.contains("LandSearchProvider")
+				&& Text.contains("registerSearchResultProvider")
+				&& Text.contains("sky://search/progress")
+				&& Text.contains("__LAND_HOST__"),
+			"Mountain provider single-owner gate and progress in {}",
+			Path.display()
+		);
+
+		assert!(
+			!Text.contains("NativeExtensionHostOwnsSearch")
+				&& !Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
+			"no stock ext-host ownership fallback in {}",
 			Path.display()
 		);
 	}

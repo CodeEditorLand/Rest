@@ -45,6 +45,10 @@
 		"prepublishOnly": "sh Configuration/Source/prepublishOnly.sh"
 	},
 	"dependencies": {
+		"@azure/ms-rest-azure-env": "2.0.0",
+		"@azure/msal-node": "5.4.3",
+		"@azure/msal-node-extensions": "5.3.2",
+		"@azure/msal-node-runtime": "0.20.1",
 		"@codeeditorland/common": "0.0.1",
 		"@emmetio/css-parser": "0.4.1",
 		"@emmetio/html-matcher": "1.3.0",
@@ -69,7 +73,7 @@
 		"@vscode/copilot-api": "0.5.2",
 		"@vscode/deviceid": "0.1.6",
 		"@vscode/emmet-helper": "2.11.0",
-		"@vscode/extension-telemetry": "1.5.2",
+		"@vscode/extension-telemetry": "0.9.9",
 		"@vscode/fs-copyfile": "3.0.0",
 		"@vscode/iconv-lite-umd": "0.7.1",
 		"@vscode/l10n": "0.0.18",

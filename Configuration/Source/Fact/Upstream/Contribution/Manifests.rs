@@ -594,6 +594,51 @@ mod Test {
 
 		let _ = std::fs::remove_dir_all(&Editor);
 	}
+
+	#[test]
+	fn theme_contributions_carry_manifest_identity_localized_label_and_ui_theme() {
+		let (Rows, _, _, _) = Fn(&Editor()).expect("scan built-in extension manifests");
+
+		let Defaults = Rows
+			.iter()
+			.find(|Each| Each["Directory"].as_str() == Some("theme-defaults"))
+			.expect("theme-defaults manifest row");
+
+		let Themes = Defaults["Themes"]
+			.as_array()
+			.expect("theme-defaults Themes array");
+
+		let Dark = Themes
+			.iter()
+			.find(|Each| Each["ID"].as_str() == Some("Dark 2026"))
+			.expect("Dark 2026 theme row");
+
+		assert_eq!(Dark["Kind"].as_str(), Some("theme"));
+
+		assert_eq!(Dark["Label"].as_str(), Some("%dark2026ThemeLabel%"));
+
+		assert_eq!(Dark["UITheme"].as_str(), Some("vs-dark"));
+
+		assert_eq!(
+			Dark["Path"].as_str(),
+			Some("./themes/2026-dark.json")
+		);
+
+		// Non-default built-in themes are part of the same fact; the Mountain
+		// themes:list handler reads every Kind == "theme" row from it.
+		let Abyss = Rows
+			.iter()
+			.find(|Each| Each["Directory"].as_str() == Some("theme-abyss"))
+			.expect("theme-abyss manifest row");
+
+		let Themes = Abyss["Themes"].as_array().expect("theme-abyss Themes array");
+
+		assert!(Themes.iter().any(|Each| {
+			Each["ID"].as_str() == Some("Abyss")
+				&& Each["Kind"].as_str() == Some("theme")
+				&& Each["UITheme"].as_str() == Some("vs-dark")
+		}));
+	}
 }
 
 use std::path::Path;

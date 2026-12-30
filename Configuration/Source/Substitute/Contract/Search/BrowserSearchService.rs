@@ -7,9 +7,9 @@
 /// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module,
 /// so the web workbench (Static, Server, IPC, Tauri and embedded flavours)
 /// registers the Mountain-backed provider instead of the upstream web-worker
-/// and File System Access provider, except in native extension-host RPC mode
-/// where `NativeExtensionHostOwnsSearch()` leaves search to the stock
-/// `MainThreadSearch` customer and stock node extension host. Rest ships no
+/// and File System Access provider. The compiled `OwnerGate` refuses the stock
+/// ext-host provider registration for `file` file/text search, so Mountain's
+/// Rust search host boundary is the single owner across all flavours. Rest ships no
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::Struct {

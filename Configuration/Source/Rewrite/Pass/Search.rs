@@ -9,15 +9,18 @@
 //!   `vs/workbench/services/search/browser/searchService.js` (the web workbench
 //!   registration, used by Static, Server, IPC, Tauri and embedded flavours).
 //!   Both register `ISearchService` as a `SearchService` subclass that
-//!   registers `file` and `text` providers on `Schemas.file` calling Mountain's
-//!   `search:findFiles` / `search:findInFiles` through `MountainIPCInvoke`
-//!   only when `NativeExtensionHostOwnsSearch()` is false: in native
-//!   extension-host RPC mode (`globalThis.__LAND_EXTHOST_NATIVE_RPC__ === true`)
-//!   the stock node extension host (`NativeExtHostSearch`) registers the
-//!   `file` scheme file/text providers through the stock renderer's
-//!   `MainThreadSearch` customer and the stock search service is the single
-//!   owner; routes without the extension host keep the Mountain fallback
-//!   (nothing else registers a provider there and Search returns nothing).
+//!   always registers `LandSearchProvider` for `file` and `text` search on
+//!   `Schemas.file` calling Mountain's `search:findFiles` /
+//!   `search:findInFiles` through `MountainIPCInvoke`. Mountain's Rust search
+//!   host boundary is the single owner of `file`-scheme file/text search in
+//!   every workbench flavour and build variant; the subclass `OwnerGate`
+//!   ignores any other provider registered for `file` file/text (the stock
+//!   ext-host `NativeExtHostSearch` provider registered through
+//!   `MainThreadSearch` is a parallel owner and is refused), while extension
+//!   providers for other schemes and AI text search (type 2) stay stock-owned.
+//!   `textSearch` passes `clientID` and subscribes to `sky://search/progress`
+//!   through `__LAND_HOST__.Listen`; `fileSearch` fans out per folder root and
+//!   include glob with `{ base, pattern }` RelativePatterns.
 //! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
 //!   the compiled `Search/Service.ts` carries; the bare marker text also
 //!   recognises the plain-comment marker an earlier build wrote) and

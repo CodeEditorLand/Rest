@@ -14,25 +14,36 @@
  *   replacement differs. The electron-browser and browser flavours therefore
  *   share the same Mountain-backed provider bytes.
  * - Registers `ISearchService` as `MountainSearchService`, a `SearchService`
- *   subclass that registers `file` and `text` providers on `Schemas.file`
- *   calling Mountain's `search:findFiles` / `search:findInFiles` through
- *   `MountainIPCInvoke`, but only when no native extension host owns search.
- * - `NativeExtensionHostOwnsSearch()` reads
- *   `globalThis.__LAND_EXTHOST_NATIVE_RPC__ === true` (Wind sets it when the
- *   Cocoon-backed extension-host port is installed). In that native mode the
- *   stock node extension host (`NativeExtHostSearch`) registers the `file`
- *   scheme file/text providers through the stock renderer's
- *   `MainThreadSearch` customer, so the Mountain provider is not registered
- *   and the stock search service is the single owner; routes without the
- *   extension host keep the Mountain fallback and the `TierSearch=Mountain`
- *   IPC handlers.
- * - Maps Mountain's `FileMatch` rows (`resource`, `matches[].preview`,
- *   `lineNumber`, 0-based `columns`) to VS Code's `FileMatch` /
- *   `TextSearchMatch` (`rangeLocations` with 1-based columns), maps the
- *   `includePattern`/`excludePattern` glob maps to Mountain's include/exclude
- *   string arrays, and returns
- *   `{ limitHit, results, messages }` from `textSearch` and
- *   `{ limitHit, results }` from `fileSearch`.
+ *   subclass that always registers `LandSearchProvider` for `Schemas.file`
+ *   file and text search calling Mountain's `search:findFiles` /
+ *   `search:findInFiles` through `MountainIPCInvoke`. Mountain's Rust search
+ *   host boundary (`SearchProvider` + `SearchRouter` `search:*` handlers) is
+ *   the single owner of `file`-scheme file/text search in every workbench
+ *   flavour and build variant; `TierSearch=Mountain` routes `search:*` to it.
+ * - OwnerGate: `MountainSearchService.registerSearchResultProvider` refuses
+ *   any provider other than `LandSearchProvider` for `Schemas.file` file/text
+ *   search. The stock ext host's built-in `NativeExtHostSearch` provider
+ *   registers for the same scheme/type through `MainThreadSearch`; it is a
+ *   parallel owner and its registration is ignored (returns a no-op
+ *   disposable). Extension search providers for other schemes and AI text
+ *   search (provider type 2) remain stock-owned and register unchanged.
+ * - `textSearch` passes `clientID` in the options object, subscribes to
+ *   `sky://search/progress` through the host `Listen` seam, and forwards
+ *   undelivered files to `OnProgress`; it maps Mountain's per-file hits
+ *   (`resource`, `matches[].preview`, 1-based `lineNumber`, 0-based
+ *   `columns`/`captures`, `contextBefore`/`contextAfter`) to workbench
+ *   `IFileMatch` rows with 0-based `source`/`preview` `rangeLocations` and
+ *   returns `{ limitHit, messages, results }`.
+ * - `fileSearch` fans out one `search:findFiles` call per folder root
+ *   (`folderQueries[].folder`) and include glob (`**/*<filePattern>*`,
+ *   `includePattern` keys, or `**`), using a `{ base, pattern }`
+ *   RelativePattern for folder roots, merges/deduplicates the URI lists and
+ *   returns `IFileMatch` `{ resource }` rows plus `limitHit`.
+ * - Folder query flags (`disregardIgnoreFiles`, `disregardGlobalIgnoreFiles`,
+ *   `disregardParentIgnoreFiles`, `ignoreSymlinks`) map to
+ *   `useIgnoreFiles`, `useGlobalIgnoreFiles`, `useParentIgnoreFiles` and
+ *   `followSymlinks`; `surroundingContext` maps to
+ *   `beforeContext`/`afterContext`; `maxFileSize` is forwarded.
  * - `clearCache()` calls Mountain's `search:clearCache` so the host's
  *   find-files cache is dropped alongside VS Code's own search cache.
  * - Every `search:findInFiles`/`search:findFiles`/`search:clearCache` call
@@ -53,7 +64,12 @@
  * - Cancellation is cooperative: Mountain stops at its next boundary and the
  *   provider call rejects; results already delivered through `OnProgress` stay
  *   delivered. A cancellation observed after the request settled is ignored.
- * - Only the `file` scheme is served; other schemes have no provider.
+ * - Mountain owns `file`-scheme file/text search only; other schemes rely on
+ *   stock extension search providers and AI text search (type 2) is stock-owned.
+ * - Mountain columns are Unicode scalar offsets while VS Code columns are UTF-16
+ *   code units; non-BMP characters can shift highlight columns (approximation).
+ * - `limitHit` is derived from the returned file count against `maxResults`;
+ *   Mountain returns a bare array without limit/message metadata.
  */
 
 /*! LAND_SEARCH_PROVIDER */
@@ -315,6 +331,47 @@ const LandInvoke = (Method, Params, Token) => {
 	});
 };
 
+const LandFolderFlags = (Query) => {
+	const Folder = Array.isArray(Query?.folderQueries)
+		? Query.folderQueries[0]
+		: undefined;
+
+	return {
+		followSymlinks: !(Folder?.ignoreSymlinks === true),
+
+		useGlobalIgnoreFiles: Folder?.disregardGlobalIgnoreFiles !== true,
+
+		useIgnoreFiles: Folder?.disregardIgnoreFiles !== true,
+
+		useParentIgnoreFiles: Folder?.disregardParentIgnoreFiles !== true,
+	};
+};
+
+const LandFolderRoots = (Query) => {
+	const Listed = Array.isArray(Query?.folderQueries)
+		? Query.folderQueries.map((Each) => Each?.folder)
+		: [];
+
+	const Raw = Listed.length > 0 ? Listed : Query?.folder ? [Query.folder] : [];
+
+	const Roots = [];
+
+	for (const Folder of Raw) {
+		if (!Folder) continue;
+
+		const Root =
+			typeof Folder === "string"
+				? Folder
+				: Folder.toString
+					? Folder.toString()
+					: Folder.fsPath || Folder.path || "";
+
+		if (Root && !Roots.includes(Root)) Roots.push(Root);
+	}
+
+	return Roots;
+};
+
 const LandTextQuery = (Query) => {
 	const Pattern =
 		typeof Query.contentPattern === "string"
@@ -334,7 +391,7 @@ const LandTextQuery = (Query) => {
 	};
 };
 
-const LandTextOptions = (Query) => {
+const LandTextOptions = (Query, ClientID) => {
 	const Options = {};
 
 	const GlobKeys = (Expression) => {
@@ -365,6 +422,33 @@ const LandTextOptions = (Query) => {
 		Options.maxResults = Query.maxResults;
 	}
 
+	if (typeof Query.maxFileSize === "number") {
+		Options.maxFileSize = Query.maxFileSize;
+	}
+
+	const Surrounding =
+		typeof Query.surroundingContext === "number"
+			? Query.surroundingContext
+			: undefined;
+
+	const Before =
+		typeof Query.beforeContext === "number"
+			? Query.beforeContext
+			: Surrounding;
+
+	const After =
+		typeof Query.afterContext === "number"
+			? Query.afterContext
+			: Surrounding;
+
+	if (typeof Before === "number" && Before > 0) {
+		Options.beforeContext = Before;
+	}
+
+	if (typeof After === "number" && After > 0) {
+		Options.afterContext = After;
+	}
+
 	if (Array.isArray(Query.folderQueries) && Query.folderQueries.length) {
 		Options.folders = Query.folderQueries
 			.map(
@@ -378,112 +462,313 @@ const LandTextOptions = (Query) => {
 			.filter(Boolean);
 	}
 
+	const Flags = LandFolderFlags(Query);
+
+	Options.useIgnoreFiles = Flags.useIgnoreFiles;
+
+	Options.useGlobalIgnoreFiles = Flags.useGlobalIgnoreFiles;
+
+	Options.useParentIgnoreFiles = Flags.useParentIgnoreFiles;
+
+	Options.followSymlinks = Flags.followSymlinks;
+
+	if (ClientID) {
+		Options.clientID = ClientID;
+	}
+
 	return Options;
 };
 
+/**
+ * Map one Mountain per-file hit to the workbench `IFileMatch` shape.
+ * Mountain returns 1-based `lineNumber`, 0-based `columns`/`captures` and
+ * optional context lines; the workbench `MatchImpl` reads 0-based
+ * `source`/`preview` range locations.
+ */
 const LandFileMatch = (Row) => {
-	const Match = new FileMatch(URI.parse(Row.resource));
+	const Match = new FileMatch(URI.parse(String(Row.resource)));
 
 	for (const Entry of Row.matches ?? []) {
-		const Preview = Entry.preview ?? "";
+		const Preview = String(Entry.preview ?? "");
 
-		const Ranges = (
-			Entry.columns && Entry.columns.length
-				? Entry.columns
-				: [{ end: Preview.length, start: 0 }]
-		).map((Column) => ({
-			endColumn: Column.end + 1,
-			endLineNumber: Entry.lineNumber,
-			startColumn: Column.start + 1,
-			startLineNumber: Entry.lineNumber,
-		}));
+		const SourceLine = Math.max(0, Number(Entry.lineNumber ?? 1) - 1);
 
-		Match.results.push(
-			new TextSearchMatch(
-				Preview,
+		const ContextBefore = Array.isArray(Entry.contextBefore)
+			? Entry.contextBefore.map((Each) => String(Each ?? ""))
+			: [];
 
-				Ranges.length === 1 ? Ranges[0] : Ranges,
-			),
-		);
+		const ContextAfter = Array.isArray(Entry.contextAfter)
+			? Entry.contextAfter.map((Each) => String(Each ?? ""))
+			: [];
+
+		const HasContext =
+			ContextBefore.length > 0 || ContextAfter.length > 0;
+
+		const PreviewText = HasContext
+			? [...ContextBefore, Preview, ...ContextAfter].join("\n")
+			: Preview;
+
+		const PreviewLine = ContextBefore.length;
+
+		const Columns = Array.isArray(Entry.columns)
+			? Entry.columns.map((Column) => ({
+					end: Number(Column?.end ?? 0),
+					start: Number(Column?.start ?? 0),
+				}))
+			: [];
+
+		const Captures = Array.isArray(Entry.captures)
+			? Entry.captures.map((Capture) => ({
+					end: Number(Capture?.end ?? 0),
+					start: Number(Capture?.start ?? 0),
+				}))
+			: [];
+
+		const Ranges = [...Columns, ...Captures];
+
+		const RangeLocations =
+			Ranges.length > 0
+				? Ranges.map((Column) => ({
+						preview: {
+							endColumn: Column.end,
+							endLineNumber: PreviewLine,
+							startColumn: Column.start,
+							startLineNumber: PreviewLine,
+						},
+						source: {
+							endColumn: Column.end,
+							endLineNumber: SourceLine,
+							startColumn: Column.start,
+							startLineNumber: SourceLine,
+						},
+					}))
+				: [
+						{
+							preview: {
+								endColumn: Preview.length,
+								endLineNumber: PreviewLine,
+								startColumn: 0,
+								startLineNumber: PreviewLine,
+							},
+							source: {
+								endColumn: Preview.length,
+								endLineNumber: SourceLine,
+								startColumn: 0,
+								startLineNumber: SourceLine,
+							},
+						},
+					];
+
+		Match.results.push({ previewText: PreviewText, rangeLocations: RangeLocations });
 	}
 
 	return Match;
 };
 
-const LandSearchProvider = {
-	async textSearch(Query, OnProgress, Token) {
-		const Rows = await LandInvoke(
-			"search:findInFiles",
+let LandSearchClientCounter = 0;
 
-			[LandTextQuery(Query), LandTextOptions(Query)],
+const NextLandSearchClient = () => `search-land-${++LandSearchClientCounter}`;
 
-			Token,
-		);
+/** Subscribe to Mountain's `sky://search/progress` batches for one client id. */
+const LandSubscribeProgress = async (ClientID, OnProgress) => {
+	const Host = globalThis;
 
-		const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
+	const Bridge = Host.__LAND_HOST__;
 
-		for (const Each of Results) {
-			if (OnProgress) {
-				OnProgress(Each);
-			}
+	if (
+		!Bridge ||
+		typeof Bridge.Listen !== "function" ||
+		typeof OnProgress !== "function"
+	) {
+		return null;
+	}
+
+	const Delivered = new Set();
+
+	const Result = await Bridge.Listen("sky://search/progress", (Event) => {
+		const Payload =
+			Event && typeof Event === "object" && "payload" in Event
+				? Event.payload
+				: Event;
+
+		if (
+			String(Payload?.clientID ?? "") !== ClientID ||
+			!Array.isArray(Payload?.files)
+		) {
+			return;
 		}
 
-		return { limitHit: false, messages: [], results: Results };
+		for (const Hit of Payload.files) {
+			const Key = String(Hit?.resource ?? "");
+
+			if (!Key || Delivered.has(Key)) continue;
+
+			Delivered.add(Key);
+
+			try {
+				OnProgress(LandFileMatch(Hit));
+			} catch (ProgressError) {
+				void ProgressError;
+			}
+		}
+	}).then(
+		(Unlisten) => (typeof Unlisten === "function" ? Unlisten : null),
+
+		() => null,
+	);
+
+	return Result ? { Delivered, Unlisten: Result } : null;
+};
+
+const LandSearchProvider = {
+	async textSearch(Query, OnProgress, Token) {
+		const ClientID = NextLandSearchClient();
+
+		const Progress = await LandSubscribeProgress(ClientID, OnProgress);
+
+		try {
+			const Rows = await LandInvoke(
+				"search:findInFiles",
+
+				[LandTextQuery(Query), LandTextOptions(Query, ClientID)],
+
+				Token,
+			);
+
+			const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
+
+			for (const Each of Results) {
+				const Key = String(Each.resource?.toString?.() ?? "");
+
+				if (Progress?.Delivered?.has(Key)) continue;
+
+				if (OnProgress) {
+					try {
+						OnProgress(Each);
+					} catch (ProgressError) {
+						void ProgressError;
+					}
+				}
+			}
+
+			const MaxResults =
+				typeof Query?.maxResults === "number" ? Query.maxResults : 10000;
+
+			return {
+				limitHit: Results.length >= MaxResults,
+
+				messages: [],
+
+				results: Results,
+			};
+		} finally {
+			if (Progress?.Unlisten) {
+				Progress.Unlisten();
+			}
+		}
 	},
 
 	async fileSearch(Query, Token) {
-		const Rows = await LandInvoke(
-			"search:findFiles",
+		const Raw = String(Query?.filePattern ?? "").trim();
 
-			[
-				Query.filePattern || "**/*",
+		const Folders = LandFolderRoots(Query);
 
-				Query.excludePattern
-					? Object.keys(Query.excludePattern)
-					: undefined,
-
-				Query.maxResults,
-
-				true,
-
-				false,
-			],
-
-			Token,
+		const IncludePatterns = Object.keys(Query?.includePattern ?? {}).filter(
+			(Key) => Query.includePattern[Key] !== false,
 		);
 
-		return {
-			limitHit: false,
+		const ExcludePatterns = Object.keys(Query?.excludePattern ?? {}).filter(
+			(Key) => Query.excludePattern[Key] !== false,
+		);
 
-			results: (Array.isArray(Rows) ? Rows : []).map((Entry) =>
-				URI.parse(
-					typeof Entry === "string"
-						? Entry
-						: Entry.path || Entry.resource,
+		const Globs = Raw
+			? [`**/*${Raw}*`]
+			: IncludePatterns.length > 0
+				? IncludePatterns
+				: ["**"];
+
+		const MaxResults =
+			typeof Query?.maxResults === "number" ? Query.maxResults : 20000;
+
+		const Flags = LandFolderFlags(Query);
+
+		const Targets = Folders.length > 0 ? Folders : [null];
+
+		const Lists = await Promise.all(
+			Targets.flatMap((FolderRoot) =>
+				Globs.map((Glob) =>
+					LandInvoke(
+						"search:findFiles",
+
+						[
+							FolderRoot
+								? { base: FolderRoot, pattern: Glob }
+								: Glob,
+
+							ExcludePatterns.length > 0 ? ExcludePatterns : null,
+
+							MaxResults,
+
+							Flags.useIgnoreFiles,
+
+							Flags.followSymlinks,
+						],
+
+						Token,
+					).then(
+						(Rows) => (Array.isArray(Rows) ? Rows : []),
+
+						() => [],
+					),
 				),
 			),
+		);
+
+		const Seen = new Set();
+
+		const Merged = [];
+
+		for (const List of Lists) {
+			for (const Entry of List) {
+				const UriText =
+					typeof Entry === "string"
+						? Entry
+						: String(Entry?.resource ?? Entry?.path ?? "");
+
+				if (!UriText || Seen.has(UriText)) continue;
+
+				Seen.add(UriText);
+
+				Merged.push(UriText);
+			}
+		}
+
+		const Results = Merged
+			.slice(0, MaxResults)
+			.map((UriText) => ({ resource: URI.parse(UriText) }));
+
+		return {
+			limitHit:
+				Merged.length >= MaxResults ||
+				Lists.some((List) => List.length >= MaxResults),
+
+			messages: [],
+
+			results: Results,
 		};
 	},
 
 	async clearCache() {
 		try {
 			await LandInvoke("search:clearCache", []);
-		} catch (error) {
-			// Cache clearing is best-effort; a missing host handler must not
-			// reject the workbench's search reset.
+		} catch (Error) {
+			void Error;
 		}
 	},
 
 	async getAIName() {
 		return undefined;
 	},
-};
-
-/** Whether the stock Cocoon extension host owns the workbench search service. */
-const NativeExtensionHostOwnsSearch = () => {
-	const Host = globalThis;
-
-	return Host.__LAND_EXTHOST_NATIVE_RPC__ === true;
 };
 
 let MountainSearchService = class MountainSearchService extends SearchService {
@@ -518,28 +803,42 @@ let MountainSearchService = class MountainSearchService extends SearchService {
 			uriIdentityService,
 		);
 
-		// Native extension-host RPC: the stock node extension host registers the
-		// `file` scheme file/text providers through `MainThreadSearch`
-		// (`$enableExtensionHostSearch` -> `NativeExtHostSearch`), so the stock
-		// search service is the single owner. The Mountain provider stays the
-		// fallback for routes without the Cocoon extension host.
-		if (!NativeExtensionHostOwnsSearch()) {
-			this.registerSearchResultProvider(
-				Schemas.file,
+		this.registerSearchResultProvider(
+			Schemas.file,
 
-				SearchProviderType.text,
+			SearchProviderType.text,
 
-				LandSearchProvider,
-			);
+			LandSearchProvider,
+		);
 
-			this.registerSearchResultProvider(
-				Schemas.file,
+		this.registerSearchResultProvider(
+			Schemas.file,
 
-				SearchProviderType.file,
+			SearchProviderType.file,
 
-				LandSearchProvider,
-			);
+			LandSearchProvider,
+		);
+	}
+
+	/**
+	 * OwnerGate: Mountain's Rust search host boundary is the single owner of
+	 * `file`-scheme file/text search. The stock ext host's built-in
+	 * `NativeExtHostSearch` provider registers through `MainThreadSearch`
+	 * for the same scheme/type; it is a parallel owner and is refused here.
+	 * Extension providers for other schemes and AI text search (type 2) stay
+	 * stock-owned and pass through unchanged.
+	 */
+	registerSearchResultProvider(scheme, type, provider) {
+		if (
+			scheme === Schemas.file &&
+			(type === SearchProviderType.file ||
+				type === SearchProviderType.text) &&
+			provider !== LandSearchProvider
+		) {
+			return { dispose() {} };
 		}
+
+		return super.registerSearchResultProvider(scheme, type, provider);
 	}
 };
 

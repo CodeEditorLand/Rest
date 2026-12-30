@@ -154,7 +154,11 @@ pub struct OverlayRow {
 /// One fact-derived upstream snapshot identity and member set.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Snapshot {
+	pub Root:String,
+
 	pub Version:String,
+
+	pub Commit:String,
 
 	pub Digest:String,
 
@@ -360,6 +364,193 @@ pub fn Compare(
 	}
 }
 
+/// One typed universal-graph node row for the upstream contract.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UpstreamFact {
+	Identity(super::Identity::Upstream),
+
+	Change(OverlayRow),
+}
+
+/// The universal contract-graph node kind for upstream identity/compatibility rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct UpstreamNode;
+
+impl Kind for UpstreamNode {
+	type Row = UpstreamFact;
+
+	const Kind:NodeKind::Enum = NodeKind::Enum::Provenance;
+}
+
+/// Stable node identity of one snapshot identity node.
+pub fn Identity_ID(Snapshot:&Snapshot, Label:&str) -> String {
+	let Anchor = if Snapshot.Version.trim().is_empty() {
+		Snapshot.Digest.as_str()
+	} else {
+		Snapshot.Version.as_str()
+	};
+
+	format!("Upstream/{Label}@{Anchor}")
+}
+
+/// One identity node carrying the resolved upstream identity.
+pub fn Identity_Node(Snapshot:&Snapshot, Label:&str) -> Node<UpstreamNode> {
+	Node::New(
+		Identity_ID(Snapshot, Label),
+		UpstreamFact::Identity(super::Identity::Upstream {
+			Root:Snapshot.Root.clone(),
+
+			Version:Snapshot.Version.clone(),
+
+			Commit:Snapshot.Commit.clone(),
+
+			Digest:Snapshot.Digest.clone(),
+		}),
+	)
+}
+
+/// Stable node identity of one overlay change row.
+pub fn Change_ID(Change:&ChangeRow) -> String {
+	format!(
+		"UpstreamChange/{}:{}:{}",
+		Change.Category.Key(),
+		Change.Key,
+		Change.Change.Key()
+	)
+}
+
+/// One change node carrying its typed overlay row and decision.
+pub fn Change_Node(Row:&OverlayRow) -> Node<UpstreamNode> {
+	Node::New(Change_ID(&Row.Change), UpstreamFact::Change(Row.clone()))
+}
+
+/// Decision label used on guard edges.
+pub fn Decision_Label(Decision:&Decision) -> String {
+	match Decision {
+		Decision::Supported => String::from("Supported"),
+
+		Decision::Fallback { Fallback } => format!("Fallback:{Fallback}"),
+
+		Decision::Unsupported { Reason } => format!("Unsupported:{Reason}"),
+	}
+}
+
+/// Identity graph: old and new upstream version nodes with one `Versions` edge.
+pub fn Identity_Graph(
+	Old:&Snapshot,
+
+	New:&Snapshot,
+) -> Graph<UpstreamNode, Versions> {
+	let Old_Node = Identity_Node(Old, "old");
+
+	let New_Node = Identity_Node(New, "new");
+
+	let Edge = Edge::New(
+		Old_Node.ID.clone(),
+		New_Node.ID.clone(),
+		format!("{} -> {}", Old.Version, New.Version),
+	);
+
+	Graph { Nodes:vec![Old_Node, New_Node], Edges:vec![Edge] }
+}
+
+/// Overlay graph: the new upstream identity node plus one change node per row,
+/// each guarded by a `Guards` edge labelled with its typed decision.
+pub fn Overlay_Graph(
+	New:&Snapshot,
+
+	Overlay:&Overlay,
+) -> Graph<UpstreamNode, Guards> {
+	let Identity = Identity_Node(New, "new");
+
+	let mut Nodes:Vec<Node<UpstreamNode>> = vec![Identity.clone()];
+
+	let mut Edges:Vec<Edge<Guards>> = Vec::new();
+
+	for Row in &Overlay.Rows {
+		let Node = Change_Node(Row);
+
+		Edges.push(Edge::New(
+			Node.ID.clone(),
+			Identity.ID.clone(),
+			Decision_Label(&Row.Decision),
+		));
+
+		Nodes.push(Node);
+	}
+
+	Graph { Nodes, Edges }
+}
+
+/// Validate and measure the overlay through the universal contract graph evaluator.
+pub fn Evaluate_Overlay(
+	New:&Snapshot,
+
+	Overlay:&Overlay,
+) -> Result<Common::Surface::Graph::Evaluation, String> {
+	let Graph = Overlay_Graph(New, Overlay);
+
+	Common::Surface::Graph::Evaluate(&Graph, |Node| match &Node.Row {
+		UpstreamFact::Identity(Identity) => {
+			if Identity.Root.trim().is_empty() {
+				Err(String::from("upstream identity node has an empty root"))
+			} else {
+				Ok(())
+			}
+		},
+
+		UpstreamFact::Change(Row) => {
+			if Row.Change.Key.trim().is_empty() {
+				Err(String::from("upstream change node has an empty key"))
+			} else {
+				Ok(())
+			}
+		},
+	})
+}
+
+/// Build a member snapshot from one stored fact snapshot manifest identity.
+pub fn Snapshot_From_Manifest(
+	Manifest:&Hosted::FactSnapshot::Manifest,
+
+	Members:Vec<Member>,
+) -> Snapshot {
+	Snapshot {
+		Root:Manifest.Upstream.Root.clone(),
+
+		Version:Manifest.Upstream.Version.clone(),
+
+		Commit:Manifest.Upstream.Commit.clone(),
+
+		Digest:Manifest.Upstream.Digest.clone(),
+
+		Members,
+	}
+}
+
+/// Compare two stored fact snapshot manifests (active vs archived version) with
+/// their fact-derived members.
+pub fn Compare_Manifests(
+	Old:&Hosted::FactSnapshot::Manifest,
+
+	Old_Members:Vec<Member>,
+
+	New:&Hosted::FactSnapshot::Manifest,
+
+	New_Members:Vec<Member>,
+
+	Renames:&[(&str, &str, &str)],
+
+	Fallbacks:&[(&str, &str, &str)],
+) -> Overlay {
+	Compare(
+		&Snapshot_From_Manifest(Old, Old_Members),
+		&Snapshot_From_Manifest(New, New_Members),
+		Renames,
+		Fallbacks,
+	)
+}
+
 #[cfg(test)]
 mod Test {
 	use super::{
@@ -441,14 +632,22 @@ mod Test {
 
 		let Overlay = Compare(
 			&Snapshot {
+				Root:String::from("Upstream"),
+
 				Version:String::from("1.80.0"),
+
+				Commit:String::new(),
 
 				Digest:String::from("old"),
 
 				Members:Old,
 			},
 			&Snapshot {
+				Root:String::from("Upstream"),
+
 				Version:String::from("1.152.0"),
+
+				Commit:String::new(),
 
 				Digest:String::from("new"),
 
@@ -464,6 +663,69 @@ mod Test {
 
 		assert_eq!(Overlay.Rows.len(), 2);
 	}
+
+	#[test]
+	fn overlay_projects_into_universal_contract_graph() {
+		let Old = Snapshot {
+			Root:String::from("Upstream"),
+
+			Version:String::from("1.80.0"),
+
+			Commit:String::new(),
+
+			Digest:String::from("old"),
+
+			Members:vec![Member_Of(Category::Service, "removedService", "a")],
+		};
+
+		let New = Snapshot {
+			Root:String::from("Upstream"),
+
+			Version:String::from("1.152.0"),
+
+			Commit:String::new(),
+
+			Digest:String::from("new"),
+
+			Members:vec![Member_Of(Category::Channel, "addedChannel", "b")],
+		};
+
+		let Overlay = Compare(
+			&Old,
+			&New,
+			&[],
+			&[("service", "removedService", "stockFallback")],
+		);
+
+		let Identities = Identity_Graph(&Old, &New);
+
+		assert_eq!(Identities.Nodes.len(), 2);
+
+		assert_eq!(Identities.Edges.len(), 1);
+
+		assert!(Identities.Validate().is_ok());
+
+		let Measured = Evaluate_Overlay(&New, &Overlay).expect("overlay graph evaluates");
+
+		assert_eq!(Measured.Nodes, 1 + Overlay.Rows.len());
+
+		assert_eq!(Measured.Edges, Overlay.Rows.len());
+
+		assert_eq!(
+			Measured.By_Relation.get("Guards"),
+			Some(&Overlay.Rows.len())
+		);
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use Common::Surface::Graph::{
+	Edge,
+	Graph,
+	Guards,
+	Kind,
+	Node,
+	NodeKind,
+	Versions,
+};

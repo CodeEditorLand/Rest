@@ -31,9 +31,17 @@ fn search_provider_rewritten_once() {
 	);
 
 	assert!(
-		Text.contains("NativeExtensionHostOwnsSearch")
-			&& Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
-		"Mountain provider is gated behind the native extension-host ownership check"
+		Text.contains("LandSearchProvider")
+			&& Text.contains("registerSearchResultProvider")
+			&& Text.contains("sky://search/progress")
+			&& Text.contains("__LAND_HOST__"),
+		"Mountain provider is the single file/text owner with progress subscription"
+	);
+
+	assert!(
+		!Text.contains("NativeExtensionHostOwnsSearch")
+			&& !Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
+		"no parallel stock ext-host ownership fallback remains in the search service"
 	);
 
 	let Second = Files(&Dir, false);

@@ -31,8 +31,10 @@
 //!   `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions` until the `Test`
 //!   switch admits it.
 //! - Does not install or verify dependency closures; `Blocked` records the
-//!   missing closure and the Rest tests and the accounts/auth selftest check
-//!   it stays absent until a follow-up task installs it.
+//!   missing closure and the Rest tests check the remaining blocked rows stay
+//!   absent until a follow-up task installs the named closure. Restored
+//!   built-ins (for example `github-authentication` and
+//!   `microsoft-authentication`) have no row here and ship.
 //!
 //! Because: the product omissions were bare path patterns with the reasons in
 //! comments; one typed table makes each omission a reviewable product

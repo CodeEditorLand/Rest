@@ -186,6 +186,44 @@ if (Compiled) {
 		assert.equal(TelemetryVersion, "0.9.9");
 	});
 
+	Check("staged Microsoft auth extension and its closure resolve", () => {
+		const ExtensionRoot = `${CompiledRoot}/extensions/microsoft-authentication`;
+		for (const Relative of ["package.json", "out/extension.js"]) {
+			const Target = `${ExtensionRoot}/${Relative}`;
+			assert.ok(Exists(Target), `${Target} must be staged`);
+			assert.ok(
+				fs.statSync(path.join(Root, Target)).size > 0,
+				`${Target} must not be empty`,
+			);
+		}
+		const Entry = Read(`${ExtensionRoot}/out/extension.js`);
+		assert.match(
+			Entry,
+			/registerAuthenticationProvider\(\s*["']microsoft["']/,
+		);
+		assert.match(
+			Entry,
+			/registerAuthenticationProvider\(\s*["']microsoft-sovereign-cloud["']/,
+		);
+		const RequireFromExtension = createRequire(
+			path.join(Root, ExtensionRoot, "out/extension.js"),
+		);
+		for (const Name of [
+			"@azure/ms-rest-azure-env",
+			"@azure/msal-node",
+			"@azure/msal-node-extensions",
+			"@azure/msal-node-runtime",
+			"vscode-tas-client",
+			"@vscode/extension-telemetry",
+		]) {
+			const Resolved = RequireFromExtension.resolve(Name);
+			assert.ok(
+				fs.existsSync(Resolved),
+				`${Name} must resolve from the staged extension closure: ${Resolved}`,
+			);
+		}
+	});
+
 	Check(
 		"Mountain has an authentication effect for every ext-host main-thread call",
 		() => {
@@ -254,6 +292,8 @@ const CopilotManifest = ReadJSON(
 	"Dependency/Microsoft/Dependency/Editor/extensions/copilot/package.json",
 );
 const RestManifest = ReadJSON("Element/Rest/package.json");
+const WorkspaceManifest = Read("pnpm-workspace.yaml");
+const Lockfile = Read("pnpm-lock.yaml");
 const BuiltInDecisions = Read(
 	"Element/Rest/Configuration/Source/Exclude/BuiltIn.rs",
 );
@@ -263,60 +303,183 @@ const TestOnlyPolicy = Read(
 const AzureDependencies = Object.keys(MicrosoftManifest.dependencies)
 	.filter((Name) => Name.startsWith("@azure/"))
 	.sort();
-if (
-	!AzureDependencies.every((Name) =>
-		Exists(`Element/Rest/node_modules/${Name}/package.json`),
-	)
-) {
-	Check(
-		"Microsoft auth stays excluded while its Azure closure is absent",
-		() => {
-			assert.deepEqual(AzureDependencies, [
-				"@azure/ms-rest-azure-env",
-				"@azure/msal-node",
-				"@azure/msal-node-extensions",
-				"@azure/msal-node-runtime",
-			]);
-			for (const Name of AzureDependencies) {
-				assert.ok(
-					!(Name in RestManifest.dependencies),
-					`${Name} must not be declared in Rest while the closure is not installed`,
-				);
-			}
-			assert.match(
-				BuiltInDecisions,
-				/"microsoft-authentication",\s*Decision::Blocked\s*\{[\s\S]*?@azure\/msal-node/,
-				"microsoft-authentication must carry a typed Blocked decision naming the Azure MSAL closure",
-			);
-			assert.ok(
-				!("vscode.microsoft-authentication" in Product.extensionEnabledApiProposals),
-				"product.json must not grant proposals to the unshipped Microsoft auth extension",
-			);
-			assert.match(
-				MicrosoftManifest.dependencies["vscode-tas-client"],
-				/\^0\.1\.84/,
-			);
-			assert.equal(
-				MicrosoftManifest.dependencies["@azure/msal-node"],
-				"~5.4.3",
-			);
-			assert.equal(
-				MicrosoftManifest.dependencies["@azure/msal-node-extensions"],
-				"~5.3.2",
-			);
-			assert.equal(
-				MicrosoftManifest.dependencies["@azure/msal-node-runtime"],
-				"^0.20.0",
-			);
-			assert.equal(
-				MicrosoftManifest.dependencies["@azure/ms-rest-azure-env"],
-				"^2.0.0",
-			);
-		},
+const AzurePins = {
+	"@azure/ms-rest-azure-env": "2.0.0",
+	"@azure/msal-node": "5.4.3",
+	"@azure/msal-node-extensions": "5.3.2",
+	"@azure/msal-node-runtime": "0.20.1",
+};
+const KeytarMock =
+	"Dependency/Microsoft/Dependency/Editor/extensions/microsoft-authentication/packageMocks/keytar";
+
+Check("Microsoft auth ships with its pinned Azure MSAL closure", () => {
+	assert.deepEqual(AzureDependencies, [
+		"@azure/ms-rest-azure-env",
+		"@azure/msal-node",
+		"@azure/msal-node-extensions",
+		"@azure/msal-node-runtime",
+	]);
+	assert.match(
+		MicrosoftManifest.dependencies["vscode-tas-client"],
+		/\^0\.1\.84/,
 	);
-} else {
-	Skip("Microsoft auth exclusion check", "Azure closure is installed");
-}
+	assert.equal(MicrosoftManifest.dependencies["@azure/msal-node"], "~5.4.3");
+	assert.equal(
+		MicrosoftManifest.dependencies["@azure/msal-node-extensions"],
+		"~5.3.2",
+	);
+	assert.equal(
+		MicrosoftManifest.dependencies["@azure/msal-node-runtime"],
+		"^0.20.0",
+	);
+	assert.equal(
+		MicrosoftManifest.dependencies["@azure/ms-rest-azure-env"],
+		"^2.0.0",
+	);
+	assert.match(
+		MicrosoftManifest.dependencies["@vscode/extension-telemetry"],
+		/\^0\.9\.8/,
+	);
+	for (const [Name, Version] of Object.entries(AzurePins)) {
+		assert.equal(
+			RestManifest.dependencies[Name],
+			Version,
+			`${Name} must be pinned in Element/Rest/package.json to the upstream-resolved ${Version}`,
+		);
+	}
+	assert.equal(
+		RestManifest.dependencies["@vscode/extension-telemetry"],
+		"0.9.9",
+		"the installed 0.9.x telemetry reporter serves the built-ins' ^0.9.8 default import",
+	);
+	assert.equal(
+		RestManifest.dependencies["vscode-tas-client"],
+		"0.3.3",
+		"the installed tas client is the shared workspace version github-authentication also stages",
+	);
+	assert.ok(
+		Exists(`${KeytarMock}/package.json`),
+		"the pinned upstream keytar package mock must exist",
+	);
+	assert.ok(
+		WorkspaceManifest.includes(
+			`"@azure/msal-node-extensions@5.3.2>keytar": "file:${KeytarMock}"`,
+		),
+		"pnpm-workspace.yaml must override msal-node-extensions' keytar with the upstream package mock",
+	);
+	for (const Name of [
+		"@azure/msal-node-extensions",
+		"@azure/msal-node-runtime",
+	]) {
+		assert.ok(
+			WorkspaceManifest.includes(`"${Name}": true`),
+			`pnpm-workspace.yaml allowBuilds must admit ${Name} for its native binary build`,
+		);
+	}
+	assert.doesNotMatch(
+		BuiltInDecisions,
+		/"microsoft-authentication"/,
+		"microsoft-authentication must not carry an omission decision once its closure is pinned",
+	);
+});
+
+Check("pnpm lockfile records the pinned Azure MSAL closure", () => {
+	const RestImporterStart = Lockfile.indexOf("\n  Element/Rest:\n");
+	const RestImporterEnd = Lockfile.indexOf("\n  Element/Sky:\n");
+	assert.ok(
+		RestImporterStart >= 0 && RestImporterEnd > RestImporterStart,
+		"pnpm-lock.yaml must contain the Element/Rest importer block",
+	);
+	const Importer = Lockfile.slice(RestImporterStart, RestImporterEnd);
+	for (const [Name, Version] of Object.entries(AzurePins)) {
+		const EscapedName = Name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		const EscapedVersion = Version.replace(/\./g, "\\.");
+		assert.match(
+			Importer,
+			new RegExp(
+				`'${EscapedName}':\\n\\s+specifier: ${EscapedVersion}\\n\\s+version: ${EscapedVersion}`,
+			),
+			`pnpm-lock.yaml Element/Rest importer must record ${Name}@${Version} (run pnpm install)`,
+		);
+	}
+	const PackagesStart = Lockfile.lastIndexOf("\npackages:\n");
+	const SnapshotsStart = Lockfile.lastIndexOf("\nsnapshots:\n");
+	assert.ok(
+		PackagesStart >= 0 && SnapshotsStart > PackagesStart,
+		"pnpm-lock.yaml must contain the workspace packages and snapshots sections",
+	);
+	const Packages = Lockfile.slice(PackagesStart, SnapshotsStart);
+	const Snapshots = Lockfile.slice(SnapshotsStart);
+	for (const Key of [
+		"@azure/ms-rest-azure-env@2.0.0",
+		"@azure/msal-node@5.4.3",
+		"@azure/msal-node-extensions@5.3.2",
+		"@azure/msal-node-runtime@0.20.1",
+		"@azure/msal-common@16.11.1",
+		"@azure/msal-common@16.11.3",
+		"jsonwebtoken@9.0.2",
+	]) {
+		assert.ok(
+			Packages.includes(`'${Key}`),
+			`pnpm-lock.yaml packages must record ${Key} (run pnpm install)`,
+		);
+		assert.ok(
+			Snapshots.includes(`'${Key}`),
+			`pnpm-lock.yaml snapshots must record ${Key} (run pnpm install)`,
+		);
+	}
+	assert.ok(
+		Lockfile.includes(
+			`'@azure/msal-node-extensions@5.3.2>keytar': file:${KeytarMock}`,
+		),
+		"pnpm-lock.yaml overrides must record the upstream keytar package mock",
+	);
+	assert.ok(
+		Snapshots.includes(`keytar: file:${KeytarMock}`),
+		"pnpm-lock.yaml must resolve msal-node-extensions' keytar to the upstream package mock",
+	);
+});
+
+Check("Microsoft auth manifest contributes both providers and the setting", () => {
+	assert.equal(MicrosoftManifest.name, "microsoft-authentication");
+	assert.equal(MicrosoftManifest.publisher, "vscode");
+	assert.equal(MicrosoftManifest.main, "./out/extension.js");
+	assert.deepEqual(
+		MicrosoftManifest.contributes.authentication.map((Each) => Each.id),
+		["microsoft", "microsoft-sovereign-cloud"],
+	);
+	const Properties = MicrosoftManifest.contributes.configuration.flatMap(
+		(Each) => Object.entries(Each.properties ?? {}),
+	);
+	const Implementation = Properties.find(
+		([Name]) => Name === "microsoft-authentication.implementation",
+	);
+	assert.ok(
+		Implementation,
+		"microsoft-authentication.implementation configuration must be contributed",
+	);
+	assert.equal(Implementation[1].default, "msal");
+	assert.deepEqual(Implementation[1].enum, ["msal", "msal-no-broker"]);
+});
+
+Check("product.json grants every Microsoft auth enabled API proposal", () => {
+	const Granted = new Set(
+		Product.extensionEnabledApiProposals["vscode.microsoft-authentication"] ??
+			[],
+	);
+	assert.deepEqual([...Granted].sort(), [
+		"authIssuers",
+		"authSessionExpiration",
+		"authenticationChallenges",
+		"nativeWindowHandle",
+	]);
+	for (const Proposal of MicrosoftManifest.enabledApiProposals) {
+		assert.ok(
+			Granted.has(Proposal),
+			`product.json is missing Microsoft auth proposal ${Proposal}`,
+		);
+	}
+});
 
 Check("copilot stays an unshipped proprietary bundled build", () => {
 	assert.equal(CopilotManifest.name, "copilot-chat");
@@ -531,6 +694,209 @@ Check(
 		);
 	},
 );
+
+
+// --- Auth wire native serving and TierAuth default -------------------------
+
+const MountainInvoke = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+);
+const AuthWire = Read(
+	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Authentication/Wire.rs",
+);
+const WindTier = Read("Element/Wind/Source/Utility/Tier.ts");
+const FeatureCoreRegistry = Read(
+	"Element/Maintain/FeatureCore/Source/Registry.rs",
+);
+const LandEnvironment = Read(".env.Land");
+
+Check("auth:* wires are served natively, never forwarded to Cocoon", () => {
+	assert.doesNotMatch(
+		MountainInvoke,
+		/forward_to_cocoon!\("auth"/,
+		"no auth wire may forward to Cocoon",
+	);
+	assert.doesNotMatch(
+		MountainInvoke,
+		/command\.starts_with\("auth:"\)\s*&&\s*TierRoutesToNode/,
+		"the auth tier gate must not forward to Cocoon",
+	);
+	assert.doesNotMatch(
+		MountainInvoke,
+		/TierAuth::Const/,
+		"Mountain must not gate auth on a compile-time TierAuth baseline",
+	);
+	for (const Constant of [
+		"Auth_Get_Sessions",
+		"Auth_Create_Session",
+		"Auth_Remove_Session",
+		"Auth_Validate_Token",
+	]) {
+		assert.ok(
+			AuthWire.includes(`Store::Foundation::Vocabulary::IPC::${Constant}`),
+			`Authentication::Wire must match ${Constant}`,
+		);
+	}
+	for (const Call of [
+		".GetSessions(",
+		".CreateSession(",
+		".RemoveSession(",
+		".ValidateToken(",
+	]) {
+		assert.ok(
+			AuthWire.includes(Call),
+			`Authentication::Wire must call ${Call}`,
+		);
+	}
+	assert.ok(
+		AuthWire.includes("SessionsFor::All"),
+		"auth:getSessions without a provider reads every stored session",
+	);
+});
+
+Check("TierAuth defaults to Mountain in env, Wind tier table and FeatureCore", () => {
+	assert.match(LandEnvironment, /^TierAuth=Mountain$/m);
+	assert.match(
+		WindTier,
+		/Auth: Pick<TierAuthValue>\("Auth", "Mountain"/,
+	);
+	assert.match(
+		FeatureCoreRegistry,
+		/CapabilityRow::New\(\s*"Auth",\s*"Host",\s*"Mountain",\s*&\["Mountain", "Node", "WebSocket"\],\s*"Authentication host tier",\s*\)\s*\.Strategy\(Strategy::RustNativeHostBoundary\)/,
+	);
+});
+// --- Workbench secret storage: native keyring provider, no localStorage ---
+
+const ChannelRegistry = Read(
+	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+);
+const Vocabulary = Read(
+	"Substrate/Store/Source/Foundation/Vocabulary.rs",
+);
+const SecretRewrite = Read(
+	"Element/Rest/Configuration/Source/Rewrite/Resource/SecretStorage.rs",
+);
+const SecretCompose = Read(
+	"Element/Rest/Configuration/Source/Realize/Compose.rs",
+);
+const SecretInstaller = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSecretStorageProvider.ts",
+);
+const SecretInstallHost = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallHost.ts",
+);
+const SecretMountainHandler = Read(
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Secrets/Operations/SecretsWorkbench.rs",
+);
+const AuthenticationContract = Read(
+	"Element/Common/Configuration/Source/Contract/Authentication.rs",
+);
+
+Check(
+"one secrets:workbench channel is declared and mirrored in the vocabulary",
+	() => {
+		assert.match(ChannelRegistry, /SecretsWorkbench\s*=>\s*"secrets:workbench"/);
+		assert.match(Vocabulary, /pub const Secrets_Workbench:&str = "secrets:workbench";/);
+	},
+);
+
+Check("the browser workbench construction option receives the native provider", () => {
+	assert.match(
+		SecretRewrite,
+		/secretStorageProvider/,
+		"the rewrite must match the workbench construction option",
+	);
+	assert.match(
+		SecretRewrite,
+		/Secret_Storage_Provider_Global/,
+		"the rewrite must replace the option with the route-installed provider global",
+	);
+	assert.match(
+		SecretCompose,
+		/SecretStorage::Fn/,
+		"Compose must run the secret-storage rewrite for the browser workbench",
+	);
+	assert.match(
+		SecretInstallHost,
+		/InstallSecretStorageProvider\(Host\)/,
+		"InstallHost must install the provider before the workbench boots",
+	);
+	assert.match(
+		SecretInstaller,
+		/Channel\.SecretsWorkbench/,
+		"the provider must call the one secrets:workbench channel",
+	);
+	assert.match(SecretInstaller, /type: "persisted"/);
+	assert.doesNotMatch(
+		SecretInstaller,
+		/LocalStorageSecretStorageProvider|TransparentCrypto|localStorage/,
+		"the native provider must not reference the localStorage/TransparentCrypto path",
+	);
+	assert.match(
+		SecretInstaller,
+		/"MountainIPCInvoke"/,
+		"the provider must go through the host seam's MountainIPCInvoke",
+	);
+});
+
+Check("the Mountain handler uses the one keyring owner and logs no secret value", () => {
+	assert.match(SecretMountainHandler, /Secret::Provider::Trait/);
+	assert.match(SecretMountainHandler, /GetSecret\(/);
+	assert.match(SecretMountainHandler, /StoreSecret\(/);
+	assert.match(SecretMountainHandler, /DeleteSecret\(/);
+	assert.match(SecretMountainHandler, /GetSecretKeys\(/);
+	assert.match(
+		SecretMountainHandler,
+		/DescribeOperation\("set", &Key\)/,
+		"set logging must use the key-only DescribeOperation helper",
+	);
+	assert.doesNotMatch(
+		SecretMountainHandler,
+		/dev_log!\([^;]*SecretValue/s,
+		"no dev_log! call may receive the secret value",
+	);
+	assert.match(
+		AuthenticationContract,
+		/secrets:workbench/,
+		"the Authentication contract must document the keyring-backed provider",
+	);
+	assert.doesNotMatch(
+		AuthenticationContract,
+		/a follow-up\s+task owns a native keyring-backed secret storage provider/,
+		"the stale browser localStorage follow-up claim must be gone",
+	);
+});
+
+if (Compiled) {
+	Check("the compiled browser workbench boot no longer constructs the localStorage provider", () => {
+		const Boot = Read(
+			`${CompiledRoot}/out/vs/code/browser/workbench/workbench.js`,
+		);
+		assert.doesNotMatch(
+			Boot,
+			/new LocalStorageSecretStorageProvider\(secretStorageCrypto\)/,
+			"the boot must not construct LocalStorageSecretStorageProvider",
+		);
+		assert.match(
+			Boot,
+			/secretStorageProvider:\s*globalThis\.__LAND_SECRET_STORAGE_PROVIDER__/,
+			"the boot must pass the route-installed native provider",
+		);
+		const BrowserService = Read(
+			`${CompiledRoot}/out/vs/workbench/services/secrets/browser/secretStorageService.js`,
+		);
+		assert.match(
+			BrowserService,
+			/environmentService\.options\?\.secretStorageProvider/,
+			"BrowserSecretStorageService must read the construction-option provider",
+		);
+	});
+} else {
+	Skip(
+		"compiled browser workbench secret provider check",
+		"Rest target tree is absent",
+	);
+}
 
 console.log(
 	`accounts-auth-sync.selftest: ${Passed} checks passed${Skipped ? `, ${Skipped} skipped` : ""}`,

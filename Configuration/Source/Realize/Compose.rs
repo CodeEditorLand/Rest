@@ -74,6 +74,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		);
 	}
 
+	if Module.ends_with("code/browser/workbench/workbench.js") {
+		State(
+			Rewrite::Resource::SecretStorage::Fn(&Current, Module),
+			None,
+			&mut Current,
+			&mut Applied,
+			&mut Satisfied,
+			&mut Refused,
+		);
+	}
+
 	if Module.ends_with(
 		"editor/browser/controller/editContext/textArea/textAreaEditContextInput.js",
 	) {

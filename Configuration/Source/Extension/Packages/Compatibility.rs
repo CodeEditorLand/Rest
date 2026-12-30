@@ -23,6 +23,10 @@
 //!
 //! - Only `@vscode/extension-telemetry` has a facade; other conflicting ranges
 //!   still go through `Modules::Place`'s scoped copy rule.
+//! - `microsoft-authentication` requires `@vscode/extension-telemetry@^0.9.8`
+//!   and imports the default `TelemetryReporter` export, so it consumes the
+//!   installed `0.9.x` package directly (no 1.x facade); `github` is the only
+//!   1.x named-export consumer.
 //! - The facade is not part of the content-addressed placement archive: it is
 //!   regenerated after every `Place` call (cache hit or miss), and
 //!   `Plan_Requirements` omits the `github` telemetry requirement so the real

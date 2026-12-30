@@ -9,11 +9,11 @@
 /// and rewrites the browser `searchService.js` with the same compiled shim, so
 /// both registration surfaces share one provider that registers the file and
 /// text providers and forwards cancellation by correlation id. The compiled
-/// shim registers the Mountain provider only when no native extension host
-/// owns search (`NativeExtensionHostOwnsSearch()`); in native
-/// extension-host RPC mode the stock node extension host registers the
-/// `file` scheme providers through the stock renderer's `MainThreadSearch`.
-/// Rest ships no
+/// shim always registers the Mountain `LandSearchProvider` and its
+/// `OwnerGate` refuses the stock ext-host `NativeExtHostSearch` provider for
+/// the same `file` file/text scheme/type, so Mountain's Rust search host
+/// boundary is the single owner in every flavour; extension providers for
+/// other schemes and AI text search stay stock-owned. Rest ships no
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::Struct {
