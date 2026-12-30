@@ -56,7 +56,11 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 
 			false => {
 				match Hosted::File::WriteChanged::Fn(&Path, &Service) {
-					Ok(true) => Result.Written.push(Path),
+					Ok(true) => {
+						let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
+						Result.Written.push(Path)
+					},
 
 					Ok(false) => Result.Unchanged += 1,
 
@@ -84,7 +88,11 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 
 		if Finder.Found {
 			match Hosted::File::WriteChanged::Fn(&Path, &Replacement()) {
-				Ok(true) => Result.Written.push(Path),
+				Ok(true) => {
+					let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
+					Result.Written.push(Path)
+				},
 
 				Ok(false) => Result.Unchanged += 1,
 

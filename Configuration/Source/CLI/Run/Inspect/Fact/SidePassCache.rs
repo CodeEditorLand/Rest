@@ -26,6 +26,28 @@
 //!   it. Recording is best effort and never fails the publish.
 //! - `Cached_Surfaces(Manager, Outputs)` decodes the ExtensionCatalog surfaces
 //!   object from a hit marker for the post-batch surface merge.
+//! - `Prune(Manager, Root, Inputs, Snapshot)`: bounded GC through the shared
+//!   `Hosted::Stage::Cache::Collect_With_Dead` collection. It evicts side-pass
+//!   markers in the `rest-fact-side-pass` namespace that are corrupt, belong to
+//!   a removed kind, carry a stale generator/configuration/input identity, or
+//!   whose recorded output families/files/cached surfaces object are no longer
+//!   current; unreferenced cached surface objects and temp files are swept by
+//!   the shared collection under the manager's limits. Unrelated stage-cache
+//!   namespaces are never evicted by the predicate.
+//! - `Invalidate(Manager)` / `Invalidate_Kind(Manager, Kind)`: explicit
+//!   invalidation hooks for store shard migration/compaction or owner/schema
+//!   changes; they evict matching side-pass markers and run the same bounded
+//!   collection so cached surface objects are swept. Shard manifest schema
+//!   changes and output row changes also invalidate automatically through
+//!   `Configuration_Digest` and `Outputs_Current`.
+//! - `Summary` and `Shared()`: typed process-local latest-publish counters
+//!   (`Hits`, `Misses`, `Derived`, `Published`, `Pruned`) with a tab-free
+//!   `Line()` diagnostic; `Probe`, `Record` and the collection hooks also
+//!   mirror decisions into `Hosted::Cache::Metrics::Shared()` (`Hit`, `Miss`,
+//!   `Skip`, `Write`, `Pruned`) so `Maintain::Performance::Metrics` reports the
+//!   shared cache counters. Corruption heals through `Probe` -> `Record`
+//!   (corrupt markers are overwritten, corrupt/missing objects are replaced)
+//!   and corrupt/removed entries are evicted by `Prune`.
 //!
 //! ## Limits
 //!
@@ -181,13 +203,14 @@ impl Kind {
 		format!("Rest.Fact.SidePass.{}@{}:{Schema}", self.Name(), self.Version())
 	}
 
-	/// Semantic configuration digest: schema, kind version, output family
-	/// schemas and generated file selectors.
+	/// Semantic configuration digest: schema, kind version, store shard
+	/// manifest schema, output family schemas and generated file selectors.
 	pub fn Configuration_Digest(&self) -> String {
 		let mut Parts:Vec<String> = vec![
 			format!("schema={Schema}"),
 			format!("kind={}", self.Name()),
 			format!("version={}", self.Version()),
+			format!("shard_schema={}", Store::Shard::Seal::Schema),
 		];
 
 		let Families = Store::Foundation::Family::All::Fn();
@@ -552,7 +575,7 @@ pub fn Probe(
 		Outputs_Current(Manager, Root, Kind, Outputs, Snapshot)
 	});
 
-	match Probed {
+	let Decision = match Probed {
 		Hosted::Stage::Cache::Probe::Hit(Marker) => Decision::Hit {
 			Input_Digest:Input_Digest.to_string(),
 			Outputs:Marker.Outputs,
@@ -565,7 +588,24 @@ pub fn Probe(
 				Why,
 			}
 		},
+	};
+
+	match Decision.Cache() {
+		Hosted::Stage::Cache_Status::Hit => Hosted::Cache::Metrics::Shared().Hit(),
+
+		Hosted::Stage::Cache_Status::Repair => {
+			Hosted::Cache::Metrics::Shared().Repair()
+		},
+
+		Hosted::Stage::Cache_Status::Miss => Hosted::Cache::Metrics::Shared().Miss(),
+
+		Hosted::Stage::Cache_Status::Skip
+		| Hosted::Stage::Cache_Status::Uncached => {
+			Hosted::Cache::Metrics::Shared().Skip()
+		},
 	}
+
+	Decision
 }
 
 /// Record one successfully published side-pass derivation in the stage cache.
@@ -620,7 +660,7 @@ pub fn Record(
 
 		let Bytes_For = Bytes;
 
-		return Hosted::Stage::Cache::Record_With(
+		let Recorded = Hosted::Stage::Cache::Record_With(
 			Manager,
 			Root,
 			&Identity,
@@ -633,6 +673,12 @@ pub fn Record(
 				}
 			},
 		);
+
+		if Recorded {
+			Hosted::Cache::Metrics::Shared().Write();
+		}
+
+		return Recorded;
 	}
 
 	let Some(Digest) = Combined_Output_Digest(&Kind, Root, Snapshot) else {
@@ -653,7 +699,13 @@ pub fn Record(
 		Outputs,
 	);
 
-	Hosted::Stage::Cache::Record(Manager, Root, &Identity, &Marker)
+	let Recorded = Hosted::Stage::Cache::Record(Manager, Root, &Identity, &Marker);
+
+	if Recorded {
+		Hosted::Cache::Metrics::Shared().Write();
+	}
+
+	Recorded
 }
 
 /// Decode the cached ExtensionCatalog surfaces from a hit decision's outputs.
@@ -667,4 +719,183 @@ pub fn Cached_Surfaces(
 	let Bytes = Hosted::Stage::Cache::Read_Object(Manager, &Surfaces.Digest)?;
 
 	postcard::from_bytes(&Bytes).ok()
+}
+
+/// Typed counters for one Rest Fact side-pass cache pass.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Summary {
+	/// Verified cache hits whose derivation and publish were skipped.
+	pub Hits:u64,
+
+	/// Cache misses that ran the derivation and publish path.
+	pub Misses:u64,
+
+	/// Side-pass derivations executed (misses plus a re-derived Catalog fallback).
+	pub Derived:u64,
+
+	/// Side-pass kinds published by a committed batched transaction.
+	pub Published:u64,
+
+	/// Cache entries, temp files and objects removed by pruning.
+	pub Pruned:u64,
+}
+
+impl Summary {
+	/// Render one tab-free `key=value` diagnostic line.
+	pub fn Line(&self) -> String {
+		format!(
+			"hits={} misses={} derived={} published={} pruned={}",
+			self.Hits, self.Misses, self.Derived, self.Published, self.Pruned
+		)
+	}
+}
+
+/// Process-local holder of the latest Rest Fact side-pass cache summary.
+#[derive(Default)]
+pub struct Counters {
+	Latest:std::sync::Mutex<Option<Summary>>,
+}
+
+impl Counters {
+	/// Replace the shared snapshot with one completed side-pass cache pass.
+	pub fn Record(&self, Summary:&Summary) {
+		*self.Latest.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
+			Some(Summary.clone());
+	}
+
+	/// Clone the latest recorded summary, when any pass recorded one.
+	pub fn Snapshot(&self) -> Option<Summary> {
+		self.Latest
+			.lock()
+			.unwrap_or_else(Hosted::Poison::Recover::Fn)
+			.clone()
+	}
+
+	/// Forget the recorded snapshot.
+	pub fn Clear(&self) {
+		*self.Latest.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) = None;
+	}
+}
+
+/// The one process-global side-pass cache metrics holder.
+pub fn Shared() -> &'static Counters {
+	static Instance:std::sync::OnceLock<Counters> = std::sync::OnceLock::new();
+
+	Instance.get_or_init(Counters::default)
+}
+
+fn Collect_Dead(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Dead:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool,
+) -> Hosted::Cache::Collect::Report {
+	let Report = Hosted::Stage::Cache::Collect_With_Dead(Manager, None, Dead);
+
+	Hosted::Cache::Metrics::Shared().Pruned(
+		Report.Evicted,
+		Report.Temps_Removed,
+		Report.Objects_Removed,
+	);
+
+	Report
+}
+
+/// Bounded GC of stale side-pass markers and cached surface objects.
+///
+/// Evicts markers in the side-pass namespace that are corrupt, belong to a
+/// removed kind, carry a stale generator/configuration/input identity, or whose
+/// recorded output families, generated files or cached surfaces object are no
+/// longer current; then sweeps unreferenced objects/trees and temp files through
+/// the shared stage-cache collection under the manager's limits. Entries in
+/// other stage-cache namespaces are never named by the dead predicate.
+pub fn Prune(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Root:&Path,
+
+	Inputs:&[(Kind, String)],
+
+	Snapshot:Option<&Store::Foundation::Family::Snapshot::Type>,
+) -> Hosted::Cache::Collect::Report {
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| -> bool {
+		if Entry.Namespace != Namespace {
+			return false;
+		}
+
+		let Some(Kind) = Kind::All()
+			.into_iter()
+			.find(|Each| Each.Name() == Entry.Name.as_str())
+		else {
+			return true;
+		};
+
+		let Some(Input) = Inputs
+			.iter()
+			.find(|(Each, _)| *Each == Kind)
+			.map(|(_, Input)| Input.as_str())
+		else {
+			return true;
+		};
+
+		let Ok(Marker) = serde_json::from_value::<
+			Hosted::Stage::Cache::Marker,
+		>(Entry.Payload.clone())
+		else {
+			return true;
+		};
+
+		if Marker.Stage != "Rest.Fact.SidePass"
+			|| !Marker.Matches(&Identity(Kind, Input))
+			|| Marker.Outputs.is_empty()
+			|| Marker.Output_Digest
+				!= Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
+		{
+			return true;
+		}
+
+		match Snapshot {
+			Some(Snapshot) => {
+				Outputs_Current(
+					Manager,
+					Root,
+					Kind,
+					&Marker.Outputs,
+					Some(Snapshot),
+				) != Hosted::Stage::Cache::Output_State::Current
+			},
+
+			None => false,
+		}
+	};
+
+	Collect_Dead(Manager, &Dead)
+}
+
+/// Explicitly invalidate every side-pass marker and sweep cached objects.
+///
+/// Hook for store shard migration/compaction or owner/schema changes that may
+/// rewrite output rows or shard layout; output row changes and shard manifest
+/// schema changes also invalidate automatically through `Outputs_Current` and
+/// `Configuration_Digest`. Best effort: collection never fails the caller.
+pub fn Invalidate(
+	Manager:&Hosted::Cache::Manager::Manager,
+) -> Hosted::Cache::Collect::Report {
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| Entry.Namespace == Namespace;
+
+	Collect_Dead(Manager, &Dead)
+}
+
+/// Explicitly invalidate one side-pass kind's marker and sweep cached objects.
+pub fn Invalidate_Kind(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Kind:Kind,
+) -> Hosted::Cache::Collect::Report {
+	let Name = Kind.Name();
+
+	let Dead = move |Entry:&Hosted::Cache::Entry::Entry| {
+		Entry.Namespace == Namespace && Entry.Name.as_str() == Name
+	};
+
+	Collect_Dead(Manager, &Dead)
 }

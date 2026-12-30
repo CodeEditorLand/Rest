@@ -26,10 +26,10 @@ impl Runner {
 			.Realize(Module, &Text)
 		{
 			crate::Realize::Outcome::Enum::Realized(Next) => {
-				if Next != Text {
-					Hosted::File::WriteChanged::Fn(&At, &Next)
-						.map_err(|Each| format!("write {Module}: {Each}"))?;
-
+				let Changed = Hosted::File::WriteChanged::Fn(&At, &Next)
+					.map_err(|Each| format!("write {Module}: {Each}"))?;
+	
+				if Changed {
 					let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 				}
 			},

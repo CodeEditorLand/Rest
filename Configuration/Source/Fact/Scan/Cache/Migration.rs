@@ -257,6 +257,13 @@ fn Repair(
 		Corrupt.remove(Relative);
 
 		Report.Index_Repaired += 1;
+
+		let Shard =
+			::Store::Cache::FactScan::Shard::Of::Relative(Relative);
+
+		::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
+			Shard, 1, 0, 0,
+		);
 	}
 
 	// Remove corrupt current-version index records with no legacy expectation.
@@ -269,6 +276,13 @@ fn Repair(
 
 		if Session.Remove(Relative, &Key)? {
 			Report.Index_Removed += 1;
+
+			let Shard =
+				::Store::Cache::FactScan::Shard::Of::Relative(Relative);
+
+			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
+				Shard, 0, 1, 0,
+			);
 		}
 
 		Valid.remove(Relative);
@@ -294,6 +308,13 @@ fn Repair(
 
 		if super::Store::Write::Fn(&Session, &Record)? {
 			Report.Manifest_Repaired = true;
+
+			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
+				::Store::Cache::FactScan::Shard::Enum::Other,
+				0,
+				0,
+				1,
+			);
 		}
 	}
 

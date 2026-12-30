@@ -41,19 +41,23 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let mut Refused:Vec<String> = Vec::new();
 
 	for Name in Names {
-		let Ok(Bytes) = std::fs::read(Prepared.join(*Name)) else {
-			continue;
-		};
-
 		let Target = Target_Dir.join(*Name);
 
-		match Hosted::File::WriteChangedBytes::Fn(&Target, &Bytes) {
-			Ok(true) => Written.push(Target),
+		match Hosted::File::CopyChanged::Fn(&Prepared.join(*Name), &Target) {
+			Ok(true) => {
+				let _ = Hosted::Scan::Cache::Invalidate_Any(&Target);
+
+				Written.push(Target)
+			},
 
 			Ok(false) => Unchanged += 1,
 
-			Err(Cause) => {
-				Refused.push(format!("{}: {Cause}", Target.display()))
+			Err(Hosted::File::CopyChanged::Fault::Read { .. }) => {},
+	
+			Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { .. }) => {},
+	
+			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				Refused.push(format!("{}: {Why}", Target.display()))
 			},
 		}
 	}
@@ -61,7 +65,11 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Stylesheet_Target = Target_Dir.join(Stylesheet_Name);
 
 	match Hosted::File::WriteChanged::Fn(&Stylesheet_Target, Stylesheet) {
-		Ok(true) => Written.push(Stylesheet_Target),
+		Ok(true) => {
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&Stylesheet_Target);
+
+			Written.push(Stylesheet_Target)
+		},
 
 		Ok(false) => Unchanged += 1,
 

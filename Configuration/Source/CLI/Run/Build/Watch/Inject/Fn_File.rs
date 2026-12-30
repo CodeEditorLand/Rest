@@ -17,10 +17,6 @@ pub fn Fn(File:&Path, Port:u16) -> bool {
 
 	let Next = Patch_Text::Fn(&Text, Port);
 
-	if Next == Text {
-		return false;
-	}
-
 	let Written = Hosted::File::WriteChanged::Fn(File, &Next).unwrap_or(false);
 
 	if Written {

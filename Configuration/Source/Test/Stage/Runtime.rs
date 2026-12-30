@@ -964,15 +964,11 @@ fn Previous_Digest(At:&Path) -> Option<String> {
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
 /// not churn the file.
 fn Write_Manifest(At:&Path, Text:&str) -> anyhow::Result<()> {
-	if let Ok(Existing) = std::fs::read_to_string(At) {
-		if Existing == Text {
-			return Ok(());
-		}
-	}
-
-	Hosted::File::WriteAtomic::Fn(At, Text).map_err(|Cause| {
-		anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
-	})
+	Hosted::File::WriteChanged::Fn(At, Text)
+		.map(|_| ())
+		.map_err(|Cause| {
+			anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
+		})
 }
 
 /// Content identity digest of one staged package (`name@version`).

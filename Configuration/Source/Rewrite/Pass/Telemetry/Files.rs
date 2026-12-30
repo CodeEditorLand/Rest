@@ -113,6 +113,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	match Hosted::File::WriteChanged::Fn(&Path, &Final) {
 		Ok(true) => {
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
 			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
 		},
 

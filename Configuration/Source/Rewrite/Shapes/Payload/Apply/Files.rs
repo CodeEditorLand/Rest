@@ -69,7 +69,11 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 				if Product_Changed || Shell {
 					match Hosted::File::WriteChanged::Fn(&Path, &Next) {
-						Ok(true) => Report.Written.push(Path),
+						Ok(true) => {
+							let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
+							Report.Written.push(Path)
+						},
 
 						Ok(false) => Report.Unchanged += 1,
 
@@ -128,7 +132,11 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		}
 
 		match Hosted::File::WriteChanged::Fn(&Path, &Next) {
-			Ok(true) => Report.Written.push(Path),
+			Ok(true) => {
+				let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
+				Report.Written.push(Path)
+			},
 
 			Ok(false) => Report.Unchanged += 1,
 

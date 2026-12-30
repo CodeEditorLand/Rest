@@ -562,6 +562,17 @@ pub fn Fn() -> anyhow::Result<()> {
 		Error,
 	} = Batch;
 
+	let SidePass_Published = if Committed {
+		Results
+			.iter()
+			.filter(|(Name, Result)| *Name != "facts-tree" && Result.is_ok())
+			.count() as u64
+	} else {
+		0
+	};
+
+	let mut SidePass_Pruned = 0u64;
+
 	let mut Any_Pass_Failed = false;
 
 	for (Name, Result) in Results {
@@ -620,8 +631,56 @@ pub fn Fn() -> anyhow::Result<()> {
 			);
 		}
 
+		let Pruned = SidePassCache::Prune(
+			&SidePass_Manager,
+			&Land_Root,
+			&SidePass_Inputs,
+			Record_Snapshot.as_ref(),
+		);
+
+		SidePass_Pruned = Pruned.Pruned;
+
 		drop(Record_Snapshot);
 	}
+
+	// One typed diagnostic line and process-local snapshot for Performance:
+	// hits/misses are cache decisions, derived counts executed derivations,
+	// published counts side-pass kinds committed in the batch, and pruned
+	// counts stale markers/objects/temps removed by bounded collection.
+	let SidePass_Hits = SidePass_Decisions
+		.iter()
+		.filter(|(_, Decision)| Decision.Is_Hit())
+		.count() as u64;
+
+	let SidePass_Derived = [
+		RouteShell_Derived.is_some(),
+		LifecyclePhase_Derived.is_some(),
+		EffectClaims_Derived.is_some(),
+		TauriConfig_Derived.is_some(),
+		Contribution_Derived.is_some(),
+		Catalog_Derived.is_some(),
+		Require_Derived.is_some(),
+		VSCodeSchema_Derived.is_some(),
+	]
+	.iter()
+	.filter(|Derived| **Derived)
+	.count() as u64;
+
+	let SidePass_Summary = SidePassCache::Summary {
+		Hits:SidePass_Hits,
+
+		Misses:SidePass_Decisions.len() as u64 - SidePass_Hits,
+
+		Derived:SidePass_Derived,
+
+		Published:SidePass_Published,
+
+		Pruned:SidePass_Pruned,
+	};
+
+	SidePassCache::Shared().Record(&SidePass_Summary);
+
+	println!("side_pass_cache\t{}", SidePass_Summary.Line());
 
 	// The typed store rows are the canonical stored form. Derive both
 	// contribution projections from the value read back from the store after

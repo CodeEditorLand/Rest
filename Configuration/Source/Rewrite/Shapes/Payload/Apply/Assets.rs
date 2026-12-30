@@ -28,7 +28,11 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		let Target = Root.join(Asset.File);
 
 		match Hosted::File::WriteChanged::Fn(&Target, &Content) {
-			Ok(true) => Report.Written.push(Target),
+			Ok(true) => {
+				let _ = Hosted::Scan::Cache::Invalidate_Any(&Target);
+
+				Report.Written.push(Target)
+			},
 
 			Ok(false) => Report.Unchanged += 1,
 

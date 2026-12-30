@@ -53,16 +53,24 @@ pub mod Write;
 pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
 	let Config = Resolve::Fn(Config)?;
 
-	let Text = std::fs::read_to_string(&Config).map_err(|Cause| {
-		format!("tauri config {}: {Cause}", Config.display())
-	})?;
+	Hosted::Scan::Cache::Ensure_Bound(&Config);
 
-	let Root:serde_json::Value =
-		serde_json::from_str(&Text).map_err(|Cause| {
-			format!("tauri config {}: {Cause}", Config.display())
-		})?;
+	let Scanned = Hosted::Scan::File::Parsed::<
+		Result<(String, serde_json::Value), String>,
+	>("rest-tauri-config", &Config, |Text| {
+		serde_json::from_str::<serde_json::Value>(Text)
+			.map(|Root| (Text.to_string(), Root))
+			.map_err(|Cause| {
+				format!("tauri config {}: {Cause}", Config.display())
+			})
+	})
+	.map_err(|Cause| format!("tauri config {}: {Cause}", Config.display()))?;
 
-	Ok(From::Fn(&Text, &Root))
+	match Scanned.as_ref() {
+		Ok((Text, Root)) => Ok(From::Fn(Text, Root)),
+
+		Err(Why) => Err(Why.clone()),
+	}
 }
 
 use std::path::Path;

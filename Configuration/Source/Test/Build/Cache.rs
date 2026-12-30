@@ -62,8 +62,14 @@ pub fn Directory(Out:&str) -> std::path::PathBuf {
 	)
 }
 
-/// Cache namespace for compiled upstream test modules.
-pub const Namespace:&str = "rest-test-compile";
+/// Cache namespace for compiled upstream test modules, derived from the one
+/// cache-family layout owner.
+pub const Namespace:&str = match Hosted::Cache::Layout::Kind::Rest_Test_Compile.Namespace()
+{
+	Some(Value) => Value,
+
+	None => "",
+};
 
 /// One typed cache payload: compiled module text and optional source map.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

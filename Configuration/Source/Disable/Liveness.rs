@@ -241,23 +241,57 @@ pub fn Guard(
 
 	if !Unimported.is_empty() {
 		for (Relative, Path) in &Files {
-			let Ok(Text) = std::fs::read_to_string(Path) else {
+			let Ok(File) = std::fs::File::open(Path) else {
 				continue;
 			};
 
-			for (Compiled, Stem, Base) in &Unimported {
-				if Compiled == Relative {
-					continue;
+			let mut Reader = std::io::BufReader::new(File);
+	
+			let mut Found:Vec<String> = Vec::new();
+	
+			let mut Line = String::new();
+	
+			let mut Failed = false;
+	
+			loop {
+				Line.clear();
+	
+				match std::io::BufRead::read_line(&mut Reader, &mut Line) {
+					Ok(0) => break,
+	
+					Ok(_) => {},
+	
+					Err(_) => {
+						Failed = true;
+	
+						break;
+					},
 				}
-
-				if Text.contains(Stem.as_str())
-					|| (Base.len() >= 8 && Text.contains(Base.as_str()))
-				{
-					Mentions
-						.entry(Compiled.clone())
-						.or_default()
-						.insert(Relative.clone());
+	
+				for (Compiled, Stem, Base) in &Unimported {
+					if Compiled == Relative
+						|| Found.iter().any(|Each| Each == Compiled)
+					{
+						continue;
+					}
+	
+					if Line.contains(Stem.as_str())
+						|| (Base.len() >= 8 && Line.contains(Base.as_str()))
+					{
+						Found.push(Compiled.clone());
+					}
 				}
+			}
+	
+			if Failed {
+				continue;
+			}
+	
+			for Compiled in Found {
+				Mentions
+					.entry(Compiled)
+					.or_default()
+					.insert(Relative.clone());
 			}
 		}
 	}

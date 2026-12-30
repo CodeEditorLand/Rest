@@ -172,6 +172,8 @@ pub fn Fn(
 		Hosted::File::WriteChanged::Fn(Cursor, &Record_Text)
 			.map_err(|Each| format!("cursor write: {Each}"))?;
 
+		let _ = Hosted::Scan::Cache::Invalidate_Any(Cursor);
+
 		Receipts.push(Receipt);
 	}
 
