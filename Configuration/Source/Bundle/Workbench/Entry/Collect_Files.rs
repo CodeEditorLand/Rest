@@ -9,8 +9,9 @@
 //!
 //! ## Limits
 //!
-//! - It streams each file in bounded chunks through
-//!   `Hosted::Digest::Stream::Read` to obtain its length and SHA-256.
+//! - It walks the staging tree through the shared `Hosted::Scan::Files`
+//!   walker and digests each file through `Hosted::Scan::File::Digest`
+//!   (stamp-validated shared cache; streaming bounded chunks on a miss).
 
 /// Every file in the staging directory, sorted by path.
 pub(in crate::Bundle::Workbench) fn Fn(
