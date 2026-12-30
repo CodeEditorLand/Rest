@@ -120,7 +120,7 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	let Body:Vec<u8> = match Content_Type.starts_with("text/html") {
 		true => {
-			let Ok(Text) = std::fs::read_to_string(&File) else {
+			let Ok(Text) = Hosted::Scan::File::Text(&File) else {
 				return Respond::Fn(
 					Stream,
 					404,
