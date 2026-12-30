@@ -33,7 +33,7 @@ pub fn Fn(Domains:&Path) -> BBTreeMap<String, Vec<(String, &'static str)>> {
 	};
 
 	let Ok(Text) = Hosted::Scan::File::Text(
-		Configuration.join("Generated/Rest/EffectClaims.rs"),
+		&Configuration.join("Generated/Rest/EffectClaims.rs"),
 	) else {
 		return Out;
 	};
