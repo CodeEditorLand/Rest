@@ -19,7 +19,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		"vs/workbench/services/extensionManagement/browser/builtinExtensionsScannerService.js",
 	);
 
-	if let Ok(Text) = std::fs::read_to_string(&Path) {
+	if let Ok(Text) = Hosted::Scan::File::Text(&Path) {
 		match Browser_Scanner(&Text) {
 			Some(Next) => {
 				match Hosted::File::WriteChanged::Fn(&Path, &Next) {
@@ -56,7 +56,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		"vs/workbench/services/extensions/electron-browser/extensionsScannerService.js",
 	);
 
-	if let Ok(Text) = std::fs::read_to_string(&Electron) {
+	if let Ok(Text) = Hosted::Scan::File::Text(&Electron) {
 		let (ElectronImports, ElectronWrapper) = Electron_Parts();
 
 		match Electron_Scanner(&Text, &ElectronImports, &ElectronWrapper) {

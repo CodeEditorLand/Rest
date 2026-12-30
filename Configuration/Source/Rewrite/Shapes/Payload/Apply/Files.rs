@@ -25,8 +25,8 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		if Module
 			.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
 		{
-			if let Ok(Text) = std::fs::read_to_string(&Path) {
-				let mut Next = Text.clone();
+			if let Ok(Text) = Hosted::Scan::File::Text(&Path) {
+				let mut Next = Text.to_string();
 
 				let Product_Changed =
 					match crate::Rewrite::Shapes::Product::Apply::Fn(&Next) {
@@ -99,9 +99,11 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		};
 
-		let Ok(Text) = std::fs::read_to_string(&Path) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 			continue;
 		};
+
+		let Text:&str = Text.as_ref();
 
 		let Live = Live_Dir();
 
@@ -125,7 +127,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			None => format!("{}\n{}", Text.trim_end(), Sheet_Content),
 		};
 
-		if Next == Text {
+		if Next.as_str() == &*Text {
 			Report.Unchanged += 1;
 
 			continue;

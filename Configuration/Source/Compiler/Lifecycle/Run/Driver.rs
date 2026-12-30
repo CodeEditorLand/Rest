@@ -67,21 +67,27 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 							async move {
 								(
 									Index,
-									tokio::task::spawn_blocking(move || {
-										One::Fn(
-											&Compiler, &File, &Root, &Output,
+									{
+										let Task = Hosted::Execution::Spawn::Blocking(
+											Hosted::Execution::Lane::Enum::Background,
+											move || {
+												One::Fn(
+													&Compiler, &File, &Root, &Output,
+												)
+											},
 										)
-									})
-									.await
-									.unwrap_or_else(|Cause| {
-										Err(Diagnostic::Struct {
-											Cause:Cause.to_string(),
+										.await;
 
-											File:"<worker>".to_string(),
+										Task.await.unwrap_or_else(|Cause| {
+											Err(Diagnostic::Struct {
+												Cause:Cause.to_string(),
 
-											Read:true,
+												File:"<worker>".to_string(),
+
+												Read:true,
+											})
 										})
-									}),
+									},
 								)
 							}
 						})
@@ -91,8 +97,6 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 				// Concurrent work finishes in any order; the report does not.
 				Results.sort_by_key(|(Index, _)| *Index);
-
-				use futures::StreamExt;
 
 				for (_, Outcome) in Results {
 					match Outcome {
@@ -132,6 +136,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 }
 
 use std::sync::Arc;
+
+use futures::StreamExt;
 
 use crate::{
 	Compiler,

@@ -53,9 +53,15 @@ pub fn Fn(
 
 	Out:&str,
 ) -> anyhow::Result<Vec<Package::Struct::Struct>> {
-	let Manifest = Read!(Join!(Paths.Dependency, "package.json"));
+	let Manifest = Join!(Paths.Dependency, "package.json");
 
-	let Parsed:serde_json::Value = serde_json::from_str(&Manifest)?;
+	let Manifest_File = std::fs::File::open(std::path::Path::new(&Manifest))
+		.map_err(|Cause| {
+			anyhow::anyhow!("Cannot read {Manifest}: {Cause}")
+		})?;
+
+	let Parsed:serde_json::Value =
+		serde_json::from_reader(std::io::BufReader::new(Manifest_File))?;
 
 	let Declared =
 		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {

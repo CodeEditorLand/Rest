@@ -40,7 +40,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 	let Path = Root.join(Module);
 
-	let Ok(Text) = std::fs::read_to_string(&Path) else {
+	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 		return;
 	};
 

@@ -238,7 +238,7 @@ impl Session {
 		};
 
 		for (Path, Digest) in &Archive.Dependencies {
-			let Matches = Hosted::Digest::Stream::Read(Path)
+			let Matches = Hosted::Digest::Stream::Read(Path::new(Path))
 				.map(|(SHA256, _)| SHA256 == *Digest)
 				.unwrap_or(false);
 
@@ -248,7 +248,7 @@ impl Session {
 		}
 
 		let Outputs_Match = Archive.Outputs.iter().all(|(Relative, Digest)| {
-			Hosted::Digest::Stream::Read(self.Out_Root.join(Relative))
+			Hosted::Digest::Stream::Read(&self.Out_Root.join(Relative))
 				.map(|(SHA256, _)| SHA256 == *Digest)
 				.unwrap_or(false)
 		});
@@ -644,7 +644,7 @@ pub(crate) fn Dependencies(
 	Paths
 		.into_iter()
 		.map(|Path| {
-			let Digest = Hosted::Digest::Stream::Read(&Path)
+			let Digest = Hosted::Digest::Stream::Read(Path::new(&Path))
 				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_default();
 

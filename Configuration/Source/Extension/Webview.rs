@@ -911,7 +911,13 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 /// Run one Rolldown bundle on the blocking pool, turning the bundler's error
 /// text into an `anyhow::Error`.
 async fn Bundle(Options:crate::Bundler::Options::Struct) -> Result<()> {
-	tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
+	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::Enum::Background,
+		move || crate::Bundler::Run::Fn(Options),
+	)
+	.await;
+
+	Bundle_Task
 		.await
 		.map_err(|Cause| anyhow!("webview bundler task failed: {Cause}"))?
 		.map_err(|Cause| anyhow!("rolldown: {Cause}"))

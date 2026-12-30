@@ -451,15 +451,20 @@ pub(super) async fn Bundle_With(
 		PreserveModulesRoot:None,
 	};
 
-	if let Err(Cause) =
-		tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
-			.await
-			.map_err(|Cause| {
-				anyhow!(
-					"browser bundler task failed for {}: {Cause}",
-					Destination.display()
-				)
-			})? {
+	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::Enum::Background,
+		move || crate::Bundler::Run::Fn(Options),
+	)
+	.await;
+
+	if let Err(Cause) = Bundle_Task
+		.await
+		.map_err(|Cause| {
+			anyhow!(
+				"browser bundler task failed for {}: {Cause}",
+				Destination.display()
+			)
+		})? {
 		let _ = std::fs::remove_file(&Temp);
 
 		return Err(anyhow!(

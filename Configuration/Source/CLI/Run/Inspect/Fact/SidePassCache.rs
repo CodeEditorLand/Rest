@@ -17,8 +17,11 @@
 //!   ExtensionCatalog also verifies its cached contribution surfaces object
 //!   (`Target/Knowledge.redb#Rest.Fact.SidePass.extensionCatalog.Surfaces`,
 //!   postcard-encoded `Vec<Store::Inventory::Surface::Type>`), so a missing or
-//!   corrupt object is a miss. A stale input, changed/missing output, corrupt
-//!   marker or disabled cache misses with the shared `Why_Rebuilt` reason.
+//!   corrupt object is a miss. A marker whose `Stage` is not `Stage`
+//!   (`Rest.Fact.SidePass`) is rejected as a miss even when the slot and
+//!   identity fields match, and prune evicts it. A stale input, changed/missing
+//!   output, corrupt marker or disabled cache misses with the shared
+//!   `Why_Rebuilt` reason.
 //! - `Record(Manager, Root, Kind, Input_Digest, Snapshot, Catalog_Surfaces)`
 //!   records the current output rows for a successfully published kind through
 //!   `Hosted::Stage::Cache::Record`/`Record_With`; ExtensionCatalog stores its
@@ -29,11 +32,13 @@
 //! - `Prune(Manager, Root, Inputs, Snapshot)`: bounded GC through the shared
 //!   `Hosted::Stage::Cache::Collect_With_Dead` collection. It evicts side-pass
 //!   markers in the `rest-fact-side-pass` namespace that are corrupt, belong to
-//!   a removed kind, carry a stale generator/configuration/input identity, or
-//!   whose recorded output families/files/cached surfaces object are no longer
-//!   current; unreferenced cached surface objects and temp files are swept by
-//!   the shared collection under the manager's limits. Unrelated stage-cache
-//!   namespaces are never evicted by the predicate.
+//!   a removed kind, carry a stale generator/configuration/input identity or an
+//!   envelope key that disagrees with its payload, or whose recorded output
+//!   families/files/cached surfaces object are no longer current; unreferenced
+//!   cached surface objects and temp files are swept by
+//!   the shared collection under the manager's limits. A valid kind absent from
+//!   `Inputs` is kept so a partial input set cannot wipe unrelated kinds;
+//!   unrelated stage-cache namespaces are never evicted by the predicate.
 //! - `Invalidate(Manager)` / `Invalidate_Kind(Manager, Kind)`: explicit
 //!   invalidation hooks for store shard migration/compaction or owner/schema
 //!   changes; they evict matching side-pass markers and run the same bounded
@@ -43,13 +48,15 @@
 //! - `Summary` and `Shared()`: typed process-local latest-publish counters
 //!   (`Hits`, `Misses`, `Derived`, `Published`, `Pruned`) with a tab-free
 //!   `Line()` diagnostic; `Record_Stage_Hit()` records the zero summary for a
-//!   whole-stage Fact cache hit where no side-pass probe ran; `Probe`, `Record`
-//!   and the collection hooks also
-//!   mirror decisions into `Hosted::Cache::Metrics::Shared()` (`Hit`, `Miss`,
-//!   `Skip`, `Write`, `Pruned`) so `Maintain::Performance::Metrics` reports the
-//!   shared cache counters. Corruption heals through `Probe` -> `Record`
-//!   (corrupt markers are overwritten, corrupt/missing objects are replaced)
-//!   and corrupt/removed entries are evicted by `Prune`.
+//!   whole-stage Fact cache hit where no side-pass probe ran. Probe/record
+//!   decision and write counters (`Hit`, `Miss`, `Skip`, `Repair`, `Write`,
+//!   `Observe_Corrupt`) and collection prune totals (`Pruned`, with corrupt
+//!   removals recorded through `Observe_Corrupt_Removed`) are recorded by the
+//!   shared `Hosted::Stage::Cache` owner itself (single producer), so
+//!   `Maintain::Performance::Metrics` reports the shared cache counters without
+//!   double counting. Corruption heals through `Probe` -> `Record` (corrupt
+//!   markers are overwritten, corrupt/missing objects are replaced) and
+//!   corrupt/removed entries are evicted by `Prune`.
 //!
 //! ## Limits
 //!
@@ -62,12 +69,18 @@
 //!   over-invalidate Contribution rather than risking stale rows.
 //! - Generator `Version` constants are bumped when a derivation or cached
 //!   payload codec changes; schema changes also alter `Configuration_Digest`.
+//! - A whole-stage Fact cache hit returns before any side-pass probe or prune;
+//!   `Record_Stage_Hit()` records the zero summary so the process-local
+//!   Performance snapshot never retains a stale earlier side-pass run.
 
 /// Schema tag of one side-pass cache identity.
 pub const Schema:&str = "land.fact-side-pass-cache/1";
 
 /// Shared stage-cache namespace of side-pass derivations.
 pub const Namespace:&str = "rest-fact-side-pass";
+
+/// Stage identifier recorded in every side-pass stage-cache marker.
+pub const Stage:&str = "Rest.Fact.SidePass";
 
 /// Cache section selector of the ExtensionCatalog contribution surfaces.
 pub const Catalog_Surfaces_At:&str =
@@ -195,12 +208,12 @@ impl Kind {
 
 	/// The virtual output row recorded for this kind.
 	pub fn Output_At(&self) -> String {
-		format!("fact:Rest.Fact.SidePass.{}#Output", self.Name())
+		format!("fact:{Stage}.{}#Output", self.Name())
 	}
 
 	/// Semantic generator identity of this kind.
 	pub fn Generator(&self) -> String {
-		format!("Rest.Fact.SidePass.{}@{}:{Schema}", self.Name(), self.Version())
+		format!("{Stage}.{}@{}:{Schema}", self.Name(), self.Version())
 	}
 
 	/// Semantic configuration digest: schema, kind version, store shard
@@ -576,9 +589,21 @@ pub fn Probe(
 	});
 
 	let Decision = match Probed {
-		Hosted::Stage::Cache::Probe::Hit(Marker) => Decision::Hit {
-			Input_Digest:Input_Digest.to_string(),
-			Outputs:Marker.Outputs,
+		Hosted::Stage::Cache::Probe::Hit(Marker) => {
+			if Marker.Stage != Stage {
+				Decision::Miss {
+					Input_Digest:Input_Digest.to_string(),
+
+					Cache:Hosted::Stage::Cache_Status::Miss,
+
+					Why:Hosted::Stage::Why_Rebuilt::Unknown,
+				}
+			} else {
+				Decision::Hit {
+					Input_Digest:Input_Digest.to_string(),
+					Outputs:Marker.Outputs,
+				}
+			}
 		},
 
 		Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
@@ -589,21 +614,6 @@ pub fn Probe(
 			}
 		},
 	};
-
-	match Decision.Cache() {
-		Hosted::Stage::Cache_Status::Hit => Hosted::Cache::Metrics::Shared().Hit(),
-
-		Hosted::Stage::Cache_Status::Repair => {
-			Hosted::Cache::Metrics::Shared().Repair()
-		},
-
-		Hosted::Stage::Cache_Status::Miss => Hosted::Cache::Metrics::Shared().Miss(),
-
-		Hosted::Stage::Cache_Status::Skip
-		| Hosted::Stage::Cache_Status::Uncached => {
-			Hosted::Cache::Metrics::Shared().Skip()
-		},
-	}
 
 	Decision
 }
@@ -652,7 +662,7 @@ pub fn Record(
 		let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
-			"Rest.Fact.SidePass",
+			Stage,
 			&Identity,
 			&Output_Digest,
 			Outputs,
@@ -660,7 +670,7 @@ pub fn Record(
 
 		let Bytes_For = Bytes;
 
-		let Recorded = Hosted::Stage::Cache::Record_With(
+		return Hosted::Stage::Cache::Record_With(
 			Manager,
 			Root,
 			&Identity,
@@ -673,12 +683,6 @@ pub fn Record(
 				}
 			},
 		);
-
-		if Recorded {
-			Hosted::Cache::Metrics::Shared().Write();
-		}
-
-		return Recorded;
 	}
 
 	let Some(Digest) = Combined_Output_Digest(&Kind, Root, Snapshot) else {
@@ -693,19 +697,13 @@ pub fn Record(
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
-		"Rest.Fact.SidePass",
+		Stage,
 		&Identity,
 		&Output_Digest,
 		Outputs,
 	);
 
-	let Recorded = Hosted::Stage::Cache::Record(Manager, Root, &Identity, &Marker);
-
-	if Recorded {
-		Hosted::Cache::Metrics::Shared().Write();
-	}
-
-	Recorded
+	Hosted::Stage::Cache::Record(Manager, Root, &Identity, &Marker)
 }
 
 /// Decode the cached ExtensionCatalog surfaces from a hit decision's outputs.
@@ -803,25 +801,20 @@ fn Collect_Dead(
 
 	Dead:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool,
 ) -> Hosted::Cache::Collect::Report {
-	let Report = Hosted::Stage::Cache::Collect_With_Dead(Manager, None, Dead);
-
-	Hosted::Cache::Metrics::Shared().Pruned(
-		Report.Evicted,
-		Report.Temps_Removed,
-		Report.Objects_Removed,
-	);
-
-	Report
+	Hosted::Stage::Cache::Collect_With_Dead(Manager, None, Dead)
 }
 
 /// Bounded GC of stale side-pass markers and cached surface objects.
 ///
 /// Evicts markers in the side-pass namespace that are corrupt, belong to a
-/// removed kind, carry a stale generator/configuration/input identity, or whose
-/// recorded output families, generated files or cached surfaces object are no
-/// longer current; then sweeps unreferenced objects/trees and temp files through
-/// the shared stage-cache collection under the manager's limits. Entries in
-/// other stage-cache namespaces are never named by the dead predicate.
+/// removed kind, carry a stale generator/configuration/input identity or an
+/// envelope key that disagrees with its payload, or whose recorded output
+/// families, generated files or cached surfaces object are no longer current;
+/// then sweeps unreferenced objects/trees and temp files through
+/// the shared stage-cache collection under the manager's limits. A valid kind
+/// missing from `Inputs` is kept so a partial input set cannot wipe unrelated
+/// kinds; entries in other stage-cache namespaces are never named by the dead
+/// predicate.
 pub fn Prune(
 	Manager:&Hosted::Cache::Manager::Manager,
 
@@ -848,7 +841,9 @@ pub fn Prune(
 			.find(|(Each, _)| *Each == Kind)
 			.map(|(_, Input)| Input.as_str())
 		else {
-			return true;
+			// A partial input set must never wipe markers for unlisted kinds;
+			// removed kinds are still dead through the closed Kind set above.
+			return false;
 		};
 
 		let Ok(Marker) =
@@ -859,12 +854,22 @@ pub fn Prune(
 			return true;
 		};
 
-		if Marker.Stage != "Rest.Fact.SidePass"
-			|| !Marker.Matches(&Identity(Kind, Input))
+		let Expected = Identity(Kind, Input);
+
+		if Marker.Stage != Stage
+			|| !Marker.Matches(&Expected)
 			|| Marker.Outputs.is_empty()
 			|| Marker.Output_Digest
 				!= Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
 		{
+			return true;
+		}
+
+		let Ok(Key) = Expected.Key() else {
+			return true;
+		};
+
+		if !Entry.Matches(&Key) {
 			return true;
 		}
 

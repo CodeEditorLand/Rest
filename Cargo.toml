@@ -13,6 +13,9 @@ edition.workspace = true
 include = [
 	"Configuration/Source/**/*",
 	"Configuration/Test/**/*",
+	"Configuration/Generated/**/*",
+	"Configuration/DisablePolicy.json",
+	"Test/**/*",
 	"LICENSE",
 	"README.md",
 	"CHANGELOG.md",
@@ -124,6 +127,7 @@ Identity = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
+bbtree = { workspace = true }
 # The build script parses the authored product document to emit the boot
 # gallery fallback program from the same single source the library tests read.
 serde = { workspace = true }

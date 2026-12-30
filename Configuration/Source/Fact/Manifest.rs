@@ -83,15 +83,19 @@ pub fn Land_Root() -> PathBuf {
 pub fn Upstream_Commit(Land_Root:&Path) -> String {
 	let Upstream = Land_Root.join(Upstream_Root);
 
-	match std::process::Command::new("git")
-		.arg("-C")
-		.arg(&Upstream)
-		.args(["rev-parse", "HEAD"])
-		.output()
-	{
-		Ok(Output) if Output.status.success() => {
-			String::from_utf8_lossy(&Output.stdout).trim().to_string()
-		},
+	let Upstream_Text = Upstream.to_string_lossy().into_owned();
+
+	let Specification = Hosted::Process::Specification::New("git").With_Arguments([
+		"-C",
+		Upstream_Text.as_str(),
+		"rev-parse",
+		"HEAD",
+	]);
+
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	match Hosted::Process::Run::Block(&Specification, &Cancel) {
+		Ok(Outcome) if Outcome.Success => Outcome.Stdout.Text().trim().to_string(),
 
 		_ => String::new(),
 	}
@@ -158,20 +162,7 @@ fn Row_Count_Reader<Source:std::io::Read>(Name:&str, Source:Source) -> usize {
 
 /// Every file under one directory, as `/`-separated paths relative to `Base`.
 fn Walk_Directory(Base:&Path, Current:&Path, Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Current) else {
-		return;
-	};
-
-	let mut Names:Vec<(String, PathBuf)> = Entries
-		.filter_map(|Each| Each.ok())
-		.map(|Each| {
-			(Each.file_name().to_string_lossy().into_owned(), Each.path())
-		})
-		.collect();
-
-	Names.sort_by(|Left, Right| Left.0.cmp(&Right.0));
-
-	for (_, Path) in Names {
+	for Path in Hosted::Walk::Entries::Fn(Current) {
 		if Path.is_dir() {
 			Walk_Directory(Base, &Path, Out);
 		} else if let Ok(Relative) = Path.strip_prefix(Base) {

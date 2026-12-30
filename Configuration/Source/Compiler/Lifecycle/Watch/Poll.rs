@@ -142,49 +142,53 @@ pub(crate) async fn Fn(
 
 	let Task_Stop = Stop.clone();
 
-	let Task = tokio::spawn(async move {
-		let mut Previous = match Snapshot(&Task_Root) {
-			Ok(Each) => Each,
-
-			Err(Cause) => {
-				tracing::error!("Watch poll: {Cause}");
-
-				return;
-			},
-		};
-
-		loop {
-			tokio::select! {
-				_ = Task_Stop.notified() => break,
-
-				_ = tokio::time::sleep(Period) => {},
-			}
-
-			if Task_Delivery.Lost() {
-				break;
-			}
-
-			let Next = match Snapshot(&Task_Root) {
+	let Task = Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		async move {
+			let mut Previous = match Snapshot(&Task_Root) {
 				Ok(Each) => Each,
-
+	
 				Err(Cause) => {
 					tracing::error!("Watch poll: {Cause}");
-
-					continue;
+	
+					return;
 				},
 			};
-
-			for Event in Events(&Previous, &Next) {
-				Task_Delivery.Deliver(Ok(Event));
-
+	
+			loop {
+				tokio::select! {
+					_ = Task_Stop.notified() => break,
+	
+					_ = tokio::time::sleep(Period) => {},
+				}
+	
 				if Task_Delivery.Lost() {
 					break;
 				}
+	
+				let Next = match Snapshot(&Task_Root) {
+					Ok(Each) => Each,
+	
+					Err(Cause) => {
+						tracing::error!("Watch poll: {Cause}");
+	
+						continue;
+					},
+				};
+	
+				for Event in Events(&Previous, &Next) {
+					Task_Delivery.Deliver(Ok(Event));
+	
+					if Task_Delivery.Lost() {
+						break;
+					}
+				}
+	
+				Previous = Next;
 			}
-
-			Previous = Next;
-		}
-	});
+	},
+	)
+	.expect("watch poll task requires a Tokio runtime");
 
 	let Outcome =
 		Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await;

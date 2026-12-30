@@ -19,7 +19,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Path = Root.join("vs/platform/telemetry/common/1dsAppender.js");
 
-	let Ok(Text) = std::fs::read_to_string(&Path) else {
+	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 		return Report::default();
 	};
 
@@ -42,7 +42,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let mut Current = match Appender {
 		crate::Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
 
-		_ => Text,
+		_ => Text.to_string(),
 	};
 
 	let Allocator = Allocator::default();

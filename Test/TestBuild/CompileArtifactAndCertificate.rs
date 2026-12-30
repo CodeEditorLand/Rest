@@ -330,4 +330,46 @@ pub fn Fn() {
 	assert!(Target.join("test-runtime.json").is_file());
 
 	assert_eq!(Summary.Fixtures, 8);
+
+	// The parallel artifact hashing must be worker-count independent: repeat
+	// the identical build inside one-worker and four-worker Hosted pools and
+	// require byte-identical artifact and certificate files.
+	let Artifact_Bytes = std::fs::read(&Artifact_At).expect("artifact bytes");
+
+	let Certificate_Bytes =
+		std::fs::read(&Certificate_At).expect("certificate bytes");
+
+	for Workers in [1usize, 4] {
+		let Pool = Hosted::Execution::Rayon::Build(Workers, 2 * 1024 * 1024)
+			.expect("worker pool");
+
+		let Again = Hosted::Execution::Rayon::Install(Some(&Pool), || {
+			Run::Fn_With(
+				&Target_Text,
+				&Dependency,
+				"out",
+				"src",
+				&Support::Config(),
+				&Selected,
+			)
+		})
+		.expect("repeat build-time test import");
+
+		assert_eq!(
+			Again.Artifact_Digest, Summary.Artifact_Digest,
+			"artifact digest repeats with {Workers} workers"
+		);
+
+		assert_eq!(
+			std::fs::read(&Artifact_At).expect("artifact bytes"),
+			Artifact_Bytes,
+			"artifact bytes repeat with {Workers} workers"
+		);
+
+		assert_eq!(
+			std::fs::read(&Certificate_At).expect("certificate bytes"),
+			Certificate_Bytes,
+			"certificate bytes repeat with {Workers} workers"
+		);
+	}
 }

@@ -827,14 +827,23 @@ fn Lookup(
 
 	let Manager = Manager_For(Context);
 
-	let Hosted::Cache::Manager::Read::Hit(Envelope) =
-		Manager.Read_Entry(&Manager_Key)
+	let Envelope = match Manager.Read_Entry(&Manager_Key) {
+		Hosted::Cache::Manager::Read::Hit(Envelope) => Envelope,
 
-	else {
-		return None;
+		Hosted::Cache::Manager::Read::Corrupt => {
+			Context.Counters.Observe_Corrupt();
+
+			return None;
+		},
+
+		_ => return None,
 	};
 
-	let (Path, Entry) = Decode_Envelope(&Envelope)?;
+	let Some((Path, Entry)) = Decode_Envelope(&Envelope) else {
+		Context.Counters.Observe_Corrupt();
+
+		return None;
+	};
 
 	if Path != Key.Path || Entry.Input != Key.Input {
 		return None;
@@ -1300,5 +1309,3 @@ use std::{
 	path::{Path, PathBuf},
 	sync::{Arc, OnceLock},
 };
-
-#[cfg(test)]

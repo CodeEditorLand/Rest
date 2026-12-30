@@ -10,11 +10,11 @@
 //!   side-pass batch and deferring its seal) and returns the number of rows
 //!   published. No JSON fact file is written.
 //! - `Emit_Mountain(<API>, <Dts>) -> Result<(), String>`: renders the typed
-//!   compile-time Rust projection of the `vscode-api` rows (packed into a
-//!   shared string pool, index columns and a const `Build_Rows` builder) and
-//!   the `vscode.d.ts` inventory/surface pairs into
+//!   compile-time Rust projection of the `vscode-api` rows and the
+//!   `vscode.d.ts` inventory/surface pairs into
 //!   `Element/Mountain/Configuration/Generated/Fact/{VSCodeAPI,VSCodeDts}.rs`
-//!   through `Hosted::File::WriteChanged`.
+//!   through `Hosted::File::WriteChanged`; both tables use one shared string
+//!   pool, index columns and a const `Build_*` builder.
 //! - `MUST` refuse a duplicate protocol method or schema method key naming the
 //!   key.
 //!
@@ -880,6 +880,7 @@ pub struct Row {\n\
 // Typed compile-time projection of the `vscode.d.ts` inventory and exported\n\
 // namespace surface pairs consumed by `IPC::ReactorSchema`; regenerate with `Rest Inspect Fact`.\n\n\
 /// One exported `vscode.d.ts` namespace member pair.\n\
+#[derive(Clone, Copy, Debug)]\n\
 pub struct Entry {{\n\
 \tpub Namespace:&'static str,\n\
 \tpub Name:&'static str,\n\
@@ -889,22 +890,39 @@ pub const Namespaces:usize = {};\n\n\
 /// Exported top-level non-namespace declarations.\n\
 pub const Declarations:usize = {};\n\n\
 /// Exported declarations directly inside top-level namespaces.\n\
-pub const Members:usize = {};\n\n\
-/// Every exported namespace member pair, in source order.\n\
-pub const Surface:&[Entry] = &[\n",
+pub const Members:usize = {};\n\n",
 		Dts.Namespaces, Dts.Declarations, Dts.Members,
 	);
 
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut Namespace_Column:Vec<u16> = Vec::new();
+
+	let mut Name_Column:Vec<u16> = Vec::new();
+
 	for (Namespace, Name) in &Dts.Surface {
-		let _ = write!(
-			Out,
-			"\tEntry {{ Namespace: {}, Name: {} }},\n",
-			Literal(Namespace),
-			Literal(Name),
-		);
+		Namespace_Column.push(Intern(&mut Pool, Namespace));
+
+		Name_Column.push(Intern(&mut Pool, Name));
 	}
 
-	Out.push_str("];\n");
+	Push_Strings(&mut Out, "STRINGS", &Pool);
+
+	Push_Column_U16(&mut Out, "SURFACE_NAMESPACE", &Namespace_Column);
+
+	Push_Column_U16(&mut Out, "SURFACE_NAME", &Name_Column);
+
+	Out.push_str("const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	let Count = Dts.Surface.len();
+
+	let _ = write!(
+		Out,
+		"const fn Build_Surface() -> [Entry; {}] {{\n\tlet mut Out:[Entry; {}] = [Entry {{ Namespace:\"\", Name:\"\" }}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = Entry {{\n\t\t\tNamespace:Text(STRINGS, SURFACE_NAMESPACE, Index),\n\t\t\tName:Text(STRINGS, SURFACE_NAME, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n\n",
+		Count, Count, Count, Count
+	);
+
+	Out.push_str("/// Every exported namespace member pair, in source order.\npub const Surface:&[Entry] = &Build_Surface();\n");
 
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_Dts_Path),

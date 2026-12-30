@@ -271,12 +271,12 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 		}
 	}
 
-	use rayon::prelude::*;
-
 	Report
 }
 
 use std::path::{Path, PathBuf};
+
+use rayon::prelude::*;
 
 use super::{
 	Policy::Struct as Policy,

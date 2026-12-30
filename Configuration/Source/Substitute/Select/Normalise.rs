@@ -8,13 +8,13 @@ pub(crate) fn Fn(Module:&str) -> std::borrow::Cow<'_, str> {
 		Cow::Borrowed(Module)
 	};
 
-	use std::borrow::Cow;
-
 	match Replaced.strip_prefix("./") {
 		Some(Stripped) => Cow::Owned(Stripped.to_string()),
 
 		None => Replaced,
 	}
 }
+
+use std::borrow::Cow;
 
 use crate::Substitute::Type;

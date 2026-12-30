@@ -18,8 +18,10 @@
 //!   are reported as `Warning` findings; `Error` findings fail the stage.
 //! - `Render_Rust(&Model)` / `Render_TypeScript(&Model)`: deterministic folded
 //!   projections with a provenance header, schema tag and digest. The Rust
-//!   artifact keeps only the runtime command gateway rows (routed, relay or
-//!   argument-bearing commands) and the five gateway accessors
+//!   gateway rows use one shared string pool, packed numeric columns and a
+//!   const `Build_Commands` builder; the Rust artifact keeps only the runtime
+//!   command gateway rows (routed, relay or argument-bearing commands) and
+//!   the five gateway accessors
 //!   (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
 //!   `Contribution_Gateway_Routed`, `Contribution_Gateway_Relay_IDs`,
 //!   `Contribution_Gateway_Arguments`); the TypeScript artifact keeps only the
@@ -1070,6 +1072,48 @@ pub fn Canonical(Model:&Model) -> String {
 
 fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
 
+/// Intern one string into the shared runtime-gateway pool and return its u16 index.
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
+}
+
+/// Append one packed numeric column declaration, sixteen values per line.
+fn Push_Column<T:std::fmt::Display>(
+	Out:&mut String,
+
+	Name:&str,
+
+	Type:&str,
+
+	Doc:&str,
+
+	Values:&[T],
+) {
+	let _ = write!(Out, "/// {Doc}\nconst {Name}:&[{Type}] = &[\n");
+
+	for Chunk in Values.chunks(16) {
+		let _ = write!(Out, "\t");
+
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		let _ = write!(Out, ",\n");
+	}
+
+	Out.push_str("];\n\n");
+}
+
 fn Rust_Slice(Items:&[String]) -> String {
 	let Joined =
 		Items.iter().map(|Each| Rust_Str(Each)).collect::<Vec<_>>().join(", ");
@@ -1207,27 +1251,111 @@ pub fn Render_Rust(Model:&Model) -> String {
 		"\n/// One runtime command gateway row: the fields Mountain's command registration, argument validation and relay classification read.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Handler_Key:&'static str,\n\tpub Arguments:&'static str,\n\tpub Routed:bool,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n}}\n"
 	);
 
-	let _ = writeln!(
-		Out,
-		"/// Runtime command gateway rows (routed, relay or argument-bearing commands) sorted by ID; the full registry rows live in Target/Knowledge.redb as Derived::ContributionRegistry rows.\npub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &["
-	);
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut ID_Column:Vec<u16> = Vec::new();
+
+	let mut Handler_Key_Column:Vec<u16> = Vec::new();
+
+	let mut Arguments_Column:Vec<u16> = Vec::new();
+
+	let mut Routed_Column:Vec<u8> = Vec::new();
+
+	let mut Capability_Column:Vec<u16> = Vec::new();
+
+	let mut State_Column:Vec<u16> = Vec::new();
 
 	for Row in Model.Commands.iter().filter(|Each| {
 		Each.Routed || Each.Handler_Key == "Relay" || !Each.Arguments.is_empty()
 	}) {
-		let _ = writeln!(
-			Out,
-			"\tContributionCommand {{ ID:{}, Handler_Key:{}, Arguments:{}, Routed:{}, Capability:{}, State:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Handler_Key),
-			Rust_Str(&Row.Arguments),
-			Row.Routed,
-			Rust_Str(&Row.Capability),
-			Rust_Str(&Row.State)
-		);
+		ID_Column.push(Intern(&mut Pool, &Row.ID));
+
+		Handler_Key_Column.push(Intern(&mut Pool, &Row.Handler_Key));
+
+		Arguments_Column.push(Intern(&mut Pool, &Row.Arguments));
+
+		Routed_Column.push(if Row.Routed { 1 } else { 0 });
+
+		Capability_Column.push(Intern(&mut Pool, &Row.Capability));
+
+		State_Column.push(Intern(&mut Pool, &Row.State));
+	}
+
+	let _ = writeln!(
+		Out,
+		"/// Shared string pool for the runtime command gateway rows.\nconst STRINGS:&[&'static str] = &["
+	);
+
+	for Value in &Pool {
+		let _ = writeln!(Out, "\t{},", Rust_Str(Value));
 	}
 
 	let _ = writeln!(Out, "];\n");
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_ID",
+		"u16",
+		"Packed command ID column.",
+		&ID_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_HANDLER_KEY",
+		"u16",
+		"Packed command handler-key column.",
+		&Handler_Key_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_ARGUMENTS",
+		"u16",
+		"Packed command argument-contract column.",
+		&Arguments_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_ROUTED",
+		"u8",
+		"Packed command routed column (1 = routed, 0 = relay or argument-bearing only).",
+		&Routed_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_CAPABILITY",
+		"u16",
+		"Packed command capability column.",
+		&Capability_Column,
+	);
+
+	Push_Column(
+		&mut Out,
+		"COMMAND_STATE",
+		"u16",
+		"Packed command state column.",
+		&State_Column,
+	);
+
+	let _ = writeln!(
+		Out,
+		"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n"
+	);
+
+	let Count = ID_Column.len();
+
+	let _ = writeln!(
+		Out,
+		"const fn Build_Commands() -> [ContributionCommand; {Count}] {{\n\tlet mut Out:[ContributionCommand; {Count}] = [ContributionCommand {{\n\t\tID:\"\",\n\t\tHandler_Key:\"\",\n\t\tArguments:\"\",\n\t\tRouted:false,\n\t\tCapability:\"\",\n\t\tState:\"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tOut[Index] = ContributionCommand {{\n\t\t\tID:Text(STRINGS, COMMAND_ID, Index),\n\t\t\tHandler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),\n\t\t\tArguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),\n\t\t\tRouted:COMMAND_ROUTED[Index] != 0,\n\t\t\tCapability:Text(STRINGS, COMMAND_CAPABILITY, Index),\n\t\t\tState:Text(STRINGS, COMMAND_STATE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Runtime command gateway rows (routed, relay or argument-bearing commands) sorted by ID; the full registry rows live in Target/Knowledge.redb as Derived::ContributionRegistry rows.\npub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();\n"
+	);
 
 	let _ = writeln!(
 		Out,
@@ -1957,6 +2085,16 @@ mod Tests {
 		let Rust = Render_Rust(&Model);
 
 		assert!(Rust.contains("CONTRIBUTION_COMMAND_COUNT"));
+
+		assert!(Rust.contains("const STRINGS:&[&'static str] = &["));
+
+		assert!(Rust.contains(
+			"pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();"
+		));
+
+		assert!(Rust.contains(
+			"const fn Build_Commands() -> [ContributionCommand;"
+		));
 
 		assert!(Rust.contains("publisher.sample.run"));
 

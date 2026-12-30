@@ -14,17 +14,17 @@ pub fn Fn() {
 	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
 		.expect("the effect claim table is reflected");
 
-	assert_eq!(Rows.len(), 801, "effect claim rows");
+	assert_eq!(Rows.len(), 694, "effect claim rows");
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Kind == "Exact").count(),
-		796,
+		690,
 		"exact effect claims"
 	);
 
 	assert_eq!(
 		Rows.iter().filter(|Each| Each.Domain == "MainThread").count(),
-		388,
+		314,
 		"MainThread effect claims"
 	);
 
@@ -36,7 +36,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Clipboard,
-		vec!["Clipboard.Read", "readText", "Clipboard.Write", "writeText"],
+		vec!["Clipboard.Read", "Clipboard.Write", "readText", "writeText"],
 		"Clipboard claims its exact methods including the MainThread aliases"
 	);
 
@@ -63,8 +63,8 @@ pub fn Fn() {
 
 	assert_eq!(
 		Domains.len(),
-		29,
-		"all 29 domain modules are reflected: {Domains:?}"
+		28,
+		"all 28 domain modules are reflected: {Domains:?}"
 	);
 
 	assert!(
@@ -119,17 +119,22 @@ pub fn Fn() {
 		.expect("the generated effect claims module is present");
 
 	assert!(
-		GeneratedText
-			.contains("    (\"Clipboard\", \"Clipboard.Read\", \"Exact\"),")
-			&& GeneratedText
-				.contains("    (\"Clipboard\", \"readText\", \"Exact\"),")
+		GeneratedText.contains("const ROW_DOMAIN: &[u16] = &[")
+			&& GeneratedText.contains("const ROW_METHOD: &[u16] = &[")
+			&& GeneratedText.contains("const ROW_KIND: &[u16] = &[")
+			&& GeneratedText.contains(
+				"const fn Build_Rows() -> [(&'static str, &'static str, &'static str);"
+			)
+			&& GeneratedText.contains(
+				"pub const Rows: &[(&str, &str, &str)] = &Build_Rows();"
+			)
 			&& GeneratedText.contains(
 				"const EXACT_METHODS: &[&'static str] = &Build_Exact();"
 			)
 			&& GeneratedText.contains(
 				"pub fn Claims(Domain: &str) -> &'static [&'static str] {"
 			),
-		"the generated Claims table derives Clipboard's methods from Rows"
+		"the generated Claims table derives Clipboard's methods from compact Rows"
 	);
 
 	assert!(
@@ -137,7 +142,10 @@ pub fn Fn() {
 			"pub fn Matches(Domain: &str, MethodName: &str) -> bool {"
 		) && GeneratedText.contains(
 			"const KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();"
-		) && GeneratedText.contains("    (\"Grove\", \"grove:\", \"Prefix\"),"),
+		) && GeneratedText.contains("const fn Build_Kinds()")
+			&& GeneratedText.contains("\"Grove\"")
+			&& GeneratedText.contains("\"grove:\"")
+			&& GeneratedText.contains("\"Prefix\""),
 		"the generated module exposes the kind-aware Grove matcher"
 	);
 
@@ -156,14 +164,14 @@ pub fn Fn() {
 	assert_eq!(
 		Configuration,
 		vec![
-			"config.get",
-			"config.update",
+			"$removeConfigurationOption",
+			"$updateConfigurationOption",
 			"Configuration.Inspect",
 			"Configuration.Update",
-			"updateConfigurationOption",
-			"$updateConfigurationOption",
+			"config.get",
+			"config.update",
 			"removeConfigurationOption",
-			"$removeConfigurationOption"
+			"updateConfigurationOption"
 		],
 		"the switched Configuration domain keeps its generated exact claims and MainThread options"
 	);
@@ -175,20 +183,9 @@ pub fn Fn() {
 		"the switched Workspace domain keeps its generated exact claims: {Rows:?}"
 	);
 
-	let SCM:Vec<(&str, &str)> = Rows
-		.iter()
-		.filter(|Each| Each.Domain == "SCM")
-		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str()))
-		.collect();
-
-	assert_eq!(SCM.len(), 30, "SCM keeps its 30 generated exact claims");
-
 	assert!(
-		SCM.contains(&("vscode.diff", "Exact"))
-			&& SCM.contains(&("$scm:openDiff", "Exact"))
-			&& SCM.contains(&("git.openChange", "Exact"))
-			&& SCM.contains(&("git.openFile", "Exact")),
-		"the SCM domain keeps its generated exact claims: {SCM:?}"
+		Rows.iter().all(|Each| Each.Domain != "SCM"),
+		"the removed SCM domain is not reflected: {Rows:?}"
 	);
 
 	let Webview:Vec<(&str, &str)> = Rows
@@ -239,10 +236,10 @@ pub fn Fn() {
 		Languages,
 		vec![
 			("Languages.GetAll", "Exact"),
-			("setLanguageConfiguration", "Exact"),
 			("changeLanguage", "Exact"),
-			("setLanguageStatus", "Exact"),
-			("removeLanguageStatus", "Exact")
+			("removeLanguageStatus", "Exact"),
+			("setLanguageConfiguration", "Exact"),
+			("setLanguageStatus", "Exact")
 		],
 		"the delegated Languages domain prunes the retired tokenization claims and keeps its current exact arms"
 	);

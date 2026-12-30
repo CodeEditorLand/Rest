@@ -60,7 +60,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Path = Root.join("vs/workbench/browser/web.main.js");
 
-	let Ok(Text) = std::fs::read_to_string(&Path) else {
+	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 		return Report::default();
 	};
 

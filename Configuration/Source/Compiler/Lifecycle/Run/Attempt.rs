@@ -13,6 +13,11 @@
 //!   `Failure::Enum::Diagnostic` (mechanism: `Result`).
 //! - `MUST` report concurrent work in file order (mechanism: `Driver` sorts by
 //!   index).
+//! - `MUST` initialize the process-wide Rayon pool once from
+//!   `Hosted::Execution::Topology::Topology::Maintain().Rayon` before walking
+//!   the roots so in-process callers outside `Rest::CLI::Run` share the
+//!   memory-aware worker count and 64 MiB stacks (mechanism:
+//!   `Hosted::Execution::Rayon::Ensure_Global`).
 //!
 //! ## Limits
 //!
@@ -98,6 +103,14 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Compiling {} to {}", Roots.join(", "), Output);
 
 	let WalkStarted = Clock.Uptime();
+
+	// The root walk runs on the shared Hosted Rayon pool; initialize it once
+	// from the memory-aware Maintain topology so in-process callers outside
+	// Rest::CLI::Run (for example Maintain Compile) share the bounded worker
+	// count and 64 MiB stacks instead of Rayon's default global pool.
+	Hosted::Execution::Rayon::Ensure_Global(
+		Hosted::Execution::Topology::Topology::Maintain().Rayon,
+	);
 
 	let Files = Walk::Fn(&Roots, &Options.Exclude, &Pattern);
 

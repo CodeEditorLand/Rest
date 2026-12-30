@@ -14,7 +14,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Path = Root.join("vs/base/common/network.js");
 
-	let Ok(Text) = std::fs::read_to_string(&Path) else {
+	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 		return Report::default();
 	};
 

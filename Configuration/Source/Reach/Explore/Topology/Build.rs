@@ -62,7 +62,7 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 	for (Each, Rel) in Files.iter().enumerate() {
 		let Path = Base.join(Rel);
 
-		let Text = R!(Hosted::Scan::File::Text(&Path) |> Default);
+		let Text = R!(Hosted::Scan::File::Text(&Path) |> Map(|Text| Text.to_string()) |> Default);
 
 		for Spec in Specifiers(&Text, &Path) {
 			match Resolve_Ts(Rel, &Spec, &Index) {

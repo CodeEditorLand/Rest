@@ -27,7 +27,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		};
 	}
 
-	let Ok(Interceptor_Text) = std::fs::read_to_string(&Interceptor_Path)
+	let Ok(Interceptor_Text) = Hosted::Scan::File::Text(&Interceptor_Path)
 	else {
 		return Report {
 			Refused:vec![format!("cannot read {}", Interceptor_Path.display())],
@@ -35,7 +35,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		};
 	};
 
-	let Ok(Service_Text) = std::fs::read_to_string(&Service_Path) else {
+	let Ok(Service_Text) = Hosted::Scan::File::Text(&Service_Path) else {
 		return Report {
 			Refused:vec![format!("cannot read {}", Service_Path.display())],
 			..Report::default()
@@ -52,12 +52,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let (Next_Interceptor, Next_Service) = match (
 		match Interceptor_Done {
-			true => Ok(Interceptor_Text),
+			true => Ok(Interceptor_Text.to_string()),
 
 			false => Rewrite_Interceptor(&Interceptor_Text),
 		},
 		match Service_Done {
-			true => Ok(Service_Text),
+			true => Ok(Service_Text.to_string()),
 
 			false => Rewrite_Service(&Service_Text),
 		},

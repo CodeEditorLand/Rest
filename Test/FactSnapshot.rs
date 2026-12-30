@@ -27,10 +27,14 @@
 //!   corrupt markers and sweeps orphaned/replaced cached objects while
 //!   preserving unrelated stage-cache namespaces and their referenced objects;
 //!   explicit invalidation hooks, corruption healing, stale generator/
-//!   configuration invalidation, sharded fact-cache migration/compaction
-//!   independence, Store shard migration/seal/manifest-tamper audit, sharded/
-//!   direct equivalence, failed-batch atomicity, whole-stage hit zero summaries
-//!   and Hosted/Performance metrics counters are covered.
+//!   configuration invalidation, foreign-stage rejection, marker output,
+//!   catalog output-shape and envelope-key validation, partial-input
+//!   preservation, lease-respecting prune, corrupt-read metrics, corrupt-object/
+//!   missing-file prune, sharded fact-cache migration/compaction independence,
+//!   Store shard migration/seal/
+//!   manifest-tamper audit, sharded/direct equivalence, failed-batch atomicity,
+//!   whole-stage hit zero summaries and Hosted/Performance metrics counters are
+//!   covered.
 //! - `MUST` use temp directories only; no test writes the repository fact tree.
 //!
 //! ## Limits

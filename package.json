@@ -26,7 +26,6 @@
 	},
 	"main": "./Target/NPM/Index.js",
 	"files": [
-		"Configuration/Source/NPM/Build.sh",
 		"Target",
 		"bin",
 		"prepublishOnly.sh",

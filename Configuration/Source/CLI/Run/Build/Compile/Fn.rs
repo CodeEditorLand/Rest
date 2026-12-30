@@ -68,7 +68,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 	let mut Raw = Compile.Define.clone();
 
 	if let Some(File) = &Compile.DefineFile {
-		let Text = Hosted::Scan::File::Text(File)?;
+		let Text = Hosted::Scan::File::Text(std::path::Path::new(File))?;
 
 		for Line in Text.lines() {
 			let Line = Line.trim();

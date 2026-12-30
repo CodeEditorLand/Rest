@@ -433,7 +433,7 @@ fn Extract(
 ) -> Extracted {
 	let mut Local = Extracted::default();
 
-	let Mutated = Text.as_str();
+	let Mutated = Text;
 
 	let Qualified = Mutated.contains("registerConfiguration(")
 		|| Relative.ends_with("ConfigurationSchema.ts")

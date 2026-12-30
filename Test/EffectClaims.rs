@@ -14,7 +14,7 @@
 //!   leaf directory coexist.
 //! - `MUST` carry `Clipboard.Read` and `Clipboard.Write` as exact claims of
 //!   `Clipboard`, `grove:` as a prefix of `Grove`, and the shim as a gate.
-//! - `MUST` cover all 29 domain modules in dispatch order names.
+//! - `MUST` cover all 28 domain modules in dispatch order names.
 //! - `MUST` resolve a dotted alias against a channel wire after normalising
 //!   dots/colons and case (`Configuration.Inspect` matches
 //!   `configuration:inspect`).
@@ -25,7 +25,7 @@
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
 //!   family constructors), and pin the switched exact domains.
-//! - `MUST` reflect the generated 801 claim rows, with 796 `Exact` rows and 388
+//! - `MUST` reflect the generated 694 claim rows, with 690 `Exact` rows and 314
 //!   `MainThread` rows.
 //!
 //! ## Limits

@@ -13,7 +13,7 @@
 //!   `node_modules` behave the same on Windows and POSIX hosts (mechanism:
 //!   `continue` in the walk).
 //! - `MUST` preserve root order and keep each file's originating root
-//!   (mechanism: ordered `par_iter().collect()` and sequential merge).
+//!   (mechanism: ordered `Hosted::Execution::Rayon::Map` and sequential merge).
 //!
 //! ## Limits
 //!
@@ -29,13 +29,13 @@ pub fn Fn(
 
 	Pattern:&str,
 ) -> Vec<(String, String)> {
-	// Every configured root is its own walk, so the roots are walked on
-	// rayon's pool and their file lists are merged in root order. The merge
-	// keeps the global de-duplication and the order a sequential walk
-	// produced.
-	let PerRoot:Vec<Vec<(String, String)>> = Roots
-		.par_iter()
-		.map(|Root:&String| -> Vec<(String, String)> {
+	// Every configured root is its own walk, so the roots are walked on the
+	// shared Hosted Rayon pool through the ordered Hosted::Execution map and
+	// their file lists are merged in root order. The merge keeps the global
+	// de-duplication and the order a sequential walk produced.
+	let PerRoot:Vec<Vec<(String, String)>> = Hosted::Execution::Rayon::Map(
+		Roots,
+		|Root:&String| -> Vec<(String, String)> {
 			let mut Local:Vec<(String, String)> = Vec::new();
 
 			let mut Seen:bbtree::unsync::BBTreeSet<String> =
@@ -73,8 +73,8 @@ pub fn Fn(
 			}
 
 			Local
-		})
-		.collect();
+		},
+	);
 
 	let mut Files:Vec<(String, String)> = Vec::new();
 
@@ -93,5 +93,4 @@ pub fn Fn(
 	Files
 }
 
-use rayon::prelude::*;
 use walkdir::WalkDir;

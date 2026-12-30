@@ -36,47 +36,51 @@ impl Runner {
 			)
 		};
 
-		tokio::task::spawn_blocking(move || {
-			let mut Command = Command::new(Program::Fn("pnpm"));
+		let Task = Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::Enum::Background,
+			move || {
+				let mut Command = Command::new(Program::Fn("pnpm"));
+	
+				Command
+					.current_dir(&Land)
+					.args(["exec", "turbo", "run", "prepublishOnly"])
+					.arg("--framework-inference=false")
+					.arg("--filter=@codeeditorland/sky...")
+					.arg(format!("--filter={Name}..."))
+					.env("NODE_OPTIONS", "--max-old-space-size=16384");
+	
+				if let Some(Increment) = Increment.as_deref() {
+					Command.env("Increment", Increment);
+				}
+	
+				Command.env("__INCREMENT__", &Final);
+	
+				Command.env("__DEV__", Dev.to_string());
+	
+				Command.env("__TRACK_DISPOSABLES__", Track.to_string());
+	
+				Command.env("__LAND_DEFINES__", &Defines);
+	
+				if let Some(Variant) = Variant.as_deref() {
+					Command.env("Variant", Variant);
+				}
+	
+				let Status = R!((Command.status()) |> Context("turbo"))?;
+	
+				match Status.success() {
+					true => Ok(()),
+	
+					false => {
+						Err(format!(
+							"turbo prepublishOnly failed for {Name} ({Status})"
+						))
+					},
+				}
+			},
+		)
+		.await;
 
-			Command
-				.current_dir(&Land)
-				.args(["exec", "turbo", "run", "prepublishOnly"])
-				.arg("--framework-inference=false")
-				.arg("--filter=@codeeditorland/sky...")
-				.arg(format!("--filter={Name}..."))
-				.env("NODE_OPTIONS", "--max-old-space-size=16384");
-
-			if let Some(Increment) = Increment.as_deref() {
-				Command.env("Increment", Increment);
-			}
-
-			Command.env("__INCREMENT__", &Final);
-
-			Command.env("__DEV__", Dev.to_string());
-
-			Command.env("__TRACK_DISPOSABLES__", Track.to_string());
-
-			Command.env("__LAND_DEFINES__", &Defines);
-
-			if let Some(Variant) = Variant.as_deref() {
-				Command.env("Variant", Variant);
-			}
-
-			let Status = R!((Command.status()) |> Context("turbo"))?;
-
-			match Status.success() {
-				true => Ok(()),
-
-				false => {
-					Err(format!(
-						"turbo prepublishOnly failed for {Name} ({Status})"
-					))
-				},
-			}
-		})
-		.await
-		.map_err(|Each| format!("turbo task: {Each}"))?
+		Task.await.map_err(|Each| format!("turbo task: {Each}"))?
 	}
 }
 

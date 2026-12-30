@@ -9,9 +9,11 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Path = Root.join("vs/server/node/webClientServer.js");
 
-	let Ok(Text) = std::fs::read_to_string(&Path) else {
+	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
 		return Report::default();
 	};
+
+	let Text:&str = Text.as_ref();
 
 	if Text.contains(Marker) {
 		return Report { Unchanged:1, ..Report::default() };

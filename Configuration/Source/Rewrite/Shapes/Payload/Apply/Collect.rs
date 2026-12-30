@@ -2,25 +2,20 @@
 
 /// Walk `Dir` collecting every `.css` and `.html` file.
 pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
+		Suffixes:&[".css", ".html"],
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:false,
 	};
 
-	for Each in Entries.flatten() {
-		let Path = Each.path();
-
-		if Path.is_dir() {
-			Fn(&Path, Out);
-
-			continue;
-		}
-
-		match Path.extension().and_then(|Each| Each.to_str()) {
-			Some("css") | Some("html") => Out.push(Path),
-
-			_ => {},
-		}
-	}
+	Out.extend(Hosted::Scan::Files::Fn(Dir, &Options));
 }
 
 use std::{

@@ -49,7 +49,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let mut Raw:Vec<String> = Options.Define.clone();
 
 	if let Some(File) = &Options.DefineFile {
-		let Text = Hosted::Scan::File::Text(File).map_err(|Each| {
+		let Text = Hosted::Scan::File::Text(std::path::Path::new(File)).map_err(|Each| {
 			anyhow::anyhow!("read define file {File}: {Each}")
 		})?;
 

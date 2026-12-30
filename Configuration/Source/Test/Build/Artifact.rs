@@ -43,6 +43,11 @@
 //! - `MUST` be deterministic: no timestamps, host paths, worker counts or
 //!   cache-hit flags enter the artifact or certificate; a second identical
 //!   build produces byte-identical artifact and certificate.
+//! - `Assemble` and `Write` stream-hash independent module, fixture, harness,
+//!   extension and runtime files concurrently on the shared Hosted Rayon pool
+//!   and fold rows in plan/compile/extension input order before the existing
+//!   sorts, so rows, first error and artifact/certificate bytes are identical
+//!   to a sequential pass for any worker count.
 //! - `MUST NOT` write outside `<Out>`/`<Target>`; the artifact and certificate
 //!   are `BuildOnly` and never checked in.
 //!
@@ -209,263 +214,330 @@ pub fn Assemble(
 
 	let Defines_Digest = Defines_Digest(Defines);
 
-	let mut Modules:Vec<Module_Row> = Vec::new();
+	// Every module source, output and optional map are independent read-only
+	// streams; native targets hash them concurrently on the shared Hosted Rayon
+	// pool and fold the rows in Compiled order below (then sort by Output), so
+	// the rows and the first error in input order match the sequential pass.
+	let Module_Results:Vec<anyhow::Result<Module_Row>> =
+		Hosted::Execution::Rayon::Map(&Compiled.Entries, |Each| {
+			let Source_Path = Path::new(Source).join(&Each.Source);
 
-	for Each in &Compiled.Entries {
-		let Source_Path = Path::new(Source).join(&Each.Source);
+			let Output_Path = Path::new(Out).join(&Each.Output);
 
-		let Output_Path = Path::new(Out).join(&Each.Output);
+			let (Source_SHA256, Source_Bytes) =
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read source {}: {Cause}",
+						Source_Path.display()
+					)
+				})?;
 
-		let (Source_SHA256, Source_Bytes) =
-			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read source {}: {Cause}",
-					Source_Path.display()
-				)
-			})?;
-	
-		let (Output_SHA256, Output_Bytes) =
-			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read output {}: {Cause}",
-					Output_Path.display()
-				)
-			})?;
+			let (Output_SHA256, Output_Bytes) =
+				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read output {}: {Cause}",
+						Output_Path.display()
+					)
+				})?;
 
-		let Map_Path = format!("{}.map", Output_Path.display());
+			let Map_Path = format!("{}.map", Output_Path.display());
 
-		let (Map, Map_SHA256, Map_Bytes) =
-			match Hosted::Digest::Stream::Read(&Map_Path) {
-				Ok((SHA256, Bytes)) => (true, Some(SHA256), Some(Bytes)),
+			let (Map, Map_SHA256, Map_Bytes) =
+				match Hosted::Digest::Stream::Read(Path::new(&Map_Path)) {
+					Ok((SHA256, Bytes)) => (true, Some(SHA256), Some(Bytes)),
 
-				Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
-					(false, None, None)
-				},
+					Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
+						(false, None, None)
+					},
 
-				Err(Why) => {
-					return Err(anyhow::anyhow!(
-						"test artifact: cannot read map {Map_Path}: {Why}"
-					));
-				},
-			};
+					Err(Why) => {
+						return Err(anyhow::anyhow!(
+							"test artifact: cannot read map {Map_Path}: {Why}"
+						));
+					},
+				};
 
-		Modules.push(Module_Row {
-			Format:Each.Format,
-			Kind:Each.Kind,
-			Map,
-			Map_Bytes,
-			Map_SHA256,
-			Module:Each.Module.clone(),
-			Output:Each.Output.clone(),
-			Output_Bytes,
-			Output_SHA256,
-			Source:Each.Source.clone(),
-			Source_Bytes,
-			Source_SHA256,
+			Ok(Module_Row {
+				Format:Each.Format,
+				Kind:Each.Kind,
+				Map,
+				Map_Bytes,
+				Map_SHA256,
+				Module:Each.Module.clone(),
+				Output:Each.Output.clone(),
+				Output_Bytes,
+				Output_SHA256,
+				Source:Each.Source.clone(),
+				Source_Bytes,
+				Source_SHA256,
+			})
 		});
+
+	let mut Modules:Vec<Module_Row> = Vec::with_capacity(Module_Results.len());
+
+	for Each in Module_Results {
+		Modules.push(Each?);
 	}
 
 	Modules.sort_by(|A, B| A.Output.cmp(&B.Output));
+
+	// Every carried fixture source and output is hashed independently; fold the
+	// rows and the verbatim flag in Plan order below before the existing sort.
+	let Fixture_Results:Vec<anyhow::Result<Option<(Fixture_Row, bool)>>> =
+		Hosted::Execution::Rayon::Map(&Plan.Entries, |Each| {
+			if !(Each.Carried || Each.Carry_Fixture) {
+				return Ok(None);
+			}
+
+			let Output_Path = Path::new(Out).join(&Each.Output);
+
+			let Source_Path = Path::new(Source).join(&Each.Relative);
+
+			let (Output_SHA, Output_Bytes) =
+				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read fixture output {}: {Cause}",
+						Output_Path.display()
+					)
+				})?;
+
+			let (Source_SHA, _) =
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read fixture source {}: {Cause}",
+						Source_Path.display()
+					)
+				})?;
+
+			let Verbatim = Output_SHA == Source_SHA;
+
+			Ok(Some((
+				Fixture_Row {
+					Bytes:Output_Bytes,
+					Path:Each.Relative.clone(),
+					SHA256:Output_SHA,
+				},
+				Verbatim,
+			)))
+		});
 
 	let mut Fixtures:Vec<Fixture_Row> = Vec::new();
 
 	let mut Fixtures_Verbatim = true;
 
-	for Each in &Plan.Entries {
-		if !(Each.Carried || Each.Carry_Fixture) {
-			continue;
+	for Each in Fixture_Results {
+		if let Some((Row, Verbatim)) = Each? {
+			if !Verbatim {
+				Fixtures_Verbatim = false;
+			}
+
+			Fixtures.push(Row);
 		}
-
-		let Output_Path = Path::new(Out).join(&Each.Output);
-
-		let Source_Path = Path::new(Source).join(&Each.Relative);
-
-		let (Output_SHA, Output_Bytes) =
-			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read fixture output {}: {Cause}",
-					Output_Path.display()
-				)
-			})?;
-	
-		let (Source_SHA, _) =
-			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read fixture source {}: {Cause}",
-					Source_Path.display()
-				)
-			})?;
-	
-		if Output_SHA != Source_SHA {
-			Fixtures_Verbatim = false;
-		}
-
-		Fixtures.push(Fixture_Row {
-			Bytes:Output_Bytes,
-			Path:Each.Relative.clone(),
-			SHA256:Output_SHA,
-		});
 	}
 
 	Fixtures.sort_by(|A, B| A.Path.cmp(&B.Path));
 
+	let Harness_Results:Vec<anyhow::Result<Harness_Row>> =
+		Hosted::Execution::Rayon::Map(
+			crate::Test::Stage::Harness::Files,
+			|Name| {
+				let Path = Path::new(Out).join("vs/land-test").join(Name);
+
+				let (SHA256, Bytes) =
+					Hosted::Digest::Stream::Read(&Path).map_err(|Cause| {
+						anyhow::anyhow!(
+							"test artifact: cannot read harness {}: {Cause}",
+							Path.display()
+						)
+					})?;
+
+				Ok(Harness_Row {
+					Bytes,
+					Name:(*Name).to_string(),
+					SHA256,
+				})
+			},
+		);
+
 	let mut Harness:Vec<Harness_Row> = Vec::new();
 
-	for Name in crate::Test::Stage::Harness::Files {
-		let Path = Path::new(Out).join("vs/land-test").join(Name);
-
-		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read harness {}: {Cause}",
-				Path.display()
-			)
-		})?;
-
-		Harness.push(Harness_Row {
-			Bytes,
-			Name:(*Name).to_string(),
-			SHA256,
-		});
+	for Each in Harness_Results {
+		Harness.push(Each?);
 	}
 
 	Harness.sort_by(|A, B| A.Name.cmp(&B.Name));
 
 	let Upstream = Path::new(Source).parent().unwrap_or(Path::new(Source));
 
+	// Every extension module output and optional upstream source is hashed
+	// independently; fold the rows in Extensions.Modules order before the sort.
+	let Extension_Module_Results:Vec<anyhow::Result<super::Extension::Module_Row>> =
+		Hosted::Execution::Rayon::Map(&Extensions.Modules, |Each| {
+			let Output_Path = Path::new(Target).join(&Each.Output);
+
+			let (Output_SHA256, Output_Bytes) =
+				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension output {}: {Cause}",
+						Output_Path.display()
+					)
+				})?;
+
+			let (Source_SHA256, Source_Bytes) = match Each.Source.is_empty() {
+				true => (String::new(), 0u64),
+
+				false => {
+					let Source_Path = Upstream.join(&Each.Source);
+
+					Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+						anyhow::anyhow!(
+							"test artifact: cannot read extension source \
+							 {}: {Cause}",
+							Source_Path.display()
+						)
+					})?
+				},
+			};
+
+			Ok(super::Extension::Module_Row {
+				Extension:Each.Extension.clone(),
+
+				Format:Each.Format,
+
+				Kind:Each.Kind,
+
+				Module:Each.Module.clone(),
+
+				Output:Each.Output.clone(),
+
+				Output_Bytes,
+
+				Output_SHA256,
+
+				Source:Each.Source.clone(),
+
+				Source_Bytes,
+
+				Source_SHA256,
+
+				Suite:Each.Suite.clone(),
+			})
+		});
+
 	let mut Extension_Modules:Vec<super::Extension::Module_Row> = Vec::new();
 
-	for Each in &Extensions.Modules {
-		let Output_Path = Path::new(Target).join(&Each.Output);
-
-		let (Output_SHA256, Output_Bytes) =
-			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read extension output {}: {Cause}",
-					Output_Path.display()
-				)
-			})?;
-
-		let (Source_SHA256, Source_Bytes) = match Each.Source.is_empty() {
-			true => (String::new(), 0u64),
-
-			false => {
-				let Source_Path = Upstream.join(&Each.Source);
-
-				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read extension source \
-						 {}: {Cause}",
-						Source_Path.display()
-					)
-				})?
-			},
-		};
-
-		Extension_Modules.push(super::Extension::Module_Row {
-			Extension:Each.Extension.clone(),
-
-			Format:Each.Format,
-
-			Kind:Each.Kind,
-
-			Module:Each.Module.clone(),
-
-			Output:Each.Output.clone(),
-
-			Output_Bytes,
-
-			Output_SHA256,
-
-			Source:Each.Source.clone(),
-
-			Source_Bytes,
-
-			Source_SHA256,
-
-			Suite:Each.Suite.clone(),
-		});
+	for Each in Extension_Module_Results {
+		Extension_Modules.push(Each?);
 	}
 
 	Extension_Modules.sort_by(|A, B| A.Output.cmp(&B.Output));
+
+	// Every extension fixture source and output is hashed independently; fold
+	// the rows and the verbatim flag in Extensions.Fixtures order before the sort.
+	let Extension_Fixture_Results:Vec<anyhow::Result<(super::Extension::File_Row, bool)>> =
+		Hosted::Execution::Rayon::Map(&Extensions.Fixtures, |Each| {
+			let Source_Path = Upstream.join(&Each.Path);
+
+			let Output_Path = Path::new(Target).join(&Each.Path);
+
+			let (Source_SHA, _) =
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension fixture source {}: \
+						 {Cause}",
+						Source_Path.display()
+					)
+				})?;
+
+			let (Output_SHA, Output_Bytes) =
+				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension fixture output {}: \
+						 {Cause}",
+						Output_Path.display()
+					)
+				})?;
+
+			let Verbatim = Source_SHA == Output_SHA;
+
+			Ok((
+				super::Extension::File_Row {
+					Bytes:Output_Bytes,
+
+					Path:Each.Path.clone(),
+
+					SHA256:Output_SHA,
+				},
+				Verbatim,
+			))
+		});
 
 	let mut Extension_Fixtures_Verbatim = true;
 
 	let mut Extension_Fixtures:Vec<super::Extension::File_Row> = Vec::new();
 
-	for Each in &Extensions.Fixtures {
-		let Source_Path = Upstream.join(&Each.Path);
+	for Each in Extension_Fixture_Results {
+		let (Row, Verbatim) = Each?;
 
-		let Output_Path = Path::new(Target).join(&Each.Path);
-
-		let (Source_SHA, _) =
-			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read extension fixture source {}: \
-					 {Cause}",
-					Source_Path.display()
-				)
-			})?;
-	
-		let (Output_SHA, Output_Bytes) =
-			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read extension fixture output {}: \
-					 {Cause}",
-					Output_Path.display()
-				)
-			})?;
-
-		if Source_SHA != Output_SHA {
+		if !Verbatim {
 			Extension_Fixtures_Verbatim = false;
 		}
 
-		Extension_Fixtures.push(super::Extension::File_Row {
-			Bytes:Output_Bytes,
-
-			Path:Each.Path.clone(),
-
-			SHA256:Output_SHA,
-		});
+		Extension_Fixtures.push(Row);
 	}
 
 	Extension_Fixtures.sort_by(|A, B| A.Path.cmp(&B.Path));
 
+	// Every extension runner source and output is hashed independently; fold
+	// the rows in Extensions.Runner order and keep the shared verbatim flag.
+	let Extension_Runner_Results:Vec<anyhow::Result<(super::Extension::File_Row, bool)>> =
+		Hosted::Execution::Rayon::Map(&Extensions.Runner, |Each| {
+			let Source_Path = Upstream.join(&Each.Path);
+
+			let Output_Path = Path::new(Target).join(&Each.Path);
+
+			let (Source_SHA, _) =
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension runner source {}: \
+						 {Cause}",
+						Source_Path.display()
+					)
+				})?;
+
+			let (Output_SHA, Output_Bytes) =
+				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read extension runner output {}: \
+						 {Cause}",
+						Output_Path.display()
+					)
+				})?;
+
+			let Verbatim = Source_SHA == Output_SHA;
+
+			Ok((
+				super::Extension::File_Row {
+					Bytes:Output_Bytes,
+
+					Path:Each.Path.clone(),
+
+					SHA256:Output_SHA,
+				},
+				Verbatim,
+			))
+		});
+
 	let mut Extension_Runner:Vec<super::Extension::File_Row> = Vec::new();
 
-	for Each in &Extensions.Runner {
-		let Source_Path = Upstream.join(&Each.Path);
+	for Each in Extension_Runner_Results {
+		let (Row, Verbatim) = Each?;
 
-		let Output_Path = Path::new(Target).join(&Each.Path);
-
-		let (Source_SHA, _) =
-			Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read extension runner source {}: \
-					 {Cause}",
-					Source_Path.display()
-				)
-			})?;
-	
-		let (Output_SHA, Output_Bytes) =
-			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test artifact: cannot read extension runner output {}: \
-					 {Cause}",
-					Output_Path.display()
-				)
-			})?;
-
-		if Source_SHA != Output_SHA {
+		if !Verbatim {
 			Extension_Fixtures_Verbatim = false;
 		}
 
-		Extension_Runner.push(super::Extension::File_Row {
-			Bytes:Output_Bytes,
-
-			Path:Each.Path.clone(),
-
-			SHA256:Output_SHA,
-		});
+		Extension_Runner.push(Row);
 	}
 
 	Extension_Runner.sort_by(|A, B| A.Path.cmp(&B.Path));
@@ -815,23 +887,31 @@ pub fn Write(
 		});
 	}
 
-	for Fixture in &Runtime.Fixtures {
-		let At = Path::new(Target).join("src").join(Fixture);
+	// Runtime fixture files are hashed independently; fold the digest rows in
+	// Runtime.Fixtures order so the certificate outputs stay deterministic.
+	let Runtime_Fixture_Results:Vec<anyhow::Result<DigestRow>> =
+		Hosted::Execution::Rayon::Map(&Runtime.Fixtures, |Fixture| {
+			let At = Path::new(Target).join("src").join(Fixture);
 
-		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read runtime fixture {}: {Cause}",
-				At.display()
-			)
-		})?;
+			let (SHA256, Bytes) =
+				Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
+					anyhow::anyhow!(
+						"test artifact: cannot read runtime fixture {}: {Cause}",
+						At.display()
+					)
+				})?;
 
-		Outputs.push(DigestRow {
-			Bytes,
-			Kind:String::from("File"),
-			Path:format!("src/{Fixture}"),
-			Policy:String::from("BuildOnly"),
-			SHA256,
+			Ok(DigestRow {
+				Bytes,
+				Kind:String::from("File"),
+				Path:format!("src/{Fixture}"),
+				Policy:String::from("BuildOnly"),
+				SHA256,
+			})
 		});
+
+	for Each in Runtime_Fixture_Results {
+		Outputs.push(Each?);
 	}
 
 	let mut Inputs:Vec<DigestRow> = Vec::new();

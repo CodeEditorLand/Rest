@@ -1105,12 +1105,17 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// blocking `futures::executor::block_on` on the blocking pool so the
 	// runtime stays free to drive those tasks instead of deadlocking or
 	// dropping them when no runtime is active.
-	let Outcome =
-		tokio::task::spawn_blocking(move || crate::Bundler::Run::Fn(Options))
-			.await
-			.map_err(|Cause| {
-				anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
-			})?;
+	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::Enum::Background,
+		move || crate::Bundler::Run::Fn(Options),
+	)
+	.await;
+
+	let Outcome = Bundle_Task
+		.await
+		.map_err(|Cause| {
+			anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
+		})?;
 
 	if let Err(Cause) = Outcome {
 		let _ = std::fs::remove_dir_all(&Temp);
