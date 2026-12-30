@@ -213,6 +213,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	let SidePass_Kinds = SidePassCache::Kind::All();
 
 	let SidePass_Inputs:Vec<(SidePassCache::Kind, String)> = SidePass_Kinds
+		.as_slice()
 		.par_iter()
 		.map(|Kind| (*Kind, Kind.Input_Digest(&Land_Root)))
 		.collect();

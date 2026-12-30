@@ -25,6 +25,9 @@
 //!   recomputation.
 //! - `Max_Bytes == 0` disables the prune (budget and stale-generation eviction
 //!   both remove nothing).
+//! - A legacy `<Directory>/records.redb` database is first adopted and verified
+//!   through `Cache::Migration::Migrate` (per-shard index/manifest repair) when
+//!   present, then the sharded prune runs.
 //! - Records whose header is not a well-formed envelope for the key (corrupt,
 //!   foreign or raw bytes) carry no envelope version and are evicted only by
 //!   the byte budget.
@@ -37,5 +40,12 @@ pub fn Fn(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {
+	if Config.Enabled
+		&& !Config.Directory.as_os_str().is_empty()
+		&& ::Store::Cache::FactScan::Path::Fn(Config).is_file()
+	{
+		super::super::Migration::Migrate(Config)?;
+	}
+
 	::Store::Cache::FactScan::Shard::Prune::Fn(Config, Clock)
 }

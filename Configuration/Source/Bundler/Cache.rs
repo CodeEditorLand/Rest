@@ -774,7 +774,7 @@ pub(crate) fn Report() {
 
 /// Whether per-decision bundle cache tracing is on.
 fn Trace_Enabled() -> bool {
-	Hosted::Cache::Limits::From_Env("LAND_REACTOR_REST_CACHE").Trace
+	Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Rest_Build).Trace
 }
 
 /// Append one labelled length-prefixed field to an identity material.

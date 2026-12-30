@@ -901,9 +901,11 @@ fn Runtime_Missing(Out:&Path) -> bool {
 	// a tree whose modules require `runtime2.js` while only `runtime.js`
 	// exists is incomplete and must be recompiled.
 	for File in &Files {
-		let Ok(Text) = std::fs::read_to_string(File) else {
+		let Ok(Text) = Hosted::Scan::File::Text(File) else {
 			continue;
 		};
+
+		let Text:&str = Text.as_ref();
 
 		for (Needle, Separator) in [
 			("_virtual/_rolldown/runtime", "/"),
@@ -954,8 +956,8 @@ fn Esm_Entry_Stale(Directory:&Path, Relative:&str, Output:&Path) -> bool {
 		false => Directory.join(format!("{}.js", Relative)),
 	};
 
-	match std::fs::read_to_string(Entry) {
-		Ok(Text) => !Esm_Syntax::Fn(&Text),
+	match Hosted::Scan::File::Text(Entry) {
+		Ok(Text) => !Esm_Syntax::Fn(Text.as_ref()),
 
 		Err(_) => true,
 	}
@@ -1022,9 +1024,13 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	let mut Stale = false;
 
 	for File in &Files {
-		if Esm_Syntax::Fn(&std::fs::read_to_string(File).map_err(|Cause| {
-			anyhow::anyhow!("read {}: {Cause}", File.display())
-		})?) {
+		if Esm_Syntax::Fn(
+			Hosted::Scan::File::Text(File)
+				.map_err(|Cause| {
+					anyhow::anyhow!("read {}: {Cause}", File.display())
+				})?
+				.as_ref(),
+		) {
 			Stale = true;
 
 			break;
@@ -1127,9 +1133,13 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	}
 
 	for File in &Files {
-		if Esm_Syntax::Fn(&std::fs::read_to_string(File).map_err(|Cause| {
-			anyhow::anyhow!("read {}: {Cause}", File.display())
-		})?) {
+		if Esm_Syntax::Fn(
+			Hosted::Scan::File::Text(File)
+				.map_err(|Cause| {
+					anyhow::anyhow!("read {}: {Cause}", File.display())
+				})?
+				.as_ref(),
+		) {
 			return Err(anyhow::anyhow!(
 				"CommonJS conversion left ESM syntax in {}",
 				File.display()

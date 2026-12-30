@@ -51,6 +51,10 @@
 //!   retains live records, matches one combined database's surviving key set,
 //!   and a corrupt shard manifest skips only that shard while another shard's
 //!   GC still runs.
+//! - `ShardMigration`: sharded cold/warm equivalence, legacy adoption without
+//!   recomputation (including partial/interrupted shard state), legacy corrupt
+//!   manifest/index repair during migration, `Cache::Migration::Verify` repair
+//!   plus scan healing, and per-shard GC/prune budgets/reports.
 //!
 //! ## Limits
 //!
@@ -119,3 +123,6 @@ pub mod IndexTrust;
 
 #[path = "FactScanCache/IndexShardGarbageCollect.rs"]
 pub mod IndexShardGarbageCollect;
+
+#[path = "FactScanCache/ShardMigration.rs"]
+pub mod ShardMigration;

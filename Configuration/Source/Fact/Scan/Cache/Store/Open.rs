@@ -31,9 +31,9 @@ pub fn Fn(
 		return Ok(None);
 	}
 
- 	if ::Store::Cache::FactScan::Path::Fn(Config).is_file() {
- 		super::super::Migration::Migrate(Config)?;
- 	}
+	if ::Store::Cache::FactScan::Path::Fn(Config).is_file() {
+		super::super::Migration::Migrate(Config)?;
+	}
 
 	::Store::Cache::FactScan::Shard::Session::Open_Advisory(Config).map(Some)
 }

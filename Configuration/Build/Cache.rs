@@ -216,7 +216,9 @@ impl Context {
 
 			Target,
 
-			Limits:Limits::From_Env("LAND_REACTOR_REST_CACHE"),
+			Limits:Hosted::Cache::Layout::Limits(
+				Hosted::Cache::Layout::Kind::Rest_Build,
+			),
 
 			Counters:Global_Counters(),
 		})
@@ -239,7 +241,9 @@ impl Context {
 
 			Target:Target.to_path_buf(),
 
-			Limits:Limits::From_Env("LAND_REACTOR_REST_CACHE"),
+			Limits:Hosted::Cache::Layout::Limits(
+				Hosted::Cache::Layout::Kind::Rest_Build,
+			),
 
 			Counters:Global_Counters(),
 		})

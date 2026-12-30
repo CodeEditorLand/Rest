@@ -274,17 +274,17 @@ pub fn Shard_Count(
 
 	Shard:Store::Cache::FactScan::Shard::Enum,
 ) -> usize {
-	let Shard_Config = Shard_Configuration(Scratch, Shard);
+	let Config = Shard_Configuration(Scratch, Shard);
 
-	Store::Cache::FactScan::Count::Fn(&Shard_Config).expect("count shard records")
+	Store::Cache::FactScan::Count::Fn(&Config).expect("count shard records")
 }
 
 /// Stored record bytes (without the write timestamp) of one record in its
 /// `Relative` shard, if present.
 pub fn Read_Raw(Scratch:&Scratch, Relative:&str, Key:&str) -> Option<Vec<u8>> {
-	let Shard_Config = Shard_Config(Scratch, Relative);
+	let Config = Shard_Config(Scratch, Relative);
 
-	Store::Cache::FactScan::Read_Raw::Fn(&Shard_Config, Key)
+	Store::Cache::FactScan::Read_Raw::Fn(&Config, Key)
 }
 
 /// The path-keyed index key of `Relative` under the test configuration.
@@ -404,9 +404,9 @@ pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
 pub fn Digests(Scratch:&Scratch) -> (String, String) {
 	let Key = Find_Key(Scratch, "vs/product/a.ts", false);
 
-	let Shard_Config = Shard_Config(Scratch, "vs/product/a.ts");
+	let Config = Shard_Config(Scratch, "vs/product/a.ts");
 
-	let Record = Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
+	let Record = Store::Cache::FactScan::Read::Fn(&Config, &Key)
 		.expect("a.ts contribution record");
 
 	(Record.Kinds_SHA256, Record.Enums_SHA256)

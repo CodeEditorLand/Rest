@@ -20,7 +20,7 @@
 //! - Uses the typed `Store::Cache::FactScan::Shard` layout/classifier; Rest
 //!   sharded-session wiring is owned by task-452.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use LibraryRest::Fact::Scan::{Cache, Partial};
 
@@ -146,7 +146,7 @@ fn Orphan(Version:&str, Key:&str, Relative:&str) -> Store::Cache::FactScan::Reco
 	}
 }
 
-fn Keys(Config:&Hosted::FactScan::Configuration::Struct) -> BTreeSet<String> {
+fn Keys(Config:&Hosted::FactScan::Configuration::Struct) -> BBTreeSet<String> {
 	Store::Cache::FactScan::Keys::Fn(Config)
 		.expect("list keys")
 		.into_iter()
@@ -202,7 +202,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Union.Add_File(&Version, Relative, Content, *Needs, KINDS, ENUMS);
 	}
 
-	let mut Group_Union:BTreeSet<String> = BTreeSet::new();
+	let mut Group_Union:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Keep_By_Shard:bbtree::unsync::BBTreeMap<
 		Store::Cache::FactScan::Shard::Enum,
@@ -223,7 +223,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Keep_By_Shard.insert(*Shard, Keys);
 	}
 
-	let Union_Keys:BTreeSet<String> = Union.Keys().iter().cloned().collect();
+	let Union_Keys:BBTreeSet<String> = Union.Keys().iter().cloned().collect();
 
 	assert_eq!(Group_Union, Union_Keys);
 
@@ -424,7 +424,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Ok(2)
 	);
 
-	let mut Shard_Union:BTreeSet<String> = Keys(&Base_Shard);
+	let mut Shard_Union:BBTreeSet<String> = Keys(&Base_Shard);
 
 	Shard_Union.extend(Keys(&Editor_Shard));
 

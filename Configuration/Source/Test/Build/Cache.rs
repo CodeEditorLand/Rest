@@ -103,7 +103,9 @@ fn Open(Out:&str, Key:&str) -> Option<(Manager, Cache_Key)> {
 
 	let Entry_Key = Cache_Key::Of(Namespace, Key, &Producer, Key).ok()?;
 
-	let Limits = Limits::From_Env("LAND_REACTOR_REST_CACHE");
+	let Limits = Hosted::Cache::Layout::Limits(
+		Hosted::Cache::Layout::Kind::Rest_Test_Compile,
+	);
 
 	Some((
 		Manager::New(Root, Policy::Persistent().With_Limits(Limits)),
