@@ -42,7 +42,9 @@
 //!   `Configuration_Digest` and `Outputs_Current`.
 //! - `Summary` and `Shared()`: typed process-local latest-publish counters
 //!   (`Hits`, `Misses`, `Derived`, `Published`, `Pruned`) with a tab-free
-//!   `Line()` diagnostic; `Probe`, `Record` and the collection hooks also
+//!   `Line()` diagnostic; `Record_Stage_Hit()` records the zero summary for a
+//!   whole-stage Fact cache hit where no side-pass probe ran; `Probe`, `Record`
+//!   and the collection hooks also
 //!   mirror decisions into `Hosted::Cache::Metrics::Shared()` (`Hit`, `Miss`,
 //!   `Skip`, `Write`, `Pruned`) so `Maintain::Performance::Metrics` reports the
 //!   shared cache counters. Corruption heals through `Probe` -> `Record`
@@ -780,6 +782,20 @@ pub fn Shared() -> &'static Counters {
 	static Instance:std::sync::OnceLock<Counters> = std::sync::OnceLock::new();
 
 	Instance.get_or_init(Counters::default)
+}
+
+/// Record and return the zero summary for a whole-stage Fact cache hit.
+///
+/// A whole-stage `Fact::Stage` hit returns before any side-pass probe or
+/// publish, so this run reports zero hits/misses/derived/published/pruned;
+/// recording it keeps the process-local Performance snapshot from retaining a
+/// stale earlier side-pass run.
+pub fn Record_Stage_Hit() -> Summary {
+	let Empty = Summary::default();
+
+	Shared().Record(&Empty);
+
+	Empty
 }
 
 fn Collect_Dead(
