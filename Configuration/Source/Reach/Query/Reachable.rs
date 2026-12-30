@@ -30,7 +30,7 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 				let mut Missing = 0usize;
 
 				let Text = R!(Take_Ok_Or(
-					std::fs::read_to_string(File),
+					Hosted::Scan::File::Text(File),
 					Each,
 					_,
 					return (Next, Missing)

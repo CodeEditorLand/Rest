@@ -17,7 +17,7 @@ pub fn Fn(
 		let (Files, _) = Reachable(Base, &[Entry]);
 
 		for File in Files {
-			let Text = match std::fs::read_to_string(&File) {
+			let Text = match Hosted::Scan::File::Text(&File) {
 				Ok(Text) => Text,
 
 				Err(_) => continue,
