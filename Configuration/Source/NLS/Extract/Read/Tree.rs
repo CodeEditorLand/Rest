@@ -42,7 +42,7 @@ pub fn Fn(Root:&Path) -> Vec<String> {
 			None => continue,
 		};
 
-		let Ok(Text) = Hosted::Scan::File::Text(Entry.path()) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&Entry.path()) else {
 			continue;
 		};
 
