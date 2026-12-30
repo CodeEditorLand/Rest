@@ -12,36 +12,26 @@
 
 /// Walk `Dir` for HTML files, skipping build-owned asset directories.
 pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["html"],
+		Suffixes:&[],
+		Skip_Directories:&[
+			"Static",
+			"node_modules",
+			"_astro",
+			"Favicon",
+			"Isolation",
+		],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:false,
 	};
 
-	for Each in Entries.flatten() {
-		let Path = Each.path();
-
-		if Path.is_dir() {
-			if matches!(
-				Each.file_name().to_str(),
-				Some(
-					"Static"
-						| "node_modules"
-						| "_astro"
-						| "Favicon"
-						| "Isolation"
-				)
-			) {
-				continue;
-			}
-
-			Fn(&Path, Out);
-
-			continue;
-		}
-
-		if Path.extension().and_then(|Each| Each.to_str()) == Some("html") {
-			Out.push(Path);
-		}
-	}
+	Out.extend(Hosted::Scan::Files::Fn(Dir, &Options));
 }
 
 use std::path::{Path, PathBuf};
