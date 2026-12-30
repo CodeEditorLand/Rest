@@ -9,7 +9,9 @@
 //!   the binary. Every key and record carries `Version::Fn()`: this constant,
 //!   the Rest package version and the running executable's size and
 //!   modification time, so a rebuilt binary or a bump invalidates every old
-//!   record without deleting it (the bounded prune reclaims the space).
+//!   record; the bounded prune evicts stale-generation records (any envelope
+//!   whose `Version` differs from the configuration `Version`) before its
+//!   byte budget, reclaiming their space.
 //! - `Config::From_Env`: reads `LAND_FACT_CACHE` (on by default; `0`, `false`,
 //!   `off`, `no` or `disabled` disables), `LAND_FACT_CACHE_DIR`,
 //!   `LAND_FACT_CACHE_MAX_BYTES` and `LAND_FACT_SCAN_THREADS`.
@@ -23,9 +25,17 @@
 //! - The cache database lives in the shared cache base
 //!   (`Target/build-reactor/fact-cache/records.redb` of the main workspace),
 //!   never in the committed tree, and is bounded by `LAND_FACT_CACHE_MAX_BYTES`
-//!   (512 MiB default) with oldest-first pruning. It is advisory and separate
-//!   from the durable `Knowledge.redb` store, so pruning or clearing it never
-//!   touches committed facts.
+//!   (512 MiB default) with stale-generation eviction followed by oldest-first
+//!   byte-budget pruning. It is advisory and separate from the durable
+//!   `Knowledge.redb` store, so pruning or clearing it never touches committed
+//!   facts.
+//! - Pruning and clearing reclaim freed database pages: after the scan session
+//!   is dropped the cache database is compacted through the shared Store
+//!   compaction owner whenever records were removed or the file exceeds twice
+//!   the record-byte budget (legacy bloat; redb's power-of-two page rounding
+//!   leaves a healthy compacted cache near 1.5x the budget), so the on-disk
+//!   file shrinks with the retained rows while warm scans inside that envelope
+//!   do not run a no-op compact.
 //!
 //! ## Limits
 //!

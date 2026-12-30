@@ -17,10 +17,15 @@
 //!   batch bound is reached or on `Session::Flush`; `Ok(true)` when this call
 //!   created or healed the record, `Ok(false)` when the exact record bytes
 //!   already existed or the session is a read-only advisory fallback.
-//! - `Prune::Fn(<Config>, <Clock>) -> Result<usize, String>`: bounded oldest-
-//!   first GC over the cache database; commits buffered records, removes
-//!   records until the total record bytes fit `Max_Bytes`; returns the number
-//!   of records removed.
+//! - `Prune::Fn(<Config>, <Clock>) -> Result<usize, String>`: bounded GC over
+//!   the cache database; commits buffered records, removes stale-generation
+//!   records (envelope `Version` different from `Config.Version`), then
+//!   removes the oldest remaining records until the total record bytes fit
+//!   `Max_Bytes`; returns the number of records removed.
+//! - `Compact::Fn(<Config>) -> Result<bool, String>`: reclaims freed pages in
+//!   the existing cache database after the scan session is dropped, through the
+//!   shared Store compaction owner; disabled, empty or absent is `Ok(false)` and
+//!   creates nothing.
 //! - `Clear`: re-exported `Store::Cache::FactScan::Clear`.
 //!
 //! ## Limits
@@ -32,6 +37,8 @@
 //!   writes and prune.
 //! - No JSON files and no second cache: the retired `Target/fact-cache/records`
 //!   JSON tree is replaced by the typed Store-owned redb database.
+
+pub mod Compact;
 
 pub mod Open;
 

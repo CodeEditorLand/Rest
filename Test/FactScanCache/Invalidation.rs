@@ -10,7 +10,8 @@
 //! - Adding a promoted fact kind changes the kinds digest: every contribution
 //!   misses while symbol records stay hits.
 //! - Changing the collector version invalidates symbol and contribution records
-//!   alike, writing new records beside the old ones.
+//!   alike, writing new records beside the old ones; with pruning enabled the
+//!   bounded prune evicts the old generation before its byte budget.
 //! - Removing a candidate file removes it from the walk; the outcome equals the
 //!   uncached run on the reduced tree.
 
@@ -152,6 +153,33 @@ pub fn Fn() {
 	assert_eq!(Record_Count(&Scratch), Records_Before + FILES + SYMBOL_FILES);
 
 	assert_eq!(Snapshot(&Version_Run), Baseline_Edited);
+
+	// 4b. With pruning enabled, the next scan evicts the old collector
+	// generation before the byte budget: only the current generation remains
+	// and its warm records stay hits.
+	let mut Other_Version_Pruned = Other_Version.clone();
+
+	Other_Version_Pruned.Max_Bytes = 64 * 1024 * 1024;
+
+	let Evicted = Scratch.Run(&Kinds, &Other_Version_Pruned);
+
+	assert_eq!(Evicted.Stats.Pruned, FILES + SYMBOL_FILES);
+
+	assert_eq!(Evicted.Stats.Cached, FILES);
+
+	assert_eq!(Evicted.Stats.Parsed, 0);
+
+	assert_eq!(Evicted.Stats.Symbols_Cached, SYMBOL_FILES);
+
+	assert_eq!(Evicted.Stats.Symbols_Parsed, 0);
+
+	assert_eq!(Evicted.Stats.Cache_Writes, 0);
+
+	assert_eq!(Evicted.Stats.Cache_Errors, 0);
+
+	assert_eq!(Record_Count(&Scratch), FILES + SYMBOL_FILES);
+
+	assert_eq!(Snapshot(&Evicted), Baseline_Edited);
 
 	// 5. Removing a file: the walk no longer lists it; the outcome equals the
 	// uncached run on the reduced tree.

@@ -23,7 +23,8 @@
 //!
 //! Because: `Element/Sky/Public/product.json` is the single authored product
 //! source; the renderer fallback must carry the same gallery object Mountain's
-//! `Common::Probe::Gallery` reads from that document.
+//! `Common::Probe::Gallery` reads from the generated projection of that
+//! document.
 
 /// Render the `const __LandGallery` JavaScript declaration for one product
 /// document.

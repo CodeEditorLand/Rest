@@ -178,7 +178,7 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 		.replace("\r\n", "\n")
 		.replace('\n', "\r\n");
 
-	let Posix = include_str!("../Bin/Posix.sh");
+	let Posix = include_str!("../Bin/Posix.template");
 
 	let mut Wrappers:Vec<Candidate> = Vec::new();
 

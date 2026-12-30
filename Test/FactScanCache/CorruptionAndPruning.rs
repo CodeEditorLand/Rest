@@ -13,6 +13,9 @@
 //! - Pruning to a tiny budget removes every record; the next run recomputes all
 //!   files and still produces the baseline.
 //! - The post-scan prune enforces the budget automatically.
+//! - Pruning and clearing reclaim freed cache database pages by compacting the
+//!   file after the scan session is dropped; compaction never counts a cache
+//!   error.
 //! - The cache directory holds only the Store-owned redb database; no JSON or
 //!   temporary record file is written.
 
@@ -188,4 +191,46 @@ pub fn Fn() {
 	assert_eq!(Record_Count(&Scratch), 0);
 
 	assert_eq!(Snapshot(&Pruned_Run), Baseline);
+
+	assert_eq!(Pruned_Run.Stats.Cache_Errors, 0);
+
+	// 7. The post-scan prune compacts the cache database after removing
+	// records: a large raw record forces the file to grow, and the next pruned
+	// scan reclaims the freed pages.
+	let Database = Store::Cache::FactScan::Path::Fn(&Enabled);
+
+	{
+		let Session = Open_Session(&Scratch);
+
+		assert_eq!(
+			Session.Write_Raw("oversized", &vec![b'x'; 2 * 1024 * 1024]),
+			Ok(true)
+		);
+	}
+
+	let Bloated = std::fs::metadata(&Database)
+		.expect("cache database exists")
+		.len();
+
+	assert!(
+		Bloated >= 2 * 1024 * 1024,
+		"bloated cache database is {Bloated} bytes"
+	);
+
+	let Compacted_Run = Scratch.Run(&Kinds, &Tiny);
+
+	assert_eq!(Compacted_Run.Stats.Cache_Errors, 0);
+
+	assert_eq!(Record_Count(&Scratch), 0);
+
+	let Compacted = std::fs::metadata(&Database)
+		.expect("cache database exists")
+		.len();
+
+	assert!(
+		Compacted < Bloated / 2,
+		"compacted cache database is {Compacted} bytes, bloated {Bloated}"
+	);
+
+	assert_eq!(Snapshot(&Compacted_Run), Baseline);
 }

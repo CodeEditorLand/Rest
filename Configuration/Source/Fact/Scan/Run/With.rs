@@ -32,6 +32,15 @@
 //! - `MUST` treat the cache as advisory: a missing, corrupt or stale record is
 //!   a miss that runs the collector; a failed cache open, read or write is
 //!   counted and never fails the scan.
+//! - `MUST` reclaim freed cache pages after the post-scan prune: when records
+//!   were removed (stale-generation eviction or the byte budget) or the
+//!   database file exceeds `Legacy_Bloat_Multiple` times `Max_Bytes`, drop the
+//!   writable session and compact through `Cache::Store::Compact`; a warm scan
+//!   inside redb's steady-state envelope (a compacted cache settles near 1.5x
+//!   the record-byte budget because leaf pairs larger than one page are
+//!   rounded to power-of-two buddy blocks) does not pay for a no-op compact. A
+//!   compaction failure is counted in `Cache_Errors` and never fails the scan.
+//!   A read-only advisory session never compacts.
 //! - `MUST NOT` write anything except optional cache records in the configured
 //!   Store-owned cache database; the fact tree is written by the caller from
 //!   the returned outcome.
@@ -394,7 +403,15 @@ pub fn Configured_With_Clock(
 
 	Outcome.Stats.Cache_Errors += Cache_Open_Errors;
 
+	// Release the shared session view before the post-scan prune and the
+	// compaction hand-off, which needs to drop the held writer handle.
+	drop(Session);
+
 	if Cache_Enabled {
+		let Writable_Session = Cache_Session.is_some() && !Cache_Read_Only;
+
+		let mut Compact_Needed = false;
+
 		if let Some(Session) = Cache_Session.as_ref() {
 			match Session.Flush() {
 				Ok(_) => {},
@@ -403,15 +420,57 @@ pub fn Configured_With_Clock(
 			}
 
 			match Session.Prune(Cache_Config.Max_Bytes, Clock) {
-				Ok(Removed) => Outcome.Stats.Pruned = Removed,
+				Ok(Removed) => {
+					Outcome.Stats.Pruned = Removed;
+
+					Compact_Needed = Removed > 0;
+				},
 
 				Err(_) => Outcome.Stats.Cache_Errors += 1,
+			}
+		}
+
+		// A database left with freed pages beyond the steady-state envelope is
+		// legacy bloat: compact it even when this scan removed nothing. A healthy
+		// compacted cache settles near 1.5x the record-byte budget, so the
+		// fallback threshold is twice the budget; a warm scan inside the envelope
+		// must not pay for a no-op compact.
+		if Writable_Session && Cache_Config.Max_Bytes > 0 {
+			let Bloat_Limit = Cache_Config
+				.Max_Bytes
+				.saturating_mul(Legacy_Bloat_Multiple);
+
+			if std::fs::metadata(::Store::Cache::FactScan::Path::Fn(
+				Cache_Config,
+			))
+			.map(|Each| Each.len() > Bloat_Limit)
+			.unwrap_or(false)
+			{
+				Compact_Needed = true;
+			}
+		}
+
+		if Compact_Needed && Writable_Session {
+			// redb refuses compaction while the session holds the database:
+			// release the writer first, then reclaim the freed pages.
+			drop(Cache_Session);
+
+			if Cache::Store::Compact::Fn(Cache_Config).is_err() {
+				Outcome.Stats.Cache_Errors += 1;
 			}
 		}
 	}
 
 	Ok(Outcome)
 }
+
+/// Multiple of the record-byte budget above which the cache database is
+/// treated as legacy bloat and compacted after a scan even when the prune
+/// removed nothing. redb rounds leaf pairs larger than one page to
+/// power-of-two buddy blocks, so a healthy steady-state cache settles near
+/// 1.5x the record-byte budget; a warm scan inside that envelope must not pay
+/// for a no-op compact.
+const Legacy_Bloat_Multiple:u64 = 2;
 
 /// The last-wins policy never invokes the combine; the type satisfies the
 /// policy's `Combine` parameter.

@@ -5,7 +5,8 @@
 //! - `Hosted::FactScan::Configuration::Struct` is the shared configuration
 //!   type: whether the cache is enabled, its `Directory` (holding the
 //!   Store-owned `records.redb` cache database), its byte budget (`0` disables
-//!   pruning), the collector version every key carries, the scan thread count
+//!   pruning), the collector version every key carries and the prune compares
+//!   each record's envelope against, the scan thread count
 //!   (`0` = the process-wide rayon pool), and the bounded commit batch bounds
 //!   (`Batch_Records`/`Batch_Bytes`, portable Hosted defaults).
 //! - `From_Env::Fn()`: resolves the gate and every override from the

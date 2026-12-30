@@ -16,9 +16,11 @@ impl Runner {
 	pub(crate) async fn Rust(&self) -> Result<(), String> {
 		let Land = self.Land.clone();
 
-		tokio::task::spawn_blocking(move || {
-			super::Cargo::Build(&Land, "Mountain")
-		})
+		Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::Enum::Normal,
+			move || super::Cargo::Build(&Land, "Mountain"),
+		)
+		.await
 		.await
 		.map_err(|Each| format!("cargo task: {Each}"))?
 	}
