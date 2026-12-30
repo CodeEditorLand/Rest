@@ -109,13 +109,13 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 	println!("Found {} files in {}", Files.len(), Roots.join(", "));
 
 	let Workers = match Parallel {
-		true => Hosted::Execution::Worker::Resolve(
-			Hosted::Execution::Worker::Workload::Compiler,
-
-			Hosted::Execution::Worker::Resources::Read(),
-
-			None,
-		),
+		true => {
+			Hosted::Execution::Worker::Resolve(
+				Hosted::Execution::Worker::Workload::Compiler,
+				Hosted::Execution::Worker::Resources::Read(),
+				None,
+			)
+		},
 
 		false => 1,
 	};
@@ -177,10 +177,10 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 
 use std::sync::Arc;
 
+use Hosted::Time::Clock as _;
+
 use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
 use super::{Diagnostic, Driver, Failure, Summary, Walk};
-
-use Hosted::Time::Clock as _;

@@ -11,8 +11,8 @@
 //! - A failed open with no usable database is returned to the caller, which
 //!   counts it as a cache error and continues uncached; a read-only advisory
 //!   session is reported through `Session::Is_Writable` and the caller counts
-//!   the writer fallback once while still reusing warm records; the cache
-//!   never fails the scan.
+//!   the writer fallback once while still reusing warm records; the cache never
+//!   fails the scan.
 //!
 //! ## Limits
 //!

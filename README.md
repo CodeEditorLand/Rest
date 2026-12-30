@@ -365,8 +365,8 @@ The crate is a bounded set of modules rather than one pipeline function:
     (`--Out`) and its resumable cursor (`--Cursor`) are the verb's external
     contract, with the cursor validated against its exact `Blob`/`Date`/`Rev`
     schema and written atomically through `Hosted::File::WriteChanged`, and
-    every receipt line validated on read. `Rest Provider` prints
-    the provider-owned build defines as shell exports
+    every receipt line validated on read. `Rest Provider` prints the
+    provider-owned build defines as shell exports
     (`Configuration/Source/CLI/Run/Service/Provider.rs`).
 
 - **Build-Time TypeScript.**
@@ -520,52 +520,52 @@ graph LR
 
 ## Key Components 🧩
 
-| Component          | Path                                       | Description                                                                                                                                                                       |
-| ------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library Entry      | `Configuration/Source/Library.rs`          | Library root (`LibraryRest`) and the module tree; declares the bounded contexts as module paths.                                                                                  |
-| Binary Entry       | `Configuration/Source/Main.rs`             | Binary entry point; registers reducers, initializes OTLP telemetry, parses and dispatches the CLI.                                                                                |
-| CLI Surface        | `Configuration/Source/CLI/Parser/Verb.rs`  | The one clap surface: `Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`, `Provider`, `Bundle`, `WorkbenchBundle`.          |
-| CLI Dispatch       | `Configuration/Source/CLI/Run/Fn.rs`       | The one branch over the verbs; each verb is its own module (`Compile`, `Watch`, `Server`, `Artifact`, `Fact`, `Model`, ...).                                                      |
-| CLI Options        | `Configuration/Source/CLI/Run/Options.rs`  | Shared compiler flags turned into owned values once.                                                                                                                              |
+| Component          | Path                                       | Description                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry      | `Configuration/Source/Library.rs`          | Library root (`LibraryRest`) and the module tree; declares the bounded contexts as module paths.                                                                                                   |
+| Binary Entry       | `Configuration/Source/Main.rs`             | Binary entry point; registers reducers, initializes OTLP telemetry, parses and dispatches the CLI.                                                                                                 |
+| CLI Surface        | `Configuration/Source/CLI/Parser/Verb.rs`  | The one clap surface: `Walk`, `Compile`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`, `Provider`, `Bundle`, `WorkbenchBundle`.                           |
+| CLI Dispatch       | `Configuration/Source/CLI/Run/Fn.rs`       | The one branch over the verbs; each verb is its own module (`Compile`, `Watch`, `Server`, `Artifact`, `Fact`, `Model`, ...).                                                                       |
+| CLI Options        | `Configuration/Source/CLI/Run/Options.rs`  | Shared compiler flags turned into owned values once.                                                                                                                                               |
 | CLI Walk           | `Configuration/Source/CLI/Path/`           | Default walk, sequential/parallel fan-out, summary; the fan-out uses the memory-aware Hosted worker budget with the `REST_WORKERS` override (`Configuration/Source/CLI/Path/Parallel/Workers.rs`). |
-| OXC Compiler       | `Configuration/Source/Compiler/`           | Parse, semantic, transform and generate under one allocator; options, lifecycle and output.                                                                                       |
-| Compiler Stages    | `Configuration/Source/Compiler/Stage/`     | `Parse`, `Transform`, `Generate`, `Compile` and `Format`.                                                                                                                         |
-| Compiler Lifecycle | `Configuration/Source/Compiler/Lifecycle/` | `Run` (walk entries, diagnostics, summary) and `Watch` (rebuild a changed file).                                                                                                  |
-| Configuration      | `Configuration/Source/Configuration/`      | Typed option shapes: `Request` (`Compile`, `Compiler`, `Effective`, `Profile`) and `Stage` (`Bundle`, `Generate`, `NLS`, `Parse`, `Transform`, `Worker`), plus `ModuleFormat`.    |
-| Bundle             | `Configuration/Source/Bundle/`             | Workbench bundle protocol: `Builder`, `Entry`, `Manifest`, `Mode`, `Outcome`, `Rolldown`, `Workbench`.                                                                            |
-| Bundler            | `Configuration/Source/Bundler/`            | Rolldown wrapper and single-file transpile.                                                                                                                                       |
-| Server             | `Configuration/Source/Server/`             | Staged tree build: `Staging`, `File`, `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`, `Product`, `Polyfill`, `Tree`.                                                     |
-| Style              | `Configuration/Source/Style/`              | CSS compilation and bundling through `lightningcss` (`Compile`, `Bundle`).                                                                                                        |
-| NLS                | `Configuration/Source/NLS/`                | Localization extraction, replacement and bundling (`Entry`, `Extract`, `Replace`, `Bundle`, `Generate`, `Metadata`).                                                              |
-| Worker             | `Configuration/Source/Worker/`             | Worker detection, kind, bootstrap and facts (`Detect`, `Kind`, `Bootstrap`, `Info`).                                                                                              |
-| Rewrite            | `Configuration/Source/Rewrite/`            | Tree rewrites, runtime payloads and polyfills (`Resource`, `Pass`, `Polyfill`, `Shapes`, `Webview`, `Program`, ...).                                                              |
-| Substitute         | `Configuration/Source/Substitute/`         | Provider substitution contracts and installation (`Contract`, `Install`, `Select`, `Infer`, `Type`, `Materialize`).                                                               |
-| Apply              | `Configuration/Source/Apply/`              | Applies contracts, defines and fold rules to a tree.                                                                                                                              |
-| Artifact           | `Configuration/Source/Artifact/`           | Placement: `Place`, `Copy`, `Inline`, `Realise`, `Server`.                                                                                                                        |
-| Extension          | `Configuration/Source/Extension/`          | Built-in extension manifest derivation and compilation (`Catalog`, `Packages`, `Manifest`, `Compile`).                                                                            |
-| Classify           | `Configuration/Source/Classify/`           | Extension, source type and module-format classification.                                                                                                                          |
-| Schema             | `Configuration/Source/Schema/`             | VS Code TypeScript schema extraction (`API`, `Inventory`, `Protocol`, `Types`, `Unified`, `Fixture`).                                                                             |
-| Fact               | `Configuration/Source/Fact/`               | Source facts derived by `OXC` (`Analysis`, `Declaration`, `Member`, `Scan`, `Surface`, `Upstream`).                                                                               |
-| Model              | `Configuration/Source/Model/`              | Renders plans to `Model/*.md` and journals the run as a receipt.                                                                                                                  |
-| Plan               | `Configuration/Source/Plan/`               | Deterministic waves from declared effects: identity, dependencies, resources read and written.                                                                                    |
-| Policy             | `Configuration/Source/Policy/`             | Authority for operations that weaken a trust boundary (`Review`, `Permit`).                                                                                                       |
-| Receipt            | `Configuration/Source/Receipt/`            | Binds subject, payload and resulting bytes; answers `Satisfied` by digest.                                                                                                        |
-| Reach              | `Configuration/Source/Reach/`              | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                  |
-| Layout             | `Configuration/Source/Layout/`             | Path facts (`Dependency`, `Target`, `Source`, `Out`, `Extension`) and the [`Land`][Land] 🏞️ layout.                                                                               |
-| Flavor             | `Configuration/Source/Flavor.rs`           | The closed set of products [Rest][Rest] ⛱️ can build and its declared spellings.                                                                                                  |
-| Boundary           | `Configuration/Source/Boundary/`           | Product-plane boundary gate; refuses research/driver references (`rest_boundary refused`).                                                                                        |
-| Assembly           | `Configuration/Source/Assembly.rs`         | Composite assembly: materials, requires and provides.                                                                                                                             |
-| Flag               | `Configuration/Source/Flag.rs`             | Boolean environment gates; true only when the variable is the literal `true`.                                                                                                     |
-| Build (walk)       | `Configuration/Source/Build.rs`            | The per-entry operation the default walk calls: compiles one TypeScript file with the default compiler options and returns a one-entry map; a directory walk is the caller's job. |
-| Land               | `Configuration/Source/Land.rs`             | The `Land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                     |
-| Build Script       | `Configuration/Build.rs`                   | Bakes `CARGO_PKG_VERSION`, compiles the runtime and script `TypeScript` to `JavaScript` in `OUT_DIR` with the in-process `OXC` pipeline.                                          |
-| Build Helpers      | `Configuration/Build/`                     | Build-script helpers (`Compile`, `Runtime`, `Scripts`, `Walk`).                                                                                                                   |
-| NPM Module         | `Configuration/Source/NPM/Index.ts`        | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                        |
-| NPM CLI            | `Configuration/Source/Bin/Rest.ts`         | The [`Rest`][Rest] ⛱️ command wrapper: locates the binary beside itself and passes the exit status through.                                                                       |
-| Package Script     | `Configuration/Source/prepublishOnly.sh`   | Compiles `NPM` and `Bin` with [Rest][Rest] ⛱️ itself into `Target/NPM` and `Target/Bin`.                                                                                          |
-| Release Script     | `prepublishOnly.sh`                        | Builds the release binary for the detected target triple and copies it to `bin/`.                                                                                                 |
-| Model Projections  | `Model/*.md`                               | `Channels`, `Commands`, `Conditions`, `Extensions`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`.                                                   |
-| Test Suites        | `Test/*.rs`                                | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                           |
+| OXC Compiler       | `Configuration/Source/Compiler/`           | Parse, semantic, transform and generate under one allocator; options, lifecycle and output.                                                                                                        |
+| Compiler Stages    | `Configuration/Source/Compiler/Stage/`     | `Parse`, `Transform`, `Generate`, `Compile` and `Format`.                                                                                                                                          |
+| Compiler Lifecycle | `Configuration/Source/Compiler/Lifecycle/` | `Run` (walk entries, diagnostics, summary) and `Watch` (rebuild a changed file).                                                                                                                   |
+| Configuration      | `Configuration/Source/Configuration/`      | Typed option shapes: `Request` (`Compile`, `Compiler`, `Effective`, `Profile`) and `Stage` (`Bundle`, `Generate`, `NLS`, `Parse`, `Transform`, `Worker`), plus `ModuleFormat`.                     |
+| Bundle             | `Configuration/Source/Bundle/`             | Workbench bundle protocol: `Builder`, `Entry`, `Manifest`, `Mode`, `Outcome`, `Rolldown`, `Workbench`.                                                                                             |
+| Bundler            | `Configuration/Source/Bundler/`            | Rolldown wrapper and single-file transpile.                                                                                                                                                        |
+| Server             | `Configuration/Source/Server/`             | Staged tree build: `Staging`, `File`, `Dependency`, `Carry`, `Stylesheet`, `Generated`, `Map`, `Product`, `Polyfill`, `Tree`.                                                                      |
+| Style              | `Configuration/Source/Style/`              | CSS compilation and bundling through `lightningcss` (`Compile`, `Bundle`).                                                                                                                         |
+| NLS                | `Configuration/Source/NLS/`                | Localization extraction, replacement and bundling (`Entry`, `Extract`, `Replace`, `Bundle`, `Generate`, `Metadata`).                                                                               |
+| Worker             | `Configuration/Source/Worker/`             | Worker detection, kind, bootstrap and facts (`Detect`, `Kind`, `Bootstrap`, `Info`).                                                                                                               |
+| Rewrite            | `Configuration/Source/Rewrite/`            | Tree rewrites, runtime payloads and polyfills (`Resource`, `Pass`, `Polyfill`, `Shapes`, `Webview`, `Program`, ...).                                                                               |
+| Substitute         | `Configuration/Source/Substitute/`         | Provider substitution contracts and installation (`Contract`, `Install`, `Select`, `Infer`, `Type`, `Materialize`).                                                                                |
+| Apply              | `Configuration/Source/Apply/`              | Applies contracts, defines and fold rules to a tree.                                                                                                                                               |
+| Artifact           | `Configuration/Source/Artifact/`           | Placement: `Place`, `Copy`, `Inline`, `Realise`, `Server`.                                                                                                                                         |
+| Extension          | `Configuration/Source/Extension/`          | Built-in extension manifest derivation and compilation (`Catalog`, `Packages`, `Manifest`, `Compile`).                                                                                             |
+| Classify           | `Configuration/Source/Classify/`           | Extension, source type and module-format classification.                                                                                                                                           |
+| Schema             | `Configuration/Source/Schema/`             | VS Code TypeScript schema extraction (`API`, `Inventory`, `Protocol`, `Types`, `Unified`, `Fixture`).                                                                                              |
+| Fact               | `Configuration/Source/Fact/`               | Source facts derived by `OXC` (`Analysis`, `Declaration`, `Member`, `Scan`, `Surface`, `Upstream`).                                                                                                |
+| Model              | `Configuration/Source/Model/`              | Renders plans to `Model/*.md` and journals the run as a receipt.                                                                                                                                   |
+| Plan               | `Configuration/Source/Plan/`               | Deterministic waves from declared effects: identity, dependencies, resources read and written.                                                                                                     |
+| Policy             | `Configuration/Source/Policy/`             | Authority for operations that weaken a trust boundary (`Review`, `Permit`).                                                                                                                        |
+| Receipt            | `Configuration/Source/Receipt/`            | Binds subject, payload and resulting bytes; answers `Satisfied` by digest.                                                                                                                         |
+| Reach              | `Configuration/Source/Reach/`              | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                                   |
+| Layout             | `Configuration/Source/Layout/`             | Path facts (`Dependency`, `Target`, `Source`, `Out`, `Extension`) and the [`Land`][Land] 🏞️ layout.                                                                                                |
+| Flavor             | `Configuration/Source/Flavor.rs`           | The closed set of products [Rest][Rest] ⛱️ can build and its declared spellings.                                                                                                                   |
+| Boundary           | `Configuration/Source/Boundary/`           | Product-plane boundary gate; refuses research/driver references (`rest_boundary refused`).                                                                                                         |
+| Assembly           | `Configuration/Source/Assembly.rs`         | Composite assembly: materials, requires and provides.                                                                                                                                              |
+| Flag               | `Configuration/Source/Flag.rs`             | Boolean environment gates; true only when the variable is the literal `true`.                                                                                                                      |
+| Build (walk)       | `Configuration/Source/Build.rs`            | The per-entry operation the default walk calls: compiles one TypeScript file with the default compiler options and returns a one-entry map; a directory walk is the caller's job.                  |
+| Land               | `Configuration/Source/Land.rs`             | The `Land` verb: compiles Land's own Element `TypeScript` into `Target/Land`.                                                                                                                      |
+| Build Script       | `Configuration/Build.rs`                   | Bakes `CARGO_PKG_VERSION`, compiles the runtime and script `TypeScript` to `JavaScript` in `OUT_DIR` with the in-process `OXC` pipeline.                                                           |
+| Build Helpers      | `Configuration/Build/`                     | Build-script helpers (`Compile`, `Runtime`, `Scripts`, `Walk`).                                                                                                                                    |
+| NPM Module         | `Configuration/Source/NPM/Index.ts`        | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                         |
+| NPM CLI            | `Configuration/Source/Bin/Rest.ts`         | The [`Rest`][Rest] ⛱️ command wrapper: locates the binary beside itself and passes the exit status through.                                                                                        |
+| Package Script     | `Configuration/Source/prepublishOnly.sh`   | Compiles `NPM` and `Bin` with [Rest][Rest] ⛱️ itself into `Target/NPM` and `Target/Bin`.                                                                                                           |
+| Release Script     | `prepublishOnly.sh`                        | Builds the release binary for the detected target triple and copies it to `bin/`.                                                                                                                  |
+| Model Projections  | `Model/*.md`                               | `Channels`, `Commands`, `Conditions`, `Extensions`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`.                                                                    |
+| Test Suites        | `Test/*.rs`                                | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                                            |
 
 ---
 
@@ -644,13 +644,13 @@ and produces the `land.rest.bundle.v1` workbench bundle.
 
 ### Integration 🔗
 
-| Consumer                    | How [Rest][Rest] ⛱️ Is Used                                                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consumer                    | How [Rest][Rest] ⛱️ Is Used                                                                                                                                                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; its `Compile` proc macro (`Element/Maintain/Compile`) compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
-| [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                      |
-| [**Sky**][Sky] 🌌           | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                           |
-| [**Mountain**][Mountain] ⛰️ | Supplies the runtime RPCs the rewritten tree calls (`file:read`, `file:write`, `extensions:get`); runs the compiled server tree and desktop shell.                                                |
-| [**Common**][Common] 🧑🏻‍🏭     | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                              |
+| [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                                                                                                                                               |
+| [**Sky**][Sky] 🌌           | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                                                                                                                                                    |
+| [**Mountain**][Mountain] ⛰️ | Supplies the runtime RPCs the rewritten tree calls (`file:read`, `file:write`, `extensions:get`); runs the compiled server tree and desktop shell.                                                                                                                                                                         |
+| [**Common**][Common] 🧑🏻‍🏭     | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                                                                                                                                                       |
 
 ---
 
@@ -831,15 +831,15 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 
 [`Rest`][Rest] ⛱️ is designed to be compatible with:
 
-| Target                                          | Integration                                                                                  |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [**`Maintain`**][Maintain] 💪🏻                   | Invoked as a CLI/build step for compilation, tree build and workbench bundling               |
-| **`Dependency/Microsoft/Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input                 |
-| [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced                                |
-| [**`Sky`**][Sky] 🌌                             | Resolves the product tree through the `@codeeditorland/rest` package and the bundle manifest |
-| [**`Mountain`**][Mountain] ⛰️                   | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell   |
-| [**`Maintain`**][Maintain] 💪🏻 `Compile`       | Compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library through `Element/Maintain/Compile` |
-| [**`Common`**][Common] 🧑🏻‍🏭                       | Shared trait implementations, telemetry and type definitions                                 |
+| Target                                          | Integration                                                                                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [**`Maintain`**][Maintain] 💪🏻                   | Invoked as a CLI/build step for compilation, tree build and workbench bundling                       |
+| **`Dependency/Microsoft/Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input                         |
+| [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced                                        |
+| [**`Sky`**][Sky] 🌌                             | Resolves the product tree through the `@codeeditorland/rest` package and the bundle manifest         |
+| [**`Mountain`**][Mountain] ⛰️                   | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell           |
+| [**`Maintain`**][Maintain] 💪🏻 `Compile`         | Compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library through `Element/Maintain/Compile` |
+| [**`Common`**][Common] 🧑🏻‍🏭                       | Shared trait implementations, telemetry and type definitions                                         |
 
 ---
 
@@ -880,8 +880,8 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
   `Rust` backend components
 - [CHANGELOG](https://github.com/CodeEditorLand/Rest/tree/Current/CHANGELOG.md) -
   version history
-- [**Water**][Water] 💧 - Retired `VS Code` parity research archive (excluded from the workspace) -
-  [GitHub](https://github.com/CodeEditorLand/Water)
+- [**Water**][Water] 💧 - Retired `VS Code` parity research archive (excluded
+  from the workspace) - [GitHub](https://github.com/CodeEditorLand/Water)
 - [**Maintain**][Maintain] 💪🏻 - build system and development runner -
   [GitHub](https://github.com/CodeEditorLand/Maintain)
 - [**Mountain**][Mountain] ⛰️ - main application process -

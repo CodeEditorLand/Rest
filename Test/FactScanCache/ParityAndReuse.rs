@@ -14,8 +14,8 @@
 use LibraryRest::Fact::Analysis::Kinds::Defaults;
 
 use super::Support::{
-	FILES,
 	Artifact_Count,
+	FILES,
 	Populate,
 	Record_Count,
 	SCANNED,

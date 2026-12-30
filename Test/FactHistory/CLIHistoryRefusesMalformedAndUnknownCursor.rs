@@ -1,4 +1,5 @@
-/// The `History` CLI verb refuses a malformed, foreign or unknown-revision cursor and a corrupted receipt file.
+/// The `History` CLI verb refuses a malformed, foreign or unknown-revision
+/// cursor and a corrupted receipt file.
 #[test]
 pub fn Fn() {
 	let Root = Editor();
@@ -86,11 +87,8 @@ pub fn Fn() {
 
 	Refused(&Run(&[]), "cursor parse");
 
-	std::fs::write(
-		&Cursor,
-		r#"{"Blob":"b","Date":"d","Rev":"r","Extra":1}"#,
-	)
-	.expect("a foreign cursor is written");
+	std::fs::write(&Cursor, r#"{"Blob":"b","Date":"d","Rev":"r","Extra":1}"#)
+		.expect("a foreign cursor is written");
 
 	Refused(&Run(&[]), "cursor parse");
 
@@ -116,7 +114,8 @@ pub fn Fn() {
 		"a refused cursor appends no receipt line"
 	);
 
-	std::fs::write(&Cursor, &Valid_Cursor).expect("the valid cursor is restored");
+	std::fs::write(&Cursor, &Valid_Cursor)
+		.expect("the valid cursor is restored");
 
 	std::fs::write(&Out, "{\"Rev\":\"broken\"}\n")
 		.expect("a malformed receipt is written");

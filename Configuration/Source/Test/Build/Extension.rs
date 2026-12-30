@@ -606,68 +606,72 @@ pub fn Fn(
 		|| -> Result<Vec<Result<bool, String>>, String> {
 			Ok(Pool.install(|| {
 				Plan.par_iter()
-			.map(|Each| -> Result<bool, String> {
-				let Source_Path = Each.Path.clone();
+					.map(|Each| -> Result<bool, String> {
+						let Source_Path = Each.Path.clone();
 
-				let Text = Source_Path.to_string_lossy().into_owned();
+						let Text = Source_Path.to_string_lossy().into_owned();
 
-				let Destination = Path::new(&Target_Owned).join(&Each.Output);
+						let Destination =
+							Path::new(&Target_Owned).join(&Each.Output);
 
-				if let Some(Parent) = Destination.parent() {
-					std::fs::create_dir_all(Parent).map_err(|Cause| {
-						format!(
-							"test extension compile: cannot create {}: \
+						if let Some(Parent) = Destination.parent() {
+							std::fs::create_dir_all(Parent).map_err(
+								|Cause| {
+									format!(
+										"test extension compile: cannot create {}: \
 							 {Cause}",
-							Parent.display()
-						)
-					})?;
-				}
+										Parent.display()
+									)
+								},
+							)?;
+						}
 
-				let Source =
-					std::fs::read_to_string(&Source_Path).map_err(|Cause| {
-						format!(
-							"test extension compile: cannot read {}: {Cause}",
-							Source_Path.display()
-						)
-					})?;
+						let Source = std::fs::read_to_string(&Source_Path)
+							.map_err(|Cause| {
+								format!(
+									"test extension compile: cannot read {}: {Cause}",
+									Source_Path.display()
+								)
+							})?;
 
-				let Key = super::Cache::Key(
-					&Config_Digest,
-					&Each.Source,
-					Source.as_bytes(),
-				);
+						let Key = super::Cache::Key(
+							&Config_Digest,
+							&Each.Source,
+							Source.as_bytes(),
+						);
 
-				let Cached = super::Cache::Load(&Out_Owned, &Key, &Destination)
-					.map_err(|Cause| {
-						format!(
-							"test extension compile: cache {}: {Cause}",
-							Each.Source
-						)
-					})?;
+						let Cached =
+							super::Cache::Load(&Out_Owned, &Key, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test extension compile: cache {}: {Cause}",
+										Each.Source
+									)
+								})?;
 
-				if !Cached {
-					Compiler.Compile(&Text, Source, &Destination).map_err(
-						|Cause| {
-							format!(
-								"test extension compile: {}: {Cause}",
-								Source_Path.display()
-							)
-						},
-					)?;
+						if !Cached {
+							Compiler
+								.Compile(&Text, Source, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test extension compile: {}: {Cause}",
+										Source_Path.display()
+									)
+								})?;
 
-					super::Cache::Store(&Out_Owned, &Key, &Destination)
-						.map_err(|Cause| {
-							format!(
-								"test extension compile: cache store {}: \
+							super::Cache::Store(&Out_Owned, &Key, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test extension compile: cache store {}: \
 								 {Cause}",
-								Each.Source
-							)
-						})?;
-				}
+										Each.Source
+									)
+								})?;
+						}
 
-				Ok(Cached)
-			})
-			.collect()
+						Ok(Cached)
+					})
+					.collect()
 			}))
 		},
 	);
@@ -677,12 +681,13 @@ pub fn Fn(
 			let Failed_Count =
 				Results.iter().filter(|Each| Each.is_err()).count();
 
-			let Compiled_Count =
-				Results.iter().filter(|Each| matches!(Each, Ok(false))).count();
+			let Compiled_Count = Results
+				.iter()
+				.filter(|Each| matches!(*Each, Ok(false)))
+				.count();
 
 			let Detail = Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(Compiled_Count > 0)
@@ -690,11 +695,8 @@ pub fn Fn(
 
 			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 				"Rest.Test.Extension",
-
 				"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
-
 				Measured,
-
 				Detail,
 			));
 
@@ -704,18 +706,14 @@ pub fn Fn(
 		Err(Cause) => {
 			let Detail = Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false);
 
 			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 				"Rest.Test.Extension",
-
 				"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
-
 				Measured,
-
 				Detail,
 			));
 
@@ -751,28 +749,27 @@ pub fn Fn(
 		Hosted::Stage::Measure(|| Carry(Upstream, Path::new(Target)));
 
 	let Detail = match &Carried {
-		Ok((Fixtures, Runner_Rows)) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok((Fixtures, Runner_Rows)) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(!Fixtures.is_empty() || !Runner_Rows.is_empty())
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Changed(!Fixtures.is_empty() || !Runner_Rows.is_empty()),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Carry",
-
 		"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
-
 		Measured,
-
 		Detail,
 	));
 
@@ -1607,12 +1604,14 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		}
 
 		if Cleaned != Text {
-			Hosted::File::WriteChanged::Fn(File, &Cleaned).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test extension: cannot write {}: {Cause}",
-					File.display()
-				)
-			})?;
+			Hosted::File::WriteChanged::Fn(File, &Cleaned).map_err(
+				|Cause| {
+					anyhow::anyhow!(
+						"test extension: cannot write {}: {Cause}",
+						File.display()
+					)
+				},
+			)?;
 		}
 	}
 
@@ -1677,11 +1676,11 @@ fn Ensure_Strict(Root:&Path) -> anyhow::Result<()> {
 			&format!("\"use strict\";\n{Text}"),
 		)
 		.map_err(|Cause| {
-				anyhow::anyhow!(
-					"test extension: cannot write {}: {Cause}",
-					File.display()
-				)
-			})?;
+			anyhow::anyhow!(
+				"test extension: cannot write {}: {Cause}",
+				File.display()
+			)
+		})?;
 	}
 
 	Ok(())

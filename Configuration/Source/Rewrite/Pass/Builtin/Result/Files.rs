@@ -27,10 +27,11 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 					Ok(false) => Report.Unchanged += 1,
 
-					Err(Cause) => Report.Refused.push(format!(
-						"{}: {Cause}",
-						Path.display()
-					)),
+					Err(Cause) => {
+						Report
+							.Refused
+							.push(format!("{}: {Cause}", Path.display()))
+					},
 				}
 			},
 
@@ -61,10 +62,11 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 					Ok(false) => Report.Unchanged += 1,
 
-					Err(Cause) => Report.Refused.push(format!(
-						"{}: {Cause}",
-						Electron.display()
-					)),
+					Err(Cause) => {
+						Report
+							.Refused
+							.push(format!("{}: {Cause}", Electron.display()))
+					},
 				}
 			},
 

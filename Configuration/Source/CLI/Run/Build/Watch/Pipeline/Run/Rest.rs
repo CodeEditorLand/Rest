@@ -16,12 +16,10 @@ impl Runner {
 	pub(crate) async fn Rest(&self) -> Result<(), String> {
 		let Land = self.Land.clone();
 
-		tokio::task::spawn_blocking(move || {
-			super::Cargo::Build(&Land, "Rest")
-		})
-		.await
-		.map_err(|Each| format!("cargo task: {Each}"))?
+		tokio::task::spawn_blocking(move || super::Cargo::Build(&Land, "Rest"))
+			.await
+			.map_err(|Each| format!("cargo task: {Each}"))?
 	}
 }
 
-use super::Runner;
+use super::super::Runner;

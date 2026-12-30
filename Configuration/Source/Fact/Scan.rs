@@ -19,8 +19,8 @@
 //! - `Run::With::Configured` adds the per-file cache (`Cache`, on by default
 //!   and disabled by a false `LAND_FACT_CACHE`), the parallel per-file symbol
 //!   pre-pass (`Symbols`) and typed scan counters (`Hosted::FactScan::Stats`)
-//!   without changing the outcome tables: a missing, corrupt or stale record
-//!   is a miss, and the cache directory is never the fact tree.
+//!   without changing the outcome tables: a missing, corrupt or stale record is
+//!   a miss, and the cache directory is never the fact tree.
 //!
 //! ## Limits
 //!

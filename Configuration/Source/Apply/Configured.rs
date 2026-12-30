@@ -222,11 +222,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 							File_Result {
 								Matched:Matched_Here,
 
-								Refused:Some(Refusal {
-									Module,
-
-									Reason:Cause,
-								}),
+								Refused:Some(Refusal { Module, Reason:Cause }),
 
 								Unchanged:false,
 

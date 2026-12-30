@@ -12,21 +12,19 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Text = crate::Rewrite::Shapes::Payload::Live::Accessor_Text::Fn();
 
 	match Hosted::File::WriteChanged::Fn(&Path, &Text) {
-		Ok(true) => Report {
-			Written:vec![Path],
-			Unchanged:0,
-			Refused:Vec::new(),
+		Ok(true) => {
+			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
 		},
 
-		Ok(false) => Report {
-			Written:Vec::new(),
-			Unchanged:1,
-			Refused:Vec::new(),
+		Ok(false) => {
+			Report { Written:Vec::new(), Unchanged:1, Refused:Vec::new() }
 		},
 
-		Err(Cause) => Report {
-			Refused:vec![format!("{}: {Cause}", Path.display())],
-			..Report::default()
+		Err(Cause) => {
+			Report {
+				Refused:vec![format!("{}: {Cause}", Path.display())],
+				..Report::default()
+			}
 		},
 	}
 }

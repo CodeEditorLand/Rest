@@ -4,10 +4,10 @@
 //!
 //! - `Base_Identity(Options) -> Option<String>`: SHA-256 over the bundle
 //!   schema, the normalized entry paths and entry names, every bundler option
-//!   and define, the raw output destination and the Rolldown identity.
-//!   Computed before `Options` is consumed by `Bundler::new`; `None` when the
-//!   Rolldown source tree cannot be read, so the bundle runs uncached instead
-//!   of keying on a partial identity.
+//!   and define, the raw output destination and the Rolldown identity. Computed
+//!   before `Options` is consumed by `Bundler::new`; `None` when the Rolldown
+//!   source tree cannot be read, so the bundle runs uncached instead of keying
+//!   on a partial identity.
 //! - `Identity(Base, CWD, Out_Directory, File) -> String`: mixes Rolldown's
 //!   normalized working directory, output directory and output file into the
 //!   base identity. Any change to the entry list, entry names, options,
@@ -26,17 +26,16 @@
 //! - `Session::Restore(Files) -> Result<(), String>`: writes each verified
 //!   output through `Hosted::File::WriteChangedBytes` (parent directories
 //!   created, atomic sibling rename, unchanged files untouched).
-//! - `Session::Finish(Files, Dependencies)`: sorts and deduplicates the
-//!   emitted outputs and the verified dependency closure, encodes the canonical
-//!   archive (magic, identity, closure, output list, files) and stores it
-//!   through `Build::Cache::Store_Bundle` (content-addressed object, manager
-//!   record, shared collection). An unsafe relative output path skips
-//!   recording.
+//! - `Session::Finish(Files, Dependencies)`: sorts and deduplicates the emitted
+//!   outputs and the verified dependency closure, encodes the canonical archive
+//!   (magic, identity, closure, output list, files) and stores it through
+//!   `Build::Cache::Store_Bundle` (content-addressed object, manager record,
+//!   shared collection). An unsafe relative output path skips recording.
 //! - `Dependencies(Bundler, CWD) -> Vec<(String, String)>`: SHA-256 of every
-//!   file Rolldown watched for the build (module sources, tsconfig files,
-//!   `new URL()` assets) plus every `package.json` found on the ancestor chain
-//!   of each watched file up to `CWD` (or the filesystem root), so resolver
-//!   inputs that are not modules are verified too.
+//!   file Rolldown watched for the build (module sources, tsconfig files, `new
+//!   URL()` assets) plus every `package.json` found on the ancestor chain of
+//!   each watched file up to `CWD` (or the filesystem root), so resolver inputs
+//!   that are not modules are verified too.
 //! - `Stats() -> Stats` / `Report()`: process-local atomic counters for hits,
 //!   restores and rebuild reasons (`Missing`, `Stale`, `Corrupt`,
 //!   `Source_Changed`, `Archive_Corrupt`, `Archive_Invalid`, `Store_Failed`).
@@ -61,9 +60,8 @@
 //! - Only the shared Rest cache directory (`LAND_REACTOR_REST_CACHE` or
 //!   `<Hosted::Cache::Shared::Root>/rest-build-cache`, the main checkout's
 //!   `Target/build-reactor/rest-build-cache` for linked worktrees) is used;
-//!   records live
-//!   in its `rest-bundle` namespace and archives in its `objects/` directory
-//!   under the shared manager lock and collection limits.
+//!   records live in its `rest-bundle` namespace and archives in its `objects/`
+//!   directory under the shared manager lock and collection limits.
 //! - The cache is skipped when Rolldown would clean the output directory
 //!   (`clean_dir`), when the cache gate is disabled, or when an emitted
 //!   filename is not a safe relative path.
@@ -161,11 +159,7 @@ pub(crate) struct Session {
 impl Session {
 	/// Open a bundle session for `Identity` and `Out_Root`; `None` when the
 	/// cache gate is off.
-	pub(crate) fn Of(
-		Identity:&str,
-		CWD:&Path,
-		Out_Root:&Path,
-	) -> Option<Self> {
+	pub(crate) fn Of(Identity:&str, CWD:&Path, Out_Root:&Path) -> Option<Self> {
 		if !Hosted::Cache::Enabled::Fn() {
 			return None;
 		}
@@ -217,7 +211,9 @@ impl Session {
 
 				Rest_Cache::Bundle_Load::Found {
 					Output,
+
 					Used,
+
 					Manager_Key,
 				} => (Output, Used, Manager_Key),
 			};
@@ -269,9 +265,7 @@ impl Session {
 	) -> Result<(), String> {
 		for (Relative, Bytes) in Files {
 			if !Tree_Archive::Safe_Relative(Relative) {
-				return Err(format!(
-					"unsafe bundle output path: {Relative}"
-				));
+				return Err(format!("unsafe bundle output path: {Relative}"));
 			}
 
 			let At = self.Out_Root.join(Relative);
@@ -344,9 +338,7 @@ impl Session {
 
 			self.Trace("stored");
 		} else {
-			Global_Counters()
-				.Store_Failed
-				.fetch_add(1, Ordering::Relaxed);
+			Global_Counters().Store_Failed.fetch_add(1, Ordering::Relaxed);
 
 			self.Trace("store-failed");
 		}
@@ -473,17 +465,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(&mut Material, "platform", &format!("{:?}", Options.Platform));
 
-	Field(
-		&mut Material,
-		"target",
-		Options.Target.as_deref().unwrap_or(""),
-	);
+	Field(&mut Material, "target", Options.Target.as_deref().unwrap_or(""));
 
-	Field(
-		&mut Material,
-		"minify",
-		if Options.Minify { "1" } else { "0" },
-	);
+	Field(&mut Material, "minify", if Options.Minify { "1" } else { "0" });
 
 	Field(
 		&mut Material,
@@ -501,11 +485,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 		if Options.ExternalBare { "1" } else { "0" },
 	);
 
-	Field(
-		&mut Material,
-		"sourcemap",
-		&format!("{:?}", Options.SourceMap),
-	);
+	Field(&mut Material, "sourcemap", &format!("{:?}", Options.SourceMap));
 
 	for (Key, Value) in &Options.Alias {
 		Field(&mut Material, "alias-key", Key);
@@ -531,11 +511,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 		Field(&mut Material, "module-kind", &format!("{Kind:?}"));
 	}
 
-	Field(
-		&mut Material,
-		"banner",
-		Options.Banner.as_deref().unwrap_or(""),
-	);
+	Field(&mut Material, "banner", Options.Banner.as_deref().unwrap_or(""));
 
 	Field(
 		&mut Material,
@@ -833,11 +809,10 @@ fn Rolldown_Identity() -> Option<&'static str> {
 						.join("Rolldown")
 						.join("crates");
 
-					let Manifest = std::fs::read(
-						Base.join("rolldown").join("Cargo.toml"),
-					)
-					.map(|Bytes| Rest_Cache::Digest(&Bytes))
-					.unwrap_or_else(|_| String::from("-"));
+					let Manifest =
+						std::fs::read(Base.join("rolldown").join("Cargo.toml"))
+							.map(|Bytes| Rest_Cache::Digest(&Bytes))
+							.unwrap_or_else(|_| String::from("-"));
 
 					let Core =
 						Tree_Archive::Tag(&Base.join("rolldown").join("src"))
@@ -851,9 +826,7 @@ fn Rolldown_Identity() -> Option<&'static str> {
 					)
 					.ok()?;
 
-					format!(
-						"manifest={Manifest};core={Core};options={Options}"
-					)
+					format!("manifest={Manifest};core={Core};options={Options}")
 				},
 
 				None => String::from("-"),
@@ -866,7 +839,9 @@ fn Rolldown_Identity() -> Option<&'static str> {
 				Rest_Cache::Digest(include_bytes!("Options.rs")),
 				Rest_Cache::Digest(include_bytes!("Build.rs")),
 				Rest_Cache::Digest(include_bytes!("Options/New.rs")),
-				Rest_Cache::Digest(include_bytes!("../Extension/Tree_Archive.rs")),
+				Rest_Cache::Digest(include_bytes!(
+					"../Extension/Tree_Archive.rs"
+				)),
 			);
 
 			Some(format!(
@@ -1062,5 +1037,8 @@ use std::{
 
 use rolldown::Bundler;
 
-use crate::{Compiler::BuildCache::Cache as Rest_Cache, Extension::Tree_Archive};
+use crate::{
+	Compiler::BuildCache::Cache as Rest_Cache,
+	Extension::Tree_Archive,
+};
 use super::Options::Struct as Options;

@@ -8,12 +8,12 @@
 //!   Tokio's blocking pool through `tokio::task::spawn_blocking`; a worker
 //!   panic is surfaced as an `Err`, and every leaf's typed `anyhow::Result`
 //!   outcome is returned unchanged.
-//! - `Test::Build::Run::Fn(<Target>, <Dependency>, <Out_Directory>, <Source_Dir>,
-//!   <Config>)` is the one owner of the stage body: it resolves the selection
-//!   (`Test::Gate::Roots::Fn`: `LandTestRoots` explicit roots, default
-//!   `vs/base/test/common`, or the full-suite selector `all`/`unit`), expands
-//!   the full selector over `<Dependency>/<Source>/vs`, removes stale test
-//!   outputs under `<Target>/<Out>`, compiles every selected root into
+//! - `Test::Build::Run::Fn(<Target>, <Dependency>, <Out_Directory>,
+//!   <Source_Dir>, <Config>)` is the one owner of the stage body: it resolves
+//!   the selection (`Test::Gate::Roots::Fn`: `LandTestRoots` explicit roots,
+//!   default `vs/base/test/common`, or the full-suite selector `all`/`unit`),
+//!   expands the full selector over `<Dependency>/<Source>/vs`, removes stale
+//!   test outputs under `<Target>/<Out>`, compiles every selected root into
 //!   `<Target>/<Out>/vs/...` through `Test::Build::{Plan,Config,Compile}`
 //!   (bounded parallel OXC compile with source maps forced on, product dialect,
 //!   content-addressed compile cache), applies the shared `Realize` syntax
@@ -91,7 +91,11 @@ fn Blocking(
 	Config:&crate::Configuration::Request::Compiler::Struct,
 ) -> anyhow::Result<()> {
 	crate::Test::Build::Run::Fn(
-		Target, Dependency, Out_Directory, Source_Dir, Config,
+		Target,
+		Dependency,
+		Out_Directory,
+		Source_Dir,
+		Config,
 	)?;
 
 	Ok(())

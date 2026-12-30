@@ -60,10 +60,11 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 
 					Ok(false) => Result.Unchanged += 1,
 
-					Err(Cause) => Result.Refused.push(format!(
-						"{}: {Cause}",
-						Path.display()
-					)),
+					Err(Cause) => {
+						Result
+							.Refused
+							.push(format!("{}: {Cause}", Path.display()))
+					},
 				}
 			},
 		}
@@ -87,10 +88,9 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 
 				Ok(false) => Result.Unchanged += 1,
 
-				Err(Cause) => Result.Refused.push(format!(
-					"{}: {Cause}",
-					Path.display()
-				)),
+				Err(Cause) => {
+					Result.Refused.push(format!("{}: {Cause}", Path.display()))
+				},
 			}
 
 			return;

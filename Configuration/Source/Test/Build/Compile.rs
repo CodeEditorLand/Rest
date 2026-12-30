@@ -33,8 +33,8 @@
 //!   compile — for `Full`, every `test`/`tests` directory under `<Out>/vs`;
 //!   otherwise the output directory of each effective selected root. Only
 //!   directories below `<Out>` are removed; product modules outside a test
-//!   directory and the shared compile cache (`Hosted::Cache::Shared::Root`)
-//!   are kept.
+//!   directory and the shared compile cache (`Hosted::Cache::Shared::Root`) are
+//!   kept.
 //!
 //! ## Limits
 //!
@@ -169,17 +169,14 @@ pub fn Fn(
 							Source.as_bytes(),
 						);
 
-						let Cached = super::Cache::Load(
-							&Out_Owned,
-							&Key,
-							&Destination,
-						)
-						.map_err(|Cause| {
-							format!(
-								"test compile: cache {}: {Cause}",
-								Each.Relative
-							)
-						})?;
+						let Cached =
+							super::Cache::Load(&Out_Owned, &Key, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test compile: cache {}: {Cause}",
+										Each.Relative
+									)
+								})?;
 
 						if !Cached {
 							Compiler
@@ -191,17 +188,13 @@ pub fn Fn(
 									)
 								})?;
 
-							super::Cache::Store(
-								&Out_Owned,
-								&Key,
-								&Destination,
-							)
-							.map_err(|Cause| {
-								format!(
-									"test compile: cache store {}: {Cause}",
-									Each.Relative
-								)
-							})?;
+							super::Cache::Store(&Out_Owned, &Key, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test compile: cache store {}: {Cause}",
+										Each.Relative
+									)
+								})?;
 						}
 
 						Ok(Some(Compiled {
@@ -234,12 +227,11 @@ pub fn Fn(
 
 			let Compiled_Count = Results
 				.iter()
-				.filter(|Each| matches!(Each, Ok(Some(One)) if !One.Cached))
+				.filter(|Each| matches!(*Each, Ok(Some(One)) if !One.Cached))
 				.count();
 
 			let Detail = Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(Compiled_Count > 0)
@@ -247,11 +239,8 @@ pub fn Fn(
 
 			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 				"Rest.Test.Compile",
-
 				"Element/Rest/Configuration/Source/Test/Build/Compile.rs",
-
 				Measured,
-
 				Detail,
 			));
 
@@ -261,18 +250,14 @@ pub fn Fn(
 		Err(Cause) => {
 			let Detail = Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false);
 
 			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 				"Rest.Test.Compile",
-
 				"Element/Rest/Configuration/Source/Test/Build/Compile.rs",
-
 				Measured,
-
 				Detail,
 			));
 

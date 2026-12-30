@@ -76,9 +76,8 @@ impl Struct {
 		}
 
 		if self.IDs.windows(2).any(|Pair| Pair[0] >= Pair[1]) {
-			return Err(
-				"receipt IDs are not strictly sorted and deduplicated".to_string(),
-			);
+			return Err("receipt IDs are not strictly sorted and deduplicated"
+				.to_string());
 		}
 
 		let Computed = Projective::File::Digest_Of::Fn(&self.IDs.join("\n"));

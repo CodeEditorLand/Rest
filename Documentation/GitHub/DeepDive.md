@@ -279,25 +279,25 @@ sequenceDiagram
 
 ## Configuration ⚙️
 
-| Option            | CLI Flag / Variable                 | Default                   | Description                                                                           |
-| :---------------- | :---------------------------------- | :------------------------ | :------------------------------------------------------------------------------------ |
-| Input path        | `-i`, `--Input`                     | required for `Compile`    | Directory or file to compile                                                          |
-| Output path       | `-o`, `--Output`                    | required for `Compile`    | Destination directory for compiled JavaScript                                         |
-| Parallel mode     | `--Parallel` / `REST_WORKERS`       | off / adaptive memory-aware | Enable parallel compilation with the memory-aware bounded fan-out                   |
-| Target            | `--Target`                          | `esnext`                  | ECMAScript target                                                                     |
-| Module            | `--Module`                          | `esmodule`                | Module format (`commonjs`, `esmodule`)                                                |
-| Class fields mode | `--UseDefineForClassFields`         | `false` (VS Code default) | `useDefineForClassFields`; off matches VS Code's gulp build                           |
-| Source maps       | `--SourceMaps` / `SourceMaps`       | `false`                   | Sibling `.map` files and `//# sourceMappingURL=`; off writes neither                  |
-| Minify            | `--Minify` / `Minify`               | `false`                   | Trim whitespace in emitted JavaScript                                                 |
-| Mangle            | `--Mangle` / `Mangle`               | `false`                   | Rename `#private` class members                                                       |
-| Strip comments    | `--StripComments` / `StripComments` | `false`                   | Drop preserved comments                                                               |
-| Generated output  | `--Generated`                       | `false`                   | Format and provenance-stamp modules as generated output                               |
-| Product           | `Product`                           | `Server`                  | Flavour: `Server`, `Static`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC` |
-| Clean staging     | `Clean`                             | `false`                   | Rebuild the staging tree from nothing                                                 |
-| Disable           | `Disable`                           | `false`                   | Skip payloads and downstream transforms                                               |
-| UI fixes          | `DisableUIFixes`                    | `false`                   | Skip CSS/compositor/eager UI payloads only                                            |
-| Lean packages     | `Lean`                              | none                      | Comma-separated deltas that drop runtime packages from placement                      |
-| Variant           | `ProductFlavor`                     | none                      | Active variant that scopes the store's fold rules                                     |
+| Option            | CLI Flag / Variable                 | Default                     | Description                                                                           |
+| :---------------- | :---------------------------------- | :-------------------------- | :------------------------------------------------------------------------------------ |
+| Input path        | `-i`, `--Input`                     | required for `Compile`      | Directory or file to compile                                                          |
+| Output path       | `-o`, `--Output`                    | required for `Compile`      | Destination directory for compiled JavaScript                                         |
+| Parallel mode     | `--Parallel` / `REST_WORKERS`       | off / adaptive memory-aware | Enable parallel compilation with the memory-aware bounded fan-out                     |
+| Target            | `--Target`                          | `esnext`                    | ECMAScript target                                                                     |
+| Module            | `--Module`                          | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                |
+| Class fields mode | `--UseDefineForClassFields`         | `false` (VS Code default)   | `useDefineForClassFields`; off matches VS Code's gulp build                           |
+| Source maps       | `--SourceMaps` / `SourceMaps`       | `false`                     | Sibling `.map` files and `//# sourceMappingURL=`; off writes neither                  |
+| Minify            | `--Minify` / `Minify`               | `false`                     | Trim whitespace in emitted JavaScript                                                 |
+| Mangle            | `--Mangle` / `Mangle`               | `false`                     | Rename `#private` class members                                                       |
+| Strip comments    | `--StripComments` / `StripComments` | `false`                     | Drop preserved comments                                                               |
+| Generated output  | `--Generated`                       | `false`                     | Format and provenance-stamp modules as generated output                               |
+| Product           | `Product`                           | `Server`                    | Flavour: `Server`, `Static`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC` |
+| Clean staging     | `Clean`                             | `false`                     | Rebuild the staging tree from nothing                                                 |
+| Disable           | `Disable`                           | `false`                     | Skip payloads and downstream transforms                                               |
+| UI fixes          | `DisableUIFixes`                    | `false`                     | Skip CSS/compositor/eager UI payloads only                                            |
+| Lean packages     | `Lean`                              | none                        | Comma-separated deltas that drop runtime packages from placement                      |
+| Variant           | `ProductFlavor`                     | none                        | Active variant that scopes the store's fold rules                                     |
 
 `Configuration/Source/Configuration/` owns the typed option shapes. `Compile`
 and `Watch` derive their options from `Configuration/Source/CLI/Run/Options.rs`,

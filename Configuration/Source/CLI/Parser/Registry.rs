@@ -1159,10 +1159,7 @@ fn Bash() -> String {
 			let _ = write!(
 				Buffer,
 				"\t\t{}:--{}) COMPREPLY=( $(compgen -W \"",
-
-				Verb.Name,
-
-				Each.Flag.Name
+				Verb.Name, Each.Flag.Name
 			);
 
 			for (Index, Value) in Each.Flag.Values.iter().enumerate() {

@@ -15,9 +15,9 @@
 //!   in TypeScript source (default/scope/enum not captured by the source scan).
 //! - `Canonical(&Model) -> String`: deterministic text hashed into `Digest`.
 //! - `Render(&Model) -> String`: emits one Rust artifact with a provenance
-//!   header, schema tag, digest and `'static` tables (`PROPERTIES`,
-//!   `DEFAULTS`) decoded from direct key arrays, shared string pools and index
-//!   columns by const builders.
+//!   header, schema tag, digest and `'static` tables (`PROPERTIES`, `DEFAULTS`)
+//!   decoded from direct key arrays, shared string pools and index columns by
+//!   const builders.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
@@ -644,7 +644,11 @@ fn Rust_Option(Value:&Option<String>) -> String {
 }
 
 /// Intern one string into a pool and return its `u16` index.
-fn Intern(Pool:&mut Vec<String>, Seen:&mut BTreeMap<String, u16>, Value:&str) -> u16 {
+fn Intern(
+	Pool:&mut Vec<String>,
+	Seen:&mut BTreeMap<String, u16>,
+	Value:&str,
+) -> u16 {
 	if let Some(Index) = Seen.get(Value) {
 		return *Index;
 	}
@@ -674,7 +678,11 @@ fn Byte_Intern(Pool:&mut Vec<String>, Value:&str) -> u8 {
 
 /// Append one string array declaration.
 fn Push_Strings(Out:&mut String, Name:&str, Values:&[String]) {
-	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {}:&[&'static str] = &[", Name);
+	let _ = writeln!(
+		Out,
+		"/// Packed configuration column {Name}.\nconst {}:&[&'static str] = &[",
+		Name
+	);
 
 	for Value in Values {
 		let _ = writeln!(Out, "\t{},", Rust_Str(Value));
@@ -685,10 +693,14 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[String]) {
 
 /// Append one `u16` column declaration, sixteen values per line.
 fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {Name}:&[u16] = &[");
+	let _ = writeln!(
+		Out,
+		"/// Packed configuration column {Name}.\nconst {Name}:&[u16] = &["
+	);
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let Line:Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Out, "\t{},", Line.join(", "));
 	}
@@ -698,10 +710,14 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 
 /// Append one `u8` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	let _ = writeln!(Out, "/// Packed configuration column {Name}.\nconst {Name}:&[u8] = &[");
+	let _ = writeln!(
+		Out,
+		"/// Packed configuration column {Name}.\nconst {Name}:&[u8] = &["
+	);
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let Line:Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Out, "\t{},", Line.join(", "));
 	}
@@ -799,29 +815,52 @@ pub fn Render(Model:&Model) -> String {
 	}
 
 	let mut Description_Strings:Vec<String> = Vec::new();
+
 	let mut Description_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Description_Column:Vec<u16> = Vec::new();
+
 	let mut Default_Strings:Vec<String> = vec![String::new()];
+
 	let mut Default_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Default_Column:Vec<u16> = Vec::new();
+
 	let mut Enum_Strings:Vec<String> = Vec::new();
+
 	let mut Enum_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Enum_Item_Column:Vec<u16> = Vec::new();
+
 	let mut Enum_Start:Vec<u16> = Vec::new();
+
 	let mut Type_Strings:Vec<String> = Vec::new();
+
 	let mut Type_Column:Vec<u8> = Vec::new();
+
 	let mut Scope_Strings:Vec<String> = Vec::new();
+
 	let mut Scope_Column:Vec<u8> = Vec::new();
+
 	let mut Extension_Strings:Vec<String> = Vec::new();
+
 	let mut Extension_Column:Vec<u8> = Vec::new();
+
 	let mut Source_Strings:Vec<String> = Vec::new();
+
 	let mut Source_Column:Vec<u8> = Vec::new();
 
 	for Row in &Model.Properties {
-		Description_Column.push(Intern(&mut Description_Strings, &mut Description_Seen, &Row.Description));
+		Description_Column.push(Intern(
+			&mut Description_Strings,
+			&mut Description_Seen,
+			&Row.Description,
+		));
 
 		Default_Column.push(match &Row.Default {
-			Some(Value) => Intern(&mut Default_Strings, &mut Default_Seen, Value),
+			Some(Value) => {
+				Intern(&mut Default_Strings, &mut Default_Seen, Value)
+			},
 
 			None => 0,
 		});
@@ -829,27 +868,39 @@ pub fn Render(Model:&Model) -> String {
 		Enum_Start.push(Enum_Item_Column.len() as u16);
 
 		for Value in &Row.Enum {
-			Enum_Item_Column.push(Intern(&mut Enum_Strings, &mut Enum_Seen, Value));
+			Enum_Item_Column.push(Intern(
+				&mut Enum_Strings,
+				&mut Enum_Seen,
+				Value,
+			));
 		}
 
 		Type_Column.push(Byte_Intern(&mut Type_Strings, &Row.Type));
 
 		Scope_Column.push(Byte_Intern(&mut Scope_Strings, &Row.Scope));
 
-		Extension_Column.push(Byte_Intern(&mut Extension_Strings, &Row.Extension));
+		Extension_Column
+			.push(Byte_Intern(&mut Extension_Strings, &Row.Extension));
 
 		Source_Column.push(Byte_Intern(&mut Source_Strings, &Row.Source));
 	}
 
 	Enum_Start.push(Enum_Item_Column.len() as u16);
 
-	let _ = writeln!(Out, "/// Packed configuration column PROPERTY_KEYS.\nconst PROPERTY_KEYS:&[&'static str] = &[");
+	let _ = writeln!(
+		Out,
+		"/// Packed configuration column PROPERTY_KEYS.\nconst PROPERTY_KEYS:&[&'static str] = &["
+	);
 
 	Out.push_str(&Keys);
 
 	let _ = writeln!(Out, "];\n");
 
-	Push_Strings(&mut Out, "PROPERTY_DESCRIPTION_STRINGS", &Description_Strings);
+	Push_Strings(
+		&mut Out,
+		"PROPERTY_DESCRIPTION_STRINGS",
+		&Description_Strings,
+	);
 
 	Push_Column_U16(&mut Out, "PROPERTY_DESCRIPTION", &Description_Column);
 
@@ -883,19 +934,42 @@ pub fn Render(Model:&Model) -> String {
 
 	let Enum_Item_Count = Enum_Item_Column.len();
 
-	let _ = writeln!(Out, "const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n");
+	let _ = writeln!(
+		Out,
+		"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n"
+	);
 
-	let _ = writeln!(Out, "const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {{\n\tif Column[Index] == 0 {{\n\t\tNone\n\t}} else {{\n\t\tSome(Pool[Column[Index] as usize])\n\t}}\n}}\n");
+	let _ = writeln!(
+		Out,
+		"const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {{\n\tif Column[Index] == 0 {{\n\t\tNone\n\t}} else {{\n\t\tSome(Pool[Column[Index] as usize])\n\t}}\n}}\n"
+	);
 
-	let _ = writeln!(Out, "const fn Build_Enum_Items() -> [&'static str; {}] {{\n\tlet mut Out:[&'static str; {}] = [\"\"; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = PROPERTY_ENUM_STRINGS[PROPERTY_ENUM_ITEM[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n", Enum_Item_Count, Enum_Item_Count, Enum_Item_Count, Enum_Item_Count);
+	let _ = writeln!(
+		Out,
+		"const fn Build_Enum_Items() -> [&'static str; {}] {{\n\tlet mut Out:[&'static str; {}] = [\"\"; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = PROPERTY_ENUM_STRINGS[PROPERTY_ENUM_ITEM[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n",
+		Enum_Item_Count, Enum_Item_Count, Enum_Item_Count, Enum_Item_Count
+	);
 
-	let _ = writeln!(Out, "/// Packed configuration column PROPERTY_ENUM_ITEMS.\nconst PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n");
+	let _ = writeln!(
+		Out,
+		"/// Packed configuration column PROPERTY_ENUM_ITEMS.\nconst PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n"
+	);
 
-	let _ = writeln!(Out, "const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\tlet Start = PROPERTY_ENUM_START[Index] as usize;\n\n\tlet End = PROPERTY_ENUM_START[Index + 1] as usize;\n\n\tPROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0\n}}\n");
+	let _ = writeln!(
+		Out,
+		"const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\tlet Start = PROPERTY_ENUM_START[Index] as usize;\n\n\tlet End = PROPERTY_ENUM_START[Index + 1] as usize;\n\n\tPROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0\n}}\n"
+	);
 
-	let _ = writeln!(Out, "const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n", Property_Count, Property_Count, Property_Count, Property_Count);
+	let _ = writeln!(
+		Out,
+		"const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
+		Property_Count, Property_Count, Property_Count, Property_Count
+	);
 
-	let _ = writeln!(Out, "/// Configuration keys sorted by key.\npub const PROPERTIES:&[Property] = &Build_Properties();\n");
+	let _ = writeln!(
+		Out,
+		"/// Configuration keys sorted by key.\npub const PROPERTIES:&[Property] = &Build_Properties();\n"
+	);
 
 	let _ = writeln!(
 		Out,
@@ -903,21 +977,41 @@ pub fn Render(Model:&Model) -> String {
 	);
 
 	let mut Default_Key_Strings:Vec<String> = Vec::new();
+
 	let mut Default_Key_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Default_Key_Column:Vec<u16> = Vec::new();
+
 	let mut Default_Value_Strings:Vec<String> = Vec::new();
+
 	let mut Default_Value_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Default_Value_Column:Vec<u16> = Vec::new();
+
 	let mut Default_Extension_Strings:Vec<String> = Vec::new();
+
 	let mut Default_Extension_Seen:BTreeMap<String, u16> = BTreeMap::new();
+
 	let mut Default_Extension_Column:Vec<u16> = Vec::new();
 
 	for Row in &Model.Defaults {
-		Default_Key_Column.push(Intern(&mut Default_Key_Strings, &mut Default_Key_Seen, &Row.Key));
+		Default_Key_Column.push(Intern(
+			&mut Default_Key_Strings,
+			&mut Default_Key_Seen,
+			&Row.Key,
+		));
 
-		Default_Value_Column.push(Intern(&mut Default_Value_Strings, &mut Default_Value_Seen, &Row.Value));
+		Default_Value_Column.push(Intern(
+			&mut Default_Value_Strings,
+			&mut Default_Value_Seen,
+			&Row.Value,
+		));
 
-		Default_Extension_Column.push(Intern(&mut Default_Extension_Strings, &mut Default_Extension_Seen, &Row.Extension));
+		Default_Extension_Column.push(Intern(
+			&mut Default_Extension_Strings,
+			&mut Default_Extension_Seen,
+			&Row.Extension,
+		));
 	}
 
 	Push_Strings(&mut Out, "DEFAULT_KEY_STRINGS", &Default_Key_Strings);
@@ -928,15 +1022,27 @@ pub fn Render(Model:&Model) -> String {
 
 	Push_Column_U16(&mut Out, "DEFAULT_VALUE", &Default_Value_Column);
 
-	Push_Strings(&mut Out, "DEFAULT_EXTENSION_STRINGS", &Default_Extension_Strings);
+	Push_Strings(
+		&mut Out,
+		"DEFAULT_EXTENSION_STRINGS",
+		&Default_Extension_Strings,
+	);
 
 	Push_Column_U16(&mut Out, "DEFAULT_EXTENSION", &Default_Extension_Column);
 
 	let Default_Count = Model.Defaults.len();
 
-	let _ = writeln!(Out, "const fn Build_Defaults() -> [DefaultRow; {}] {{\n\tlet mut Rows:[DefaultRow; {}] = [DefaultRow {{\n\t\tKey:\"\",\n\t\tValue:\"\",\n\t\tExtension:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = DefaultRow {{\n\t\t\tKey:Text(DEFAULT_KEY_STRINGS, DEFAULT_KEY, Index),\n\t\t\tValue:Text(DEFAULT_VALUE_STRINGS, DEFAULT_VALUE, Index),\n\t\t\tExtension:Text(DEFAULT_EXTENSION_STRINGS, DEFAULT_EXTENSION, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n", Default_Count, Default_Count, Default_Count, Default_Count);
+	let _ = writeln!(
+		Out,
+		"const fn Build_Defaults() -> [DefaultRow; {}] {{\n\tlet mut Rows:[DefaultRow; {}] = [DefaultRow {{\n\t\tKey:\"\",\n\t\tValue:\"\",\n\t\tExtension:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = DefaultRow {{\n\t\t\tKey:Text(DEFAULT_KEY_STRINGS, DEFAULT_KEY, Index),\n\t\t\tValue:Text(DEFAULT_VALUE_STRINGS, DEFAULT_VALUE, Index),\n\t\t\tExtension:Text(DEFAULT_EXTENSION_STRINGS, DEFAULT_EXTENSION, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
+		Default_Count, Default_Count, Default_Count, Default_Count
+	);
 
-	let _ = writeln!(Out, "/// `configurationDefaults` rows sorted by key then extension.\npub const DEFAULTS:&[DefaultRow] = &Build_Defaults();");
+	let _ = writeln!(
+		Out,
+		"/// `configurationDefaults` rows sorted by key then extension.\npub const DEFAULTS:&[DefaultRow] = &Build_Defaults();"
+	);
+
 	Out
 }
 

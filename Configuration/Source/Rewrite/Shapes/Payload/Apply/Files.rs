@@ -74,10 +74,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 						Ok(false) => Report.Unchanged += 1,
 
 						Err(Cause) => {
-							Report.Refused.push(Refusal {
-								Path,
-								Reason:Cause,
-							})
+							Report.Refused.push(Refusal { Path, Reason:Cause })
 						},
 					}
 				} else if !Refused_Here {
@@ -135,9 +132,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 			Ok(false) => Report.Unchanged += 1,
 
-			Err(Cause) => {
-				Report.Refused.push(Refusal { Path, Reason:Cause })
-			},
+			Err(Cause) => Report.Refused.push(Refusal { Path, Reason:Cause }),
 		}
 	}
 

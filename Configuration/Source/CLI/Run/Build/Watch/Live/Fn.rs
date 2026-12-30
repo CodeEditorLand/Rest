@@ -85,11 +85,8 @@ pub async fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		})?;
 	}
 
-	Hosted::File::WriteChanged::Fn(
-		&URL_File,
-		&format!("{}\n", Reload.URL()),
-	)
-	.map_err(|Error| {
+	Hosted::File::WriteChanged::Fn(&URL_File, &format!("{}\n", Reload.URL()))
+		.map_err(|Error| {
 		anyhow::anyhow!("write {}: {Error}", URL_File.display())
 	})?;
 

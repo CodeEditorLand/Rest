@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Build(Land, Package) -> Result<(), String>`: runs `cargo build -p <Package>`
-//!   in `Land` with the bounded `CARGO_BUILD_JOBS` count from
+//! - `Build(Land, Package) -> Result<(), String>`: runs `cargo build -p
+//!   <Package>` in `Land` through `Hosted::Process::Run::Block` with inherited
+//!   stdio and the bounded `CARGO_BUILD_JOBS` count from
 //!   `Hosted::Execution::Worker::Cargo_Jobs`, records one `Rest.Cargo`
 //!   `Hosted::Stage` row with wall, CPU and child peak working set for the
 //!   Cargo workload, and returns an error naming the status on a non-zero exit.
@@ -12,84 +13,105 @@
 //!
 //! ## Limits
 //!
-//! - Child usage is the aggregate the shared
-//!   `Hosted::Platform::Process::Usage` owner exposes for the platform; an
-//!   unsupported field stays `None`.
+//! - Child usage is the aggregate the shared `Hosted::Platform::Process::Usage`
+//!   owner exposes through the process outcome; an unsupported field stays
+//!   `None`.
 //! - The running watcher keeps the old binary until it is restarted.
 
 /// Rebuild `Package` with bounded Cargo jobs and record one `Rest.Cargo` stage.
 pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 	let Jobs = Hosted::Execution::Worker::Cargo_Jobs().to_string();
 
-	let ((Outcome, _Child_Usage), Measured) =
-		Hosted::Stage::Measure_Child(|| {
-			let Spawned = std::process::Command::new(Program::Fn("cargo"))
-				.current_dir(Land)
-				.env("CARGO_BUILD_JOBS", &Jobs)
-				.args(["build", "-p", Package])
-				.spawn();
+	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
+		let mut Specification = Specification::New(Program::Fn("cargo"))
+			.With_Arguments(["build", "-p", Package])
+			.With_WorkingDirectory(Land)
+			.With_Stdout(Output::Inherit)
+			.With_Stderr(Output::Inherit);
 
-			match Spawned {
-				Ok(mut Child) => {
-					match Hosted::Platform::Process::Usage::Wait_Child(
-						&mut Child,
-					) {
-						Ok((Status, Usage)) => {
-							let Outcome = match Status.success() {
-								true => Ok(()),
+		Specification.Stdin = Stdin::Inherit;
 
-								false => Err(format!(
-									"cargo build -p {Package} failed 									 ({Status})"
-								)),
-							};
+		Specification
+			.Environment
+			.push((String::from("CARGO_BUILD_JOBS"), Jobs.clone()));
 
-							(Outcome, Usage)
-						},
+		match Process_Run::Block(&Specification, &Cancellation::New()) {
+			Ok(Finished) => {
+				let Usage = Finished.Usage;
 
-						Err(Cause) => (
-							Err(format!("cargo: {Cause}")),
+				let Outcome = match Finished.Status {
+					Status::Exited if Finished.Success => Ok(()),
 
-							Hosted::Platform::Process::Usage::Usage::default(
-							),
-						),
-					}
-				},
+					Status::Exited => {
+						Err(format!(
+							"cargo build -p {Package} failed (exit code {})",
+							Finished
+								.ExitCode
+								.map(|Each| Each.to_string())
+								.unwrap_or_else(|| String::from("signal"))
+						))
+					},
 
-				Err(Cause) => (
-					Err(format!("cargo: {Cause}")),
+					Status::TimedOut => {
+						Err(format!(
+							"cargo build -p {Package} failed (timed out)"
+						))
+					},
 
+					Status::Cancelled => {
+						Err(format!(
+							"cargo build -p {Package} failed (cancelled)"
+						))
+					},
+				};
+
+				(Outcome, Usage)
+			},
+
+			Err(Why) => {
+				(
+					Err(format!("cargo: {Why}")),
 					Hosted::Platform::Process::Usage::Usage::default(),
-				),
-			}
-		});
+				)
+			},
+		}
+	});
 
 	let Detail = match &Outcome {
-		Ok(()) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok(()) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(true)
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Changed(true),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Cargo",
-
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Run/Cargo.rs",
-
 		Measured,
-
 		Detail,
 	));
 
 	Outcome
 }
+
+use Hosted::Process::{
+	Cancellation,
+	Output,
+	Run as Process_Run,
+	Specification,
+	Status,
+	Stdin,
+};
 
 use super::super::Owner::Program;

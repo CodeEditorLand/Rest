@@ -286,7 +286,8 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 		"Surface",
 		"Mined",
 	] {
-		let Digest = Store_Snapshot.Digest(Family)
+		let Digest = Store_Snapshot
+			.Digest(Family)
 			.map_err(|Why| format!("store digest {Family}: {Why}"))?;
 
 		Digests.insert(Family.to_string(), serde_json::Value::String(Digest));

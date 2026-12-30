@@ -40,12 +40,12 @@
 //! - `Load_Bundle(Context, Identity) / Store_Bundle(Context, Identity, Archive)
 //!   / Read_Bundle_Object(Context, Digest) / Refresh_Bundle(Context, Key,
 //!   Used)`: storage for Rolldown bundle records under the `rest-bundle`
-//!   namespace. The identity digest is the manager slot name and payload
-//!   input; the archive object holds the bundle's files, output list and
-//!   verified source-dependency closure. `Bundler::Cache` owns the identity,
-//!   closure verification, archive codec and hit/restore/rebuild decision;
-//!   this owner stores the object, publishes the record atomically and runs the
-//!   same collection pass as every other record.
+//!   namespace. The identity digest is the manager slot name and payload input;
+//!   the archive object holds the bundle's files, output list and verified
+//!   source-dependency closure. `Bundler::Cache` owns the identity, closure
+//!   verification, archive codec and hit/restore/rebuild decision; this owner
+//!   stores the object, publishes the record atomically and runs the same
+//!   collection pass as every other record.
 //! - `MUST` never fail a build because cache I/O failed: an unreadable,
 //!   malformed, stale or unwritable manager entry or object degrades to a
 //!   miss/compile and the existing output write still runs. Output write
@@ -102,12 +102,12 @@
 //!   `<Hosted::Cache::Shared::Root>/rest-build-cache`, i.e.
 //!   `<main-workspace>/Target/build-reactor/rest-build-cache` shared by every
 //!   worktree and agent of the checkout (`LAND_SHARED_CACHE` overrides the
-//!   shared base); the workspace root is the nearest ancestor `Cargo.toml`
-//!   with a `[workspace]` table. Single
-//!   output records live in the `rest-build` manager namespace with name the
-//!   output path relative to `OUT_DIR` (absolute only when outside it), so a
-//!   new `OUT_DIR` can restore verified objects without recompiling; tree
-//!   records live in the `extension-tree` and `extension-packages` namespaces.
+//!   shared base); the workspace root is the nearest ancestor `Cargo.toml` with
+//!   a `[workspace]` table. Single output records live in the `rest-build`
+//!   manager namespace with name the output path relative to `OUT_DIR`
+//!   (absolute only when outside it), so a new `OUT_DIR` can restore verified
+//!   objects without recompiling; tree records live in the `extension-tree` and
+//!   `extension-packages` namespaces.
 //! - Cache layout: manager entries under `entries/<namespace>/<slot>/...`
 //!   (`land.cache-entry/1` envelope with producer `FORMAT`, source the input
 //!   digest and typed payload `{ Input, Output }`); `objects/<digest>.js`
@@ -248,7 +248,9 @@ impl Context {
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }
 			},
 
-			_ => Hosted::Cache::Shared::Root(Workspace).join("rest-build-cache"),
+			_ => {
+				Hosted::Cache::Shared::Root(Workspace).join("rest-build-cache")
+			},
 		}
 	}
 
@@ -797,8 +799,7 @@ fn Manager_Key(Key:&Key) -> Option<Hosted::Cache::Key::Key> {
 		Key.Input.as_str()
 	};
 
-	Hosted::Cache::Key::Key::Of(&Key.Namespace, &Key.Name, FORMAT, Source)
-		.ok()
+	Hosted::Cache::Key::Key::Of(&Key.Namespace, &Key.Name, FORMAT, Source).ok()
 }
 
 /// The manager key naming an existing envelope.
@@ -880,8 +881,7 @@ pub(crate) fn Digest(Bytes:&[u8]) -> String { Hash::Digest(Bytes) }
 
 /// Write one file through the cache's sibling temp file and rename.
 pub(crate) fn Write_File(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-	Hosted::File::WriteAtomicBytes::Fn(At, Bytes)
-		.map_err(std::io::Error::other)
+	Hosted::File::WriteAtomicBytes::Fn(At, Bytes).map_err(std::io::Error::other)
 }
 
 /// SHA-256 of an existing file's bytes; an I/O error is `Err`.
@@ -936,13 +936,7 @@ fn Lookup(
 /// Outcome of reading one bundle record from the shared manager.
 pub(crate) enum Bundle_Load {
 	/// The record exists and names the archive object for this identity.
-	Found {
-		Output:String,
-
-		Used:u64,
-
-		Manager_Key:Hosted::Cache::Key::Key,
-	},
+	Found { Output:String, Used:u64, Manager_Key:Hosted::Cache::Key::Key },
 
 	/// No record exists for this identity.
 	Missing,
@@ -957,8 +951,7 @@ pub(crate) enum Bundle_Load {
 /// The manager key of one bundle record: the identity digest is the slot name,
 /// the schema tag is both producer and source.
 fn Bundle_Key(Identity:&str) -> Option<Hosted::Cache::Key::Key> {
-	Hosted::Cache::Key::Key::Of(BUNDLE_NAMESPACE, Identity, FORMAT, FORMAT)
-		.ok()
+	Hosted::Cache::Key::Key::Of(BUNDLE_NAMESPACE, Identity, FORMAT, FORMAT).ok()
 }
 
 /// Read one bundle record keyed by its identity digest.
@@ -1056,10 +1049,7 @@ pub(crate) fn Store_Bundle(
 	let _Lease = Manager.Lease(&Manager_Key);
 
 	if Manager
-		.Write(
-			&Manager_Key,
-			&Payload { Input:Identity.to_string(), Output },
-		)
+		.Write(&Manager_Key, &Payload { Input:Identity.to_string(), Output })
 		.is_err()
 	{
 		return false;
@@ -1390,11 +1380,9 @@ fn Collect(
 
 		Orphans:Orphan_Objects(Context, &Referenced),
 
-		Temps:Snapshot.Temps_Removed
-			.saturating_add(Sweep_Hosted_Temps(
-				&Context.Dir,
-				Limits.Temp_Grace,
-			))
+		Temps:Snapshot
+			.Temps_Removed
+			.saturating_add(Sweep_Hosted_Temps(&Context.Dir, Limits.Temp_Grace))
 			.saturating_add(Sweep_Hosted_Temps(
 				&Context.Dir.join(OBJECTS),
 				Limits.Temp_Grace,

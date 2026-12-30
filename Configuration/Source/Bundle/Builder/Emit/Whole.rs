@@ -154,9 +154,7 @@ mod Concatenate;
 #[cfg(test)]
 mod Tests;
 
-use std::fmt::Write as _;
-
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};
 
 use crate::Bundle::Outcome;
 use super::super::Struct;

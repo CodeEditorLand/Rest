@@ -10,17 +10,17 @@
 //! - `MUST` refresh the derived key space (`Key::Collect`) after the writes.
 //! - `MUST` reuse unchanged per-file facts through the shared
 //!   `Hosted::FactScan` cache (on by default; a false `LAND_FACT_CACHE`
-//!   disables it): a cold scan parses and collects every candidate file, a
-//!   warm scan parses and collects only files whose content, declared kinds or
+//!   disables it): a cold scan parses and collects every candidate file, a warm
+//!   scan parses and collects only files whose content, declared kinds or
 //!   merged enum/const table changed, and both produce the same outcome rows.
-//! - `MUST` publish only changed rows into `Target/Knowledge.redb`: the
-//!   `Store` family writers diff each encoded row against its stored bytes,
-//!   remove stale keys and leave unchanged rows untouched, while the table
-//!   digest, projection metadata and commitlog write set stay identical to a
-//!   full replace.
+//! - `MUST` publish only changed rows into `Target/Knowledge.redb`: the `Store`
+//!   family writers diff each encoded row against its stored bytes, remove
+//!   stale keys and leave unchanged rows untouched, while the table digest,
+//!   projection metadata and commitlog write set stay identical to a full
+//!   replace.
 //! - Prints the scan counters (`scan\t...`), the scan wall time
-//!   (`scan_total\t...`) and the publish/commit wall times (`publish\t...`)
-//!   as diagnostics; none of them is part of the committed snapshot.
+//!   (`scan_total\t...`) and the publish/commit wall times (`publish\t...`) as
+//!   diagnostics; none of them is part of the committed snapshot.
 //! - Refuses a scan error or any failed required fact pass (mechanism:
 //!   `anyhow::Result`; required passes go through `Record::Require`, every
 //!   failure is collected, and the verb returns an error after the remaining
@@ -381,8 +381,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		FactTable::Product::Seal_Digests(&Store),
 	);
 
-	let Publish_Ms =
-		Clock.Uptime().saturating_sub(Publish_Started).as_millis();
+	let Publish_Ms = Clock.Uptime().saturating_sub(Publish_Started).as_millis();
 
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
@@ -401,9 +400,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Commit_Ms = Clock.Uptime().saturating_sub(Commit_Started).as_millis();
 
-	println!(
-		"publish\tpublish_ms={Publish_Ms} commit_ms={Commit_Ms}"
-	);
+	println!("publish\tpublish_ms={Publish_Ms} commit_ms={Commit_Ms}");
 
 	println!(
 		"facts committed: Target/Knowledge.redb (FactSnapshot/FactScan rows)"

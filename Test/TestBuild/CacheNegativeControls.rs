@@ -79,7 +79,8 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 	assert_eq!(fs::read_to_string(&Destination).expect("code"), Code);
 
 	assert_eq!(
-		fs::read_to_string(format!("{}.map", Destination.display())).expect("map"),
+		fs::read_to_string(format!("{}.map", Destination.display()))
+			.expect("map"),
 		Map
 	);
 
@@ -89,12 +90,12 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 	for Stale in [
 		Cache::Key("config-b", "vs/x/test.js", Source),
-
 		Cache::Key("config-a", "vs/x/other.js", Source),
-
 		Cache::Key("config-a", "vs/x/test.js", b"const value: number = 2;\n"),
 	] {
-		assert!(!Cache::Load(&Out_Text, &Stale, &Destination).expect("stale load"));
+		assert!(
+			!Cache::Load(&Out_Text, &Stale, &Destination).expect("stale load")
+		);
 
 		assert_eq!(
 			fs::read_to_string(&Destination).expect("code"),
@@ -115,7 +116,9 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 	fs::write(&Entry, b"{\"Schema\":\"land.cache-entry/1\"")
 		.expect("truncate entry");
 
-	assert!(!Cache::Load(&Out_Text, &Key, &Destination).expect("corrupt entry"));
+	assert!(
+		!Cache::Load(&Out_Text, &Key, &Destination).expect("corrupt entry")
+	);
 
 	assert_eq!(
 		fs::read_to_string(&Destination).expect("code"),
@@ -153,7 +156,8 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 		.expect("poisoned code");
 
 	assert!(
-		!Cache::Load(&Out_Text, &Key, &Destination).expect("poisoned code load")
+		!Cache::Load(&Out_Text, &Key, &Destination)
+			.expect("poisoned code load")
 	);
 
 	// A poisoned payload whose map digest disagrees with its map bytes misses.
@@ -182,7 +186,8 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 	Write_Destination(&Other_Destination, "other code\n", None);
 
-	Cache::Store(&Out_Text, &Other_Key, &Other_Destination).expect("store other");
+	Cache::Store(&Out_Text, &Other_Key, &Other_Destination)
+		.expect("store other");
 
 	fs::copy(Entry_Path(&Out_Text, &Other_Key), &Entry).expect("poison slot");
 
@@ -192,10 +197,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 		!Cache::Load(&Out_Text, &Key, &Destination).expect("foreign slot load")
 	);
 
-	assert_eq!(
-		fs::read_to_string(&Destination).expect("code"),
-		"untouched\n"
-	);
+	assert_eq!(fs::read_to_string(&Destination).expect("code"), "untouched\n");
 }
 
 #[test]
@@ -233,7 +235,9 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 	// A stale temp sibling is ignored while the published entry exists.
 	fs::write(&Temp_Entry, b"{\"partial\":").expect("write temp sibling");
 
-	assert!(Cache::Load(&Out_Text, &Key, &Destination).expect("load with temp"));
+	assert!(
+		Cache::Load(&Out_Text, &Key, &Destination).expect("load with temp")
+	);
 
 	// An interrupted publish that left only the temp is cold and never touches
 	// the destination.
@@ -243,10 +247,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	assert!(!Cache::Load(&Out_Text, &Key, &Destination).expect("temp only"));
 
-	assert_eq!(
-		fs::read_to_string(&Destination).expect("code"),
-		"untouched\n"
-	);
+	assert_eq!(fs::read_to_string(&Destination).expect("code"), "untouched\n");
 
 	// Collection sweeps the stale temp; the cache is still cold.
 	let mut Limits = Hosted::Cache::Limits::default();
@@ -270,7 +271,9 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	assert!(!Temp_Entry.exists());
 
-	assert!(!Cache::Load(&Out_Text, &Key, &Destination).expect("collected temp"));
+	assert!(
+		!Cache::Load(&Out_Text, &Key, &Destination).expect("collected temp")
+	);
 
 	// Store records the destination again; an evicted entry misses until
 	// stored again.
@@ -289,14 +292,12 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	assert!(!Cache::Load(&Out_Text, &Key, &Destination).expect("evicted load"));
 
-	assert_eq!(
-		fs::read_to_string(&Destination).expect("code"),
-		"untouched\n"
-	);
+	assert_eq!(fs::read_to_string(&Destination).expect("code"), "untouched\n");
 
 	Write_Destination(&Destination, Code, Some(Map));
 
-	Cache::Store(&Out_Text, &Key, &Destination).expect("restore after eviction");
+	Cache::Store(&Out_Text, &Key, &Destination)
+		.expect("restore after eviction");
 
 	assert!(Cache::Load(&Out_Text, &Key, &Destination).expect("restored load"));
 }
@@ -339,7 +340,9 @@ fn Write_Destination(Destination:&Path, Code:&str, Map:Option<&str>) {
 	let Map_Path = format!("{}.map", Destination.display());
 
 	match Map {
-		Some(Text) => fs::write(&Map_Path, Text).expect("write destination map"),
+		Some(Text) => {
+			fs::write(&Map_Path, Text).expect("write destination map")
+		},
 
 		None => {
 			let _ = fs::remove_file(&Map_Path);

@@ -377,11 +377,11 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 			Hosted::File::WriteAtomicBytes::Fn(&Temp, Source.as_bytes())
 				.map_err(|Cause| {
-				anyhow!(
-					"write webview shim {} for {Specifier}: {Cause}",
-					Temp.display()
-				)
-			})?;
+					anyhow!(
+						"write webview shim {} for {Specifier}: {Cause}",
+						Temp.display()
+					)
+				})?;
 
 			Aliases.push((
 				Specifier.to_string(),
@@ -949,8 +949,7 @@ fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
 
 	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"url\(\s*["']?[^)"']*codicon\.ttf[^)"']*["']?\s*\)"#,
-	)
-	else {
+	) else {
 		return Stylesheet.to_string();
 	};
 
@@ -965,8 +964,7 @@ fn Inline_Codicon_Font(Stylesheet:&str, Font:&[u8]) -> String {
 fn Inline_Codicon_Import(Stylesheet:&str, Codicon:&str) -> String {
 	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"@import\s+(?:url\(\s*)?["']@vscode/codicons/dist/codicon\.css["']\s*\)?\s*;?"#,
-	)
-	else {
+	) else {
 		return Stylesheet.to_string();
 	};
 

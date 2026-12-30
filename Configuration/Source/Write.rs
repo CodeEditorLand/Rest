@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Write!(<Path>, <Text>) -> ()`: writes `<Text>` to `<Path>` through the
-//!   shared `Hosted::File::WriteChanged` owner (atomic replace, missing
-//!   parents created, identical bytes skipped) and maps a failure to an
-//!   `anyhow::Error` that names the path.
-//! - `MUST` bind `<Path>` and `<Text>` once and name the same path in the
-//!   error (mechanism: `let Value = $Path`/`let Text_Value = $Text` and
-//!   `AsRef`).
-//! - Refuses a swallowed cause: the owner's failure text is kept in the
-//!   message (mechanism: `map_err`).
+//!   shared `Hosted::File::WriteChanged` owner (atomic replace, missing parents
+//!   created, identical bytes skipped) and maps a failure to an `anyhow::Error`
+//!   that names the path.
+//! - `MUST` bind `<Path>` and `<Text>` once and name the same path in the error
+//!   (mechanism: `let Value = $Path`/`let Text_Value = $Text` and `AsRef`).
+//! - Refuses a swallowed cause: the owner's failure text is kept in the message
+//!   (mechanism: `map_err`).
 //! - Refuses a caller needing `anyhow::Context` in scope: it builds its own
 //!   error with `::anyhow::anyhow!`.
 //!
@@ -43,8 +42,7 @@ macro_rules! Write {
 
 		let Text_Value = $Text;
 
-		let Text:&str =
-			::std::convert::AsRef::<str>::as_ref(&Text_Value);
+		let Text:&str = ::std::convert::AsRef::<str>::as_ref(&Text_Value);
 
 		::Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)

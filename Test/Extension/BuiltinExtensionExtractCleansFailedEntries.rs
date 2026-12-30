@@ -10,9 +10,12 @@ pub async fn Fn() {
 	let Traversal = Archive_With(&[
 		(
 			"extension/package.json",
+
 			br#"{"publisher":"ms-vscode","name":"js-debug","version":"1.151.0"}"#,
 		),
+
 		("extension/src/extension.js", b"\"use strict\";\n"),
+
 		("extension/../escaped.txt", b"escaped"),
 	]);
 
@@ -46,9 +49,12 @@ pub async fn Fn() {
 	let Collision = Archive_With(&[
 		(
 			"extension/package.json",
+
 			br#"{"publisher":"ms-vscode","name":"js-debug","version":"1.151.0"}"#,
 		),
+
 		("extension/node", b"file"),
+
 		("extension/node/child.js", b"child"),
 	]);
 
@@ -64,10 +70,7 @@ pub async fn Fn() {
 	)
 	.expect_err("a file cannot become a parent directory");
 
-	assert!(
-		Error.contains("node"),
-		"error names the blocked path: {Error}"
-	);
+	assert!(Error.contains("node"), "error names the blocked path: {Error}");
 
 	assert!(!Collision_Destination.join("node").join("child.js").exists());
 
@@ -82,8 +85,10 @@ pub async fn Fn() {
 	let Blocked = Archive_With(&[
 		(
 			"extension/package.json",
+
 			br#"{"publisher":"ms-vscode","name":"js-debug","version":"1.151.0"}"#,
 		),
+
 		("extension/blocked.txt", b"content"),
 	]);
 

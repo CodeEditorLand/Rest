@@ -578,9 +578,9 @@ async fn Workers(
 					NEXT.fetch_add(1, Ordering::Relaxed)
 				));
 
-				Hosted::File::WriteChanged::Fn(&Temp, &Text).map_err(|Cause| {
-					anyhow!("write {}: {Cause}", Temp.display())
-				})?;
+				Hosted::File::WriteChanged::Fn(&Temp, &Text).map_err(
+					|Cause| anyhow!("write {}: {Cause}", Temp.display()),
+				)?;
 
 				let Target = Temp.to_string_lossy().into_owned();
 
@@ -630,10 +630,9 @@ async fn Workers(
 		let Bytes = std::fs::read(&Worker)
 			.map_err(|Cause| anyhow!("read {}: {Cause}", Worker.display()))?;
 
-		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes)
-			.map_err(|Cause| {
-				anyhow!("write {}: {Cause}", Destination.display())
-			})?;
+		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes).map_err(
+			|Cause| anyhow!("write {}: {Cause}", Destination.display()),
+		)?;
 
 		Written += 1;
 

@@ -4,8 +4,8 @@
 //!
 //! - `Struct { Config, Metric, Clock }`: the typed options, the shared running
 //!   totals and the monotonic clock every per-file phase span reads.
-//! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals and
-//!   a fresh `Hosted::Time::System_Clock`; `Struct::With_Clock(Config, Clock)`
+//! - `Struct::Fn(Config) -> Struct`: builds a compiler with zeroed totals and a
+//!   fresh `Hosted::Time::System_Clock`; `Struct::With_Clock(Config, Clock)`
 //!   injects a `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
 //! - `Compile(&self, <FilePath>, <Input>, <Output>) -> Result<String>`: parses,
 //!   transforms, generates and emits one source in a single scope, writes the

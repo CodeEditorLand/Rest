@@ -1,4 +1,5 @@
-/// Receipt decoding accepts only the exact report schema and `Validate` refuses inconsistent rows.
+/// Receipt decoding accepts only the exact report schema and `Validate` refuses
+/// inconsistent rows.
 #[test]
 pub fn Fn() {
 	let IDs = vec!["command|c".to_string(), "service|s".to_string()];
@@ -33,8 +34,8 @@ pub fn Fn() {
 
 	let JSON = serde_json::to_string(&Valid).expect("the receipt serializes");
 
-	let Decoded = serde_json::from_str::<Receipt>(&JSON)
-		.expect("the receipt decodes");
+	let Decoded =
+		serde_json::from_str::<Receipt>(&JSON).expect("the receipt decodes");
 
 	assert!(Decoded.Validate().is_ok(), "the round-tripped receipt is valid");
 
@@ -49,28 +50,19 @@ pub fn Fn() {
 
 	Unsorted.IDs = vec!["service|s".into(), "command|c".into()];
 
-	assert!(
-		Unsorted.Validate().is_err(),
-		"unsorted IDs are refused"
-	);
+	assert!(Unsorted.Validate().is_err(), "unsorted IDs are refused");
 
 	let mut Duplicate = Valid.clone();
 
 	Duplicate.IDs = vec!["service|s".into(), "service|s".into()];
 
-	assert!(
-		Duplicate.Validate().is_err(),
-		"duplicated IDs are refused"
-	);
+	assert!(Duplicate.Validate().is_err(), "duplicated IDs are refused");
 
 	let mut Wrong_Digest = Valid.clone();
 
 	Wrong_Digest.Digest = "0".repeat(64);
 
-	assert!(
-		Wrong_Digest.Validate().is_err(),
-		"a mismatched digest is refused"
-	);
+	assert!(Wrong_Digest.Validate().is_err(), "a mismatched digest is refused");
 
 	let mut Empty_Rev = Valid.clone();
 
@@ -94,10 +86,7 @@ pub fn Fn() {
 
 	Empty_Digest.Digest.clear();
 
-	assert!(
-		Empty_Digest.Validate().is_err(),
-		"an empty Digest is refused"
-	);
+	assert!(Empty_Digest.Validate().is_err(), "an empty Digest is refused");
 }
 
 use LibraryRest::Fact::Scan::History::Contract::Receipt::Struct as Receipt;

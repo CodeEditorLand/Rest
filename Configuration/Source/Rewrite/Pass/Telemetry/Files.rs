@@ -113,11 +113,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	match Hosted::File::WriteChanged::Fn(&Path, &Final) {
 		Ok(true) => {
-			Report {
-				Written:vec![Path],
-				Unchanged:0,
-				Refused:Vec::new(),
-			}
+			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
 		},
 
 		Ok(false) => Report { Unchanged:1, ..Report::default() },

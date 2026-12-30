@@ -9,8 +9,8 @@
 //!   and a cold cache still performs the full scan and collect).
 //! - `Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
 //!   explicit cache configuration (tests and embedders); the outcome's `Stats`
-//!   carries the typed counters and phase timings. When the cache is enabled
-//!   it opens one typed redb cache session (`Store::Cache::FactScan`) for the
+//!   carries the typed counters and phase timings. When the cache is enabled it
+//!   opens one typed redb cache session (`Store::Cache::FactScan`) for the
 //!   whole scan and shares its writer handle across the parallel workers;
 //!   writes buffer in bounded batches and the scan flushes and prunes on the
 //!   same held session. When another writer holds the cache database the
@@ -113,10 +113,7 @@ pub fn Configured_With_Clock(
 	let Cache_Session = if Cache_Enabled {
 		match Cache::Store::Open::Fn(Cache_Config) {
 			Ok(Session) => {
-				if Session
-					.as_ref()
-					.is_some_and(|Each| !Each.Is_Writable())
-				{
+				if Session.as_ref().is_some_and(|Each| !Each.Is_Writable()) {
 					Cache_Open_Errors += 1;
 
 					Cache_Read_Only = true;
@@ -185,8 +182,7 @@ pub fn Configured_With_Clock(
 			})
 			.collect();
 
-		Stats.Read_Ms =
-			Clock.Uptime().saturating_sub(Read_Started).as_millis();
+		Stats.Read_Ms = Clock.Uptime().saturating_sub(Read_Started).as_millis();
 
 		Stats.Bytes_Read = Sources.iter().map(|Each| Each.Bytes).sum();
 
@@ -306,20 +302,18 @@ pub fn Configured_With_Clock(
 				if let (Some(Session), Some(Key), Some(SHA)) =
 					(Session, Key.as_deref(), Each.SHA.as_deref())
 				{
-					if let Some(Payload) =
-						Cache::Store::Read::Fn(Session, Key).and_then(
-							|Record| {
-								Cache::Record::Into_Contribution(
-									Record,
-									Key,
-									&Cache_Config.Version,
-									&Each.Relative,
-									SHA,
-									Kinds_Digest,
-									&Enums_Digest,
-								)
-							},
-						) {
+					if let Some(Payload) = Cache::Store::Read::Fn(Session, Key)
+						.and_then(|Record| {
+							Cache::Record::Into_Contribution(
+								Record,
+								Key,
+								&Cache_Config.Version,
+								&Each.Relative,
+								SHA,
+								Kinds_Digest,
+								&Enums_Digest,
+							)
+						}) {
 						Cached.fetch_add(1, Ordering::Relaxed);
 
 						Bytes_Cached.fetch_add(Each.Bytes, Ordering::Relaxed);
@@ -437,12 +431,13 @@ use std::{
 };
 
 use rayon::prelude::*;
-use Hosted::FactScan::{Parallel, Stats};
+use Hosted::{
+	FactScan::{Parallel, Stats},
+	Time::Clock as _,
+};
 
 use crate::{
 	Fact::Scan::{Cache, Symbols},
 	Layout,
 };
 use super::Source::Struct as Source;
-
-use Hosted::Time::Clock as _;

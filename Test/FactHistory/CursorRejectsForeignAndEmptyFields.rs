@@ -1,4 +1,5 @@
-/// The cursor record accepts only the exact external schema and refuses empty fields.
+/// The cursor record accepts only the exact external schema and refuses empty
+/// fields.
 #[test]
 pub fn Fn() {
 	let Valid = Cursor {
@@ -27,11 +28,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Decoded,
-		Cursor {
-			Blob:"b".into(),
-			Date:"d".into(),
-			Rev:"r".into()
-		}
+		Cursor { Blob:"b".into(), Date:"d".into(), Rev:"r".into() }
 	);
 
 	assert!(
@@ -47,39 +44,18 @@ pub fn Fn() {
 		"a missing Date field is refused"
 	);
 
-	let Empty_Blob = Cursor {
-		Blob:String::new(),
+	let Empty_Blob =
+		Cursor { Blob:String::new(), Date:"d".into(), Rev:"r".into() };
 
-		Date:"d".into(),
+	assert!(Empty_Blob.Validate().is_err(), "an empty Blob is refused");
 
-		Rev:"r".into(),
-	};
+	let Empty_Date =
+		Cursor { Blob:"b".into(), Date:String::new(), Rev:"r".into() };
 
-	assert!(
-		Empty_Blob.Validate().is_err(),
-		"an empty Blob is refused"
-	);
+	assert!(Empty_Date.Validate().is_err(), "an empty Date is refused");
 
-	let Empty_Date = Cursor {
-		Blob:"b".into(),
-
-		Date:String::new(),
-
-		Rev:"r".into(),
-	};
-
-	assert!(
-		Empty_Date.Validate().is_err(),
-		"an empty Date is refused"
-	);
-
-	let Empty_Rev = Cursor {
-		Blob:"b".into(),
-
-		Date:"d".into(),
-
-		Rev:String::new(),
-	};
+	let Empty_Rev =
+		Cursor { Blob:"b".into(), Date:"d".into(), Rev:String::new() };
 
 	assert!(Empty_Rev.Validate().is_err(), "an empty Rev is refused");
 }

@@ -7,9 +7,7 @@ pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
 
 		Ok(false) => Outcome::Unchanged,
 
-		Err(Cause) => {
-			Outcome::Refused(format!("{}: {Cause}", Path.display()))
-		},
+		Err(Cause) => Outcome::Refused(format!("{}: {Cause}", Path.display())),
 	}
 }
 

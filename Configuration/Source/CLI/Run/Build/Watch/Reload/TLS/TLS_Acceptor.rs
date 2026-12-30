@@ -39,10 +39,7 @@ pub(crate) fn Fn(TLSDir:&Path) -> anyhow::Result<TlsAcceptor> {
 
 			Hosted::File::WriteAtomic::Fn(&Cert_Path, &Cert_PEM).map_err(
 				|Cause| {
-					anyhow::anyhow!(
-						"write {}: {Cause}",
-						Cert_Path.display()
-					)
+					anyhow::anyhow!("write {}: {Cause}", Cert_Path.display())
 				},
 			)?;
 

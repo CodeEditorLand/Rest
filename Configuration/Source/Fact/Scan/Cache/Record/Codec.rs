@@ -8,8 +8,8 @@
 //!   `(Enums, Consts)` pair lists for symbols.
 //! - `Decode(<Bytes>) -> Option<Data>` accepts only a known tag byte and a
 //!   payload that decodes completely; anything else is `None`, a cache miss.
-//! - `MUST` never store JSON: the payload is compact binary typed data, and
-//!   the tag byte keeps the two payload shapes apart without a self-describing
+//! - `MUST` never store JSON: the payload is compact binary typed data, and the
+//!   tag byte keeps the two payload shapes apart without a self-describing
 //!   format.
 //! - `MUST` never panic on decoded bytes: a corrupt or foreign payload is
 //!   rejected, not trusted.
@@ -43,9 +43,10 @@ pub fn Encode(Data:&super::Data) -> Result<Vec<u8>, String> {
 		super::Data::Symbols { Enums, Consts } => {
 			Out.push(Symbols_Tag);
 
-			let Bytes = postcard::to_allocvec(&(Enums, Consts)).map_err(|Why| {
-				format!("cache payload encode symbols: {Why}")
-			})?;
+			let Bytes =
+				postcard::to_allocvec(&(Enums, Consts)).map_err(|Why| {
+					format!("cache payload encode symbols: {Why}")
+				})?;
 
 			Out.extend_from_slice(&Bytes);
 		},

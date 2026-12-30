@@ -30,9 +30,9 @@
 //!   A `High` candidate can still be reachable from the sessions window, the
 //!   extension host, the standalone editor or the browser/electron boot
 //!   entries. The compiled-tree importer guard is the authority that keeps such
-//!   modules: the opt-in pass blanks only a candidate with no compiled
-//!   importer and no textual reference in the compiled tree, never one whose
-//!   graph walk missed a shipped entry.
+//!   modules: the opt-in pass blanks only a candidate with no compiled importer
+//!   and no textual reference in the compiled tree, never one whose graph walk
+//!   missed a shipped entry.
 //! - The guard walks compiled `.js` with OXC through the shared
 //!   `Syntactic::TypeScript::Rewrite::Import_Specifier::Fn` for relative static
 //!   `import`/`export ... from`, literal dynamic `import("...")` and literal

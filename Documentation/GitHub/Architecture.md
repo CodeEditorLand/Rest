@@ -93,7 +93,7 @@ graph TB
 | Attribute    | Value                                                                                                                                                                                                                        |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language     | `Rust` (edition 2024)                                                                                                                                                                                                        |
-| Crate type   | Binary + library (`rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                            |
+| Crate type   | Binary + library (`rlib`; library `LibraryRest`, binary [`Rest`][Rest] ⛱️)                                                                                                                                                   |
 | `OXC`        | `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`, `oxc_ast`, `oxc_span`, `oxc_syntax` `0.163.0`                                                                                                                |
 | Bundler      | `rolldown` (workspace path)                                                                                                                                                                                                  |
 | Stylesheets  | `lightningcss`                                                                                                                                                                                                               |
@@ -306,19 +306,19 @@ gates are true only when the variable is the literal `true`
 `Rest Server` reads these gates through `Configuration/Source/Server/Run/Fn.rs`
 and `Configuration/Source/Server/Gate/Product.rs`:
 
-| Gate             | Default   | Description                                                                                                                                      |
-| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Product`        | `Server`  | Product flavour: `Server`, `Static`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC` (aliases `Web`, `Extension`, `Worker`, `Electron`) |
-| `Clean`          | `false`   | Rebuild the staging tree from nothing instead of copying the previous tree                                                                       |
-| `Disable`        | `false`   | Ambient: payloads and downstream transforms skipped (vanilla tree)                                                                               |
-| `DisableUIFixes` | `false`   | Skip only the CSS/compositor/eager UI payloads; wire payloads still run                                                                          |
-| `SourceMaps`     | `false`   | Write a `.map` beside each module and the comment that points at it                                                                              |
-| `Minify`         | `false`   | Trim whitespace in the emitted JavaScript                                                                                                        |
-| `StripComments`  | `false`   | Drop the preserved comments                                                                                                                      |
-| `Mangle`         | `false`   | Rename `#private` class members to short names                                                                                                   |
-| `Lean`           | none      | Comma-separated named deltas that drop runtime packages from placement                                                                           |
-| `ProductFlavor`  | none      | Active variant that scopes the store's fold rules                                                                                                |
-| `REST_WORKERS`   | adaptive  | Explicit cap for the memory-aware walk/compile fan-out, clamped to CPU parallelism                                                               |
+| Gate             | Default  | Description                                                                                                                                      |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Product`        | `Server` | Product flavour: `Server`, `Static`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC` (aliases `Web`, `Extension`, `Worker`, `Electron`) |
+| `Clean`          | `false`  | Rebuild the staging tree from nothing instead of copying the previous tree                                                                       |
+| `Disable`        | `false`  | Ambient: payloads and downstream transforms skipped (vanilla tree)                                                                               |
+| `DisableUIFixes` | `false`  | Skip only the CSS/compositor/eager UI payloads; wire payloads still run                                                                          |
+| `SourceMaps`     | `false`  | Write a `.map` beside each module and the comment that points at it                                                                              |
+| `Minify`         | `false`  | Trim whitespace in the emitted JavaScript                                                                                                        |
+| `StripComments`  | `false`  | Drop the preserved comments                                                                                                                      |
+| `Mangle`         | `false`  | Rename `#private` class members to short names                                                                                                   |
+| `Lean`           | none     | Comma-separated named deltas that drop runtime packages from placement                                                                           |
+| `ProductFlavor`  | none     | Active variant that scopes the store's fold rules                                                                                                |
+| `REST_WORKERS`   | adaptive | Explicit cap for the memory-aware walk/compile fan-out, clamped to CPU parallelism                                                               |
 
 ### Output Configuration ⚙️
 

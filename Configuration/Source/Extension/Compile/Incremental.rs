@@ -44,8 +44,8 @@
 //!   present tree whose directory, entry, metadata or file cannot be read
 //!   refuses the key (`None`). `Cargo.lock` remains best-effort and covers
 //!   external OXC/Rolldown version changes; the two extension compile sources
-//!   are embedded with `include_str!`. An external dependency change without
-//!   a lockfile change is not observed.
+//!   are embedded with `include_str!`. An external dependency change without a
+//!   lockfile change is not observed.
 //!
 //! Because: compiling an extension is only worth skipping when the final
 //! CommonJS tree on disk is the one the current sources and options produce;
@@ -402,9 +402,7 @@ fn Generator_Tag() -> Option<&'static str> {
 
 			let Part = |Relative:&str| -> Option<String> {
 				match Workspace.as_deref() {
-					Some(Root) => {
-						Tree_Archive::Tag(&Root.join(Relative)).ok()
-					},
+					Some(Root) => Tree_Archive::Tag(&Root.join(Relative)).ok(),
 
 					None => Some(String::from("-")),
 				}

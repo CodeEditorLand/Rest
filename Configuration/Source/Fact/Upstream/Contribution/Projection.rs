@@ -1560,13 +1560,14 @@ pub fn Write(
 
 	let Rust_Path = RustDir.join(Artifact_Name);
 
-	Hosted::File::WriteChanged::Fn(&Rust_Path, &Render_Rust(&Model))
-		.map_err(|Why| {
+	Hosted::File::WriteChanged::Fn(&Rust_Path, &Render_Rust(&Model)).map_err(
+		|Why| {
 			format!(
 				"contribution projection write {}: {Why}",
 				Rust_Path.display()
 			)
-		})?;
+		},
+	)?;
 
 	let TypeScript_Path = TypeScriptDir.join(TypeScript_Name);
 

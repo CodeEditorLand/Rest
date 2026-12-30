@@ -5,10 +5,10 @@
 //! - `Session`: the one held writer handle of a scan
 //!   (`Store::Cache::FactScan::Session::Struct`); parallel workers share it.
 //! - `Open::Fn(<Config>) -> Result<Option<Session>, String>`: opens the typed
-//!   redb cache database below `<Config.Directory>/records.redb` when the
-//!   cache is enabled and the directory is non-empty (writer when available,
-//!   else a read-only advisory session over the existing database); disabled
-//!   or empty is `Ok(None)` and creates nothing.
+//!   redb cache database below `<Config.Directory>/records.redb` when the cache
+//!   is enabled and the directory is non-empty (writer when available, else a
+//!   read-only advisory session over the existing database); disabled or empty
+//!   is `Ok(None)` and creates nothing.
 //! - `Read::Fn(<Session>, <Key>) -> Option<Record::Struct>`: reads and decodes
 //!   one record; a missing, corrupt, foreign or undecodable record is `None`.
 //! - `Write::Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the

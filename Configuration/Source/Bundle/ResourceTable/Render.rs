@@ -145,11 +145,8 @@ pub mod Runtime {
 		for Host in super::super::Collect::Hosts() {
 			let Table = super::super::Collect::From_Host(&Host);
 
-			let _ = write!(
-				Out,
-				"pub mod {} {{\n",
-				super::Constant::Module(&Host)
-			);
+			let _ =
+				write!(Out, "pub mod {} {{\n", super::Constant::Module(&Host));
 
 			for Row in &Table.Rows {
 				let Name = super::Constant::Alias(&Row.Destination)

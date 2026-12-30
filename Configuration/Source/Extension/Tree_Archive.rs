@@ -99,7 +99,7 @@ pub fn Decode(Magic:&[u8], Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
 }
 
 /// Digest of every `.rs` file under `Root`, skipping `Test`/`Tests` trees;
-/// `-` when absent or empty.
+/// `Ok("-")` when absent or empty; `Err` when a read fails.
 pub fn Tag(Root:&Path) -> Result<String, String> {
 	let mut Files = Vec::new();
 

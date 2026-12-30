@@ -28,39 +28,34 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		Hosted::Stage::Measure(|| Fn_Inner(Tree, Staging));
 
 	let Detail = match &Outcome {
-		Ok(Assets) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok(Assets) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(!Assets.is_empty())
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Changed(!Assets.is_empty()),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Bundle",
-
 		"Element/Rest/Configuration/Source/Bundle/Workbench/Assets/Copy.rs",
-
 		Measured,
-
 		Detail,
 	));
 
 	Outcome
 }
 
-fn Fn_Inner(
-	Tree:&Path,
-
-	Staging:&Path,
-) -> Result<Vec<Asset>> {
+fn Fn_Inner(Tree:&Path, Staging:&Path) -> Result<Vec<Asset>> {
 	let mut Assets:Vec<Asset> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Tree).sort_by_file_name() {
@@ -96,10 +91,9 @@ fn Fn_Inner(
 			anyhow!("asset read {}: {Cause}", Path.display())
 		})?;
 
-		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes)
-			.map_err(|Cause| {
-				anyhow!("asset write {}: {Cause}", Destination.display())
-			})?;
+		Hosted::File::WriteChangedBytes::Fn(&Destination, &Bytes).map_err(
+			|Cause| anyhow!("asset write {}: {Cause}", Destination.display()),
+		)?;
 
 		Assets.push(Asset {
 			Path:Relative.clone(),

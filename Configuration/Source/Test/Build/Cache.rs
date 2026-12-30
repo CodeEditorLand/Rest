@@ -31,10 +31,10 @@
 //! ## Limits
 //!
 //! - The cache lives in the shared cache base outside the disposable Rest
-//!   staging tree, so a clean `Rest Server` run no longer discards it. Old
-//!   keys are inert; `Store` runs the manager's guarded `Collect_Keeping` under
-//!   the shared `LAND_REACTOR_REST_CACHE` limits (4096 entries, 30-day age,
-//!   512 MiB) and the Rest build cache collection prunes the same root.
+//!   staging tree, so a clean `Rest Server` run no longer discards it. Old keys
+//!   are inert; `Store` runs the manager's guarded `Collect_Keeping` under the
+//!   shared `LAND_REACTOR_REST_CACHE` limits (4096 entries, 30-day age, 512
+//!   MiB) and the Rest build cache collection prunes the same root.
 //! - Only compiled TypeScript modules are cached; carried fixtures are copied
 //!   by `Server::Carry::Fn` / explicit fixture carry and hashed by the
 //!   artifact.
@@ -155,7 +155,7 @@ pub fn Load(Out:&str, Key:&str, Destination:&Path) -> Result<bool, String> {
 				std::path::Path::new(&Map_Target),
 				Bytes,
 			)
-				.map_err(|Cause| format!("{Map_Target}: {Cause}"))?;
+			.map_err(|Cause| format!("{Map_Target}: {Cause}"))?;
 		},
 
 		None => {

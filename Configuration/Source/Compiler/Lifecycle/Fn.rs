@@ -14,10 +14,7 @@
 impl Struct {
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Request::Compiler::Struct) -> Self {
-		Self::With_Clock(
-			Config,
-			Arc::new(Hosted::Time::System_Clock::New()),
-		)
+		Self::With_Clock(Config, Arc::new(Hosted::Time::System_Clock::New()))
 	}
 
 	/// Create a compiler with the given options and monotonic clock.
@@ -28,7 +25,9 @@ impl Struct {
 	) -> Self {
 		Self {
 			Config,
+
 			Metric:Arc::new(Mutex::new(Metric::Struct::default())),
+
 			Clock,
 		}
 	}

@@ -431,17 +431,19 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	let Detail = match &Outcome {
 		Ok(Report) => {
 			let (Cache, Why) = match Report.Reused {
-				true => (
-					Hosted::Stage::Cache_Status::Hit,
+				true => {
+					(
+						Hosted::Stage::Cache_Status::Hit,
+						Hosted::Stage::Why_Rebuilt::Current,
+					)
+				},
 
-					Hosted::Stage::Why_Rebuilt::Current,
-				),
-
-				false => (
-					Hosted::Stage::Cache_Status::Miss,
-
-					Hosted::Stage::Why_Rebuilt::Cold,
-				),
+				false => {
+					(
+						Hosted::Stage::Cache_Status::Miss,
+						Hosted::Stage::Why_Rebuilt::Cold,
+					)
+				},
 			};
 
 			Hosted::Stage::Detail::New(Cache, Why)
@@ -449,21 +451,19 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				.With_Input(Report.Digest.clone())
 		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Runtime",
-
 		"Element/Rest/Configuration/Source/Test/Stage/Runtime.rs",
-
 		Measured,
-
 		Detail,
 	));
 

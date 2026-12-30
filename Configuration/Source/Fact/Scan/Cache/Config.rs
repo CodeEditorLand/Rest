@@ -4,15 +4,15 @@
 //!
 //! - `Hosted::FactScan::Configuration::Struct` is the shared configuration
 //!   type: whether the cache is enabled, its `Directory` (holding the
-//!   Store-owned `records.redb` cache database), its byte budget (`0`
-//!   disables pruning), the collector version every key carries, the scan
-//!   thread count (`0` = the process-wide rayon pool), and the bounded commit
-//!   batch bounds (`Batch_Records`/`Batch_Bytes`, portable Hosted defaults).
+//!   Store-owned `records.redb` cache database), its byte budget (`0` disables
+//!   pruning), the collector version every key carries, the scan thread count
+//!   (`0` = the process-wide rayon pool), and the bounded commit batch bounds
+//!   (`Batch_Records`/`Batch_Bytes`, portable Hosted defaults).
 //! - `From_Env::Fn()`: resolves the gate and every override from the
 //!   environment with safe defaults: on (the typed environment accessor's
 //!   default; an explicit false value disables),
-//!   `<Hosted::Cache::Shared::Root>/fact-cache`, 512 MiB, the collector
-//!   version and the global rayon pool.
+//!   `<Hosted::Cache::Shared::Root>/fact-cache`, 512 MiB, the collector version
+//!   and the global rayon pool.
 //! - `MUST` keep the cache outside the committed tree: the default directory is
 //!   `<main-workspace>/Target/build-reactor/fact-cache` shared by every
 //!   worktree and agent of the checkout (or `$CARGO_TARGET_DIR/fact-cache`),

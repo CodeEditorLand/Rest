@@ -5,10 +5,10 @@
 //!
 //! - A corrupt contribution record is a miss: the file is recomputed, the
 //!   record is healed, and the outcome equals the uncached baseline.
-//! - A record for another file written under a key is rejected by identity:
-//!   the file is recomputed and the outcome is unchanged.
-//! - A corrupt symbol record is recomputed in the symbol pre-pass; the
-//!   rebuilt table has the same digest, so contributions stay hits.
+//! - A record for another file written under a key is rejected by identity: the
+//!   file is recomputed and the outcome is unchanged.
+//! - A corrupt symbol record is recomputed in the symbol pre-pass; the rebuilt
+//!   table has the same digest, so contributions stay hits.
 //! - A foreign file in the cache directory is ignored by the scan.
 //! - Pruning to a tiny budget removes every record; the next run recomputes all
 //!   files and still produces the baseline.
@@ -135,7 +135,8 @@ pub fn Fn() {
 
 	// 4. A foreign temporary file in the cache directory is ignored by the
 	// scan and untouched by the Store-owned prune/clear.
-	let Foreign = Scratch.Cache.join("records").join("zz").join("abandoned.tmp");
+	let Foreign =
+		Scratch.Cache.join("records").join("zz").join("abandoned.tmp");
 
 	std::fs::create_dir_all(Foreign.parent().expect("foreign parent"))
 		.expect("create foreign directory");

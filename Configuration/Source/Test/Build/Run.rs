@@ -43,8 +43,8 @@
 //!   It returns the typed `Summary`; it never executes a test.
 //! - `Fn_With(..., <Selected>)`: the same program with an explicit root
 //!   selection, for tests and callers that already resolved the selector.
-//! - `MUST` write only below `<Target>` (`<Target>/<Out_Directory>`, `<Target>/src`,
-//!   `<Target>/test-runtime`, `<Target>/test-runtime.json`,
+//! - `MUST` write only below `<Target>` (`<Target>/<Out_Directory>`,
+//!   `<Target>/src`, `<Target>/test-runtime`, `<Target>/test-runtime.json`,
 //!   `<Target>/extensions/<extension>/out/...`,
 //!   `<Target>/extensions/vscode-api-tests/...`, `<Target>/test/**`) so
 //!   `Server::Run::Fn` publishes the tree only through `Staging::Swap::Fn`.

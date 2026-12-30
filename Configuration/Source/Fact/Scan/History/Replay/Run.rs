@@ -12,9 +12,9 @@
 //!   per revision, read back and validated by
 //!   `CLI::Run::Inspect::History::Read::Fn`; `Cursor` is the external resume
 //!   document (default `<Out>.cursor`) owned by `Contract::Cursor::Struct`.
-//! - `MUST` read a missing cursor as "start from the first revision" and
-//!   refuse an unreadable, malformed, empty-field or foreign-field cursor, or
-//!   one whose `Rev` is not in `<Path>`'s history, with `Err` (mechanism:
+//! - `MUST` read a missing cursor as "start from the first revision" and refuse
+//!   an unreadable, malformed, empty-field or foreign-field cursor, or one
+//!   whose `Rev` is not in `<Path>`'s history, with `Err` (mechanism:
 //!   `Contract::Cursor::Validate` plus the history membership check), so a bad
 //!   cursor never silently replays duplicates or nothing.
 //! - `MUST` append the receipt line before rewriting the cursor through
@@ -24,8 +24,8 @@
 //!   ordered append, then atomic `WriteChanged`).
 //! - `Out`/`Cursor` stay the validated external JSON contract rather than
 //!   `Store::Derived` or `Hosted::Cache::Manager` entries because the CLI
-//!   exposes both paths as user-chosen artifacts: the report is read by
-//!   callers and the cursor is one resume record, not a keyed cache.
+//!   exposes both paths as user-chosen artifacts: the report is read by callers
+//!   and the cursor is one resume record, not a keyed cache.
 //! - Refuses a git, JSON or file write failure with `Err` (mechanism:
 //!   `Result`/`?`).
 //!
@@ -34,10 +34,10 @@
 //! - Replays one file at a time; a multi-file replay is a caller loop.
 //! - A memo hit still rewrites the receipt line and the cursor for the new
 //!   revision.
-//! - The receipt append and cursor rewrite are two files, not one
-//!   transaction: a crash between them leaves the receipt line ahead of the
-//!   cursor, so the next run appends that revision again (at-least-once
-//!   receipt lines; the cursor never skips a revision).
+//! - The receipt append and cursor rewrite are two files, not one transaction:
+//!   a crash between them leaves the receipt line ahead of the cursor, so the
+//!   next run appends that revision again (at-least-once receipt lines; the
+//!   cursor never skips a revision).
 
 /// Replay every revision of `Path` (resuming after the cursor's last `Rev`),
 /// memoised by blob SHA-256; appends one JSON receipt per revision to `Out`
@@ -114,10 +114,7 @@ pub fn Fn(
 
 	for Each in Revisions {
 		if !Started {
-			if Resumed
-				.as_ref()
-				.is_some_and(|Record| Record.Rev == Each.Rev)
-			{
+			if Resumed.as_ref().is_some_and(|Record| Record.Rev == Each.Rev) {
 				Started = true;
 			}
 
@@ -173,7 +170,7 @@ pub fn Fn(
 			R!((serde_json::to_string(&Record)) |> Context("cursor json"))?;
 
 		Hosted::File::WriteChanged::Fn(Cursor, &Record_Text)
-		.map_err(|Each| format!("cursor write: {Each}"))?;
+			.map_err(|Each| format!("cursor write: {Each}"))?;
 
 		Receipts.push(Receipt);
 	}

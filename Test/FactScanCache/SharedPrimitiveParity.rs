@@ -51,12 +51,11 @@ pub fn Fn() {
 		LibraryRest::Fact::Scan::Partial::Struct::default(),
 	);
 
-	let Contribution_Bytes =
-		Cache::Record::Codec::Encode(&Record.Data).expect("contribution encodes");
+	let Contribution_Bytes = Cache::Record::Codec::Encode(&Record.Data)
+		.expect("contribution encodes");
 
-	let Contribution_Back =
-		Cache::Record::Codec::Decode(&Contribution_Bytes)
-			.expect("contribution decodes");
+	let Contribution_Back = Cache::Record::Codec::Decode(&Contribution_Bytes)
+		.expect("contribution decodes");
 
 	let Cache::Record::Data::Contribution(Payload) = Contribution_Back else {
 		panic!("contribution payload keeps its shape");
@@ -65,8 +64,10 @@ pub fn Fn() {
 	assert_eq!(Payload.Module, "");
 
 	assert_eq!(
-		Cache::Record::Codec::Encode(&Cache::Record::Data::Contribution(Payload))
-			.expect("contribution re-encodes"),
+		Cache::Record::Codec::Encode(&Cache::Record::Data::Contribution(
+			Payload
+		))
+		.expect("contribution re-encodes"),
 		Contribution_Bytes
 	);
 
@@ -79,11 +80,11 @@ pub fn Fn() {
 		vec![(String::from("B"), String::from("b"))],
 	);
 
-	let Symbol_Bytes =
-		Cache::Record::Codec::Encode(&Symbol_Record.Data).expect("symbols encode");
+	let Symbol_Bytes = Cache::Record::Codec::Encode(&Symbol_Record.Data)
+		.expect("symbols encode");
 
-	let Symbol_Back = Cache::Record::Codec::Decode(&Symbol_Bytes)
-		.expect("symbols decode");
+	let Symbol_Back =
+		Cache::Record::Codec::Decode(&Symbol_Bytes).expect("symbols decode");
 
 	let Cache::Record::Data::Symbols { Enums, Consts } = Symbol_Back else {
 		panic!("symbols payload keeps its shape");

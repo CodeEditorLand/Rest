@@ -111,7 +111,8 @@ impl Scratch {
 
 			Max_Bytes:0,
 
-			Batch_Records:Hosted::FactScan::Configuration::Default_Batch_Records,
+			Batch_Records:
+				Hosted::FactScan::Configuration::Default_Batch_Records,
 
 			Batch_Bytes:Hosted::FactScan::Configuration::Default_Batch_Bytes,
 
@@ -253,7 +254,9 @@ pub fn Artifact_Count(Scratch:&Scratch) -> usize {
 }
 
 /// Open the scratch cache session with the test configuration.
-pub fn Open_Session(Scratch:&Scratch) -> Store::Cache::FactScan::Session::Struct {
+pub fn Open_Session(
+	Scratch:&Scratch,
+) -> Store::Cache::FactScan::Session::Struct {
 	Store::Cache::FactScan::Session::Open(&Scratch.Config(true))
 		.expect("open cache database")
 }
@@ -272,7 +275,8 @@ pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
 			continue;
 		}
 
-		let Is_Symbols = matches!(Record.Data, Cache::Record::Data::Symbols { .. });
+		let Is_Symbols =
+			matches!(Record.Data, Cache::Record::Data::Symbols { .. });
 
 		if Is_Symbols == Symbols {
 			return Key;

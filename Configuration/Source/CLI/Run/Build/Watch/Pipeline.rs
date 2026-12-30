@@ -14,9 +14,9 @@
 //!   `Element/Rest/Configuration/Source` and for `Element/Rest/Cargo.toml` or
 //!   `Element/Rest/Configuration/Build.rs`, `Rust` under `Element/Mountain`
 //!   with the `Target`, `node_modules`, `Documentation`,
-//!   `Configuration/Generated` (covering its `Surface` and `Rest` trees) subtree
-//!   ignored by slash-normalised path, else the workspace package whose turbo
-//!   inputs contain it); `None` when nothing owns it.
+//!   `Configuration/Generated` (covering its `Surface` and `Rest` trees)
+//!   subtree ignored by slash-normalised path, else the workspace package whose
+//!   turbo inputs contain it); `None` when nothing owns it.
 //! - When `TauriDev` is set to a true value, Mountain Rust paths classify as
 //!   `None`: Tauri's own dev watcher rebuilds and restarts the app, so Rest's
 //!   live loop must not hold the Cargo build lock or race that rebuild.

@@ -26,7 +26,6 @@
 pub fn Fn() -> usize {
 	Hosted::Execution::Worker::Resolve_Environment(
 		Hosted::Execution::Worker::Workload::Compiler,
-
 		Hosted::Environment::Typed::ReadLandTestJobs(),
 	)
 }
@@ -35,9 +34,7 @@ pub fn Fn() -> usize {
 pub fn Fn_From(Raw:Option<&str>) -> usize {
 	Hosted::Execution::Worker::Resolve_Raw(
 		Hosted::Execution::Worker::Workload::Compiler,
-
 		Hosted::Execution::Worker::Resources::Read(),
-
 		Raw,
 	)
 }

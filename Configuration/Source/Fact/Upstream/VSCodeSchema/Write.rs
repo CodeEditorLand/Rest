@@ -622,7 +622,11 @@ fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
 
 /// Append one string array declaration.
 fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
-	let _ = write!(Out, "/// Packed vscode API column {Name}.\nconst {}:&[&'static str] = &[\n", Name);
+	let _ = write!(
+		Out,
+		"/// Packed vscode API column {Name}.\nconst {}:&[&'static str] = &[\n",
+		Name
+	);
 
 	for Value in Values {
 		let _ = write!(Out, "\t{},\n", Literal(Value));
@@ -633,7 +637,10 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
 
 /// Append one `u16` column declaration, sixteen values per line.
 fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-	let _ = write!(Out, "/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n");
+	let _ = write!(
+		Out,
+		"/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n"
+	);
 
 	for Chunk in Values.chunks(16) {
 		let _ = write!(Out, "\t");
@@ -654,7 +661,10 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 
 /// Append one `u8` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	let _ = write!(Out, "/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n");
+	let _ = write!(
+		Out,
+		"/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n"
+	);
 
 	for Chunk in Values.chunks(16) {
 		let _ = write!(Out, "\t");
@@ -716,22 +726,39 @@ pub struct Row {\n\
 	);
 
 	let mut Pool:Vec<&str> = Vec::new();
+
 	let mut ID_Column:Vec<u16> = Vec::new();
+
 	let mut Key_Column:Vec<u16> = Vec::new();
+
 	let mut Signature_Column:Vec<u16> = Vec::new();
+
 	let mut Method_Column:Vec<u16> = Vec::new();
+
 	let mut Owner_Column:Vec<u16> = Vec::new();
+
 	let mut Plane_Pool:Vec<&str> = Vec::new();
+
 	let mut Plane_Column:Vec<u8> = Vec::new();
+
 	let mut Mechanism_Pool:Vec<&str> = Vec::new();
+
 	let mut Mechanism_Column:Vec<u8> = Vec::new();
+
 	let mut Provider_Pool:Vec<&str> = Vec::new();
+
 	let mut Provider_Column:Vec<u8> = Vec::new();
+
 	let mut Source_Pool:Vec<&str> = Vec::new();
+
 	let mut Source_Column:Vec<u8> = Vec::new();
+
 	let mut Status_Pool:Vec<&str> = Vec::new();
+
 	let mut Status_Column:Vec<u8> = Vec::new();
+
 	let mut Derivation_Pool:Vec<&str> = Vec::new();
+
 	let mut Derivation_Column:Vec<u8> = Vec::new();
 
 	for Each in &Sorted {
@@ -747,7 +774,8 @@ pub struct Row {\n\
 
 		Plane_Column.push(Byte_Intern(&mut Plane_Pool, &Each.Plane));
 
-		Mechanism_Column.push(Byte_Intern(&mut Mechanism_Pool, &Each.Mechanism));
+		Mechanism_Column
+			.push(Byte_Intern(&mut Mechanism_Pool, &Each.Mechanism));
 
 		Provider_Column.push(Byte_Intern(&mut Provider_Pool, &Each.Provider));
 
@@ -755,7 +783,8 @@ pub struct Row {\n\
 
 		Status_Column.push(Byte_Intern(&mut Status_Pool, &Each.Status));
 
-		Derivation_Column.push(Byte_Intern(&mut Derivation_Pool, &Each.Derivation));
+		Derivation_Column
+			.push(Byte_Intern(&mut Derivation_Pool, &Each.Derivation));
 	}
 
 	Push_Strings(&mut Out, "STRINGS", &Pool);
@@ -798,9 +827,14 @@ pub struct Row {\n\
 
 	let Count = Sorted.len();
 
-	let _ = write!(Out, "const fn Build_Rows() -> [Row; {}] {{\n\tlet mut Rows:[Row; {}] = [Row {{\n\t\tID:\"\",\n\t\tPlane:\"\",\n\t\tMechanism:\"\",\n\t\tKey:\"\",\n\t\tMethod:\"\",\n\t\tSignature:\"\",\n\t\tOwner:\"\",\n\t\tProvider:\"\",\n\t\tSource:\"\",\n\t\tStatus:\"\",\n\t\tDerivation:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Row {{\n\t\t\tID:Text(STRINGS, ROW_ID, Index),\n\t\t\tPlane:PLANE_STRINGS[PLANE[Index] as usize],\n\t\t\tMechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],\n\t\t\tKey:Text(STRINGS, ROW_KEY, Index),\n\t\t\tMethod:Text(STRINGS, ROW_METHOD, Index),\n\t\t\tSignature:Text(STRINGS, ROW_SIGNATURE, Index),\n\t\t\tOwner:Text(STRINGS, ROW_OWNER, Index),\n\t\t\tProvider:PROVIDER_STRINGS[PROVIDER[Index] as usize],\n\t\t\tSource:SOURCE_STRINGS[SOURCE[Index] as usize],\n\t\t\tStatus:STATUS_STRINGS[STATUS[Index] as usize],\n\t\t\tDerivation:DERIVATION_STRINGS[DERIVATION[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n", Count, Count, Count, Count);
+	let _ = write!(
+		Out,
+		"const fn Build_Rows() -> [Row; {}] {{\n\tlet mut Rows:[Row; {}] = [Row {{\n\t\tID:\"\",\n\t\tPlane:\"\",\n\t\tMechanism:\"\",\n\t\tKey:\"\",\n\t\tMethod:\"\",\n\t\tSignature:\"\",\n\t\tOwner:\"\",\n\t\tProvider:\"\",\n\t\tSource:\"\",\n\t\tStatus:\"\",\n\t\tDerivation:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Row {{\n\t\t\tID:Text(STRINGS, ROW_ID, Index),\n\t\t\tPlane:PLANE_STRINGS[PLANE[Index] as usize],\n\t\t\tMechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],\n\t\t\tKey:Text(STRINGS, ROW_KEY, Index),\n\t\t\tMethod:Text(STRINGS, ROW_METHOD, Index),\n\t\t\tSignature:Text(STRINGS, ROW_SIGNATURE, Index),\n\t\t\tOwner:Text(STRINGS, ROW_OWNER, Index),\n\t\t\tProvider:PROVIDER_STRINGS[PROVIDER[Index] as usize],\n\t\t\tSource:SOURCE_STRINGS[SOURCE[Index] as usize],\n\t\t\tStatus:STATUS_STRINGS[STATUS[Index] as usize],\n\t\t\tDerivation:DERIVATION_STRINGS[DERIVATION[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
+		Count, Count, Count, Count
+	);
 
 	Out.push_str("/// Every declared `vscode.d.ts` API signature row, in store key order.\npub const Rows:&[Row] = &Build_Rows();\n");
+
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
 		&Out,
@@ -851,6 +885,4 @@ pub const Surface:&[Entry] = &[\n",
 	Ok(())
 }
 
-use std::fmt::Write as _;
-
-use std::{collections::BTreeMap, path::Path};
+use std::{collections::BTreeMap, fmt::Write as _, path::Path};

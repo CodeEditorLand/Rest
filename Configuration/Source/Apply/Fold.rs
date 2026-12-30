@@ -41,11 +41,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 					Ok(false) => Report.Unchanged += 1,
 
 					Err(Cause) => {
-						Report.Refused.push(Refusal {
-							Module,
-
-							Reason:Cause,
-						})
+						Report.Refused.push(Refusal { Module, Reason:Cause })
 					},
 				}
 			},

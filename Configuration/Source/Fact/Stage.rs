@@ -4,24 +4,23 @@
 //!
 //! - `Begin(<Final>, <Store>) -> Result<Stage, String>`: takes the fact
 //!   generation lock (`<Final>/.fact.lock`) through the shared
-//!   `Hosted::FactScan::Lock::Exclusive::Fn` owner and creates a unique
-//!   staging directory beside the final tree (`<Final>/.staging-<pid>-<nanos>`).
-//!   A second generation waits for the lock (bounded wait); a lock whose
-//!   recorded PID is no longer alive is taken over immediately, and a lock
-//!   older than one hour is the fallback for unparseable/foreign locks. After
-//!   taking the lock it removes abandoned `.staging-<pid>-<nanos>` directories
-//!   whose recorded PID is not alive, leaving live owners and foreign names
+//!   `Hosted::FactScan::Lock::Exclusive::Fn` owner and creates a unique staging
+//!   directory beside the final tree (`<Final>/.staging-<pid>-<nanos>`). A
+//!   second generation waits for the lock (bounded wait); a lock whose recorded
+//!   PID is no longer alive is taken over immediately, and a lock older than
+//!   one hour is the fallback for unparseable/foreign locks. After taking the
+//!   lock it removes abandoned `.staging-<pid>-<nanos>` directories whose
+//!   recorded PID is not alive, leaving live owners and foreign names
 //!   untouched.
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
 //!   (`Fact::Manifest::Commit_From`), writes any staged table whose bytes
-//!   differ into the final directory through `Hosted::File::WriteChanged`
-//!   (the fact pass stages no JSON table, so this is normally empty), and
-//!   publishes the snapshot as the typed `Store::Upstream::FactSnapshot`
-//!   metadata row LAST as the commit marker. On any error the snapshot row is
-//!   not written; the next freshness check reports the missing snapshot and
-//!   regenerates.
+//!   differ into the final directory through `Hosted::File::WriteChanged` (the
+//!   fact pass stages no JSON table, so this is normally empty), and publishes
+//!   the snapshot as the typed `Store::Upstream::FactSnapshot` metadata row
+//!   LAST as the commit marker. On any error the snapshot row is not written;
+//!   the next freshness check reports the missing snapshot and regenerates.
 //! - `Drop`: removes the staging directory and releases the lock when the stage
 //!   was not committed; a failed generation therefore leaves the final fact
 //!   tree untouched.
@@ -198,10 +197,7 @@ impl Stage {
 					format!("fact table {Name} is not UTF-8: {Why}")
 				})?;
 
-			Hosted::File::WriteChanged::Fn(
-				&self.Final.join(Name),
-				&Text,
-			)?;
+			Hosted::File::WriteChanged::Fn(&self.Final.join(Name), &Text)?;
 		}
 
 		// The commit marker: the typed snapshot row is written only after every

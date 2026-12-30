@@ -302,6 +302,8 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	Ok(())
 }
 
+use std::path::PathBuf;
+
 use rolldown::{
 	Bundler,
 	BundlerOptions,
@@ -312,8 +314,6 @@ use rolldown::{
 	ResolveOptions,
 	TreeshakeOptions,
 };
-
-use std::path::PathBuf;
 
 use super::{
 	Cache,

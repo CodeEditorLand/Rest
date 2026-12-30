@@ -119,14 +119,16 @@ pub fn Fn() {
 		.expect("the generated effect claims module is present");
 
 	assert!(
-		GeneratedText.contains("    (\"Clipboard\", \"Clipboard.Read\", \"Exact\"),")
-			&& GeneratedText.contains("    (\"Clipboard\", \"readText\", \"Exact\"),")
+		GeneratedText
+			.contains("    (\"Clipboard\", \"Clipboard.Read\", \"Exact\"),")
 			&& GeneratedText
-				.contains("const EXACT_METHODS: &[&'static str] = &Build_Exact();")
+				.contains("    (\"Clipboard\", \"readText\", \"Exact\"),")
+			&& GeneratedText.contains(
+				"const EXACT_METHODS: &[&'static str] = &Build_Exact();"
+			)
 			&& GeneratedText.contains(
 				"pub fn Claims(Domain: &str) -> &'static [&'static str] {"
 			),
-
 		"the generated Claims table derives Clipboard's methods from Rows"
 	);
 

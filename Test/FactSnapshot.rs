@@ -261,8 +261,7 @@ fn Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging() {
 
 	let Seeded = format!("pid={Dead} at=0\n");
 
-	std::fs::write(Final.join(".fact.lock"), &Seeded)
-		.expect("seed dead lock");
+	std::fs::write(Final.join(".fact.lock"), &Seeded).expect("seed dead lock");
 
 	let Dead_Staging = Final.join(format!(".staging-{Dead}-1"));
 
@@ -279,8 +278,7 @@ fn Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging() {
 
 	let Foreign_Staging = Final.join(".staging-foreign-1");
 
-	std::fs::create_dir_all(&Foreign_Staging)
-		.expect("seed foreign staging");
+	std::fs::create_dir_all(&Foreign_Staging).expect("seed foreign staging");
 
 	let Stage = LibraryRest::Fact::Stage::Begin(&Final, &Store_Path)
 		.expect("dead lock is taken over");
@@ -316,10 +314,7 @@ fn Stage_Takes_Over_Dead_Lock_And_Cleans_Dead_PID_Staging() {
 
 	assert!(!Staging.exists(), "own staging directory must be removed");
 
-	assert!(
-		!Final.join(".fact.lock").exists(),
-		"lock must be released"
-	);
+	assert!(!Final.join(".fact.lock").exists(), "lock must be released");
 
 	let _ = Live_Process.kill();
 

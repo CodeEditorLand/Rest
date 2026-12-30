@@ -37,28 +37,27 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		Hosted::Stage::Measure(|| Fn_Inner(From, To, Exclusions));
 
 	let Detail = match &Outcome {
-		Ok(Carried) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok(Carried) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(*Carried > 0)
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Changed(*Carried > 0),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Carry",
-
 		"Element/Rest/Configuration/Source/Server/Carry.rs",
-
 		Measured,
-
 		Detail,
 	));
 

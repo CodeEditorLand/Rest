@@ -43,10 +43,9 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		std::process::id()
 	));
 
-	Hosted::File::WriteAtomic::Fn(&Temp, &Rewritten)
-		.map_err(|Cause| {
-			anyhow!("entry temp write {}: {Cause}", Temp.display())
-		})?;
+	Hosted::File::WriteAtomic::Fn(&Temp, &Rewritten).map_err(|Cause| {
+		anyhow!("entry temp write {}: {Cause}", Temp.display())
+	})?;
 
 	Ok((Temp.clone(), Some(Temp)))
 }

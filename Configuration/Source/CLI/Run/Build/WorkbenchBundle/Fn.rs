@@ -24,7 +24,9 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 	let Request_Path = Options
 		.Request
 		.clone()
-		.or_else(|| Hosted::Environment::Read::String("LAND_REST_BUNDLE_REQUEST"))
+		.or_else(|| {
+			Hosted::Environment::Read::String("LAND_REST_BUNDLE_REQUEST")
+		})
 		.filter(|Each| !Each.is_empty())
 		.ok_or_else(|| {
 			anyhow::anyhow!(

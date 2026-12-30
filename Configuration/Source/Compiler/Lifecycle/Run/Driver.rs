@@ -68,7 +68,9 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 								(
 									Index,
 									tokio::task::spawn_blocking(move || {
-										One::Fn(&Compiler, &File, &Root, &Output)
+										One::Fn(
+											&Compiler, &File, &Root, &Output,
+										)
 									})
 									.await
 									.unwrap_or_else(|Cause| {
@@ -114,7 +116,6 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	let Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
-
 		Hosted::Stage::Why_Rebuilt::Always_Run,
 	)
 	.With_Changed(Count > 0)
@@ -122,11 +123,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Compiler",
-
 		"Element/Rest/Configuration/Source/Compiler/Lifecycle/Run/Driver.rs",
-
 		Measured,
-
 		Detail,
 	));
 

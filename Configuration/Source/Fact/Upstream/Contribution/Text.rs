@@ -212,10 +212,9 @@ pub fn Top_Keys(
 
 	let Bytes = Text.as_bytes();
 
-	let Type_Pattern = Hosted::Regex::Cache::Fn(
-		r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#,
-	)
-	.ok();
+	let Type_Pattern =
+		Hosted::Regex::Cache::Fn(r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#)
+			.ok();
 
 	let mut Out:Vec<(String, usize, String)> = Vec::new();
 

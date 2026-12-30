@@ -24,4 +24,4 @@ impl Runner {
 	}
 }
 
-use super::Runner;
+use super::super::Runner;

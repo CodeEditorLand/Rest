@@ -36,9 +36,7 @@ fn Archive_Round_Trips_And_Rejects_Corruption() {
 
 	let Outputs:Vec<(String, String)> = Files
 		.iter()
-		.map(|(Relative, Bytes)| {
-			(Relative.clone(), Rest_Cache::Digest(Bytes))
-		})
+		.map(|(Relative, Bytes)| (Relative.clone(), Rest_Cache::Digest(Bytes)))
 		.collect();
 
 	let Dependencies = vec![(
@@ -97,34 +95,23 @@ fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
 
 	assert_eq!(Identity_One, Identity_Two);
 
-	assert_ne!(
-		Identity_One,
-		Identity(&Base, &CWD, "Other", Some("Main.js"))
-	);
+	assert_ne!(Identity_One, Identity(&Base, &CWD, "Other", Some("Main.js")));
 
 	let mut Changed = Options::Fn(Entry, Out);
 
-	Changed.Define =
-		vec![(String::from("__DEV__"), String::from("true"))];
+	Changed.Define = vec![(String::from("__DEV__"), String::from("true"))];
 
 	let Defined = Base_Identity(&Changed).expect("defined identity");
 
 	assert_ne!(Base, Defined);
 
-	Changed.Define =
-		vec![(String::from("__DEV__"), String::from("false"))];
+	Changed.Define = vec![(String::from("__DEV__"), String::from("false"))];
 
-	assert_ne!(
-		Base_Identity(&Changed).expect("changed identity"),
-		Defined
-	);
+	assert_ne!(Base_Identity(&Changed).expect("changed identity"), Defined);
 
 	Changed.Minify = true;
 
-	assert_ne!(
-		Base_Identity(&Changed).expect("minified identity"),
-		Defined
-	);
+	assert_ne!(Base_Identity(&Changed).expect("minified identity"), Defined);
 }
 
 #[test]
@@ -149,10 +136,7 @@ fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
 
 	let Session_One = Session::With(F.Context.clone(), &Identity, &F.Out);
 
-	assert!(matches!(
-		Session_One.Begin(),
-		Decision::Rebuild(Reason::Missing)
-	));
+	assert!(matches!(Session_One.Begin(), Decision::Rebuild(Reason::Missing)));
 
 	std::fs::write(F.Out.join("Main.js"), b"const A = 1;").expect("output");
 
@@ -187,6 +171,7 @@ fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
 
 	assert!(matches!(
 		Session_Four.Begin(),
+
 		Decision::Rebuild(Reason::Source_Changed(Path))
 			if Path == Source.to_string_lossy().to_string()
 	));
