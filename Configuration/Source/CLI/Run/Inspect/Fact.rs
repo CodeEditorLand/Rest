@@ -46,7 +46,9 @@
 //!   preserved for the derivations that run. The typed side-pass cache summary
 //!   (`hits/misses/derived/published/pruned`) is recorded for
 //!   `Maintain::Performance::Metrics` and printed as `side_pass_cache	...`;
-//!   store shard migration/compaction that preserves table rows keeps hits,
+//!   a whole-stage Fact cache hit records and prints the zero summary because
+//!   no side-pass probe ran; store shard migration/compaction that preserves
+//!   table rows keeps hits,
 //!   row or shard-schema changes invalidate through output digests and
 //!   `Configuration_Digest`, and `SidePassCache::Invalidate` is the explicit
 //!   hook.
