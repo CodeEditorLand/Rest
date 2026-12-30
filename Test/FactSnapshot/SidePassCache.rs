@@ -37,6 +37,22 @@
 //! - `SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters`: `Summary::Line`,
 //!   the process-local `Counters` holder and `Hosted::Cache::Metrics::Shared`
 //!   hit/miss/write/pruned counters reflect probe/record/prune decisions.
+//! - `SidePass_Cache_Record_Stage_Hit_Emits_Zero_Summary`: a whole-stage Fact
+//!   cache hit records a fresh zero summary instead of retaining a stale one.
+//! - `SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers`:
+//!   stale generator/configuration identities miss with
+//!   `Generator_Changed`/`Configuration_Changed` and prune evicts them.
+//! - `SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces`:
+//!   re-recording different surfaces sweeps the replaced object, prune sweeps
+//!   standalone orphan objects, and foreign namespace markers/objects and
+//!   colliding foreign names survive prune, kind invalidation and full
+//!   invalidation.
+//! - `SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction`:
+//!   sharded fact-cache legacy migration, prune and compaction leave the
+//!   side-pass marker, entries and stage-cache root untouched.
+//! - `SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit`: unsealed-store
+//!   shard migration, shard manifest tamper/reseal and `Seal::All` preserve the
+//!   side-pass hit because the marker verifies family tables, not manifests.
 //! - `MUST` use temporary directories only; no repository store or cache is
 //!   touched.
 
@@ -145,6 +161,32 @@ fn Extension_Row() -> Store::Interface::Extension::Type {
 		Dependencies:Vec::new(),
 
 		Derivation:String::from("rest:extension-catalog"),
+	}
+}
+
+fn Surface_Row() -> Store::Inventory::Surface::Type {
+	Store::Inventory::Surface::Type {
+		ID:String::from("RendererMain/registerChannel/surface.demo"),
+
+		Plane:String::from("RendererMain"),
+
+		Mechanism:String::from("registerChannel"),
+
+		Key:String::from("surface.demo"),
+
+		Method:String::new(),
+
+		Signature:String::new(),
+
+		Owner:String::from("test"),
+
+		Provider:String::from("Native"),
+
+		Source:String::from("test:1"),
+
+		Status:String::from("Derived"),
+
+		Derivation:String::from("test"),
 	}
 }
 
