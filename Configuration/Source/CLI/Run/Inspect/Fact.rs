@@ -244,12 +244,12 @@ pub fn Fn() -> anyhow::Result<()> {
 		// One typed configuration model projected from the same fact: keys,
 		// types, defaults, scopes, descriptions and enums with a provenance
 		// header and drift/exhaustiveness findings. `Write` refuses any error
-		// finding, writes the typed Rust projection only when the bytes
-		// changed, and publishes the same rows into the shared redb derived
-		// store (`Kind::ConfigurationModel`) in the same stage. No JSON
-		// artifact is emitted for this model.
+		// finding, writes the typed Rust projection into Mountain's generated
+		// tree only when the bytes changed, and publishes the same rows into the
+		// shared redb derived store (`Kind::ConfigurationModel`) in the same
+		// stage. No JSON artifact is emitted for this model.
 		crate::Fact::Upstream::Contribution::ConfigurationModel::Write(
-			std::path::Path::new("Configuration/Generated"),
+			std::path::Path::new("../Mountain/Configuration/Generated"),
 			std::path::Path::new(&Store),
 			&Stored,
 		)?;
@@ -257,10 +257,11 @@ pub fn Fn() -> anyhow::Result<()> {
 		// One typed contribution registry from the same contribution fact plus
 		// the typed command, menu, keybinding and route rows already in the
 		// knowledge store. It emits the Rust registry consumed by Mountain's
-		// command module and the TypeScript registry for Sky,
-		// write-if-changed, with a drift check that re-derives both.
+		// command module into Mountain's generated tree and the TypeScript
+		// registry for Sky, write-if-changed, with a drift check that re-derives
+		// both.
 		crate::Fact::Upstream::Contribution::Projection::Write(
-			std::path::Path::new("Configuration/Generated"),
+			std::path::Path::new("../Mountain/Configuration/Generated"),
 			std::path::Path::new("../Sky/Source/Generated"),
 			std::path::Path::new(&Store),
 			&Stored,

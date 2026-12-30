@@ -28,8 +28,8 @@
 //!   `ConfigurationModel` table in the shared redb derived-knowledge store
 //!   through `Store::Derived::Publish::Fn`.
 //! - `Write(&Path, &Path, &Value) -> Result<usize, String>`: writes
-//!   `ConfigurationModel.rs` into the generated configuration directory when
-//!   its bytes changed and publishes the typed rows into the shared
+//!   `ConfigurationModel.rs` into Mountain's generated configuration directory
+//!   when its bytes changed and publishes the typed rows into the shared
 //!   `Target/Knowledge.redb` store in the same `Rest Inspect Fact` stage;
 //!   returns 1. No JSON artifact is emitted for this model.
 //! - `Check(&Value, &str) -> Result<(), String>`: re-derives the model from the
@@ -49,9 +49,9 @@
 /// Schema tag of the generated Rust configuration model.
 pub const Schema:&str = "Land.ConfigurationModel/1";
 
-/// Repository-relative path of the generated Rust artifact, relative to the
-/// Rest configuration root.
-pub const Artifact_Path:&str = "Configuration/Generated/ConfigurationModel.rs";
+/// Repository-relative path of the generated Rust artifact.
+pub const Artifact_Path:&str =
+	"Element/Mountain/Configuration/Generated/ConfigurationModel.rs";
 
 /// Repository-relative path of the shared knowledge store whose typed
 /// `Store::Upstream::Contribution*` rows the model reads.
@@ -1368,9 +1368,6 @@ mod Tests {
 		assert!(!Own.contains(concat!("ConfigurationModel", ".json")));
 	}
 }
-
-#[path = "../../../../Generated/ConfigurationModel.rs"]
-pub mod Table;
 
 use std::{
 	collections::{BTreeMap, BTreeSet},

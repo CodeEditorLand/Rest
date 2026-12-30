@@ -59,7 +59,7 @@
 /// Schema tag of the generated contribution registry.
 pub const Schema:&str = "Land.ContributionRegistry/1";
 
-/// Generated Rust file name inside the Rest generated configuration directory.
+/// Generated Rust file name inside Mountain's generated configuration directory.
 pub const Artifact_Name:&str = "ContributionRegistry.rs";
 
 /// Generated TypeScript file name inside Sky's generated source directory.
@@ -67,7 +67,7 @@ pub const TypeScript_Name:&str = "ContributionRegistry.ts";
 
 /// Repository-relative path of the generated Rust projection.
 pub const Rust_Artifact_Path:&str =
-	"Element/Rest/Configuration/Generated/ContributionRegistry.rs";
+	"Element/Mountain/Configuration/Generated/ContributionRegistry.rs";
 
 /// Repository-relative path of the generated TypeScript projection.
 pub const TypeScript_Artifact_Path:&str =
