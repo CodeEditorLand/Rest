@@ -1019,7 +1019,7 @@ pub fn Render(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"/// Finds one configuration property row by exact key.\npub fn Find(Key:&str) -> Option<&'static Property> {{\n\tPROPERTIES.binary_search_by(|Row| Row.Key.cmp(Key)).ok().map(|Index| &PROPERTIES[Index])\n}}\n\n/// Finds one configuration property row by resolved upstream symbol.\npub fn Find_By_Symbol(Symbol:&str) -> Option<&'static Property> {{\n\tif Symbol.is_empty() {{\n\t\treturn None;\n\t}}\n\n\tlet mut Found:Option<&'static Property> = None;\n\n\tlet mut Index = 0usize;\n\n\twhile Index < PROPERTIES.len() {{\n\t\tlet Row = &PROPERTIES[Index];\n\n\t\tif Row.Symbol == Symbol {{\n\t\t\tmatch Found {{\n\t\t\t\tSome(Existing) if Existing.Key != Row.Key => return None,\n\n\t\t\t\t_ => Found = Some(Row),\n\t\t\t}}\n\t\t}}\n\n\t\tIndex += 1;\n\t}}\n\n\tFound\n}}\n\n/// Typed projection of \`Fact::Upstream::Compatibility::Decision\` for an upstream setting symbol.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Setting_Decision {{\n\t/// The selected upstream version declares the setting; value is the derived key.\n\tSupported(&'static str),\n\n\t/// The selected upstream version lacks or renames the symbol; callers skip injection.\n\tUnsupported(&'static str),\n}}\n\n/// Resolves an upstream configuration-setting symbol against this generated model.\npub fn Resolve_Setting(Symbol:&str) -> Setting_Decision {{\n\tmatch Find_By_Symbol(Symbol) {{\n\t\tSome(Row) => Setting_Decision::Supported(Row.Key),\n\n\t\tNone => Setting_Decision::Unsupported(\"configuration setting symbol is absent or renamed in this upstream version\"),\n\t}}\n}}\n"
+		"/// Finds one configuration property row by exact key.\npub fn Find(Key:&str) -> Option<&'static Property> {{\n\tPROPERTIES.binary_search_by(|Row| Row.Key.cmp(Key)).ok().map(|Index| &PROPERTIES[Index])\n}}\n\n/// Finds one configuration property row by resolved upstream symbol.\npub fn Find_By_Symbol(Symbol:&str) -> Option<&'static Property> {{\n\tif Symbol.is_empty() {{\n\t\treturn None;\n\t}}\n\n\tlet mut Found:Option<&'static Property> = None;\n\n\tlet mut Index = 0usize;\n\n\twhile Index < PROPERTIES.len() {{\n\t\tlet Row = &PROPERTIES[Index];\n\n\t\tif Row.Symbol == Symbol {{\n\t\t\tmatch Found {{\n\t\t\t\tSome(Existing) if Existing.Key != Row.Key => return None,\n\n\t\t\t\t_ => Found = Some(Row),\n\t\t\t}}\n\t\t}}\n\n\t\tIndex += 1;\n\t}}\n\n\tFound\n}}\n\n/// Typed projection of `Fact::Upstream::Compatibility::Decision` for an upstream setting symbol.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Setting_Decision {{\n\t/// The selected upstream version declares the setting; value is the derived key.\n\tSupported(&'static str),\n\n\t/// The selected upstream version lacks or renames the symbol; callers skip injection.\n\tUnsupported(&'static str),\n}}\n\n/// Resolves an upstream configuration-setting symbol against this generated model.\npub fn Resolve_Setting(Symbol:&str) -> Setting_Decision {{\n\tmatch Find_By_Symbol(Symbol) {{\n\t\tSome(Row) => Setting_Decision::Supported(Row.Key),\n\n\t\tNone => Setting_Decision::Unsupported(\"configuration setting symbol is absent or renamed in this upstream version\"),\n\t}}\n}}\n"
 	);
 
 	let _ = writeln!(
@@ -1168,6 +1168,10 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 					Store::Derived::Value::Enum::Text(Property.Source.clone()),
 				),
 				Column(
+					"Symbol",
+					Store::Derived::Value::Enum::Text(Property.Symbol.clone()),
+				),
+				Column(
 					"Module",
 					Store::Derived::Value::Enum::Text(Property.Module.clone()),
 				),
@@ -1269,14 +1273,15 @@ mod Tests {
 
 	fn Sample() -> Value {
 		serde_json::json!({
-			"ConfigurationKeys": [
-				{
-					"Key": "sample.sourceOnly",
-					"Line": 12,
-					"Module": "src/sample.ts",
-					"Type": "boolean"
-				}
-			],
+				"ConfigurationKeys": [
+					{
+						"Key": "sample.sourceOnly",
+						"Line": 12,
+						"Module": "src/sample.ts",
+						"Symbol": "SampleSettingId",
+						"Type": "boolean"
+					}
+				],
 			"Extensions": [
 				{
 					"ConfigurationDefaults": [],
@@ -1359,9 +1364,9 @@ mod Tests {
 			);
 		}
 
-		assert!(
-			Rows.iter()
-				.find(|Row| Row.Key == "sample.sourceOnly")
+			assert!(
+				Rows.iter()
+					.find(|Row| Row.Key == "sample.sourceOnly")
 				.expect("source-only setting row")
 				.Values
 				.iter()
@@ -1369,9 +1374,37 @@ mod Tests {
 					Each.Name == "HasDefault"
 						&& Each.Value
 							== Store::Derived::Value::Enum::Flag(false)
-				})
-		);
-	}
+					})
+			);
+
+			let Source = Rows
+				.iter()
+				.find(|Row| Row.Key == "sample.sourceOnly")
+				.expect("source-only setting row");
+
+			assert!(Source.Values.iter().any(|Each| {
+				Each.Name == "Symbol"
+					&& Each.Value
+						== Store::Derived::Value::Enum::Text(
+							"SampleSettingId".into(),
+						)
+			}));
+
+			let Model = Derive(&Sample()).expect("derive configuration model");
+
+			assert!(Model.Properties.iter().any(|Each| {
+				Each.Key == "sample.sourceOnly"
+					&& Each.Symbol == "SampleSettingId"
+			}));
+
+			let Rendered = Render(&Model);
+
+			assert!(Rendered.contains("pub Symbol:&'static str"));
+
+			assert!(Rendered.contains("pub fn Find_By_Symbol("));
+
+			assert!(Rendered.contains("pub fn Resolve_Setting("));
+		}
 
 	#[test]
 	fn Publish_To_Replaces_The_ConfigurationModel_Kind() {

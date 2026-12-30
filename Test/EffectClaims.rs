@@ -25,6 +25,11 @@
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
 //!   family constructors), and pin the switched exact domains.
+//! - `MUST` append every current `CreateEffect` literal arm that is not
+//!   already an `Exact` claim as `Exact` through `Prune::Append`, so a warm
+//!   store (previous `Store::Upstream::EffectClaim` rows) gains newly added
+//!   arms such as the Webview custom-editor backup/outline/navigation arms
+//!   while retired exact claims are pruned and Prefix/Gate rows are kept.
 //! - `MUST` reflect the generated 425 claim rows, with 421 `Exact` rows and 46
 //!   `MainThread` rows (44 language-feature support arms plus
 //!   `cancelExtensionTestRun` and `startAISettingsSearch`).
@@ -56,3 +61,6 @@
 
 #[path = "EffectClaims/ArmsRecoverClaimsAndAliasesResolve.rs"]
 pub mod ArmsRecoverClaimsAndAliasesResolve;
+
+#[path = "EffectClaims/WarmStoreAppendsNewArmsAsExact.rs"]
+pub mod WarmStoreAppendsNewArmsAsExact;

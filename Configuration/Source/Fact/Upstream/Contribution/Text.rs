@@ -9,16 +9,13 @@
 //! - `Line(Text, Index) -> u64`: the 1-based line of `Index`.
 //! - `Consts(Text) -> BBTreeMap<String, String>`: same-file `const NAME =
 //!   '...'` string literals.
-//! - `Top_Keys(Text, Open, Consts) -> Vec<(String, usize, String)>`: the
-//!   top-level `properties` keys of the object at `Open` as `(key, index,
-//!   type)`, where `type` is the first string literal of the property's `type`
-//!   field (empty when absent).
 //! - Refuses malformed or unterminated text with `None`/empty results.
 //!
 //! ## Limits
 //!
 //! - Not a full TypeScript parser: templates with `${}` are skipped as one
-//!   literal, and only same-file simple constants resolve.
+//!   literal; computed configuration property keys are resolved by
+//!   `Contribution::Symbols`, not by these small scanners.
 
 /// Skip one string, template literal or comment starting at `Index`.
 pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
@@ -194,126 +191,6 @@ fn Skip_Whitespace(Text:&str, At:usize) -> usize {
 	}
 
 	Index
-}
-
-/// Top-level keys of a `properties` object at `Open`.
-pub fn Top_Keys(
-	Text:&str,
-
-	Open:usize,
-
-	Consts:&BBTreeMap<String, String>,
-) -> Vec<(String, usize, String)> {
-	let Some(Close) = Matching(Text, Open) else {
-		return Vec::new();
-	};
-
-	let Bytes = Text.as_bytes();
-
-	let Type_Pattern =
-		Hosted::Regex::Cache::Fn(r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#)
-			.ok();
-
-	let mut Out:Vec<(String, usize, String)> = Vec::new();
-
-	let mut At = Open + 1;
-
-	let mut Expect = true;
-
-	let mut Depth = 0isize;
-
-	while At < Close {
-		let Byte = Bytes[At];
-
-		if Depth == 0
-			&& Expect
-			&& (Byte == b'\'' || Byte == b'"' || Byte == b'[')
-		{
-			let Key = match Byte {
-				b'\'' | b'"' => {
-					Read_String(Text, At).map(|(Key, End)| (Key, End))
-				},
-
-				b'[' => {
-					let Some(End) = Text[At + 1..Close].find(']') else {
-						break;
-					};
-
-					Consts
-						.get(Text[At + 1..At + 1 + End].trim())
-						.map(|Value| (Value.clone(), At + 1 + End + 1))
-				},
-
-				_ => None,
-			};
-
-			if let Some((Key, End)) = Key {
-				let After = Skip_Whitespace(Text, End);
-
-				if Bytes.get(After) == Some(&b':') {
-					let mut Type = String::new();
-
-					let Value_Start = Skip_Whitespace(Text, After + 1);
-
-					if Bytes.get(Value_Start) == Some(&b'{') {
-						if let Some(Value_End) = Matching(Text, Value_Start) {
-							let Slice =
-								&Text[Value_Start..Value_End.min(Close)];
-
-							if let Some(Pattern) = &Type_Pattern {
-								if let Some(Captures) = Pattern.captures(Slice)
-								{
-									if let Some(First) = Captures.get(1) {
-										Type = First.as_str().to_string();
-									}
-								}
-							}
-						}
-					}
-
-					Out.push((Key, At, Type));
-				}
-
-				Expect = false;
-
-				At = After;
-
-				continue;
-			}
-
-			Expect = false;
-		}
-
-		if let Some(Next) = Skip(Text, At) {
-			At = Next;
-
-			continue;
-		}
-
-		if Byte == b'{' || Byte == b'(' || Byte == b'[' {
-			Depth += 1;
-
-			At += 1;
-
-			continue;
-		}
-
-		if Byte == b'}' || Byte == b')' || Byte == b']' {
-			Depth -= 1;
-
-			At += 1;
-
-			continue;
-		}
-
-		if Depth == 0 && Byte == b',' {
-			Expect = true;
-		}
-
-		At += 1;
-	}
-
-	Out
 }
 
 /// Read one string literal at `At`, for callers that need the value only.

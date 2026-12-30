@@ -6,13 +6,19 @@
 //!   generated claim in its original order except an `Exact` claim whose method
 //!   is not one of the current literal `CreateEffect` arms. `Prefix`, `Suffix`
 //!   and `Gate` rows are always kept because literal arms cannot express them.
-//! - `MUST` treat the current arms as the authority for exact claims only by
-//!   removal: an arm absent from `<claims>` is not added, so this pass never
-//!   grows the committed table.
+//! - `Append(<claims>, <arms>) -> Vec<(String, &'static str)>`: the single owner
+//!   for adding current constructor arms: every arm that is not already an
+//!   `Exact` claim is appended as `(Arm, "Exact")` in arm order, without
+//!   duplicating an existing Exact row. `Fn.rs` calls `Fn` (delegated domains)
+//!   or `Forms` (literal predicates) and then `Append` for both leaf-directory
+//!   and legacy domains, so a warm store prunes retired exact claims and gains
+//!   newly added `CreateEffect` arms as Exact on the same reflection.
+//! - `MUST NOT` author arms: the arms come from `CurrentArms`/`Arms` reflection
+//!   of the domain's own `CreateEffect.rs`; this module only prunes and merges.
 //!
 //! ## Limits
 //!
-//! - Does not add a claim for an arm the committed rows never listed.
+//! - `Fn` alone never grows the table; growth happens only through `Append`.
 //! - Compares method strings literally; the arm reader already decoded the
 //!   string literals.
 //!
@@ -32,4 +38,22 @@ pub fn Fn(
 			*Kind != "Exact" || Arms.iter().any(|Each| Each == Method)
 		})
 		.collect()
+}
+
+/// Append every current arm that is not already an exact claim as `Exact`.
+pub fn Append(
+	mut Claims:Vec<(String, &'static str)>,
+
+	Arms:&[String],
+) -> Vec<(String, &'static str)> {
+	for Arm in Arms {
+		if !Claims
+			.iter()
+			.any(|(Method, Kind)| *Kind == "Exact" && *Method == Arm)
+		{
+			Claims.push((Arm.clone(), "Exact"));
+		}
+	}
+
+	Claims
 }
