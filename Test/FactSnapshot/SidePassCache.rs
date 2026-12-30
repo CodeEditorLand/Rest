@@ -18,16 +18,27 @@
 //! - `SidePass_Cache_VSCodeSchema_File_Output_Removal`: VSCodeSchema output
 //!   digest covers its generated files; deleting one file misses until the
 //!   file is restored.
+//! - `SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers`: bounded
+//!   GC removes markers for removed kinds, stale inputs/outputs, stale
+//!   owner/schema payloads, corrupt payloads and corrupt envelopes, keeps valid
+//!   markers and unrelated stage-cache namespaces, and heals through `Record`.
+//! - `SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks`:
+//!   a corrupt cached surfaces object misses and `Record` heals it; a stale
+//!   catalog marker evicts and its orphaned surfaces object is swept;
+//!   `Invalidate_Kind` evicts only the named kind and `Invalidate` evicts all
+//!   side-pass markers and sweeps unreferenced objects.
+//! - `SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence`:
+//!   a shard-published/sealed store equals the direct store (rows, shard
+//!   digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact` preserve
+//!   the side-pass hit, while a sharded row change invalidates and is pruned.
+//! - `SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards`: a failed
+//!   batched side-pass publish rolls back rows/shards and leaves the prior
+//!   marker valid; a committed batch requires a fresh `Record` to hit.
+//! - `SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters`: `Summary::Line`,
+//!   the process-local `Counters` holder and `Hosted::Cache::Metrics::Shared`
+//!   hit/miss/write/pruned counters reflect probe/record/prune decisions.
 //! - `MUST` use temporary directories only; no repository store or cache is
 //!   touched.
-
-use std::path::{Path, PathBuf};
-
-use Hosted::Stage::Why_Rebuilt;
-
-use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self, Decision};
-
-use Store::Foundation::Family::Snapshot::Type as Snapshot;
 
 fn Lifecycle_Row(Name:&str, Value:u32) -> Store::Upstream::LifecyclePhase::Type {
 	Store::Upstream::LifecyclePhase::Type {
@@ -54,6 +65,87 @@ fn Lifecycle_Input(Root:&Path) -> PathBuf {
 	Root.join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	)
+}
+
+fn Prune_Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
+	Hosted::Cache::Manager::Manager::New(
+		Root.join("stage-cache"),
+		Hosted::Cache::Policy::Struct::Persistent().With_Limits(
+			Hosted::Cache::Limits {
+				Temp_Grace:std::time::Duration::ZERO,
+				..Default::default()
+			},
+		),
+	)
+}
+
+fn Cache_Key(
+	Kind:SidePassCache::Kind,
+	Input:&str,
+) -> Hosted::Cache::Key::Key {
+	Hosted::Stage::Cache::Identity::New(
+		SidePassCache::Namespace,
+		Kind.Name(),
+		&Kind.Generator(),
+	)
+	.With_Input(Input)
+	.With_Configuration(&Kind.Configuration_Digest())
+	.Key()
+	.expect("side-pass cache key")
+}
+
+fn Marker_Path(
+	Manager:&Hosted::Cache::Manager::Manager,
+	Kind:SidePassCache::Kind,
+	Input:&str,
+) -> PathBuf {
+	Manager.Root().join(Cache_Key(Kind, Input).Relative_Path())
+}
+
+fn All_Inputs(Root:&Path) -> Vec<(SidePassCache::Kind, String)> {
+	SidePassCache::Kind::All()
+		.into_iter()
+		.map(|Kind| (Kind, Kind.Input_Digest(Root)))
+		.collect()
+}
+
+fn Inputs_With(
+	Root:&Path,
+	Kind:SidePassCache::Kind,
+	Input:String,
+) -> Vec<(SidePassCache::Kind, String)> {
+	All_Inputs(Root)
+		.into_iter()
+		.map(|(Each, Value)| {
+			if Each == Kind {
+				(Each, Input.clone())
+			} else {
+				(Each, Value)
+			}
+		})
+		.collect()
+}
+
+fn Extension_Row() -> Store::Interface::Extension::Type {
+	Store::Interface::Extension::Type {
+		ID:String::from("pub.ext"),
+
+		Directory:String::from("ext.a"),
+
+		Publisher:String::from("pub"),
+
+		Name:String::from("ext"),
+
+		Version:String::from("1.0.0"),
+
+		Main:None,
+
+		Browser:None,
+
+		Dependencies:Vec::new(),
+
+		Derivation:String::from("rest:extension-catalog"),
+	}
 }
 
 #[test]
