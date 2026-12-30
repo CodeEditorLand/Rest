@@ -49,7 +49,7 @@
 		"@azure/msal-node": "5.4.3",
 		"@azure/msal-node-extensions": "5.3.2",
 		"@azure/msal-node-runtime": "0.20.1",
-		"@codeeditorland/common": "0.0.1",
+		"@codeeditorland/common": "0.0.6",
 		"@emmetio/css-parser": "0.4.1",
 		"@emmetio/html-matcher": "1.3.0",
 		"@emmetio/html-matcher-0.3": "npm:@emmetio/html-matcher@0.3.3",
