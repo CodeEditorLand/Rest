@@ -108,18 +108,18 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let Artifact_At = Root.join(super::Program::Artifact_Relative_Target);
 
-	let Artifact_Text =
-		std::fs::read_to_string(&Artifact_At).map_err(|Cause| {
+	let Artifact_File =
+		std::fs::File::open(&Artifact_At).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test build check: cannot read {}: {Cause}",
 				Artifact_At.display()
 			)
 		})?;
 
-	let Artifact:serde_json::Value = serde_json::from_str(&Artifact_Text)
-		.map_err(|Cause| {
-			anyhow::anyhow!("test build check: artifact: {Cause}")
-		})?;
+	let Artifact:serde_json::Value = serde_json::from_reader(
+		std::io::BufReader::new(Artifact_File),
+	)
+	.map_err(|Cause| anyhow::anyhow!("test build check: artifact: {Cause}"))?;
 
 	if Artifact["schema"].as_u64() != Some(super::Program::Schema as u64) {
 		Problems.push(String::from("artifact: schema mismatch"));
@@ -427,11 +427,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let Manifest_At = Out.join(super::Program::Manifest_Relative_Out);
 
-	match std::fs::read_to_string(&Manifest_At)
+	match std::fs::File::open(&Manifest_At)
 		.map_err(|Why| format!("{Why}"))
-		.and_then(|Text| {
-			serde_json::from_str::<serde_json::Value>(&Text)
-				.map_err(|Why| format!("{Why}"))
+		.and_then(|File| {
+			serde_json::from_reader::<_, serde_json::Value>(
+				std::io::BufReader::new(File),
+			)
+			.map_err(|Why| format!("{Why}"))
 		}) {
 		Ok(Manifest) => {
 			if Manifest["schema"].as_u64() != Some(2) {

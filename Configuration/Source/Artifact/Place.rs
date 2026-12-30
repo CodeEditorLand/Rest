@@ -22,14 +22,16 @@
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path:&Path) -> Result<()> {
-	let Text = std::fs::read_to_string(Path).with_context(|| {
+	let File = std::fs::File::open(Path).with_context(|| {
 		format!("Cannot read artifact config: {}", Path.display())
 	})?;
 
-	let Declared =
-		serde_json::from_str::<Vec<Candidate>>(&Text).with_context(|| {
-			format!("Cannot parse artifact config: {}", Path.display())
-		})?;
+	let Declared = serde_json::from_reader::<_, Vec<Candidate>>(
+		std::io::BufReader::new(File),
+	)
+	.with_context(|| {
+		format!("Cannot parse artifact config: {}", Path.display())
+	})?;
 
 	if Declared.is_empty() {
 		anyhow::bail!(
@@ -100,3 +102,53 @@ use crate::Artifact::{
 	Model::{Candidate::Struct as Candidate, Outcome::Enum as Outcome},
 	Operation,
 };
+
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	#[test]
+	fn place_streams_config_and_preserves_read_parse_and_empty_errors() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-artifact-place-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("temp root");
+
+		let Missing = Root.join("missing.json");
+
+		let Read_Error = Fn(&Missing).expect_err("missing config refused");
+
+		assert!(
+			format!("{Read_Error:#}").contains("Cannot read artifact config"),
+			"{Read_Error:#}"
+		);
+
+		let Malformed = Root.join("malformed.json");
+
+		std::fs::write(&Malformed, b"{not json").expect("malformed write");
+
+		let Parse_Error = Fn(&Malformed).expect_err("malformed config refused");
+
+		assert!(
+			format!("{Parse_Error:#}").contains("Cannot parse artifact config"),
+			"{Parse_Error:#}"
+		);
+
+		let Empty = Root.join("empty.json");
+
+		std::fs::write(&Empty, b"[]").expect("empty write");
+
+		let Empty_Error = Fn(&Empty).expect_err("empty config refused");
+
+		assert!(
+			format!("{Empty_Error:#}").contains("declares no candidates"),
+			"{Empty_Error:#}"
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}

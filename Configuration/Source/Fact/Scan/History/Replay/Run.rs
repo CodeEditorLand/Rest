@@ -54,11 +54,12 @@ pub fn Fn(
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
 	let Resumed:Option<super::super::Contract::Cursor::Struct> =
-		match std::fs::read_to_string(Cursor) {
-			Ok(Text) => {
-				let Record = serde_json::from_str::<
+		match std::fs::File::open(Cursor) {
+			Ok(File) => {
+				let Record = serde_json::from_reader::<
+					_,
 					super::super::Contract::Cursor::Struct,
-				>(&Text)
+				>(std::io::BufReader::new(File))
 				.map_err(|Each| {
 					format!("cursor parse {}: {Each}", Cursor.display())
 				})?;

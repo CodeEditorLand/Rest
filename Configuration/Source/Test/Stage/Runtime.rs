@@ -951,8 +951,10 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 /// file is valid JSON carrying a string `digest`.
 fn Previous_Digest(At:&Path) -> Option<String> {
 	{
+		let File = std::fs::File::open(At).ok()?;
+
 		let Eliminated:serde_json::Value =
-			serde_json::from_str(&std::fs::read_to_string(At).ok()?).ok()?;
+			serde_json::from_reader(std::io::BufReader::new(File)).ok()?;
 
 		Eliminated
 	}
@@ -1194,20 +1196,22 @@ fn Read_Package(
 ) -> anyhow::Result<(String, String, Vec<(String, String)>)> {
 	let Path = Directory.join("package.json");
 
-	let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
+	let File = std::fs::File::open(&Path).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot read package manifest {}: {Cause}",
 			Path.display()
 		)
 	})?;
 
-	let JSON:serde_json::Value =
-		serde_json::from_str(&Text).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test runtime: invalid package manifest {}: {Cause}",
-				Path.display()
-			)
-		})?;
+	let JSON:serde_json::Value = serde_json::from_reader(
+		std::io::BufReader::new(File),
+	)
+	.map_err(|Cause| {
+		anyhow::anyhow!(
+			"test runtime: invalid package manifest {}: {Cause}",
+			Path.display()
+		)
+	})?;
 
 	let Name = JSON["name"]
 		.as_str()

@@ -17,9 +17,11 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 	let mut Out:Vec<Package> = Vec::new();
 
 	let Inputs:Vec<String> =
-		match std::fs::read_to_string(Land.join("turbo.json")) {
-			Ok(Text) => {
-				match serde_json::from_str::<serde_json::Value>(&Text) {
+		match std::fs::File::open(Land.join("turbo.json")) {
+			Ok(File) => {
+				match serde_json::from_reader::<_, serde_json::Value>(
+					std::io::BufReader::new(File),
+				) {
 					Ok(Value) => {
 						R!(Value
 							|> Key("tasks")
@@ -54,11 +56,15 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			continue;
 		}
 
-		let Ok(Text) = std::fs::read_to_string(Dir.join("package.json")) else {
+		let Ok(File) = std::fs::File::open(Dir.join("package.json")) else {
 			continue;
 		};
 
-		let Ok(Value) = serde_json::from_str::<serde_json::Value>(&Text) else {
+		let Ok(Value) =
+			serde_json::from_reader::<_, serde_json::Value>(
+				std::io::BufReader::new(File),
+			)
+		else {
 			continue;
 		};
 
@@ -87,6 +93,54 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 	Out
 }
 
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	#[test]
+	fn scans_turbo_inputs_and_large_manifests_while_skipping_malformed() {
+		let Land = std::env::temp_dir().join(format!(
+			"land-watch-packages-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Land);
+
+		std::fs::create_dir_all(Land.join("Element").join("Alpha"))
+			.expect("alpha dir");
+
+		std::fs::create_dir_all(Land.join("Element").join("Broken"))
+			.expect("broken dir");
+
+		std::fs::write(
+			Land.join("turbo.json"),
+			b"{\"tasks\":{\"prepublishOnly\":{\"inputs\":[\"src/**\"]}}}",
+		)
+		.expect("turbo write");
+
+		let Padding = "x".repeat(200_000);
+
+		let Manifest = format!(
+			"{{\"name\":\"@land/alpha\",\"scripts\":{{\"prepublishOnly\":\"node build.js\"}},\"pad\":\"{Padding}\"}}"
+		);
+
+		std::fs::write(Land.join("Element/Alpha/package.json"), Manifest)
+			.expect("alpha manifest");
+
+		std::fs::write(Land.join("Element/Broken/package.json"), b"{not json")
+			.expect("broken manifest");
+
+		let Packages = Fn(&Land);
+
+		assert_eq!(Packages.len(), 1);
+
+		assert_eq!(Packages[0].Name, "@land/alpha");
+
+		assert_eq!(Packages[0].Inputs, vec![String::from("src/**")]);
+
+		let _ = std::fs::remove_dir_all(&Land);
+	}
+}
 use std::path::Path;
 
 use super::Package::Struct as Package;

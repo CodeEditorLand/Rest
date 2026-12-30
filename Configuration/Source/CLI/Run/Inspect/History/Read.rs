@@ -18,13 +18,17 @@ pub(super) fn Fn(
 	Out:&FSPath,
 ) -> anyhow::Result<Vec<crate::Fact::Scan::History::Contract::Receipt::Struct>>
 {
-	let Text = std::fs::read_to_string(Out).map_err(|Each| {
+	let File = std::fs::File::open(Out).map_err(|Each| {
 		anyhow::anyhow!("receipt read {}: {Each}", Out.display())
 	})?;
 
 	let mut Rows = Vec::new();
 
-	for Line in Text.lines() {
+	for Line in std::io::BufReader::new(File).lines() {
+		let Line = Line.map_err(|Each| {
+			anyhow::anyhow!("receipt read {}: {Each}", Out.display())
+		})?;
+
 		let Line = Line.trim();
 
 		if Line.is_empty() {
@@ -45,5 +49,7 @@ pub(super) fn Fn(
 
 	Ok(Rows)
 }
+
+use std::io::BufRead;
 
 use std::path::Path as FSPath;
