@@ -15,15 +15,10 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 	// scan runs on rayon's pool and the results keep the sorted directory
 	// order, so a duplicate id resolves the same way on every filesystem.
 	{
-		let mut Eliminated:Vec<PathBuf> = Compositional::Recover! {
-			Result: std::fs::read_dir(Base),
-
-			Miss: return vec![],
-		}
-		.flatten()
-		.map(|Each| Each.path())
-		.filter(|Directory| Directory.is_dir())
-		.collect();
+		let mut Eliminated:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Base)
+			.into_iter()
+			.filter(|Directory| Directory.is_dir())
+			.collect();
 
 		Eliminated.sort();
 

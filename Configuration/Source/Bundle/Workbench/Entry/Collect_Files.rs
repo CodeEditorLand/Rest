@@ -18,19 +18,25 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> Result<Vec<File>> {
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
+		Suffixes:&[],
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:false,
+		Refuse_Errors:true,
+	};
+
+	let Paths = Hosted::Scan::Files::Try(Root, &Options)
+		.map_err(|Cause| anyhow!("bundle walk {}: {Cause}", Root.display()))?;
+
 	let mut Files:Vec<File> = Vec::new();
 
-	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
-		let Item = Each.map_err(|Cause| {
-			anyhow!("bundle walk {}: {Cause}", Root.display())
-		})?;
-
-		if !Item.file_type().is_file() {
-			continue;
-		}
-
-		let Path = Item.path();
-
+	for Path in Paths {
 		let Relative = Path.strip_prefix(Root).map_err(|Cause| {
 			anyhow!("bundle relative {}: {Cause}", Path.display())
 		})?;
@@ -41,7 +47,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 			continue;
 		}
 
-		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(Path).map_err(|Cause| {
+		let (SHA256, Bytes) = Hosted::Scan::File::Digest(&Path).map_err(|Cause| {
 			anyhow!("bundle read {}: {Cause}", Path.display())
 		})?;
 

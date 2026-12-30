@@ -220,7 +220,7 @@ impl Context {
 				Hosted::Cache::Layout::Kind::Rest_Build,
 			),
 
-			Counters:Global_Counters(),
+			Counters:Hosted::Cache::Metrics::Shared_Arc(),
 		})
 	}
 
@@ -245,7 +245,7 @@ impl Context {
 				Hosted::Cache::Layout::Kind::Rest_Build,
 			),
 
-			Counters:Global_Counters(),
+			Counters:Hosted::Cache::Metrics::Shared_Arc(),
 		})
 	}
 
@@ -276,14 +276,6 @@ impl Context {
 	}
 }
 
-/// Process-wide counters used by contexts resolved from the environment.
-fn Global_Counters() -> Arc<Counters> {
-
-	static GLOBAL:OnceLock<Arc<Counters>> = OnceLock::new();
-
-	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
-}
-
 /// The shared process-local decision counters (see `Hosted::Cache::Metrics`).
 use Hosted::Cache::Metrics::{Counters, Snapshot as Stats};
 
@@ -296,7 +288,7 @@ pub(crate) fn Report() {
 		return;
 	}
 
-	let Totals = Global_Counters().Snapshot();
+	let Totals = Hosted::Cache::Metrics::Shared().Snapshot();
 
 	Hosted::BestEffort_Stderr!(
 		"[land-reactor-build] rest-build-cache hits={} misses={} repairs={} \

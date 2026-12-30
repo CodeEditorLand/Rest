@@ -11,9 +11,10 @@
 //!   proportional share of `Max_Bytes` (total retained bytes at most
 //!   `Max_Bytes`), then schedules compaction through `Compact::Fn` only for
 //!   shards that removed records (the shared scheduler decides whether freed
-//!   pages are reclaimed); returns the number of records removed. `Max_Bytes ==
-//!   0 disables the prune and removes nothing; a missing cache database is
-//!   `Ok(0)` and creates nothing.
+//!   pages are reclaimed); a corrupt/locked shard is isolated and reported while
+//!   the other shards still prune; returns the number of records removed.
+//!   `Max_Bytes == 0` disables the prune and removes nothing; a missing cache
+//!   database is `Ok(0)` and creates nothing.
 //! - `MUST` commit buffered records first and run the removal in one redb write
 //!   transaction per shard on the shared single-writer handle; a concurrent
 //!   writer is waited for through the shared bounded lock retry.

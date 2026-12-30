@@ -36,9 +36,13 @@
 //!   URL()` assets) plus every `package.json` found on the ancestor chain of
 //!   each watched file up to `CWD` (or the filesystem root), so resolver inputs
 //!   that are not modules are verified too.
-//! - `Stats() -> Stats` / `Report()`: process-local atomic counters for hits,
-//!   restores and rebuild reasons (`Missing`, `Stale`, `Corrupt`,
-//!   `Source_Changed`, `Archive_Corrupt`, `Archive_Invalid`, `Store_Failed`).
+//! - `Stats() -> Stats` / `Report()`: per-bundle consumer diagnostics layered on
+//!   the shared Rest Build Cache: local atomic counters for hits, restores and
+//!   rebuild reasons (`Missing`, `Stale`, `Corrupt`, `Source_Changed`,
+//!   `Archive_Corrupt`, `Archive_Invalid`, `Store_Failed`). Generic decisions
+//!   are also recorded in the one aggregate `Hosted::Cache::Metrics::Shared()`
+//!   (`Hit`, `Repair`, `Miss`, `Write`, and `Observe_Corrupt` for corrupt record
+//!   or archive reasons) so `Performance::Metrics` observes bundle cache work.
 //!   `Report` prints one summary line when the cache gate is on; per-decision
 //!   trace lines print when `LAND_REACTOR_REST_CACHE_TRACE=1`.
 //! - `MUST` never change the bytes Rolldown writes: a miss runs the existing
@@ -343,6 +347,8 @@ impl Session {
 		if Rest_Cache::Store_Bundle(&self.Context, &self.Identity, &Archive) {
 			Global_Counters().Stored.fetch_add(1, Ordering::Relaxed);
 
+			Hosted::Cache::Metrics::Shared().Write();
+
 			self.Trace("stored");
 		} else {
 			Global_Counters().Store_Failed.fetch_add(1, Ordering::Relaxed);
@@ -355,12 +361,16 @@ impl Session {
 	fn Hit(&self) {
 		Global_Counters().Hits.fetch_add(1, Ordering::Relaxed);
 
+		Hosted::Cache::Metrics::Shared().Hit();
+
 		self.Trace("hit");
 	}
 
 	/// Count and trace one restore.
 	fn Restored(&self) {
 		Global_Counters().Restores.fetch_add(1, Ordering::Relaxed);
+
+		Hosted::Cache::Metrics::Shared().Repair();
 
 		self.Trace("restore");
 	}
@@ -393,6 +403,15 @@ impl Session {
 			Reason::Archive_Invalid => {
 				Counters.Archive_Invalid.fetch_add(1, Ordering::Relaxed);
 			},
+		}
+
+		Hosted::Cache::Metrics::Shared().Miss();
+
+		if matches!(
+			Reason,
+			Reason::Corrupt | Reason::Archive_Corrupt | Reason::Archive_Invalid
+		) {
+			Hosted::Cache::Metrics::Shared().Observe_Corrupt();
 		}
 
 		self.Trace(&format!("rebuild ({})", Reason.Detail()));
