@@ -8,13 +8,14 @@
 /// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
 pub fn Fn(Module:&str, Path:&str, Embedded:&'static str) -> String {
 	if let Some(Dir) = Payload::Live::Live_Dir::Fn() {
-		if let Ok(Text) =
-			std::fs::read_to_string(Dir.join("Program").join(match Module {
-				"Program" => format!("{Path}.js"),
+		let At = Dir.join("Program").join(match Module {
+			"Program" => format!("{Path}.js"),
 
-				_ => format!("{Module}/{Path}.js"),
-			})) {
-			return Text;
+			_ => format!("{Module}/{Path}.js"),
+		});
+
+		if let Ok(Text) = Hosted::Scan::File::Text(&At) {
+			return Text.to_string();
 		}
 	}
 

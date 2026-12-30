@@ -24,10 +24,13 @@
 //!   warm, input-change, input-removal, output-change/removal, store-removal and
 //!   generated-file/object-removal cache decisions while leaving rows and
 //!   digests unchanged on a hit; bounded prune removes removed-kind, stale and
-//!   corrupt markers and sweeps orphaned cached objects while preserving
-//!   unrelated stage-cache namespaces; explicit invalidation hooks, corruption
-//!   healing, shard migration/compaction equivalence, failed-batch atomicity and
-//!   Hosted/Performance metrics counters are covered.
+//!   corrupt markers and sweeps orphaned/replaced cached objects while
+//!   preserving unrelated stage-cache namespaces and their referenced objects;
+//!   explicit invalidation hooks, corruption healing, stale generator/
+//!   configuration invalidation, sharded fact-cache migration/compaction
+//!   independence, Store shard migration/seal/manifest-tamper audit, sharded/
+//!   direct equivalence, failed-batch atomicity, whole-stage hit zero summaries
+//!   and Hosted/Performance metrics counters are covered.
 //! - `MUST` use temp directories only; no test writes the repository fact tree.
 //!
 //! ## Limits

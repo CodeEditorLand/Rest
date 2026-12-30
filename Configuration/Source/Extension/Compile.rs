@@ -956,7 +956,7 @@ fn Esm_Entry_Stale(Directory:&Path, Relative:&str, Output:&Path) -> bool {
 		false => Directory.join(format!("{}.js", Relative)),
 	};
 
-	match Hosted::Scan::File::Text(Entry) {
+	match Hosted::Scan::File::Text(&Entry) {
 		Ok(Text) => !Esm_Syntax::Fn(Text.as_ref()),
 
 		Err(_) => true,
