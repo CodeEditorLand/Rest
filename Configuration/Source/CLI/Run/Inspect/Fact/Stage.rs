@@ -10,8 +10,9 @@
 //!   modification time.
 //! - `Input_Digest(Root)`: semantic digest of every Rest Fact input: the scan
 //!   cache version, the manifest generator/version, the content digest of the
-//!   pinned upstream source tree (`<Root>/<Upstream_Root>/src`), the content
-//!   digest of every declared side-pass input file and input directory, and the
+//!   active upstream source tree (`<Root>/<active root>/src`, root/version/digest
+//!   from `Fact::Upstream::Identity`), the content digest of every declared
+//!   side-pass input file and input directory, and the
 //!   serialized `Store::Knowledge::FactKind` rows. Missing inputs contribute
 //!   their path and a `missing` marker so creating one changes the digest.
 //! - `State_Digest(Root)`: semantic digest of the committed fact state: the
@@ -92,10 +93,16 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 		format!("schema={Schema}"),
 	];
 
-	let Upstream = Root.join(crate::Fact::Manifest::Upstream_Root).join("src");
+	let Upstream = crate::Fact::Upstream::Identity::Resolve(Root);
 
-	match Hosted::Digest::Tree::Directory(&Upstream) {
+	let Upstream_Source = Root.join(&Upstream.Root).join("src");
+
+	match Hosted::Digest::Tree::Directory(&Upstream_Source) {
 		Ok((Digest, Bytes)) => {
+			Parts.push(format!("upstream-root={}", Upstream.Root));
+
+			Parts.push(format!("upstream-version={}", Upstream.Version));
+
 			Parts.push(format!("upstream={Digest}:{Bytes}"));
 		},
 
@@ -103,14 +110,19 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 	}
 
 	for Relative in crate::Fact::Manifest::Inputs {
-		let At = Root.join(Relative);
+		let Active = crate::Fact::Upstream::Identity::Input_Relative(
+			Relative,
+			&Upstream.Root,
+		);
+
+		let At = Root.join(&Active);
 
 		match Hosted::Digest::Tree::File(&At) {
 			Ok((Digest, Bytes)) => {
-				Parts.push(format!("input={Relative}:{Digest}:{Bytes}"));
+				Parts.push(format!("input={Active}:{Digest}:{Bytes}"));
 			},
 
-			Err(_) => Parts.push(format!("input={Relative}:missing")),
+			Err(_) => Parts.push(format!("input={Active}:missing")),
 		}
 	}
 

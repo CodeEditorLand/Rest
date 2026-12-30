@@ -229,13 +229,13 @@ impl Kind {
 		let Families = Store::Foundation::Family::All::Fn();
 
 		for Family in self.Output_Families() {
-			let Schema = Families
+			let Family_Schema = Families
 				.iter()
 				.find(|Each| Each.Name == *Family)
 				.map(|Each| Each.Schema)
 				.unwrap_or("unknown");
 
-			Parts.push(format!("family={Family}:{Schema}"));
+			Parts.push(format!("family={Family}:{Family_Schema}"));
 		}
 
 		for File in self.Output_Files() {
@@ -249,7 +249,7 @@ impl Kind {
 
 	/// Semantic digest of the exact upstream inputs this derivation reads.
 	pub fn Input_Digest(&self, Root:&Path) -> String {
-		let Editor = Root.join(crate::Fact::Manifest::Upstream_Root);
+		let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
 		let mut Parts:Vec<String> = Vec::new();
 
