@@ -32,6 +32,8 @@ pub mod Projection;
 
 pub mod Source;
 
+pub mod Symbols;
+
 pub mod Text;
 
 pub mod Write;

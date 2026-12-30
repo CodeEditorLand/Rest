@@ -36,6 +36,11 @@
 //!   `Rewrite::Resource::OutputFolder::Fn` appends `.catch(() => undefined)`
 //!   with the marker, returns `AlreadyPresent` on a second run and `Absent` for
 //!   another `.then` anchor.
+//! - `SecretStorageProviderIsRewritten` and its siblings:
+//!   `Rewrite::Resource::SecretStorage::Fn` replaces the browser workbench
+//!   `secretStorageProvider` option with the route-installed native provider
+//!   global, returns `AlreadyPresent` on a second run and `Absent` when the
+//!   option is absent.
 //! - `TextAreaFocusReconcilesStaleDomFocus` and its siblings:
 //!   `Rewrite::Resource::TextAreaFocus::Fn` makes the textarea input's
 //!   `isFocused` reconcile `_hasFocus` with the DOM, stamps its marker, returns

@@ -37,6 +37,14 @@
 //!   placed manifest requires without declaring it is still hoisted beside the
 //!   extensions that load it (mechanism: `Runtime_Dependencies`, reading
 //!   `Runtime_Edges::Fn`).
+//! - `MUST` place the restored `microsoft-authentication` closure from its
+//!   upstream manifest dependencies: the pinned `@azure/*` packages
+//!   (`@azure/ms-rest-azure-env@2.0.0`, `@azure/msal-node@5.4.3`,
+//!   `@azure/msal-node-extensions@5.3.2`, `@azure/msal-node-runtime@0.20.1`),
+//!   the installed `@vscode/extension-telemetry@0.9.9` default-export reporter
+//!   and `vscode-tas-client@0.3.3`; the `keytar` dependency of
+//!   `@azure/msal-node-extensions` resolves to the upstream no-op package mock
+//!   through the `pnpm-workspace.yaml` override.
 //! - `MUST` serve the `github` built-in's named-export
 //!   `@vscode/extension-telemetry@^1.0.0` requirement with a per-extension
 //!   compatibility facade over the installed `0.9.x` reporter instead of

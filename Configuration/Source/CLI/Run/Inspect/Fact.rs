@@ -375,9 +375,8 @@ pub fn Fn() -> anyhow::Result<()> {
 												None
 											} else {
 												Some(crate::Fact::Upstream::Contribution::Fn::Fn(
-													std::path::Path::new(
-														crate::Layout::Default::Fn::Fn()
-															.Dependency,
+													&crate::Fact::Upstream::Identity::Resolve_Path(
+														&crate::Fact::Manifest::Land_Root(),
 													),
 												))
 											}

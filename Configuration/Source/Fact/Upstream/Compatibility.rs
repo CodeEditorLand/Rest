@@ -332,6 +332,60 @@ pub fn Evaluate(
 	}
 }
 
+/// Evaluate one fact-derived configuration setting symbol against the active
+/// model: a present key is `Supported`; an absent key is classified as a
+/// removed `contribution` member so declared fallbacks apply and an unfallbacked
+/// absence is `Unsupported` instead of failing the fact or artifact stage.
+pub fn Evaluate_Setting(
+	Symbol:&str,
+
+	Present_Key:Option<&str>,
+
+	Renames:&[(&str, &str, &str)],
+
+	Fallbacks:&[(&str, &str, &str)],
+) -> Decision {
+	if Present_Key.is_some() {
+		return Decision::Supported;
+	}
+
+	let Change = ChangeRow {
+		Category:Category::Contribution,
+
+		Key:Symbol.to_string(),
+
+		Change:Change::Removed,
+
+		OldKey:Symbol.to_string(),
+
+		NewKey:String::new(),
+	};
+
+	let Renamed_To = Renames.iter().find(|(Category, From, _)| {
+		*Category == Category::Contribution.Key() && *From == Symbol
+	});
+
+	match Renamed_To {
+		Some((_, _, To)) => {
+			let Renamed = ChangeRow {
+				Category:Category::Contribution,
+
+				Key:(*To).to_string(),
+
+				Change:Change::Renamed,
+
+				OldKey:Symbol.to_string(),
+
+				NewKey:(*To).to_string(),
+			};
+
+			Evaluate(&Renamed, Fallbacks)
+		},
+
+		None => Evaluate(&Change, Fallbacks),
+	}
+}
+
 /// Compare two fact-derived snapshots and gate every change.
 pub fn Compare(
 	Old:&Snapshot,
@@ -560,6 +614,7 @@ mod Test {
 		Decision,
 		Diff,
 		Evaluate,
+		Evaluate_Setting,
 		Member,
 		Snapshot,
 	};
@@ -714,6 +769,39 @@ mod Test {
 		assert_eq!(
 			Measured.By_Relation.get("Guards"),
 			Some(&Overlay.Rows.len())
+		);
+	}
+
+	#[test]
+	fn setting_symbol_presence_uses_typed_compatibility_decisions() {
+		assert_eq!(
+			Evaluate_Setting("ChatAIDisabledSettingId", Some("chat.disableAIFeatures"), &[], &[]),
+			Decision::Supported
+		);
+
+		assert!(matches!(
+			Evaluate_Setting("ChatAIDisabledSettingId", None, &[], &[]),
+			Decision::Unsupported { .. }
+		));
+
+		assert_eq!(
+			Evaluate_Setting(
+				"ChatAIDisabledSettingId",
+				None,
+				&[("contribution", "ChatAIDisabledSettingId", "chat.renamed")],
+				&[]
+			),
+			Decision::Supported
+		);
+
+		assert_eq!(
+			Evaluate_Setting(
+				"ChatAIDisabledSettingId",
+				None,
+				&[],
+				&[("contribution", "ChatAIDisabledSettingId", "skip")]
+			),
+			Decision::Fallback { Fallback:String::from("skip") }
 		);
 	}
 }

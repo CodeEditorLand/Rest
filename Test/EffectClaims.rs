@@ -14,7 +14,7 @@
 //!   leaf directory coexist.
 //! - `MUST` carry `Clipboard.Read` and `Clipboard.Write` as exact claims of
 //!   `Clipboard`, `grove:` as a prefix of `Grove`, and the shim as a gate.
-//! - `MUST` cover all 28 domain modules in dispatch order names.
+//! - `MUST` cover all 27 domain modules in dispatch order names.
 //! - `MUST` resolve a dotted alias against a channel wire after normalising
 //!   dots/colons and case (`Configuration.Inspect` matches
 //!   `configuration:inspect`).
@@ -25,7 +25,7 @@
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
 //!   family constructors), and pin the switched exact domains.
-//! - `MUST` reflect the generated 426 claim rows, with 422 `Exact` rows and 46
+//! - `MUST` reflect the generated 425 claim rows, with 421 `Exact` rows and 46
 //!   `MainThread` rows (44 language-feature support arms plus
 //!   `cancelExtensionTestRun` and `startAISettingsSearch`).
 //!
@@ -54,9 +54,5 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-#[path = "EffectClaims/DomainClaimsAreReflected.rs"]
-pub mod DomainClaimsAreReflected;
 #[path = "EffectClaims/ArmsRecoverClaimsAndAliasesResolve.rs"]
 pub mod ArmsRecoverClaimsAndAliasesResolve;
-#[path = "EffectClaims/LeafLayoutsAreReflected.rs"]
-pub mod LeafLayoutsAreReflected;

@@ -169,8 +169,11 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 					Claims.clear();
 				}
 
-				if Claims.is_empty() {
-					for Arm in CurrentArms {
+				for Arm in CurrentArms {
+					if !Claims
+						.iter()
+						.any(|(Method, Kind)| *Kind == "Exact" && *Method == Arm)
+					{
 						Claims.push((Arm, "Exact"));
 					}
 				}
@@ -208,8 +211,11 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 					Claims.clear();
 				}
 
-				if Claims.is_empty() {
-					for Arm in CurrentArms {
+				for Arm in CurrentArms {
+					if !Claims
+						.iter()
+						.any(|(Method, Kind)| *Kind == "Exact" && *Method == Arm)
+					{
 						Claims.push((Arm, "Exact"));
 					}
 				}

@@ -956,6 +956,80 @@ fn Requirements_Are_Derived_From_Rows_Runtime_And_Aliases_Once() {
 	);
 }
 
+/// The restored Microsoft authentication built-in's declared runtime
+/// dependencies become scoped placement requirements: the pinned Azure MSAL
+/// closure plus the installed 0.9.x telemetry reporter and tas client. Unlike
+/// github, its `@vscode/extension-telemetry@^0.9.8` requirement is served by
+/// the real installed package (default export), not a 1.x facade.
+#[test]
+fn Microsoft_Authentication_Requirements_Carry_The_Azure_Closure() {
+	let Row = |Directory:&str, Dependencies:&[&str]| {
+		Store::Interface::Extension::Type {
+			Browser:None,
+
+			Dependencies:Dependencies
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect(),
+
+			Derivation:String::from("test"),
+
+			Directory:Directory.to_string(),
+
+			ID:format!("test.{Directory}"),
+
+			Main:None,
+
+			Name:Directory.to_string(),
+
+			Publisher:String::from("test"),
+
+			Version:String::from("0.0.0"),
+		}
+	};
+
+	let Rows = vec![Row(
+		"microsoft-authentication",
+		&[
+			"@azure/ms-rest-azure-env@^2.0.0",
+			"@azure/msal-node@~5.4.3",
+			"@azure/msal-node-extensions@~5.3.2",
+			"@azure/msal-node-runtime@^0.20.0",
+			"@vscode/extension-telemetry@^0.9.8",
+			"vscode-tas-client@^0.1.84",
+		],
+	)];
+
+	let (Requirements, Aliases) = Plan_Requirements(
+		&Rows,
+		&[],
+		&[],
+		&[],
+		|_| false,
+	);
+
+	for (Name, Range) in [
+		("@azure/ms-rest-azure-env", "^2.0.0"),
+		("@azure/msal-node", "~5.4.3"),
+		("@azure/msal-node-extensions", "~5.3.2"),
+		("@azure/msal-node-runtime", "^0.20.0"),
+		("@vscode/extension-telemetry", "^0.9.8"),
+		("vscode-tas-client", "^0.1.84"),
+	] {
+		assert!(
+			Requirements.iter().any(|Each| {
+				Each.Name == Name
+					&& Each.Range == Range
+					&& Each.Scope.as_deref()
+						== Some("microsoft-authentication")
+			}),
+			"{Name}@{Range} must be planned for microsoft-authentication"
+		);
+	}
+
+	assert!(Aliases.is_empty());
+}
+
 /// The github built-in's named `TelemetryReporter` import is served by a
 /// facade over the installed 0.9.x package, vendored inside github's own
 /// `node_modules` so other built-ins keep the real 0.9.x default export.

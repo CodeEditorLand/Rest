@@ -6,7 +6,9 @@
 //!   `ConfigurationDefaults` and `ConfigurationKeys` rows of the
 //!   `Land.VSCodeContributions/1` fact into one key-sorted model carrying each
 //!   key's type, default (canonical JSON text), scope, description, enum
-//!   (canonical JSON texts), declaring extension and provenance.
+//!   (canonical JSON texts), declaring extension, resolved upstream symbol and
+//!   provenance. Source rows whose resolved symbol is classified unsupported
+//!   by `Fact::Upstream::Compatibility` are skipped rather than failing.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift and exhaustiveness check.
 //!   `Error` findings fail the generator: manifest rows that did not reach the
 //!   model, missing or wrong CSS lint defaults/enums/scopes, missing CSS
@@ -37,10 +39,11 @@
 //!
 //! ## Limits
 //!
-//! - The source-declared key scan (`Contribution::Source`) records only key,
-//!   type, module and line; defaults/scopes/enums for source-only keys stay
-//!   `None`/empty and are reported as `SchemaIncomplete` warnings until the
-//!   source scan captures their object literals.
+//! - The source-declared key scan (`Contribution::Source`) records key, type,
+//!   module, line and the resolved upstream symbol expression; defaults,
+//!   scopes and enums for source-only keys stay `None`/empty and are reported
+//!   as `SchemaIncomplete` warnings until the source scan captures their
+//!   object literals.
 //! - `configurationDefaults` rows are language-scoped defaults (`[css]`,
 //!   `[scss]`, ...) projected verbatim; Mountain owns the runtime merge.
 //! - The `ConfigurationModel` rows cover the configuration keys (`PROPERTIES`);
@@ -83,6 +86,10 @@ pub struct Property {
 
 	/// `"manifest"` or `"source"`.
 	pub Source:String,
+
+	/// The resolved upstream constant expression when the key was computed from
+	/// one; empty for a literal key or manifest row.
+	pub Symbol:String,
 
 	pub Module:String,
 
@@ -236,6 +243,8 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 					Source:String::from("manifest"),
 
+					Symbol:String::new(),
+
 					Module:String::new(),
 
 					Line:0,
@@ -286,6 +295,22 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 		SourceKeys += 1;
 
+		let Symbol = Text(Row, "Symbol");
+
+		if !Symbol.is_empty()
+			&& !matches!(
+				super::super::Compatibility::Evaluate_Setting(
+					&Symbol,
+					Some(&Key),
+					&[],
+					&[],
+				),
+				super::super::Compatibility::Decision::Supported
+			)
+		{
+			continue;
+		}
+
 		if Properties.contains_key(&Key) {
 			continue;
 		}
@@ -308,6 +333,8 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 				Extension:String::from("source"),
 
 				Source:String::from("source"),
+
+				Symbol,
 
 				Module:Text(Row, "Module"),
 
@@ -609,7 +636,7 @@ pub fn Canonical(Model:&Model) -> String {
 	for Row in &Model.Properties {
 		let _ = writeln!(
 			Out,
-			"property\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+			"property\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
 			Row.Key,
 			Row.Type,
 			Row.Default.as_deref().unwrap_or(""),
@@ -618,6 +645,7 @@ pub fn Canonical(Model:&Model) -> String {
 			Row.Enum.join(","),
 			Row.Extension,
 			Row.Source,
+			Row.Symbol,
 			format!("{}:{}", Row.Module, Row.Line)
 		);
 	}
@@ -805,7 +833,7 @@ pub fn Render(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"\n/// One configuration key in the typed model.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Property {{\n\tpub Key:&'static str,\n\tpub Type:&'static str,\n\tpub Default:Option<&'static str>,\n\tpub Scope:&'static str,\n\tpub Description:&'static str,\n\tpub Enum:&'static [&'static str],\n\tpub Extension:&'static str,\n\tpub Source:&'static str,\n}}\n"
+		"\n/// One configuration key in the typed model.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Property {{\n\tpub Key:&'static str,\n\tpub Type:&'static str,\n\tpub Default:Option<&'static str>,\n\tpub Scope:&'static str,\n\tpub Description:&'static str,\n\tpub Enum:&'static [&'static str],\n\tpub Extension:&'static str,\n\tpub Source:&'static str,\n\tpub Symbol:&'static str,\n}}\n"
 	);
 
 	// Pack the model rows into direct key/description arrays plus small pools
@@ -852,6 +880,12 @@ pub fn Render(Model:&Model) -> String {
 
 	let mut Source_Column:Vec<u8> = Vec::new();
 
+	let mut Symbol_Strings:Vec<String> = Vec::new();
+
+	let mut Symbol_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+
+	let mut Symbol_Column:Vec<u16> = Vec::new();
+
 	for Row in &Model.Properties {
 		Description_Column.push(Intern(
 			&mut Description_Strings,
@@ -885,6 +919,12 @@ pub fn Render(Model:&Model) -> String {
 			.push(Byte_Intern(&mut Extension_Strings, &Row.Extension));
 
 		Source_Column.push(Byte_Intern(&mut Source_Strings, &Row.Source));
+
+		Symbol_Column.push(Intern(
+			&mut Symbol_Strings,
+			&mut Symbol_Seen,
+			&Row.Symbol,
+		));
 	}
 
 	Enum_Start.push(Enum_Item_Column.len() as u16);
@@ -932,6 +972,10 @@ pub fn Render(Model:&Model) -> String {
 
 	Push_Column_U8(&mut Out, "PROPERTY_SOURCE", &Source_Column);
 
+	Push_Strings(&mut Out, "PROPERTY_SYMBOL_STRINGS", &Symbol_Strings);
+
+	Push_Column_U16(&mut Out, "PROPERTY_SYMBOL", &Symbol_Column);
+
 	let Property_Count = Model.Properties.len();
 
 	let Enum_Item_Count = Enum_Item_Column.len();
@@ -964,13 +1008,18 @@ pub fn Render(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
+		"const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t\tSymbol:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t\tSymbol:Text(PROPERTY_SYMBOL_STRINGS, PROPERTY_SYMBOL, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
 		Property_Count, Property_Count, Property_Count, Property_Count
 	);
 
 	let _ = writeln!(
 		Out,
 		"/// Configuration keys sorted by key.\npub const PROPERTIES:&[Property] = &Build_Properties();\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Finds one configuration property row by exact key.\npub fn Find(Key:&str) -> Option<&'static Property> {{\n\tPROPERTIES.binary_search_by(|Row| Row.Key.cmp(Key)).ok().map(|Index| &PROPERTIES[Index])\n}}\n\n/// Finds one configuration property row by resolved upstream symbol.\npub fn Find_By_Symbol(Symbol:&str) -> Option<&'static Property> {{\n\tif Symbol.is_empty() {{\n\t\treturn None;\n\t}}\n\n\tlet mut Found:Option<&'static Property> = None;\n\n\tlet mut Index = 0usize;\n\n\twhile Index < PROPERTIES.len() {{\n\t\tlet Row = &PROPERTIES[Index];\n\n\t\tif Row.Symbol == Symbol {{\n\t\t\tmatch Found {{\n\t\t\t\tSome(Existing) if Existing.Key != Row.Key => return None,\n\n\t\t\t\t_ => Found = Some(Row),\n\t\t\t}}\n\t\t}}\n\n\t\tIndex += 1;\n\t}}\n\n\tFound\n}}\n\n/// Typed projection of \`Fact::Upstream::Compatibility::Decision\` for an upstream setting symbol.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Setting_Decision {{\n\t/// The selected upstream version declares the setting; value is the derived key.\n\tSupported(&'static str),\n\n\t/// The selected upstream version lacks or renames the symbol; callers skip injection.\n\tUnsupported(&'static str),\n}}\n\n/// Resolves an upstream configuration-setting symbol against this generated model.\npub fn Resolve_Setting(Symbol:&str) -> Setting_Decision {{\n\tmatch Find_By_Symbol(Symbol) {{\n\t\tSome(Row) => Setting_Decision::Supported(Row.Key),\n\n\t\tNone => Setting_Decision::Unsupported(\"configuration setting symbol is absent or renamed in this upstream version\"),\n\t}}\n}}\n"
 	);
 
 	let _ = writeln!(

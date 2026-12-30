@@ -7,6 +7,9 @@ pub mod Loader;
 #[path = "Resource/OutputFolder.rs"]
 pub mod OutputFolder;
 
+#[path = "Resource/SecretStorage.rs"]
+pub mod SecretStorage;
+
 #[path = "Resource/TextAreaFocus.rs"]
 pub mod TextAreaFocus;
 

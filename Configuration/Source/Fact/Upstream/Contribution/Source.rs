@@ -12,8 +12,10 @@
 //!
 //! ## Limits
 //!
-//! - Literal and same-file `const` identifiers only; unresolved computed keys
-//!   are omitted rather than guessed.
+//! - Literal, same-file and imported `const`/`enum`/`namespace`/`object`
+//!   identifiers (including relative re-exports, `export *` and spread
+//!   property maps) resolve through `Symbols`; unresolved computed keys are
+//!   omitted rather than guessed.
 
 use std::{collections::VecDeque, path::Path};
 
@@ -27,7 +29,7 @@ fn Re(Pattern:&str) -> Result<std::sync::Arc<regex::Regex>, String> {
 		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
 }
 
-fn Resolve(
+pub(super) fn Resolve(
 	From:&str,
 
 	Spec:&str,
@@ -235,6 +237,9 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	let Properties = Re(r"properties\s*:\s*\{")?;
 
+	let Properties_Ref =
+		Re(r"properties\s*:\s*([A-Za-z_$][A-Za-z0-9_$.]*)\s*[,}]")?;
+
 	let Context =
 		Re(r#"new\s+RawContextKey\s*(?:<[^>]*>)?\s*\(\s*['"]([^'"]+)['"]"#)?;
 
@@ -246,6 +251,8 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		r#"(?m)^\s*id\s*:\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][A-Za-z0-9_$]*))"#,
 	)?;
 
+	let Symbols = super::Symbols::Build(&Files, &Known);
+
 	// Each file's declared configuration keys, context keys, containers and
 	// views are independent; extract the files concurrently on the shared
 	// Hosted Rayon pool and fold in file order with first-wins inserts below.
@@ -255,10 +262,12 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				Relative,
 				Text,
 				&Properties,
+				&Properties_Ref,
 				&Context,
 				&View_Call,
 				&Container_Call,
 				&ID,
+				&Symbols,
 			)
 		});
 
@@ -291,9 +300,15 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	let mut Configuration_Rows:Vec<Value> = Configurations
 		.into_iter()
-		.map(|((Module, Key), (Kind, Line, _))| {
-			json!({"Key": Key, "Line": Line, "Module": Module, "Type": Kind})
-		})
+			.map(|((Module, Key), (Kind, Line, Symbol))| {
+				json!({
+					"Key": Key,
+					"Line": Line,
+					"Module": Module,
+					"Symbol": Symbol,
+					"Type": Kind
+				})
+			})
 		.collect();
 
 	Configuration_Rows.sort_by(|A, B| {
@@ -423,6 +438,8 @@ fn Extract(
 
 	Properties:&regex::Regex,
 
+	Properties_Ref:&regex::Regex,
+
 	Context:&regex::Regex,
 
 	View_Call:&regex::Regex,
@@ -430,6 +447,8 @@ fn Extract(
 	Container_Call:&regex::Regex,
 
 	ID:&regex::Regex,
+
+	Symbols:&super::Symbols::Index,
 ) -> Extracted {
 	let mut Local = Extracted::default();
 
@@ -440,21 +459,50 @@ fn Extract(
 		|| Mutated.contains("IConfigurationNode");
 
 	if Qualified && Mutated.contains("properties") {
-		let Consts = TextScan::Consts(Mutated);
-
 		for Matched in Properties.find_iter(Mutated) {
 			let Open = Matched.end() - 1;
 
-			for (Key, Index, Kind) in
-				TextScan::Top_Keys(Mutated, Open, &Consts)
-			{
-				if !Key.contains('.') {
+			for Entry in super::Symbols::Extract_Properties(
+				Symbols, Relative, Mutated, Open,
+			) {
+				if !Entry.Key.contains('.') {
 					continue;
 				}
 
 				Local.Configurations
-					.entry((Relative.to_string(), Key.clone()))
-					.or_insert((Kind, TextScan::Line(Mutated, Index), Key));
+					.entry((Relative.to_string(), Entry.Key.clone()))
+					.or_insert((
+						Entry.Type,
+						TextScan::Line(Mutated, Entry.Index),
+						Entry.Symbol,
+					));
+			}
+		}
+
+		for Captures in Properties_Ref.captures_iter(Mutated) {
+			let Some(Expr) = Captures.get(1) else {
+				continue;
+			};
+
+			let Start = Captures.get(0).map(|Each| Each.start()).unwrap_or(0);
+
+			for Entry in super::Symbols::Extract_Properties_Reference(
+				Symbols,
+				Relative,
+				Expr.as_str(),
+				Start,
+			) {
+				if !Entry.Key.contains('.') {
+					continue;
+				}
+
+				Local.Configurations
+					.entry((Relative.to_string(), Entry.Key.clone()))
+					.or_insert((
+						Entry.Type,
+						TextScan::Line(Mutated, Entry.Index),
+						Entry.Symbol,
+					));
 			}
 		}
 	}
