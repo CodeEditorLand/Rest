@@ -95,6 +95,25 @@ pub fn Derive() -> Result<Prepared, String> {
 	Ok(Prepared { Model, Protocol, Inventory, Dts, API, Types, Proxies })
 }
 
+impl Prepared {
+	/// Wraps the parsed VS Code API surface rows as `Instance<SurfaceInventorySchema>`.
+	pub fn Surface_Instances(
+		&self,
+	) -> Vec<Common::Surface::Schema::Instance<crate::Fact::Surface::Schema::SurfaceInventorySchema>> {
+		crate::Fact::Surface::Schema::Surface_Instances(&self.API)
+	}
+
+	/// Projects the parsed VS Code API surface rows directly to SurfaceDescriptor rows.
+	pub fn Surface_Descriptors(&self) -> Vec<Common::Surface::Descriptor::Struct> {
+		crate::Fact::Surface::Schema::Surface_Descriptors(&self.API)
+	}
+
+	/// Counts the parsed schema model outputs `(types, proxies, api_surfaces)`.
+	pub fn Parsed_Counts(&self) -> (usize, usize, usize) {
+		(self.Types.len(), self.Proxies.len(), self.API.len())
+	}
+}
+
 /// Publish one prepared VS Code schema into `<Store>`.
 ///
 /// # Errors
