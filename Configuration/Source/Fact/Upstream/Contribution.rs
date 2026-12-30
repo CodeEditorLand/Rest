@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Editor>) -> Result<Value, String>`: reads the pinned Editor tree once
-//!   and returns the `Land.VSCodeContributions/1` object: every built-in
+//! - `Fn(<Editor>) -> Result<Value, String>`: reads the selected upstream
+//!   Editor tree once (the pinned checkout or the active
+//!   `LAND_VSCODE_SOURCE` override) and returns the
+//!   `Land.VSCodeContributions/1` object: every built-in
 //!   extension manifest's contribution declarations (commands, menus,
 //!   keybindings, configuration keys, views, view containers, languages,
 //!   grammars, themes, activation events, extension dependencies, enabled API
@@ -16,9 +18,12 @@
 //!
 //! ## Limits
 //!
-//! - Source configuration keys, views, view containers and context keys are
-//!   extracted only when the identifier is a string literal or a same-file
-//!   `const` string; unresolved computed identifiers are holes, never guessed.
+//! - Source configuration keys resolve literals, same-file and imported
+//!   constants/enums/namespaces/object maps (including relative re-exports,
+//!   `export *` and spread property maps) through `Contribution::Symbols`;
+//!   views, view containers and context keys still resolve literals and
+//!   same-file constants. Unresolved computed identifiers are holes, never
+//!   guessed.
 //! - The workbench module graph covers static/dynamic relative imports of the
 //!   three workbench entry modules, not package imports or runtime loaders.
 

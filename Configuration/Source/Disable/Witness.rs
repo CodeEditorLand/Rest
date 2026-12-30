@@ -1,6 +1,6 @@
 //! # Disable::Witness: the authored disable selections, read from the one typed policy owner
 
-/// The authored disable selections, read from `Disable::Policy::Witness`.
+/// The authored disable selections, read from `Common::Disable::Policy::Witness`.
 ///
 /// The typed policy module is the one place the product-capability selections
 /// live: `Retained::Fn` reads the same policy, and `Maintain::ServiceGraph::
@@ -43,8 +43,6 @@ pub fn Fn() -> Vec<Selection> {
 	Out
 }
 
-use super::{
-	Policy,
-	Selection::Struct as Selection,
-	Subject::Enum as Subject,
-};
+use Common::Disable::Policy;
+
+use super::{Selection::Struct as Selection, Subject::Enum as Subject};

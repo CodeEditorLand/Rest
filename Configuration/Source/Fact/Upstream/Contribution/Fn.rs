@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>) -> Result<Value, String>`: joins the manifest rows and the
-//!   source-declared rows into the `Land.VSCodeContributions/1` fact object,
+//!   source-declared rows from the selected upstream checkout into the
+//!   `Land.VSCodeContributions/1` fact object,
 //!   carrying the built-in inventory (`Scanned`, `Skipped`,
 //!   `SkippedDirectories`) and the normalized activation-event projection
 //!   produced by `Manifests::Fn` once for every consumer.

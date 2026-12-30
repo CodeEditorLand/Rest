@@ -6,14 +6,14 @@
 //!   would remove service registrations that retained contributions inject.
 //! - `MUST` be the one predicate `Server::Product::Resolve` filters both the
 //!   declared witness and store `Disable` rows through.
-//! - `MUST` read the same `Disable::Policy` as `Disable::Witness::Fn`, so the
+//! - `MUST` read the same `Common::Disable::Policy` as `Disable::Witness::Fn`, so the
 //!   witness selections and the retained rule cannot drift apart.
 //!
 //! ## Limits
 //!
 //! - The rule is the `DisabledImpact` finding, not a general reachability
 //!   analysis: only the issue contribution modules are withheld today. The
-//!   authored suffixes live in `Disable::Policy::Retained`; deriving that list
+//!   authored suffixes live in `Common::Disable::Policy::Retained`; deriving that list
 //!   directly from Maintain's `DisabledImpact` is deferred because Rest cannot
 //!   depend on Maintain.
 
@@ -48,4 +48,6 @@ pub fn Fn(Selection:&Selection) -> bool {
 	})
 }
 
-use super::{Policy, Selection::Struct as Selection};
+use Common::Disable::Policy;
+
+use super::Selection::Struct as Selection;

@@ -101,7 +101,7 @@ Check(
 		const Witness = new Set(
 			[
 				...Read(
-					"Element/Rest/Configuration/Source/Disable/Policy.rs",
+					"Element/Common/Configuration/Source/Disable/Policy.rs",
 				).matchAll(/Module:"([^"]+)"/g),
 			].map((Each) => Each[1]),
 		);

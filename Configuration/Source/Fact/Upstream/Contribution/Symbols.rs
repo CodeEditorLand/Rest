@@ -1358,7 +1358,9 @@ mod Tests {
 
 		let Text = Strip_Comments(&Files[0].1);
 
-		let Open = Text.find('{').expect("properties open");
+		let Open = Text
+			.find("{ [MissingSymbol]")
+			.expect("properties open");
 
 		let Entries = Extract_Properties(&Index, Module, &Text, Open);
 

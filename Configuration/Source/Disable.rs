@@ -60,9 +60,6 @@ pub mod Marker;
 /// The inert body that replaces a disabled module.
 pub mod Body;
 
-/// The authored disable-policy witness selections and retained suffixes.
-pub mod Policy;
-
 /// The declared disable-policy witness rows, kept as a differential witness.
 pub mod Witness;
 

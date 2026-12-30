@@ -16,7 +16,7 @@
 //!
 //! - The typed rows are the single stored form; consumers read them through
 //!   `Store::Upstream::Contribution::Read`/`Value`.
-//! - The pinned Editor manifests remain the upstream inputs.
+//! - The selected upstream checkout manifests remain the upstream inputs.
 
 /// Publish the normalized contribution fact as typed rows in the store.
 ///
