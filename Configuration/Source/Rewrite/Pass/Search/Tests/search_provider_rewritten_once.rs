@@ -30,6 +30,12 @@ fn search_provider_rewritten_once() {
 		"provider registered"
 	);
 
+	assert!(
+		Text.contains("NativeExtensionHostOwnsSearch")
+			&& Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
+		"Mountain provider is gated behind the native extension-host ownership check"
+	);
+
 	let Second = Files(&Dir, false);
 
 	assert_eq!(Second.Written.len(), 0, "second pass is a no-op");

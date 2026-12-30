@@ -40,6 +40,13 @@ fn search_browser_provider_rewritten_once() {
 			"provider registered in {}",
 			Path.display()
 		);
+
+		assert!(
+			Text.contains("NativeExtensionHostOwnsSearch")
+				&& Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
+			"Mountain provider gated behind native ownership in {}",
+			Path.display()
+		);
 	}
 
 	let Second = Files(&Dir, false);
