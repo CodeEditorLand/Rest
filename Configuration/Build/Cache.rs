@@ -629,7 +629,19 @@ fn Syntactic_Tag(Workspace:&Path) -> Result<String, String> {
 
 	let mut Files = Vec::new();
 
-	Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)?;
+	if let Err(Why) =
+		Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
+	{
+		let Absent = std::fs::metadata(&Root)
+			.err()
+			.is_some_and(|Error| Error.kind() == std::io::ErrorKind::NotFound);
+
+		if !Absent {
+			return Err(Why);
+		}
+
+		Files.clear();
+	}
 
 	Files.sort();
 

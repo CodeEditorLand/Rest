@@ -74,6 +74,11 @@
 //! - `@vscode/internal-github`, `node-forge` and `straightforward` are not in
 //!   the workspace pnpm store today; `Test::Stage::Runtime` reports the
 //!   affected modules unavailable in the manifest instead of installing them.
+//! - Records one `Rest.Test.Extension` `Hosted::Stage` row around the bounded
+//!   worker batch and one `Rest.Asset.Carry` row around the verbatim fixture
+//!   and runner copy, exposing wall, CPU and peak working set for the Compiler
+//!   and Asset workloads; telemetry is best-effort observation and never
+//!   changes the emitted modules, fixtures or returned errors.
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
@@ -597,8 +602,10 @@ pub fn Fn(
 
 	let Out_Owned = Out.to_string();
 
-	let Results:Vec<Result<bool, String>> = Pool.install(|| {
-		Plan.par_iter()
+	let (Batch, Measured) = Hosted::Stage::Measure(
+		|| -> Result<Vec<Result<bool, String>>, String> {
+			Ok(Pool.install(|| {
+				Plan.par_iter()
 			.map(|Each| -> Result<bool, String> {
 				let Source_Path = Each.Path.clone();
 
@@ -661,7 +668,60 @@ pub fn Fn(
 				Ok(Cached)
 			})
 			.collect()
-	});
+			}))
+		},
+	);
+
+	let Results = match Batch {
+		Ok(Results) => {
+			let Failed_Count =
+				Results.iter().filter(|Each| Each.is_err()).count();
+
+			let Compiled_Count =
+				Results.iter().filter(|Each| matches!(Each, Ok(false))).count();
+
+			let Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(Compiled_Count > 0)
+			.With_Success(Failed_Count == 0);
+
+			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+				"Rest.Test.Extension",
+
+				"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
+
+				Measured,
+
+				Detail,
+			));
+
+			Results
+		},
+
+		Err(Cause) => {
+			let Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false);
+
+			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+				"Rest.Test.Extension",
+
+				"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
+
+				Measured,
+
+				Detail,
+			));
+
+			return Err(anyhow::anyhow!("{Cause}"));
+		},
+	};
 
 	let mut Failed:Vec<String> = Vec::new();
 
@@ -687,7 +747,36 @@ pub fn Fn(
 		));
 	}
 
-	let (Fixtures, Runner_Rows) = Carry(Upstream, Path::new(Target))?;
+	let (Carried, Measured) =
+		Hosted::Stage::Measure(|| Carry(Upstream, Path::new(Target)));
+
+	let Detail = match &Carried {
+		Ok((Fixtures, Runner_Rows)) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Changed(!Fixtures.is_empty() || !Runner_Rows.is_empty()),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+	};
+
+	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+		"Rest.Asset.Carry",
+
+		"Element/Rest/Configuration/Source/Test/Build/Extension.rs",
+
+		Measured,
+
+		Detail,
+	));
+
+	let (Fixtures, Runner_Rows) = Carried?;
 
 	let mut Converted = 0usize;
 

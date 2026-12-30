@@ -46,6 +46,10 @@
 //!   stage (a later, separate suite).
 //! - The compile cache is advisory: a corrupt/missing record is a miss and the
 //!   module is recompiled; it never changes the emitted bytes.
+//! - Records one `Rest.Test.Compile` `Hosted::Stage` row around the bounded
+//!   worker batch with wall, CPU and peak working set for the Compiler
+//!   workload; telemetry is best-effort observation and never changes the
+//!   emitted modules or returned errors.
 
 use std::path::{Path, PathBuf};
 
@@ -112,99 +116,169 @@ pub fn Fn(
 
 	let Compiler = Compiler::Struct::Fn(Test_Config.clone());
 
-	let Pool = Hosted::Execution::Rayon::Build_Named(
-		super::Jobs::Fn(),
-		Hosted::Execution::Topology::RAYON_STACK_BYTES,
-		"land-test-compile",
-	)
-	.map_err(|Cause| {
-		anyhow::anyhow!("test compile: cannot build worker pool: {Cause}")
-	})?;
-
 	let Out_Owned = Out.to_string();
 
 	let Format = super::Config::Module_Format(&Test_Config);
 
-	let Results:Vec<Result<Option<Compiled>, String>> = Pool.install(|| {
-		Plan.Entries
-			.par_iter()
-			.map(|Each| -> Result<Option<Compiled>, String> {
-				if !Each.Compile {
-					return Ok(None);
-				}
+	let (Batch, Measured) = Hosted::Stage::Measure(
+		|| -> Result<Vec<Result<Option<Compiled>, String>>, String> {
+			let Pool = Hosted::Execution::Rayon::Build_Named(
+				super::Jobs::Fn(),
+				Hosted::Execution::Topology::RAYON_STACK_BYTES,
+				"land-test-compile",
+			)
+			.map_err(|Cause| {
+				format!("test compile: cannot build worker pool: {Cause}")
+			})?;
 
-				let Text = Each.Path.to_string_lossy().into_owned();
+			let Results = Pool.install(|| {
+				Plan.Entries
+					.par_iter()
+					.map(|Each| -> Result<Option<Compiled>, String> {
+						if !Each.Compile {
+							return Ok(None);
+						}
 
-				let Destination = Path::new(&Out_Owned).join(&Each.Output);
+						let Text = Each.Path.to_string_lossy().into_owned();
 
-				if let Some(Parent) = Destination.parent() {
-					std::fs::create_dir_all(Parent).map_err(|Cause| {
-						format!(
-							"test compile: cannot create {}: {Cause}",
-							Parent.display()
+						let Destination =
+							Path::new(&Out_Owned).join(&Each.Output);
+
+						if let Some(Parent) = Destination.parent() {
+							std::fs::create_dir_all(Parent).map_err(
+								|Cause| {
+									format!(
+										"test compile: cannot create {}: {Cause}",
+										Parent.display()
+									)
+								},
+							)?;
+						}
+
+						let Source = std::fs::read_to_string(&Each.Path)
+							.map_err(|Cause| {
+								format!(
+									"test compile: cannot read {}: {Cause}",
+									Each.Path.display()
+								)
+							})?;
+
+						let Key = super::Cache::Key(
+							&Config_Digest,
+							&Each.Relative,
+							Source.as_bytes(),
+						);
+
+						let Cached = super::Cache::Load(
+							&Out_Owned,
+							&Key,
+							&Destination,
 						)
-					})?;
-				}
-
-				let Source =
-					std::fs::read_to_string(&Each.Path).map_err(|Cause| {
-						format!(
-							"test compile: cannot read {}: {Cause}",
-							Each.Path.display()
-						)
-					})?;
-
-				let Key = super::Cache::Key(
-					&Config_Digest,
-					&Each.Relative,
-					Source.as_bytes(),
-				);
-
-				let Cached = super::Cache::Load(&Out_Owned, &Key, &Destination)
-					.map_err(|Cause| {
-						format!(
-							"test compile: cache {}: {Cause}",
-							Each.Relative
-						)
-					})?;
-
-				if !Cached {
-					Compiler.Compile(&Text, Source, &Destination).map_err(
-						|Cause| {
-							format!(
-								"test compile: {}: {Cause}",
-								Each.Path.display()
-							)
-						},
-					)?;
-
-					super::Cache::Store(&Out_Owned, &Key, &Destination)
 						.map_err(|Cause| {
 							format!(
-								"test compile: cache store {}: {Cause}",
+								"test compile: cache {}: {Cause}",
 								Each.Relative
 							)
 						})?;
-				}
 
-				Ok(Some(Compiled {
-					Cached,
-					Format,
-					Kind:match Each.Test {
-						true => "test",
+						if !Cached {
+							Compiler
+								.Compile(&Text, Source, &Destination)
+								.map_err(|Cause| {
+									format!(
+										"test compile: {}: {Cause}",
+										Each.Path.display()
+									)
+								})?;
 
-						false => "helper",
-					},
-					Module:Each.Module.clone(),
-					Output:Each.Output.clone(),
-					Source:Each.Relative.clone(),
-					Source_Bytes:Each.Source_Bytes,
-					Source_SHA256:Each.Source_SHA256.clone(),
-					Test:Each.Test,
-				}))
-			})
-			.collect()
-	});
+							super::Cache::Store(
+								&Out_Owned,
+								&Key,
+								&Destination,
+							)
+							.map_err(|Cause| {
+								format!(
+									"test compile: cache store {}: {Cause}",
+									Each.Relative
+								)
+							})?;
+						}
+
+						Ok(Some(Compiled {
+							Cached,
+							Format,
+							Kind:match Each.Test {
+								true => "test",
+
+								false => "helper",
+							},
+							Module:Each.Module.clone(),
+							Output:Each.Output.clone(),
+							Source:Each.Relative.clone(),
+							Source_Bytes:Each.Source_Bytes,
+							Source_SHA256:Each.Source_SHA256.clone(),
+							Test:Each.Test,
+						}))
+					})
+					.collect()
+			});
+
+			Ok(Results)
+		},
+	);
+
+	let Results = match Batch {
+		Ok(Results) => {
+			let Failed_Count =
+				Results.iter().filter(|Each| Each.is_err()).count();
+
+			let Compiled_Count = Results
+				.iter()
+				.filter(|Each| matches!(Each, Ok(Some(One)) if !One.Cached))
+				.count();
+
+			let Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(Compiled_Count > 0)
+			.With_Success(Failed_Count == 0);
+
+			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+				"Rest.Test.Compile",
+
+				"Element/Rest/Configuration/Source/Test/Build/Compile.rs",
+
+				Measured,
+
+				Detail,
+			));
+
+			Results
+		},
+
+		Err(Cause) => {
+			let Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false);
+
+			let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+				"Rest.Test.Compile",
+
+				"Element/Rest/Configuration/Source/Test/Build/Compile.rs",
+
+				Measured,
+
+				Detail,
+			));
+
+			return Err(anyhow::anyhow!("{Cause}"));
+		},
+	};
 
 	let mut Entries:Vec<Compiled> = Vec::new();
 

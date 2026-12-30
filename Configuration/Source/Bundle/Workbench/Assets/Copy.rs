@@ -14,9 +14,49 @@
 //!
 //! - It reads every selected asset into memory to hash it.
 //! - It does not copy source maps, declarations or built-in extensions.
+//! - Records one `Rest.Asset.Bundle` `Hosted::Stage` row around the copy batch
+//!   with wall, CPU and peak working set for the Asset workload; telemetry is
+//!   best-effort observation and never changes the returned rows or error.
 
 /// Copy every selected runtime asset from `Tree` into `Staging`.
 pub(in crate::Bundle::Workbench) fn Fn(
+	Tree:&Path,
+
+	Staging:&Path,
+) -> Result<Vec<Asset>> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Fn_Inner(Tree, Staging));
+
+	let Detail = match &Outcome {
+		Ok(Assets) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Changed(!Assets.is_empty()),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+	};
+
+	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+		"Rest.Asset.Bundle",
+
+		"Element/Rest/Configuration/Source/Bundle/Workbench/Assets/Copy.rs",
+
+		Measured,
+
+		Detail,
+	));
+
+	Outcome
+}
+
+fn Fn_Inner(
 	Tree:&Path,
 
 	Staging:&Path,

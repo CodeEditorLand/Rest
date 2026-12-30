@@ -51,8 +51,10 @@
 //!   dependency is missing, two resolved packages map to the same destination
 //!   (an alias collision or conflicting scoped copy), a source file or path
 //!   cannot be keyed safely, or the closure is empty.
-//! - The generator digest is best effort: workspace source trees and
-//!   `Cargo.lock` are hashed when present, and the three embedded sources are
+//! - The generator digest hashes the workspace `Modules`/`Artifact` source
+//!   trees: an absent tree tags `-`, while a present tree whose directory,
+//!   entry, metadata or file cannot be read refuses the key (`None`).
+//!   `Cargo.lock` remains best-effort, and the three embedded sources are
 //!   hashed always. An external change without a lockfile change is not
 //!   observed.
 //!
@@ -474,7 +476,9 @@ fn Fingerprint(
 
 	Material.push(0);
 
-	Material.extend_from_slice(Generator_Tag().as_bytes());
+	let Generator = Generator_Tag()?;
+
+	Material.extend_from_slice(Generator.as_bytes());
 
 	Material.push(0);
 
@@ -551,8 +555,8 @@ fn Fingerprint(
 }
 
 /// Generator identity for runtime package placement.
-fn Generator_Tag() -> &'static str {
-	static CACHED:OnceLock<String> = OnceLock::new();
+fn Generator_Tag() -> Option<&'static str> {
+	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -566,16 +570,19 @@ fn Generator_Tag() -> &'static str {
 				.map(|Bytes| Rest_Cache::Digest(&Bytes))
 				.unwrap_or_else(|| String::from("-"));
 
-			let Part = |Relative:&str| -> String {
-				Workspace
-					.as_deref()
-					.map(|Root| Tree_Archive::Tag(&Root.join(Relative)))
-					.unwrap_or_else(|| String::from("-"))
+			let Part = |Relative:&str| -> Option<String> {
+				match Workspace.as_deref() {
+					Some(Root) => {
+						Tree_Archive::Tag(&Root.join(Relative)).ok()
+					},
+
+					None => Some(String::from("-")),
+				}
 			};
 
-			let Modules = Part("Element/Rest/Configuration/Source/Modules");
+			let Modules = Part("Element/Rest/Configuration/Source/Modules")?;
 
-			let Artifact = Part("Element/Rest/Configuration/Source/Artifact");
+			let Artifact = Part("Element/Rest/Configuration/Source/Artifact")?;
 
 			let Packages =
 				Rest_Cache::Digest(include_str!("../Packages.rs").as_bytes());
@@ -587,12 +594,12 @@ fn Generator_Tag() -> &'static str {
 				include_str!("../../../Build/Cache.rs").as_bytes(),
 			);
 
-			format!(
+			Some(format!(
 				"{PACKAGES_FORMAT}\0crate={}\0lock={Lock}\0modules={Modules}\0\
 				 artifact={Artifact}\0packages={Packages}\0\
 				 incremental={Incremental}\0cache={Cache}",
 				env!("CARGO_PKG_VERSION"),
-			)
+			))
 		})
-		.as_str()
+		.as_deref()
 }

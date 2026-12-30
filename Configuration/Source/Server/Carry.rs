@@ -20,6 +20,9 @@
 //! - Unreadable walk entries and failed `strip_prefix` calls are skipped, not
 //!   reported.
 //! - Does not delete files already present under `<To>`.
+//! - Records one `Rest.Asset.Carry` `Hosted::Stage` row around the copy batch
+//!   with wall, CPU and peak working set for the Asset workload; telemetry is
+//!   best-effort observation and never changes the returned count or error.
 //!
 //! Because: the compile writes `.ts` output only, so assets must be copied
 //! alongside it.
@@ -30,6 +33,39 @@
 ///
 /// Returns the `create_dir_all` or `copy` I/O error.
 pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Fn_Inner(From, To, Exclusions));
+
+	let Detail = match &Outcome {
+		Ok(Carried) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Changed(*Carried > 0),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+	};
+
+	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+		"Rest.Asset.Carry",
+
+		"Element/Rest/Configuration/Source/Server/Carry.rs",
+
+		Measured,
+
+		Detail,
+	));
+
+	Outcome
+}
+
+fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {

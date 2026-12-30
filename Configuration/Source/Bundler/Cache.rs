@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Base_Identity(Options) -> String`: SHA-256 over the bundle schema, the
-//!   normalized entry paths and entry names, every bundler option and define,
-//!   the raw output destination and the Rolldown identity. Computed before
-//!   `Options` is consumed by `Bundler::new`.
+//! - `Base_Identity(Options) -> Option<String>`: SHA-256 over the bundle
+//!   schema, the normalized entry paths and entry names, every bundler option
+//!   and define, the raw output destination and the Rolldown identity.
+//!   Computed before `Options` is consumed by `Bundler::new`; `None` when the
+//!   Rolldown source tree cannot be read, so the bundle runs uncached instead
+//!   of keying on a partial identity.
 //! - `Identity(Base, CWD, Out_Directory, File) -> String`: mixes Rolldown's
 //!   normalized working directory, output directory and output file into the
 //!   base identity. Any change to the entry list, entry names, options,
@@ -414,7 +416,7 @@ impl Session {
 
 /// SHA-256 over the bundle schema, entries, options, defines, raw output
 /// destination and Rolldown identity.
-pub(crate) fn Base_Identity(Options:&Options) -> String {
+pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 	let mut Material:Vec<u8> = Vec::new();
 
 	Field(&mut Material, "schema", SCHEMA);
@@ -565,9 +567,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> String {
 		Options.PreserveModulesRoot.as_deref().unwrap_or(""),
 	);
 
-	Field(&mut Material, "rolldown", Rolldown_Identity());
+	Field(&mut Material, "rolldown", Rolldown_Identity()?);
 
-	Rest_Cache::Digest(&Material)
+	Some(Rest_Cache::Digest(&Material))
 }
 
 /// Mix Rolldown's normalized working directory, output directory and output
@@ -807,8 +809,8 @@ fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
 
 /// The Rolldown identity: Rest crate version, workspace `Cargo.lock`, the
 /// Rolldown manifest and core/option sources and the Rest bundler sources.
-fn Rolldown_Identity() -> &'static str {
-	static CACHED:OnceLock<String> = OnceLock::new();
+fn Rolldown_Identity() -> Option<&'static str> {
+	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -822,9 +824,8 @@ fn Rolldown_Identity() -> &'static str {
 				.map(|Bytes| Rest_Cache::Digest(&Bytes))
 				.unwrap_or_else(|| String::from("-"));
 
-			let Rolldown = Workspace
-				.as_deref()
-				.map(|Root| {
+			let Rolldown = match Workspace.as_deref() {
+				Some(Root) => {
 					let Base = Root
 						.join("Dependency")
 						.join("Rolldown")
@@ -839,20 +840,24 @@ fn Rolldown_Identity() -> &'static str {
 					.unwrap_or_else(|_| String::from("-"));
 
 					let Core =
-						Tree_Archive::Tag(&Base.join("rolldown").join("src"));
+						Tree_Archive::Tag(&Base.join("rolldown").join("src"))
+							.ok()?;
 
 					let Options = Tree_Archive::Tag(
 						&Base
 							.join("rolldown_common")
 							.join("src")
 							.join("inner_bundler_options"),
-					);
+					)
+					.ok()?;
 
 					format!(
 						"manifest={Manifest};core={Core};options={Options}"
 					)
-				})
-				.unwrap_or_else(|| String::from("-"));
+				},
+
+				None => String::from("-"),
+			};
 
 			let Rest = format!(
 				"run={};cache={};options={};build={};new={};tree-archive={}",
@@ -864,12 +869,12 @@ fn Rolldown_Identity() -> &'static str {
 				Rest_Cache::Digest(include_bytes!("../Extension/Tree_Archive.rs")),
 			);
 
-			format!(
+			Some(format!(
 				"{};lock={Lock};rolldown={Rolldown};rest={Rest}",
 				env!("CARGO_PKG_VERSION"),
-			)
+			))
 		})
-		.as_str()
+		.as_deref()
 }
 
 /// One decoded bundle archive: verified dependency closure, output digests and

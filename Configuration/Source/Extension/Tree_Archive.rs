@@ -9,8 +9,9 @@
 //! - `Decode(Magic, Bytes) -> Option<Vec<(String, Vec<u8>)>>`: accepts only a
 //!   complete archive with the exact `Magic`, at most 1,000,000 files, path
 //!   lengths `1..=4096`, safe relative paths and no trailing bytes.
-//! - `Tag(Root) -> String`: SHA-256 over every non-test `.rs` file below
-//!   `Root`; `-` when absent or empty.
+//! - `Tag(Root) -> Result<String, String>`: SHA-256 over every non-test `.rs`
+//!   file below `Root`; `Ok("-")` when absent or empty and `Err` when a
+//!   directory, entry, metadata or file read fails.
 //! - `Safe_Relative(Relative) -> bool`: non-empty forward-slash relative path
 //!   with no root, `.`/`..` segment, backslash, drive colon or NUL.
 //!
@@ -99,19 +100,31 @@ pub fn Decode(Magic:&[u8], Bytes:&[u8]) -> Option<Vec<(String, Vec<u8>)>> {
 
 /// Digest of every `.rs` file under `Root`, skipping `Test`/`Tests` trees;
 /// `-` when absent or empty.
-pub fn Tag(Root:&Path) -> String {
+pub fn Tag(Root:&Path) -> Result<String, String> {
 	let mut Files = Vec::new();
 
-	Collect_Sources(Root, Root, &mut Files);
+	if let Err(Why) = Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
+	{
+		let Absent = std::fs::metadata(Root)
+			.err()
+			.is_some_and(|Error| Error.kind() == std::io::ErrorKind::NotFound);
+
+		if !Absent {
+			return Err(Why);
+		}
+
+		Files.clear();
+	}
 
 	Files.sort();
 
 	let mut Material = Vec::new();
 
 	for Relative in &Files {
-		let Ok(Bytes) = std::fs::read(Root.join(Relative)) else {
-			continue;
-		};
+		let At = Root.join(Relative);
+
+		let Bytes = std::fs::read(&At)
+			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 		Material.extend_from_slice(Relative.as_bytes());
 
@@ -123,9 +136,9 @@ pub fn Tag(Root:&Path) -> String {
 	}
 
 	if Material.is_empty() {
-		String::from("-")
+		Ok(String::from("-"))
 	} else {
-		Rest_Cache::Digest(&Material)
+		Ok(Rest_Cache::Digest(&Material))
 	}
 }
 
@@ -143,33 +156,6 @@ pub fn Safe_Relative(Relative:&str) -> bool {
 	Relative.split('/').all(|Part| {
 		!Part.is_empty() && Part != "." && Part != ".." && !Part.contains(':')
 	})
-}
-
-/// Collect `.rs` paths relative to `Root`, skipping `Test`/`Tests` trees.
-fn Collect_Sources(Root:&Path, Directory:&Path, Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
-
-		if Path.is_dir() {
-			if Name == "Test" || Name == "Tests" {
-				continue;
-			}
-
-			Collect_Sources(Root, &Path, Out);
-		} else if Name.ends_with(".rs") {
-			if let Ok(Relative) = Path.strip_prefix(Root) {
-				Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
-			}
-		}
-	}
 }
 
 /// Read a little-endian `u32`, advancing `At`.
@@ -196,3 +182,6 @@ fn Read_U64(Bytes:&[u8], At:&mut usize) -> Option<u64> {
 		Slice[7],
 	]))
 }
+
+#[cfg(test)]
+mod Tests;

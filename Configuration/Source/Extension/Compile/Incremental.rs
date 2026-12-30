@@ -8,7 +8,8 @@
 //!   `/test/` exclusions, following symlinks), the effective compile options,
 //!   the CommonJS conversion options and the generator identity (format tag,
 //!   crate version, best-effort workspace `Cargo.lock` and compiler, bundler,
-//!   stage and cache source digests). `None` when the tree cannot be keyed
+//!   stage, request and cache source digests; an absent tree tags `-` and an
+//!   unreadable one refuses the key). `None` when the tree cannot be keyed
 //!   safely: no `.ts` source, a read failure, an unsafe relative path, or an
 //!   existing `.js` file under `Out` that is not one of the compiled outputs.
 //! - `Plan::Session(Context)` opens a `Cache::Tree_Session` in the
@@ -38,11 +39,13 @@
 //! - A restored tree is written one file at a time (each sibling temp then
 //!   rename); a failure midway leaves the next run to detect the mismatch and
 //!   repair or compile again.
-//! - The generator digest is best effort: the compiler, bundler, stage, request
-//!   and cache source trees are hashed from the workspace when present,
-//!   `Cargo.lock` covers external OXC/Rolldown version changes, and the two
-//!   extension compile sources are embedded with `include_str!`. An external
-//!   dependency change without a lockfile change is not observed.
+//! - The generator digest hashes the compiler, bundler, stage, request and
+//!   cache source trees from the workspace: an absent tree tags `-`, while a
+//!   present tree whose directory, entry, metadata or file cannot be read
+//!   refuses the key (`None`). `Cargo.lock` remains best-effort and covers
+//!   external OXC/Rolldown version changes; the two extension compile sources
+//!   are embedded with `include_str!`. An external dependency change without
+//!   a lockfile change is not observed.
 //!
 //! Because: compiling an extension is only worth skipping when the final
 //! CommonJS tree on disk is the one the current sources and options produce;
@@ -344,7 +347,9 @@ fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 
 	Material.extend_from_slice(b"land-rest-extension-tree-key/1\0");
 
-	Material.extend_from_slice(Generator_Tag().as_bytes());
+	let Generator = Generator_Tag()?;
+
+	Material.extend_from_slice(Generator.as_bytes());
 
 	Material.push(0);
 
@@ -380,8 +385,8 @@ fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 }
 
 /// Generator identity for extension compile and CommonJS conversion.
-fn Generator_Tag() -> &'static str {
-	static CACHED:OnceLock<String> = OnceLock::new();
+fn Generator_Tag() -> Option<&'static str> {
+	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -395,23 +400,26 @@ fn Generator_Tag() -> &'static str {
 				.map(|Bytes| Rest_Cache::Digest(&Bytes))
 				.unwrap_or_else(|| String::from("-"));
 
-			let Part = |Relative:&str| -> String {
-				Workspace
-					.as_deref()
-					.map(|Root| Tree_Archive::Tag(&Root.join(Relative)))
-					.unwrap_or_else(|| String::from("-"))
+			let Part = |Relative:&str| -> Option<String> {
+				match Workspace.as_deref() {
+					Some(Root) => {
+						Tree_Archive::Tag(&Root.join(Relative)).ok()
+					},
+
+					None => Some(String::from("-")),
+				}
 			};
 
-			let Compiler = Part("Element/Rest/Configuration/Source/Compiler");
+			let Compiler = Part("Element/Rest/Configuration/Source/Compiler")?;
 
-			let Bundler = Part("Element/Rest/Configuration/Source/Bundler");
+			let Bundler = Part("Element/Rest/Configuration/Source/Bundler")?;
 
 			let Stage =
-				Part("Element/Rest/Configuration/Source/Configuration/Stage");
+				Part("Element/Rest/Configuration/Source/Configuration/Stage")?;
 
 			let Request = Part(
 				"Element/Rest/Configuration/Source/Configuration/Request/Compiler",
-			);
+			)?;
 
 			let Compile =
 				Rest_Cache::Digest(include_str!("../Compile.rs").as_bytes());
@@ -423,12 +431,12 @@ fn Generator_Tag() -> &'static str {
 				include_str!("../../../Build/Cache.rs").as_bytes(),
 			);
 
-			format!(
+			Some(format!(
 				"{TREE_FORMAT}\0crate={}\0lock={Lock}\0compiler={Compiler}\0\
 				 bundler={Bundler}\0stage={Stage}\0request={Request}\0\
 				 compile={Compile}\0incremental={Incremental}\0cache={Cache}",
 				env!("CARGO_PKG_VERSION"),
-			)
+			))
 		})
-		.as_str()
+		.as_deref()
 }

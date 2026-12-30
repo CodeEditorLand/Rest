@@ -86,7 +86,8 @@ fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
 
 	let Out = PathBuf::from("/work/Target/Main.js");
 
-	let Base = Base_Identity(&Options::Fn(Entry.clone(), Out.clone()));
+	let Base = Base_Identity(&Options::Fn(Entry.clone(), Out.clone()))
+		.expect("bundle identity");
 
 	let CWD = PathBuf::from("/work");
 
@@ -106,18 +107,24 @@ fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
 	Changed.Define =
 		vec![(String::from("__DEV__"), String::from("true"))];
 
-	let Defined = Base_Identity(&Changed);
+	let Defined = Base_Identity(&Changed).expect("defined identity");
 
 	assert_ne!(Base, Defined);
 
 	Changed.Define =
 		vec![(String::from("__DEV__"), String::from("false"))];
 
-	assert_ne!(Base_Identity(&Changed), Defined);
+	assert_ne!(
+		Base_Identity(&Changed).expect("changed identity"),
+		Defined
+	);
 
 	Changed.Minify = true;
 
-	assert_ne!(Base_Identity(&Changed), Defined);
+	assert_ne!(
+		Base_Identity(&Changed).expect("minified identity"),
+		Defined
+	);
 }
 
 #[test]

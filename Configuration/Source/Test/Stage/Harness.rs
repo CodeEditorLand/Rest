@@ -26,6 +26,9 @@
 //!   harness source directory.
 //! - Does not validate the harness content; `runner.js` and `bridge.js` are
 //!   syntax-checked by the harness tests, not here.
+//! - Records one `Rest.Asset.Harness` `Hosted::Stage` row around the copy
+//!   batch with wall, CPU and peak working set for the Asset workload;
+//!   telemetry is best-effort observation and never changes the count or error.
 //!
 //! Because: the harness is source in Sky (not a product asset), and staging
 //! it from the Rest stage keeps production packages free of it unless
@@ -65,6 +68,38 @@ pub fn Source() -> PathBuf {
 
 /// Stages the harness files into `<Out>/vs/land-test/`; returns the count.
 pub fn Fn(Out:&str) -> anyhow::Result<usize> {
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Fn_Inner(Out));
+
+	let Detail = match &Outcome {
+		Ok(Count) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Changed(*Count > 0),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+	};
+
+	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+		"Rest.Asset.Harness",
+
+		"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+
+		Measured,
+
+		Detail,
+	));
+
+	Outcome
+}
+
+fn Fn_Inner(Out:&str) -> anyhow::Result<usize> {
 	let From = Source();
 
 	if !From.is_dir() {

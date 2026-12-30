@@ -75,6 +75,11 @@
 //!   consume `test-runtime.json` to merge `src/` over its upstream source
 //!   fallback and to expose `test-runtime/node_modules` entries. Product
 //!   packaging selects named paths and never copies these siblings.
+//! - Records one `Rest.Asset.Runtime` `Hosted::Stage` row around the staging
+//!   batch with wall, CPU and peak working set for the Asset workload, input
+//!   digest = plan digest and Hit/Current when the verified tree is reused or
+//!   Miss/Cold when it is restaged; telemetry is best-effort observation and
+//!   never changes the returned report or error.
 //!
 //! Because: tests compiled into `<Target>/out` resolve sibling `src/` fixtures
 //! from their real path and import packages from `node_modules`, while the
@@ -420,6 +425,52 @@ pub fn Maybe_Fn(
 
 /// Stage fixtures and test-only modules and write `<Target>/test-runtime.json`.
 pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Fn_Inner(Target, Upstream, Store));
+
+	let Detail = match &Outcome {
+		Ok(Report) => {
+			let (Cache, Why) = match Report.Reused {
+				true => (
+					Hosted::Stage::Cache_Status::Hit,
+
+					Hosted::Stage::Why_Rebuilt::Current,
+				),
+
+				false => (
+					Hosted::Stage::Cache_Status::Miss,
+
+					Hosted::Stage::Why_Rebuilt::Cold,
+				),
+			};
+
+			Hosted::Stage::Detail::New(Cache, Why)
+				.With_Changed(!Report.Reused)
+				.With_Input(Report.Digest.clone())
+		},
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
+		"Rest.Asset.Runtime",
+
+		"Element/Rest/Configuration/Source/Test/Stage/Runtime.rs",
+
+		Measured,
+
+		Detail,
+	));
+
+	Outcome
+}
+
+fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	let Target_Path = Path::new(Target);
 
 	if Target.trim().is_empty() {

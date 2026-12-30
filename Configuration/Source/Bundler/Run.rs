@@ -111,7 +111,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	let Cache_Base = match Hosted::Cache::Enabled::Fn() {
 		true => Cache::Base_Identity(&Options),
 
-		false => String::new(),
+		false => None,
 	};
 
 	let mut Bundler = Bundler::new(BundlerOptions {
@@ -211,7 +211,8 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	.map_err(|Each| format!("rolldown: {Each:?}"))?;
 
 	// Resolve the bundle cache session from Rolldown's effective output layout.
-	// A clean-output build never skips its write path.
+	// A clean-output build never skips its write path, and an unkeyable source
+	// tree runs uncached.
 	let (Cache_Session, Cache_CWD) = {
 		let Normalized = Bundler.options();
 
@@ -224,16 +225,22 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		let Session = if Normalized.clean_dir {
 			None
 		} else {
-			let Identity =
-				Cache::Identity(&Cache_Base, &CWD, &Out_Directory, File.as_deref());
+			Cache_Base.as_deref().and_then(|Base| {
+				let Identity = Cache::Identity(
+					Base,
+					&CWD,
+					&Out_Directory,
+					File.as_deref(),
+				);
 
-			let Dist = {
-				let Given = PathBuf::from(&Out_Directory);
+				let Dist = {
+					let Given = PathBuf::from(&Out_Directory);
 
-				if Given.is_absolute() { Given } else { CWD.join(Given) }
-			};
+					if Given.is_absolute() { Given } else { CWD.join(Given) }
+				};
 
-			Cache::Session::Of(&Identity, &CWD, &Dist)
+				Cache::Session::Of(&Identity, &CWD, &Dist)
+			})
 		};
 
 		(Session, CWD)

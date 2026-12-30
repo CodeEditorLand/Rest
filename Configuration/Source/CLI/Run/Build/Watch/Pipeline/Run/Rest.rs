@@ -4,7 +4,8 @@
 //!
 //! - `Rest(&self) -> Result<(), String>`: runs `cargo build -p Rest` so the
 //!   compiler binary is refreshed, with the bounded `CARGO_BUILD_JOBS` count
-//!   from `Hosted::Execution::Worker::Cargo_Jobs`.
+//!   from `Hosted::Execution::Worker::Cargo_Jobs`, through `Run::Cargo::Build`,
+//!   which records one `Rest.Cargo` `Hosted::Stage` row with child usage.
 //!
 //! ## Limits
 //!
@@ -16,25 +17,11 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		tokio::task::spawn_blocking(move || {
-			let Jobs = Hosted::Execution::Worker::Cargo_Jobs().to_string();
-
-			let Status = R!((Command::new(Program::Fn("cargo"))
-				.current_dir(&Land)
-				.env("CARGO_BUILD_JOBS", Jobs)
-				.args(["build", "-p", "Rest"])
-				.status()) |> Context("cargo"))?;
-
-			match Status.success() {
-				true => Ok(()),
-
-				false => Err(format!("cargo build -p Rest failed ({Status})")),
-			}
+			super::Cargo::Build(&Land, "Rest")
 		})
 		.await
 		.map_err(|Each| format!("cargo task: {Each}"))?
 	}
 }
 
-use std::process::Command;
-
-use super::super::{Owner::Program, Runner};
+use super::Runner;
