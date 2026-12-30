@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 use Hosted::Stage::Why_Rebuilt;
 
-use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self, Decision, Kind};
+use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache::{self, Decision};
 
 use Store::Foundation::Family::Snapshot::Type as Snapshot;
 
@@ -72,7 +72,7 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 
 	let Manager = Manager(&Root);
 
-	let Kind = Kind::LifecyclePhase;
+	let Kind = SidePassCache::Kind::LifecyclePhase;
 
 	let Input0 = Kind.Input_Digest(&Root);
 
@@ -245,7 +245,7 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 
 	let Manager = Manager(&Root);
 
-	let Kind = Kind::ExtensionCatalog;
+	let Kind = SidePassCache::Kind::ExtensionCatalog;
 
 	let Input = Kind.Input_Digest(&Root);
 
@@ -296,7 +296,7 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 
 	assert_eq!(
 		SidePassCache::Cached_Surfaces(&Manager, Decision.Outputs()),
-		Some(Surfaces),
+		Some(Surfaces.clone()),
 		"the cached contribution surfaces round-trip"
 	);
 
@@ -386,7 +386,7 @@ fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
 
 	let Manager = Manager(&Root);
 
-	let Kind = Kind::VSCodeSchema;
+	let Kind = SidePassCache::Kind::VSCodeSchema;
 
 	let Input = Kind.Input_Digest(&Root);
 

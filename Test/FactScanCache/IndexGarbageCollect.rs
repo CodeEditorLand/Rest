@@ -268,7 +268,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw(&Manifest_Key(&Scratch), b"corrupt manifest"),
+			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
 			Ok(true)
 		);
 	}
@@ -292,6 +292,8 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 		assert_eq!(
 			Session.Write_Raw(
+				"vs/product/c.ts",
+
 				&Index_Key(&Scratch, "vs/product/c.ts"),
 				b"corrupt index",
 			),
@@ -361,7 +363,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw(&Manifest_Key(&Scratch), b"corrupt manifest"),
+			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
 			Ok(true)
 		);
 	}

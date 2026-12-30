@@ -867,6 +867,8 @@ pub struct Row {\n\
 		&Out,
 	)?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(Mountain_API_Path));
+
 	let mut Out = String::new();
 
 	let _ = write!(
@@ -908,6 +910,8 @@ pub const Surface:&[Entry] = &[\n",
 		std::path::Path::new(Mountain_Dts_Path),
 		&Out,
 	)?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(Mountain_Dts_Path));
 
 	Ok(())
 }

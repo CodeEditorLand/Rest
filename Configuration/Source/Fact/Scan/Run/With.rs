@@ -257,13 +257,13 @@ pub fn Configured_With_Clock(
 					let (_, Content) =
 						Cache::Store::Read::Fn(Session, Relative, &Key)
 							.and_then(|Record| {
-							Cache::Record::Into_Index(
-								Record,
-								&Key,
-								&Cache_Config.Version,
-								Relative,
-							)
-						})?;
+								Cache::Record::Into_Index(
+									Record,
+									&Key,
+									&Cache_Config.Version,
+									Relative,
+								)
+							})?;
 
 					Some((Relative.clone(), Content))
 				})
@@ -553,15 +553,15 @@ pub fn Configured_With_Clock(
 					Cache::Store::Read::Fn(Session, &Each.Relative, &Key)
 						.and_then(|Record| {
 							Cache::Record::Into_Contribution(
-							Record,
-							&Key,
-							&Cache_Config.Version,
-							&Each.Relative,
-							SHA,
-							Kinds_Digest,
-							&Enums_Digest,
-						)
-					})
+								Record,
+								&Key,
+								&Cache_Config.Version,
+								&Each.Relative,
+								SHA,
+								Kinds_Digest,
+								&Enums_Digest,
+							)
+						})
 				} else {
 					None
 				};
@@ -873,7 +873,7 @@ pub fn Configured_With_Clock(
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner());
 
-			Guard.clone()
+			(*Guard).clone()
 		};
 
 		if let Some(Session) = Cache_Session.as_ref() {

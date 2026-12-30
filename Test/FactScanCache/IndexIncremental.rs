@@ -46,6 +46,7 @@ use super::Support::{
 	Open_Session,
 	Populate,
 	RECORDS,
+	Read_Raw,
 	Read_Index,
 	Record_Count,
 	SYMBOL_FILES,
@@ -271,6 +272,7 @@ pub fn Fn() {
 		assert!(
 			Cache::Store::Read::Fn(
 				&Session,
+				"vs/product/c.ts",
 				&Index_Key(&Scratch, "vs/product/c.ts"),
 			)
 			.is_none(),
@@ -325,6 +327,7 @@ pub fn Fn() {
 		assert!(
 			Cache::Store::Read::Fn(
 				&Session,
+				"vs/product/a.ts",
 				&Index_Key(&Scratch, "vs/product/a.ts"),
 			)
 			.is_none(),
@@ -367,6 +370,8 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw(
+				"vs/product/d.ts",
+
 				&Index_Key(&Scratch, "vs/product/d.ts"),
 				b"corrupt index",
 			),
@@ -404,7 +409,7 @@ pub fn Fn() {
 	let B_Index_Key = Index_Key(&Scratch, "vs/product/b.ts");
 
 	let B_Index_Bytes =
-		Store::Cache::FactScan::Read_Raw::Fn(&Enabled, &B_Index_Key)
+		Read_Raw(&Scratch, "vs/product/b.ts", &B_Index_Key)
 			.expect("b.ts index record bytes");
 
 	{
@@ -412,6 +417,8 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw(
+				"vs/product/d.ts",
+
 				&Index_Key(&Scratch, "vs/product/d.ts"),
 				&B_Index_Bytes,
 			),
@@ -441,7 +448,7 @@ pub fn Fn() {
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw(&Manifest_Key(&Scratch), b"corrupt manifest"),
+			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
 			Ok(true)
 		);
 	}

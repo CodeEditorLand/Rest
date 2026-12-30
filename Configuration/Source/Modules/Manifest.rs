@@ -4,7 +4,8 @@
 //!
 //! - `Read(&Path) -> Option<Value>` / `Read_At(&Path) -> Option<Value>`: parse
 //!   a `package.json` file, or `<directory>/package.json`, returning `None`
-//!   when it is absent, unreadable or not JSON.
+//!   when it is absent, unreadable or not JSON; the file is parsed from a
+//!   buffered reader without first buffering the whole text.
 //! - `Dependencies(&Value) -> Vec<Declared>`: the runtime dependency edges of
 //!   one manifest, `dependencies` first and then `optionalDependencies`, each
 //!   name kept once (a name present in both stays required).
@@ -45,9 +46,9 @@ pub(crate) struct Declared {
 /// Parse one `package.json` file, or `None` when it is absent, unreadable or
 /// not JSON.
 pub(crate) fn Read(File:&Path) -> Option<Value> {
-	let Raw = std::fs::read_to_string(File).ok()?;
+	let File = std::fs::File::open(File).ok()?;
 
-	Parse(&Raw)
+	serde_json::from_reader(std::io::BufReader::new(File)).ok()
 }
 
 /// Parse one manifest text, or `None` when it is not JSON.

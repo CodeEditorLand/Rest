@@ -96,6 +96,8 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		)
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Manifest_Path);
+
 	let Index_Path = Target.join("index.cjs");
 
 	Hosted::File::WriteChanged::Fn(
@@ -108,6 +110,8 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 			Index_Path.display()
 		)
 	})?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Index_Path);
 
 	println!(
 		"extensions	telemetry compatibility facade -> {}",

@@ -1022,8 +1022,14 @@ fn Encode_Base64(Data:&[u8]) -> String {
 /// Write `Bytes` to `Destination` only when they differ from the existing
 /// file (or it is absent), creating the destination's parent first.
 fn Write_If_Changed(Destination:&Path, Bytes:&[u8]) -> Result<bool> {
-	Hosted::File::WriteChangedBytes::Fn(Destination, Bytes)
-		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))
+	let Written = Hosted::File::WriteChangedBytes::Fn(Destination, Bytes)
+		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
+
+	if Written {
+		let _ = Hosted::Scan::Cache::Invalidate_Any(Destination);
+	}
+
+	Ok(Written)
 }
 
 /// Stage `@vscode/codicons`' stylesheet and font for the simple-browser

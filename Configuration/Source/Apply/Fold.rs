@@ -36,7 +36,11 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 		match crate::Define::Fn::Fn(&Text, &Module, Defines) {
 			Ok(Some(Next)) => {
 				match Hosted::File::WriteChanged::Fn(Path, &Next) {
-					Ok(true) => Report.Written.push(Path.to_path_buf()),
+					Ok(true) => {
+						let _ = Hosted::Scan::Cache::Invalidate_Any(Path);
+
+						Report.Written.push(Path.to_path_buf())
+					},
 
 					Ok(false) => Report.Unchanged += 1,
 

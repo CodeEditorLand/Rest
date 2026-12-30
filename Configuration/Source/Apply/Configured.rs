@@ -195,6 +195,8 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 				false => {
 					match Hosted::File::WriteChanged::Fn(Path, &Next) {
 						Ok(true) => {
+							let _ = Hosted::Scan::Cache::Invalidate_Any(Path);
+
 							File_Result {
 								Matched:Matched_Here,
 

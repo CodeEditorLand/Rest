@@ -210,9 +210,11 @@ pub fn Fn() -> anyhow::Result<()> {
 	// single-writer side-pass transaction opens.
 	let SidePass_Manager = Hosted::Stage::Cache::Manager_Of(&Land_Root);
 
-	let SidePass_Inputs:Vec<(SidePassCache::Kind, String)> = SidePassCache::Kind::All()
-		.into_par_iter()
-		.map(|Kind| (Kind, Kind.Input_Digest(&Land_Root)))
+	let SidePass_Kinds = SidePassCache::Kind::All();
+
+	let SidePass_Inputs:Vec<(SidePassCache::Kind, String)> = SidePass_Kinds
+		.par_iter()
+		.map(|Kind| (*Kind, Kind.Input_Digest(&Land_Root)))
 		.collect();
 
 	let SidePass_Outputs =
@@ -418,15 +420,33 @@ pub fn Fn() -> anyhow::Result<()> {
 		Store::Shard::Enum::Enum::Runtime,
 	];
 
-	let Catalog_Surfaces:Vec<Store::Inventory::Surface::Type> = if Catalog_Hit {
+	let Catalog_Cached = if Catalog_Hit {
 		SidePassCache::Cached_Surfaces(&SidePass_Manager, &Catalog_Outputs)
-			.unwrap_or_default()
 	} else {
-		Catalog_Derived
-			.as_ref()
-			.map(|Each| Each.Surfaces.clone())
-			.unwrap_or_default()
+		None
 	};
+
+	// A concurrent collection could remove the cached surfaces object after the
+	// probe; re-derive locally instead of publishing an empty surface set.
+	let Catalog_Recomputed = Catalog_Hit && Catalog_Cached.is_none();
+
+	let Catalog_Hit = Catalog_Hit && !Catalog_Recomputed;
+
+	let mut Catalog_Derived = Catalog_Derived;
+
+	if Catalog_Recomputed {
+		Catalog_Derived = Some(crate::Extension::Catalog::Fn::Fn(
+			&crate::Layout::Default::Fn::Fn(),
+		));
+	}
+
+	let Catalog_Surfaces:Vec<Store::Inventory::Surface::Type> = Catalog_Cached
+		.or_else(|| {
+			Catalog_Derived
+				.as_ref()
+				.map(|Each| Each.Surfaces.clone())
+		})
+		.unwrap_or_default();
 
 	let mut Passes:Vec<SidePass::Pass<'_>> = Vec::new();
 
@@ -576,7 +596,10 @@ pub fn Fn() -> anyhow::Result<()> {
 			Store::Foundation::Family::Snapshot::Fn(Path).ok();
 
 		for (Kind, Input) in &SidePass_Inputs {
-			if SidePass_Hit(*Kind) {
+			if SidePass_Hit(*Kind)
+				&& !(Catalog_Recomputed
+					&& *Kind == SidePassCache::Kind::ExtensionCatalog)
+			{
 				continue;
 			}
 

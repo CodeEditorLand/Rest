@@ -46,7 +46,11 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 	}
 
 	match Hosted::File::WriteChanged::Fn(Destination, Body) {
-		Ok(_) => Outcome::Published(Each.clone()),
+		Ok(_) => {
+			let _ = Hosted::Scan::Cache::Invalidate_Any(Destination);
+
+			Outcome::Published(Each.clone())
+		},
 
 		Err(Cause) => Outcome::Refused(Cause),
 	}

@@ -46,6 +46,8 @@ macro_rules! Write {
 
 		::Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)
-		})?
+		})?;
+
+		let _ = ::Hosted::Scan::Cache::Invalidate_Any(Path);
 	}};
 }

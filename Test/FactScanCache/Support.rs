@@ -229,8 +229,62 @@ fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 /// Number of records in the scratch tree's typed redb cache.
 pub fn Record_Count(Scratch:&Scratch) -> usize {
-	Store::Cache::FactScan::Count::Fn(&Scratch.Config(true))
-		.expect("count cache records")
+	let Config = Scratch.Config(true);
+
+	Store::Cache::FactScan::Shard::All::Fn()
+		.into_iter()
+		.map(|Shard| {
+			let Shard_Config =
+				Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard);
+
+			Store::Cache::FactScan::Count::Fn(&Shard_Config)
+				.expect("count shard records")
+		})
+		.sum()
+}
+
+/// The configuration view of the shard that holds `Relative`.
+pub fn Shard_Config(
+	Scratch:&Scratch,
+
+	Relative:&str,
+) -> Hosted::FactScan::Configuration::Struct {
+	let Config = Scratch.Config(true);
+
+	Store::Cache::FactScan::Shard::Configuration::Fn(
+		&Config,
+		Store::Cache::FactScan::Shard::Of::Relative(Relative),
+	)
+}
+
+/// The configuration view of one named shard.
+pub fn Shard_Configuration(
+	Scratch:&Scratch,
+
+	Shard:Store::Cache::FactScan::Shard::Enum,
+) -> Hosted::FactScan::Configuration::Struct {
+	let Config = Scratch.Config(true);
+
+	Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard)
+}
+
+/// Number of records in one shard database of the scratch cache.
+pub fn Shard_Count(
+	Scratch:&Scratch,
+
+	Shard:Store::Cache::FactScan::Shard::Enum,
+) -> usize {
+	let Shard_Config = Shard_Configuration(Scratch, Shard);
+
+	Store::Cache::FactScan::Count::Fn(&Shard_Config).expect("count shard records")
+}
+
+/// Stored record bytes (without the write timestamp) of one record in its
+/// `Relative` shard, if present.
+pub fn Read_Raw(Scratch:&Scratch, Relative:&str, Key:&str) -> Option<Vec<u8>> {
+	let Shard_Config = Shard_Config(Scratch, Relative);
+
+	Store::Cache::FactScan::Read_Raw::Fn(&Shard_Config, Key)
 }
 
 /// The path-keyed index key of `Relative` under the test configuration.
@@ -253,7 +307,7 @@ pub fn Read_Index(
 
 	let Key = Index_Key(Scratch, Relative);
 
-	Cache::Store::Read::Fn(&Session, &Key).and_then(|Record| {
+	Cache::Store::Read::Fn(&Session, Relative, &Key).and_then(|Record| {
 		Cache::Record::Into_Index(
 			Record,
 			&Key,
@@ -270,7 +324,7 @@ pub fn Manifest_Paths(Scratch:&Scratch) -> Option<Vec<String>> {
 
 	let Key = Manifest_Key(Scratch);
 
-	Cache::Store::Read::Fn(&Session, &Key).and_then(|Record| {
+	Cache::Store::Read::Fn(&Session, "", &Key).and_then(|Record| {
 		Cache::Record::Into_Index_Manifest(
 			Record,
 			&Key,
@@ -296,33 +350,49 @@ pub fn Artifact_Count(Scratch:&Scratch) -> usize {
 /// Open the scratch cache session with the test configuration.
 pub fn Open_Session(
 	Scratch:&Scratch,
-) -> Store::Cache::FactScan::Session::Struct {
-	Store::Cache::FactScan::Session::Open(&Scratch.Config(true))
-		.expect("open cache database")
+) -> Store::Cache::FactScan::Shard::Session::Struct {
+	Store::Cache::FactScan::Shard::Session::Open(&Scratch.Config(true))
+		.expect("open sharded cache")
 }
 
 /// The content-addressed key of the cached record for `Relative` of the given
 /// payload kind (`Symbols` or `Contribution`).
 pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
-	let Session = Open_Session(Scratch);
+	let Config = Scratch.Config(true);
 
-	for Key in Session.Keys().expect("list cache keys") {
-		let Some(Record) = Cache::Store::Read::Fn(&Session, &Key) else {
+	for Shard in Store::Cache::FactScan::Shard::All::Fn() {
+		let Shard_Config =
+			Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard);
+
+		let Ok(Keys) = Store::Cache::FactScan::Keys::Fn(&Shard_Config) else {
 			continue;
 		};
 
-		if Record.Relative != Relative {
-			continue;
-		}
+		for Key in Keys {
+			let Some(Envelope) =
+				Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
+			else {
+				continue;
+			};
 
-		let Matches = if Symbols {
-			matches!(Record.Data, Cache::Record::Data::Symbols { .. })
-		} else {
-			matches!(Record.Data, Cache::Record::Data::Contribution(_))
-		};
+			if Envelope.Relative != Relative {
+				continue;
+			}
 
-		if Matches {
-			return Key;
+			let Some(Data) = Cache::Record::Codec::Decode(&Envelope.Payload)
+			else {
+				continue;
+			};
+
+			let Matches = if Symbols {
+				matches!(Data, Cache::Record::Data::Symbols { .. })
+			} else {
+				matches!(Data, Cache::Record::Data::Contribution(_))
+			};
+
+			if Matches {
+				return Key;
+			}
 		}
 	}
 
@@ -334,7 +404,9 @@ pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
 pub fn Digests(Scratch:&Scratch) -> (String, String) {
 	let Key = Find_Key(Scratch, "vs/product/a.ts", false);
 
-	let Record = Store::Cache::FactScan::Read::Fn(&Scratch.Config(true), &Key)
+	let Shard_Config = Shard_Config(Scratch, "vs/product/a.ts");
+
+	let Record = Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
 		.expect("a.ts contribution record");
 
 	(Record.Kinds_SHA256, Record.Enums_SHA256)

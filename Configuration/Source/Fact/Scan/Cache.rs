@@ -49,13 +49,24 @@
 //!   in standalone GC skips that database; stale-generation, corrupt, foreign
 //!   and raw records stay with `Prune` and the byte budget; compaction is
 //!   scheduled through the shared Store compaction scheduler after removals.
+//! - Sharded cache: records live in per-source-group databases
+//!   (`<Directory>/<shard>/records.redb`; `Store::Cache::FactScan::Shard`), with
+//!   the manifest in the `Other` shard and each file's index/contribution/symbol
+//!   records in the shard selected by `Shard::Of::Relative`. A legacy
+//!   `<Directory>/records.redb` is adopted by `Cache::Migration::Migrate`
+//!   (Store copy with rollback of newly created shards on failure, then
+//!   per-shard index and manifest verification/repair from valid legacy
+//!   expectations); `Cache::Migration::Verify` repairs corrupt current-version
+//!   index records and rebuilds the manifest from valid shard index records.
+//!   Prune/GC use proportional per-shard budgets and per-shard compaction
+//!   reports (`Cache::Store::Report`).
 //! - Contribution and symbol records are keyed by the file's content SHA-256,
 //!   its walk-relative path, the collector version, and (for a contribution)
 //!   the digest of the declared fact kinds and of the merged cross-file
 //!   enum/const table; the per-file index record is keyed by path and the
 //!   manifest by version. Records are stored as typed binary envelopes in the
-//!   Store-owned redb cache database (`Store::Cache::FactScan`) and are
-//!   immutable once written (a changed record replaces the old bytes).
+//!   Store-owned sharded redb cache databases (`Store::Cache::FactScan::Shard`)
+//!   and are immutable once written (a changed record replaces the old bytes).
 //! - The cache database lives in the shared cache base
 //!   (`Target/build-reactor/fact-cache/records.redb` of the main workspace),
 //!   never in the committed tree, and is bounded by `LAND_FACT_CACHE_MAX_BYTES`
@@ -116,6 +127,8 @@ pub mod Garbage_Collect;
 pub mod Index;
 
 pub mod Key;
+
+pub mod Migration;
 
 pub mod Record;
 

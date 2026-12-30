@@ -162,10 +162,14 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		let Manifest = Directory.join("package.json");
 
-		let Text = std::fs::read_to_string(&Manifest)
+		let File = std::fs::File::open(&Manifest)
 			.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
 
-		let Some(Parsed) = crate::Modules::Manifest::Parse(&Text) else {
+		let Some(Parsed) = serde_json::from_reader::<_, serde_json::Value>(
+			std::io::BufReader::new(File),
+		)
+		.ok()
+		else {
 			continue;
 		};
 

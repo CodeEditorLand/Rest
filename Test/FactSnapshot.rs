@@ -17,6 +17,13 @@
 //! - `Commit_From_Refuses_Missing_Side_Pass_Input`: building the manifest for a
 //!   staged tree refuses when a required side-pass input is absent, naming the
 //!   input; nothing is written.
+//! - `SidePassBatch`: the batched Rest Fact side-pass publish equals the
+//!   sequential writes and `Seal::All`, is idempotent and rolls back all
+//!   passes/manifests on failure.
+//! - `SidePassCache`: per-derivation semantic input/output digests give cold,
+//!   warm, input-change, input-removal, output-change/removal, store-removal and
+//!   generated-file/object-removal cache decisions while leaving rows and
+//!   digests unchanged on a hit.
 //! - `MUST` use temp directories only; no test writes the repository fact tree.
 //!
 //! ## Limits

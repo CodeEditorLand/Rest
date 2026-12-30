@@ -12,7 +12,8 @@
 //! ## Limits
 //!
 //! - Parses the block-map subset `packageExtensions` uses (nested maps of
-//!   scalars); an absent file or block contributes no edges.
+//!   scalars) line by line from a buffered reader; an absent, unreadable or
+//!   non-UTF-8 file, or a missing block, contributes no edges.
 //! - Only the `dependencies` map of each extension is read; pnpm's other
 //!   extension keys (`peerDependencies`, `optionalDependencies`) are not
 //!   placement requirements.
@@ -23,11 +24,13 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 		"pnpm-workspace.yaml",
 		concat!(env!("CARGO_MANIFEST_DIR"), "/../../pnpm-workspace.yaml"),
 	] {
-		let Ok(Text) = std::fs::read_to_string(Candidate) else {
+		let Ok(File) = std::fs::File::open(Candidate) else {
 			continue;
 		};
 
-		let Out = Parse(&Text);
+		let Some(Out) = Parse_Reader(std::io::BufReader::new(File)) else {
+			continue;
+		};
 
 		if !Out.is_empty() {
 			return Out;
@@ -40,6 +43,14 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 /// Extract every `packageExtensions.<package>.dependencies` pair from the YAML
 /// block-map subset.
 pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
+	Parse_Reader(Text.as_bytes()).unwrap_or_default()
+}
+
+/// Extract the pairs from a line reader; a read error (including non-UTF-8
+/// input) rejects the candidate (`None`).
+fn Parse_Reader<Source:std::io::BufRead>(
+	Source:Source,
+) -> Option<Vec<(String, String)>> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	let mut In_Extensions = false;
@@ -50,7 +61,11 @@ pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
 
 	let mut Dependencies_Indent = 0usize;
 
-	for Raw in Text.lines() {
+	for Raw in Source.lines() {
+		let Ok(Raw) = Raw else {
+			return None;
+		};
+
 		let Line = Raw.trim_end();
 
 		let Trimmed = Line.trim_start();
@@ -102,7 +117,7 @@ pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
 
 	Out.sort();
 
-	Out
+	Some(Out)
 }
 
 /// One `key: value` scalar line, with optional matching quotes removed.
@@ -165,5 +180,24 @@ mod Tests {
 	#[test]
 	fn ignores_files_without_package_extensions() {
 		assert!(Parse("packages:\n    - \"Element/**\"\n").is_empty());
+	}
+
+	#[test]
+	fn parse_reader_matches_text_and_rejects_invalid_utf8() {
+		let Text = [
+			"packageExtensions:",
+			"    \"@scope/pkg\":",
+			"        dependencies:",
+			"            \"left-pad\": \"^1.0.0\"",
+			"            \"right-pad\": \"^2.0.0\"",
+		]
+		.join("\n");
+
+		assert_eq!(
+			super::Parse_Reader(Text.as_bytes()).expect("reader"),
+			Parse(&Text)
+		);
+
+		assert!(super::Parse_Reader([0xffu8, 0xfe].as_slice()).is_none());
 	}
 }

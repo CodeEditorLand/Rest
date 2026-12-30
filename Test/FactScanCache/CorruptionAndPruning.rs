@@ -33,6 +33,7 @@ use super::Support::{
 	Open_Session,
 	Populate,
 	RECORDS,
+	Read_Raw,
 	Record_Count,
 	SYMBOL_FILES,
 	Scratch,
@@ -71,7 +72,10 @@ pub fn Fn() {
 	{
 		let Session = Open_Session(&Scratch);
 
-		assert_eq!(Session.Write_Raw(&Contribution_Key, b"corrupt"), Ok(true));
+		assert_eq!(
+			Session.Write_Raw("vs/product/c.ts", &Contribution_Key, b"corrupt"),
+			Ok(true)
+		);
 	}
 
 	let Healed = Scratch.Run(&Kinds, &Enabled);
@@ -108,14 +112,14 @@ pub fn Fn() {
 	let Other_Key = Find_Key(&Scratch, "vs/product/d.ts", false);
 
 	let Other_Bytes =
-		Store::Cache::FactScan::Read_Raw::Fn(&Enabled, &Other_Key)
+		Read_Raw(&Scratch, "vs/product/d.ts", &Other_Key)
 			.expect("d.ts contribution record exists");
 
 	{
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw(&Contribution_Key, &Other_Bytes),
+			Session.Write_Raw("vs/product/c.ts", &Contribution_Key, &Other_Bytes),
 			Ok(true)
 		);
 	}
@@ -135,7 +139,10 @@ pub fn Fn() {
 	{
 		let Session = Open_Session(&Scratch);
 
-		assert_eq!(Session.Write_Raw(&Symbol_Key, b"not a record"), Ok(true));
+		assert_eq!(
+			Session.Write_Raw("vs/product/a.ts", &Symbol_Key, b"not a record"),
+			Ok(true)
+		);
 	}
 
 	let Symbol_Healed = Scratch.Run(&Kinds, &Enabled);
@@ -223,13 +230,16 @@ pub fn Fn() {
 	// 7. The post-scan prune compacts the cache database after removing
 	// records: a large raw record forces the file to grow, and the next pruned
 	// scan reclaims the freed pages.
-	let Database = Store::Cache::FactScan::Path::Fn(&Enabled);
+	let Database = Store::Cache::FactScan::Shard::Path::Fn(
+		&Enabled,
+		Store::Cache::FactScan::Shard::Enum::Other,
+	);
 
 	{
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw("oversized", &vec![b'x'; 2 * 1024 * 1024]),
+			Session.Write_Raw("", "oversized", &vec![b'x'; 2 * 1024 * 1024]),
 			Ok(true)
 		);
 	}
@@ -277,6 +287,8 @@ pub fn Fn() {
 		for Index in 0..Bloat_Records {
 			assert_eq!(
 				Session.Write_Raw(
+					"",
+
 					&format!("bloat-{Index:02}"),
 					&vec![b'x'; Bloat_Payload],
 				),
@@ -368,7 +380,10 @@ pub fn Fn() {
 
 	assert_eq!(Legacy_Run.Stats.Cache_Errors, 0);
 
-	let Report = Cache::Store::Report::Fn(&Legacy)
+	let Report = Cache::Store::Report::Fn(
+		&Legacy,
+		Store::Cache::FactScan::Shard::Enum::Other,
+	)
 		.expect("the scheduler evaluated the cache database");
 
 	assert!(Report.Compacted);
