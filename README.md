@@ -789,25 +789,21 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 
 ### Key Dependencies 🧩
 
-| Crate                                                                                                                      | Purpose                                                                |
-| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `oxc_allocator`, `oxc_parser`, `oxc_semantic`, `oxc_transformer`, `oxc_codegen`                                            | The `TypeScript`/`JavaScript` compiler pipeline (`0.163.0`)            |
-| `oxc_ast`, `oxc_ast_visit`, `oxc_span`, `oxc_syntax`                                                                       | AST types, visitors and spans (`0.163.0`)                              |
-| `lightningcss`                                                                                                             | Stylesheet parse, transform and print                                  |
-| `rolldown`                                                                                                                 | Workbench bundle and explicit bundling                                 |
-| `rayon`                                                                                                                    | Parallel compilation across CPU cores                                  |
-| `tokio`                                                                                                                    | Async runtime for the CLI, the server build and live reload            |
-| `clap`                                                                                                                     | CLI argument parsing                                                   |
-| `notify`                                                                                                                   | File-system watch notifications                                        |
-| `walkdir`, `globset`, `regex`                                                                                              | Source discovery and include/exclude matching                          |
-| `serde`, `serde_json`                                                                                                      | Option, manifest and fact serialization                                |
-| `anyhow`, `tracing`, `tracing-subscriber`                                                                                  | Error reporting and diagnostics                                        |
-| `sha2`, `hex`                                                                                                              | Bundle manifest digests                                                |
-| `bbtree`, `Store`                                                                                                          | Workspace store for facts, projections and receipts                    |
-| [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Syntactic`, `Style` | Workspace substrates, assembly, lexemes and shared types               |
-| `tsrs_core`, `tsrs_execute`                                                                                                | TypeScript declaration emission                                        |
-| `pem`, `rcgen`, `rustls`, `rustls-pki-types`, `tokio-rustls`                                                               | Live-reload TLS                                                        |
-| `Console` (optional, `Console` feature)                                                                                    | Internal development/research console; never enabled by product builds |
+| Crate                                                                                                                      | Purpose                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `rolldown`                                                                                                                 | Workbench bundle and explicit bundling                                      |
+| `rayon`                                                                                                                    | Parallel compilation across CPU cores                                       |
+| `tokio`                                                                                                                    | Async runtime for the CLI, the server build and live reload                 |
+| `clap`                                                                                                                     | CLI argument parsing                                                        |
+| `notify`                                                                                                                   | File-system watch notifications                                             |
+| `walkdir`, `globset`, `regex`                                                                                              | Source discovery and include/exclude matching                               |
+| `serde`, `serde_json`                                                                                                      | Option, manifest and fact serialization                                     |
+| `anyhow`, `tracing`, `tracing-subscriber`                                                                                  | Error reporting and diagnostics                                             |
+| `bbtree`, `Store`                                                                                                          | Workspace store for facts, projections and receipts                         |
+| [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`, `Operational`, `Projective`, `Syntactic`, `Style` | Workspace substrates, assembly, lexemes and shared types                    |
+| `lightningcss`, `oxc_allocator`, `oxc_codegen`, `oxc_span` (dev)                                                           | Test-only access to the upstream CSS/OXC toolkit re-exported by `Syntactic` |
+| `pem`, `rcgen`, `rustls`, `rustls-pki-types`, `tokio-rustls`                                                               | Live-reload TLS                                                             |
+| `Console` (optional, `Console` feature)                                                                                    | Internal development/research console; never enabled by product builds      |
 
 ---
 
