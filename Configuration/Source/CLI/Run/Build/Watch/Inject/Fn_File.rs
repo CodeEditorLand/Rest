@@ -21,7 +21,13 @@ pub fn Fn(File:&Path, Port:u16) -> bool {
 		return false;
 	}
 
-	Hosted::File::WriteChanged::Fn(File, &Next).unwrap_or(false)
+	let Written = Hosted::File::WriteChanged::Fn(File, &Next).unwrap_or(false);
+
+	if Written {
+		let _ = Hosted::Scan::Cache::Invalidate_Any(File);
+	}
+
+	Written
 }
 
 use std::path::Path;
