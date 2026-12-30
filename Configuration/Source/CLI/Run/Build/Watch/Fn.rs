@@ -25,15 +25,13 @@
 /// single-root watcher fails, or when the live loop cannot start.
 pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 	let Port = Watch.Port.unwrap_or_else(|| {
-		std::env::var("LiveReloadPort")
-			.ok()
+		Hosted::Environment::Read::String("LiveReloadPort")
 			.and_then(|Each| Each.trim().parse().ok())
 			.unwrap_or(35729)
 	});
 
 	let Variant = Watch.Variant.clone().or_else(|| {
-		std::env::var("Variant")
-			.ok()
+		Hosted::Environment::Read::String("Variant")
 			.map(|Each| Each.trim().to_string())
 			.filter(|Each| !Each.is_empty())
 	});

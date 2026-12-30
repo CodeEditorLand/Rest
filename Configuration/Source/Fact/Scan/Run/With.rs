@@ -11,7 +11,12 @@
 //!   explicit cache configuration (tests and embedders); the outcome's `Stats`
 //!   carries the typed counters and phase timings. When the cache is enabled
 //!   it opens one typed redb cache session (`Store::Cache::FactScan`) for the
-//!   whole scan and shares its writer handle across the parallel workers.
+//!   whole scan and shares its writer handle across the parallel workers;
+//!   writes buffer in bounded batches and the scan flushes and prunes on the
+//!   same held session. When another writer holds the cache database the
+//!   session is a read-only advisory fallback: warm records are still reused,
+//!   writes and prune are skipped, and the writer fallback is counted once in
+//!   `Cache_Errors` with `Cache_Read_Only` set.
 //! - `Configured_With_Clock(<Paths>, <Kinds>, <CacheConfig>, <Clock>)`: the
 //!   same walk whose phase timings and cache prune read the injected
 //!   `Hosted::Time::Clock` monotonic uptime.
@@ -97,13 +102,28 @@ pub fn Configured_With_Clock(
 		&& Kinds_Digest.is_some();
 
 	// One held writer handle for the whole scan: parallel workers share it,
-	// redb serializes write transactions and allows concurrent readers. A
-	// failed open is a counted cache error; the scan continues uncached.
+	// writes buffer in bounded batches and commit together, and redb allows
+	// concurrent readers. A writer refusal falls back to a read-only advisory
+	// session (counted once, warm records still reused); a failed open with no
+	// usable database is counted and the scan continues uncached.
 	let mut Cache_Open_Errors = 0usize;
+
+	let mut Cache_Read_Only = false;
 
 	let Cache_Session = if Cache_Enabled {
 		match Cache::Store::Open::Fn(Cache_Config) {
-			Ok(Session) => Session,
+			Ok(Session) => {
+				if Session
+					.as_ref()
+					.is_some_and(|Each| !Each.Is_Writable())
+				{
+					Cache_Open_Errors += 1;
+
+					Cache_Read_Only = true;
+				}
+
+				Session
+			},
 
 			Err(_) => {
 				Cache_Open_Errors += 1;
@@ -125,6 +145,8 @@ pub fn Configured_With_Clock(
 		Stats.Files = Candidate_Paths.len();
 
 		Stats.Cache_Enabled = Cache_Enabled;
+
+		Stats.Cache_Read_Only = Cache_Read_Only;
 
 		Stats.Threads = Parallel::Threads(Threads);
 
@@ -380,6 +402,12 @@ pub fn Configured_With_Clock(
 
 	if Cache_Enabled {
 		if let Some(Session) = Cache_Session.as_ref() {
+			match Session.Flush() {
+				Ok(_) => {},
+
+				Err(_) => Outcome.Stats.Cache_Errors += 1,
+			}
+
 			match Session.Prune(Cache_Config.Max_Bytes, Clock) {
 				Ok(Removed) => Outcome.Stats.Pruned = Removed,
 

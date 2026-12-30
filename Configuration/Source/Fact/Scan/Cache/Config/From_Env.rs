@@ -9,8 +9,9 @@
 //!   Store-owned `records.redb` cache database) and `Cache::Version::Fn()`.
 //! - `MUST` keep the Rest defaults: the gate is on unless `LAND_FACT_CACHE`
 //!   names a false value, `LAND_FACT_CACHE_DIR` overrides the directory,
-//!   `LAND_FACT_CACHE_MAX_BYTES` overrides the byte budget and
-//!   `LAND_FACT_SCAN_THREADS` clamps the scan thread count to `1..=64`.
+//!   `LAND_FACT_CACHE_MAX_BYTES` overrides the byte budget,
+//!   `LAND_FACT_SCAN_THREADS` clamps the scan thread count to `1..=64` and the
+//!   commit batch bounds keep the Hosted defaults.
 //!
 //! ## Limits
 //!

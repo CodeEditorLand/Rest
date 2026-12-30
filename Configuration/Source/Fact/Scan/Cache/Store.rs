@@ -6,24 +6,30 @@
 //!   (`Store::Cache::FactScan::Session::Struct`); parallel workers share it.
 //! - `Open::Fn(<Config>) -> Result<Option<Session>, String>`: opens the typed
 //!   redb cache database below `<Config.Directory>/records.redb` when the
-//!   cache is enabled and the directory is non-empty; disabled or empty is
-//!   `Ok(None)` and creates nothing.
+//!   cache is enabled and the directory is non-empty (writer when available,
+//!   else a read-only advisory session over the existing database); disabled
+//!   or empty is `Ok(None)` and creates nothing.
 //! - `Read::Fn(<Session>, <Key>) -> Option<Record::Struct>`: reads and decodes
 //!   one record; a missing, corrupt, foreign or undecodable record is `None`.
 //! - `Write::Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the
-//!   record into the typed binary envelope and writes it atomically in one
-//!   redb write transaction; `Ok(true)` when this call created or healed the
-//!   record, `Ok(false)` when the exact record bytes already existed.
+//!   record into the typed binary envelope and buffers it in the session's
+//!   bounded batch, committed together in one redb write transaction when the
+//!   batch bound is reached or on `Session::Flush`; `Ok(true)` when this call
+//!   created or healed the record, `Ok(false)` when the exact record bytes
+//!   already existed or the session is a read-only advisory fallback.
 //! - `Prune::Fn(<Config>, <Clock>) -> Result<usize, String>`: bounded oldest-
-//!   first GC over the cache database; removes records until the total record
-//!   bytes fit `Max_Bytes`; returns the number of records removed.
+//!   first GC over the cache database; commits buffered records, removes
+//!   records until the total record bytes fit `Max_Bytes`; returns the number
+//!   of records removed.
 //! - `Clear`: re-exported `Store::Cache::FactScan::Clear`.
 //!
 //! ## Limits
 //!
 //! - Record reads use redb read transactions and writes are serialized by the
-//!   single-writer handle; a failed read is a miss and a failed write is
-//!   reported to the caller, which counts it as a cache error.
+//!   single-writer handle and committed in bounded batches; a failed read is a
+//!   miss and a failed commit is reported to the caller, which counts it as a
+//!   cache error. A read-only advisory session reuses stored records and skips
+//!   writes and prune.
 //! - No JSON files and no second cache: the retired `Target/fact-cache/records`
 //!   JSON tree is replaced by the typed Store-owned redb database.
 

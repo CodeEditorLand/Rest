@@ -579,9 +579,11 @@ impl Tree_Session {
 
 /// The generator identity: format tag, compile-pipeline tag, crate version,
 /// the digest of `Compile.rs` and best-effort digests of the workspace
-/// `Cargo.lock` and `Syntactic` TypeScript sources. Computed once per process.
-fn Generator_Tag() -> &'static str {
-	static CACHED:OnceLock<String> = OnceLock::new();
+/// `Cargo.lock` and `Syntactic` TypeScript sources. Computed once per process;
+/// `None` when a Syntactic source cannot be read, so the compile runs uncached
+/// instead of keying on a partial tree.
+fn Generator_Tag() -> Option<&'static str> {
+	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -597,23 +599,28 @@ fn Generator_Tag() -> &'static str {
 				.map(|Bytes| Hash::Digest(&Bytes))
 				.unwrap_or_else(|| String::from("-"));
 
-			let Syntactic = Workspace
-				.as_deref()
-				.map(Syntactic_Tag)
-				.unwrap_or_else(|| String::from("-"));
+			let Syntactic = match Workspace.as_deref() {
+				Some(Root) => match Syntactic_Tag(Root) {
+					Ok(Tag) => Tag,
 
-			format!(
+					Err(_) => return None,
+				},
+
+				None => String::from("-"),
+			};
+
+			Some(format!(
 				"{FORMAT}\0{GENERATOR}\0{}\0compile={Compiler}\0lock={Lock}\0syntactic={Syntactic}",
 
 				env!("CARGO_PKG_VERSION"),
-			)
+			))
 		})
-		.as_str()
+		.as_deref()
 }
 
 /// Best-effort digest of `Substrate/Syntactic/Source/TypeScript` under
 /// `Workspace`; `-` when that tree is absent or empty.
-fn Syntactic_Tag(Workspace:&Path) -> String {
+fn Syntactic_Tag(Workspace:&Path) -> Result<String, String> {
 	let Root = Workspace
 		.join("Substrate")
 		.join("Syntactic")
@@ -622,16 +629,17 @@ fn Syntactic_Tag(Workspace:&Path) -> String {
 
 	let mut Files = Vec::new();
 
-	Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files);
+	Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)?;
 
 	Files.sort();
 
 	let mut Material = Vec::new();
 
 	for Rel in &Files {
-		let Ok(Bytes) = std::fs::read(Root.join(Rel)) else {
-			continue;
-		};
+		let At = Root.join(Rel);
+
+		let Bytes = std::fs::read(&At)
+			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 		Material.extend_from_slice(Rel.as_bytes());
 
@@ -643,9 +651,9 @@ fn Syntactic_Tag(Workspace:&Path) -> String {
 	}
 
 	if Material.is_empty() {
-		String::from("-")
+		Ok(String::from("-"))
 	} else {
-		Hash::Digest(&Material)
+		Ok(Hash::Digest(&Material))
 	}
 }
 
@@ -676,7 +684,7 @@ fn Key_Of(
 
 	let Name = Hosted::Path::Slash::Fn(&File.to_string_lossy());
 
-	let Tag = Generator_Tag();
+	let Tag = Generator_Tag()?;
 
 	let mut Material = Vec::with_capacity(
 		Source.len() + Tag.len() + Name.len() + Path.len() + 128,

@@ -4,10 +4,11 @@
 //!
 //! - `Flag!(<Name>) -> bool`: true only when the environment variable named
 //!   `<Name>` is set to the literal `true`.
-//! - `MUST` read the environment variable once per expansion (mechanism: single
-//!   `env::var` call in the macro).
+//! - `MUST` read the environment variable once per expansion through
+//!   `Hosted::Environment::Read::String` (mechanism: single owner call in the
+//!   macro).
 //! - Refuses any other spelling as true: `1`, `yes`, `TRUE` and an unset
-//!   variable are false (mechanism: equality against `Ok("true")`).
+//!   variable are false (mechanism: equality against `Some("true")`).
 //!
 //! ## Limits
 //!
@@ -22,6 +23,7 @@
 #[macro_export]
 macro_rules! Flag {
 	($Name:expr) => {
-		::std::env::var($Name).as_deref() == ::std::result::Result::Ok("true")
+		::Hosted::Environment::Read::String($Name).as_deref()
+			== ::std::option::Option::Some("true")
 	};
 }

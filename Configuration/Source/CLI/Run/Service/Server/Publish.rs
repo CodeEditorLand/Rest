@@ -33,7 +33,7 @@ pub fn Fn(Store:&str) {
 	}
 
 	// The variant this build produced; empty means "any" to a consumer.
-	let Variant = R!(std::env::var("Product") |> Default);
+	let Variant = R!(Hosted::Environment::Read::String("Product") |> Default);
 
 	// The address the build actually wrote to, from the layout that wrote it.
 	// A repo-relative guess resolved against this process's working directory

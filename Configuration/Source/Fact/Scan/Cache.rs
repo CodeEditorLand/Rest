@@ -36,9 +36,12 @@
 //!   and produces the uncached outcome (the symbol pre-pass still runs in
 //!   parallel and merges in walk order, which is byte-identical).
 //! - One held `Store::Cache::FactScan::Session` is the single writer of a scan:
-//!   parallel workers share it, redb serializes write transactions and allows
-//!   concurrent read transactions; a prune may race a reader and only turns
-//!   that read into a miss.
+//!   parallel workers share it, writes buffer in a bounded batch and commit
+//!   together in one redb write transaction, and redb allows concurrent read
+//!   transactions; a prune may race a reader and only turns that read into a
+//!   miss. A concurrent scan whose writer open is refused falls back to a
+//!   read-only advisory session over the same database: warm records are still
+//!   reused, writes and prune are skipped, and the fallback is counted once.
 //! - The key trusts `Collector_Version`; a collector change without a bump is
 //!   not detected.
 //! - A record is a typed binary envelope (compact binary payload), not JSON.

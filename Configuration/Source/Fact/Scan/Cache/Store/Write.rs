@@ -3,22 +3,24 @@
 //! ## Contract
 //!
 //! - `Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the record into
-//!   the typed binary envelope and writes it in one redb write transaction on
-//!   the held session; refuses a record whose `Schema` is not `Cache::Schema`
-//!   or whose `Key` is empty; returns `Ok(false)` when the stored record bytes
-//!   already equal the encoding and `Ok(true)` when this call created or
-//!   healed the record.
+//!   the typed binary envelope and buffers it on the held session for the
+//!   bounded batch commit; refuses a record whose `Schema` is not
+//!   `Cache::Schema` or whose `Key` is empty; returns `Ok(false)` when the
+//!   buffered or stored record bytes already equal the encoding (or the
+//!   session is a read-only advisory fallback) and `Ok(true)` when this call
+//!   created or healed the record.
 //! - `MUST` replace an existing record only when its record bytes differ (a
 //!   corrupt or foreign record under the same key is healed); a writer that
 //!   stored the identical bytes turns the race into `Ok(false)`.
-//! - `MUST NOT` expose a partially written record: redb commits the record in
-//!   one transaction.
+//! - `MUST NOT` expose a partially written record: redb commits each buffered
+//!   batch atomically in one transaction.
 //!
 //! ## Limits
 //!
 //! - Advisory: a crash may lose a record, which only costs a recomputation.
-//! - A failed write is reported to the caller, which counts it and keeps the
-//!   computed value.
+//! - A failed batch commit is reported to the triggering write's caller, which
+//!   counts it and keeps the computed value; the uncommitted batch is lost and
+//!   recomputed on a later scan.
 
 /// Write one record atomically, healing a differing record under the same key.
 pub fn Fn(

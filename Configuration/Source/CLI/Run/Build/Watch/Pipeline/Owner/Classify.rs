@@ -61,8 +61,7 @@ pub fn Fn(
 	}
 
 	if Path.starts_with(&Land.join("Element/Mountain")) {
-		if std::env::var("TauriDev")
-			.ok()
+		if Hosted::Environment::Read::String("TauriDev")
 			.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 		{
 			return None;

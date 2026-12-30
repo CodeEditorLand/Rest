@@ -17,8 +17,8 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let ElementDir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Revision = std::env::var("LAND_REVISION")
-		.unwrap_or_else(|_| String::from("working-tree"));
+	let Revision = Hosted::Environment::Read::String("LAND_REVISION")
+		.unwrap_or_else(|| String::from("working-tree"));
 
 	match crate::Model::Emit(
 		std::path::Path::new(&Store),

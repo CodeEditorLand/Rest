@@ -23,6 +23,10 @@
 //! - `MergeReferences`: a two-part `Merge::Fn` unions reference sets, derives
 //!   `Dependents` and `Consumers` after the union, and keeps the earliest
 //!   walk-order mined sample.
+//! - `BatchAndAdvisory`: a tiny record batch bound produces the baseline
+//!   outcome cold and warm; a scan whose writer open is refused opens a
+//!   read-only advisory session that reuses warm records, skips writes and
+//!   prune, counts the writer fallback once and reports `Cache_Read_Only`.
 //!
 //! ## Limits
 //!
@@ -76,3 +80,6 @@ pub mod Precedence;
 
 #[path = "FactScanCache/MergeReferences.rs"]
 pub mod MergeReferences;
+
+#[path = "FactScanCache/BatchAndAdvisory.rs"]
+pub mod BatchAndAdvisory;

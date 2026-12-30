@@ -35,6 +35,8 @@ import { dirname, join } from "node:path";
 
 import { fileURLToPath } from "node:url";
 
+import { ReadRestBinaryPath } from "@codeeditorland/common/Generated/EnvironmentRegistry/Rest.js";
+
 /** Directory of this module; compiled output lives in `Target/Bin`. */
 const Here = dirname(fileURLToPath(import.meta.url));
 
@@ -47,7 +49,7 @@ const Name = process.platform === "win32" ? "Rest.exe" : "Rest";
  * the published copy beside the package (`Element/Rest/bin`).
  */
 const Candidates = [
-	process.env["REST_BINARY_PATH"],
+	ReadRestBinaryPath(),
 
 	join(Here, "..", "..", "..", "..", "Target", "release", Name),
 

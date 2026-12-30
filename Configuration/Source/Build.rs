@@ -5,8 +5,9 @@
 //! - `Fn(&str, Option<&str>) -> Result<BBTreeMap<u64, (String, String)>,
 //!   Box<dyn Error>>`: the operation the walk calls once per entry; compiles
 //!   one TypeScript file with `Compiler::Struct::Compile` and returns a
-//!   one-entry map keyed by a hash of the source path, whose value is `(source
-//!   path, emitted path)`.
+//!   one-entry map keyed by the FNV-1a 64-bit value of the source path
+//!   (`Hosted::Digest::Fnv64::Value`), whose value is `(source path, emitted
+//!   path)`.
 //! - `MUST` write the emitted JavaScript with the default compiler options
 //!   (`Configuration::Request::Compiler::Struct::default`); the `compile` verb
 //!   is the one that takes explicit compiler flags.
@@ -95,22 +96,17 @@ pub async fn Fn(
 		.Compile(Entry, Text, &Destination)
 		.map_err(|Cause| std::io::Error::other(format!("{Cause}")))?;
 
-	let mut Hasher = DefaultHasher::new();
-
-	Entry.hash(&mut Hasher);
-
 	let mut Built:BBTreeMap<u64, (String, String)> = BBTreeMap::new();
 
-	let _ = Built.insert(Hasher.finish(), (Entry.to_string(), Produced));
+	let _ = Built.insert(
+		Hosted::Digest::Fnv64::Value::Fn(Entry.as_bytes()),
+		(Entry.to_string(), Produced),
+	);
 
 	Ok(Built)
 }
 
-use std::{
-	collections::hash_map::DefaultHasher,
-	hash::{Hash, Hasher},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::BBTreeMap;
 

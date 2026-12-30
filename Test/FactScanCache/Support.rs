@@ -111,6 +111,10 @@ impl Scratch {
 
 			Max_Bytes:0,
 
+			Batch_Records:Hosted::FactScan::Configuration::Default_Batch_Records,
+
+			Batch_Bytes:Hosted::FactScan::Configuration::Default_Batch_Bytes,
+
 			Version:String::from("fact-scan-test/1"),
 
 			Threads:0,
