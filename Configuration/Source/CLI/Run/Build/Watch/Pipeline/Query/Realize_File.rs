@@ -15,7 +15,7 @@ impl Runner {
 	pub(crate) fn Realize_File(&self, Module:&str) -> Result<(), String> {
 		let At = self.Out().join(Module);
 
-		let Ok(Text) = std::fs::read_to_string(&At) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&At) else {
 			return Ok(());
 		};
 
