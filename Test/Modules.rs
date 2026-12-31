@@ -248,7 +248,7 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	std::env::set_current_dir(&Work).expect("cwd switches to the fixture");
 
-	Modules::Place::Fn(&["a".to_string()], &Destination, &[])
+	Modules::Place::Fn(&[Need("a", "*")], &Destination, &[])
 		.expect("placement succeeds");
 
 	drop(_Guard);

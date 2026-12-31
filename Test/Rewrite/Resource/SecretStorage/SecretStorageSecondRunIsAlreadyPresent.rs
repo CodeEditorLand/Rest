@@ -7,16 +7,20 @@ pub fn Fn() {
 		"});\n",
 	);
 
-	let First = match Rewrite::Resource::SecretStorage::Fn(Text, "vs/code/browser/workbench/workbench.js") {
+	let First = Rewrite::Resource::SecretStorage::Fn(Text, "vs/code/browser/workbench/workbench.js")
+		.expect("the first rewrite should succeed");
+	let First = match First {
 		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
-		Other => Compositional::Panicked!("expected a rewrite, got {:?}", Other),
+		_ => panic!("expected a rewrite"),
 	};
 
-	match Rewrite::Resource::SecretStorage::Fn(&First, "vs/code/browser/workbench/workbench.js") {
-		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent => {},
+	match Rewrite::Resource::SecretStorage::Fn(&First, "vs/code/browser/workbench/workbench.js")
+		.expect("the second run should succeed")
+	{
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent => {}
 
-		Other => Compositional::Panicked!("expected AlreadyPresent, got {:?}", Other),
+		_ => panic!("expected AlreadyPresent"),
 	}
 }
 

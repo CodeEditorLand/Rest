@@ -148,7 +148,8 @@ pub async fn Fn() {
 
 	let Error = LibraryRest::Extension::Builtin::Fn::Stage_With(&Request)
 		.await
-		.expect_err("strict staging propagates the extraction failure");
+		.err()
+		.expect("strict staging propagates the extraction failure");
 
 	assert!(
 		Error.to_string().contains("refusing unsafe VSIX entry"),
