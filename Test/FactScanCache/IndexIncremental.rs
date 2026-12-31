@@ -46,8 +46,8 @@ use super::Support::{
 	Open_Session,
 	Populate,
 	RECORDS,
-	Read_Raw,
 	Read_Index,
+	Read_Raw,
 	Record_Count,
 	SYMBOL_FILES,
 	Scratch,
@@ -84,7 +84,7 @@ pub fn Fn() {
 
 	assert_eq!(Cold.Stats.Manifest_Writes, 1);
 
-	let Read_Text = |Relative:&str| {
+	let Read_Text = |Relative: &str| {
 		std::fs::read_to_string(Scratch.Src.join(Relative))
 			.expect("read candidate")
 	};
@@ -371,7 +371,6 @@ pub fn Fn() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/d.ts",
-
 				&Index_Key(&Scratch, "vs/product/d.ts"),
 				b"corrupt index",
 			),
@@ -408,9 +407,8 @@ pub fn Fn() {
 	// healed.
 	let B_Index_Key = Index_Key(&Scratch, "vs/product/b.ts");
 
-	let B_Index_Bytes =
-		Read_Raw(&Scratch, "vs/product/b.ts", &B_Index_Key)
-			.expect("b.ts index record bytes");
+	let B_Index_Bytes = Read_Raw(&Scratch, "vs/product/b.ts", &B_Index_Key)
+		.expect("b.ts index record bytes");
 
 	{
 		let Session = Open_Session(&Scratch);
@@ -418,7 +416,6 @@ pub fn Fn() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/d.ts",
-
 				&Index_Key(&Scratch, "vs/product/d.ts"),
 				&B_Index_Bytes,
 			),

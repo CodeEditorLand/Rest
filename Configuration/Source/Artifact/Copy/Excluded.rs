@@ -13,7 +13,7 @@
 //! - Exclusions are declared patterns, not glob expressions.
 
 /// Whether a relative path carries a declared exclusion.
-pub(super) fn Fn(Relative:&Path, Patterns:&[String]) -> bool {
+pub(super) fn Fn(Relative: &Path, Patterns: &[String]) -> bool {
 	crate::Modules::Exclusions::Matches(Relative, Patterns)
 }
 

@@ -11,7 +11,7 @@
 /// same string. Moving either half alone leaves the crate including a directory
 /// nothing writes.
 pub(super) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Source =
 		PathBuf::from("Configuration/Source").join("Inline").join("Runtime");

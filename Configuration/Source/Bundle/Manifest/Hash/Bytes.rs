@@ -9,4 +9,4 @@
 //! - Nothing beyond the digest.
 
 /// The lowercase SHA-256 hex digest of `Bytes`.
-pub fn Fn(Bytes:&[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }
+pub fn Fn(Bytes: &[u8]) -> String { Hosted::Digest::Bytes::Fn(Bytes) }

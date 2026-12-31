@@ -75,14 +75,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("code/browser/workbench/workbench.js") {
-		State(
-			Rewrite::Resource::SecretStorage::Fn(&Current, Module),
-			None,
-			&mut Current,
-			&mut Applied,
-			&mut Satisfied,
-			&mut Refused,
-		);
+		match Rewrite::Resource::SecretStorage::Fn(&Current, Module) {
+			Ok(Outcome) => State(
+				Outcome,
+				None,
+				&mut Current,
+				&mut Applied,
+				&mut Satisfied,
+				&mut Refused,
+			),
+			Err(Errors) => Refused.push(Errors.join("; ")),
+		}
 	}
 
 	if Module.ends_with(

@@ -38,9 +38,9 @@
 //! - `IndexGarbageCollect`: with pruning enabled, GC removes unreferenced
 //!   current-generation contribution/symbol records after edits, removals and
 //!   renames while keeping live records, tolerates corrupt manifest/index
-//!   records, supports partial/resumable GC with `Limit` and equivalence,
-//!   skips GC when `Max_Bytes == 0`, and leaves stale-generation eviction to
-//!   `Prune` with separate counters.
+//!   records, supports partial/resumable GC with `Limit` and equivalence, skips
+//!   GC when `Max_Bytes == 0`, and leaves stale-generation eviction to `Prune`
+//!   with separate counters.
 //! - `IndexTrust`: trusted `Hosted::Derivation::Incremental::Stamp` hardening:
 //!   a same-size content rewrite with restored mtime misses via change time/
 //!   file identity and re-collects (old size+mtime would have hit), untrusted

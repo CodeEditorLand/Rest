@@ -15,7 +15,7 @@ impl BundleBuilder {
 	pub(in crate::Bundle::Builder) fn Compile(
 		&self,
 
-		Source:&Path,
+		Source: &Path,
 	) -> anyhow::Result<Compiler::Output::Emit::OutputEmit> {
 		let Text = Read!(Source);
 
@@ -23,9 +23,11 @@ impl BundleBuilder {
 
 		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
+		let Options =
+			Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
+		let Generator =
+			Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Destination = self.Destination(Source);
 

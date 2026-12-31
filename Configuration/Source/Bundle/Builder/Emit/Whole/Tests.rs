@@ -6,26 +6,26 @@ use crate::{
 };
 
 fn Config(
-	Directory:&Path,
+	Directory: &Path,
 
-	Entries:&[&Path],
+	Entries: &[&Path],
 
-	TreeShaking:bool,
+	TreeShaking: bool,
 
-	SourceMap:bool,
+	SourceMap: bool,
 ) -> Configuration::Stage::Bundle::StageBundleRow {
 	Configuration::Stage::Bundle::StageBundleRow {
-		Mode:Mode::BundleModeEnum::Bundle,
+		Mode: Mode::BundleModeEnum::Bundle,
 
-		OutputDir:Directory.join("out").to_string_lossy().to_string(),
+		OutputDir: Directory.join("out").to_string_lossy().to_string(),
 
-		OutputFile:"bundle.js".to_string(),
+		OutputFile: "bundle.js".to_string(),
 
 		SourceMap,
 
 		TreeShaking,
 
-		Entries:Entries
+		Entries: Entries
 			.iter()
 			.map(|Each| Each.to_string_lossy().to_string())
 			.collect(),
@@ -59,7 +59,8 @@ fn whole_writes_one_concatenated_source_map() {
 
 	let Map = std::fs::read_to_string(&Map_Path).expect("map readable");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["version"], 3);
 
@@ -138,7 +139,7 @@ fn shaken_whole_still_writes_its_map() {
 		"exactly one map comment: {Output}"
 	);
 
-	let Value:serde_json::Value = serde_json::from_str(
+	let Value: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(&Map_Path).expect("map readable"),
 	)
 	.expect("map json");

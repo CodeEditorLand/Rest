@@ -3,13 +3,13 @@
 /// Compile every `.ts`/`.cts` under one directory, descending into
 /// subdirectories.
 pub(super) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Target:&std::path::Path,
+	Target: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	// Watch each walked directory as well as every compiled file: per-file
 	// triggers alone cannot see a newly added `.ts`/`.cts` payload (or a

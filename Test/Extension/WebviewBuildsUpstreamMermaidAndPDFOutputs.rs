@@ -171,7 +171,7 @@ async fn Mermaid_Webview_Produces_Manifest_Entries_And_Shared_Chunks() {
 
 	// The two paths the upstream manifest declares resolve to the emitted
 	// files.
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Upstream.join("package.json"))
 			.expect("read upstream mermaid manifest"),
 	)
@@ -418,7 +418,7 @@ async fn PDF_Webview_Produces_Script_Stylesheet_And_Assets() {
 /// A fresh staging root relative to the crate root (the test process working
 /// directory) under `Target/tmp/`, so package resolution from the copied
 /// extension directories walks up to Rest's installed `node_modules`.
-fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
+fn Unique_Root(Prefix: &str) -> std::path::PathBuf {
 	let Unique = format!(
 		"{Prefix}-{}-{}",
 		std::process::id(),
@@ -436,7 +436,7 @@ fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
 
 /// Recursively copy `Source` into `Destination` (files only; the upstream
 /// preview trees hold no symlinks).
-fn Copy_Directory(Source:&Path, Destination:&Path) {
+fn Copy_Directory(Source: &Path, Destination: &Path) {
 	std::fs::create_dir_all(Destination).expect("create fixture directory");
 
 	for Each in std::fs::read_dir(Source).expect("read fixture directory") {
@@ -456,7 +456,7 @@ fn Copy_Directory(Source:&Path, Destination:&Path) {
 
 /// The relative `./...` module specifiers a minified ES module entry imports
 /// (`from"./chunk.js"` or `import"./chunk.js"`, either quote style).
-fn Relative_Imports(Text:&str) -> Vec<String> {
+fn Relative_Imports(Text: &str) -> Vec<String> {
 	let mut Found = Vec::new();
 
 	for Marker in ["from\"./", "from'./", "import\"./", "import'./"] {

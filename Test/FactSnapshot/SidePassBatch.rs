@@ -15,46 +15,45 @@
 //! - `MUST` use temporary directories only; no repository store is touched.
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
-
 use Store::Shard::Enum::StoreShardEnum as Shard;
 
-fn Constant(Name:&str) -> Store::Upstream::Constant::Type {
+fn Constant(Name: &str) -> Store::Upstream::Constant::Type {
 	Store::Upstream::Constant::Type {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:String::from("value"),
+		Value: String::from("value"),
 
-		Family:String::from("family"),
+		Family: String::from("family"),
 
-		Origin:String::from("origin:1"),
+		Origin: String::from("origin:1"),
 	}
 }
 
-fn Extension_Point(ID:&str) -> Store::Interface::ExtensionPoint::Type {
+fn Extension_Point(ID: &str) -> Store::Interface::ExtensionPoint::Type {
 	Store::Interface::ExtensionPoint::Type {
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Owner:String::from("owner"),
+		Owner: String::from("owner"),
 
-		Module:String::from("module"),
+		Module: String::from("module"),
 
-		Line:Some(1),
+		Line: Some(1),
 	}
 }
 
-fn Require(Name:&str) -> Store::Runtime::Require::Type {
+fn Require(Name: &str) -> Store::Runtime::Require::Type {
 	Store::Runtime::Require::Type {
-		Kind:String::from("Binary"),
+		Kind: String::from("Binary"),
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Version:String::from("1"),
+		Version: String::from("1"),
 
-		Why:String::from("why"),
+		Why: String::from("why"),
 
-		Probe:vec![String::from("probe")],
+		Probe: vec![String::from("probe")],
 
-		Installers:Vec::new(),
+		Installers: Vec::new(),
 	}
 }
 
@@ -77,7 +76,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 				)
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Shard::Publish::Fn(&Batched, Shard::Interface, || {
 				Store::Interface::ExtensionPoint::Write(
@@ -86,7 +84,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 				)
 			})
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Batched, &[Require("git")])
 		}),
@@ -110,7 +107,8 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 
 	assert_eq!(Outcome.Results[2].1, Ok(1));
 
-	// The group sealed every touched shard once; untouched shards stay unsealed.
+	// The group sealed every touched shard once; untouched shards stay
+	// unsealed.
 	for Each in Shards {
 		assert!(
 			Store::Shard::Manifest::Read::Fn(&Batched, Each)
@@ -126,12 +124,19 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 			.is_none()
 	);
 
-	// Sequential control: the same writes in separate transactions plus Seal::All.
-	Store::Upstream::Constant::Write(&Sequential, &[Constant("A"), Constant("B")])
-		.expect("sequential constants");
+	// Sequential control: the same writes in separate transactions plus
+	// Seal::All.
+	Store::Upstream::Constant::Write(
+		&Sequential,
+		&[Constant("A"), Constant("B")],
+	)
+	.expect("sequential constants");
 
-	Store::Interface::ExtensionPoint::Write(&Sequential, &[Extension_Point("ep.a")])
-		.expect("sequential extension point");
+	Store::Interface::ExtensionPoint::Write(
+		&Sequential,
+		&[Extension_Point("ep.a")],
+	)
+	.expect("sequential extension point");
 
 	Store::Runtime::Require::Write(&Sequential, &[Require("git")])
 		.expect("sequential require");
@@ -143,7 +148,8 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	for Each in Store::Shard::All::Fn() {
 		assert_eq!(
 			Store::Shard::Digest::Fn(&Batched, Each).expect("batch digest"),
-			Store::Shard::Digest::Fn(&Sequential, Each).expect("sequential digest"),
+			Store::Shard::Digest::Fn(&Sequential, Each)
+				.expect("sequential digest"),
 			"shard {Each:?} digest equals the sequential publish"
 		);
 	}
@@ -154,26 +160,33 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	);
 
 	assert!(
-		Store::Shard::Verify::Fn(&Sequential).expect("verify sequential").is_empty(),
+		Store::Shard::Verify::Fn(&Sequential)
+			.expect("verify sequential")
+			.is_empty(),
 		"the sequential store verifies clean"
 	);
 
 	assert_eq!(
-		Store::Upstream::Constant::Read(&Batched).expect("read batch constants"),
-		Store::Upstream::Constant::Read(&Sequential).expect("read sequential constants")
+		Store::Upstream::Constant::Read(&Batched)
+			.expect("read batch constants"),
+		Store::Upstream::Constant::Read(&Sequential)
+			.expect("read sequential constants")
 	);
 
 	assert_eq!(
-		Store::Interface::ExtensionPoint::Read(&Batched).expect("read batch extension points"),
-		Store::Interface::ExtensionPoint::Read(&Sequential).expect("read sequential extension points")
+		Store::Interface::ExtensionPoint::Read(&Batched)
+			.expect("read batch extension points"),
+		Store::Interface::ExtensionPoint::Read(&Sequential)
+			.expect("read sequential extension points")
 	);
 
 	assert_eq!(
 		Store::Runtime::Require::Read(&Batched).expect("read batch require"),
-		Store::Runtime::Require::Read(&Sequential).expect("read sequential require")
+		Store::Runtime::Require::Read(&Sequential)
+			.expect("read sequential require")
 	);
 
-	let Before:Vec<String> = Store::Shard::All::Fn()
+	let Before: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Shard| Store::Shard::Digest::Fn(&Batched, Shard).expect("digest"))
 		.collect();
@@ -189,7 +202,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 				)
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Shard::Publish::Fn(&Batched, Shard::Interface, || {
 				Store::Interface::ExtensionPoint::Write(
@@ -198,7 +210,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 				)
 			})
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Batched, &[Require("git")])
 		}),
@@ -209,10 +220,14 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	assert!(Repeated.Committed, "the repeated batch commits");
 
 	for (_, Result) in &Repeated.Results {
-		assert_eq!(Result, &Ok::<usize, String>(0), "an identical pass writes no row");
+		assert_eq!(
+			Result,
+			&Ok::<usize, String>(0),
+			"an identical pass writes no row"
+		);
 	}
 
-	let After:Vec<String> = Store::Shard::All::Fn()
+	let After: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Shard| Store::Shard::Digest::Fn(&Batched, Shard).expect("digest"))
 		.collect();
@@ -241,11 +256,12 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 				Store::Upstream::Constant::Write(&Store, &[Constant("A")])
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
-			Store::Interface::ExtensionPoint::Write(&Store, &[Extension_Point("ep.a")])
+			Store::Interface::ExtensionPoint::Write(
+				&Store,
+				&[Extension_Point("ep.a")],
+			)
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Store, &[Require("git")])
 		}),
@@ -255,16 +271,21 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 
 	Store::Shard::Seal::All::Fn(&Store).expect("seal baseline");
 
-	let Baseline:Vec<String> = Store::Shard::All::Fn()
+	let Baseline: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
-		.map(|Shard| Store::Shard::Digest::Fn(&Store, Shard).expect("baseline digest"))
+		.map(|Shard| {
+			Store::Shard::Digest::Fn(&Store, Shard).expect("baseline digest")
+		})
 		.collect();
 
-	let Constants_Before = Store::Upstream::Constant::Read(&Store).expect("read constants");
+	let Constants_Before =
+		Store::Upstream::Constant::Read(&Store).expect("read constants");
 
-	let Points_Before = Store::Interface::ExtensionPoint::Read(&Store).expect("read points");
+	let Points_Before =
+		Store::Interface::ExtensionPoint::Read(&Store).expect("read points");
 
-	let Requires_Before = Store::Runtime::Require::Read(&Store).expect("read requires");
+	let Requires_Before =
+		Store::Runtime::Require::Read(&Store).expect("read requires");
 
 	// A later pass fails after earlier passes wrote: every pass still runs and
 	// reports, and the whole batch rolls back to the committed baseline.
@@ -274,13 +295,14 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 				Store::Upstream::Constant::Write(&Store, &[Constant("C")])
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
-			Store::Interface::ExtensionPoint::Write(&Store, &[Extension_Point("ep.b")])?;
+			Store::Interface::ExtensionPoint::Write(
+				&Store,
+				&[Extension_Point("ep.b")],
+			)?;
 
 			Err(String::from("boom"))
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Store, &[Require("git2")])
 		}),
@@ -307,26 +329,31 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 	);
 
 	assert_eq!(
-		Store::Upstream::Constant::Read(&Store).expect("read constants after rollback"),
+		Store::Upstream::Constant::Read(&Store)
+			.expect("read constants after rollback"),
 		Constants_Before,
 		"the upstream pass rolled back"
 	);
 
 	assert_eq!(
-		Store::Interface::ExtensionPoint::Read(&Store).expect("read points after rollback"),
+		Store::Interface::ExtensionPoint::Read(&Store)
+			.expect("read points after rollback"),
 		Points_Before,
 		"the failing interface pass rolled back"
 	);
 
 	assert_eq!(
-		Store::Runtime::Require::Read(&Store).expect("read requires after rollback"),
+		Store::Runtime::Require::Read(&Store)
+			.expect("read requires after rollback"),
 		Requires_Before,
 		"the later runtime pass rolled back"
 	);
 
-	let After:Vec<String> = Store::Shard::All::Fn()
+	let After: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
-		.map(|Shard| Store::Shard::Digest::Fn(&Store, Shard).expect("after digest"))
+		.map(|Shard| {
+			Store::Shard::Digest::Fn(&Store, Shard).expect("after digest")
+		})
 		.collect();
 
 	assert_eq!(After, Baseline, "every shard digest matches the baseline");
@@ -343,15 +370,21 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 		SidePass::Pass::New("upstream", || {
 			Store::Upstream::Constant::Write(&Fresh, &[Constant("A")])
 		}),
-
 		SidePass::Pass::New("interface", || {
-			Store::Interface::ExtensionPoint::Write(&Fresh, &[Extension_Point("ep.a")])?;
+			Store::Interface::ExtensionPoint::Write(
+				&Fresh,
+				&[Extension_Point("ep.a")],
+			)?;
 
 			Err(String::from("fresh boom"))
 		}),
 	];
 
-	let Failed = SidePass::Publish(&Fresh, &[Shard::Upstream, Shard::Interface], &mut Fresh_Failing);
+	let Failed = SidePass::Publish(
+		&Fresh,
+		&[Shard::Upstream, Shard::Interface],
+		&mut Fresh_Failing,
+	);
 
 	assert!(!Failed.Committed);
 
@@ -361,7 +394,8 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 	);
 
 	assert_eq!(
-		Store::Interface::ExtensionPoint::Read(&Fresh).expect("read fresh points"),
+		Store::Interface::ExtensionPoint::Read(&Fresh)
+			.expect("read fresh points"),
 		Vec::new()
 	);
 

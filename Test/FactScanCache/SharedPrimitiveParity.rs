@@ -139,37 +139,37 @@ pub fn Fn() {
 	// Additive index and manifest payloads round-trip through the compact
 	// binary codec without changing the existing contribution/symbol tags.
 	let Entry = Cache::Index::Entry {
-		Stamp:Hosted::Derivation::Incremental::Stamp {
-			Size:12,
+		Stamp: Hosted::Derivation::Incremental::Stamp {
+			Size: 12,
 
-			Modified:345,
+			Modified: 345,
 
-			Modified_Nanos:0,
+			Modified_Nanos: 0,
 
-			Change:678,
+			Change: 678,
 
-			Change_Nanos:0,
+			Change_Nanos: 0,
 
-			Created:0,
+			Created: 0,
 
-			Created_Nanos:0,
+			Created_Nanos: 0,
 
-			File_ID:9,
+			File_ID: 9,
 
-			Volume:4,
+			Volume: 4,
 
-			Attributes:0o100644,
+			Attributes: 0o100644,
 
-			Is_File:true,
+			Is_File: true,
 
-			Trusted:true,
+			Trusted: true,
 		},
 
-		Needs_Symbols:true,
+		Needs_Symbols: true,
 
-		Scanned:true,
+		Scanned: true,
 
-		Skipped:false,
+		Skipped: false,
 	};
 
 	assert!(Entry.Trusted());
@@ -267,7 +267,7 @@ pub fn Fn() {
 		"v1",
 		"vs/a.ts",
 		"content",
-		Cache::Index::Entry { Scanned:false, Skipped:false, ..Entry.clone() },
+		Cache::Index::Entry { Scanned: false, Skipped: false, ..Entry.clone() },
 	);
 
 	assert!(
@@ -332,7 +332,8 @@ pub fn Fn() {
 	// Negative control: rewriting a scratch file with a new size and
 	// modification time leaves the version and the key derived from it
 	// unchanged, so a rebuilt Rest binary with unchanged semantics stays warm.
-	let Stamp = TestSupport::Scratch::File::Fn("land-fact-cache-version", "stamp", "");
+	let Stamp =
+		TestSupport::Scratch::File::Fn("land-fact-cache-version", "stamp", "");
 
 	std::fs::write(&Stamp, b"first").expect("write scratch stamp");
 

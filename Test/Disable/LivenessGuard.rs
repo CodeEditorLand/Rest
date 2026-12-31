@@ -38,13 +38,13 @@ pub fn Fn() {
 	std::fs::write(Dir.join("entry.js"), "export const entry = 4;\n")
 		.expect("entry");
 
-	let Candidate = |Compiled:&str, Disposition:&str, Reason:&str| {
+	let Candidate = |Compiled: &str, Disposition: &str, Reason: &str| {
 		Liveness::Candidate {
-			Compiled:String::from(Compiled),
+			Compiled: String::from(Compiled),
 
-			Disposition:String::from(Disposition),
+			Disposition: String::from(Disposition),
 
-			Reason:String::from(Reason),
+			Reason: String::from(Reason),
 		}
 	};
 
@@ -59,14 +59,16 @@ pub fn Fn() {
 	];
 
 	let Existing = vec![Disable::Selection::DisableSelectionRow {
-		Subject:Disable::Subject::DisableSubjectEnum::Contribution(String::from("existing")),
+		Subject: Disable::Subject::DisableSubjectEnum::Contribution(
+			String::from("existing"),
+		),
 
-		Module:String::from("vs/fixture/entry.js"),
+		Module: String::from("vs/fixture/entry.js"),
 	}];
 
 	let Verdicts = Liveness::Guard(&Root, &Rows, &Existing);
 
-	let Verdict = |Module:&str| {
+	let Verdict = |Module: &str| {
 		Verdicts
 			.iter()
 			.find(|Each| Each.Module == Module)
@@ -110,7 +112,7 @@ pub fn Fn() {
 		"the guard is deterministic"
 	);
 
-	let Sorted:Vec<String> =
+	let Sorted: Vec<String> =
 		Verdicts.iter().map(|Each| Each.Module.clone()).collect();
 
 	let mut Ordered = Sorted.clone();

@@ -4,17 +4,17 @@
 pub async fn Fn() {
 	let Temp = tempfile::tempdir().expect("tempdir");
 
-	let Target:&'static str =
+	let Target: &'static str =
 		Box::leak(Temp.path().to_string_lossy().into_owned().into_boxed_str());
 
 	let Paths = LibraryRest::Layout::RestLayoutRow {
-		Dependency:"",
+		Dependency: "",
 
-		Extension:"extensions",
+		Extension: "extensions",
 
-		Out:"out",
+		Out: "out",
 
-		Source:"",
+		Source: "",
 
 		Target,
 	};
@@ -136,7 +136,7 @@ export const Value = path.join(__dirname, String(Helper));
 	);
 }
 
-fn assert_commonjs(Text:&str, Label:&str) {
+fn assert_commonjs(Text: &str, Label: &str) {
 	assert!(
 		!Text.lines().any(|Line| {
 			let Line = Line.trim_start();

@@ -261,7 +261,7 @@ pub fn Fn() {
 	assert!(Target.join("test/integration/electron/testrunner.d.ts").is_file());
 
 	// Manifest: additive extensions block with suite rows and provenance.
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Target.join("out/vs/land-test/manifest.json"))
 			.expect("manifest"),
 	)
@@ -395,7 +395,7 @@ pub fn Fn() {
 	);
 
 	// Artifact: extension modules, generated helpers, fixtures and runner.
-	let Artifact:serde_json::Value = serde_json::from_str(
+	let Artifact: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(
 			Target.join(Program::Artifact_Relative_Target),
 		)
@@ -553,7 +553,7 @@ pub fn Fn() {
 
 /// Write a synthetic upstream tree with `git` and `vscode-api-tests` extension
 /// sources plus the upstream runner closure.
-fn Write_Extension_Tree(Upstream:&std::path::Path) {
+fn Write_Extension_Tree(Upstream: &std::path::Path) {
 	Support::Write(
 		Upstream,
 		"extensions/git/src/test/index.ts",

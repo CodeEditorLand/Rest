@@ -14,12 +14,13 @@
 
 impl ModelManifest {
 	/// Write one manifest as pretty JSON with a trailing newline.
-	pub fn Write(At:&Path, Manifest:&Self) -> Result<()> {
+	pub fn Write(At: &Path, Manifest: &Self) -> Result<()> {
 		let Text = serde_json::to_string_pretty(Manifest)
 			.map_err(|Each| anyhow!("manifest serialise: {Each}"))?;
 
-		Hosted::File::WriteChanged::Fn(At, &format!("{Text}\n"))
-			.map_err(|Each| anyhow!("manifest write {}: {Each}", At.display()))?;
+		Hosted::File::WriteChanged::Fn(At, &format!("{Text}\n")).map_err(
+			|Each| anyhow!("manifest write {}: {Each}", At.display()),
+		)?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(At);
 

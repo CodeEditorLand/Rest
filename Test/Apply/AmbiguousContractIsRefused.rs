@@ -11,24 +11,24 @@ pub fn Fn() {
 	let Mutated = vec![
 		Substitute::Contract::Service::ElectronIPCMainProcessService::Fn(),
 		Substitute::Type::Substitution::TypeSubstitution {
-			Identity:"Test.Second".to_string(),
+			Identity: "Test.Second".to_string(),
 
-			OriginalModule:Module.to_string(),
+			OriginalModule: Module.to_string(),
 
-			ProviderModule:"vs/platform/ipc/electron-browser/Other.js"
+			ProviderModule: "vs/platform/ipc/electron-browser/Other.js"
 				.to_string(),
 
-			Exports:vec![Substitute::Type::ExportBinding::TypeExportBinding {
-				Original:"A".to_string(),
+			Exports: vec![Substitute::Type::ExportBinding::TypeExportBinding {
+				Original: "A".to_string(),
 
-				Replacement:"A".to_string(),
+				Replacement: "A".to_string(),
 			}],
 
-			Service:"testService",
+			Service: "testService",
 
-			Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
+			Surface: Substitute::Type::Surface::TypeSurfaceEnum::Export,
 
-			IncludeDefault:false,
+			IncludeDefault: false,
 		},
 	];
 

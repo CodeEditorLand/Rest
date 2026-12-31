@@ -35,7 +35,7 @@ macro_rules! Read {
 		// depth.
 		let Value = $Path;
 
-		let Path:&::std::path::Path =
+		let Path: &::std::path::Path =
 			::std::convert::AsRef::<::std::path::Path>::as_ref(&Value);
 
 		::std::fs::read_to_string(Path).map_err(|Cause| {

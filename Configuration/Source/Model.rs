@@ -37,17 +37,17 @@ pub mod Receipt;
 /// `Model/Requirement.md` and `Model/Receipts.md` beside Rest's source, record
 /// the requirements the plans generated and journal the run.
 pub fn Emit(
-	Store:&Path,
+	Store: &Path,
 
-	ElementDir:&Path,
+	ElementDir: &Path,
 
-	Revision:&str,
+	Revision: &str,
 ) -> Result<Vec<PathBuf>, String> {
 	let mut Out = Vec::new();
 
 	// One row per projection: the title the requirement names, the file it is
 	// written to, and its rendered text. Adding a projection is one row.
-	let Rendered:Vec<(&str, &str, String)> = vec![
+	let Rendered: Vec<(&str, &str, String)> = vec![
 		(
 			"Services",
 			"Services.md",

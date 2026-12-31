@@ -7,11 +7,12 @@
 pub fn Fn() {
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
-	let Active:Vec<LibraryRest::Disable::Selection::DisableSelectionRow> = Witness
-		.iter()
-		.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
-		.cloned()
-		.collect();
+	let Active: Vec<LibraryRest::Disable::Selection::DisableSelectionRow> =
+		Witness
+			.iter()
+			.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
+			.cloned()
+			.collect();
 
 	let Update = "workbench/contrib/update/browser/update.contribution.js";
 

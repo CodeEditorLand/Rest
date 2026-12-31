@@ -3,7 +3,10 @@
 pub fn Fn() {
 	// "é" is two UTF-8 bytes and one UTF-16 unit.
 	assert_eq!(
-		Coordinate::UTF16ToByte::Fn("éx", Coordinate::UTF16Offset::CoordinateUTF16Offset(1)),
+		Coordinate::UTF16ToByte::Fn(
+			"éx",
+			Coordinate::UTF16Offset::CoordinateUTF16Offset(1)
+		),
 		Some(Coordinate::SourceByteOffset::CoordinateSourceByteOffset(2))
 	);
 

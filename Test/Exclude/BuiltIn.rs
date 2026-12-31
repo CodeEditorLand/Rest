@@ -28,7 +28,7 @@ pub fn Fn() {
 
 	assert_eq!(Excluded.len(), Entries.len());
 
-	let mut Seen:Vec<&str> = Vec::new();
+	let mut Seen: Vec<&str> = Vec::new();
 
 	for Entry in Entries {
 		assert!(
@@ -76,7 +76,7 @@ pub fn Fn() {
 		);
 	}
 
-	let Decision_Of = |Name:&str| {
+	let Decision_Of = |Name: &str| {
 		Entries
 			.iter()
 			.find(|Each| Each.Directory == Name)

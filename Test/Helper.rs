@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Suite over `Compiler::Struct::Compile` of the real fixture
-//!   `Test/Helper/Service.ts`: the emitted JavaScript is deterministic, contains
-//!   no `oxc-project` import, leaves no `as default` export, defines
+//!   `Test/Helper/Service.ts`: the emitted JavaScript is deterministic,
+//!   contains no `oxc-project` import, leaves no `as default` export, defines
 //!   `_decorate` and `_decorateParam` with their parameter lists, and calls
 //!   `_decorate([`.
 //! - `MUST NOT` check presence by name alone: the assertions match full
@@ -18,9 +18,9 @@
 //!
 //! - Covers only the `Service.ts` fixture and the two decorator helpers it
 //!   uses; other OXC helpers are not exercised.
-//! - The invariants are the expectation: helper inlining, definition
-//!   signatures and determinism; exact emitted bytes are owned by the compiler
-//!   formatting rules, not pinned to a golden file.
+//! - The invariants are the expectation: helper inlining, definition signatures
+//!   and determinism; exact emitted bytes are owned by the compiler formatting
+//!   rules, not pinned to a golden file.
 //!
 //! Because: OXC emits imports of `@oxc-project/runtime/helpers/...`, which
 //! exists in no `node_modules` here, so Rest inlines each helper definition.

@@ -13,12 +13,12 @@
 
 impl ModelManifest {
 	/// Read and validate one manifest's schema.
-	pub fn Read(At:&Path) -> Result<Self> {
+	pub fn Read(At: &Path) -> Result<Self> {
 		let Text = Hosted::Scan::File::Text(At).map_err(|Each| {
 			anyhow!("manifest read {}: {Each}", At.display())
 		})?;
 
-		let Parsed:Self = serde_json::from_str(&Text).map_err(|Each| {
+		let Parsed: Self = serde_json::from_str(&Text).map_err(|Each| {
 			anyhow!("manifest parse {}: {Each}", At.display())
 		})?;
 

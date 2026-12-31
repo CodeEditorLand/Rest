@@ -45,7 +45,7 @@
 )]
 
 /// A fixture directory this test owns, empty on entry.
-fn Fixture(Name:&str) -> PathBuf {
+fn Fixture(Name: &str) -> PathBuf {
 	let Path =
 		Path::new(env!("CARGO_TARGET_TMPDIR")).join("Modules").join(Name);
 
@@ -58,14 +58,14 @@ fn Fixture(Name:&str) -> PathBuf {
 
 /// Writes a minimal package manifest with the given runtime dependencies.
 fn Package(
-	Directory:&Path,
-	Name:&str,
-	Version:&str,
-	Dependencies:&[(&str, &str)],
+	Directory: &Path,
+	Name: &str,
+	Version: &str,
+	Dependencies: &[(&str, &str)],
 ) {
 	std::fs::create_dir_all(Directory).expect("the package dir is creatable");
 
-	let Deps:Vec<String> = Dependencies
+	let Deps: Vec<String> = Dependencies
 		.iter()
 		.map(|(Dep, Range)| format!("\"{Dep}\": \"{Range}\""))
 		.collect();
@@ -80,16 +80,16 @@ fn Package(
 /// Writes a minimal package manifest with runtime dependencies, optional
 /// dependencies and an optional `os` constraint.
 fn PackageOptional(
-	Directory:&Path,
-	Name:&str,
-	Version:&str,
-	Dependencies:&[(&str, &str)],
-	Optional:&[(&str, &str)],
-	OS:Option<&str>,
+	Directory: &Path,
+	Name: &str,
+	Version: &str,
+	Dependencies: &[(&str, &str)],
+	Optional: &[(&str, &str)],
+	OS: Option<&str>,
 ) {
 	std::fs::create_dir_all(Directory).expect("the package dir is creatable");
 
-	let Pairs = |List:&[(&str, &str)]| -> String {
+	let Pairs = |List: &[(&str, &str)]| -> String {
 		List.iter()
 			.map(|(Dep, Range)| format!("\"{Dep}\": \"{Range}\""))
 			.collect::<Vec<_>>()
@@ -112,7 +112,7 @@ fn PackageOptional(
 
 /// Links a directory: a junction on Windows (no elevation needed), a symlink
 /// elsewhere.
-fn Link(Directory:&Path, Target:&Path) {
+fn Link(Directory: &Path, Target: &Path) {
 	#[cfg(windows)]
 	{
 		assert!(
@@ -287,18 +287,18 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 }
 
 /// One range-bearing requirement for a fixture package.
-fn Need(Name:&str, Range:&str) -> Modules::Place::Requirement {
+fn Need(Name: &str, Range: &str) -> Modules::Place::Requirement {
 	Modules::Place::Requirement {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Range:Range.to_string(),
+		Range: Range.to_string(),
 
-		Scope:None,
+		Scope: None,
 	}
 }
 
 /// The version declared by a placed package's manifest.
-fn Placed_Version(At:&Path) -> String {
+fn Placed_Version(At: &Path) -> String {
 	let Raw = std::fs::read_to_string(At.join("package.json"))
 		.expect("the placed manifest is readable");
 
@@ -438,18 +438,18 @@ fn PlacesScopedConflictUnderTheExtension() {
 
 	let Requirements = vec![
 		Modules::Place::Requirement {
-			Name:"scoped-lib".to_string(),
+			Name: "scoped-lib".to_string(),
 
-			Range:"^1.0.0".to_string(),
+			Range: "^1.0.0".to_string(),
 
-			Scope:Some("ext-a".to_string()),
+			Scope: Some("ext-a".to_string()),
 		},
 		Modules::Place::Requirement {
-			Name:"scoped-lib".to_string(),
+			Name: "scoped-lib".to_string(),
 
-			Range:"^2.0.0".to_string(),
+			Range: "^2.0.0".to_string(),
 
-			Scope:Some("ext-b".to_string()),
+			Scope: Some("ext-b".to_string()),
 		},
 	];
 
@@ -517,25 +517,25 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 	let Requirements = vec![
 		Modules::Place::Requirement {
-			Name:"api-user".to_string(),
+			Name: "api-user".to_string(),
 
-			Range:"^1.0.0".to_string(),
+			Range: "^1.0.0".to_string(),
 
-			Scope:Some("ext-a".to_string()),
+			Scope: Some("ext-a".to_string()),
 		},
 		Modules::Place::Requirement {
-			Name:"api-user".to_string(),
+			Name: "api-user".to_string(),
 
-			Range:"^1.0.0".to_string(),
+			Range: "^1.0.0".to_string(),
 
-			Scope:Some("ext-b".to_string()),
+			Scope: Some("ext-b".to_string()),
 		},
 		Modules::Place::Requirement {
-			Name:"api-wrapper".to_string(),
+			Name: "api-wrapper".to_string(),
 
-			Range:"^1.0.0".to_string(),
+			Range: "^1.0.0".to_string(),
 
-			Scope:Some("ext-c".to_string()),
+			Scope: Some("ext-c".to_string()),
 		},
 	];
 

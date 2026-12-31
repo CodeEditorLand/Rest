@@ -14,9 +14,8 @@
 //!   run.
 //! - Removing a file drops its index record and GC removes its unreferenced
 //!   contribution record; renaming a file removes the old path's index,
-//!   contribution and symbol records and keeps the new path's records; the
-//!   live record count equals the reduced tree and warm scans stay fully
-//!   indexed.
+//!   contribution and symbol records and keeps the new path's records; the live
+//!   record count equals the reduced tree and warm scans stay fully indexed.
 //! - A corrupt manifest or index record is healed by the scan and GC removes
 //!   nothing live; standalone GC skips a corrupt manifest (`Ok(0)`) and removes
 //!   a valid current-generation orphan record, leaving the cache equivalent.
@@ -48,7 +47,9 @@ use super::Support::{
 	Snapshot,
 };
 
-fn Collecting(Scratch:&Scratch) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
+fn Collecting(
+	Scratch: &Scratch,
+) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let mut Config = Scratch.Config(true);
 
 	Config.Max_Bytes = 64 * 1024 * 1024;
@@ -293,7 +294,6 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/c.ts",
-
 				&Index_Key(&Scratch, "vs/product/c.ts"),
 				b"corrupt index",
 			),
@@ -329,21 +329,21 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 		let Session = Open_Session(&Scratch);
 
 		let Orphan = Store::Cache::FactScan::Record::Envelope {
-			Schema:Hosted::FactScan::Schema.to_string(),
+			Schema: Hosted::FactScan::Schema.to_string(),
 
-			Key:String::from("orphan-gc-key"),
+			Key: String::from("orphan-gc-key"),
 
-			Version:Gc.Version.clone(),
+			Version: Gc.Version.clone(),
 
-			Relative:String::from("vs/product/orphan.ts"),
+			Relative: String::from("vs/product/orphan.ts"),
 
-			Content_SHA256:String::from("orphan-content"),
+			Content_SHA256: String::from("orphan-content"),
 
-			Kinds_SHA256:String::new(),
+			Kinds_SHA256: String::new(),
 
-			Enums_SHA256:String::new(),
+			Enums_SHA256: String::new(),
 
-			Payload:b"orphan".to_vec(),
+			Payload: b"orphan".to_vec(),
 		};
 
 		assert_eq!(Session.Write(&Orphan), Ok(true));
@@ -432,11 +432,8 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 	let Reference = Cache::Garbage_Collect::Reference::From_Cache(
 		&Session,
-
 		&Enabled,
-
 		&Kinds_Digest,
-
 		&Enums_Digest,
 	)
 	.expect("reference from manifest and index");
@@ -474,11 +471,8 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 	let Reference = Cache::Garbage_Collect::Reference::From_Cache(
 		&Session,
-
 		&Enabled,
-
 		&Kinds_Digest,
-
 		&Enums_Digest,
 	)
 	.expect("reference from manifest and index");

@@ -2,16 +2,14 @@ use super::Hash::File as Hash_File;
 
 #[test]
 fn hash_file_streams_large_multi_chunk_file_equivalently() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-rest-manifest-hash-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-rest-manifest-hash-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
 	std::fs::create_dir_all(&Root).expect("scratch");
 
-	let Bytes:Vec<u8> =
+	let Bytes: Vec<u8> =
 		(0..(3 * 64 * 1024 + 123)).map(|Index| (Index % 251) as u8).collect();
 
 	let File = Root.join("large.bin");

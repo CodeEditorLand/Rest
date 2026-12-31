@@ -1,29 +1,32 @@
 //! # Apply::Fn: apply every moved family to every source module under Root, unbundled
 
 /// Apply every moved family to every source module under `Root`, unbundled.
-pub fn Fn(Root:&Path, Contracts:&[Type::Substitution::TypeSubstitution]) -> Report {
+pub fn Fn(
+	Root: &Path,
+	Contracts: &[Type::Substitution::TypeSubstitution],
+) -> Report {
 	Configured(
 		Root,
 		&Policy {
-			Bundled:false,
+			Bundled: false,
 
-			Configure:&[],
+			Configure: &[],
 
 			Contracts,
 
-			Defines:&[],
+			Defines: &[],
 
-			Disable:&[],
+			Disable: &[],
 
-			Drag:None,
+			Drag: None,
 
-			Sequential:&[],
+			Sequential: &[],
 
-			Services:&[],
+			Services: &[],
 
-			Skip:false,
+			Skip: false,
 
-			SkipUI:false,
+			SkipUI: false,
 		},
 	)
 }

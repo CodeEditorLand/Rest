@@ -20,13 +20,13 @@ pub async fn Fn() {
 	]);
 
 	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
-		Name:"ms-vscode.js-debug".to_string(),
+		Name: "ms-vscode.js-debug".to_string(),
 
-		Version:"1.151.0".to_string(),
+		Version: "1.151.0".to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(&Archive),
+		SHA256: Hosted::Digest::Bytes::Fn(&Archive),
 
-		Metadata:None,
+		Metadata: None,
 	};
 
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0")
@@ -76,17 +76,17 @@ pub async fn Fn() {
 	let ExtensionsRoot = Root.join("extensions");
 
 	let Online = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:vec![Pin],
+		Pins: vec![Pin],
 
-		Gallery:Some(format!("http://{Address}")),
+		Gallery: Some(format!("http://{Address}")),
 
-		CacheDirectories:vec![Cache.clone()],
+		CacheDirectories: vec![Cache.clone()],
 
-		Offline:false,
+		Offline: false,
 
-		Require:true,
+		Require: true,
 	};
 
 	let Outcome = LibraryRest::Extension::Builtin::Fn::Stage_With(&Online)
@@ -117,17 +117,17 @@ pub async fn Fn() {
 	std::fs::remove_dir_all(&ExtensionsRoot).expect("clear staged tree");
 
 	let Offline = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:Online.Pins.clone(),
+		Pins: Online.Pins.clone(),
 
-		Gallery:None,
+		Gallery: None,
 
-		CacheDirectories:vec![Cache],
+		CacheDirectories: vec![Cache],
 
-		Offline:true,
+		Offline: true,
 
-		Require:true,
+		Require: true,
 	};
 
 	assert_eq!(
@@ -146,7 +146,7 @@ pub async fn Fn() {
 	);
 }
 
-fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
+fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

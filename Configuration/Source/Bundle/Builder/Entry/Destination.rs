@@ -14,7 +14,7 @@ impl BundleBuilder {
 	pub(in crate::Bundle::Builder) fn Destination(
 		&self,
 
-		Source:&Path,
+		Source: &Path,
 	) -> std::path::PathBuf {
 		let Name = Source
 			.file_name()

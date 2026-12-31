@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The manifest schema this module writes.
-pub const Const:&str = "land.rest.bundle.v1";
+pub const Const: &str = "land.rest.bundle.v1";

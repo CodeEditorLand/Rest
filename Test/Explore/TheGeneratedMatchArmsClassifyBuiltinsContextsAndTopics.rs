@@ -40,7 +40,8 @@ pub fn Fn() {
 	assert_eq!(Explore::Classify::Topic_Seed::Fn("bogus"), None);
 
 	// Every topic seed is unique and resolves back to its source path.
-	let mut Seeds:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+	let mut Seeds: bbtree::unsync::BBTreeSet<&str> =
+		bbtree::unsync::BBTreeSet::new();
 
 	assert!(!Explore::Classify::Topics::Const.is_empty());
 

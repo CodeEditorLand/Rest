@@ -52,8 +52,8 @@ use std::{
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 use LibraryRest::CLI::Run::Inspect::Fact::Stage;
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-rest-fact-stage",
@@ -66,11 +66,11 @@ fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	Temp
 }
 
-fn Store_Path(Root:&Path) -> PathBuf {
+fn Store_Path(Root: &Path) -> PathBuf {
 	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
-fn Seed_State(Root:&Path) {
+fn Seed_State(Root: &Path) {
 	let Store = Store_Path(Root);
 
 	if let Some(Parent) = Store.parent() {
@@ -92,13 +92,13 @@ fn Seed_State(Root:&Path) {
 	Store::Upstream::FactScan::Write(
 		&Store,
 		&[Store::Upstream::FactScan::Type {
-			Key:String::from("Rest.Fact"),
+			Key: String::from("Rest.Fact"),
 
-			Matched:Vec::new(),
+			Matched: Vec::new(),
 
-			Scanned:1,
+			Scanned: 1,
 
-			Skipped:0,
+			Skipped: 0,
 		}],
 	)
 	.expect("fact scan row");
@@ -146,9 +146,9 @@ fn FactStageCachesColdWarmAndExplainsChanges() {
 		Stage::Outputs_Current(
 			Root,
 			&[Hosted::Stage::Cache::Output {
-				At:String::from("other"),
+				At: String::from("other"),
 
-				Digest:String::from("digest"),
+				Digest: String::from("digest"),
 			}],
 		),
 		Hosted::Stage::Cache::Output_State::Changed
@@ -160,7 +160,9 @@ fn FactStageCachesColdWarmAndExplainsChanges() {
 
 	assert!(Stage::Record(Root));
 
-	let (Identity, Marker) = Marker_For::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name).expect("rest fact marker");
+	let (Identity, Marker) =
+		Marker_For::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name)
+			.expect("rest fact marker");
 
 	assert_eq!(Marker.Outputs.len(), 1);
 
@@ -190,17 +192,23 @@ fn FactStageCachesColdWarmAndExplainsChanges() {
 
 	// Identity explanations for generator, configuration and input changes.
 	assert_eq!(
-		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Stage::Outputs_Current(Root, Outputs)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| {
+			Stage::Outputs_Current(Root, Outputs)
+		}),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Stage::Outputs_Current(Root, Outputs)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| {
+			Stage::Outputs_Current(Root, Outputs)
+		}),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Stage::Outputs_Current(Root, Outputs)),
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| {
+			Stage::Outputs_Current(Root, Outputs)
+		}),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -242,13 +250,13 @@ fn FactStageCachesColdWarmAndExplainsChanges() {
 	Store::Upstream::FactScan::Write(
 		&Store_Path(Root),
 		&[Store::Upstream::FactScan::Type {
-			Key:String::from("Rest.Fact"),
+			Key: String::from("Rest.Fact"),
 
-			Matched:Vec::new(),
+			Matched: Vec::new(),
 
-			Scanned:2,
+			Scanned: 2,
 
-			Skipped:0,
+			Skipped: 0,
 		}],
 	)
 	.expect("update fact scan row");
@@ -272,7 +280,10 @@ fn FactStageCachesColdWarmAndExplainsChanges() {
 
 	assert_eq!(Missing.Why(), Why_Rebuilt::Output_Missing);
 
-	assert_eq!(Marker_Count::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name), 1);
+	assert_eq!(
+		Marker_Count::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name),
+		1
+	);
 }
 
 #[test]
@@ -297,17 +308,22 @@ fn FactStageDisabledCacheRunsUncachedAndRecordsNothing() {
 
 	assert!(!Stage::Record(Root));
 
-	assert_eq!(Marker_Count::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name), 0);
+	assert_eq!(
+		Marker_Count::Fn(Root, Stage::Stage_Namespace, Stage::Stage_Name),
+		0
+	);
 }
 
-use TestSupport::Stage::{
-	Bumped_Configuration,
-	Bumped_Generator,
-	Bumped_Input,
-	Marker_Count,
-	Marker_For,
-	Probe_Why,
+use TestSupport::{
+	Environment,
+	Scratch,
+	Serial,
+	Stage::{
+		Bumped_Configuration,
+		Bumped_Generator,
+		Bumped_Input,
+		Marker_Count,
+		Marker_For,
+		Probe_Why,
+	},
 };
-
-use TestSupport::{Environment, Scratch, Serial};
-

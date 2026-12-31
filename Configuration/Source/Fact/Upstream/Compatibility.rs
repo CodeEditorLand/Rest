@@ -516,7 +516,7 @@ pub fn Identity_Row(Snapshot:&Snapshot, Label:&str) -> UpstreamRow {
 		&Snapshot.Version,
 		&Snapshot.Digest,
 	);
-	let mut Row = Wrap(
+	let mut Row:UpstreamRow = Wrap(
 		ID.clone(),
 		UpstreamFact::Identity(super::Identity::Upstream {
 			Root:Snapshot.Root.clone(),
@@ -548,7 +548,7 @@ pub fn Change_ID(Change:&ChangeRow) -> String {
 pub fn Change_Row(Row:&OverlayRow) -> UpstreamRow {
 	let ID = Change_ID(&Row.Change);
 	let Origin = Origin_Of_Upstream("Rest.Fact.Upstream.Compatibility", "", "");
-	let mut Container = Wrap(
+	let mut Container:UpstreamRow = Wrap(
 		ID.clone(),
 		UpstreamFact::Change(Row.clone()),
 		RuleFields::default(),

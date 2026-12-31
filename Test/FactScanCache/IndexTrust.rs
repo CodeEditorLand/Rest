@@ -4,10 +4,10 @@
 //!
 //! - A same-size content rewrite that restores the original modification time
 //!   still changes the trusted `Hosted::Derivation::Incremental::Stamp` change
-//!   time/file identity, so the index misses, the file is read and re-collected,
-//!   the outcome equals the uncached run on the tampered tree (where the old
-//!   size+mtime match would have returned the stale record), and a warm scan
-//!   returns to full index hits.
+//!   time/file identity, so the index misses, the file is read and
+//!   re-collected, the outcome equals the uncached run on the tampered tree
+//!   (where the old size+mtime match would have returned the stale record), and
+//!   a warm scan returns to full index hits.
 //! - An index entry whose stored stamp is untrusted (`Trusted == false` or
 //!   `Is_File == false`) never matches: the scan reads and hashes the file,
 //!   reuses the content-addressed contribution record, refreshes the trusted
@@ -57,11 +57,13 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 
 	let Path = Scratch.Src.join("vs/product/c.ts");
 
-	let Original_Stamp =
-		Hosted::Derivation::Incremental::Stamp::Read(&Path).expect("c.ts stamp");
+	let Original_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+		.expect("c.ts stamp");
 
-	let Original_Modified =
-		std::fs::metadata(&Path).expect("c.ts metadata").modified().expect("c.ts mtime");
+	let Original_Modified = std::fs::metadata(&Path)
+		.expect("c.ts metadata")
+		.modified()
+		.expect("c.ts mtime");
 
 	let Original_Text = std::fs::read_to_string(&Path).expect("read c.ts");
 
@@ -84,8 +86,8 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 		File.set_modified(Original_Modified).expect("restore c.ts mtime");
 	}
 
-	let Tampered_Stamp =
-		Hosted::Derivation::Incremental::Stamp::Read(&Path).expect("tampered c.ts stamp");
+	let Tampered_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+		.expect("tampered c.ts stamp");
 
 	assert_eq!(Tampered_Stamp.Size, Original_Stamp.Size);
 
@@ -272,8 +274,8 @@ fn Metadata_Only_Touch_Refreshes_Index_Without_Reparse() {
 
 	Scratch.Write("vs/product/c.ts", &Text);
 
-	let Current_Stamp =
-		Hosted::Derivation::Incremental::Stamp::Read(&Path).expect("c.ts stamp");
+	let Current_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+		.expect("c.ts stamp");
 
 	let Touched = Scratch.Run(&Kinds, &Enabled);
 

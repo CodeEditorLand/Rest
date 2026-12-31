@@ -1,7 +1,7 @@
 //! # Artifact::Server::Fn: realise the server tree's placements, in order
 
 /// Realise the server tree's placements, in order.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> Result<()> {
 	let List = Candidate::Fn::Fn(Paths);
 
 	let mut Placed = 0usize;

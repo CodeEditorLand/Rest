@@ -12,25 +12,28 @@
 /// `Force` is fixed at true: a placement that refuses to overwrite would
 /// leave the previous build's file in a tree the compile just rewrote.
 pub fn Fn(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Relative:&str,
+	Relative: &str,
 
-	Recursive:bool,
+	Recursive: bool,
 
-	Exclude:Vec<String>,
+	Exclude: Vec<String>,
 ) -> Candidate {
 	Candidate {
 		Exclude,
 
-		Force:true,
+		Force: true,
 
-		From:Join!(Paths.Dependency, Relative),
+		From: Join!(Paths.Dependency, Relative),
 
 		Recursive,
 
-		To:Join!(Paths.Target, Relative),
+		To: Join!(Paths.Target, Relative),
 	}
 }
 
-use crate::{Artifact::Model::Candidate::ModelCandidateRow as Candidate, Layout};
+use crate::{
+	Artifact::Model::Candidate::ModelCandidateRow as Candidate,
+	Layout,
+};

@@ -12,9 +12,9 @@
 //! - `Hash_Bytes` and `Hash_File`: lowercase SHA-256 hex of bytes or a file.
 //! - `Read`, `Write` and `Verify`: parse a manifest, serialise one, and check
 //!   every declared file against its bytes and hash.
-//! - `Schema`: the one typed manifest schema/vocabulary owner and its TypeScript
-//!   projection (`Project::Fn`) consumed by Sky; no duplicate Sky reader or
-//!   validator.
+//! - `Schema`: the one typed manifest schema/vocabulary owner and its
+//!   TypeScript projection (`Project::Fn`) consumed by Sky; no duplicate Sky
+//!   reader or validator.
 //! - Refuses an unknown schema or a missing or mismatched file as `Err`.
 //!
 //! ## Limits

@@ -111,15 +111,18 @@ pub fn Fn() {
 	// identity, c.ts recomputed, outcome unchanged.
 	let Other_Key = Find_Key(&Scratch, "vs/product/d.ts", false);
 
-	let Other_Bytes =
-		Read_Raw(&Scratch, "vs/product/d.ts", &Other_Key)
-			.expect("d.ts contribution record exists");
+	let Other_Bytes = Read_Raw(&Scratch, "vs/product/d.ts", &Other_Key)
+		.expect("d.ts contribution record exists");
 
 	{
 		let Session = Open_Session(&Scratch);
 
 		assert_eq!(
-			Session.Write_Raw("vs/product/c.ts", &Contribution_Key, &Other_Bytes),
+			Session.Write_Raw(
+				"vs/product/c.ts",
+				&Contribution_Key,
+				&Other_Bytes
+			),
 			Ok(true)
 		);
 	}
@@ -272,11 +275,11 @@ pub fn Fn() {
 	// envelope (file larger than the budget but at most twice the budget) does
 	// not compact; a legacy-bloated file above twice the budget still compacts
 	// even when the prune removed nothing.
-	const Bloat_Payload:usize = 64 * 1024;
+	const Bloat_Payload: usize = 64 * 1024;
 
-	const Bloat_Records:usize = 32;
+	const Bloat_Records: usize = 32;
 
-	const Bloat_Kept:usize = 8;
+	const Bloat_Kept: usize = 8;
 
 	let Bloat_Bytes =
 		(Bloat_Payload - Store::Cache::FactScan::Record::Header_Bytes) as u64;
@@ -288,7 +291,6 @@ pub fn Fn() {
 			assert_eq!(
 				Session.Write_Raw(
 					"",
-
 					&format!("bloat-{Index:02}"),
 					&vec![b'x'; Bloat_Payload],
 				),
@@ -384,7 +386,7 @@ pub fn Fn() {
 		&Legacy,
 		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	)
-		.expect("the scheduler evaluated the cache database");
+	.expect("the scheduler evaluated the cache database");
 
 	assert!(Report.Compacted);
 

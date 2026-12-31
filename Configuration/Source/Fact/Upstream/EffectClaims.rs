@@ -56,6 +56,8 @@
 
 pub mod Contract;
 
+pub use Contract::Row;
+
 pub mod Classify;
 
 pub mod Fn;

@@ -6,7 +6,7 @@ pub async fn Fn() {
 
 	let Land = Directory.path();
 
-	let Write = |Relative:&str, Text:&str| {
+	let Write = |Relative: &str, Text: &str| {
 		let At = Land.join(Relative);
 
 		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
@@ -23,9 +23,9 @@ pub async fn Fn() {
 
 	let State = std::sync::Arc::new(std::sync::Mutex::new(
 		Reload::Session::State::SessionStateRow {
-			Root:String::from("fixture"),
+			Root: String::from("fixture"),
 
-			Packages:1,
+			Packages: 1,
 
 			..Reload::Session::State::SessionStateRow::default()
 		},
@@ -36,7 +36,7 @@ pub async fn Fn() {
 			.await
 			.expect("bind");
 
-	let Get = |Path:&'static str| {
+	let Get = |Path: &'static str| {
 		let Port = Server.Port;
 
 		async move {

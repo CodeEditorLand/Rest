@@ -16,17 +16,17 @@
 
 /// Copy one tree, skipping entries the destination already matches.
 pub fn Fn(
-	Source:&Path,
+	Source: &Path,
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Force:bool,
+	Force: bool,
 
-	Exclude:&[String],
+	Exclude: &[String],
 ) -> Step {
-	let mut Dirs:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
+	let mut Dirs: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
-	let mut Files:Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
+	let mut Files: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Source) {
 		let Entry = R!(Take_Ok(Each, Each, Cause, {
@@ -82,7 +82,7 @@ pub fn Fn(
 	// Every file is its own copy decision, so the copies run on rayon's pool;
 	// the results are folded in walk order, so the first conflict or refusal
 	// is the same one a sequential pass would have reported.
-	let Steps:Vec<Step> =
+	let Steps: Vec<Step> =
 		Files.par_iter().map(|(From, To)| One::Fn(From, To, Force)).collect();
 
 	let mut Published = false;

@@ -64,28 +64,28 @@ MenuRegistry.appendMenuItem(MenuId.X, { command: 'menu', group: 'g' });
 		assert!(Hit.Line > 0, "line for `{}`", Hit.ID);
 	}
 
-	let Commands:Vec<_> =
+	let Commands: Vec<_> =
 		Hits.iter().filter(|Each| Each.ID == "Commands").collect();
 
 	assert_eq!(Commands.len(), 1);
 
 	assert_eq!(Commands[0].Key, "workbench.action.foo");
 
-	let Services:Vec<_> =
+	let Services: Vec<_> =
 		Hits.iter().filter(|Each| Each.ID == "Services").collect();
 
 	assert_eq!(Services.len(), 1);
 
 	assert_eq!(Services[0].Key, "service");
 
-	let Keybindings:Vec<_> =
+	let Keybindings: Vec<_> =
 		Hits.iter().filter(|Each| Each.ID == "Keybindings").collect();
 
 	assert_eq!(Keybindings.len(), 1);
 
 	assert_eq!(Keybindings[0].Key, "keybinding");
 
-	let Menus:Vec<_> = Hits.iter().filter(|Each| Each.ID == "Menus").collect();
+	let Menus: Vec<_> = Hits.iter().filter(|Each| Each.ID == "Menus").collect();
 
 	assert_eq!(Menus.len(), 1);
 

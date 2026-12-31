@@ -13,7 +13,7 @@
 impl BundleBuilder {
 	/// A digest of the entry list, for cache invalidation.
 	pub(in crate::Bundle::Builder) fn Digest(&self) -> String {
-		let mut Material:Vec<u8> = Vec::new();
+		let mut Material: Vec<u8> = Vec::new();
 
 		for Each in &self.Config.Entries {
 			Material.extend_from_slice(&(Each.len() as u64).to_be_bytes());

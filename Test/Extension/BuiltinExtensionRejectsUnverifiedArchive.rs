@@ -22,13 +22,13 @@ pub async fn Fn() {
 	]);
 
 	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
-		Name:"ms-vscode.js-debug".to_string(),
+		Name: "ms-vscode.js-debug".to_string(),
 
-		Version:"1.151.0".to_string(),
+		Version: "1.151.0".to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(&Good),
+		SHA256: Hosted::Digest::Bytes::Fn(&Good),
 
-		Metadata:None,
+		Metadata: None,
 	};
 
 	std::fs::write(
@@ -40,17 +40,17 @@ pub async fn Fn() {
 	let ExtensionsRoot = Root.join("extensions");
 
 	let Soft = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:vec![Pin.clone()],
+		Pins: vec![Pin.clone()],
 
-		Gallery:None,
+		Gallery: None,
 
-		CacheDirectories:vec![Cache.clone()],
+		CacheDirectories: vec![Cache.clone()],
 
-		Offline:true,
+		Offline: true,
 
-		Require:false,
+		Require: false,
 	};
 
 	let Outcome = LibraryRest::Extension::Builtin::Fn::Stage_With(&Soft)
@@ -67,17 +67,17 @@ pub async fn Fn() {
 	assert!(!ExtensionsRoot.join("ms-vscode.js-debug").exists());
 
 	let Strict = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:vec![Pin],
+		Pins: vec![Pin],
 
-		Gallery:None,
+		Gallery: None,
 
-		CacheDirectories:vec![Cache],
+		CacheDirectories: vec![Cache],
 
-		Offline:true,
+		Offline: true,
 
-		Require:true,
+		Require: true,
 	};
 
 	assert!(
@@ -116,7 +116,7 @@ pub async fn Fn() {
 	assert!(!Destination.join("escaped.txt").exists());
 }
 
-fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
+fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

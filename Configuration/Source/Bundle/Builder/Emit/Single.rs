@@ -18,7 +18,7 @@ impl BundleBuilder {
 	) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		let mut Bundled = Vec::new();
 
-		let mut Map:Option<String> = None;
+		let mut Map: Option<String> = None;
 
 		for Each in &self.Config.Entries {
 			let Source = Path::new(Each);
@@ -62,13 +62,13 @@ impl BundleBuilder {
 		}
 
 		Ok(Outcome::BundleOutcomeRow {
-			BundledFiles:Bundled,
+			BundledFiles: Bundled,
 
-			Hash:self.Digest(),
+			Hash: self.Digest(),
 
-			OutputPath:self.Config.OutputDir.clone(),
+			OutputPath: self.Config.OutputDir.clone(),
 
-			SourceMapPath:Map,
+			SourceMapPath: Map,
 		})
 	}
 }

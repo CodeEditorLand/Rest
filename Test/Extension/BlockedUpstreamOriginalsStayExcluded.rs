@@ -47,7 +47,7 @@ pub fn Fn() {
 
 	let Root = std::path::Path::new(Paths.Dependency).join(Paths.Extension);
 
-	let Unknown:Vec<&str> = BuiltIn
+	let Unknown: Vec<&str> = BuiltIn
 		.Patterns
 		.iter()
 		.copied()

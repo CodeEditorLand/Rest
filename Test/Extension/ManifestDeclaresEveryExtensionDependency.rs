@@ -21,7 +21,7 @@ pub fn Fn() {
 	let Raw = std::fs::read_to_string(&Manifest)
 		.expect("Rest/package.json is readable");
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&Raw).expect("Rest/package.json parses");
 
 	let Declared = Parsed
@@ -29,7 +29,7 @@ pub fn Fn() {
 		.and_then(|Each| Each.as_object())
 		.expect("Rest/package.json declares dependencies");
 
-	let Missing:Vec<&String> =
+	let Missing: Vec<&String> =
 		Names.iter().filter(|Name| !Declared.contains_key(*Name)).collect();
 
 	assert!(

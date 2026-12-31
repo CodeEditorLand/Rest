@@ -20,9 +20,9 @@ pub fn Fn() {
 	);
 
 	let Slashed = LibraryRest::Disable::Selection::DisableSelectionRow {
-		Subject:Issue.Subject.clone(),
+		Subject: Issue.Subject.clone(),
 
-		Module:format!("/{}", Issue.Module),
+		Module: format!("/{}", Issue.Module),
 	};
 
 	assert!(
@@ -31,9 +31,9 @@ pub fn Fn() {
 	);
 
 	let Tail = LibraryRest::Disable::Selection::DisableSelectionRow {
-		Subject:Issue.Subject.clone(),
+		Subject: Issue.Subject.clone(),
 
-		Module:String::from(
+		Module: String::from(
 			"xworkbench/contrib/issue/browser/issue.contribution.js",
 		),
 	};

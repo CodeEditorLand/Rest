@@ -37,12 +37,12 @@ macro_rules! Write {
 		// depth.
 		let Value = $Path;
 
-		let Path:&::std::path::Path =
+		let Path: &::std::path::Path =
 			::std::convert::AsRef::<::std::path::Path>::as_ref(&Value);
 
 		let Text_Value = $Text;
 
-		let Text:&str = ::std::convert::AsRef::<str>::as_ref(&Text_Value);
+		let Text: &str = ::std::convert::AsRef::<str>::as_ref(&Text_Value);
 
 		::Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)

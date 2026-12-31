@@ -3,11 +3,11 @@
 #[test]
 pub fn Fn() {
 	let Selections = vec![Disable::Selection::DisableSelectionRow {
-		Subject:Disable::Subject::DisableSubjectEnum::Contribution(
+		Subject: Disable::Subject::DisableSubjectEnum::Contribution(
 			"workbench.contrib.example".to_string(),
 		),
 
-		Module:"workbench/contrib/example/browser/example.contribution.js"
+		Module: "workbench/contrib/example/browser/example.contribution.js"
 			.to_string(),
 	}];
 
@@ -17,7 +17,9 @@ pub fn Fn() {
 			"vs/workbench/contrib/example/browser/example.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::DisableOutcomeEnum::Disabled(Disable::Body::Const.to_string())
+		Disable::Outcome::DisableOutcomeEnum::Disabled(
+			Disable::Body::Const.to_string()
+		)
 	);
 
 	assert_eq!(

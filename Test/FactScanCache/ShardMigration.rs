@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Cold and warm sharded scans produce the same outcome snapshot as the uncached
-//!   baseline and the expected cache counters; per-shard record counts match the
-//!   source groups (manifest in Other, file records in each group's shard).
+//! - Cold and warm sharded scans produce the same outcome snapshot as the
+//!   uncached baseline and the expected cache counters; per-shard record counts
+//!   match the source groups (manifest in Other, file records in each group's
+//!   shard).
 //! - Collecting all shard records into one legacy `records.redb` and running a
 //!   warm scan adopts the legacy cache through `Cache::Migration::Migrate`
 //!   without recomputation: every file is an index hit, no parse or cache write
@@ -41,18 +42,18 @@ use super::Support::{
 	Open_Session,
 	Record_Count,
 	Scratch,
-	Shard_Count,
 	Shard_Configuration,
+	Shard_Count,
 	Snapshot,
 };
 
-const FILES:usize = 6;
+const FILES: usize = 6;
 
-const SYMBOL_FILES:usize = 3;
+const SYMBOL_FILES: usize = 3;
 
-const RECORDS:usize = FILES + FILES + SYMBOL_FILES + 1;
+const RECORDS: usize = FILES + FILES + SYMBOL_FILES + 1;
 
-fn Populate(Scratch:&Scratch) {
+fn Populate(Scratch: &Scratch) {
 	Scratch.Write(
 		"vs/base/common/a.ts",
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
@@ -89,80 +90,80 @@ fn Populate(Scratch:&Scratch) {
 
 fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
 	Hosted::Derivation::Incremental::Stamp {
-		Size:1,
+		Size: 1,
 
-		Modified:1,
+		Modified: 1,
 
-		Modified_Nanos:0,
+		Modified_Nanos: 0,
 
-		Change:1,
+		Change: 1,
 
-		Change_Nanos:0,
+		Change_Nanos: 0,
 
-		Created:0,
+		Created: 0,
 
-		Created_Nanos:0,
+		Created_Nanos: 0,
 
-		File_ID:1,
+		File_ID: 1,
 
-		Volume:1,
+		Volume: 1,
 
-		Attributes:0,
+		Attributes: 0,
 
-		Is_File:true,
+		Is_File: true,
 
-		Trusted:true,
+		Trusted: true,
 	}
 }
 
 fn Store_Envelope(
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content:&str,
+	Content: &str,
 
-	Kinds:&str,
+	Kinds: &str,
 
-	Enums:&str,
+	Enums: &str,
 
-	Payload:Vec<u8>,
+	Payload: Vec<u8>,
 ) -> Store::Cache::FactScan::Record::Envelope {
 	Store::Cache::FactScan::Record::Envelope {
-		Schema:Hosted::FactScan::Schema.to_string(),
+		Schema: Hosted::FactScan::Schema.to_string(),
 
-		Key:String::from(Key),
+		Key: String::from(Key),
 
-		Version:String::from(Version),
+		Version: String::from(Version),
 
-		Relative:String::from(Relative),
+		Relative: String::from(Relative),
 
-		Content_SHA256:String::from(Content),
+		Content_SHA256: String::from(Content),
 
-		Kinds_SHA256:String::from(Kinds),
+		Kinds_SHA256: String::from(Kinds),
 
-		Enums_SHA256:String::from(Enums),
+		Enums_SHA256: String::from(Enums),
 
 		Payload,
 	}
 }
 
 fn Rest_Envelope(
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content:&str,
+	Content: &str,
 
-	Kinds:&str,
+	Kinds: &str,
 
-	Enums:&str,
+	Enums: &str,
 
-	Data:Cache::Record::Data,
+	Data: Cache::Record::Data,
 ) -> Store::Cache::FactScan::Record::Envelope {
 	let Payload = Cache::Record::Codec::Encode(&Data).expect("encode payload");
 
@@ -170,28 +171,28 @@ fn Rest_Envelope(
 }
 
 fn Write_File_To_Legacy(
-	Session:&Store::Cache::FactScan::Session::FactScanSession,
+	Session: &Store::Cache::FactScan::Session::FactScanSession,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content:&str,
+	Content: &str,
 
-	Needs_Symbols:bool,
-	Kinds:&str,
-	Enums:&str,
+	Needs_Symbols: bool,
+	Kinds: &str,
+	Enums: &str,
 ) {
 	let Index_Key = Cache::Key::Index::Fn(Version, Relative);
 
 	let Entry = Cache::Index::Entry {
-		Stamp:Stamp(),
+		Stamp: Stamp(),
 
 		Needs_Symbols,
 
-		Scanned:true,
+		Scanned: true,
 
-		Skipped:false,
+		Skipped: false,
 	};
 
 	assert_eq!(
@@ -239,9 +240,9 @@ fn Write_File_To_Legacy(
 				"",
 				"",
 				Cache::Record::Data::Symbols {
-					Enums:Vec::new(),
+					Enums: Vec::new(),
 
-					Consts:Vec::new(),
+					Consts: Vec::new(),
 				},
 			)),
 			Ok(true)
@@ -291,17 +292,53 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 	assert_eq!(Record_Count(&Scratch), RECORDS);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Base), 3);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Base
+		),
+		3
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Editor), 3);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Editor
+		),
+		3
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Platform), 2);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Platform
+		),
+		2
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Workbench), 3);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Workbench
+		),
+		3
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Extensions), 2);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Extensions
+		),
+		2
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Other), 3);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Other
+		),
+		3
+	);
 
 	let Warm = Scratch.Run(&Kinds, &Enabled);
 
@@ -340,9 +377,12 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 	// Save every shard record (relative, key, raw record bytes).
 	let Config = Enabled.clone();
 
-	let mut Saved:Vec<(String, String, Vec<u8>)> = Vec::new();
+	let mut Saved: Vec<(String, String, Vec<u8>)> = Vec::new();
 
-	let mut Shard_Counts:Vec<(Store::Cache::FactScan::Shard::FactScanShard, usize)> = Vec::new();
+	let mut Shard_Counts: Vec<(
+		Store::Cache::FactScan::Shard::FactScanShard,
+		usize,
+	)> = Vec::new();
 
 	for Shard in Store::Cache::FactScan::Shard::All::Fn() {
 		let Shard_Config =
@@ -350,15 +390,20 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 		Shard_Counts.push((
 			Shard,
-			Store::Cache::FactScan::Count::Fn(&Shard_Config).expect("count shard"),
+			Store::Cache::FactScan::Count::Fn(&Shard_Config)
+				.expect("count shard"),
 		));
 
-		for Key in Store::Cache::FactScan::Keys::Fn(&Shard_Config).expect("shard keys") {
-			let Envelope = Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
-				.expect("record envelope");
+		for Key in
+			Store::Cache::FactScan::Keys::Fn(&Shard_Config).expect("shard keys")
+		{
+			let Envelope =
+				Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
+					.expect("record envelope");
 
-			let Bytes = Store::Cache::FactScan::Read_Raw::Fn(&Shard_Config, &Key)
-				.expect("record bytes");
+			let Bytes =
+				Store::Cache::FactScan::Read_Raw::Fn(&Shard_Config, &Key)
+					.expect("record bytes");
 
 			Saved.push((Envelope.Relative, Key, Bytes));
 		}
@@ -530,7 +575,8 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 		assert_eq!(Session.Flush(), Ok(7));
 	}
 
-	let Report = Cache::Migration::Migrate(&Config).expect("migrate and repair");
+	let Report =
+		Cache::Migration::Migrate(&Config).expect("migrate and repair");
 
 	assert_eq!(Report.Migrated, 7);
 
@@ -544,18 +590,41 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 
 	assert!(!Store::Cache::FactScan::Path::Fn(&Config).is_file());
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Base), 3);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Base
+		),
+		3
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Editor), 2);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Editor
+		),
+		2
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Platform), 0);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Platform
+		),
+		0
+	);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Other), 1);
+	assert_eq!(
+		Shard_Count(
+			&Scratch,
+			Store::Cache::FactScan::Shard::FactScanShard::Other
+		),
+		1
+	);
 
 	assert_eq!(Record_Count(&Scratch), 6);
 
-	let Session = Cache::Store::Open::Fn(&Config)
-		.expect("open sharded");
+	let Session = Cache::Store::Open::Fn(&Config).expect("open sharded");
 
 	let Session = Session.expect("session");
 
@@ -580,8 +649,12 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 	let Base_Index_Key = Cache::Key::Index::Fn(&Version, "vs/base/common/a.ts");
 
 	assert!(
-		Cache::Store::Read::Fn(&Session, "vs/base/common/a.ts", &Base_Index_Key)
-			.is_some()
+		Cache::Store::Read::Fn(
+			&Session,
+			"vs/base/common/a.ts",
+			&Base_Index_Key
+		)
+		.is_some()
 	);
 
 	let Bad_Key = Cache::Key::Index::Fn(&Version, "vs/platform/common/bad.ts");
@@ -621,7 +694,6 @@ fn Verify_Repairs_Corrupt_Shard_Manifest_And_Index_Then_Scan_Heals() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/platform/common/c.ts",
-
 				&Index_Key(&Scratch, "vs/platform/common/c.ts"),
 				b"corrupt index",
 			),
@@ -721,18 +793,27 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Platform)
-			.is_some()
+		Cache::Store::Report::Fn(
+			&Gc,
+			Store::Cache::FactScan::Shard::FactScanShard::Platform
+		)
+		.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Extensions)
-			.is_some()
+		Cache::Store::Report::Fn(
+			&Gc,
+			Store::Cache::FactScan::Shard::FactScanShard::Extensions
+		)
+		.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Base)
-			.is_none()
+		Cache::Store::Report::Fn(
+			&Gc,
+			Store::Cache::FactScan::Shard::FactScanShard::Base
+		)
+		.is_none()
 	);
 
 	// A tiny per-shard budget evicts every shard's records and records
@@ -753,17 +834,13 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 
 	let Reports = Cache::Store::Report::All(&Tiny);
 
-	assert!(
-		Reports
-			.iter()
-			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::FactScanShard::Base)
-	);
+	assert!(Reports.iter().any(|(Shard, _)| {
+		*Shard == Store::Cache::FactScan::Shard::FactScanShard::Base
+	}));
 
-	assert!(
-		Reports
-			.iter()
-			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::FactScanShard::Other)
-	);
+	assert!(Reports.iter().any(|(Shard, _)| {
+		*Shard == Store::Cache::FactScan::Shard::FactScanShard::Other
+	}));
 
 	let Rebuilt = Scratch.Run(&Kinds, &Gc);
 

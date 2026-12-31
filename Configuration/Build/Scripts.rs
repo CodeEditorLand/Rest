@@ -11,7 +11,7 @@
 /// an explicit format, and `Rewrite/Polyfill/` is bundled by
 /// `Server::Polyfill` at tree-build time with Rolldown.
 pub(super) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Source = PathBuf::from("Configuration/Source");
 

@@ -30,3 +30,6 @@ pub struct ContractRowRow {
 	/// Whether an `Exact` method resolves to a wire in `Common::IPC::Channel`.
 	pub Known:bool,
 }
+
+/// Canonical row alias used by the classifiers.
+pub type Struct = ContractRowRow;

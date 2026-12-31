@@ -21,7 +21,7 @@
 //! `Config`.
 
 /// Realise every candidate the config declares, in order.
-pub fn Fn(Path:&Path) -> Result<()> {
+pub fn Fn(Path: &Path) -> Result<()> {
 	let File = std::fs::File::open(Path).with_context(|| {
 		format!("Cannot read artifact config: {}", Path.display())
 	})?;
@@ -99,7 +99,10 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use crate::Artifact::{
-	Model::{Candidate::ModelCandidateRow as Candidate, Outcome::ModelOutcomeEnum as Outcome},
+	Model::{
+		Candidate::ModelCandidateRow as Candidate,
+		Outcome::ModelOutcomeEnum as Outcome,
+	},
 	Operation,
 };
 
@@ -109,10 +112,8 @@ mod Tests {
 
 	#[test]
 	fn place_streams_config_and_preserves_read_parse_and_empty_errors() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-artifact-place-{}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-artifact-place-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 

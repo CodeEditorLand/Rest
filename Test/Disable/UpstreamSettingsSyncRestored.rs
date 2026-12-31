@@ -6,11 +6,12 @@
 pub fn Fn() {
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
-	let Active:Vec<LibraryRest::Disable::Selection::DisableSelectionRow> = Witness
-		.iter()
-		.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
-		.cloned()
-		.collect();
+	let Active: Vec<LibraryRest::Disable::Selection::DisableSelectionRow> =
+		Witness
+			.iter()
+			.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
+			.cloned()
+			.collect();
 
 	for Module in [
 		"workbench/contrib/userDataSync/browser/userDataSync.contribution.js",

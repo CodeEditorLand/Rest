@@ -8,7 +8,9 @@ pub fn Fn() {
 			)
 			.expect("the module parses")
 			{
-				StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(Each) => Each,
+				StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(
+					Each,
+				) => Each,
 
 				Other => {
 					panic!("expected a rewrite, got {:?}", Other);

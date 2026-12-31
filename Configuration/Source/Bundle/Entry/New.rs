@@ -13,8 +13,8 @@
 
 impl BundleEntryRow {
 	/// A dependency of the bundle.
-	pub fn Fn(Source:impl Into<String>) -> Self {
-		Self { IsEntry:false, ModuleName:None, Source:Source.into() }
+	pub fn Fn(Source: impl Into<String>) -> Self {
+		Self { IsEntry: false, ModuleName: None, Source: Source.into() }
 	}
 }
 

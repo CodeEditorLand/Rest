@@ -12,12 +12,12 @@
 //!   hit. Hit probes leave the table digest and rows unchanged (equivalence
 //!   with uncached rows and idempotency).
 //! - `SidePass_Cache_Catalog_Surfaces_Object_Roundtrip`: ExtensionCatalog
-//!   records its contribution surfaces as a content-addressed section object;
-//!   a hit decodes the same surfaces, and deleting the object turns the next
+//!   records its contribution surfaces as a content-addressed section object; a
+//!   hit decodes the same surfaces, and deleting the object turns the next
 //!   probe into `Output_Missing` until re-recorded.
 //! - `SidePass_Cache_VSCodeSchema_File_Output_Removal`: VSCodeSchema output
-//!   digest covers its generated files; deleting one file misses until the
-//!   file is restored.
+//!   digest covers its generated files; deleting one file misses until the file
+//!   is restored.
 //! - `SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers`: bounded
 //!   GC removes markers for removed kinds, stale inputs/outputs, stale
 //!   owner/schema payloads, corrupt payloads and corrupt envelopes, keeps valid
@@ -29,14 +29,16 @@
 //!   side-pass markers and sweeps unreferenced objects.
 //! - `SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence`:
 //!   a shard-published/sealed store equals the direct store (rows, shard
-//!   digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact` preserve
-//!   the side-pass hit, while a sharded row change invalidates and is pruned.
+//!   digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact`
+//!   preserve the side-pass hit, while a sharded row change invalidates and is
+//!   pruned.
 //! - `SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards`: a failed
 //!   batched side-pass publish rolls back rows/shards and leaves the prior
 //!   marker valid; a committed batch requires a fresh `Record` to hit.
-//! - `SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters`: `Summary::Line`,
-//!   the process-local `Counters` holder and `Hosted::Cache::Metrics::Shared`
-//!   hit/miss/write/pruned counters reflect probe/record/prune decisions.
+//! - `SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters`:
+//!   `Summary::Line`, the process-local `Counters` holder and
+//!   `Hosted::Cache::Metrics::Shared` hit/miss/write/pruned counters reflect
+//!   probe/record/prune decisions.
 //! - `SidePass_Cache_Record_Stage_Hit_Emits_Zero_Summary`: a whole-stage Fact
 //!   cache hit records a fresh zero summary instead of retaining a stale one.
 //! - `SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers`:
@@ -50,9 +52,10 @@
 //! - `SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction`:
 //!   sharded fact-cache legacy migration, prune and compaction leave the
 //!   side-pass marker, entries and stage-cache root untouched.
-//! - `SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit`: unsealed-store
-//!   shard migration, shard manifest tamper/reseal and `Seal::All` preserve the
-//!   side-pass hit because the marker verifies family tables, not manifests.
+//! - `SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit`:
+//!   unsealed-store shard migration, shard manifest tamper/reseal and
+//!   `Seal::All` preserve the side-pass hit because the marker verifies family
+//!   tables, not manifests.
 //! - `SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload`: a
 //!   marker with the right slot/identity but a foreign `Stage` is rejected as a
 //!   miss and pruned; a current-key payload with a stale generator is rejected
@@ -64,46 +67,49 @@
 //! - `SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds`: prune with an
 //!   empty or partial current-input set still evicts removed kinds but keeps
 //!   valid-kind markers; supplying a stale input then evicts the marker.
-//! - `SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release`:
-//!   a stale-input marker under an active slot lease survives prune (Probe
+//! - `SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release`: a
+//!   stale-input marker under an active slot lease survives prune (Probe
 //!   reports `Input_Changed`), and after lease release prune evicts it and
 //!   `Record` heals it.
 //! - `MUST` use temporary directories only; no repository store or cache is
 //!   touched.
 
-fn Lifecycle_Row(Name:&str, Value:u32) -> Store::Upstream::LifecyclePhase::Type {
+fn Lifecycle_Row(
+	Name: &str,
+	Value: u32,
+) -> Store::Upstream::LifecyclePhase::Type {
 	Store::Upstream::LifecyclePhase::Type {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
 		Value,
 
-		Origin:String::from("lifecycle.ts:1"),
+		Origin: String::from("lifecycle.ts:1"),
 	}
 }
 
-fn Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
+fn Manager(Root: &Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root.join("stage-cache"),
 		Hosted::Cache::Policy::CachePolicyRow::Persistent(),
 	)
 }
 
-fn Snapshot_Of(Store:&Path) -> Snapshot {
+fn Snapshot_Of(Store: &Path) -> Snapshot {
 	Store::Foundation::Family::Snapshot::Fn(Store).expect("store snapshot")
 }
 
-fn Lifecycle_Input(Root:&Path) -> PathBuf {
+fn Lifecycle_Input(Root: &Path) -> PathBuf {
 	Root.join(
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	)
 }
 
-fn Prune_Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
+fn Prune_Manager(Root: &Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root.join("stage-cache"),
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
 			Hosted::Cache::Limits {
-				Temp_Grace:std::time::Duration::ZERO,
+				Temp_Grace: std::time::Duration::ZERO,
 				..Default::default()
 			},
 		),
@@ -111,8 +117,8 @@ fn Prune_Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
 }
 
 fn Cache_Key(
-	Kind:SidePassCache::Kind,
-	Input:&str,
+	Kind: SidePassCache::Kind,
+	Input: &str,
 ) -> Hosted::Cache::Key::Key {
 	Hosted::Stage::Cache::Identity::New(
 		SidePassCache::Namespace,
@@ -126,14 +132,14 @@ fn Cache_Key(
 }
 
 fn Marker_Path(
-	Manager:&Hosted::Cache::Manager::Manager,
-	Kind:SidePassCache::Kind,
-	Input:&str,
+	Manager: &Hosted::Cache::Manager::Manager,
+	Kind: SidePassCache::Kind,
+	Input: &str,
 ) -> PathBuf {
 	Manager.Root().join(Cache_Key(Kind, Input).Relative_Path())
 }
 
-fn All_Inputs(Root:&Path) -> Vec<(SidePassCache::Kind, String)> {
+fn All_Inputs(Root: &Path) -> Vec<(SidePassCache::Kind, String)> {
 	SidePassCache::Kind::All()
 		.into_iter()
 		.map(|Kind| (Kind, Kind.Input_Digest(Root)))
@@ -141,73 +147,72 @@ fn All_Inputs(Root:&Path) -> Vec<(SidePassCache::Kind, String)> {
 }
 
 fn Inputs_With(
-	Root:&Path,
-	Kind:SidePassCache::Kind,
-	Input:String,
+	Root: &Path,
+	Kind: SidePassCache::Kind,
+	Input: String,
 ) -> Vec<(SidePassCache::Kind, String)> {
 	All_Inputs(Root)
 		.into_iter()
-		.map(|(Each, Value)| {
-			if Each == Kind {
-				(Each, Input.clone())
-			} else {
-				(Each, Value)
-			}
-		})
+		.map(
+			|(Each, Value)| {
+				if Each == Kind { (Each, Input.clone()) } else { (Each, Value) }
+			},
+		)
 		.collect()
 }
 
 fn Extension_Row() -> Store::Interface::Extension::Type {
 	Store::Interface::Extension::Type {
-		ID:String::from("pub.ext"),
+		ID: String::from("pub.ext"),
 
-		Directory:String::from("ext.a"),
+		Directory: String::from("ext.a"),
 
-		Publisher:String::from("pub"),
+		Publisher: String::from("pub"),
 
-		Name:String::from("ext"),
+		Name: String::from("ext"),
 
-		Version:String::from("1.0.0"),
+		Version: String::from("1.0.0"),
 
-		Main:None,
+		Main: None,
 
-		Browser:None,
+		Browser: None,
 
-		Dependencies:Vec::new(),
+		Dependencies: Vec::new(),
 
-		Derivation:String::from("rest:extension-catalog"),
+		Derivation: String::from("rest:extension-catalog"),
 	}
 }
 
 fn Surface_Row() -> Store::Inventory::Surface::Type {
 	Store::Inventory::Surface::Type {
-		ID:String::from("RendererMain/registerChannel/surface.demo"),
+		ID: String::from("RendererMain/registerChannel/surface.demo"),
 
-		Plane:String::from("RendererMain"),
+		Plane: String::from("RendererMain"),
 
-		Mechanism:String::from("registerChannel"),
+		Mechanism: String::from("registerChannel"),
 
-		Key:String::from("surface.demo"),
+		Key: String::from("surface.demo"),
 
-		Method:String::new(),
+		Method: String::new(),
 
-		Signature:String::new(),
+		Signature: String::new(),
 
-		Owner:String::from("test"),
+		Owner: String::from("test"),
 
-		Provider:String::from("Native"),
+		Provider: String::from("Native"),
 
-		Source:String::from("test:1"),
+		Source: String::from("test:1"),
 
-		Status:String::from("Derived"),
+		Status: String::from("Derived"),
 
-		Derivation:String::from("test"),
+		Derivation: String::from("test"),
 	}
 }
 
 #[test]
 fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "lifecycle");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "lifecycle");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -216,8 +221,11 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Manager(&Root);
 
@@ -233,27 +241,38 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap));
 
 		assert!(!Decision.Is_Hit());
 
 		assert_eq!(Decision.Why(), Why_Rebuilt::Cold);
 	}
 
-	// Record the semantic output; the warm probe hits and leaves the table untouched.
+	// Record the semantic output; the warm probe hits and leaves the table
+	// untouched.
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input0, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input0,
+			Some(&Snap),
+			None
+		));
 	}
 
-	let Digest0 = Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
-		.expect("table digest");
+	let Digest0 =
+		Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
+			.expect("table digest");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap));
 
 		assert!(Decision.Is_Hit(), "warm probe hits: {:?}", Decision.Why());
 
@@ -274,8 +293,11 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	);
 
 	// Input change: semantic input digest changes and the marker misses.
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n")
-		.expect("change input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n",
+	)
+	.expect("change input");
 
 	let Input1 = Kind.Input_Digest(&Root);
 
@@ -284,7 +306,8 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Decision.Is_Hit());
 
@@ -293,12 +316,20 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 
 	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 3)];
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("write changed rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		.expect("write changed rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 	}
 
 	// Output removal: clearing the table changes the output digest and misses.
@@ -307,7 +338,8 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Decision.Is_Hit());
 
@@ -315,12 +347,16 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	}
 
 	// Restoring the exact rows makes the existing marker a hit again.
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("restore rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		.expect("restore rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	// Input removal: a missing input changes the semantic digest and misses.
@@ -333,7 +369,13 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input_Missing, Some(&Snap));
+		let Decision = SidePassCache::Probe(
+			&Manager,
+			&Root,
+			Kind,
+			&Input_Missing,
+			Some(&Snap),
+		);
 
 		assert!(!Decision.Is_Hit());
 
@@ -341,22 +383,30 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	}
 
 	// Recreating the same input returns to the recorded input digest and hits.
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n")
-		.expect("recreate input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n",
+	)
+	.expect("recreate input");
 
 	assert_eq!(Kind.Input_Digest(&Root), Input1);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
-	// Store removal: without a snapshot the recorded output is missing and misses.
+	// Store removal: without a snapshot the recorded output is missing and
+	// misses.
 	std::fs::remove_file(&Store).expect("remove store");
 
 	{
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, None);
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, None);
 
 		assert!(!Decision.Is_Hit());
 
@@ -364,12 +414,16 @@ fn SidePass_Cache_Cold_Warm_Input_Change_And_Removal() {
 	}
 
 	// Rewriting the same rows recreates the current output and the marker hits.
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("rewrite rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		.expect("rewrite rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -381,8 +435,8 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 
 	let Store = Root.join("Knowledge.redb");
 
-	let Extension = Root
-		.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
+	let Extension =
+		Root.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
 
 	std::fs::create_dir_all(&Extension).expect("create extension directory");
 
@@ -399,28 +453,29 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 	let Input = Kind.Input_Digest(&Root);
 
 	let Row = Store::Interface::Extension::Type {
-		ID:String::from("pub.ext"),
+		ID: String::from("pub.ext"),
 
-		Directory:String::from("ext.a"),
+		Directory: String::from("ext.a"),
 
-		Publisher:String::from("pub"),
+		Publisher: String::from("pub"),
 
-		Name:String::from("ext"),
+		Name: String::from("ext"),
 
-		Version:String::from("1.0.0"),
+		Version: String::from("1.0.0"),
 
-		Main:None,
+		Main: None,
 
-		Browser:None,
+		Browser: None,
 
-		Dependencies:Vec::new(),
+		Dependencies: Vec::new(),
 
-		Derivation:String::from("rest:extension-catalog"),
+		Derivation: String::from("rest:extension-catalog"),
 	};
 
-	Store::Interface::Extension::Write(&Store, &[Row]).expect("write extension");
+	Store::Interface::Extension::Write(&Store, &[Row])
+		.expect("write extension");
 
-	let Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
+	let Surfaces: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	{
 		let Snap = Snapshot_Of(&Store);
@@ -455,10 +510,7 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 		.find(|Each| Each.At == SidePassCache::Catalog_Surfaces_At)
 		.expect("surfaces output row");
 
-	let Object = Manager
-		.Root()
-		.join("objects")
-		.join(&Surfaces_Output.Digest);
+	let Object = Manager.Root().join("objects").join(&Surfaces_Output.Digest);
 
 	assert!(Object.is_file(), "the surfaces section object exists");
 
@@ -467,7 +519,8 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit(), "a missing surfaces object is a miss");
 
@@ -491,7 +544,10 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -499,7 +555,8 @@ fn SidePass_Cache_Catalog_Surfaces_Object_Roundtrip() {
 
 #[test]
 fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "vscode-schema");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "vscode-schema");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -542,13 +599,23 @@ fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	std::fs::remove_file(&API_File).expect("delete generated API file");
@@ -556,7 +623,8 @@ fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit(), "a missing generated file is a miss");
 
@@ -575,26 +643,41 @@ fn SidePass_Cache_VSCodeSchema_File_Output_Removal() {
 		)
 	};
 
-	assert!(Report.Dead >= 1, "missing generated file evicts marker: {Report:?}");
+	assert!(
+		Report.Dead >= 1,
+		"missing generated file evicts marker: {Report:?}"
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
 		assert_eq!(Miss.Why(), Why_Rebuilt::Cold);
 	}
 
-	std::fs::write(&API_File, b"generated").expect("restore generated API file");
+	std::fs::write(&API_File, b"generated")
+		.expect("restore generated API file");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -611,8 +694,11 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -627,13 +713,26 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input0, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input0,
+			Some(&Snap),
+			None
+		));
 	}
 
-	let Foreign = Hosted::Cache::Key::Key::Of("other-stage", "keep", "producer", "source")
-		.expect("foreign key");
+	let Foreign = Hosted::Cache::Key::Key::Of(
+		"other-stage",
+		"keep",
+		"producer",
+		"source",
+	)
+	.expect("foreign key");
 
-	Manager.Write(&Foreign, &serde_json::json!({"keep":true}))
+	Manager
+		.Write(&Foreign, &serde_json::json!({"keep":true}))
 		.expect("write foreign entry");
 
 	let Removed = Hosted::Cache::Key::Key::Of(
@@ -644,7 +743,8 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	)
 	.expect("removed key");
 
-	Manager.Write(&Removed, &serde_json::json!({"bogus":true}))
+	Manager
+		.Write(&Removed, &serde_json::json!({"bogus":true}))
 		.expect("write removed kind entry");
 
 	let Report = {
@@ -656,7 +756,8 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	assert!(Report.Dead >= 1, "removed kind is dead: {Report:?}");
 
 	assert!(Manager.Entries().iter().all(|Entry| {
-		!(Entry.Namespace == SidePassCache::Namespace && Entry.Name == "removedKind")
+		!(Entry.Namespace == SidePassCache::Namespace
+			&& Entry.Name == "removedKind")
 	}));
 
 	assert!(Manager.Entries().iter().any(|Entry| {
@@ -667,13 +768,17 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap))
+				.Is_Hit(),
 			"valid marker survives prune"
 		);
 	}
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n")
-		.expect("change input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1, Ready = 3 }\n",
+	)
+	.expect("change input");
 
 	let Input1 = Kind.Input_Digest(&Root);
 
@@ -695,22 +800,35 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
-		assert_eq!(Miss.Why(), Why_Rebuilt::Cold, "pruned stale marker is gone");
+		assert_eq!(
+			Miss.Why(),
+			Why_Rebuilt::Cold,
+			"pruned stale marker is gone"
+		);
 	}
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 3)];
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("write changed rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		.expect("write changed rows");
 
 	let Report = {
 		let Snap = Snapshot_Of(&Store);
@@ -728,10 +846,18 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 	}
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows0).expect("write other rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows0)
+		.expect("write other rows");
 
 	let Report = SidePassCache::Prune(
 		&Manager,
@@ -740,19 +866,25 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 		None,
 	);
 
-	assert_eq!(Report.Dead, 0, "a missing snapshot keeps input-current markers");
+	assert_eq!(
+		Report.Dead, 0,
+		"a missing snapshot keeps input-current markers"
+	);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1).expect("restore rows");
+	Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
+		.expect("restore rows");
 
 	let Key = Cache_Key(Kind, &Input1);
 
-	Manager.Write(&Key, &serde_json::json!({"corrupt":true}))
+	Manager
+		.Write(&Key, &serde_json::json!({"corrupt":true}))
 		.expect("write corrupt payload");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -763,12 +895,23 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
-	Manager.Write(&Key, &serde_json::json!({"corrupt":true}))
+	Manager
+		.Write(&Key, &serde_json::json!({"corrupt":true}))
 		.expect("rewrite corrupt payload");
 
 	let Report = {
@@ -785,19 +928,19 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	assert!(Report.Dead >= 1, "corrupt marker payload is dead: {Report:?}");
 
 	let Stale = Hosted::Stage::Cache::Marker {
-		Schema:String::from("land.stage-cache/0"),
+		Schema: String::from("land.stage-cache/0"),
 
-		Stage:String::from("Rest.Fact.SidePass"),
+		Stage: String::from("Rest.Fact.SidePass"),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input1.clone(),
+		Input_Digest: Input1.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:String::new(),
+		Output_Digest: String::new(),
 
-		Outputs:Vec::new(),
+		Outputs: Vec::new(),
 	};
 
 	Manager.Write(&Key, &Stale).expect("write stale schema marker");
@@ -822,15 +965,26 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
 		assert_eq!(Miss.Why(), Why_Rebuilt::Cold);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	std::fs::write(Marker_Path(&Manager, Kind, &Input1), b"not a cache entry")
@@ -847,20 +1001,33 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 		)
 	};
 
-	assert!(Report.Corrupt_Removed >= 1, "corrupt envelope removed: {Report:?}");
+	assert!(
+		Report.Corrupt_Removed >= 1,
+		"corrupt envelope removed: {Report:?}"
+	);
 
 	assert!(!Marker_Path(&Manager, Kind, &Input1).is_file());
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 	}
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	assert!(Manager.Entries().iter().any(|Entry| {
@@ -872,12 +1039,13 @@ fn SidePass_Cache_Prune_Evicts_Removed_Stale_And_Corrupt_Markers() {
 
 #[test]
 fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "catalog-prune");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "catalog-prune");
 
 	let Store = Root.join("Knowledge.redb");
 
-	let Extension = Root
-		.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
+	let Extension =
+		Root.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
 
 	std::fs::create_dir_all(&Extension).expect("create extension directory");
 
@@ -893,9 +1061,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Interface::Extension::Write(&Store, &[Extension_Row()]).expect("write extension");
+	Store::Interface::Extension::Write(&Store, &[Extension_Row()])
+		.expect("write extension");
 
-	let Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
+	let Surfaces: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	{
 		let Snap = Snapshot_Of(&Store);
@@ -935,29 +1104,34 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
 		assert_eq!(Miss.Why(), Why_Rebuilt::Output_Missing);
 	}
 
-	// Prune evicts the marker whose cached surfaces object is corrupt and sweeps
-	// the unreferenced corrupt object.
+	// Prune evicts the marker whose cached surfaces object is corrupt and
+	// sweeps the unreferenced corrupt object.
 	let Report = {
 		let Snap = Snapshot_Of(&Store);
 
 		SidePassCache::Prune(&Manager, &Root, &All_Inputs(&Root), Some(&Snap))
 	};
 
-	assert!(Report.Dead >= 1, "corrupt surfaces object evicts marker: {Report:?}");
+	assert!(
+		Report.Dead >= 1,
+		"corrupt surfaces object evicts marker: {Report:?}"
+	);
 
 	assert!(!Object.is_file(), "corrupt surfaces object swept");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -980,7 +1154,8 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Hit = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Hit =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Hit.Is_Hit(), "re-record heals the corrupt object");
 
@@ -995,42 +1170,47 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	let Catalog_Outputs = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
 		Decision.Outputs().to_vec()
 	};
 
-	let Rows_Only = vec![Catalog_Outputs
-		.iter()
-		.find(|Each| Each.At == Kind.Output_At())
-		.expect("rows output")
-		.clone()];
+	let Rows_Only = vec![
+		Catalog_Outputs
+			.iter()
+			.find(|Each| Each.At == Kind.Output_At())
+			.expect("rows output")
+			.clone(),
+	];
 
 	let Missing_Surfaces = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Rows_Only),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Rows_Only),
 
-		Outputs:Rows_Only,
+		Outputs: Rows_Only,
 	};
 
-	Manager.Write(&Cache_Key(Kind, &Input), &Missing_Surfaces)
+	Manager
+		.Write(&Cache_Key(Kind, &Input), &Missing_Surfaces)
 		.expect("write missing surfaces marker");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -1043,12 +1223,16 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 		SidePassCache::Prune(&Manager, &Root, &All_Inputs(&Root), Some(&Snap))
 	};
 
-	assert!(Report.Dead >= 1, "catalog marker missing surfaces row is dead: {Report:?}");
+	assert!(
+		Report.Dead >= 1,
+		"catalog marker missing surfaces row is dead: {Report:?}"
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -1063,7 +1247,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 			Some(&Surfaces),
 		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	Store::Interface::Extension::Write(&Store, &[]).expect("clear extensions");
@@ -1076,11 +1263,15 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 
 	assert!(Report.Dead >= 1, "stale catalog marker is dead: {Report:?}");
 
-	assert!(Report.Objects_Removed >= 1, "orphaned surfaces object swept: {Report:?}");
+	assert!(
+		Report.Objects_Removed >= 1,
+		"orphaned surfaces object swept: {Report:?}"
+	);
 
 	assert!(!Object.is_file(), "orphaned cached surfaces object removed");
 
-	Store::Interface::Extension::Write(&Store, &[Extension_Row()]).expect("restore extensions");
+	Store::Interface::Extension::Write(&Store, &[Extension_Row()])
+		.expect("restore extensions");
 
 	{
 		let Snap = Snapshot_Of(&Store);
@@ -1102,11 +1293,17 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	std::fs::create_dir_all(Lifecycle_File.parent().expect("lifecycle parent"))
 		.expect("create lifecycle directory");
 
-	std::fs::write(&Lifecycle_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write lifecycle input");
+	std::fs::write(
+		&Lifecycle_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write lifecycle input");
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write lifecycle rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write lifecycle rows");
 
 	let Lifecycle_Digest = Lifecycle.Input_Digest(&Root);
 
@@ -1126,7 +1323,8 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	let Object2 = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -1150,12 +1348,27 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Lifecycle, &Lifecycle_Digest, Some(&Snap)).Is_Hit());
+		assert!(
+			!SidePassCache::Probe(
+				&Manager,
+				&Root,
+				Lifecycle,
+				&Lifecycle_Digest,
+				Some(&Snap)
+			)
+			.Is_Hit()
+		);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
-	assert!(Object2.is_file(), "kind invalidation keeps the other kind's object");
+	assert!(
+		Object2.is_file(),
+		"kind invalidation keeps the other kind's object"
+	);
 
 	let Report = SidePassCache::Invalidate(&Manager);
 
@@ -1164,7 +1377,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphaned_Catalog_Object_And_Invalidate_Hooks() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	assert!(!Object2.is_file(), "invalidate sweeps unreferenced cached object");
@@ -1190,8 +1406,11 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 		std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 			.expect("create input directory");
 
-		std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-			.expect("write input");
+		std::fs::write(
+			&Input_File,
+			b"export enum LifecyclePhase { Starting = 1 }\n",
+		)
+		.expect("write input");
 	}
 
 	let Direct = Direct_Root.join("Knowledge.redb");
@@ -1200,7 +1419,8 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 
 	let Rows0 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 2)];
 
-	Store::Upstream::LifecyclePhase::Write(&Direct, &Rows0).expect("direct rows");
+	Store::Upstream::LifecyclePhase::Write(&Direct, &Rows0)
+		.expect("direct rows");
 
 	let Shard = Shard::Upstream;
 
@@ -1220,9 +1440,13 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 		);
 	}
 
-	assert!(Store::Shard::Verify::Fn(&Direct).expect("verify direct").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Direct).expect("verify direct").is_empty()
+	);
 
-	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify sharded").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Sharded).expect("verify sharded").is_empty()
+	);
 
 	assert_eq!(
 		Store::Upstream::LifecyclePhase::Read(&Direct).expect("read direct"),
@@ -1242,19 +1466,39 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 	{
 		let Snap = Snapshot_Of(&Direct);
 
-		assert!(SidePassCache::Record(&Direct_Manager, &Direct_Root, Kind, &Direct_Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Direct_Manager,
+			&Direct_Root,
+			Kind,
+			&Direct_Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	{
 		let Snap = Snapshot_Of(&Sharded);
 
-		assert!(SidePassCache::Record(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Sharded_Manager,
+			&Sharded_Root,
+			Kind,
+			&Sharded_Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Direct_Outputs = {
 		let Snap = Snapshot_Of(&Direct);
 
-		let Decision = SidePassCache::Probe(&Direct_Manager, &Direct_Root, Kind, &Direct_Input, Some(&Snap));
+		let Decision = SidePassCache::Probe(
+			&Direct_Manager,
+			&Direct_Root,
+			Kind,
+			&Direct_Input,
+			Some(&Snap),
+		);
 
 		assert!(Decision.Is_Hit());
 
@@ -1264,7 +1508,13 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 	let Sharded_Outputs = {
 		let Snap = Snapshot_Of(&Sharded);
 
-		let Decision = SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap));
+		let Decision = SidePassCache::Probe(
+			&Sharded_Manager,
+			&Sharded_Root,
+			Kind,
+			&Sharded_Input,
+			Some(&Snap),
+		);
 
 		assert!(Decision.Is_Hit());
 
@@ -1295,13 +1545,22 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 
 	Store::Shard::Seal::All::Fn(&Direct).expect("reseal direct");
 
-	assert!(Store::Shard::Verify::Fn(&Direct).expect("verify migrated").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Direct).expect("verify migrated").is_empty()
+	);
 
 	{
 		let Snap = Snapshot_Of(&Direct);
 
 		assert!(
-			SidePassCache::Probe(&Direct_Manager, &Direct_Root, Kind, &Direct_Input, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(
+				&Direct_Manager,
+				&Direct_Root,
+				Kind,
+				&Direct_Input,
+				Some(&Snap)
+			)
+			.Is_Hit(),
 			"shard migration/compaction preserves the side-pass hit"
 		);
 	}
@@ -1313,12 +1572,20 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 	})
 	.expect("sharded change");
 
-	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify changed").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Sharded).expect("verify changed").is_empty()
+	);
 
 	{
 		let Snap = Snapshot_Of(&Sharded);
 
-		let Miss = SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap));
+		let Miss = SidePassCache::Probe(
+			&Sharded_Manager,
+			&Sharded_Root,
+			Kind,
+			&Sharded_Input,
+			Some(&Snap),
+		);
 
 		assert!(!Miss.Is_Hit());
 
@@ -1341,7 +1608,13 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 	{
 		let Snap = Snapshot_Of(&Sharded);
 
-		let Miss = SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap));
+		let Miss = SidePassCache::Probe(
+			&Sharded_Manager,
+			&Sharded_Root,
+			Kind,
+			&Sharded_Input,
+			Some(&Snap),
+		);
 
 		assert!(!Miss.Is_Hit());
 
@@ -1356,12 +1629,30 @@ fn SidePass_Cache_Shard_Migration_Compaction_And_Sharded_Store_Equivalence() {
 	{
 		let Snap = Snapshot_Of(&Sharded);
 
-		assert!(SidePassCache::Record(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Sharded_Manager,
+			&Sharded_Root,
+			Kind,
+			&Sharded_Input,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Sharded_Manager, &Sharded_Root, Kind, &Sharded_Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(
+				&Sharded_Manager,
+				&Sharded_Root,
+				Kind,
+				&Sharded_Input,
+				Some(&Snap)
+			)
+			.Is_Hit()
+		);
 	}
 
-	assert!(Store::Shard::Verify::Fn(&Sharded).expect("verify restored").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Sharded).expect("verify restored").is_empty()
+	);
 
 	assert_eq!(
 		Store::Shard::Digest::Fn(&Direct, Shard).expect("direct digest"),
@@ -1382,8 +1673,11 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Manager(&Root);
 
@@ -1397,18 +1691,28 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 
 	Store::Shard::Seal::All::Fn(&Store).expect("seal baseline");
 
-	let Digest0 = Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
-		.expect("table digest");
+	let Digest0 =
+		Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
+			.expect("table digest");
 
-	let Shards0:Vec<String> = Store::Shard::All::Fn()
+	let Shards0: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
-		.map(|Each| Store::Shard::Digest::Fn(&Store, Each).expect("shard digest"))
+		.map(|Each| {
+			Store::Shard::Digest::Fn(&Store, Each).expect("shard digest")
+		})
 		.collect();
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Rows1 = vec![Lifecycle_Row("Starting", 1), Lifecycle_Row("Ready", 2)];
@@ -1423,7 +1727,6 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 				Store::Upstream::LifecyclePhase::Write(&Store, &Rows1)
 			})
 		}),
-
 		SidePass::Pass::New("failing", || {
 			Err::<usize, String>(String::from("injected failure"))
 		}),
@@ -1433,20 +1736,29 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 
 	assert!(!Outcome.Committed);
 
-	assert!(Outcome.Results.iter().any(|(Name, Result)| {
-		*Name == "failing" && Result.is_err()
-	}));
-
-	assert_eq!(Store::Upstream::LifecyclePhase::Read(&Store).expect("read rows"), Rows0);
+	assert!(
+		Outcome
+			.Results
+			.iter()
+			.any(|(Name, Result)| { *Name == "failing" && Result.is_err() })
+	);
 
 	assert_eq!(
-		Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase").expect("table digest"),
+		Store::Upstream::LifecyclePhase::Read(&Store).expect("read rows"),
+		Rows0
+	);
+
+	assert_eq!(
+		Store::Foundation::Family::Table_Digest::Fn(&Store, "LifecyclePhase")
+			.expect("table digest"),
 		Digest0
 	);
 
-	let Shards1:Vec<String> = Store::Shard::All::Fn()
+	let Shards1: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
-		.map(|Each| Store::Shard::Digest::Fn(&Store, Each).expect("shard digest"))
+		.map(|Each| {
+			Store::Shard::Digest::Fn(&Store, Each).expect("shard digest")
+		})
 		.collect();
 
 	assert_eq!(Shards1, Shards0);
@@ -1457,7 +1769,8 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit(),
 			"failed batch leaves the prior marker valid"
 		);
 	}
@@ -1477,15 +1790,24 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Changed_Input, Some(&Snap));
+		let Miss = SidePassCache::Probe(
+			&Manager,
+			&Root,
+			Kind,
+			&Changed_Input,
+			Some(&Snap),
+		);
 
 		assert!(!Miss.Is_Hit());
 
 		assert_eq!(Miss.Why(), Why_Rebuilt::Input_Changed);
 	}
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("restore input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("restore input");
 
 	assert_eq!(Kind.Input_Digest(&Root), Input);
 
@@ -1503,13 +1825,24 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Output_Changed
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	assert!(Store::Shard::Verify::Fn(&Store).expect("verify").is_empty());
@@ -1520,14 +1853,17 @@ fn SidePass_Cache_Failed_Batch_Preserves_Marker_Rows_And_Shards() {
 #[test]
 fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
 	let Summary = SidePassCache::Summary {
-		Hits:3,
-		Misses:2,
-		Derived:4,
-		Published:1,
-		Pruned:5,
+		Hits: 3,
+		Misses: 2,
+		Derived: 4,
+		Published: 1,
+		Pruned: 5,
 	};
 
-	assert_eq!(Summary.Line(), "hits=3 misses=2 derived=4 published=1 pruned=5");
+	assert_eq!(
+		Summary.Line(),
+		"hits=3 misses=2 derived=4 published=1 pruned=5"
+	);
 
 	let Counters = SidePassCache::Counters::default();
 
@@ -1550,8 +1886,11 @@ fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -1559,27 +1898,43 @@ fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	let Before = Hosted::Cache::Metrics::Shared().Snapshot();
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let Removed = Hosted::Cache::Key::Key::Of(
@@ -1590,7 +1945,8 @@ fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
 	)
 	.expect("removed key");
 
-	Manager.Write(&Removed, &serde_json::json!({"bogus":true}))
+	Manager
+		.Write(&Removed, &serde_json::json!({"bogus":true}))
 		.expect("write removed kind entry");
 
 	let Report = {
@@ -1617,13 +1973,17 @@ fn SidePass_Cache_Metrics_Summary_And_Hosted_Cache_Counters() {
 	assert!(After.Pruned >= Before.Pruned + Report.Pruned);
 
 	// A corrupt marker read is observed by the shared Stage::Cache producer.
-	Manager.Write(&Cache_Key(Kind, &Input), &serde_json::json!({"corrupt":true}))
+	Manager
+		.Write(&Cache_Key(Kind, &Input), &serde_json::json!({"corrupt":true}))
 		.expect("write corrupt marker for metrics");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let Corrupt_After = Hosted::Cache::Metrics::Shared().Snapshot();
@@ -1643,11 +2003,11 @@ fn SidePass_Cache_Record_Stage_Hit_Emits_Zero_Summary() {
 	Holder.Clear();
 
 	Holder.Record(&SidePassCache::Summary {
-		Hits:2,
-		Misses:1,
-		Derived:1,
-		Published:1,
-		Pruned:3,
+		Hits: 2,
+		Misses: 1,
+		Derived: 1,
+		Published: 1,
+		Pruned: 3,
 	});
 
 	let Empty = SidePassCache::Record_Stage_Hit();
@@ -1665,7 +2025,8 @@ fn SidePass_Cache_Record_Stage_Hit_Emits_Zero_Summary() {
 
 #[test]
 fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "owner-schema");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "owner-schema");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -1674,8 +2035,11 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -1683,19 +2047,30 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Outputs = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -1703,19 +2078,21 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 	};
 
 	let Stale_Generator = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:String::from("Rest.Fact.SidePass"),
+		Stage: String::from("Rest.Fact.SidePass"),
 
-		Generator:String::from("Rest.Fact.SidePass.lifecyclePhase@0:land.fact-side-pass-cache/1"),
+		Generator: String::from(
+			"Rest.Fact.SidePass.lifecyclePhase@0:land.fact-side-pass-cache/1",
+		),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Outputs),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
 	let Stale_Generator_Key = Hosted::Stage::Cache::Identity::New(
@@ -1728,13 +2105,15 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 	.Key()
 	.expect("stale generator key");
 
-	Manager.Write(&Stale_Generator_Key, &Stale_Generator)
+	Manager
+		.Write(&Stale_Generator_Key, &Stale_Generator)
 		.expect("write stale generator marker");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -1758,7 +2137,8 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 	}
@@ -1766,23 +2146,30 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Stale_Configuration = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:String::from("Rest.Fact.SidePass"),
+		Stage: String::from("Rest.Fact.SidePass"),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:String::from("old-configuration"),
+		Configuration_Digest: String::from("old-configuration"),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Outputs),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
 	let Stale_Configuration_Key = Hosted::Stage::Cache::Identity::New(
@@ -1795,13 +2182,15 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 	.Key()
 	.expect("stale configuration key");
 
-	Manager.Write(&Stale_Configuration_Key, &Stale_Configuration)
+	Manager
+		.Write(&Stale_Configuration_Key, &Stale_Configuration)
 		.expect("write stale configuration marker");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -1825,7 +2214,8 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 	}
@@ -1835,12 +2225,13 @@ fn SidePass_Cache_Prune_Evicts_Stale_Generator_And_Configuration_Markers() {
 
 #[test]
 fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "orphan-foreign");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "orphan-foreign");
 
 	let Store = Root.join("Knowledge.redb");
 
-	let Extension = Root
-		.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
+	let Extension =
+		Root.join("Dependency/Microsoft/Dependency/Editor/extensions/ext.a");
 
 	std::fs::create_dir_all(&Extension).expect("create extension directory");
 
@@ -1856,9 +2247,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Interface::Extension::Write(&Store, &[Extension_Row()]).expect("write extension");
+	Store::Interface::Extension::Write(&Store, &[Extension_Row()])
+		.expect("write extension");
 
-	let Surfaces_A:Vec<Store::Inventory::Surface::Type> = Vec::new();
+	let Surfaces_A: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let Surfaces_B = vec![Surface_Row()];
 
@@ -1878,7 +2270,8 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	let Object_A = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -1911,7 +2304,8 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	let Object_B = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -1935,13 +2329,20 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	assert_ne!(Object_A, Object_B);
 
-	assert!(!Object_A.is_file(), "re-record sweeps the replaced surfaces object");
+	assert!(
+		!Object_A.is_file(),
+		"re-record sweeps the replaced surfaces object"
+	);
 
 	let Orphan_Bytes = b"orphan-object".to_vec();
 
 	let Orphan_Digest = Hosted::Digest::Bytes::Fn(&Orphan_Bytes);
 
-	assert!(Hosted::Stage::Cache::Store_Object(&Manager, &Orphan_Digest, &Orphan_Bytes));
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Manager,
+		&Orphan_Digest,
+		&Orphan_Bytes
+	));
 
 	let Orphan = Manager.Root().join("objects").join(&Orphan_Digest);
 
@@ -1964,7 +2365,11 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	let Grace_Manager = Manager(&Root);
 
-	assert!(Hosted::Stage::Cache::Store_Object(&Grace_Manager, &Grace_Digest, &Grace_Bytes));
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Grace_Manager,
+		&Grace_Digest,
+		&Grace_Bytes
+	));
 
 	let Grace_Object = Grace_Manager.Root().join("objects").join(&Grace_Digest);
 
@@ -1973,10 +2378,18 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	let Report = {
 		let Snap = Snapshot_Of(&Store);
 
-		SidePassCache::Prune(&Grace_Manager, &Root, &All_Inputs(&Root), Some(&Snap))
+		SidePassCache::Prune(
+			&Grace_Manager,
+			&Root,
+			&All_Inputs(&Root),
+			Some(&Snap),
+		)
 	};
 
-	assert_eq!(Report.Objects_Removed, 0, "fresh orphan stays within Temp_Grace");
+	assert_eq!(
+		Report.Objects_Removed, 0,
+		"fresh orphan stays within Temp_Grace"
+	);
 
 	assert!(Grace_Object.is_file());
 
@@ -1985,39 +2398,46 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let Foreign_Bytes = b"foreign-object".to_vec();
 
 	let Foreign_Digest = Hosted::Digest::Bytes::Fn(&Foreign_Bytes);
 
-	assert!(Hosted::Stage::Cache::Store_Object(&Manager, &Foreign_Digest, &Foreign_Bytes));
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Manager,
+		&Foreign_Digest,
+		&Foreign_Bytes
+	));
 
 	let Foreign_Object = Manager.Root().join("objects").join(&Foreign_Digest);
 
 	assert!(Foreign_Object.is_file());
 
 	let Foreign_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("Target/Knowledge.redb#Other.Section"),
+		At: String::from("Target/Knowledge.redb#Other.Section"),
 
-		Digest:Foreign_Digest.clone(),
+		Digest: Foreign_Digest.clone(),
 	}];
 
 	let Foreign_Marker = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:String::from("Other.Stage"),
+		Stage: String::from("Other.Stage"),
 
-		Generator:String::from("Other@1"),
+		Generator: String::from("Other@1"),
 
-		Input_Digest:String::from("input"),
+		Input_Digest: String::from("input"),
 
-		Configuration_Digest:String::from("config"),
+		Configuration_Digest: String::from("config"),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs),
 
-		Outputs:Foreign_Outputs,
+		Outputs: Foreign_Outputs,
 	};
 
 	let Foreign_Key = Hosted::Cache::Key::Key::Of(
@@ -2028,8 +2448,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	)
 	.expect("foreign key");
 
-	Manager.Write(&Foreign_Key, &Foreign_Marker)
-		.expect("write foreign marker");
+	Manager.Write(&Foreign_Key, &Foreign_Marker).expect("write foreign marker");
 
 	let Colliding_Key = Hosted::Cache::Key::Key::Of(
 		"other-stage",
@@ -2039,7 +2458,8 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 	)
 	.expect("colliding key");
 
-	Manager.Write(&Colliding_Key, &serde_json::json!({"foreign":true}))
+	Manager
+		.Write(&Colliding_Key, &serde_json::json!({"foreign":true}))
 		.expect("write colliding foreign entry");
 
 	let Report = {
@@ -2050,7 +2470,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	assert_eq!(Report.Dead, 0, "valid side-pass marker is kept");
 
-	assert!(Foreign_Object.is_file(), "foreign marker's object is referenced and kept");
+	assert!(
+		Foreign_Object.is_file(),
+		"foreign marker's object is referenced and kept"
+	);
 
 	assert!(Manager.Entries().iter().any(|Entry| {
 		Entry.Namespace == "other-stage" && Entry.Name == "other-marker"
@@ -2064,15 +2487,24 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	assert!(Report.Dead >= 1);
 
-	assert!(!Object_B.is_file(), "kind invalidation sweeps the side-pass surfaces object");
+	assert!(
+		!Object_B.is_file(),
+		"kind invalidation sweeps the side-pass surfaces object"
+	);
 
-	assert!(Foreign_Object.is_file(), "foreign marker's object survives kind invalidation");
+	assert!(
+		Foreign_Object.is_file(),
+		"foreign marker's object survives kind invalidation"
+	);
 
 	let Report = SidePassCache::Invalidate(&Manager);
 
 	assert_eq!(Report.Dead, 0, "no side-pass markers remain: {Report:?}");
 
-	assert!(Foreign_Object.is_file(), "foreign marker's object survives full side-pass invalidation");
+	assert!(
+		Foreign_Object.is_file(),
+		"foreign marker's object survives full side-pass invalidation"
+	);
 
 	assert!(Manager.Entries().iter().any(|Entry| {
 		Entry.Namespace == "other-stage" && Entry.Name == "other-marker"
@@ -2087,7 +2519,10 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 #[test]
 fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "fact-cache-shards");
+	let Root = TestSupport::Scratch::Dir::Fn(
+		"rest-sidepass-cache",
+		"fact-cache-shards",
+	);
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -2096,8 +2531,11 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2105,13 +2543,23 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Entries_Before = Manager.Entries().len();
@@ -2119,41 +2567,42 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 	let Metrics_Before = Hosted::Cache::Metrics::Shared().Snapshot();
 
 	let Config = Hosted::FactScan::Configuration::FactScanConfigurationRow {
-		Enabled:true,
+		Enabled: true,
 
-		Directory:Root.join("fact-cache"),
+		Directory: Root.join("fact-cache"),
 
-		Max_Bytes:Hosted::FactScan::Configuration::Default_Max_Bytes,
+		Max_Bytes: Hosted::FactScan::Configuration::Default_Max_Bytes,
 
-		Batch_Records:Hosted::FactScan::Configuration::Default_Batch_Records,
+		Batch_Records: Hosted::FactScan::Configuration::Default_Batch_Records,
 
-		Batch_Bytes:Hosted::FactScan::Configuration::Default_Batch_Bytes,
+		Batch_Bytes: Hosted::FactScan::Configuration::Default_Batch_Bytes,
 
-		Version:String::from("rest-sidepass-factcache-test/1"),
+		Version: String::from("rest-sidepass-factcache-test/1"),
 
-		Threads:1,
+		Threads: 1,
 	};
 
 	let Envelope = Store::Cache::FactScan::Record::Envelope {
-		Schema:Hosted::FactScan::Schema.to_string(),
+		Schema: Hosted::FactScan::Schema.to_string(),
 
-		Key:String::from("legacy-key"),
+		Key: String::from("legacy-key"),
 
-		Version:Config.Version.clone(),
+		Version: Config.Version.clone(),
 
-		Relative:String::from("src/vs/base/common/a.ts"),
+		Relative: String::from("src/vs/base/common/a.ts"),
 
-		Content_SHA256:String::from("content-sha"),
+		Content_SHA256: String::from("content-sha"),
 
-		Kinds_SHA256:String::new(),
+		Kinds_SHA256: String::new(),
 
-		Enums_SHA256:String::new(),
+		Enums_SHA256: String::new(),
 
-		Payload:b"payload".to_vec(),
+		Payload: b"payload".to_vec(),
 	};
 
 	{
-		let Legacy = Store::Cache::FactScan::Session::Open(&Config).expect("open legacy cache");
+		let Legacy = Store::Cache::FactScan::Session::Open(&Config)
+			.expect("open legacy cache");
 
 		assert!(Legacy.Write(&Envelope).expect("write legacy record"));
 
@@ -2185,7 +2634,8 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 	let Metrics_After = Hosted::Cache::Metrics::Shared().Snapshot();
 
 	assert!(
-		Metrics_After.Migration_Migrated >= Metrics_Before.Migration_Migrated + 1,
+		Metrics_After.Migration_Migrated
+			>= Metrics_Before.Migration_Migrated + 1,
 		"sharded fact-cache migration is recorded in the shared cache metrics"
 	);
 
@@ -2200,7 +2650,8 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit(),
 			"fact-cache migration/prune/compact leave the side-pass hit intact"
 		);
 	}
@@ -2225,7 +2676,8 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 
 #[test]
 fn SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "shard-seal");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "shard-seal");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -2234,8 +2686,11 @@ fn SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2243,26 +2698,41 @@ fn SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
-	assert!(!Store::Shard::Verify::Fn(&Store).expect("verify unsealed").is_empty());
+	assert!(
+		!Store::Shard::Verify::Fn(&Store).expect("verify unsealed").is_empty()
+	);
 
 	assert!(Store::Shard::Migrate::Fn(&Store).expect("adopt manifests") > 0);
 
-	assert!(Store::Shard::Verify::Fn(&Store).expect("verify adopted").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Store).expect("verify adopted").is_empty()
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
 		assert!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit(),
 			"shard migration preserves the side-pass hit"
 		);
 	}
@@ -2284,25 +2754,33 @@ fn SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit() {
 	)
 	.expect("tamper shard manifest");
 
-	assert!(!Store::Shard::Verify::Fn(&Store).expect("verify tampered").is_empty());
+	assert!(
+		!Store::Shard::Verify::Fn(&Store).expect("verify tampered").is_empty()
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
 		assert!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit(),
 			"shard manifest drift is not a side-pass output change"
 		);
 	}
 
 	assert!(Store::Shard::Seal::All::Fn(&Store).expect("reseal") > 0);
 
-	assert!(Store::Shard::Verify::Fn(&Store).expect("verify resealed").is_empty());
+	assert!(
+		Store::Shard::Verify::Fn(&Store).expect("verify resealed").is_empty()
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -2310,7 +2788,8 @@ fn SidePass_Cache_Store_Shard_Migration_Seal_And_Schema_Audit() {
 
 #[test]
 fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "foreign-stage");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "foreign-stage");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -2319,8 +2798,11 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2328,19 +2810,30 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Outputs = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -2350,19 +2843,19 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 	let Key = Cache_Key(Kind, &Input);
 
 	let Wrong_Stage = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:String::from("Other.Stage"),
+		Stage: String::from("Other.Stage"),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Outputs),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
 	Manager.Write(&Key, &Wrong_Stage).expect("write foreign stage marker");
@@ -2370,7 +2863,8 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2394,7 +2888,8 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 	}
@@ -2402,31 +2897,43 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Stale_Current_Key = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:String::from("Rest.Fact.SidePass.lifecyclePhase@0:land.fact-side-pass-cache/1"),
+		Generator: String::from(
+			"Rest.Fact.SidePass.lifecyclePhase@0:land.fact-side-pass-cache/1",
+		),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Outputs),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
-	Manager.Write(&Key, &Stale_Current_Key).expect("write current-key stale marker");
+	Manager
+		.Write(&Key, &Stale_Current_Key)
+		.expect("write current-key stale marker");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2440,13 +2947,17 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 		None,
 	);
 
-	assert!(Report.Dead >= 1, "stale current-key marker is dead without snapshot: {Report:?}");
+	assert!(
+		Report.Dead >= 1,
+		"stale current-key marker is dead without snapshot: {Report:?}"
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 	}
@@ -2454,9 +2965,19 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -2464,7 +2985,8 @@ fn SidePass_Cache_Rejects_Foreign_Stage_And_Current_Key_Stale_Payload() {
 
 #[test]
 fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "output-envelope");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "output-envelope");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -2473,8 +2995,11 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2482,19 +3007,30 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Outputs = {
 		let Snap = Snapshot_Of(&Store);
 
-		let Decision = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Decision =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(Decision.Is_Hit());
 
@@ -2504,19 +3040,19 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	let Key = Cache_Key(Kind, &Input);
 
 	let Empty_Outputs = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:String::new(),
+		Output_Digest: String::new(),
 
-		Outputs:Vec::new(),
+		Outputs: Vec::new(),
 	};
 
 	Manager.Write(&Key, &Empty_Outputs).expect("write empty outputs marker");
@@ -2524,7 +3060,8 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2548,33 +3085,41 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Wrong_Output = vec![Hosted::Stage::Cache::Output {
-		At:String::from("fact:Rest.Fact.SidePass.other#Output"),
+		At: String::from("fact:Rest.Fact.SidePass.other#Output"),
 
-		Digest:Outputs[0].Digest.clone(),
+		Digest: Outputs[0].Digest.clone(),
 	}];
 
 	let Wrong_Selector = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Wrong_Output),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Wrong_Output),
 
-		Outputs:Wrong_Output,
+		Outputs: Wrong_Output,
 	};
 
 	Manager.Write(&Key, &Wrong_Selector).expect("write wrong selector marker");
@@ -2582,7 +3127,8 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2606,27 +3152,35 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Wrong_Digest = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:String::from("wrong-output-digest"),
+		Output_Digest: String::from("wrong-output-digest"),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
 	Manager.Write(&Key, &Wrong_Digest).expect("write wrong digest marker");
@@ -2634,7 +3188,8 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2658,11 +3213,19 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Stale_Envelope_Key = Hosted::Stage::Cache::Identity::New(
@@ -2676,28 +3239,30 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 	.expect("stale envelope key");
 
 	let Current_Payload = Hosted::Stage::Cache::Marker {
-		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Schema: Hosted::Stage::Cache::Schema.to_string(),
 
-		Stage:SidePassCache::Stage.to_string(),
+		Stage: SidePassCache::Stage.to_string(),
 
-		Generator:Kind.Generator(),
+		Generator: Kind.Generator(),
 
-		Input_Digest:Input.clone(),
+		Input_Digest: Input.clone(),
 
-		Configuration_Digest:Kind.Configuration_Digest(),
+		Configuration_Digest: Kind.Configuration_Digest(),
 
-		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+		Output_Digest: Hosted::Stage::Cache::Digest_Outputs(&Outputs),
 
-		Outputs:Outputs.clone(),
+		Outputs: Outputs.clone(),
 	};
 
-	Manager.Write(&Stale_Envelope_Key, &Current_Payload)
+	Manager
+		.Write(&Stale_Envelope_Key, &Current_Payload)
 		.expect("write stale envelope key marker");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
@@ -2721,13 +3286,24 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -2735,7 +3311,8 @@ fn SidePass_Cache_Prune_Validates_Marker_Outputs_And_Envelope_Identity() {
 
 #[test]
 fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
-	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "partial-inputs");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "partial-inputs");
 
 	let Store = Root.join("Knowledge.redb");
 
@@ -2744,8 +3321,11 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2753,13 +3333,23 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 
 	let Input = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input,
+			Some(&Snap),
+			None
+		));
 	}
 
 	let Removed = Hosted::Cache::Key::Key::Of(
@@ -2770,7 +3360,8 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 	)
 	.expect("removed key");
 
-	Manager.Write(&Removed, &serde_json::json!({"bogus":true}))
+	Manager
+		.Write(&Removed, &serde_json::json!({"bogus":true}))
 		.expect("write removed kind entry");
 
 	// Empty inputs still prune the removed kind but keep the valid marker.
@@ -2785,11 +3376,15 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	// A partial input set for another kind keeps the unlisted valid marker.
-	let Partial = [(SidePassCache::Kind::RouteShell, String::from("route-input"))];
+	let Partial =
+		[(SidePassCache::Kind::RouteShell, String::from("route-input"))];
 
 	let Report = {
 		let Snap = Snapshot_Of(&Store);
@@ -2802,7 +3397,10 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	// Supplying a stale current input evicts the marker as before.
@@ -2822,7 +3420,10 @@ fn SidePass_Cache_Prune_Partial_Inputs_Keep_Unlisted_Kinds() {
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap)).Is_Hit());
+		assert!(
+			!SidePassCache::Probe(&Manager, &Root, Kind, &Input, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -2839,8 +3440,11 @@ fn SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release() {
 	std::fs::create_dir_all(Input_File.parent().expect("input parent"))
 		.expect("create input directory");
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1 }\n")
-		.expect("write input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1 }\n",
+	)
+	.expect("write input");
 
 	let Manager = Prune_Manager(&Root);
 
@@ -2848,17 +3452,30 @@ fn SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release() {
 
 	let Input0 = Kind.Input_Digest(&Root);
 
-	Store::Upstream::LifecyclePhase::Write(&Store, &[Lifecycle_Row("Starting", 1)])
-		.expect("write rows");
+	Store::Upstream::LifecyclePhase::Write(
+		&Store,
+		&[Lifecycle_Row("Starting", 1)],
+	)
+	.expect("write rows");
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input0, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input0,
+			Some(&Snap),
+			None
+		));
 	}
 
-	std::fs::write(&Input_File, b"export enum LifecyclePhase { Starting = 1, Ready = 2 }\n")
-		.expect("change input");
+	std::fs::write(
+		&Input_File,
+		b"export enum LifecyclePhase { Starting = 1, Ready = 2 }\n",
+	)
+	.expect("change input");
 
 	let Input1 = Kind.Input_Digest(&Root);
 
@@ -2880,18 +3497,25 @@ fn SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release() {
 		)
 	};
 
-	assert_eq!(Report.Dead, 0, "leased stale marker is not evicted: {Report:?}");
+	assert_eq!(
+		Report.Dead, 0,
+		"leased stale marker is not evicted: {Report:?}"
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
-		let Miss = SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
+		let Miss =
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap));
 
 		assert!(!Miss.Is_Hit());
 
 		assert_eq!(Miss.Why(), Why_Rebuilt::Input_Changed);
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input0, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	drop(Lease);
@@ -2907,19 +3531,33 @@ fn SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release() {
 		)
 	};
 
-	assert!(Report.Dead >= 1, "stale marker evicted after lease release: {Report:?}");
+	assert!(
+		Report.Dead >= 1,
+		"stale marker evicted after lease release: {Report:?}"
+	);
 
 	{
 		let Snap = Snapshot_Of(&Store);
 
 		assert_eq!(
-			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Why(),
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Why(),
 			Why_Rebuilt::Cold
 		);
 
-		assert!(SidePassCache::Record(&Manager, &Root, Kind, &Input1, Some(&Snap), None));
+		assert!(SidePassCache::Record(
+			&Manager,
+			&Root,
+			Kind,
+			&Input1,
+			Some(&Snap),
+			None
+		));
 
-		assert!(SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap)).Is_Hit());
+		assert!(
+			SidePassCache::Probe(&Manager, &Root, Kind, &Input1, Some(&Snap))
+				.Is_Hit()
+		);
 	}
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -2928,12 +3566,8 @@ fn SidePass_Cache_Prune_Respects_Active_Lease_And_Evicts_After_Release() {
 use std::path::{Path, PathBuf};
 
 use Hosted::Stage::Why_Rebuilt;
-
-use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
-
-use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
-
-use Store::Foundation::Family::Snapshot::FamilySnapshotType as Snapshot;
-
-use Store::Shard::Enum::StoreShardEnum as Shard;
-
+use LibraryRest::CLI::Run::Inspect::Fact::{SidePass, SidePassCache};
+use Store::{
+	Foundation::Family::Snapshot::FamilySnapshotType as Snapshot,
+	Shard::Enum::StoreShardEnum as Shard,
+};

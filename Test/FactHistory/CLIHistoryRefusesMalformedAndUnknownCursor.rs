@@ -13,7 +13,7 @@ pub fn Fn() {
 
 	let Cursor = Scratch.path().join("app.cursor.json");
 
-	let Run = |Extra:&[&str]| -> std::process::Output {
+	let Run = |Extra: &[&str]| -> std::process::Output {
 		let Output = std::process::Command::new(Binary)
 			.args([
 				"History",
@@ -51,7 +51,7 @@ pub fn Fn() {
 	let Valid_Cursor =
 		std::fs::read_to_string(&Cursor).expect("the cursor is read");
 
-	let Cursor_Value:serde_json::Value =
+	let Cursor_Value: serde_json::Value =
 		serde_json::from_str(&Valid_Cursor).expect("the cursor parses");
 
 	let Object = Cursor_Value.as_object().expect("the cursor is an object");
@@ -72,7 +72,7 @@ pub fn Fn() {
 		);
 	}
 
-	let Refused = |Output:&std::process::Output, Needle:&str| {
+	let Refused = |Output: &std::process::Output, Needle: &str| {
 		assert!(!Output.status.success(), "the run is refused");
 
 		assert!(
@@ -122,7 +122,7 @@ pub fn Fn() {
 
 	Refused(&Run(&[]), "receipt parse");
 
-	let mut Receipt_Value:serde_json::Value = serde_json::from_str(
+	let mut Receipt_Value: serde_json::Value = serde_json::from_str(
 		Valid_Out.lines().next().expect("a receipt line is present"),
 	)
 	.expect("the receipt line parses");

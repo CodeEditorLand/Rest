@@ -1,7 +1,7 @@
 //! # Apply::Configured: apply every moved family with an explicit representation policy
 
 /// Apply every moved family with an explicit representation policy.
-pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
+pub fn Fn(Root: &Path, Policy: &Policy) -> Report {
 	let Contracts = Policy.Contracts;
 
 	let Bundled = Policy.Bundled;
@@ -20,20 +20,20 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 	let mut Report = Report::default();
 
-	let mut Matched:bbtree::unsync::BBTreeSet<String> =
+	let mut Matched: bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
 	// Walk first (cheap), then realise files in parallel: every file is
 	// independent and `par_iter().map().collect()` keeps the walk order, so
 	// the report is byte-for-byte the same as the sequential one.
-	let mut Paths:Vec<PathBuf> = Vec::new();
+	let mut Paths: Vec<PathBuf> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root) {
 		let Entry = R!(Take_Ok(Each, Each, Cause, {
 			Report.Refused.push(Refusal {
-				Module:R!(Root |> Lossy),
+				Module: R!(Root |> Lossy),
 
-				Reason:Cause.to_string(),
+				Reason: Cause.to_string(),
 			});
 
 			continue;
@@ -62,19 +62,19 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 	/// One file's contribution to the parallel report.
 	struct File_Result {
 		/// The identity of the contract that matched this module, if one did.
-		Matched:Option<String>,
+		Matched: Option<String>,
 
 		/// The path written, when the module changed.
-		Written:Option<PathBuf>,
+		Written: Option<PathBuf>,
 
 		/// Whether the module already held the materialised text.
-		Unchanged:bool,
+		Unchanged: bool,
 
 		/// The refusal for this module, if realisation failed.
-		Refused:Option<Refusal>,
+		Refused: Option<Refusal>,
 	}
 
-	let Results:Vec<File_Result> = Paths
+	let Results: Vec<File_Result> = Paths
 		.par_iter()
 		.map(|Path| {
 			let Module = R!(Path.as_path() |> Lossy);
@@ -84,17 +84,17 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 				Err(Cause) => {
 					return File_Result {
-						Matched:None,
+						Matched: None,
 
-						Refused:Some(Refusal {
+						Refused: Some(Refusal {
 							Module,
 
-							Reason:Cause.to_string(),
+							Reason: Cause.to_string(),
 						}),
 
-						Unchanged:false,
+						Unchanged: false,
 
-						Written:None,
+						Written: None,
 					};
 				},
 			};
@@ -124,57 +124,61 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 					Services,
 
-					Skip:Policy.Skip,
+					Skip: Policy.Skip,
 
-					SkipUI:Policy.SkipUI,
+					SkipUI: Policy.SkipUI,
 				},
 			);
 
 			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module)
 			{
-				Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
-					Some(Each.Identity.clone())
-				},
+				Substitute::Select::Selection::SelectSelectionEnum::One(
+					Each,
+				) => Some(Each.Identity.clone()),
 
 				_ => None,
 			};
 
 			let Next = match Realised {
-				crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => Each,
+				crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => {
+					Each
+				},
 
 				crate::Realize::Outcome::RealizeOutcomeEnum::Unchanged => {
 					return File_Result {
-						Matched:Matched_Here,
+						Matched: Matched_Here,
 
-						Refused:None,
+						Refused: None,
 
-						Unchanged:true,
+						Unchanged: true,
 
-						Written:None,
+						Written: None,
 					};
 				},
 
 				crate::Realize::Outcome::RealizeOutcomeEnum::NotOwned => {
 					return File_Result {
-						Matched:Matched_Here,
+						Matched: Matched_Here,
 
-						Refused:None,
+						Refused: None,
 
-						Unchanged:false,
+						Unchanged: false,
 
-						Written:None,
+						Written: None,
 					};
 				},
 
-				crate::Realize::Outcome::RealizeOutcomeEnum::Refused(Reason) => {
+				crate::Realize::Outcome::RealizeOutcomeEnum::Refused(
+					Reason,
+				) => {
 					return File_Result {
-						Matched:Matched_Here,
+						Matched: Matched_Here,
 
-						Refused:Some(Refusal { Module, Reason }),
+						Refused: Some(Refusal { Module, Reason }),
 
-						Unchanged:false,
+						Unchanged: false,
 
-						Written:None,
+						Written: None,
 					};
 				},
 			};
@@ -182,13 +186,13 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 			match Next == Current {
 				true => {
 					File_Result {
-						Matched:Matched_Here,
+						Matched: Matched_Here,
 
-						Refused:None,
+						Refused: None,
 
-						Unchanged:true,
+						Unchanged: true,
 
-						Written:None,
+						Written: None,
 					}
 				},
 
@@ -198,37 +202,40 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 							let _ = Hosted::Scan::Cache::Invalidate_Any(Path);
 
 							File_Result {
-								Matched:Matched_Here,
+								Matched: Matched_Here,
 
-								Refused:None,
+								Refused: None,
 
-								Unchanged:false,
+								Unchanged: false,
 
-								Written:Some(Path.to_path_buf()),
+								Written: Some(Path.to_path_buf()),
 							}
 						},
 
 						Ok(false) => {
 							File_Result {
-								Matched:Matched_Here,
+								Matched: Matched_Here,
 
-								Refused:None,
+								Refused: None,
 
-								Unchanged:true,
+								Unchanged: true,
 
-								Written:None,
+								Written: None,
 							}
 						},
 
 						Err(Cause) => {
 							File_Result {
-								Matched:Matched_Here,
+								Matched: Matched_Here,
 
-								Refused:Some(Refusal { Module, Reason:Cause }),
+								Refused: Some(Refusal {
+									Module,
+									Reason: Cause,
+								}),
 
-								Unchanged:false,
+								Unchanged: false,
 
-								Written:None,
+								Written: None,
 							}
 						},
 					}
@@ -263,9 +270,9 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 			false => {
 				Report.Refused.push(Refusal {
-					Module:Each.OriginalModule.clone(),
+					Module: Each.OriginalModule.clone(),
 
-					Reason:"no module matched this contract".to_string(),
+					Reason: "no module matched this contract".to_string(),
 				});
 			},
 		}

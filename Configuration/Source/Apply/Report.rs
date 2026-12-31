@@ -4,13 +4,13 @@
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ApplyReportRow {
 	/// Modules whose bytes were replaced.
-	pub Written:Vec<PathBuf>,
+	pub Written: Vec<PathBuf>,
 
 	/// Modules that already held the materialised text.
-	pub Unchanged:usize,
+	pub Unchanged: usize,
 
 	/// Contracts that could not be realised, with the reason.
-	pub Refused:Vec<Refusal>,
+	pub Refused: Vec<Refusal>,
 }
 
 use std::path::PathBuf;

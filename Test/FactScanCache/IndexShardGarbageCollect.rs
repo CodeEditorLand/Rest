@@ -8,12 +8,13 @@
 //!   of the group keys equals the single-reference key set.
 //! - On the sharded cache, per-shard `Shard::Garbage_Collect::Fn` with the
 //!   grouped keep map removes each shard's unreferenced current-generation
-//!   record, retains all live records, records per-shard compaction verdicts for
-//!   the mutated shards only, and the surviving key set equals one single-cache
-//!   database after standalone GC (sharded/single equivalence).
-//! - With a corrupt manifest in the Other shard, `Collect_Grouped` still removes
-//!   a shard's orphan using that shard's keep set (corrupt manifest is kept for
-//!   `Cache::Migration::Verify`, which rebuilds it from valid shard indexes).
+//!   record, retains all live records, records per-shard compaction verdicts
+//!   for the mutated shards only, and the surviving key set equals one
+//!   single-cache database after standalone GC (sharded/single equivalence).
+//! - With a corrupt manifest in the Other shard, `Collect_Grouped` still
+//!   removes a shard's orphan using that shard's keep set (corrupt manifest is
+//!   kept for `Cache::Migration::Verify`, which rebuilds it from valid shard
+//!   indexes).
 //!
 //! ## Limits
 //!
@@ -21,73 +22,67 @@
 //!   sharded-session wiring is owned by task-452.
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Fact::Scan::{Cache, Partial};
 
 use super::Support::Scratch;
 
-const KINDS:&str = "kinds-gc";
+const KINDS: &str = "kinds-gc";
 
-const ENUMS:&str = "enums-gc";
+const ENUMS: &str = "enums-gc";
 
 fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
 	Hosted::Derivation::Incremental::Stamp {
-		Size:1,
+		Size: 1,
 
-		Modified:1,
+		Modified: 1,
 
-		Modified_Nanos:0,
+		Modified_Nanos: 0,
 
-		Change:1,
+		Change: 1,
 
-		Change_Nanos:0,
+		Change_Nanos: 0,
 
-		Created:0,
+		Created: 0,
 
-		Created_Nanos:0,
+		Created_Nanos: 0,
 
-		File_ID:1,
+		File_ID: 1,
 
-		Volume:1,
+		Volume: 1,
 
-		Attributes:0,
+		Attributes: 0,
 
-		Is_File:true,
+		Is_File: true,
 
-		Trusted:true,
+		Trusted: true,
 	}
 }
 
 fn Write_File(
-	Session:&Store::Cache::FactScan::Shard::Session::ShardSessionRow,
+	Session: &Store::Cache::FactScan::Shard::Session::ShardSessionRow,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content:&str,
+	Content: &str,
 
-	Needs_Symbols:bool,
+	Needs_Symbols: bool,
 ) {
 	let Index_Key = Cache::Key::Index::Fn(Version, Relative);
 
 	let Entry = Cache::Index::Entry {
-		Stamp:Stamp(),
+		Stamp: Stamp(),
 
 		Needs_Symbols,
 
-		Scanned:true,
+		Scanned: true,
 
-		Skipped:false,
+		Skipped: false,
 	};
 
-	let Index = Cache::Record::Index(
-		&Index_Key,
-		Version,
-		Relative,
-		Content,
-		Entry,
-	);
+	let Index =
+		Cache::Record::Index(&Index_Key, Version, Relative, Content, Entry);
 
 	assert_eq!(Session.Write(&Index), Ok(true));
 
@@ -126,27 +121,33 @@ fn Write_File(
 	}
 }
 
-fn Orphan(Version:&str, Key:&str, Relative:&str) -> Store::Cache::FactScan::Record::Envelope {
+fn Orphan(
+	Version: &str,
+	Key: &str,
+	Relative: &str,
+) -> Store::Cache::FactScan::Record::Envelope {
 	Store::Cache::FactScan::Record::Envelope {
-		Schema:Hosted::FactScan::Schema.to_string(),
+		Schema: Hosted::FactScan::Schema.to_string(),
 
-		Key:String::from(Key),
+		Key: String::from(Key),
 
-		Version:String::from(Version),
+		Version: String::from(Version),
 
-		Relative:String::from(Relative),
+		Relative: String::from(Relative),
 
-		Content_SHA256:String::from("orphan"),
+		Content_SHA256: String::from("orphan"),
 
-		Kinds_SHA256:String::new(),
+		Kinds_SHA256: String::new(),
 
-		Enums_SHA256:String::new(),
+		Enums_SHA256: String::new(),
 
-		Payload:b"orphan".to_vec(),
+		Payload: b"orphan".to_vec(),
 	}
 }
 
-fn Keys(Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow) -> BBTreeSet<String> {
+fn Keys(
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
+) -> BBTreeSet<String> {
 	Store::Cache::FactScan::Keys::Fn(Config)
 		.expect("list keys")
 		.into_iter()
@@ -162,36 +163,29 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	let Version = Base.Version.clone();
 
 	let Files = vec![
-		(
-			String::from("vs/base/common/a.ts"),
-			String::from("hash-a"),
-			true,
-		),
-		(
-			String::from("vs/editor/common/b.ts"),
-			String::from("hash-b"),
-			true,
-		),
+		(String::from("vs/base/common/a.ts"), String::from("hash-a"), true),
+		(String::from("vs/editor/common/b.ts"), String::from("hash-b"), true),
 	];
 
-	let Classified:Vec<(Store::Cache::FactScan::Shard::FactScanShard, String, String, bool)> =
-		Files
-			.iter()
-			.map(|(Relative, Content, Needs)| {
-				(
-					Store::Cache::FactScan::Shard::Of::Relative(Relative),
-					Relative.clone(),
-					Content.clone(),
-					*Needs,
-				)
-			})
-			.collect();
+	let Classified: Vec<(
+		Store::Cache::FactScan::Shard::FactScanShard,
+		String,
+		String,
+		bool,
+	)> = Files
+		.iter()
+		.map(|(Relative, Content, Needs)| {
+			(
+				Store::Cache::FactScan::Shard::Of::Relative(Relative),
+				Relative.clone(),
+				Content.clone(),
+				*Needs,
+			)
+		})
+		.collect();
 
 	let Groups = Cache::Garbage_Collect::Reference::Grouped(
-		&Version,
-		Classified,
-		KINDS,
-		ENUMS,
+		&Version, Classified, KINDS, ENUMS,
 	);
 
 	assert_eq!(Groups.len(), 2);
@@ -202,9 +196,9 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Union.Add_File(&Version, Relative, Content, *Needs, KINDS, ENUMS);
 	}
 
-	let mut Group_Union:BBTreeSet<String> = BBTreeSet::new();
+	let mut Group_Union: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Keep_By_Shard:bbtree::unsync::BBTreeMap<
+	let mut Keep_By_Shard: bbtree::unsync::BBTreeMap<
 		Store::Cache::FactScan::Shard::FactScanShard,
 		bbtree::unsync::BBTreeSet<String>,
 	> = bbtree::unsync::BBTreeMap::new();
@@ -223,7 +217,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Keep_By_Shard.insert(*Shard, Keys);
 	}
 
-	let Union_Keys:BBTreeSet<String> = Union.Keys().iter().cloned().collect();
+	let Union_Keys: BBTreeSet<String> = Union.Keys().iter().cloned().collect();
 
 	assert_eq!(Group_Union, Union_Keys);
 
@@ -232,8 +226,8 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	let Manifest_Key = Cache::Key::Index_Manifest::Fn(&Version);
 
 	{
-		let Session =
-			Store::Cache::FactScan::Shard::Session::Open(&Base).expect("open shards");
+		let Session = Store::Cache::FactScan::Shard::Session::Open(&Base)
+			.expect("open shards");
 
 		let Manifest = Cache::Record::Index_Manifest(
 			&Manifest_Key,
@@ -251,12 +245,20 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Write_File(&Session, &Version, "vs/editor/common/b.ts", "hash-b", true);
 
 		assert_eq!(
-			Session.Write(&Orphan(&Version, "orphan-a", "vs/base/common/orphan.ts")),
+			Session.Write(&Orphan(
+				&Version,
+				"orphan-a",
+				"vs/base/common/orphan.ts"
+			)),
 			Ok(true)
 		);
 
 		assert_eq!(
-			Session.Write(&Orphan(&Version, "orphan-b", "vs/editor/common/orphan.ts")),
+			Session.Write(&Orphan(
+				&Version,
+				"orphan-b",
+				"vs/editor/common/orphan.ts"
+			)),
 			Ok(true)
 		);
 
@@ -300,7 +302,11 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	// Per-shard GC removes only the two shard orphans; mutated shards get
 	// compaction scheduler verdicts, untouched Other gets none.
 	assert_eq!(
-		Store::Cache::FactScan::Shard::Garbage_Collect::Fn(&Base, &Shard_Keep, 0),
+		Store::Cache::FactScan::Shard::Garbage_Collect::Fn(
+			&Base,
+			&Shard_Keep,
+			0
+		),
 		Ok(2)
 	);
 
@@ -311,18 +317,27 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	assert_eq!(Store::Cache::FactScan::Count::Fn(&Other_Shard), Ok(1));
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Base)
-			.is_some()
+		Cache::Store::Report::Fn(
+			&Base,
+			Store::Cache::FactScan::Shard::FactScanShard::Base
+		)
+		.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Editor)
-			.is_some()
+		Cache::Store::Report::Fn(
+			&Base,
+			Store::Cache::FactScan::Shard::FactScanShard::Editor
+		)
+		.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Other)
-			.is_none()
+		Cache::Store::Report::Fn(
+			&Base,
+			Store::Cache::FactScan::Shard::FactScanShard::Other
+		)
+		.is_none()
 	);
 
 	// Single-cache baseline with the same records and union keep set: GC
@@ -332,8 +347,8 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	Single.Directory = Scratch.Root.join("single");
 
 	{
-		let Session =
-			Store::Cache::FactScan::Session::Open(&Single).expect("open single");
+		let Session = Store::Cache::FactScan::Session::Open(&Single)
+			.expect("open single");
 
 		let Manifest = Cache::Record::Index_Manifest(
 			&Manifest_Key,
@@ -350,22 +365,18 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 			let Index_Key = Cache::Key::Index::Fn(&Version, Relative);
 
 			let Entry = Cache::Index::Entry {
-				Stamp:Stamp(),
+				Stamp: Stamp(),
 
-				Needs_Symbols:*Needs,
+				Needs_Symbols: *Needs,
 
-				Scanned:true,
+				Scanned: true,
 
-				Skipped:false,
+				Skipped: false,
 			};
 
 			assert_eq!(
 				Session.Write(&Cache::Record::Index(
-					&Index_Key,
-					&Version,
-					Relative,
-					Content,
-					Entry,
+					&Index_Key, &Version, Relative, Content, Entry,
 				)),
 				Ok(true)
 			);
@@ -391,7 +402,8 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 				Ok(true)
 			);
 
-			let Symbols_Key = Cache::Key::Symbols::Fn(&Version, Relative, Content);
+			let Symbols_Key =
+				Cache::Key::Symbols::Fn(&Version, Relative, Content);
 
 			assert_eq!(
 				Session.Write(&Cache::Record::Symbols(
@@ -407,12 +419,20 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		}
 
 		assert_eq!(
-			Session.Write(&Orphan(&Version, "orphan-a", "vs/base/common/orphan.ts")),
+			Session.Write(&Orphan(
+				&Version,
+				"orphan-a",
+				"vs/base/common/orphan.ts"
+			)),
 			Ok(true)
 		);
 
 		assert_eq!(
-			Session.Write(&Orphan(&Version, "orphan-b", "vs/editor/common/orphan.ts")),
+			Session.Write(&Orphan(
+				&Version,
+				"orphan-b",
+				"vs/editor/common/orphan.ts"
+			)),
 			Ok(true)
 		);
 
@@ -424,7 +444,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Ok(2)
 	);
 
-	let mut Shard_Union:BBTreeSet<String> = Keys(&Base_Shard);
+	let mut Shard_Union: BBTreeSet<String> = Keys(&Base_Shard);
 
 	Shard_Union.extend(Keys(&Editor_Shard));
 
@@ -435,11 +455,11 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	assert_eq!(Keys(&Single).len(), 7);
 
 	// Corrupt manifest in Other: standalone sharded GC skips (Ok(0)); grouped
-	// per-shard GC still removes a new Base orphan using the per-shard keep set,
-	// and Verify rebuilds the manifest from the valid shard indexes.
+	// per-shard GC still removes a new Base orphan using the per-shard keep
+	// set, and Verify rebuilds the manifest from the valid shard indexes.
 	{
-		let Session =
-			Store::Cache::FactScan::Shard::Session::Open(&Base).expect("reopen shards");
+		let Session = Store::Cache::FactScan::Shard::Session::Open(&Base)
+			.expect("reopen shards");
 
 		assert_eq!(
 			Session.Write_Raw("", &Manifest_Key, b"corrupt manifest"),
@@ -447,7 +467,11 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		);
 
 		assert_eq!(
-			Session.Write(&Orphan(&Version, "orphan-c", "vs/base/common/orphan2.ts")),
+			Session.Write(&Orphan(
+				&Version,
+				"orphan-c",
+				"vs/base/common/orphan2.ts"
+			)),
 			Ok(true)
 		);
 
@@ -456,16 +480,13 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 
 	assert_eq!(Store::Cache::FactScan::Count::Fn(&Base_Shard), Ok(4));
 
-	assert_eq!(
-		Cache::Garbage_Collect::Fn(&Base, KINDS, ENUMS, 0),
-		Ok(0)
-	);
+	assert_eq!(Cache::Garbage_Collect::Fn(&Base, KINDS, ENUMS, 0), Ok(0));
 
 	assert_eq!(Store::Cache::FactScan::Count::Fn(&Base_Shard), Ok(4));
 
 	{
-		let Session =
-			Store::Cache::FactScan::Shard::Session::Open(&Base).expect("open shards");
+		let Session = Store::Cache::FactScan::Shard::Session::Open(&Base)
+			.expect("open shards");
 
 		let Removed = Cache::Store::Garbage_Collect::Collect_Grouped(
 			&Session,
@@ -475,12 +496,16 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		.expect("grouped GC");
 
 		assert_eq!(
-			Removed.get(&Store::Cache::FactScan::Shard::FactScanShard::Base).copied(),
+			Removed
+				.get(&Store::Cache::FactScan::Shard::FactScanShard::Base)
+				.copied(),
 			Some(1)
 		);
 
 		assert_eq!(
-			Removed.get(&Store::Cache::FactScan::Shard::FactScanShard::Editor).copied(),
+			Removed
+				.get(&Store::Cache::FactScan::Shard::FactScanShard::Editor)
+				.copied(),
 			Some(0)
 		);
 	}

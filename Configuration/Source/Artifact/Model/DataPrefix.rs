@@ -10,4 +10,4 @@
 //! - Nothing at this level: one constant.
 
 /// The prefix that marks a candidate as an inline JavaScript body.
-pub const Const:&str = "data:text/javascript,";
+pub const Const: &str = "data:text/javascript,";

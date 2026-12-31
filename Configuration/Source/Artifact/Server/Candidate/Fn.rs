@@ -1,7 +1,7 @@
 //! # Artifact::Server::Candidate::Fn: the declared placements, in order
 
 /// The declared placements, in order.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> Vec<Candidate> {
 	// Rest declares `@vscode/codicons` and `@xterm/xterm` directly, so a
 	// standard pnpm/npm install places them in Rest's own `node_modules`
 	// (the first candidate, resolved from the Element/Rest working
@@ -27,7 +27,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 	let Xterms =
 		["node_modules/@xterm/xterm", "../../node_modules/@xterm/xterm"];
 
-	let List:Vec<Candidate> = vec![
+	let List: Vec<Candidate> = vec![
 		// The built-in extensions. `extensions/`, not `.build/extensions`:
 		// the latter is the Editor's own `gulp compile-extensions-build`
 		// product and is gitignored, so it does not exist on a clean
@@ -70,40 +70,40 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 		// root like every other package). Without it the workbench loads,
 		// styles correctly, and shows no icons at all.
 		Candidate {
-			From:Fonts
+			From: Fonts
 				.iter()
 				.find(|Each| std::path::Path::new(Each).exists())
 				.unwrap_or(&Fonts[0])
 				.to_string(),
 
-			To:format!(
+			To: format!(
 				"{}/{}/vs/base/browser/ui/codicons/codicon/codicon.ttf",
 				Paths.Target, Paths.Out
 			),
 
-			Recursive:false,
+			Recursive: false,
 
-			Force:true,
+			Force: true,
 
-			Exclude:vec![],
+			Exclude: vec![],
 		},
 		// xterm under `node_modules.asar/`: the path the desktop
 		// workbench's `importAMDNodeModule` resolves against the served
 		// root. Placed from the hoisted package; see `Xterm` above.
 		Candidate {
-			From:Xterms
+			From: Xterms
 				.iter()
 				.find(|Each| std::path::Path::new(Each).exists())
 				.unwrap_or(&Xterms[0])
 				.to_string(),
 
-			To:format!("{}/node_modules.asar/@xterm/xterm", Paths.Target),
+			To: format!("{}/node_modules.asar/@xterm/xterm", Paths.Target),
 
-			Recursive:true,
+			Recursive: true,
 
-			Force:true,
+			Force: true,
 
-			Exclude:vec![],
+			Exclude: vec![],
 		},
 		// The entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT`
 		// before anything loads: `vs/base/common/network.js` throws
@@ -115,7 +115,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 		// entry, not the server. The entry is authored and compiled from
 		// `Artifact/Server/Serve.ts`, then carried as an inline candidate.
 		Candidate {
-			From:format!(
+			From: format!(
 				"{}{}",
 				crate::Artifact::Model::DataPrefix::Const,
 				include_str!(concat!(
@@ -125,13 +125,13 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 			)
 			.to_string(),
 
-			To:Join!(Paths.Target, "serve.js"),
+			To: Join!(Paths.Target, "serve.js"),
 
-			Recursive:false,
+			Recursive: false,
 
-			Force:true,
+			Force: true,
 
-			Exclude:vec![],
+			Exclude: vec![],
 		},
 	]
 	.into_iter()
@@ -157,7 +157,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 	// the packaged server. The packaged `product.json` is either the merged
 	// Land identity (`ProductServerApplicationName`, `fiddee-server`) or the
 	// upstream fallback (`code-server-oss`); cover both and the declared name.
-	let mut Names:Vec<String> =
+	let mut Names: Vec<String> =
 		vec![String::from("code-server-oss"), String::from("fiddee-server")];
 
 	if let Some(Declared) =
@@ -180,40 +180,40 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 
 	let Posix = include_str!("../Bin/Posix.template");
 
-	let mut Wrappers:Vec<Candidate> = Vec::new();
+	let mut Wrappers: Vec<Candidate> = Vec::new();
 
 	if crate::Server::Gate::Serve::Fn() {
 		for Name in Names {
 			Wrappers.push(Candidate {
-				From:format!(
+				From: format!(
 					"{}{}",
 					crate::Artifact::Model::DataPrefix::Const,
 					Windows
 				),
 
-				To:format!("{}/bin/{Name}.cmd", Paths.Target),
+				To: format!("{}/bin/{Name}.cmd", Paths.Target),
 
-				Recursive:false,
+				Recursive: false,
 
-				Force:true,
+				Force: true,
 
-				Exclude:vec![],
+				Exclude: vec![],
 			});
 
 			Wrappers.push(Candidate {
-				From:format!(
+				From: format!(
 					"{}{}",
 					crate::Artifact::Model::DataPrefix::Const,
 					Posix
 				),
 
-				To:format!("{}/bin/{Name}", Paths.Target),
+				To: format!("{}/bin/{Name}", Paths.Target),
 
-				Recursive:false,
+				Recursive: false,
 
-				Force:true,
+				Force: true,
 
-				Exclude:vec![],
+				Exclude: vec![],
 			});
 		}
 	}
@@ -221,5 +221,8 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 	List.into_iter().chain(Wrappers).collect()
 }
 
-use crate::{Artifact::Model::Candidate::ModelCandidateRow as Candidate, Layout};
+use crate::{
+	Artifact::Model::Candidate::ModelCandidateRow as Candidate,
+	Layout,
+};
 use super::{Excluded::Fn as Excluded, Mirror::Fn as Mirror};

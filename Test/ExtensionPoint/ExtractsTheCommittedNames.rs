@@ -14,7 +14,7 @@ pub fn Fn() {
 
 	// The committed file is a JSON array of strings; its members are the
 	// expectation, and nothing else in it carries a quoted identifier.
-	let Expected:BBTreeSet<String> = Committed
+	let Expected: BBTreeSet<String> = Committed
 		.split('"')
 		.skip(1)
 		.step_by(2)
@@ -22,10 +22,10 @@ pub fn Fn() {
 		.filter(|Each| !Each.is_empty() && *Each != "[]")
 		.collect();
 
-	let Missing:Vec<String> =
+	let Missing: Vec<String> =
 		Expected.difference(&Found.Names).cloned().collect();
 
-	let Extra:Vec<String> =
+	let Extra: Vec<String> =
 		Found.Names.difference(&Expected).cloned().collect();
 
 	assert!(

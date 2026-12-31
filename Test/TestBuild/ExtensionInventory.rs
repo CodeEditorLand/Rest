@@ -46,7 +46,7 @@ pub fn Fn() {
 
 		assert!(Root.is_dir(), "suite source root {}", Root.display());
 
-		let mut Files:Vec<PathBuf> = Vec::new();
+		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Collect_Ts(&Root, &mut Files);
 
@@ -109,7 +109,7 @@ pub fn Fn() {
 	for Compile in Extension::Compiles {
 		let Root = Upstream.join(Compile.Source);
 
-		let mut Files:Vec<PathBuf> = Vec::new();
+		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Collect_Ts(&Root, &mut Files);
 
@@ -175,7 +175,7 @@ pub fn Fn() {
 	assert!(Typescript_Root.Skip.contains(&"smoke/"));
 
 	// The runner closure and vscode-api-tests fixtures the suites need.
-	let Package:serde_json::Value = serde_json::from_str(
+	let Package: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Upstream.join("test/package.json"))
 			.expect("upstream test/package.json"),
 	)
@@ -206,7 +206,7 @@ pub fn Fn() {
 			.is_file()
 	);
 
-	let mut Workspace_Files:Vec<PathBuf> = Vec::new();
+	let mut Workspace_Files: Vec<PathBuf> = Vec::new();
 
 	Collect_All(
 		&Upstream.join("extensions/vscode-api-tests/testWorkspace"),
@@ -215,7 +215,7 @@ pub fn Fn() {
 
 	assert!(!Workspace_Files.is_empty());
 
-	let mut Workspace2_Files:Vec<PathBuf> = Vec::new();
+	let mut Workspace2_Files: Vec<PathBuf> = Vec::new();
 
 	Collect_All(
 		&Upstream.join("extensions/vscode-api-tests/testWorkspace2"),
@@ -250,7 +250,7 @@ pub fn Fn() {
 	let mut Staged_Tests = 0usize;
 
 	for Suite in Extension::Suites {
-		let mut Files:Vec<PathBuf> = Vec::new();
+		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Collect_Js(&Target.join(Suite.Tests_Path), &mut Files);
 
@@ -283,17 +283,14 @@ pub fn Fn() {
 		}
 	}
 
-	assert!(
-		Staged_Tests > 0,
-		"every upstream extension test module is staged"
-	);
+	assert!(Staged_Tests > 0, "every upstream extension test module is staged");
 
 	let mut Staged_Helpers = 0usize;
 
 	for Compile in Extension::Compiles {
 		let Root = Target.join(Compile.Output);
 
-		let mut Files:Vec<PathBuf> = Vec::new();
+		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Collect_Js(&Root, &mut Files);
 
@@ -344,7 +341,7 @@ pub fn Fn() {
 }
 
 /// Collect non-declaration `.ts` files below `Root`, skipping `node_modules`.
-fn Collect_Ts(Root:&Path, Files:&mut Vec<PathBuf>) {
+fn Collect_Ts(Root: &Path, Files: &mut Vec<PathBuf>) {
 	if !Root.is_dir() {
 		return;
 	}
@@ -375,7 +372,7 @@ fn Collect_Ts(Root:&Path, Files:&mut Vec<PathBuf>) {
 }
 
 /// Collect every `.js` file below `Root`, skipping `node_modules`.
-fn Collect_Js(Root:&Path, Files:&mut Vec<PathBuf>) {
+fn Collect_Js(Root: &Path, Files: &mut Vec<PathBuf>) {
 	if !Root.is_dir() {
 		return;
 	}
@@ -399,7 +396,7 @@ fn Collect_Js(Root:&Path, Files:&mut Vec<PathBuf>) {
 }
 
 /// Collect every file below `Root`.
-fn Collect_All(Root:&Path, Files:&mut Vec<PathBuf>) {
+fn Collect_All(Root: &Path, Files: &mut Vec<PathBuf>) {
 	if !Root.is_dir() {
 		return;
 	}
@@ -416,7 +413,7 @@ fn Collect_All(Root:&Path, Files:&mut Vec<PathBuf>) {
 }
 
 /// Count static `name(` / `name.only|skip|todo(` definitions at line starts.
-fn Count_Definitions(Text:&str, Names:&[&str]) -> usize {
+fn Count_Definitions(Text: &str, Names: &[&str]) -> usize {
 	let mut Count = 0usize;
 
 	for Line in Text.lines() {

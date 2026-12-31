@@ -11,7 +11,7 @@
 
 impl BundleBuilder {
 	/// Drop comments and empty lines from a concatenated bundle.
-	pub(in crate::Bundle::Builder) fn Shake(&self, Content:String) -> String {
+	pub(in crate::Bundle::Builder) fn Shake(&self, Content: String) -> String {
 		let mut Result = String::new();
 
 		for Line in Content.lines() {

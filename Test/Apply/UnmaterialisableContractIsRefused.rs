@@ -7,23 +7,23 @@ pub fn Fn() {
 	let Path = Write(&Root, "export class A {}\n");
 
 	let Mutated = vec![Substitute::Type::Substitution::TypeSubstitution {
-		Identity:"Test.NoProvider".to_string(),
+		Identity: "Test.NoProvider".to_string(),
 
-		OriginalModule:Module.to_string(),
+		OriginalModule: Module.to_string(),
 
-		ProviderModule:String::new(),
+		ProviderModule: String::new(),
 
-		Exports:vec![Substitute::Type::ExportBinding::TypeExportBinding {
-			Original:"A".to_string(),
+		Exports: vec![Substitute::Type::ExportBinding::TypeExportBinding {
+			Original: "A".to_string(),
 
-			Replacement:"A".to_string(),
+			Replacement: "A".to_string(),
 		}],
 
-		Service:"testService",
+		Service: "testService",
 
-		Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Substitute::Type::Surface::TypeSurfaceEnum::Export,
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 	}];
 
 	let Report = Apply::Fn::Fn(&Root, &Mutated);

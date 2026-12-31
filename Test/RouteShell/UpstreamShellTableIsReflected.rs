@@ -1,19 +1,22 @@
 /// Project the canonical shell table and assert its representative rows.
 #[test]
 pub fn Fn() {
-	let Rows = RouteShell::Fn::Fn().expect("the canonical shell table is projected");
+	let Rows =
+		RouteShell::Fn::Fn().expect("the canonical shell table is projected");
 
 	assert!(!Rows.is_empty(), "the canonical shell table is projected");
 
 	assert!(
-		Rows.iter().all(|Each| Each.Origin.starts_with(
-			"Common::Domain::RouteShell::Table::Const#"
-		)),
+		Rows.iter().all(|Each| {
+			Each.Origin.starts_with("Common::Domain::RouteShell::Table::Const#")
+		}),
 		"every row carries its canonical origin"
 	);
 
 	assert!(
-		Rows.iter().all(|Each| Common::Domain::Route::Routes::Find(&Each.RouteID).is_some()),
+		Rows.iter().all(|Each| {
+			Common::Domain::Route::Routes::Find(&Each.RouteID).is_some()
+		}),
 		"every row names a known canonical route"
 	);
 

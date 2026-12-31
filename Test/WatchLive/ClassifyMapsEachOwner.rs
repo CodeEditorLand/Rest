@@ -5,7 +5,7 @@ pub fn Fn() {
 
 	let Land = Directory.path();
 
-	let Write = |Relative:&str, Text:&str| {
+	let Write = |Relative: &str, Text: &str| {
 		let At = Land.join(Relative);
 
 		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");

@@ -13,7 +13,7 @@ pub(crate) fn Fn<'a>(
 		Err(Diagnostics) => {
 			Err(Diagnostics
 				.first()
-				.map(|Each| Each.Message.clone())
+				.map(|Each| Each.Body.Message.clone())
 				.unwrap_or_else(|| format!("invalid type `{Text}`")))
 		},
 	}

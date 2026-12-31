@@ -12,7 +12,7 @@
 
 impl BundleEntryRow {
 	/// Set the module name this file exports under.
-	pub fn With(mut self, Name:impl Into<String>) -> Self {
+	pub fn With(mut self, Name: impl Into<String>) -> Self {
 		self.ModuleName = Some(Name.into());
 
 		self

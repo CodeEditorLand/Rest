@@ -6,7 +6,7 @@
 pub fn Fn() {
 	let Root = Scratch::Dir::Fn("rest-scan-poison", "tree");
 
-	let Write = |Relative:&str, Text:&str| {
+	let Write = |Relative: &str, Text: &str| {
 		let At = Root.join(Relative);
 
 		std::fs::create_dir_all(At.parent().expect("parent")).expect("mkdir");
@@ -24,7 +24,7 @@ pub fn Fn() {
 
 	let First = LibraryRest::Fact::Scan::File::Fn::Fn(&Root);
 
-	let Names:Vec<&str> =
+	let Names: Vec<&str> =
 		First.iter().map(|(_, Relative)| Relative.as_str()).collect();
 
 	assert!(

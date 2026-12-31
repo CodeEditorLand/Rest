@@ -92,8 +92,8 @@ impl Kind for BuiltInOmissionKind {
 	}
 }
 
-/// Wrap every built-in omission decision as an `Container<BuiltInOmissionKind>`.
-crate::Define_Rest_Projection!(pub BuiltInOmission_Containers, BuiltInOmissionKind, wrap crate::Exclude::BuiltIn::Entries.iter(), |Entry| format!("BuiltInOmission@{}", Entry.Directory), |Entry| *Entry, |Entry| Common::NoticeSupport::Rule_Of(Entry.Capability, "All"), |Entry| Common::NoticeSupport::Origin_Of("Rest.Exclude.BuiltIn"));
+// Wrap every built-in omission decision as an `Container<BuiltInOmissionKind>`.
+crate::Define_Rest_Projection!(pub BuiltInOmission_Containers, BuiltInOmissionKind, wrap crate::Exclude::BuiltIn::Entries.iter(), |Entry: &crate::Exclude::BuiltIn::Entry| format!("BuiltInOmission@{}", Entry.Directory), |Entry| *Entry, |Entry| Common::NoticeSupport::Rule_Of(Entry.Capability, "All"), |Entry| Common::NoticeSupport::Origin_Of("Rest.Exclude.BuiltIn"));
 
 /// The path patterns a placed package never needs at runtime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -131,9 +131,9 @@ impl Kind for ModulePruneKind {
 	}
 }
 
-/// Wrap every module prune pattern as an `Container<ModulePruneKind>`.
+// Wrap every module prune pattern as an `Container<ModulePruneKind>`.
 crate::Define_Rest_Projection!(pub ModulePrune_Containers, ModulePruneKind, ModulePrunePreset, crate::Modules::Prune::Const
-		.iter(), |Row| format!("ModulePrune@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str)| format!("ModulePrune@{}", Row.0), |Row| *Row);
 
 /// Platform directory names a prebuilt package can ship.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -171,9 +171,9 @@ impl Kind for ModulePlatformKind {
 	}
 }
 
-/// Wrap every prebuilt platform name as an `Container<ModulePlatformKind>`.
+// Wrap every prebuilt platform name as an `Container<ModulePlatformKind>`.
 crate::Define_Rest_Projection!(pub ModulePlatform_Containers, ModulePlatformKind, ModulePlatformPreset, crate::Modules::Platforms::Const
-		.iter(), |Platform| format!("ModulePlatform@{}", Platform), |Platform| *Platform);
+		.iter(), |Platform: &&str| format!("ModulePlatform@{}", Platform), |Platform| *Platform);
 
 /// Process topics and their seed module for source-tree exploration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -211,9 +211,9 @@ impl Kind for ReachTopicKind {
 	}
 }
 
-/// Wrap every reach topic as an `Container<ReachTopicKind>`.
+// Wrap every reach topic as an `Container<ReachTopicKind>`.
 crate::Define_Rest_Projection!(pub ReachTopic_Containers, ReachTopicKind, ReachTopicPreset, crate::Reach::Explore::Classify::Topics::Const
-		.iter(), |Row| format!("ReachTopic@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str)| format!("ReachTopic@{}", Row.0), |Row| *Row);
 
 /// Named lean deltas: optional packages a variant may drop by feature name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -260,9 +260,9 @@ impl Kind for LeanDeltaKind {
 	}
 }
 
-/// Wrap every lean delta as an `Container<LeanDeltaKind>`.
+// Wrap every lean delta as an `Container<LeanDeltaKind>`.
 crate::Define_Rest_Projection!(pub LeanDelta_Containers, LeanDeltaKind, LeanDeltaPreset, crate::Server::Gate::Lean::Const
-		.iter(), |Row| format!("LeanDelta@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &[&str])| format!("LeanDelta@{}", Row.0), |Row| *Row);
 
 /// Endpoint host literals the telemetry rewrite replaces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -302,9 +302,9 @@ impl Kind for TelemetryHostKind {
 	}
 }
 
-/// Wrap every telemetry host rewrite as an `Container<TelemetryHostKind>`.
+// Wrap every telemetry host rewrite as an `Container<TelemetryHostKind>`.
 crate::Define_Rest_Projection!(pub TelemetryHost_Containers, TelemetryHostKind, TelemetryHostPreset, crate::Rewrite::Pass::Telemetry::Hosts::Const
-		.iter(), |Row| format!("TelemetryHost@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str)| format!("TelemetryHost@{}", Row.0), |Row| *Row);
 
 /// 1DS browser bundle subpaths the telemetry rewrite repairs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -344,9 +344,9 @@ impl Kind for TelemetrySubpathKind {
 	}
 }
 
-/// Wrap every telemetry subpath rewrite as an `Container<TelemetrySubpathKind>`.
+// Wrap every telemetry subpath rewrite as an `Container<TelemetrySubpathKind>`.
 crate::Define_Rest_Projection!(pub TelemetrySubpath_Containers, TelemetrySubpathKind, TelemetrySubpathPreset, crate::Rewrite::Pass::Telemetry::Subpaths::Const
-		.iter(), |Row| format!("TelemetrySubpath@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str)| format!("TelemetrySubpath@{}", Row.0), |Row| *Row);
 
 /// Anchored rewrites of the upstream webview service-worker patch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -389,9 +389,9 @@ impl Kind for ServiceWorkerEditKind {
 	}
 }
 
-/// Wrap every service-worker edit as an `Container<ServiceWorkerEditKind>`.
+// Wrap every service-worker edit as an `Container<ServiceWorkerEditKind>`.
 crate::Define_Rest_Projection!(pub ServiceWorkerEdit_Containers, ServiceWorkerEditKind, ServiceWorkerEditPreset, crate::Rewrite::Shapes::Webview::Patch::Service_Worker_Edits::Const
-		.iter(), |Row| format!("ServiceWorkerEdit@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str, &str)| format!("ServiceWorkerEdit@{}", Row.0), |Row| *Row);
 
 /// Manifest browser entries whose emitted bundle name differs from the source module.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -434,9 +434,9 @@ impl Kind for ExtensionEntrySourceKind {
 	}
 }
 
-/// Wrap every extension entry-source override as an `Container<ExtensionEntrySourceKind>`.
+// Wrap every extension entry-source override as an `Container<ExtensionEntrySourceKind>`.
 crate::Define_Rest_Projection!(pub ExtensionEntrySource_Containers, ExtensionEntrySourceKind, ExtensionEntrySourcePreset, crate::Extension::Browser::ENTRY_SOURCES
-		.iter(), |Row| format!("ExtensionEntrySource@{}", Row.0), |Row| *Row);
+		.iter(), |Row: &(&str, &str, &str)| format!("ExtensionEntrySource@{}", Row.0), |Row| *Row);
 
 /// Product identity replacements derived from `Common::Generated::ProductIdentity`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -476,9 +476,9 @@ impl Kind for ProductReplacementKind {
 	}
 }
 
-/// Wrap every product identity replacement as an `Container<ProductReplacementKind>`.
-crate::Define_Rest_Projection!(pub ProductReplacement_Containers, ProductReplacementKind, ProductReplacementPreset, crate::Rewrite::Shapes::Product::Replacements::Pairs()
-		.into_iter(), |Row| format!("ProductReplacement@{}", Row.0), |Row| Row);
+// Wrap every product identity replacement as an `Container<ProductReplacementKind>`.
+crate::Define_Rest_Projection_NonCopy!(pub ProductReplacement_Containers, ProductReplacementKind, ProductReplacementPreset, crate::Rewrite::Shapes::Product::Replacements::Pairs()
+		.into_iter(), |Row: &(&'static str, String)| format!("ProductReplacement@{}", Row.0), |Row| Row);
 
 /// Server service tokens the whole-tree apply pass may materialise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -516,9 +516,9 @@ impl Kind for ServerServiceKind {
 	}
 }
 
-/// Wrap every server service token as an `Container<ServerServiceKind>`.
+// Wrap every server service token as an `Container<ServerServiceKind>`.
 crate::Define_Rest_Projection!(pub ServerService_Containers, ServerServiceKind, ServerServicePreset, crate::Server::Product::Services::Const
-		.iter(), |Service| format!("ServerService@{}", Service), |Service| *Service);
+		.iter(), |Service: &&str| format!("ServerService@{}", Service), |Service| *Service);
 
 /// Path fragments the server compile skips.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -556,9 +556,9 @@ impl Kind for ServerExcludeKind {
 	}
 }
 
-/// Wrap every server gate exclusion fragment as an `Container<ServerExcludeKind>`.
+// Wrap every server gate exclusion fragment as an `Container<ServerExcludeKind>`.
 crate::Define_Rest_Projection!(pub ServerExclude_Containers, ServerExcludeKind, ServerExcludePreset, crate::Server::Gate::Exclude::Const
-		.iter(), |Fragment| format!("ServerExclude@{}", Fragment), |Fragment| *Fragment);
+		.iter(), |Fragment: &&str| format!("ServerExclude@{}", Fragment), |Fragment| *Fragment);
 
 /// Payload names temporarily disabled without deleting their definitions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -598,9 +598,9 @@ impl Kind for PayloadDisabledKind {
 	}
 }
 
-/// Wrap every disabled payload as an `Container<PayloadDisabledKind>`.
+// Wrap every disabled payload as an `Container<PayloadDisabledKind>`.
 crate::Define_Rest_Preset!(PayloadDisabledPreset, "Workbench", "All", "Rest.Rewrite.Shapes.Payload.Table.Payload_Table");
-crate::Define_Rest_Projection!(pub PayloadDisabled_Containers, PayloadDisabledKind, PayloadDisabledPreset, [("PartZIndex", "the injected z-index ladder broke workbench layering: HTML .monaco-action-bar menus rendered behind the workbench; remove this row to re-enable the preserved PartZIndex payload")].into_iter(), |Row| format!("PayloadDisabled@{}", Row.0), |Row| Row);
+crate::Define_Rest_Projection!(pub PayloadDisabled_Containers, PayloadDisabledKind, PayloadDisabledPreset, [("PartZIndex", "the injected z-index ladder broke workbench layering: HTML .monaco-action-bar menus rendered behind the workbench; remove this row to re-enable the preserved PartZIndex payload")].into_iter(), |Row: (&str, &str)| format!("PayloadDisabled@{}", Row.0), |Row| Row);
 
 /// Names of the payloads temporarily disabled by policy.
 pub fn PayloadDisabled_Names() -> Vec<&'static str> {
@@ -659,7 +659,7 @@ impl Kind for RewriteOwnedModuleKind {
 	}
 }
 
-/// Wrap every rewrite-owned module as an `Container<RewriteOwnedModuleKind>`.
+// Wrap every rewrite-owned module as an `Container<RewriteOwnedModuleKind>`.
 pub fn RewriteOwnedModule_Containers() -> Vec<Container<RewriteOwnedModuleKind>> {
 	let Rows:[(&'static str, &'static str); 9] = [
 		("Icon", "vs/platform/theme/browser/iconsStyleSheet.js"),
@@ -717,8 +717,10 @@ pub fn RewriteOwnedModule_Of(Owner:&str) -> Vec<String> {
 
 /// The harness files staged into `<Out>/vs/land-test/`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestHarnessFileKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestHarnessFileKind {
 	type Body = &'static str;
 	type Status = NoticeStatus::Enum;
@@ -749,14 +751,17 @@ impl Kind for TestHarnessFileKind {
 	}
 }
 
-/// Wrap every staged harness file as an `Container<TestHarnessFileKind>`.
+// Wrap every staged harness file as an `Container<TestHarnessFileKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestHarnessFile_Containers, TestHarnessFileKind, TestHarnessFilePreset, crate::Test::Stage::Harness::Files
 		.iter(), |File| format!("TestHarnessFile@{File}"), |File| *File);
 
 /// One curated read-only upstream source fixture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestFixtureKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestFixtureKind {
 	type Body = crate::Test::Stage::Runtime::Fixture;
 	type Status = NoticeStatus::Enum;
@@ -787,14 +792,17 @@ impl Kind for TestFixtureKind {
 	}
 }
 
-/// Wrap every curated source fixture as an `Container<TestFixtureKind>`.
+// Wrap every curated source fixture as an `Container<TestFixtureKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestFixture_Containers, TestFixtureKind, TestFixturePreset, crate::Test::Stage::Runtime::Fixtures
 		.iter(), |Row| format!("TestFixture@{}", Row.Path), |Row| *Row);
 
 /// One upstream test-only package and the modules that need it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestPackageKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestPackageKind {
 	type Body = crate::Test::Stage::Runtime::Package;
 	type Status = NoticeStatus::Enum;
@@ -832,18 +840,22 @@ impl Kind for TestPackageKind {
 	}
 }
 
-/// Wrap every Node-lane test package as an `Container<TestPackageKind>`.
+// Wrap every Node-lane test package as an `Container<TestPackageKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestPackage_Containers, TestPackageKind, TestPackagePreset, crate::Test::Stage::Runtime::Packages
 		.iter(), |Row| format!("TestPackage@{}", Row.Name), |Row| *Row);
 
-/// Wrap every extension-lane test package as an `Container<TestPackageKind>`.
+// Wrap every extension-lane test package as an `Container<TestPackageKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestExtensionPackage_Containers, TestPackageKind, TestExtensionPackagePreset, crate::Test::Stage::Runtime::Extension_Packages
 		.iter(), |Row| format!("TestExtensionPackage@{}", Row.Name), |Row| *Row);
 
 /// One upstream extension test compile root.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestCompileKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestCompileKind {
 	type Body = crate::Test::Build::Extension::Compile;
 	type Status = NoticeStatus::Enum;
@@ -882,14 +894,17 @@ impl Kind for TestCompileKind {
 	}
 }
 
-/// Wrap every upstream extension test compile root as an `Container<TestCompileKind>`.
+// Wrap every upstream extension test compile root as an `Container<TestCompileKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestCompile_Containers, TestCompileKind, TestCompilePreset, crate::Test::Build::Extension::Compiles
 		.iter(), |Row| format!("TestCompile@{}", Row.ID), |Row| *Row);
 
 /// One upstream extension-host test suite invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestSuiteKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestSuiteKind {
 	type Body = crate::Test::Build::Extension::Suite;
 	type Status = NoticeStatus::Enum;
@@ -936,14 +951,17 @@ impl Kind for TestSuiteKind {
 	}
 }
 
-/// Wrap every upstream extension-host test suite as an `Container<TestSuiteKind>`.
+// Wrap every upstream extension-host test suite as an `Container<TestSuiteKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestSuite_Containers, TestSuiteKind, TestSuitePreset, crate::Test::Build::Extension::Suites
 		.iter(), |Row| format!("TestSuite@{}", Row.ID), |Row| *Row);
 
 /// One verbatim extension fixture copied from `<Dependency>` to `<Target>`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestCarryKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestCarryKind {
 	type Body = crate::Test::Build::Extension::Carry;
 	type Status = NoticeStatus::Enum;
@@ -974,14 +992,17 @@ impl Kind for TestCarryKind {
 	}
 }
 
-/// Wrap every verbatim extension fixture as an `Container<TestCarryKind>`.
+// Wrap every verbatim extension fixture as an `Container<TestCarryKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestCarry_Containers, TestCarryKind, TestCarryPreset, crate::Test::Build::Extension::Carries
 		.iter(), |Row| format!("TestCarry@{}", Row.Source), |Row| *Row);
 
 /// One upstream extension test runner closure file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[cfg(feature = "TestStage")]
 pub struct TestRunnerKind;
 
+#[cfg(feature = "TestStage")]
 impl Kind for TestRunnerKind {
 	type Body = &'static str;
 	type Status = NoticeStatus::Enum;
@@ -1012,7 +1033,8 @@ impl Kind for TestRunnerKind {
 	}
 }
 
-/// Wrap every upstream extension test runner closure file as an `Container<TestRunnerKind>`.
+// Wrap every upstream extension test runner closure file as an `Container<TestRunnerKind>`.
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Projection!(pub TestRunner_Containers, TestRunnerKind, TestRunnerPreset, crate::Test::Build::Extension::Runner
 		.iter(), |File| format!("TestRunner@{File}"), |File| *File);
 
@@ -1054,9 +1076,9 @@ impl Kind for ExcludeFamilyKind {
 	}
 }
 
-/// Wrap every declared exclusion family as an `Container<ExcludeFamilyKind>`.
+// Wrap every declared exclusion family as an `Container<ExcludeFamilyKind>`.
 crate::Define_Rest_Projection!(pub ExcludeFamily_Containers, ExcludeFamilyKind, ExcludeFamilyPreset, crate::Exclude::Family::Fn()
-		.into_iter(), |Row| format!("ExcludeFamily@{}", Row.Identity), |Row| Row);
+		.into_iter(), |Row: crate::Exclude::Exclusion::ExcludeExclusion| format!("ExcludeFamily@{}", Row.Identity), |Row| Row);
 
 crate::Define_Rest_Preset!(ModulePrunePreset, "Packaging", "All", "Rest.Modules.Prune");
 crate::Define_Rest_Preset!(ModulePlatformPreset, "Packaging", "All", "Rest.Modules.Platforms");
@@ -1069,13 +1091,21 @@ crate::Define_Rest_Preset!(ExtensionEntrySourcePreset, "Extension", "All", "Rest
 crate::Define_Rest_Preset!(ProductReplacementPreset, "Product", "All", "Rest.Rewrite.Shapes.Product.Replacements");
 crate::Define_Rest_Preset!(ServerServicePreset, "Server", "All", "Rest.Server.Product.Services");
 crate::Define_Rest_Preset!(ServerExcludePreset, "Server", "All", "Rest.Server.Gate.Exclude");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestHarnessFilePreset, "TestHarness", "Test", "Rest.Test.Stage.Harness");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestFixturePreset, "TestFixture", "Test", "Rest.Test.Stage.Runtime");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestPackagePreset, "TestPackage", "Test", "Rest.Test.Stage.Runtime");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestExtensionPackagePreset, "TestExtensionPackage", "Test", "Rest.Test.Stage.Runtime");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestCompilePreset, "TestCompile", "Test", "Rest.Test.Build.Extension");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestSuitePreset, "TestSuite", "Test", "Rest.Test.Build.Extension");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestCarryPreset, "TestCarry", "Test", "Rest.Test.Build.Extension");
+#[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestRunnerPreset, "TestRunner", "Test", "Rest.Test.Build.Extension");
 crate::Define_Rest_Preset!(ExcludeFamilyPreset, "Exclude", "All", "Rest.Exclude.Family");
 
@@ -1107,13 +1137,21 @@ mod Tests {
 		Assert_Valid(super::ServerService_Containers());
 		Assert_Valid(super::ServerExclude_Containers());
 		Assert_Valid(super::ExcludeFamily_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestHarnessFile_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestFixture_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestPackage_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestExtensionPackage_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestCompile_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestSuite_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestCarry_Containers());
+		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestRunner_Containers());
 		Assert_Valid(super::PayloadDisabled_Containers());
 		Assert_Valid(super::RewriteOwnedModule_Containers());
@@ -1235,14 +1273,22 @@ mod Tests {
 	crate::Define_Rest_Law_Test!(Law_Policy_ServerExclude, super::ServerExclude_Containers, super::ServerExcludeKind);
 	crate::Define_Rest_Law_Test!(Law_Policy_PayloadDisabled, super::PayloadDisabled_Containers, super::PayloadDisabledKind);
 	crate::Define_Rest_Law_Test!(Law_Policy_RewriteOwnedModule, super::RewriteOwnedModule_Containers, super::RewriteOwnedModuleKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestHarnessFile, super::TestHarnessFile_Containers, super::TestHarnessFileKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestFixture, super::TestFixture_Containers, super::TestFixtureKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestPackage, super::TestPackage_Containers, super::TestPackageKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestExtensionPackage, super::TestExtensionPackage_Containers, super::TestPackageKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestCompile, super::TestCompile_Containers, super::TestCompileKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestSuite, super::TestSuite_Containers, super::TestSuiteKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestCarry, super::TestCarry_Containers, super::TestCarryKind);
-	crate::Define_Rest_Law_Test!(Law_Policy_TestRunner, super::TestRunner_Containers, super::TestRunnerKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestHarnessFile, super::TestHarnessFile_Containers, super::TestHarnessFileKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestFixture, super::TestFixture_Containers, super::TestFixtureKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestPackage, super::TestPackage_Containers, super::TestPackageKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestExtensionPackage, super::TestExtensionPackage_Containers, super::TestPackageKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestCompile, super::TestCompile_Containers, super::TestCompileKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestSuite, super::TestSuite_Containers, super::TestSuiteKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestCarry, super::TestCarry_Containers, super::TestCarryKind);
+	#[cfg(feature = "TestStage")]
+crate::Define_Rest_Law_Test!(Law_Policy_TestRunner, super::TestRunner_Containers, super::TestRunnerKind);
 	crate::Define_Rest_Law_Test!(Law_Policy_ExcludeFamily, super::ExcludeFamily_Containers, super::ExcludeFamilyKind);
 
 	#[test]

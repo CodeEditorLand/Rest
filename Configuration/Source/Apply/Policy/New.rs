@@ -4,25 +4,25 @@ impl<'a> Policy<'a> {
 	/// No product policy: the additive set only, no contracts.
 	pub fn Empty() -> Self {
 		Self {
-			Bundled:false,
+			Bundled: false,
 
-			Configure:&[],
+			Configure: &[],
 
-			Contracts:&[],
+			Contracts: &[],
 
-			Defines:&[],
+			Defines: &[],
 
-			Disable:&[],
+			Disable: &[],
 
-			Drag:None,
+			Drag: None,
 
-			Sequential:&[],
+			Sequential: &[],
 
-			Services:&[],
+			Services: &[],
 
-			Skip:false,
+			Skip: false,
 
-			SkipUI:false,
+			SkipUI: false,
 		}
 	}
 }

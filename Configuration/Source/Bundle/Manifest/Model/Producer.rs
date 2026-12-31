@@ -15,10 +15,10 @@
 #[serde(rename_all = "camelCase")]
 pub struct ModelProducer {
 	/// The producer's name.
-	pub Name:String,
+	pub Name: String,
 
 	/// The producer's semantic version (`PRODUCER_VERSION`).
-	pub Version:String,
+	pub Version: String,
 }
 
 use serde::{Deserialize, Serialize};

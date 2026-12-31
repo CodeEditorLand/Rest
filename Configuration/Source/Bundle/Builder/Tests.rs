@@ -4,9 +4,9 @@ use super::BundleBuilder;
 use crate::Configuration;
 
 /// One builder with the default bundle options and the given output directory.
-fn Builder(OutputDir:&str) -> BundleBuilder {
+fn Builder(OutputDir: &str) -> BundleBuilder {
 	BundleBuilder::Fn(Configuration::Stage::Bundle::StageBundleRow {
-		OutputDir:OutputDir.to_string(),
+		OutputDir: OutputDir.to_string(),
 
 		..Default::default()
 	})

@@ -26,30 +26,30 @@
 /// One chunk of the concatenated bundle and where its generated lines landed.
 pub(super) struct Chunk {
 	/// The raw map JSON `Compiler` produced for this chunk, when any.
-	pub(super) Map:Option<String>,
+	pub(super) Map: Option<String>,
 
 	/// For each original generated line, the final generated line it occupies,
 	/// or `None` when `Shake` dropped that line.
-	pub(super) Lines:Vec<Option<usize>>,
+	pub(super) Lines: Vec<Option<usize>>,
 
 	/// The final generated line the chunk starts on when it is not shaken.
-	pub(super) Offset:usize,
+	pub(super) Offset: usize,
 
 	/// Whether `Shake` removed lines from this chunk.
-	pub(super) Shaken:bool,
+	pub(super) Shaken: bool,
 }
 
 /// Combine the per-chunk maps into one map for `File`.
-pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
+pub(super) fn Fn(Chunks: &[Chunk], File: &str) -> Option<String> {
 	let mut Any = false;
 
-	let mut Names:Vec<Cow<'static, str>> = Vec::new();
+	let mut Names: Vec<Cow<'static, str>> = Vec::new();
 
-	let mut Sources:Vec<Option<Cow<'static, str>>> = Vec::new();
+	let mut Sources: Vec<Option<Cow<'static, str>>> = Vec::new();
 
-	let mut Contents:Vec<Option<Cow<'static, str>>> = Vec::new();
+	let mut Contents: Vec<Option<Cow<'static, str>>> = Vec::new();
 
-	let mut Tokens:Vec<Token> = Vec::new();
+	let mut Tokens: Vec<Token> = Vec::new();
 
 	for Chunk in Chunks {
 		let Some(Raw) = Chunk.Map.as_deref() else {
@@ -62,15 +62,15 @@ pub(super) fn Fn(Chunks:&[Chunk], File:&str) -> Option<String> {
 			continue;
 		};
 
-		let Map_Sources:Vec<Option<&str>> = Map.get_sources().collect();
+		let Map_Sources: Vec<Option<&str>> = Map.get_sources().collect();
 
 		if Map_Sources.iter().any(Option::is_none) {
 			continue;
 		}
 
-		let Map_Names:Vec<&str> = Map.get_names().collect();
+		let Map_Names: Vec<&str> = Map.get_names().collect();
 
-		let Map_Contents:Vec<Option<&str>> =
+		let Map_Contents: Vec<Option<&str>> =
 			Map.get_source_contents().collect();
 
 		let Root = Map.get_source_root().unwrap_or("");

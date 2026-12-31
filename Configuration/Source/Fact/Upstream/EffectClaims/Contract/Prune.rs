@@ -49,7 +49,7 @@ pub fn Append(
 	for Arm in Arms {
 		if !Claims
 			.iter()
-			.any(|(Method, Kind)| *Kind == "Exact" && *Method == Arm)
+			.any(|(Method, Kind)| *Kind == "Exact" && *Method == *Arm)
 		{
 			Claims.push((Arm.clone(), "Exact"));
 		}

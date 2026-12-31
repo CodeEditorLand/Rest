@@ -11,7 +11,7 @@
 
 impl BundleBuilder {
 	/// Add an entry point.
-	pub fn Add(&mut self, Entry:Entry::BundleEntryRow) {
+	pub fn Add(&mut self, Entry: Entry::BundleEntryRow) {
 		match Entry.IsEntry && !self.Config.Entries.contains(&Entry.Source) {
 			true => {
 				self.Config.Entries.push(Entry.Source.clone());

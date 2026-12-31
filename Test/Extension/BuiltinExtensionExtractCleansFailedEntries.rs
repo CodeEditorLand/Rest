@@ -118,13 +118,13 @@ pub async fn Fn() {
 	std::fs::create_dir_all(&Cache).expect("cache directory");
 
 	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
-		Name:"ms-vscode.js-debug".to_string(),
+		Name: "ms-vscode.js-debug".to_string(),
 
-		Version:"1.151.0".to_string(),
+		Version: "1.151.0".to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(&Traversal),
+		SHA256: Hosted::Digest::Bytes::Fn(&Traversal),
 
-		Metadata:None,
+		Metadata: None,
 	};
 
 	std::fs::write(Cache.join("ms-vscode.js-debug-1.151.0.vsix"), &Traversal)
@@ -133,17 +133,17 @@ pub async fn Fn() {
 	let ExtensionsRoot = Root.join("extensions");
 
 	let Request = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:vec![Pin],
+		Pins: vec![Pin],
 
-		Gallery:None,
+		Gallery: None,
 
-		CacheDirectories:vec![Cache],
+		CacheDirectories: vec![Cache],
 
-		Offline:true,
+		Offline: true,
 
-		Require:true,
+		Require: true,
 	};
 
 	let Error = LibraryRest::Extension::Builtin::Fn::Stage_With(&Request)
@@ -157,7 +157,7 @@ pub async fn Fn() {
 
 	assert!(!ExtensionsRoot.join("ms-vscode.js-debug").exists());
 
-	let Residue:Vec<_> = std::fs::read_dir(&ExtensionsRoot)
+	let Residue: Vec<_> = std::fs::read_dir(&ExtensionsRoot)
 		.expect("extensions root")
 		.flatten()
 		.collect();
@@ -170,7 +170,7 @@ pub async fn Fn() {
 	Assert_No_Temporary(&Root);
 }
 
-fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
+fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 
 	let Options = zip::write::SimpleFileOptions::default();
@@ -184,7 +184,7 @@ fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
 	Writer.finish().expect("finish archive").into_inner()
 }
 
-fn Assert_No_Temporary(Directory:&std::path::Path) {
+fn Assert_No_Temporary(Directory: &std::path::Path) {
 	for File in Hosted::Walk::Files::Fn(Directory, None) {
 		let Name = File
 			.file_name()

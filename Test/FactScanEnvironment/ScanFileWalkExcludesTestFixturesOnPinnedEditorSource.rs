@@ -7,7 +7,7 @@ pub fn Fn() {
 
 	let Found = LibraryRest::Fact::Scan::File::Fn::Fn(&Root);
 
-	let Names:Vec<&str> =
+	let Names: Vec<&str> =
 		Found.iter().map(|(_, Relative)| Relative.as_str()).collect();
 
 	assert!(
@@ -17,7 +17,7 @@ pub fn Fn() {
 	);
 
 	for Relative in Names {
-		let Segments:Vec<&str> = Relative.split('/').collect();
+		let Segments: Vec<&str> = Relative.split('/').collect();
 
 		assert!(
 			!Segments

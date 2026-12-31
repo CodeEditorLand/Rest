@@ -33,9 +33,9 @@
 ///
 /// Returns an error when the source cannot be read or compiled.
 pub async fn Fn(
-	Entry:&str,
+	Entry: &str,
 
-	Output:Option<&str>,
+	Output: Option<&str>,
 ) -> Result<BBTreeMap<u64, (String, String)>, Box<dyn std::error::Error>> {
 	let Source = Path::new(Entry);
 
@@ -96,7 +96,7 @@ pub async fn Fn(
 		.Compile(Entry, Text.to_string(), &Destination)
 		.map_err(|Cause| std::io::Error::other(format!("{Cause}")))?;
 
-	let mut Built:BBTreeMap<u64, (String, String)> = BBTreeMap::new();
+	let mut Built: BBTreeMap<u64, (String, String)> = BBTreeMap::new();
 
 	let _ = Built.insert(
 		Hosted::Digest::Fnv64::Value::Fn(Entry.as_bytes()),

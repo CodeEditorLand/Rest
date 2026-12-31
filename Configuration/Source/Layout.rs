@@ -27,17 +27,17 @@ pub mod Land;
 /// The path facts one run rests on.
 pub struct RestLayoutRow {
 	/// The tree the run reads: upstream's editor checkout.
-	pub Dependency:&'static str,
+	pub Dependency: &'static str,
 
 	/// The tree the run writes: the product it hands on.
-	pub Target:&'static str,
+	pub Target: &'static str,
 
 	/// The directory a tree keeps its TypeScript in.
-	pub Source:&'static str,
+	pub Source: &'static str,
 
 	/// The directory a tree keeps its compiled modules in.
-	pub Out:&'static str,
+	pub Out: &'static str,
 
 	/// The directory an extension tree keeps its members in.
-	pub Extension:&'static str,
+	pub Extension: &'static str,
 }

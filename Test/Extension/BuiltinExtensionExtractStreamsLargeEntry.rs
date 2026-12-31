@@ -7,9 +7,9 @@ pub fn Fn() {
 
 	let Destination = Temp.path().join("extracted");
 
-	const LARGE_LENGTH:usize = 16 * 1024 * 1024;
+	const LARGE_LENGTH: usize = 16 * 1024 * 1024;
 
-	const CHUNK_LENGTH:usize = 64 * 1024;
+	const CHUNK_LENGTH: usize = 64 * 1024;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 
@@ -54,7 +54,7 @@ pub fn Fn() {
 
 	assert_eq!(Count, 2);
 
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Destination.join("package.json"))
 			.expect("package manifest"),
 	)

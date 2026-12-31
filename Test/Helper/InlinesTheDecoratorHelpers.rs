@@ -14,12 +14,15 @@ pub fn Fn() {
 	std::fs::create_dir_all(Output.parent().expect("the output has a parent"))
 		.expect("the output directory is created");
 
-	let Compile = |Destination:&Path| {
-		Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow::default())
-			.Compile("Service.ts", Text.clone(), Destination)
-			.expect("the decorated module compiles");
+	let Compile = |Destination: &Path| {
+		Compiler::RestCompiler::Fn(
+			Configuration::Request::Compiler::RequestCompilerRow::default(),
+		)
+		.Compile("Service.ts", Text.clone(), Destination)
+		.expect("the decorated module compiles");
 
-		std::fs::read_to_string(Destination).expect("the emitted module is readable")
+		std::fs::read_to_string(Destination)
+			.expect("the emitted module is readable")
 	};
 
 	let Code = Compile(&Output);

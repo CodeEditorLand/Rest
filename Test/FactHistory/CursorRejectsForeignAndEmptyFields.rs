@@ -3,11 +3,11 @@
 #[test]
 pub fn Fn() {
 	let Valid = Cursor {
-		Blob:"b".repeat(64),
+		Blob: "b".repeat(64),
 
-		Date:"2026-01-01T00:00:00+00:00".to_string(),
+		Date: "2026-01-01T00:00:00+00:00".to_string(),
 
-		Rev:"a".repeat(40),
+		Rev: "a".repeat(40),
 	};
 
 	assert!(Valid.Validate().is_ok(), "a populated cursor is valid");
@@ -28,7 +28,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Decoded,
-		Cursor { Blob:"b".into(), Date:"d".into(), Rev:"r".into() }
+		Cursor { Blob: "b".into(), Date: "d".into(), Rev: "r".into() }
 	);
 
 	assert!(
@@ -45,17 +45,17 @@ pub fn Fn() {
 	);
 
 	let Empty_Blob =
-		Cursor { Blob:String::new(), Date:"d".into(), Rev:"r".into() };
+		Cursor { Blob: String::new(), Date: "d".into(), Rev: "r".into() };
 
 	assert!(Empty_Blob.Validate().is_err(), "an empty Blob is refused");
 
 	let Empty_Date =
-		Cursor { Blob:"b".into(), Date:String::new(), Rev:"r".into() };
+		Cursor { Blob: "b".into(), Date: String::new(), Rev: "r".into() };
 
 	assert!(Empty_Date.Validate().is_err(), "an empty Date is refused");
 
 	let Empty_Rev =
-		Cursor { Blob:"b".into(), Date:"d".into(), Rev:String::new() };
+		Cursor { Blob: "b".into(), Date: "d".into(), Rev: String::new() };
 
 	assert!(Empty_Rev.Validate().is_err(), "an empty Rev is refused");
 }

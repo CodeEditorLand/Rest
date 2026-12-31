@@ -13,7 +13,7 @@
 /// (`Rewrite::Shapes::Product::Gallery_Program::Render`), or when the
 /// generated program cannot be written.
 pub(super) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let At = std::path::Path::new("../Sky/Public/product.json");
 
@@ -21,7 +21,7 @@ pub(super) fn Fn(
 
 	let Text = std::fs::read_to_string(At)?;
 
-	let Product:serde_json::Value = serde_json::from_str(&Text)?;
+	let Product: serde_json::Value = serde_json::from_str(&Text)?;
 
 	let Program = crate::Gallery_Program::Render(&Product)?;
 

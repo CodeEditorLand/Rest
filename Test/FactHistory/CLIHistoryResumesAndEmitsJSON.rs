@@ -12,7 +12,7 @@ pub fn Fn() {
 
 	let Cursor = Scratch.path().join("app.cursor.json");
 
-	let Run = |Extra:&[&str]| -> std::process::Output {
+	let Run = |Extra: &[&str]| -> std::process::Output {
 		let Output = std::process::Command::new(Binary)
 			.args([
 				"History",
@@ -74,7 +74,7 @@ pub fn Fn() {
 
 	let JSON = Run(&["--JSON"]);
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_slice(&JSON.stdout).expect("the JSON output parses");
 
 	assert!(

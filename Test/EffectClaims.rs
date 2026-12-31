@@ -24,17 +24,17 @@
 //! - `MUST` resolve domain-prefix aliases (`authentication` vs `auth`,
 //!   `command` vs `commands`, `filesystem` vs `file`, `task` vs `tasks`,
 //!   `workspace` vs `workspaces`) from the channel wire vocabulary without a
-//!   hand alias table; unrelated prefixes and suffix mismatches stay
-//!   `Known == false`.
+//!   hand alias table; unrelated prefixes and suffix mismatches stay `Known ==
+//!   false`.
 //! - `MUST` keep a delegated domain's claims (including `Grove`'s `Prefix`)
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
 //!   family constructors), and pin the switched exact domains.
-//! - `MUST` append every current `CreateEffect` literal arm that is not
-//!   already an `Exact` claim as `Exact` through `Prune::Append`, so a warm
-//!   store (previous `Store::Upstream::EffectClaim` rows) gains newly added
-//!   arms such as the Webview custom-editor backup/outline/navigation arms
-//!   while retired exact claims are pruned and Prefix/Gate rows are kept.
+//! - `MUST` append every current `CreateEffect` literal arm that is not already
+//!   an `Exact` claim as `Exact` through `Prune::Append`, so a warm store
+//!   (previous `Store::Upstream::EffectClaim` rows) gains newly added arms such
+//!   as the Webview custom-editor backup/outline/navigation arms while retired
+//!   exact claims are pruned and Prefix/Gate rows are kept.
 //! - `MUST` reflect the generated 413 claim rows, with 409 `Exact` rows and 46
 //!   `MainThread` rows (44 language-feature support arms plus
 //!   `cancelExtensionTestRun` and `startAISettingsSearch`).

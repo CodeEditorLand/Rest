@@ -18,7 +18,7 @@
 //! - A differing destination is overwritten regardless of `Force`.
 
 /// Write an inline body to the destination.
-pub fn Fn(Each:&Candidate) -> Outcome {
+pub fn Fn(Each: &Candidate) -> Outcome {
 	let Body = &Each.From[DataPrefix::Const.len()..];
 
 	let Destination = std::path::Path::new(&Each.To);

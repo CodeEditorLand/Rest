@@ -17,7 +17,9 @@ impl BundleModeEnum {
 		match self {
 			BundleModeEnum::SingleFile => false,
 
-			BundleModeEnum::Bundle | BundleModeEnum::Watch | BundleModeEnum::Rolldown => true,
+			BundleModeEnum::Bundle
+			| BundleModeEnum::Watch
+			| BundleModeEnum::Rolldown => true,
 		}
 	}
 }

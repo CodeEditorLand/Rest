@@ -9,10 +9,10 @@
 //! - `Session::Of(File, Out, Format, Source) -> Option<Session>`: with the gate
 //!   on, resolve the process context and key one compile by the normalized
 //!   output path, the generator identity (format version, `Compile.rs` source
-//!   digest, best-effort `Cargo.lock` and `Syntactic` TypeScript source digests;
-//!   never the crate/binary package version), the effective module format, the
-//!   source path/extension and the exact source bytes. `None` when the gate is
-//!   off, `OUT_DIR` is absent or the output path cannot be keyed.
+//!   digest, best-effort `Cargo.lock` and `Syntactic` TypeScript source
+//!   digests; never the crate/binary package version), the effective module
+//!   format, the source path/extension and the exact source bytes. `None` when
+//!   the gate is off, `OUT_DIR` is absent or the output path cannot be keyed.
 //! - `Session::Begin() -> Decision`: read the typed `Hosted::Cache::Manager`
 //!   entry for this output (`rest-build` namespace); when the entry records
 //!   this input digest and the existing output file's SHA-256 equals the
@@ -57,9 +57,9 @@
 //!   `LAND_REACTOR_REST_CACHE_MAX_ENTRIES` (default 4096), evicts rows beyond
 //!   `LAND_REACTOR_REST_CACHE_MAX_BYTES` (default 512 MiB of referenced object
 //!   files, oldest-used first, ties by logical path) through guarded
-//!   `Manager::Evict`, removes orphan canonical objects and stale temp files once
-//!   older than the temp grace, and updates the shared metadata summary. `0`
-//!   disables the matching entry/age/size cap; the just-recorded row is
+//!   `Manager::Evict`, removes orphan canonical objects and stale temp files
+//!   once older than the temp grace, and updates the shared metadata summary.
+//!   `0` disables the matching entry/age/size cap; the just-recorded row is
 //!   protected from every eviction. Collection only edits manager entries, this
 //!   cache's own objects and temp files; it never deletes an output file.
 //! - `MUST` serialize collection and last-used refreshes with the shared
@@ -80,10 +80,10 @@
 //!   its output was missing or altered) and `Pruned` (`Evicted` rows plus
 //!   `Temps` and orphan `Objects` removed) live in the shared
 //!   `Hosted::Cache::Metrics` owner and are readable through
-//!   `Counters::Snapshot`. `LAND_REACTOR_REST_CACHE_TRACE=1`
-//!   prints one `[land-reactor-build] rest-build-cache ...` line per decision
-//!   and per non-empty collection to stderr; `Report()` prints one summary line
-//!   when the gate is on.
+//!   `Counters::Snapshot`. `LAND_REACTOR_REST_CACHE_TRACE=1` prints one
+//!   `[land-reactor-build] rest-build-cache ...` line per decision and per
+//!   non-empty collection to stderr; `Report()` prints one summary line when
+//!   the gate is on.
 //!
 //! ## Limits
 //!
@@ -114,11 +114,10 @@
 //!   (`land.cache-entry/1` envelope with producer `FORMAT`, source the input
 //!   digest and typed payload `{ Input, Output }`); `objects/<digest>` stores
 //!   verified output bytes or a caller-owned tree archive through the shared
-//!   `Hosted::Cache::Object` owner;
-//!   `<dir>/.land-cache.lock` is the manager lock and `.land-cache-*` is the
-//!   temp prefix. The retired `manifest.tsv` and `.land-rest-cache.lock` are
-//!   inert unknown files. Unknown files in the cache directory and objects
-//!   directory are left untouched.
+//!   `Hosted::Cache::Object` owner; `<dir>/.land-cache.lock` is the manager
+//!   lock and `.land-cache-*` is the temp prefix. The retired `manifest.tsv`
+//!   and `.land-rest-cache.lock` are inert unknown files. Unknown files in the
+//!   cache directory and objects directory are left untouched.
 //! - The generator fingerprint is best effort: `Compile.rs` content and format
 //!   tags are always included (never the crate/binary package version);
 //!   `Cargo.lock` and the `Substrate/Syntactic/Source/TypeScript` tree are
@@ -133,27 +132,26 @@
 
 /// Record/key format version (also the manager producer identity). Bump it
 /// when the key or record semantics change.
-const FORMAT:&str = "land-rest-build-cache/1";
+const FORMAT: &str = "land-rest-build-cache/1";
 
 /// Compile pipeline version tag; bump alongside `Compile.rs` changes that the
 /// embedded source digest does not cover.
-const GENERATOR:&str = "rest-build-compile/1";
+const GENERATOR: &str = "rest-build-compile/1";
 
 /// Content-addressed object directory inside the cache directory.
-const OBJECTS:&str = Hosted::Cache::Object::Directory;
+const OBJECTS: &str = Hosted::Cache::Object::Directory;
 
 /// Cache namespace of single-output compile records in the shared manager.
-const NAMESPACE:&str = "rest-build";
+const NAMESPACE: &str = "rest-build";
 
 /// Cache namespace of Rolldown bundle records in the shared manager.
-pub(crate) const BUNDLE_NAMESPACE:&str = "rest-bundle";
+pub(crate) const BUNDLE_NAMESPACE: &str = "rest-bundle";
 
 /// Prefix of sibling temp files written by this cache (objects and cached
 /// output writes); the shared manager sweeps the same prefix below its root.
-const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
+const TEMP_PREFIX: &str = Hosted::Cache::Manager::Temp_Prefix;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Hosted::Cache::Limits;
 
 /// Whether the reactor build cache is enabled for this process.
@@ -161,8 +159,7 @@ pub(crate) fn Enabled() -> bool { Hosted::Cache::Enabled::Fn() }
 
 /// Print one rest-build-cache decision or collection summary when tracing is
 /// on.
-pub(crate) fn Trace(Context:&Context, What:&str) {
-
+pub(crate) fn Trace(Context: &Context, What: &str) {
 	if Context.Limits.Trace {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] rest-build-cache {What}"
@@ -174,27 +171,25 @@ pub(crate) fn Trace(Context:&Context, What:&str) {
 /// counters are shared.
 #[derive(Clone)]
 pub(crate) struct Context {
-
 	/// Cache directory holding manager `entries/`, `objects/` and the lock.
-	Dir:PathBuf,
+	Dir: PathBuf,
 
 	/// Build-script output root (`OUT_DIR`): manifest keys are relative to it
 	/// and rows are checked against outputs beneath it.
-	Target:PathBuf,
+	Target: PathBuf,
 
 	/// Lock wait and cache-growth limits for this context.
-	Limits:Limits,
+	Limits: Limits,
 
 	/// Hit/miss/repair/prune counters shared by every compile in this context.
-	Counters:Arc<Counters>,
+	Counters: Arc<Counters>,
 }
 
 impl Context {
-
 	/// Resolve the process cache context; `None` when the gate is off or the
 	/// build-script environment (`OUT_DIR`) is absent.
 	pub(crate) fn Global() -> Option<Context> {
-		static GLOBAL:OnceLock<Option<Context>> = OnceLock::new();
+		static GLOBAL: OnceLock<Option<Context>> = OnceLock::new();
 
 		GLOBAL.get_or_init(Context::Resolve).clone()
 	}
@@ -212,22 +207,22 @@ impl Context {
 		let Target = PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?);
 
 		Some(Self {
-			Dir:Self::Dir_Of(&Workspace),
+			Dir: Self::Dir_Of(&Workspace),
 
 			Target,
 
-			Limits:Hosted::Cache::Layout::Limits(
+			Limits: Hosted::Cache::Layout::Limits(
 				Hosted::Cache::Layout::Kind::Rest_Build,
 			),
 
-			Counters:Hosted::Cache::Metrics::Shared_Arc(),
+			Counters: Hosted::Cache::Metrics::Shared_Arc(),
 		})
 	}
 
 	/// Resolve a context for a caller that owns its output root (extension
 	/// compilation) instead of the build script's `OUT_DIR`; `None` when the
 	/// gate is off.
-	pub(crate) fn For_Target(Target:&Path) -> Option<Context> {
+	pub(crate) fn For_Target(Target: &Path) -> Option<Context> {
 		if !Enabled() {
 			return None;
 		}
@@ -237,22 +232,22 @@ impl Context {
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		Some(Self {
-			Dir:Self::Dir_Of(&Workspace),
+			Dir: Self::Dir_Of(&Workspace),
 
-			Target:Target.to_path_buf(),
+			Target: Target.to_path_buf(),
 
-			Limits:Hosted::Cache::Layout::Limits(
+			Limits: Hosted::Cache::Layout::Limits(
 				Hosted::Cache::Layout::Kind::Rest_Build,
 			),
 
-			Counters:Hosted::Cache::Metrics::Shared_Arc(),
+			Counters: Hosted::Cache::Metrics::Shared_Arc(),
 		})
 	}
 
 	/// The cache directory for one workspace through the shared layout owner:
-	/// `LAND_REACTOR_REST_CACHE` (absolute, or relative to the workspace) or the
-	/// shared `<Hosted::Cache::Shared::Root>/rest-build-cache`.
-	fn Dir_Of(Workspace:&Path) -> PathBuf {
+	/// `LAND_REACTOR_REST_CACHE` (absolute, or relative to the workspace) or
+	/// the shared `<Hosted::Cache::Shared::Root>/rest-build-cache`.
+	fn Dir_Of(Workspace: &Path) -> PathBuf {
 		Hosted::Cache::Layout::Resolve(
 			Workspace,
 			Hosted::Cache::Layout::Kind::Rest_Build,
@@ -263,27 +258,27 @@ impl Context {
 	pub(crate) fn Stats(&self) -> Stats { self.Counters.Snapshot() }
 
 	/// Explicit context for tests and callers that own the directories.
-	pub(crate) fn Explicit(Dir:&Path, Target:&Path) -> Self {
+	pub(crate) fn Explicit(Dir: &Path, Target: &Path) -> Self {
 		Self {
-			Dir:Dir.to_path_buf(),
+			Dir: Dir.to_path_buf(),
 
-			Target:Target.to_path_buf(),
+			Target: Target.to_path_buf(),
 
-			Limits:Limits::default(),
+			Limits: Limits::default(),
 
-			Counters:Arc::new(Counters::default()),
+			Counters: Arc::new(Counters::default()),
 		}
 	}
 }
 
-/// The shared process-local decision counters (see `Hosted::Cache::Metrics`).
+/// The shared process-local decision counters (see
+/// `Hosted::Cache::Metrics`).
 use Hosted::Cache::Metrics::{Counters, Snapshot as Stats};
 
 /// Print one process summary line to stderr when the gate is on. Uses the
 /// process counters directly so a runtime caller without `OUT_DIR` (extension
 /// compilation) still reports.
 pub(crate) fn Report() {
-
 	if !Enabled() {
 		return;
 	}
@@ -294,17 +289,11 @@ pub(crate) fn Report() {
 		"[land-reactor-build] rest-build-cache hits={} misses={} repairs={} \
 		 pruned={} (evicted={} temps={} objects={})",
 		Totals.Hits,
-
 		Totals.Misses,
-
 		Totals.Repairs,
-
 		Totals.Pruned,
-
 		Totals.Evicted,
-
 		Totals.Temps,
-
 		Totals.Objects,
 	);
 }
@@ -313,29 +302,27 @@ pub(crate) fn Report() {
 /// the digest of every input factor.
 #[derive(Clone)]
 struct Key {
-
 	/// Manager namespace: `rest-build` for one output, or the tree namespace.
-	Namespace:String,
+	Namespace: String,
 
 	/// Logical record name: output path relative to `OUT_DIR` (or absolute
 	/// outside it) for one output, or the tree path relative to `Target`.
-	Name:String,
+	Name: String,
 
 	/// Display path used by traces: `Name`, or `<Namespace>/<Name>` for trees.
-	Path:String,
+	Path: String,
 
 	/// Digest of generator identity, module format, source path and bytes.
-	Input:String,
+	Input: String,
 }
 
 /// Typed manager payload of one record: the input digest that produced
 /// `Output` at this record's name.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct Payload {
+	Input: String,
 
-	Input:String,
-
-	Output:String,
+	Output: String,
 }
 
 /// One record view for decisions and tests: the input digest that produced
@@ -343,18 +330,16 @@ struct Payload {
 /// the manager's `Updated` stamp).
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Entry {
+	Input: String,
 
-	Input:String,
+	Output: String,
 
-	Output:String,
-
-	Used:u64,
+	Used: u64,
 }
 
 /// What one `Session::Begin` decided before doing any compilation.
 #[derive(Debug)]
 pub(crate) enum Decision {
-
 	/// The row matches this input digest and the existing output verifies.
 	Hit,
 
@@ -370,26 +355,24 @@ pub(crate) enum Decision {
 /// One cached compile: the process context, the key of this source and the
 /// output path it writes.
 pub(crate) struct Session {
+	Context: Context,
 
-	Context:Context,
+	Key: Key,
 
-	Key:Key,
-
-	Out:PathBuf,
+	Out: PathBuf,
 }
 
 impl Session {
-
 	/// Open the cache session for one build-script compile; `None` when the
 	/// gate is off or the compile cannot be keyed.
 	pub(crate) fn Of(
-		File:&Path,
+		File: &Path,
 
-		Out:&Path,
+		Out: &Path,
 
-		Format:Option<&str>,
+		Format: Option<&str>,
 
-		Source:&[u8],
+		Source: &[u8],
 	) -> Option<Self> {
 		let Context = Context::Global()?;
 
@@ -398,19 +381,19 @@ impl Session {
 
 	/// `Of` against an explicit context; the testable core without env reads.
 	pub(crate) fn With(
-		Context:&Context,
+		Context: &Context,
 
-		File:&Path,
+		File: &Path,
 
-		Out:&Path,
+		Out: &Path,
 
-		Format:Option<&str>,
+		Format: Option<&str>,
 
-		Source:&[u8],
+		Source: &[u8],
 	) -> Option<Self> {
 		let Key = Key_Of(Context, Source, File, Out, Format)?;
 
-		Some(Self { Context:Context.clone(), Key, Out:Out.to_path_buf() })
+		Some(Self { Context: Context.clone(), Key, Out: Out.to_path_buf() })
 	}
 
 	/// Decide hit, restore or compile for this session's key and output.
@@ -419,14 +402,14 @@ impl Session {
 	}
 
 	/// Write verified object bytes to the output path atomically.
-	pub(crate) fn Restore(&self, Bytes:&[u8]) -> std::io::Result<()> {
+	pub(crate) fn Restore(&self, Bytes: &[u8]) -> std::io::Result<()> {
 		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Bytes)
 			.map_err(std::io::Error::other)
 	}
 
 	/// Write the freshly compiled output atomically and record it in the
 	/// cache. Output write errors propagate; cache I/O errors never do.
-	pub(crate) fn Finish(&self, Code:&[u8]) -> std::io::Result<()> {
+	pub(crate) fn Finish(&self, Code: &[u8]) -> std::io::Result<()> {
 		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Code)
 			.map_err(std::io::Error::other)?;
 
@@ -441,24 +424,22 @@ impl Session {
 /// expected output list and the digest of the bytes currently on disk.
 #[derive(Clone)]
 pub(crate) struct Tree_Session {
+	Context: Context,
 
-	Context:Context,
-
-	Key:Key,
+	Key: Key,
 }
 
 impl Tree_Session {
-
 	/// Open a tree session under `<Namespace>/<Out relative to Target>`;
 	/// `None` when `Out` cannot be keyed or `Input` is not a SHA-256 digest.
 	pub(crate) fn Of(
-		Context:&Context,
+		Context: &Context,
 
-		Namespace:&str,
+		Namespace: &str,
 
-		Out:&Path,
+		Out: &Path,
 
-		Input:&str,
+		Input: &str,
 	) -> Option<Self> {
 		if !Hosted::Digest::Is_Canonical::Fn(Input) {
 			return None;
@@ -477,28 +458,28 @@ impl Tree_Session {
 		}
 
 		Some(Self {
-			Context:Context.clone(),
+			Context: Context.clone(),
 
-			Key:Key {
-				Namespace:Namespace.to_string(),
+			Key: Key {
+				Namespace: Namespace.to_string(),
 
-				Name:Relative,
+				Name: Relative,
 
 				Path,
 
-				Input:Input.to_string(),
+				Input: Input.to_string(),
 			},
 		})
 	}
 
 	/// Decide hit, restore or compile from this tree's key and the digest of
 	/// the expected outputs currently on disk (`None` when any is missing).
-	pub(crate) fn Begin(&self, Current:Option<&str>) -> Decision {
+	pub(crate) fn Begin(&self, Current: Option<&str>) -> Decision {
 		Begin_Tree(&self.Context, &self.Key, Current)
 	}
 
 	/// Record a verified tree archive (the caller already wrote its files).
-	pub(crate) fn Finish(&self, Archive:&[u8]) {
+	pub(crate) fn Finish(&self, Archive: &[u8]) {
 		Record(&self.Context, &self.Key, Archive);
 	}
 }
@@ -510,8 +491,7 @@ impl Tree_Session {
 /// keying on a partial tree. Never includes the crate/binary package version:
 /// the semantic tags and source digests carry the identity.
 fn Generator_Tag() -> Option<&'static str> {
-
-	static CACHED:OnceLock<Option<String>> = OnceLock::new();
+	static CACHED: OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -546,8 +526,7 @@ fn Generator_Tag() -> Option<&'static str> {
 
 /// Best-effort digest of `Substrate/Syntactic/Source/TypeScript` under
 /// `Workspace`; `-` when that tree is absent or empty.
-fn Syntactic_Tag(Workspace:&Path) -> Result<String, String> {
-
+fn Syntactic_Tag(Workspace: &Path) -> Result<String, String> {
 	let Root = Workspace
 		.join("Substrate")
 		.join("Syntactic")
@@ -558,7 +537,6 @@ fn Syntactic_Tag(Workspace:&Path) -> Result<String, String> {
 
 	if let Err(Why) =
 		Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
-
 	{
 		let Absent = std::fs::metadata(&Root)
 			.err()
@@ -600,17 +578,16 @@ fn Syntactic_Tag(Workspace:&Path) -> Result<String, String> {
 /// The key of one compile: the output's normalized key path and the digest of
 /// generator identity, effective module format, source path and source bytes.
 fn Key_Of(
-	Context:&Context,
+	Context: &Context,
 
-	Source:&[u8],
+	Source: &[u8],
 
-	File:&Path,
+	File: &Path,
 
-	Out:&Path,
+	Out: &Path,
 
-	Format:Option<&str>,
+	Format: Option<&str>,
 ) -> Option<Key> {
-
 	let Path = Key_Path(Out, &Context.Target)?;
 
 	// The effective module option `Compile::Fn` applies: only `esm` and `cjs`
@@ -650,20 +627,19 @@ fn Key_Of(
 	Material.extend_from_slice(Source);
 
 	Some(Key {
-		Namespace:NAMESPACE.to_string(),
+		Namespace: NAMESPACE.to_string(),
 
-		Name:Path.clone(),
+		Name: Path.clone(),
 
 		Path,
 
-		Input:Hash::Digest(&Material),
+		Input: Hash::Digest(&Material),
 	})
 }
 
 /// Normalize `Out` to a manifest key: relative to `Target` (forward slashes)
 /// when beneath it, otherwise the cleaned absolute path.
-fn Key_Path(Out:&Path, Target:&Path) -> Option<String> {
-
+fn Key_Path(Out: &Path, Target: &Path) -> Option<String> {
 	let Cleaned = Hosted::Cache::Clean::Fn(Out);
 
 	let Root = Hosted::Cache::Clean::Fn(Target);
@@ -678,15 +654,10 @@ fn Key_Path(Out:&Path, Target:&Path) -> Option<String> {
 	let Text = Hosted::Path::Slash::Fn(&Shown.to_string_lossy());
 
 	if Text.is_empty()
-
 		|| Text.contains('\t')
-
 		|| Text.contains('\n')
-
 		|| Text.contains('\r')
-
 		|| Text.contains('\0')
-
 	{
 		return None;
 	}
@@ -696,33 +667,28 @@ fn Key_Path(Out:&Path, Target:&Path) -> Option<String> {
 
 /// Resolve a manifest key path to the output file it describes under the
 /// context's `OUT_DIR`.
-fn Output_Path(Target:&Path, Path:&str) -> PathBuf {
-
+fn Output_Path(Target: &Path, Path: &str) -> PathBuf {
 	let Given = PathBuf::from(Path);
 
 	if Given.is_absolute() { Given } else { Target.join(Given) }
 }
 
 /// The object file for one output digest (the shared canonical object layout).
-fn Object_Path(Dir:&Path, Digest:&str) -> PathBuf {
-
+fn Object_Path(Dir: &Path, Digest: &str) -> PathBuf {
 	Dir.join(OBJECTS).join(Digest)
 }
 
 /// The shared manager over this context's cache directory and limits.
-fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
-
+fn Manager_For(Context: &Context) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		&Context.Dir,
-
 		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Context.Limits),
 	)
 }
 
 /// The manager key of one compile or tree record.
-fn Manager_Key(Key:&Key) -> Option<Hosted::Cache::Key::Key> {
-
+fn Manager_Key(Key: &Key) -> Option<Hosted::Cache::Key::Key> {
 	let Source = if Key.Namespace == BUNDLE_NAMESPACE {
 		FORMAT
 	} else {
@@ -734,8 +700,7 @@ fn Manager_Key(Key:&Key) -> Option<Hosted::Cache::Key::Key> {
 
 /// The logical record path of one envelope: `Name` in `rest-build`, or
 /// `<Namespace>/<Name>` for a tree record.
-fn Logical_Path(Namespace:&str, Name:&str) -> String {
-
+fn Logical_Path(Namespace: &str, Name: &str) -> String {
 	if Namespace == NAMESPACE {
 		Name.to_string()
 	} else {
@@ -746,44 +711,38 @@ fn Logical_Path(Namespace:&str, Name:&str) -> String {
 /// Decode one envelope's typed record and logical path; malformed payloads or
 /// non-canonical digests are ignored.
 fn Decode_Envelope(
-	Envelope:&Hosted::Cache::Entry::Entry,
+	Envelope: &Hosted::Cache::Entry::Entry,
 ) -> Option<(String, Entry)> {
-
 	if Envelope.Producer != FORMAT {
 		return None;
 	}
 
-	let Payload:Payload =
+	let Payload: Payload =
 		serde_json::from_value(Envelope.Payload.clone()).ok()?;
 
 	if !Hosted::Digest::Is_Canonical::Fn(&Payload.Input)
-
 		|| !Hosted::Digest::Is_Canonical::Fn(&Payload.Output)
-
 	{
 		return None;
 	}
 
 	Some((
 		Logical_Path(&Envelope.Namespace, &Envelope.Name),
-
 		Entry {
-			Input:Payload.Input,
+			Input: Payload.Input,
 
-			Output:Payload.Output,
+			Output: Payload.Output,
 
-			Used:Envelope.Updated,
+			Used: Envelope.Updated,
 		},
 	))
 }
 
 /// Read every valid record as a logical-path map (tests and inspection).
 #[cfg(test)]
-fn Read(Dir:&Path) -> BBTreeMap<String, Entry> {
-
+fn Read(Dir: &Path) -> BBTreeMap<String, Entry> {
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		Dir,
-
 		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Limits::default()),
 	);
@@ -801,28 +760,25 @@ fn Read(Dir:&Path) -> BBTreeMap<String, Entry> {
 
 /// SHA-256 digest of `Bytes` as 64 lower-case hex characters, for callers
 /// building content-addressed keys or tree archives.
-pub(crate) fn Digest(Bytes:&[u8]) -> String { Hash::Digest(Bytes) }
+pub(crate) fn Digest(Bytes: &[u8]) -> String { Hash::Digest(Bytes) }
 
 /// Write one file through the cache's sibling temp file and rename.
-pub(crate) fn Write_File(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-
+pub(crate) fn Write_File(At: &Path, Bytes: &[u8]) -> std::io::Result<()> {
 	Hosted::File::WriteAtomicBytes::Fn(At, Bytes).map_err(std::io::Error::other)
 }
 
 /// SHA-256 of an existing file's bytes; an I/O error is `Err`.
-fn Digest_File(At:&Path) -> std::io::Result<String> {
-
+fn Digest_File(At: &Path) -> std::io::Result<String> {
 	Ok(Hash::Digest(&std::fs::read(At)?))
 }
 
 /// Look up the valid record for `Key` through the shared manager; a missing,
 /// stale, corrupt or mismatched entry is `None`.
 fn Lookup(
-	Context:&Context,
+	Context: &Context,
 
-	Key:&Key,
+	Key: &Key,
 ) -> Option<(Entry, Hosted::Cache::Key::Key)> {
-
 	let Manager_Key = Manager_Key(Key)?;
 
 	let Manager = Manager_For(Context);
@@ -854,9 +810,8 @@ fn Lookup(
 
 /// Outcome of reading one bundle record from the shared manager.
 pub(crate) enum Bundle_Load {
-
 	/// The record exists and names the archive object for this identity.
-	Found { Output:String, Used:u64, Manager_Key:Hosted::Cache::Key::Key },
+	Found { Output: String, Used: u64, Manager_Key: Hosted::Cache::Key::Key },
 
 	/// No record exists for this identity.
 	Missing,
@@ -870,14 +825,12 @@ pub(crate) enum Bundle_Load {
 
 /// The manager key of one bundle record: the identity digest is the slot name,
 /// the schema tag is both producer and source.
-fn Bundle_Key(Identity:&str) -> Option<Hosted::Cache::Key::Key> {
-
+fn Bundle_Key(Identity: &str) -> Option<Hosted::Cache::Key::Key> {
 	Hosted::Cache::Key::Key::Of(BUNDLE_NAMESPACE, Identity, FORMAT, FORMAT).ok()
 }
 
 /// Read one bundle record keyed by its identity digest.
-pub(crate) fn Load_Bundle(Context:&Context, Identity:&str) -> Bundle_Load {
-
+pub(crate) fn Load_Bundle(Context: &Context, Identity: &str) -> Bundle_Load {
 	let Some(Manager_Key) = Bundle_Key(Identity) else {
 		return Bundle_Load::Corrupt;
 	};
@@ -888,22 +841,20 @@ pub(crate) fn Load_Bundle(Context:&Context, Identity:&str) -> Bundle_Load {
 		Hosted::Cache::Manager::Read::Hit(Envelope) => {
 			let Ok(Payload) =
 				serde_json::from_value::<Payload>(Envelope.Payload)
-
 			else {
 				return Bundle_Load::Corrupt;
 			};
 
 			if Payload.Input != Identity
 				|| !Hosted::Digest::Is_Canonical::Fn(&Payload.Output)
-
 			{
 				return Bundle_Load::Corrupt;
 			}
 
 			Bundle_Load::Found {
-				Output:Payload.Output,
+				Output: Payload.Output,
 
-				Used:Envelope.Updated,
+				Used: Envelope.Updated,
 
 				Manager_Key,
 			}
@@ -920,24 +871,22 @@ pub(crate) fn Load_Bundle(Context:&Context, Identity:&str) -> Bundle_Load {
 /// Read the archive object named by `Expected` only when its bytes still hash
 /// to that digest.
 pub(crate) fn Read_Bundle_Object(
-	Context:&Context,
+	Context: &Context,
 
-	Expected:&str,
+	Expected: &str,
 ) -> Option<Vec<u8>> {
-
 	Hosted::Cache::Object::Read(&Context.Dir, Expected)
 }
 
 /// Refresh one bundle hit's last-used timestamp at most once per `Refresh`
 /// through the manager's non-blocking refresh. Best effort.
 pub(crate) fn Refresh_Bundle(
-	Context:&Context,
+	Context: &Context,
 
-	Manager_Key:&Hosted::Cache::Key::Key,
+	Manager_Key: &Hosted::Cache::Key::Key,
 
-	Used:u64,
+	Used: u64,
 ) {
-
 	let Now = Hosted::Time::Now_Millis::Fn();
 
 	let Interval =
@@ -954,13 +903,12 @@ pub(crate) fn Refresh_Bundle(
 /// `Identity` atomically, then run the shared collection pass. Every cache I/O
 /// failure is ignored; the bundle output is already written.
 pub(crate) fn Store_Bundle(
-	Context:&Context,
+	Context: &Context,
 
-	Identity:&str,
+	Identity: &str,
 
-	Archive:&[u8],
+	Archive: &[u8],
 ) -> bool {
-
 	let Output = Hash::Digest(Archive);
 
 	if !Hosted::Cache::Object::Store(&Context.Dir, &Output, Archive) {
@@ -976,30 +924,27 @@ pub(crate) fn Store_Bundle(
 	let _Lease = Manager.Lease(&Manager_Key);
 
 	if Manager
-		.Write(&Manager_Key, &Payload { Input:Identity.to_string(), Output })
+		.Write(&Manager_Key, &Payload { Input: Identity.to_string(), Output })
 		.is_err()
-
 	{
 		return false;
 	}
 
 	let Keep = Key {
-		Namespace:BUNDLE_NAMESPACE.to_string(),
+		Namespace: BUNDLE_NAMESPACE.to_string(),
 
-		Name:Identity.to_string(),
+		Name: Identity.to_string(),
 
-		Path:Logical_Path(BUNDLE_NAMESPACE, Identity),
+		Path: Logical_Path(BUNDLE_NAMESPACE, Identity),
 
-		Input:Identity.to_string(),
+		Input: Identity.to_string(),
 	};
 
 	let Report = Collect(Context, &Manager, &Keep);
 
 	Context.Counters.Pruned(
 		Report.Evicted,
-
 		Report.Temps_Removed,
-
 		Report.Objects_Removed,
 	);
 
@@ -1010,13 +955,12 @@ pub(crate) fn Store_Bundle(
 /// through the manager's non-blocking refresh. Best effort: a busy lock or
 /// failed write only leaves the row older, never delays or fails the hit.
 fn Refresh(
-	Context:&Context,
+	Context: &Context,
 
-	Manager_Key:&Hosted::Cache::Key::Key,
+	Manager_Key: &Hosted::Cache::Key::Key,
 
-	Seen:&Entry,
+	Seen: &Entry,
 ) {
-
 	let Now = Hosted::Time::Now_Millis::Fn();
 
 	let Interval =
@@ -1030,8 +974,7 @@ fn Refresh(
 }
 
 /// Decide hit, restore or compile for one output without running OXC.
-fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
-
+fn Begin_At(Context: &Context, Key: &Key, Out: &Path) -> Decision {
 	let Some((Entry, Manager_Key)) = Lookup(Context, Key) else {
 		Context.Counters.Miss();
 
@@ -1054,7 +997,9 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 
 	let _Lease = Manager_For(Context).Lease(&Manager_Key);
 
-	if let Some(Bytes) = Hosted::Cache::Object::Read(&Context.Dir, &Entry.Output) {
+	if let Some(Bytes) =
+		Hosted::Cache::Object::Read(&Context.Dir, &Entry.Output)
+	{
 		Refresh(Context, &Manager_Key, &Entry);
 
 		Trace(Context, &format!("repair: {} (restored from object)", Key.Path));
@@ -1064,10 +1009,8 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 
 	Trace(
 		Context,
-
 		&format!(
 			"repair: {} (object missing or corrupt; recompiling)",
-
 			Key.Path
 		),
 	);
@@ -1077,8 +1020,7 @@ fn Begin_At(Context:&Context, Key:&Key, Out:&Path) -> Decision {
 
 /// Decide hit, restore or compile for one output tree from the caller's digest
 /// of the expected outputs currently on disk.
-fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
-
+fn Begin_Tree(Context: &Context, Key: &Key, Current: Option<&str>) -> Decision {
 	let Some((Entry, Manager_Key)) = Lookup(Context, Key) else {
 		Context.Counters.Miss();
 
@@ -1101,12 +1043,13 @@ fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
 
 	let _Lease = Manager_For(Context).Lease(&Manager_Key);
 
-	if let Some(Bytes) = Hosted::Cache::Object::Read(&Context.Dir, &Entry.Output) {
+	if let Some(Bytes) =
+		Hosted::Cache::Object::Read(&Context.Dir, &Entry.Output)
+	{
 		Refresh(Context, &Manager_Key, &Entry);
 
 		Trace(
 			Context,
-
 			&format!("repair: {} (restored from tree object)", Key.Path),
 		);
 
@@ -1115,10 +1058,8 @@ fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
 
 	Trace(
 		Context,
-
 		&format!(
 			"repair: {} (tree object missing or corrupt; recompiling)",
-
 			Key.Path
 		),
 	);
@@ -1140,11 +1081,11 @@ fn Begin_Tree(Context:&Context, Key:&Key, Current:Option<&str>) -> Decision {
 /// and unknown files in the cache directory are left untouched. `Keep` (the
 /// record just written) is never evicted, even when it alone exceeds a cap.
 fn Collect(
-	Context:&Context,
+	Context: &Context,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Keep:&Key,
+	Keep: &Key,
 ) -> Hosted::Cache::Collect::Report {
 	let Dir = Context.Dir.clone();
 
@@ -1156,7 +1097,7 @@ fn Collect(
 
 	let Keep_Path = Keep.Path.clone();
 
-	let Dead = move |Envelope:&Hosted::Cache::Entry::Entry| -> bool {
+	let Dead = move |Envelope: &Hosted::Cache::Entry::Entry| -> bool {
 		let Some((Path, Entry)) = Decode_Envelope(Envelope) else {
 			return false;
 		};
@@ -1172,7 +1113,7 @@ fn Collect(
 			&& !Output_Path(&Dead_Target, &Path).is_file()
 	};
 
-	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
+	let Content = |Entries: &[Hosted::Cache::Entry::Entry]| {
 		let mut Objects = bbtree::unsync::BBTreeSet::new();
 
 		let mut Bytes = 0u64;
@@ -1196,37 +1137,35 @@ fn Collect(
 		Hosted::Cache::Collect::Content { Objects, Bytes, ..Default::default() }
 	};
 
-	let Content_Ref:&dyn Fn(
+	let Content_Ref: &dyn Fn(
 		&[Hosted::Cache::Entry::Entry],
 	) -> Hosted::Cache::Collect::Content = &Content;
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
 	let Keep_Key = Manager_Key(Keep);
 
 	Hosted::Cache::Collect::Run(
 		Manager,
-
 		Hosted::Cache::Collect::Options {
-			Label:Hosted::Cache::Layout::Kind::Rest_Build.Directory(),
+			Label: Hosted::Cache::Layout::Kind::Rest_Build.Directory(),
 
-			Keep:Keep_Key.as_ref(),
+			Keep: Keep_Key.as_ref(),
 
-			Dead:Some(Dead_Ref),
+			Dead: Some(Dead_Ref),
 
-			Content:Content_Ref,
+			Content: Content_Ref,
 
-			Sweep_Objects:true,
+			Sweep_Objects: true,
 
-			Sweep_Trees:false,
+			Sweep_Trees: false,
 		},
 	)
 }
 
 /// Record `Code`'s digest for a compile through the shared manager, then
 /// collect. Every cache I/O failure is ignored; the output is already written.
-fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
-
+fn Record(Context: &Context, Key: &Key, Code: &[u8]) {
 	let Output = Hash::Digest(Code);
 
 	let _ = Hosted::Cache::Object::Store(&Context.Dir, &Output, Code);
@@ -1242,13 +1181,11 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 	let _Lease = Manager.Lease(&Manager_Key);
 
 	if Manager
-		.Write(&Manager_Key, &Payload { Input:Key.Input.clone(), Output })
+		.Write(&Manager_Key, &Payload { Input: Key.Input.clone(), Output })
 		.is_err()
-
 	{
 		Trace(
 			Context,
-
 			&format!("miss (cache write failed; not recorded): {}", Key.Path),
 		);
 
@@ -1259,9 +1196,7 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 
 	Context.Counters.Pruned(
 		Report.Evicted,
-
 		Report.Temps_Removed,
-
 		Report.Objects_Removed,
 	);
 
@@ -1273,22 +1208,15 @@ fn Record(Context:&Context, Key:&Key, Code:&[u8]) {
 
 		Trace(
 			Context,
-
 			&format!(
 				"gc: pruned {} row(s), {} object(s) and {} temp file(s); \
 				 totals hits={} misses={} repairs={} pruned={}",
 				Report.Evicted,
-
 				Report.Objects_Removed,
-
 				Report.Temps_Removed,
-
 				Totals.Hits,
-
 				Totals.Misses,
-
 				Totals.Repairs,
-
 				Totals.Pruned,
 			),
 		);

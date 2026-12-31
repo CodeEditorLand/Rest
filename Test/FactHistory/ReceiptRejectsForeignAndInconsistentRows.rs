@@ -7,27 +7,27 @@ pub fn Fn() {
 	let Digest = Projective::File::Digest_Of::Fn(&IDs.join("\n"));
 
 	let Valid = Receipt {
-		Rev:"a".repeat(40),
+		Rev: "a".repeat(40),
 
-		Date:"2026-01-01T00:00:00+00:00".into(),
+		Date: "2026-01-01T00:00:00+00:00".into(),
 
-		Blob:"b".repeat(64),
+		Blob: "b".repeat(64),
 
-		Digest:Digest.clone(),
+		Digest: Digest.clone(),
 
-		Scanned:1,
+		Scanned: 1,
 
-		Skipped:0,
+		Skipped: 0,
 
-		Services:1,
+		Services: 1,
 
-		Channels:0,
+		Channels: 0,
 
-		Commands:1,
+		Commands: 1,
 
-		Schemas:0,
+		Schemas: 0,
 
-		IDs:IDs.clone(),
+		IDs: IDs.clone(),
 	};
 
 	assert!(Valid.Validate().is_ok(), "a consistent receipt is valid");

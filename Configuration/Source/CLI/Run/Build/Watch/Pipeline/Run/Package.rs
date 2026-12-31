@@ -112,8 +112,12 @@ impl Runner {
 					},
 				}
 			},
-		)
-		.await;
+		);
+		let Outcome: Result<(), String> = Task
+			.await
+			.await
+			.map_err(|Cause| format!("turbo prepublishOnly task failed: {Cause}"))?;
+		Outcome
 	}
 }
 

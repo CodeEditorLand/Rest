@@ -10,7 +10,9 @@ pub fn Fn() {
 				&Module,
 				"export function register() {}\n"
 			),
-			Disable::Outcome::DisableOutcomeEnum::Disabled(Disable::Body::Const.to_string()),
+			Disable::Outcome::DisableOutcomeEnum::Disabled(
+				Disable::Body::Const.to_string()
+			),
 			"{}",
 			Each.Module
 		);

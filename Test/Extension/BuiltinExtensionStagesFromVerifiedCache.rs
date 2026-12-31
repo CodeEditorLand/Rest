@@ -22,13 +22,13 @@ pub async fn Fn() {
 	]);
 
 	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
-		Name:"ms-vscode.js-debug".to_string(),
+		Name: "ms-vscode.js-debug".to_string(),
 
-		Version:"1.151.0".to_string(),
+		Version: "1.151.0".to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(&Archive),
+		SHA256: Hosted::Digest::Bytes::Fn(&Archive),
 
-		Metadata:Some(serde_json::json!({
+		Metadata: Some(serde_json::json!({
 			"id": "25629058-ddac-4e17-abba-74678e126c5d"
 		})),
 	};
@@ -39,17 +39,17 @@ pub async fn Fn() {
 	let ExtensionsRoot = Root.join("extensions");
 
 	let Request = LibraryRest::Extension::Builtin::Fn::Request {
-		ExtensionsRoot:ExtensionsRoot.clone(),
+		ExtensionsRoot: ExtensionsRoot.clone(),
 
-		Pins:vec![Pin],
+		Pins: vec![Pin],
 
-		Gallery:None,
+		Gallery: None,
 
-		CacheDirectories:vec![Cache],
+		CacheDirectories: vec![Cache],
 
-		Offline:true,
+		Offline: true,
 
-		Require:true,
+		Require: true,
 	};
 
 	let Outcome = LibraryRest::Extension::Builtin::Fn::Stage_With(&Request)
@@ -65,7 +65,7 @@ pub async fn Fn() {
 
 	let Staged = ExtensionsRoot.join("ms-vscode.js-debug");
 
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Staged.join("package.json"))
 			.expect("staged package.json"),
 	)
@@ -84,7 +84,7 @@ pub async fn Fn() {
 
 	assert!(!Staged.join("[Content_Types].xml").exists());
 
-	let Hidden:Vec<_> = std::fs::read_dir(&ExtensionsRoot)
+	let Hidden: Vec<_> = std::fs::read_dir(&ExtensionsRoot)
 		.expect("extensions root")
 		.flatten()
 		.filter(|Each| Each.file_name().to_string_lossy().starts_with('.'))
@@ -95,25 +95,28 @@ pub async fn Fn() {
 		"staging must not leave hidden temporary directories behind"
 	);
 
-	LibraryRest::Extension::Manifest::Fn::Fn(&LibraryRest::Layout::RestLayoutRow {
-		Dependency:"",
+	LibraryRest::Extension::Manifest::Fn::Fn(
+		&LibraryRest::Layout::RestLayoutRow {
+			Dependency: "",
 
-		Extension:"extensions",
+			Extension: "extensions",
 
-		Out:"out",
+			Out: "out",
 
-		Source:"",
+			Source: "",
 
-		Target:{
-			let Eliminated:&'static str =
-				Box::leak(Root.to_string_lossy().into_owned().into_boxed_str());
+			Target: {
+				let Eliminated: &'static str = Box::leak(
+					Root.to_string_lossy().into_owned().into_boxed_str(),
+				);
 
-			Eliminated
+				Eliminated
+			},
 		},
-	})
+	)
 	.expect("write extension manifest");
 
-	let Generated:serde_json::Value = serde_json::from_str(
+	let Generated: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Root.join("extensions.manifest.json"))
 			.expect("generated manifest"),
 	)
@@ -158,7 +161,7 @@ pub async fn Fn() {
 	}
 }
 
-fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
+fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

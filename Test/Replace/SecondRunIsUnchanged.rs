@@ -8,7 +8,10 @@ pub fn Fn() {
 				&Replace::Package::NodeModules::Fn(),
 				Some(Replace::Package::NodeModulesMarker::Const),
 			) {
-				Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text, .. } => Text,
+				Replace::Literal::Outcome::LiteralOutcomeEnum::Changed {
+					Text,
+					..
+				} => Text,
 
 				Other => {
 					panic!("expected a change, got {:?}", Other);

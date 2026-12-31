@@ -30,35 +30,35 @@ pub fn Fn() {
 		String::from("vs/workbench/contrib/terminal/browser/terminalView.ts");
 
 	let Service = Store::Contract::Service::Type {
-		Dependents:0,
+		Dependents: 0,
 
-		Derivation:String::from("test"),
+		Derivation: String::from("test"),
 
-		ID:String::from("terminalService"),
+		ID: String::from("terminalService"),
 
-		Line:Some(10),
+		Line: Some(10),
 
-		Module:Declaring.clone(),
+		Module: Declaring.clone(),
 
-		Resolution:Store::Contract::Service::Resolution {
-			Evidence:String::from("createDecorator('terminalService')"),
+		Resolution: Store::Contract::Service::Resolution {
+			Evidence: String::from("createDecorator('terminalService')"),
 
-			Key:String::from("ID"),
+			Key: String::from("ID"),
 
-			Mechanism:String::from("createDecorator"),
+			Mechanism: String::from("createDecorator"),
 
-			Module:String::from(
+			Module: String::from(
 				"vs/platform/instantiation/common/instantiation.ts",
 			),
 		},
 
-		Side:String::from("both"),
+		Side: String::from("both"),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 
-		Symbol:String::from("ITerminalService"),
+		Symbol: String::from("ITerminalService"),
 
-		Type:String::new(),
+		Type: String::new(),
 	};
 
 	let mut First = Partial::ScanPartial::default();
@@ -77,7 +77,7 @@ pub fn Fn() {
 		.References
 		.push((String::from("ITerminalService"), First_Referrer.clone()));
 
-	First.Mined.push(Hit { Motif:String::from("sharedMotif"), Line:10 });
+	First.Mined.push(Hit { Motif: String::from("sharedMotif"), Line: 10 });
 
 	let mut Second = Partial::ScanPartial::default();
 
@@ -93,7 +93,7 @@ pub fn Fn() {
 		.References
 		.push((String::from("ITerminalService"), Second_Referrer.clone()));
 
-	Second.Mined.push(Hit { Motif:String::from("sharedMotif"), Line:20 });
+	Second.Mined.push(Hit { Motif: String::from("sharedMotif"), Line: 20 });
 
 	let Merged = Merge::Fn(vec![First, Second], &[]);
 

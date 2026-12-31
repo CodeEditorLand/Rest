@@ -2,9 +2,9 @@
 #[test]
 pub fn Fn() {
 	let Root = Replace::Package::PackageRoot::PackagePackageRoot {
-		Original:"vs/../../",
+		Original: "vs/../../",
 
-		Selected:"vs/../",
+		Selected: "vs/../",
 	};
 
 	let Rules = Replace::Package::Rules::Fn(&Root);

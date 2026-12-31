@@ -1,15 +1,15 @@
 use super::{Chunk, Fn};
 
 fn Make(
-	Map:&str,
+	Map: &str,
 
-	Lines:Vec<Option<usize>>,
+	Lines: Vec<Option<usize>>,
 
-	Offset:usize,
+	Offset: usize,
 
-	Shaken:bool,
+	Shaken: bool,
 ) -> Chunk {
-	Chunk { Map:Some(Map.to_string()), Lines, Offset, Shaken }
+	Chunk { Map: Some(Map.to_string()), Lines, Offset, Shaken }
 }
 
 /// Two one-line maps combine with the second source and name shifted, and the
@@ -32,7 +32,8 @@ fn combines_two_one_line_maps() {
 
 	let Map = Fn(&[First, Second], "bundle.js").expect("combined map");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["version"], 3);
 
@@ -69,7 +70,8 @@ fn shaken_lines_are_omitted() {
 
 	let Map = Fn(&[First, Second], "bundle.js").expect("combined map");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["sources"][0], "a.ts");
 
@@ -90,7 +92,8 @@ fn source_root_is_applied_to_sources() {
 
 	let Map = Fn(&[First], "bundle.js").expect("combined map");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["sources"][0], "/src/a.ts");
 
@@ -117,7 +120,8 @@ fn sources_content_stays_aligned() {
 
 	let Map = Fn(&[First, Second], "bundle.js").expect("combined map");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["sourcesContent"][0], serde_json::Value::Null);
 
@@ -131,7 +135,12 @@ fn no_usable_map_returns_none() {
 
 	assert!(
 		Fn(
-			&[Chunk { Map:None, Lines:vec![Some(0)], Offset:0, Shaken:false }],
+			&[Chunk {
+				Map: None,
+				Lines: vec![Some(0)],
+				Offset: 0,
+				Shaken: false
+			}],
 			"bundle.js"
 		)
 		.is_none()
@@ -174,7 +183,8 @@ fn malformed_chunk_is_skipped() {
 
 	let Map = Fn(&[Good, Bad], "bundle.js").expect("good map survives");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["sources"], serde_json::json!(["a.ts"]));
 
@@ -194,7 +204,8 @@ fn unmapped_segments_survive_the_shared_codec() {
 
 	let Map = Fn(&[First], "bundle.js").expect("combined map");
 
-	let Value:serde_json::Value = serde_json::from_str(&Map).expect("map json");
+	let Value: serde_json::Value =
+		serde_json::from_str(&Map).expect("map json");
 
 	assert_eq!(Value["mappings"], "AAAA,E");
 }

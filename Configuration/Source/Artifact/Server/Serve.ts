@@ -50,9 +50,7 @@
  */
 
 import { realpathSync } from "node:fs";
-
 import { resolve } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 globalThis._VSCODE_FILE_ROOT = import.meta.dirname + "/out";

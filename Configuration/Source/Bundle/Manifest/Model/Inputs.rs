@@ -14,13 +14,13 @@
 #[serde(rename_all = "camelCase")]
 pub struct ModelInputs {
 	/// The compiled-source digest.
-	pub SourceDigest:String,
+	pub SourceDigest: String,
 
 	/// The cache key of this request and its inputs.
-	pub CacheKey:String,
+	pub CacheKey: String,
 
 	/// The logical entry (`workbench`).
-	pub Entry:String,
+	pub Entry: String,
 }
 
 use serde::{Deserialize, Serialize};

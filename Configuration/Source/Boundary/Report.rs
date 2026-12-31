@@ -1,7 +1,7 @@
 //! # Boundary::Report: product-plane boundary report for Rest
 
 /// Builds the boundary report for `RestRoot`.
-pub fn Fn(RestRoot:&Path) -> Result<Summary, String> {
+pub fn Fn(RestRoot: &Path) -> Result<Summary, String> {
 	Common::Boundary::Report_With(RestRoot, true)
 }
 

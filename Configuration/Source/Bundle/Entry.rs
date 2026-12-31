@@ -26,11 +26,11 @@ pub mod With;
 #[derive(Debug, Clone)]
 pub struct BundleEntryRow {
 	/// The path to the source file.
-	pub Source:String,
+	pub Source: String,
 
 	/// The module name the file exports under.
-	pub ModuleName:Option<String>,
+	pub ModuleName: Option<String>,
 
 	/// Whether the file is an entry point.
-	pub IsEntry:bool,
+	pub IsEntry: bool,
 }

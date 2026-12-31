@@ -90,7 +90,7 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 /// A fresh staging root relative to the crate root (the test process working
 /// directory) under `Target/tmp/`, so package resolution from the copied
 /// extension directories walks up to Rest's installed `node_modules`.
-fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
+fn Unique_Root(Prefix: &str) -> std::path::PathBuf {
 	let Unique = format!(
 		"{Prefix}-{}-{}",
 		std::process::id(),
@@ -108,7 +108,7 @@ fn Unique_Root(Prefix:&str) -> std::path::PathBuf {
 
 /// Recursively copy `Source` into `Destination` (files only; the upstream
 /// preview trees hold no symlinks).
-fn Copy_Directory(Source:&Path, Destination:&Path) {
+fn Copy_Directory(Source: &Path, Destination: &Path) {
 	std::fs::create_dir_all(Destination).expect("create fixture directory");
 
 	for Each in std::fs::read_dir(Source).expect("read fixture directory") {

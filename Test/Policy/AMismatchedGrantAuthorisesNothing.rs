@@ -5,11 +5,11 @@ pub fn Fn() {
 		Policy::Permit::Fn(
 			"RewriteWebviewShellCSP",
 			&[Policy::Grant::PolicyGrant {
-				Operation:"StripWebviewIframeSandbox",
+				Operation: "StripWebviewIframeSandbox",
 
-				Target:"webview-shell",
+				Target: "webview-shell",
 
-				Scope:"product.security.webview-sandbox",
+				Scope: "product.security.webview-sandbox",
 			}]
 		),
 		Policy::Decision::PolicyDecisionEnum::Refuse

@@ -118,7 +118,7 @@ pub fn Fn() {
 	);
 
 	// Manifest: schema 2, per-module provenance, additive build block.
-	let Manifest:serde_json::Value = serde_json::from_str(
+	let Manifest: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(Target.join("out/vs/land-test/manifest.json"))
 			.expect("manifest"),
 	)
@@ -168,7 +168,7 @@ pub fn Fn() {
 	// Artifact: content-addressed, sorted, JavaScript-only modules.
 	let Artifact_At = Target.join(Program::Artifact_Relative_Target);
 
-	let Artifact:serde_json::Value = serde_json::from_str(
+	let Artifact: serde_json::Value = serde_json::from_str(
 		&std::fs::read_to_string(&Artifact_At).expect("artifact"),
 	)
 	.expect("artifact json");
@@ -186,7 +186,7 @@ pub fn Fn() {
 
 	assert_eq!(Artifact_Modules.len(), 2);
 
-	let Outputs:Vec<&str> = Artifact_Modules
+	let Outputs: Vec<&str> = Artifact_Modules
 		.iter()
 		.map(|Each| Each["output"].as_str().expect("output"))
 		.collect();

@@ -35,7 +35,7 @@ struct NeverCombine;
 impl Combine for NeverCombine {
 	type Value = String;
 
-	fn Combine(&self, _Left:String, _Right:String) -> String {
+	fn Combine(&self, _Left: String, _Right: String) -> String {
 		unreachable!("LastWinsSequential never invokes the combine")
 	}
 }
@@ -66,7 +66,7 @@ pub fn Two_Files_Later_File_Wins_For_Enum_And_Const_Keys() {
 
 	let Outcome = Scratch.Run(&Kinds, &Scratch.Config(false));
 
-	let IDs:Vec<String> =
+	let IDs: Vec<String> =
 		Outcome.Commands.iter().map(|Each| Each.ID.clone()).collect();
 
 	assert!(

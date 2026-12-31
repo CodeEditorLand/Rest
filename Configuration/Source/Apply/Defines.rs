@@ -2,7 +2,7 @@
 
 /// Resolve the store's fold rules for the active variant and fold every
 /// module under `Root`.
-pub fn Fn(Root:&Path) -> Report {
+pub fn Fn(Root: &Path) -> Report {
 	let Variant = crate::Define::Variant::Fn();
 
 	let Rules = match crate::Define::Rules::Fn(

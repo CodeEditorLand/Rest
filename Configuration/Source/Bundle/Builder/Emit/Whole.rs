@@ -37,11 +37,11 @@ impl BundleBuilder {
 
 		let mut All = String::new();
 
-		let mut Chunks:Vec<Concatenate::Chunk> = Vec::new();
+		let mut Chunks: Vec<Concatenate::Chunk> = Vec::new();
 
 		let mut Line_Cursor = 0usize;
 
-		let Paths:Vec<String> = self
+		let Paths: Vec<String> = self
 			.Config
 			.Entries
 			.iter()
@@ -68,7 +68,7 @@ impl BundleBuilder {
 
 			let Offset = Line_Cursor;
 
-			let mut Lines:Vec<Option<usize>> = Vec::new();
+			let mut Lines: Vec<Option<usize>> = Vec::new();
 
 			if Shaken {
 				for Original in Code.split('\n') {
@@ -101,7 +101,7 @@ impl BundleBuilder {
 			}
 
 			Chunks.push(Concatenate::Chunk {
-				Map:Emitted.Map,
+				Map: Emitted.Map,
 
 				Lines,
 
@@ -138,11 +138,11 @@ impl BundleBuilder {
 		Write!(&Destination, &All);
 
 		Ok(Outcome::BundleOutcomeRow {
-			BundledFiles:Bundled,
+			BundledFiles: Bundled,
 
-			Hash:self.Digest(),
+			Hash: self.Digest(),
 
-			OutputPath:R!(Destination |> Lossy),
+			OutputPath: R!(Destination |> Lossy),
 
 			SourceMapPath,
 		})

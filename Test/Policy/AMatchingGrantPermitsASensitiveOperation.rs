@@ -5,11 +5,11 @@ pub fn Fn() {
 		Policy::Permit::Fn(
 			"RewriteWebviewShellCSP",
 			&[Policy::Grant::PolicyGrant {
-				Operation:"RewriteWebviewShellCSP",
+				Operation: "RewriteWebviewShellCSP",
 
-				Target:"webview-shell",
+				Target: "webview-shell",
 
-				Scope:"product.security.webview-csp",
+				Scope: "product.security.webview-csp",
 			}]
 		),
 		Policy::Decision::PolicyDecisionEnum::Allow

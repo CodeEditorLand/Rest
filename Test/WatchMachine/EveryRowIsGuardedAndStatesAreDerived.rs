@@ -19,7 +19,7 @@ pub fn Fn() {
 		);
 	}
 
-	let Expected:Vec<String> = [
+	let Expected: Vec<String> = [
 		"Applying",
 		"Backoff",
 		"Classified",

@@ -4,7 +4,7 @@
 pub fn Fn() {
 	let Surface = Root::ParserRootRow::command();
 
-	let Listed:Vec<String> = Surface
+	let Listed: Vec<String> = Surface
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();

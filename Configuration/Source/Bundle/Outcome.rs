@@ -17,14 +17,14 @@
 #[derive(Debug, Clone)]
 pub struct BundleOutcomeRow {
 	/// The bundle's output path, or its directory for a multi-file build.
-	pub OutputPath:String,
+	pub OutputPath: String,
 
 	/// The source map path, when one was produced.
-	pub SourceMapPath:Option<String>,
+	pub SourceMapPath: Option<String>,
 
 	/// The files that were written.
-	pub BundledFiles:Vec<String>,
+	pub BundledFiles: Vec<String>,
 
 	/// A digest of the entry list, for cache invalidation.
-	pub Hash:String,
+	pub Hash: String,
 }

@@ -16,20 +16,20 @@
 #[serde(rename_all = "camelCase")]
 pub struct ModelAsset {
 	/// The bundle-relative destination path, with `/` separators.
-	pub Path:String,
+	pub Path: String,
 
 	/// The compiled-tree-relative source path, with `/` separators.
-	pub Source:String,
+	pub Source: String,
 
 	/// The asset kind (`css`, `worker`, `wasm`, `nls`, `product` or `asset`).
-	pub Kind:String,
+	pub Kind: String,
 
 	/// The file's byte length.
-	pub Bytes:u64,
+	pub Bytes: u64,
 
 	/// The lowercase SHA-256 hex digest of the file's bytes.
 	#[serde(rename = "sha256")]
-	pub SHA256:String,
+	pub SHA256: String,
 }
 
 use serde::{Deserialize, Serialize};

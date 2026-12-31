@@ -3,18 +3,19 @@
 use std::path::{Path, PathBuf};
 
 /// Write one UTF-8 file below `Root`, creating parent directories.
-pub fn Write(Root:&Path, Relative:&str, Text:&str) {
+pub fn Write(Root: &Path, Relative: &str, Text: &str) {
 	TestSupport::Scratch::Write::Fn(Root, Relative, Text);
 }
 
 /// The default product compiler config the synthetic tests build under.
-pub fn Config() -> LibraryRest::Configuration::Request::Compiler::RequestCompilerRow {
+pub fn Config()
+-> LibraryRest::Configuration::Request::Compiler::RequestCompilerRow {
 	LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::default()
 }
 
 /// Write every curated fixture path the runtime leaf expects under
 /// `<Upstream>/src`.
-pub fn Curated_Fixtures(Upstream:&Path) {
+pub fn Curated_Fixtures(Upstream: &Path) {
 	Write(
 		Upstream,
 		"src/vs/code/browser/workbench/callback.html",
@@ -66,7 +67,7 @@ pub fn Curated_Fixtures(Upstream:&Path) {
 
 /// Write a small synthetic upstream `src/vs` test tree plus the curated
 /// runtime fixtures; returns the synthetic Editor root.
-pub fn Synthetic_Upstream(Root:&Path) -> PathBuf {
+pub fn Synthetic_Upstream(Root: &Path) -> PathBuf {
 	let Upstream = Root.join("Editor");
 
 	Curated_Fixtures(&Upstream);

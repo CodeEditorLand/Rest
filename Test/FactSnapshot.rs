@@ -21,17 +21,17 @@
 //!   sequential writes and `Seal::All`, is idempotent and rolls back all
 //!   passes/manifests on failure.
 //! - `SidePassCache`: per-derivation semantic input/output digests give cold,
-//!   warm, input-change, input-removal, output-change/removal, store-removal and
-//!   generated-file/object-removal cache decisions while leaving rows and
+//!   warm, input-change, input-removal, output-change/removal, store-removal
+//!   and generated-file/object-removal cache decisions while leaving rows and
 //!   digests unchanged on a hit; bounded prune removes removed-kind, stale and
 //!   corrupt markers and sweeps orphaned/replaced cached objects while
 //!   preserving unrelated stage-cache namespaces and their referenced objects;
 //!   explicit invalidation hooks, corruption healing, stale generator/
 //!   configuration invalidation, foreign-stage rejection, marker output,
 //!   catalog output-shape and envelope-key validation, partial-input
-//!   preservation, lease-respecting prune, corrupt-read metrics, corrupt-object/
-//!   missing-file prune, sharded fact-cache migration/compaction independence,
-//!   Store shard migration/seal/
+//!   preservation, lease-respecting prune, corrupt-read metrics,
+//!   corrupt-object/ missing-file prune, sharded fact-cache
+//!   migration/compaction independence, Store shard migration/seal/
 //!   manifest-tamper audit, sharded/direct equivalence, failed-batch atomicity,
 //!   whole-stage hit zero summaries and Hosted/Performance metrics counters are
 //!   covered.
@@ -70,7 +70,7 @@ use std::path::PathBuf;
 use Hosted::FactSnapshot::{Check_Manifest, Freshness, Manifest, Sources};
 
 /// One unique temp directory for a test.
-fn Temp(Name:&str) -> PathBuf {
+fn Temp(Name: &str) -> PathBuf {
 	Scratch::Dir::Fn("land-rest-factsnapshot-test", Name)
 }
 
@@ -185,15 +185,17 @@ fn Manifest_Round_Trips_And_Detects_Table_And_Input_Drift() {
 
 	assert_eq!(Read, Manifest);
 
-	let Resolve = |_Module:&str| -> Option<PathBuf> { None };
+	let Resolve = |_Module: &str| -> Option<PathBuf> { None };
 
-	let Digest = |_Path:&std::path::Path| -> Result<String, String> {
+	let Digest = |_Path: &std::path::Path| -> Result<String, String> {
 		Err(String::from("unused"))
 	};
 
-	let No_Sources = Sources { Tables:&[], Resolve:&Resolve, Digest:&Digest };
+	let No_Sources =
+		Sources { Tables: &[], Resolve: &Resolve, Digest: &Digest };
 
-	let Fresh:Freshness = Check_Manifest(&Read, &Directory, &Root, &No_Sources);
+	let Fresh: Freshness =
+		Check_Manifest(&Read, &Directory, &Root, &No_Sources);
 
 	assert!(Fresh.Fresh, "{:?}", Fresh.Problems);
 

@@ -5,7 +5,9 @@ pub fn Fn() {
 		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
 	let Compiler =
-		LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::From(&Declared);
+		LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::From(
+			&Declared,
+		);
 
 	assert_eq!(
 		Compiler.Target, "es2024",

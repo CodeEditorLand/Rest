@@ -15,7 +15,7 @@
 
 impl ModelManifest {
 	/// Verify every declared file exists and matches its length and hash.
-	pub fn Verify(&self, Dir:&Path) -> Result<()> {
+	pub fn Verify(&self, Dir: &Path) -> Result<()> {
 		if self.Schema != Manifest_Schema::Const {
 			bail!(
 				"manifest schema `{}` is not `{}`",
@@ -43,9 +43,10 @@ impl ModelManifest {
 
 			let At = Dir.join(&Each.Path);
 
-			let (Digest, Bytes) = Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
-				anyhow!("manifest file {}: {Cause}", At.display())
-			})?;
+			let (Digest, Bytes) =
+				Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
+					anyhow!("manifest file {}: {Cause}", At.display())
+				})?;
 
 			if Bytes != Each.Bytes {
 				bail!(
@@ -105,7 +106,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};
 
-use super::{
-	Constants::Manifest_Schema,
-	Model::Manifest::ModelManifest,
-};
+use super::{Constants::Manifest_Schema, Model::Manifest::ModelManifest};

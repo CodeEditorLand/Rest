@@ -5,7 +5,10 @@
 /// The `compile` and `land` verbs emit Land's own JavaScript; the store's
 /// `Freeze` rules (`Define::Rules::Fn`) apply there the same way they do to
 /// the server tree, without the server-only transforms `Configured` carries.
-pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::DefineRuleRow]) -> Report {
+pub fn Fn(
+	Root: &Path,
+	Defines: &[crate::Define::Rule::DefineRuleRow],
+) -> Report {
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {
@@ -45,7 +48,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::DefineRuleRow]) -> Report {
 					Ok(false) => Report.Unchanged += 1,
 
 					Err(Cause) => {
-						Report.Refused.push(Refusal { Module, Reason:Cause })
+						Report.Refused.push(Refusal { Module, Reason: Cause })
 					},
 				}
 			},
@@ -56,7 +59,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::DefineRuleRow]) -> Report {
 				Report.Refused.push(Refusal {
 					Module,
 
-					Reason:Errors.join("; "),
+					Reason: Errors.join("; "),
 				})
 			},
 		}
@@ -67,4 +70,7 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::DefineRuleRow]) -> Report {
 
 use std::path::Path;
 
-use super::{Refusal::ApplyRefusal as Refusal, Report::ApplyReportRow as Report};
+use super::{
+	Refusal::ApplyRefusal as Refusal,
+	Report::ApplyReportRow as Report,
+};

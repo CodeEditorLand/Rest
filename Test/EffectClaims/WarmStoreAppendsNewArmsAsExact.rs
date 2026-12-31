@@ -66,49 +66,49 @@ pub fn Fn() {
 		&Store_Path,
 		&[
 			Store::Upstream::EffectClaim::Type {
-				Domain:String::from("Webview"),
+				Domain: String::from("Webview"),
 
-				Method:String::from("webview.customEditor.create"),
+				Method: String::from("webview.customEditor.create"),
 
-				Kind:String::from("Exact"),
+				Kind: String::from("Exact"),
 
-				Known:true,
+				Known: true,
 			},
 			Store::Upstream::EffectClaim::Type {
-				Domain:String::from("Webview"),
+				Domain: String::from("Webview"),
 
-				Method:String::from("webview.customEditor.retired"),
+				Method: String::from("webview.customEditor.retired"),
 
-				Kind:String::from("Exact"),
+				Kind: String::from("Exact"),
 
-				Known:true,
+				Known: true,
 			},
 			Store::Upstream::EffectClaim::Type {
-				Domain:String::from("Webview"),
+				Domain: String::from("Webview"),
 
-				Method:String::from("webview."),
+				Method: String::from("webview."),
 
-				Kind:String::from("Prefix"),
+				Kind: String::from("Prefix"),
 
-				Known:false,
+				Known: false,
 			},
 			Store::Upstream::EffectClaim::Type {
-				Domain:String::from("Webview"),
+				Domain: String::from("Webview"),
 
-				Method:String::from("*"),
+				Method: String::from("*"),
 
-				Kind:String::from("Gate"),
+				Kind: String::from("Gate"),
 
-				Known:false,
+				Known: false,
 			},
 		],
 	)
 	.expect("warm store claims");
 
-	let Rows =
-		EffectClaims::Fn::Fn(&Domains, &Channel).expect("warm fixture reflects");
+	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
+		.expect("warm fixture reflects");
 
-	let WebviewRows:Vec<(&str, &str, bool)> = Rows
+	let WebviewRows: Vec<(&str, &str, bool)> = Rows
 		.iter()
 		.filter(|Each| Each.Domain == "Webview")
 		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str(), Each.Known))
@@ -117,7 +117,7 @@ pub fn Fn() {
 	assert!(
 		!WebviewRows
 			.iter()
-			.any(|(Method, _, _)| *Method == "webview.customEditor.retired"),
+			.any(|(Method, ..)| *Method == "webview.customEditor.retired"),
 		"retired exact claim must be pruned: {WebviewRows:?}"
 	);
 
@@ -147,17 +147,17 @@ pub fn Fn() {
 	);
 
 	assert!(
-		WebviewRows
-			.iter()
-			.any(|(Method, Kind, _)| *Method == "webview." && *Kind == "Prefix")
-		,"prefix claim must be kept: {WebviewRows:?}"
+		WebviewRows.iter().any(|(Method, Kind, _)| {
+			*Method == "webview." && *Kind == "Prefix"
+		}),
+		"prefix claim must be kept: {WebviewRows:?}"
 	);
 
 	assert!(
 		WebviewRows
 			.iter()
-			.any(|(Method, Kind, _)| *Method == "*" && *Kind == "Gate")
-		,"gate claim must be kept: {WebviewRows:?}"
+			.any(|(Method, Kind, _)| *Method == "*" && *Kind == "Gate"),
+		"gate claim must be kept: {WebviewRows:?}"
 	);
 
 	Scratch::Clean::Fn(&Base);

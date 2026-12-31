@@ -61,14 +61,14 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	Compiler::Lifecycle::Run::Fn::Fn(
 		Configuration::Request::Compile::RequestCompileRow {
-			Config:Profile.Config,
+			Config: Profile.Config,
 
 			// Generated trees, vendored dependencies and test harnesses are not
 			// Land's product source; the fragment match is the compile walk's
 			// own rule.
-			Entry:vec![vec![Root]],
+			Entry: vec![vec![Root]],
 
-			Exclude:vec![
+			Exclude: vec![
 				String::from("node_modules"),
 				String::from("/Target/"),
 				String::from("/Dependency/"),
@@ -76,7 +76,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 				String::from("/Test/"),
 			],
 
-			Output:Output.clone(),
+			Output: Output.clone(),
 
 			..Configuration::Request::Compile::RequestCompileRow::default()
 		},

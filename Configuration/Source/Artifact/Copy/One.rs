@@ -11,11 +11,12 @@
 //! ## Limits
 //!
 //! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
-//!   content identity; the copy itself streams through `Hosted::File::CopyChanged`
-//!   in bounded chunks and reports `Unchanged` when the bytes already match.
+//!   content identity; the copy itself streams through
+//!   `Hosted::File::CopyChanged` in bounded chunks and reports `Unchanged` when
+//!   the bytes already match.
 
 /// Copy one file.
-pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
+pub fn Fn(Source: &Path, Destination: &Path, Force: bool) -> Step {
 	match Destination.parent() {
 		Some(Parent) => {
 			match std::fs::create_dir_all(Parent) {
@@ -55,17 +56,14 @@ pub fn Fn(Source:&Path, Destination:&Path, Force:bool) -> Step {
 	}
 }
 
-
 #[cfg(test)]
 mod Tests {
 	use super::{Fn, Step};
 
 	#[test]
 	fn copy_streams_bytes_and_skips_identical_forced_copy() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-artifact-copy-one-{}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-artifact-copy-one-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -75,9 +73,8 @@ mod Tests {
 
 		let Destination = Root.join("nested").join("dest.bin");
 
-		let Bytes:Vec<u8> = (0..200_000usize)
-			.map(|Index| ((Index * 7) % 251) as u8)
-			.collect();
+		let Bytes: Vec<u8> =
+			(0..200_000usize).map(|Index| ((Index * 7) % 251) as u8).collect();
 
 		std::fs::write(&Source, &Bytes).expect("write source");
 
@@ -97,7 +94,8 @@ mod Tests {
 			.set_modified(Aged)
 			.expect("age destination");
 
-		let Before = std::fs::metadata(&Destination).unwrap().modified().unwrap();
+		let Before =
+			std::fs::metadata(&Destination).unwrap().modified().unwrap();
 
 		assert_eq!(Fn(&Source, &Destination, true), Step::Unchanged);
 
@@ -111,7 +109,7 @@ mod Tests {
 		// destination is a conflict.
 		let mut Changed = Bytes.clone();
 
-		Changed[100_000] ^= 0xff;
+		Changed[100_000] ^= 0xFF;
 
 		std::fs::write(&Source, &Changed).expect("write changed source");
 

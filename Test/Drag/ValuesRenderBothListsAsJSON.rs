@@ -2,9 +2,9 @@
 #[test]
 pub fn Fn() {
 	let Selectors = Drag::Selectors::DragSelectors {
-		Drag:vec![".a".to_string()],
+		Drag: vec![".a".to_string()],
 
-		NoDrag:vec![".b".to_string()],
+		NoDrag: vec![".b".to_string()],
 	};
 
 	let Values = Drag::Values::Fn(&Selectors);

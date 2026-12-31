@@ -45,13 +45,13 @@ mod Tests;
 /// Builds bundles from the configured entries.
 pub struct BundleBuilder {
 	/// The bundler options.
-	Config:Configuration::Stage::Bundle::StageBundleRow,
+	Config: Configuration::Stage::Bundle::StageBundleRow,
 
 	/// The module graph collected while the entries were read.
-	ModuleGraph:BBTreeMap<String, Vec<String>>,
+	ModuleGraph: BBTreeMap<String, Vec<String>>,
 
 	/// The files the build processed.
-	Processed:Vec<String>,
+	Processed: Vec<String>,
 }
 
 use bbtree::unsync::BBTreeMap;

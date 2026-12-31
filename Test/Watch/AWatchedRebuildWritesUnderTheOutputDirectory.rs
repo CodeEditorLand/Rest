@@ -13,11 +13,11 @@ pub async fn Fn() {
 
 	Compiler::Lifecycle::Run::Attempt::Fn(
 		Configuration::Request::Compile::RequestCompileRow {
-			Entry:vec![vec![Source.to_string_lossy().to_string()]],
+			Entry: vec![vec![Source.to_string_lossy().to_string()]],
 
-			Output:Output.to_string_lossy().to_string(),
+			Output: Output.to_string_lossy().to_string(),
 
-			Pattern:".ts".to_string(),
+			Pattern: ".ts".to_string(),
 
 			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
@@ -27,7 +27,7 @@ pub async fn Fn() {
 	.await
 	.expect("rebuild");
 
-	let Written:Vec<String> = std::fs::read_dir(Directory.path())
+	let Written: Vec<String> = std::fs::read_dir(Directory.path())
 		.expect("read")
 		.filter_map(|Each| Each.ok())
 		.map(|Each| Each.file_name().to_string_lossy().to_string())

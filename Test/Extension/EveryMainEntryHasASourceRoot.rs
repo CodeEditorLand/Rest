@@ -17,7 +17,7 @@ pub fn Fn() {
 
 	let mut Checked = 0usize;
 
-	let mut Missing:Vec<String> = Vec::new();
+	let mut Missing: Vec<String> = Vec::new();
 
 	for Row in &Outcome.Rows {
 		if Excluded.iter().any(|Each| Each == &Row.Directory) {

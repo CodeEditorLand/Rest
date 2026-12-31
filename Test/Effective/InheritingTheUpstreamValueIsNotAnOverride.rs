@@ -9,7 +9,10 @@ pub fn Fn() {
 
 	assert_eq!(Resolved.Value, "ES2024");
 
-	assert_eq!(Resolved.Origin, Effective::Model::Origin::ModelOriginEnum::Inherited);
+	assert_eq!(
+		Resolved.Origin,
+		Effective::Model::Origin::ModelOriginEnum::Inherited
+	);
 }
 
 use LibraryRest::Configuration::Request::Effective;

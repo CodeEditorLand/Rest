@@ -64,7 +64,7 @@ pub fn Fn() {
 			panic!("{} declaration: {Why}", At.display())
 		});
 
-		let Value:serde_json::Value =
+		let Value: serde_json::Value =
 			serde_json::from_str(&Text).expect("consumer declaration json");
 
 		assert_eq!(Value["schema"], "land.test.program.v1", "{Element}");
@@ -93,7 +93,7 @@ pub fn Fn() {
 			);
 		}
 
-		let Consuming:Vec<&serde_json::Value> = Programs
+		let Consuming: Vec<&serde_json::Value> = Programs
 			.iter()
 			.filter(|Each| Each.get("consumes").is_some())
 			.collect();

@@ -14,13 +14,13 @@ pub(super) mod Cache;
 /// object or recompiled. When `LAND_REACTOR_BUILD` is explicitly disabled the
 /// existing compile and write run unchanged.
 pub(super) fn Fn(
-	Directives:&mut Build,
+	Directives: &mut Build,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Out:&std::path::Path,
+	Out: &std::path::Path,
 
-	Format:Option<&str>,
+	Format: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch_Existing(&File.display().to_string());
 
@@ -53,7 +53,7 @@ pub(super) fn Fn(
 		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, &Source, Kind);
 
 	if !Return.diagnostics.is_empty() {
-		let Messages:Vec<String> =
+		let Messages: Vec<String> =
 			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 		return Err(format!(
@@ -71,7 +71,7 @@ pub(super) fn Fn(
 	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
 
 	if Semantic.diagnostics.has_errors() {
-		let Messages:Vec<String> =
+		let Messages: Vec<String> =
 			Semantic.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 		return Err(format!(
@@ -105,9 +105,9 @@ pub(super) fn Fn(
 	TypeScript.only_remove_type_imports = false;
 
 	let Options = TransformOptions {
-		env:Environment,
+		env: Environment,
 
-		typescript:TypeScript,
+		typescript: TypeScript,
 
 		..TransformOptions::default()
 	};
@@ -116,7 +116,7 @@ pub(super) fn Fn(
 		.build_with_scoping(Scoping, &mut Program);
 
 	if Built.diagnostics.has_errors() {
-		let Messages:Vec<String> =
+		let Messages: Vec<String> =
 			Built.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
 		return Err(format!(
@@ -137,14 +137,14 @@ pub(super) fn Fn(
 			// Legal comments (`/*! ... */`) are markers the rewrite passes
 			// check for idempotence (`LAND_BUILTIN_EXTENSIONS_MANIFEST`), so
 			// they stay.
-			comments:CommentOptions {
-				normal:false,
+			comments: CommentOptions {
+				normal: false,
 
-				jsdoc:false,
+				jsdoc: false,
 
-				annotation:true,
+				annotation: true,
 
-				legal:LegalComment::Inline,
+				legal: LegalComment::Inline,
 			},
 
 			..CodegenOptions::default()

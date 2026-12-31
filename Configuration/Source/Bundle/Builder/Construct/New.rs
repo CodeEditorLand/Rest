@@ -11,8 +11,8 @@
 
 impl BundleBuilder {
 	/// Create a builder with the given options.
-	pub fn Fn(Config:Configuration::Stage::Bundle::StageBundleRow) -> Self {
-		Self { Config, ModuleGraph:BBTreeMap::new(), Processed:Vec::new() }
+	pub fn Fn(Config: Configuration::Stage::Bundle::StageBundleRow) -> Self {
+		Self { Config, ModuleGraph: BBTreeMap::new(), Processed: Vec::new() }
 	}
 }
 

@@ -302,7 +302,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 	assert!(Cache::Load(&Out_Text, &Key, &Destination).expect("restored load"));
 }
 
-fn Manager_Of(Out:&str) -> Hosted::Cache::Manager::Manager {
+fn Manager_Of(Out: &str) -> Hosted::Cache::Manager::Manager {
 	let Root = Cache::Directory(Out);
 
 	let mut Limits = Hosted::Cache::Limits::default();
@@ -319,18 +319,18 @@ fn Manager_Of(Out:&str) -> Hosted::Cache::Manager::Manager {
 	)
 }
 
-fn Entry_Key(Key:&str) -> Hosted::Cache::Key::Key {
+fn Entry_Key(Key: &str) -> Hosted::Cache::Key::Key {
 	let Producer = format!("land-test-compile/{}", Cache::Schema);
 
 	Hosted::Cache::Key::Key::Of(Cache::Namespace, Key, &Producer, Key)
 		.expect("valid compile cache key")
 }
 
-fn Entry_Path(Out:&str, Key:&str) -> PathBuf {
+fn Entry_Path(Out: &str, Key: &str) -> PathBuf {
 	Cache::Directory(Out).join(Entry_Key(Key).Relative_Path())
 }
 
-fn Write_Destination(Destination:&Path, Code:&str, Map:Option<&str>) {
+fn Write_Destination(Destination: &Path, Code: &str, Map: Option<&str>) {
 	if let Some(Parent) = Destination.parent() {
 		fs::create_dir_all(Parent).expect("destination parent");
 	}

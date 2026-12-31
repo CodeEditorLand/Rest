@@ -20,11 +20,11 @@
 
 /// Transpile one TypeScript source into JavaScript.
 pub fn Fn(
-	Source:&str,
+	Source: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Format:Option<&str>,
+	Format: Option<&str>,
 ) -> Result<String, String> {
 	let Allocator = Allocator::default();
 
@@ -34,7 +34,7 @@ pub fn Fn(
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, Kind);
 
 	if !Return.diagnostics.is_empty() {
-		let Messages:Vec<String> =
+		let Messages: Vec<String> =
 			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 		return Err(format!(
@@ -50,7 +50,7 @@ pub fn Fn(
 	let Semantic = SemanticBuilder::new().with_enum_eval(true).build(&Program);
 
 	if Semantic.diagnostics.has_errors() {
-		let Messages:Vec<String> = R!(Texted_List(Semantic.diagnostics));
+		let Messages: Vec<String> = R!(Texted_List(Semantic.diagnostics));
 
 		return Err(format!(
 			"Cannot compile {FilePath}: semantic errors: {}",
@@ -76,9 +76,9 @@ pub fn Fn(
 	TypeScript.only_remove_type_imports = false;
 
 	let Options = TransformOptions {
-		env:Environment,
+		env: Environment,
 
-		typescript:TypeScript,
+		typescript: TypeScript,
 
 		..TransformOptions::default()
 	};
@@ -87,7 +87,7 @@ pub fn Fn(
 		.build_with_scoping(Scoping, &mut Program);
 
 	if Built.diagnostics.has_errors() {
-		let Messages:Vec<String> = R!(Texted_List(Built.diagnostics));
+		let Messages: Vec<String> = R!(Texted_List(Built.diagnostics));
 
 		return Err(format!(
 			"Cannot compile {FilePath}: transform errors: {}",
@@ -97,14 +97,14 @@ pub fn Fn(
 
 	Ok(Codegen::new()
 		.with_options(CodegenOptions {
-			comments:CommentOptions {
-				normal:false,
+			comments: CommentOptions {
+				normal: false,
 
-				jsdoc:false,
+				jsdoc: false,
 
-				annotation:true,
+				annotation: true,
 
-				legal:LegalComment::Inline,
+				legal: LegalComment::Inline,
 			},
 
 			..CodegenOptions::default()

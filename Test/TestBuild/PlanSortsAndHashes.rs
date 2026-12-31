@@ -17,7 +17,7 @@ pub fn Fn() {
 	let Plan = Plan::Fn(&Source, &["vs/x/test".to_string()], &Exclude)
 		.expect("plan synthetic root");
 
-	let Sources:Vec<&str> =
+	let Sources: Vec<&str> =
 		Plan.Entries.iter().map(|Each| Each.Relative.as_str()).collect();
 
 	let mut Sorted = Sources.clone();

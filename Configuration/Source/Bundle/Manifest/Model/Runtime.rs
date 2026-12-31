@@ -16,17 +16,17 @@ pub struct ModelRuntime {
 	/// The runtime root the workbench's `FileAccess` resolves computed imports
 	/// against; in bundled mode it is under the manifest `base`.
 	#[serde(rename = "vscodeFileRoot")]
-	pub VSCodeFileRoot:String,
+	pub VSCodeFileRoot: String,
 
 	/// The Worker UI base URL.
-	pub WorkerBase:String,
+	pub WorkerBase: String,
 
 	/// The NLS script URL.
 	#[serde(rename = "nls")]
-	pub NLS:String,
+	pub NLS: String,
 
 	/// The product configuration URL.
-	pub Product:String,
+	pub Product: String,
 }
 
 use serde::{Deserialize, Serialize};

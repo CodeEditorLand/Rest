@@ -18,7 +18,7 @@
 //! - Freshness by size and time is a fast path, not proof of content identity.
 
 /// Realise the first candidate whose source exists.
-pub fn Fn(Candidates:&[Candidate]) -> Outcome {
+pub fn Fn(Candidates: &[Candidate]) -> Outcome {
 	for Each in Candidates {
 		match Each.From.starts_with(DataPrefix::Const) {
 			true => {

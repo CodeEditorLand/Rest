@@ -12,7 +12,7 @@
 /// Whether a destination needs the copy: absent, a different size, or older.
 ///
 /// Directories always need it, so a walk descends into them.
-pub fn Fn(Source:&Path, Destination:&Path) -> bool {
+pub fn Fn(Source: &Path, Destination: &Path) -> bool {
 	let SourceStat =
 		R!(Take_Ok_Or(std::fs::metadata(Source), Each, _, return true));
 

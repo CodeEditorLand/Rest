@@ -14,7 +14,7 @@
 //!   `Artifact::Fn` owns selection and `Copy` owns the filesystem checks.
 
 /// Copy one file, or one tree, to the destination.
-pub fn Fn(Each:&Candidate) -> Outcome {
+pub fn Fn(Each: &Candidate) -> Outcome {
 	match match Each.Recursive {
 		true => {
 			Copy::Tree::Fn(
@@ -45,5 +45,8 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 
 use super::{
 	Copy,
-	Model::{Candidate::ModelCandidateRow as Candidate, Outcome::ModelOutcomeEnum as Outcome},
+	Model::{
+		Candidate::ModelCandidateRow as Candidate,
+		Outcome::ModelOutcomeEnum as Outcome,
+	},
 };

@@ -6,25 +6,25 @@ pub fn Fn() {
 	Tree(&Root);
 
 	let Policy = LibraryRest::Apply::Policy::ApplyPolicy {
-		Bundled:false,
+		Bundled: false,
 
-		Configure:&LibraryRest::Configure::Witness::Fn(),
+		Configure: &LibraryRest::Configure::Witness::Fn(),
 
-		Contracts:&Selected(),
+		Contracts: &Selected(),
 
-		Defines:&[],
+		Defines: &[],
 
-		Disable:&LibraryRest::Disable::Witness::Fn(),
+		Disable: &LibraryRest::Disable::Witness::Fn(),
 
-		Drag:None,
+		Drag: None,
 
-		Sequential:&LibraryRest::Sequential::Witness::Fn(),
+		Sequential: &LibraryRest::Sequential::Witness::Fn(),
 
-		Services:&[],
+		Services: &[],
 
-		Skip:false,
+		Skip: false,
 
-		SkipUI:false,
+		SkipUI: false,
 	};
 
 	Apply::Configured::Fn(&Root, &Policy);

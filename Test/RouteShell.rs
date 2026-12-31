@@ -4,8 +4,8 @@
 //!
 //! - `Fact::Upstream::RouteShell::Fn()` projects every canonical
 //!   `Common::Domain::RouteShell::Table::Const` row into
-//!   `Common::RouteShell::Row::Row` with `Variant`, `Page`, `RouteID`, `Routes`,
-//!   `Boot`, `PackName`, `Desktop` and `Origin`
+//!   `Common::RouteShell::Row::Row` with `Variant`, `Page`, `RouteID`,
+//!   `Routes`, `Boot`, `PackName`, `Desktop` and `Origin`
 //!   (`Common::Domain::RouteShell::Table::Const#<Variant>`).
 //! - `MUST` keep the representative Wind route ids: `Browser -> R1`, `Mountain
 //!   -> R3`, `Node -> R33`.
@@ -13,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Projects the canonical Common tables only; asserts representative rows, not
-//!   the full table.
+//! - Projects the canonical Common tables only; asserts representative rows,
+//!   not the full table.
 //!
 //! Because: the shell table is the one Sky declaration Rest needs, and it lies
 //! outside Rest's pinned VS Code source scan.

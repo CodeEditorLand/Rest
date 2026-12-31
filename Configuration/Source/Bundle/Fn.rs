@@ -16,7 +16,7 @@
 
 /// Build the configured bundle.
 pub fn Fn(
-	Config:Configuration::Stage::Bundle::StageBundleRow,
+	Config: Configuration::Stage::Bundle::StageBundleRow,
 ) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 	Builder::BundleBuilder::Fn(Config).Build()
 }

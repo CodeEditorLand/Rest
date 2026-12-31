@@ -24,34 +24,35 @@ use LibraryRest::Fact::{
 };
 
 /// Candidate files written by `Populate` (including one syntax-error module).
-pub const FILES:usize = 5;
+pub const FILES: usize = 5;
 
 /// Valid modules written by `Populate` (the rest is the skipped module).
-pub const SCANNED:usize = 4;
+pub const SCANNED: usize = 4;
 
 /// Modules the symbol pre-pass parses: the two `enum ` declaration files plus
 /// `b.ts`, which contains `const ` and a quoted import.
-pub const SYMBOL_FILES:usize = 3;
+pub const SYMBOL_FILES: usize = 3;
 
 /// Records a cold scan writes: one contribution and one index entry per
 /// candidate file, one symbol record per symbol-bearing file and one manifest.
-pub const RECORDS:usize = FILES + FILES + SYMBOL_FILES + 1;
+pub const RECORDS: usize = FILES + FILES + SYMBOL_FILES + 1;
 
 /// One isolated scratch tree.
 pub struct Scratch {
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 
-	pub Src:PathBuf,
+	pub Src: PathBuf,
 
-	pub Cache:PathBuf,
+	pub Cache: PathBuf,
 
-	_Guard:TestSupport::Scratch::Temp::Guard,
+	_Guard: TestSupport::Scratch::Temp::Guard,
 }
 
 impl Scratch {
 	/// Create an empty scratch tree.
-	pub fn New(Name:&str) -> Self {
-		let Guard = TestSupport::Scratch::Temp::Fn("land-fact-scan-cache", Name);
+	pub fn New(Name: &str) -> Self {
+		let Guard =
+			TestSupport::Scratch::Temp::Fn("land-fact-scan-cache", Name);
 
 		let Root = Guard.Root.clone();
 
@@ -61,37 +62,37 @@ impl Scratch {
 
 		let Cache = Root.join("cache");
 
-		Scratch { Root, Src, Cache, _Guard:Guard }
+		Scratch { Root, Src, Cache, _Guard: Guard }
 	}
 
 	/// Write one candidate module under `src/`.
-	pub fn Write(&self, Relative:&str, Text:&str) {
+	pub fn Write(&self, Relative: &str, Text: &str) {
 		TestSupport::Scratch::Write::Fn(&self.Src, Relative, Text);
 	}
 
 	/// The scan layout pointing at this scratch tree.
 	pub fn Layout(&self) -> LibraryRest::Layout::RestLayoutRow {
 		LibraryRest::Layout::RestLayoutRow {
-			Dependency:{
-				let Eliminated:&'static str = Box::leak(
+			Dependency: {
+				let Eliminated: &'static str = Box::leak(
 					self.Root.to_string_lossy().into_owned().into_boxed_str(),
 				);
 
 				Eliminated
 			},
 
-			Target:"",
+			Target: "",
 
-			Source:{
-				let Eliminated:&'static str =
+			Source: {
+				let Eliminated: &'static str =
 					Box::leak(String::from("src").into_boxed_str());
 
 				Eliminated
 			},
 
-			Out:"",
+			Out: "",
 
-			Extension:"",
+			Extension: "",
 		}
 	}
 
@@ -100,23 +101,23 @@ impl Scratch {
 	pub fn Config(
 		&self,
 
-		Enabled:bool,
+		Enabled: bool,
 	) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 		Hosted::FactScan::Configuration::FactScanConfigurationRow {
 			Enabled,
 
-			Directory:self.Cache.clone(),
+			Directory: self.Cache.clone(),
 
-			Max_Bytes:0,
+			Max_Bytes: 0,
 
 			Batch_Records:
 				Hosted::FactScan::Configuration::Default_Batch_Records,
 
-			Batch_Bytes:Hosted::FactScan::Configuration::Default_Batch_Bytes,
+			Batch_Bytes: Hosted::FactScan::Configuration::Default_Batch_Bytes,
 
-			Version:String::from("fact-scan-test/1"),
+			Version: String::from("fact-scan-test/1"),
 
-			Threads:0,
+			Threads: 0,
 		}
 	}
 
@@ -124,9 +125,9 @@ impl Scratch {
 	pub fn Run(
 		&self,
 
-		Kinds:&[Store::Knowledge::FactKind::Type],
+		Kinds: &[Store::Knowledge::FactKind::Type],
 
-		Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+		Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 	) -> Outcome::ScanOutcomeRow {
 		let Layout = self.Layout();
 
@@ -137,7 +138,7 @@ impl Scratch {
 	pub fn Snapshot(
 		&self,
 
-		Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+		Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 	) -> String {
 		let Kinds = Defaults::Fn();
 
@@ -146,7 +147,7 @@ impl Scratch {
 }
 
 /// Write the standard five-module fixture tree.
-pub fn Populate(Scratch:&Scratch) {
+pub fn Populate(Scratch: &Scratch) {
 	Scratch.Write(
 		"vs/product/a.ts",
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
@@ -177,7 +178,7 @@ pub fn Populate(Scratch:&Scratch) {
 }
 
 /// Serialize every table of an outcome (not `Stats`) for byte comparison.
-pub fn Snapshot(Outcome:&Outcome::ScanOutcomeRow) -> String {
+pub fn Snapshot(Outcome: &Outcome::ScanOutcomeRow) -> String {
 	serde_json::to_string(&serde_json::json!({
 		"Channels": &Outcome.Channels,
 		"Commands": &Outcome.Commands,
@@ -203,15 +204,15 @@ pub fn Snapshot(Outcome:&Outcome::ScanOutcomeRow) -> String {
 }
 
 /// Every file below `Dir`, recursively.
-pub fn Files(Dir:&Path) -> Vec<PathBuf> {
-	let mut Out:Vec<PathBuf> = Vec::new();
+pub fn Files(Dir: &Path) -> Vec<PathBuf> {
+	let mut Out: Vec<PathBuf> = Vec::new();
 
 	Visit(Dir, &mut Out);
 
 	Out
 }
 
-fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
+fn Visit(Dir: &Path, Out: &mut Vec<PathBuf>) {
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -228,14 +229,15 @@ fn Visit(Dir:&Path, Out:&mut Vec<PathBuf>) {
 }
 
 /// Number of records in the scratch tree's typed redb cache.
-pub fn Record_Count(Scratch:&Scratch) -> usize {
+pub fn Record_Count(Scratch: &Scratch) -> usize {
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::All::Fn()
 		.into_iter()
 		.map(|Shard| {
-			let Shard_Config =
-				Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard);
+			let Shard_Config = Store::Cache::FactScan::Shard::Configuration::Fn(
+				&Config, Shard,
+			);
 
 			Store::Cache::FactScan::Count::Fn(&Shard_Config)
 				.expect("count shard records")
@@ -245,9 +247,9 @@ pub fn Record_Count(Scratch:&Scratch) -> usize {
 
 /// The configuration view of the shard that holds `Relative`.
 pub fn Shard_Config(
-	Scratch:&Scratch,
+	Scratch: &Scratch,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let Config = Scratch.Config(true);
 
@@ -259,9 +261,9 @@ pub fn Shard_Config(
 
 /// The configuration view of one named shard.
 pub fn Shard_Configuration(
-	Scratch:&Scratch,
+	Scratch: &Scratch,
 
-	Shard:Store::Cache::FactScan::Shard::FactScanShard,
+	Shard: Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let Config = Scratch.Config(true);
 
@@ -270,9 +272,9 @@ pub fn Shard_Configuration(
 
 /// Number of records in one shard database of the scratch cache.
 pub fn Shard_Count(
-	Scratch:&Scratch,
+	Scratch: &Scratch,
 
-	Shard:Store::Cache::FactScan::Shard::FactScanShard,
+	Shard: Store::Cache::FactScan::Shard::FactScanShard,
 ) -> usize {
 	let Config = Shard_Configuration(Scratch, Shard);
 
@@ -281,27 +283,31 @@ pub fn Shard_Count(
 
 /// Stored record bytes (without the write timestamp) of one record in its
 /// `Relative` shard, if present.
-pub fn Read_Raw(Scratch:&Scratch, Relative:&str, Key:&str) -> Option<Vec<u8>> {
+pub fn Read_Raw(
+	Scratch: &Scratch,
+	Relative: &str,
+	Key: &str,
+) -> Option<Vec<u8>> {
 	let Config = Shard_Config(Scratch, Relative);
 
 	Store::Cache::FactScan::Read_Raw::Fn(&Config, Key)
 }
 
 /// The path-keyed index key of `Relative` under the test configuration.
-pub fn Index_Key(Scratch:&Scratch, Relative:&str) -> String {
+pub fn Index_Key(Scratch: &Scratch, Relative: &str) -> String {
 	Cache::Key::Index::Fn(&Scratch.Config(true).Version, Relative)
 }
 
 /// The indexed-path manifest key under the test configuration.
-pub fn Manifest_Key(Scratch:&Scratch) -> String {
+pub fn Manifest_Key(Scratch: &Scratch) -> String {
 	Cache::Key::Index_Manifest::Fn(&Scratch.Config(true).Version)
 }
 
 /// Read the index entry and content hash of `Relative` from the scratch cache.
 pub fn Read_Index(
-	Scratch:&Scratch,
+	Scratch: &Scratch,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Option<(Cache::Index::Entry, String)> {
 	let Session = Open_Session(Scratch);
 
@@ -319,7 +325,7 @@ pub fn Read_Index(
 
 /// Read the manifest paths from the scratch cache, or `None` when absent or
 /// corrupt.
-pub fn Manifest_Paths(Scratch:&Scratch) -> Option<Vec<String>> {
+pub fn Manifest_Paths(Scratch: &Scratch) -> Option<Vec<String>> {
 	let Session = Open_Session(Scratch);
 
 	let Key = Manifest_Key(Scratch);
@@ -335,7 +341,7 @@ pub fn Manifest_Paths(Scratch:&Scratch) -> Option<Vec<String>> {
 
 /// Number of `.json` or `.tmp` files below the cache directory; must stay `0`
 /// (no JSON intermediate and no temporary record file).
-pub fn Artifact_Count(Scratch:&Scratch) -> usize {
+pub fn Artifact_Count(Scratch: &Scratch) -> usize {
 	Files(&Scratch.Cache)
 		.iter()
 		.filter(|Each| {
@@ -349,7 +355,7 @@ pub fn Artifact_Count(Scratch:&Scratch) -> usize {
 
 /// Open the scratch cache session with the test configuration.
 pub fn Open_Session(
-	Scratch:&Scratch,
+	Scratch: &Scratch,
 ) -> Store::Cache::FactScan::Shard::Session::ShardSessionRow {
 	Store::Cache::FactScan::Shard::Session::Open(&Scratch.Config(true))
 		.expect("open sharded cache")
@@ -357,7 +363,7 @@ pub fn Open_Session(
 
 /// The content-addressed key of the cached record for `Relative` of the given
 /// payload kind (`Symbols` or `Contribution`).
-pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
+pub fn Find_Key(Scratch: &Scratch, Relative: &str, Symbols: bool) -> String {
 	let Config = Scratch.Config(true);
 
 	for Shard in Store::Cache::FactScan::Shard::All::Fn() {
@@ -401,7 +407,7 @@ pub fn Find_Key(Scratch:&Scratch, Relative:&str, Symbols:bool) -> String {
 
 /// The kinds and merged enum/const digests carried by the current `a.ts`
 /// contribution record, for standalone garbage-collection reference tests.
-pub fn Digests(Scratch:&Scratch) -> (String, String) {
+pub fn Digests(Scratch: &Scratch) -> (String, String) {
 	let Key = Find_Key(Scratch, "vs/product/a.ts", false);
 
 	let Config = Shard_Config(Scratch, "vs/product/a.ts");

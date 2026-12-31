@@ -35,13 +35,13 @@ pub fn Fn() {
 	)
 	.expect("importer");
 
-	let Candidate = |Compiled:&str| {
+	let Candidate = |Compiled: &str| {
 		Liveness::Candidate {
-			Compiled:String::from(Compiled),
+			Compiled: String::from(Compiled),
 
-			Disposition:String::from("Candidate"),
+			Disposition: String::from("Candidate"),
 
-			Reason:String::from("graph-unreachable"),
+			Reason: String::from("graph-unreachable"),
 		}
 	};
 
@@ -54,7 +54,7 @@ pub fn Fn() {
 
 	let Verdicts = Liveness::Guard(&Root, &Rows, &[]);
 
-	let Verdict = |Module:&str| {
+	let Verdict = |Module: &str| {
 		Verdicts
 			.iter()
 			.find(|Each| Each.Module == Module)

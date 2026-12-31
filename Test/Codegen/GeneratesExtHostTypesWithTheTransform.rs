@@ -24,9 +24,11 @@ pub fn Fn() {
 			.collect::<Vec<String>>()
 	);
 
-	let Config = Configuration::Request::Compiler::RequestCompilerRow::default();
+	let Config =
+		Configuration::Request::Compiler::RequestCompilerRow::default();
 
-	let Transform = Configuration::Stage::Transform::StageTransform::Fn(&Config);
+	let Transform =
+		Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
 	LibraryRest::Compiler::Stage::Transform::Fn(
 		&Allocator,

@@ -13,7 +13,10 @@ pub fn Fn() {
 
 	assert_eq!(Resolved.Value, "ESNext");
 
-	assert_eq!(Resolved.Origin, Effective::Model::Origin::ModelOriginEnum::Override);
+	assert_eq!(
+		Resolved.Origin,
+		Effective::Model::Origin::ModelOriginEnum::Override
+	);
 
 	assert_eq!(Resolved.Declared.as_deref(), Some("ES2024"));
 }

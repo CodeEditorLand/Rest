@@ -19,7 +19,7 @@ impl BundleBuilder {
 	pub(in crate::Bundle::Builder) fn Collect(
 		&mut self,
 
-		Source:&Path,
+		Source: &Path,
 	) -> anyhow::Result<()> {
 		let Text = Read!(Source);
 

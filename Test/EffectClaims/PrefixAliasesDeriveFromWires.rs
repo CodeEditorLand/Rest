@@ -2,7 +2,7 @@
 /// no hand alias table exists, and unrelated prefixes/suffixes stay false.
 #[test]
 pub fn Fn() {
-	let mut Wires:bbtree::unsync::BBTreeSet<String> =
+	let mut Wires: bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
 	for Wire in [
@@ -44,4 +44,7 @@ pub fn Fn() {
 	}
 }
 
-use LibraryRest::Fact::Upstream::EffectClaims::Contract::{Normalise, Resolves};
+use LibraryRest::Fact::Upstream::EffectClaims::Contract::{
+	Normalise,
+	Resolves,
+};

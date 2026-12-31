@@ -63,7 +63,7 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 	let Rows =
 		EffectClaims::Fn::Fn(&Domains, &Channel).expect("fixture reflects");
 
-	let Probe:Vec<(&str, bool)> = Rows
+	let Probe: Vec<(&str, bool)> = Rows
 		.iter()
 		.filter(|Each| Each.Domain == "Probe")
 		.map(|Each| (Each.Method.as_str(), Each.Known))
@@ -75,7 +75,7 @@ pub fn CreateEffect(MethodName:&str) -> Option<u32> {
 		"legacy arms build the claims and normalise the alias: {Rows:?}"
 	);
 
-	let LeafProbe:Vec<(&str, bool)> = Rows
+	let LeafProbe: Vec<(&str, bool)> = Rows
 		.iter()
 		.filter(|Each| Each.Domain == "LeafProbe")
 		.map(|Each| (Each.Method.as_str(), Each.Known))
