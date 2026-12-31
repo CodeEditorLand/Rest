@@ -2237,10 +2237,11 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	std::fs::write(
 		Extension.join("package.json"),
-		b"{\"name\":\"ext\",\"publisher\":\"pub\",\"version\":\"1.0.0\"}",
+		b"{\"name\":\"ext\",\"publisher\":\"pub\",\"version\":\"1.0.0\"}"
 	)
 	.expect("write manifest");
 
+	let Manager_Fn = Manager;
 	let Manager = Prune_Manager(&Root);
 
 	let Kind = SidePassCache::Kind::ExtensionCatalog;
@@ -2363,7 +2364,7 @@ fn SidePass_Cache_Prune_Sweeps_Orphan_Objects_And_Keeps_Foreign_Namespaces() {
 
 	let Grace_Digest = Hosted::Digest::Bytes::Fn(&Grace_Bytes);
 
-	let Grace_Manager = Manager(&Root);
+	let Grace_Manager = Manager_Fn(&Root);
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Grace_Manager,
