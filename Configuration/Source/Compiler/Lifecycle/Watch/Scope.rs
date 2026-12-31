@@ -187,4 +187,29 @@ mod Tests {
 			Submit_Outcome::Closed
 		);
 	}
+
+	/// The shared session applies the shared default skip predicate before
+	/// admitting work, so build and metadata segments never enter the pending map.
+	#[test]
+	fn Shared_Scope_Ignores_Default_Skip_Segments() {
+		let Scope = super::Struct::New(Options::New(Duration::ZERO, 4));
+
+		assert_eq!(
+			Scope.Submit(Event {
+				Path:PathBuf::from("node_modules/A.ts"),
+				Kind:Kind::Modify,
+			}),
+			Submit_Outcome::Ignored
+		);
+
+		assert_eq!(
+			Scope.Submit(Event {
+				Path:PathBuf::from("dist/B.ts"),
+				Kind:Kind::Create,
+			}),
+			Submit_Outcome::Ignored
+		);
+
+		assert_eq!(Scope.Lock().Pending(), 0);
+	}
 }

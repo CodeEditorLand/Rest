@@ -31,6 +31,8 @@
 //! - The polling interval is a shared `Hosted::Time::Sleep`, not a bespoke
 //!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session`
 //!   and `Hosted::Debounce::Timer`.
+//! - An initial snapshot failure disposes the shared scope so the loop ends
+//!   instead of parking with no event producer.
 
 /// How often the polling fallback snapshots the watched root.
 pub(crate) const Interval:std::time::Duration =
@@ -187,9 +189,7 @@ pub(crate) async fn Fn(
 	Outcome
 }
 
-use std::{
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use anyhow::{Result, anyhow};
