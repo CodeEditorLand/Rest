@@ -193,7 +193,7 @@ impl Stage {
 
 			let Target = self.Final.join(Name);
 
-			match Hosted::File::CopyChanged::Text(&Path, &Target) {
+			match Hosted::File::CopyChanged::Fn(&Path, &Target) {
 				Ok(_) => {},
 
 				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
