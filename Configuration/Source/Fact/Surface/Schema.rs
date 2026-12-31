@@ -10,7 +10,7 @@
 //!   `Common::Surface::Schema::Instance<SurfaceInventorySchema>` with policy and
 //!   provenance derived from the row's Provider/Status/Source fields.
 //! - `Surface_Descriptors(Rows)` projects the same rows directly to
-//!   `Common::Surface::Descriptor::Struct` (SurfaceDescriptor) rows with owner,
+//!   `Common::Notice::NoticeBody` (SurfaceDescriptor row body) rows with owner,
 //!   codec, policy, guard, scope, capability, tier, provenance, tests,
 //!   implementation (Stock for Upstream, Native for Native, Bridge otherwise),
 //!   state Described and verification Static derived from the row fields; the
@@ -95,7 +95,7 @@ pub fn Surface_Instances(
 /// Projects Rest Surface collector rows directly to SurfaceDescriptor rows.
 pub fn Surface_Descriptors(
 	Rows:&[Store::Inventory::Surface::Type],
-) -> Vec<Common::Surface::Descriptor::Struct> {
+) -> Vec<Common::Notice::NoticeBody> {
 	let mut Out = Vec::new();
 
 	for Row in Rows {
@@ -110,7 +110,7 @@ pub fn Surface_Descriptors(
 			&Member,
 		);
 
-		Out.push(Common::Surface::Descriptor::Struct {
+		Out.push(Common::Notice::NoticeBody {
 			ID,
 			Kind:Common::Surface::Kind::Enum::HostBoundaryIPC,
 			Pattern:Common::Surface::Pattern::Enum::RequestResponse,

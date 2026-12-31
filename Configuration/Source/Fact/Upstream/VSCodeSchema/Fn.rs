@@ -104,7 +104,7 @@ impl Prepared {
 	}
 
 	/// Projects the parsed VS Code API surface rows directly to SurfaceDescriptor rows.
-	pub fn Surface_Descriptors(&self) -> Vec<Common::Surface::Descriptor::Struct> {
+	pub fn Surface_Descriptors(&self) -> Vec<Common::Notice::NoticeBody> {
 		crate::Fact::Surface::Schema::Surface_Descriptors(&self.API)
 	}
 

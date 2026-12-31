@@ -590,8 +590,8 @@ pub fn Identity_Graph(
 	let New_Node = Identity_Node(New, "new");
 
 	let Edge = Edge::New(
-		Old_Node.ID.clone(),
-		New_Node.ID.clone(),
+		Old_Node.NoticeId.clone(),
+		New_Node.NoticeId.clone(),
 		format!("{} -> {}", Old.Version, New.Version),
 	);
 
@@ -615,8 +615,8 @@ pub fn Overlay_Graph(
 		let Node = Change_Node(Row);
 
 		Edges.push(Edge::New(
-			Node.ID.clone(),
-			Identity.ID.clone(),
+			Node.NoticeId.clone(),
+			Identity.NoticeId.clone(),
 			Decision_Label(&Row.Decision),
 		));
 
@@ -634,7 +634,7 @@ pub fn Evaluate_Overlay(
 ) -> Result<Common::Surface::Graph::Evaluation, String> {
 	let Graph = Overlay_Graph(New, Overlay);
 
-	Common::Surface::Graph::Evaluate(&Graph, |Node| match &Node.Row {
+	Common::Surface::Graph::Evaluate(&Graph, |Node| match &Node.Body {
 		UpstreamFact::Identity(Identity) => {
 			if Identity.Root.trim().is_empty() {
 				Err(String::from("upstream identity node has an empty root"))
