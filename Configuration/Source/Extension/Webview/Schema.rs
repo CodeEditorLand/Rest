@@ -459,29 +459,29 @@ pub(crate) fn WebviewPdfFont_Rows() -> Vec<&'static str> {
 
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::Catalog;
+	use Common::Surface::Schema::Knowledge;
 
 	#[test]
 	fn Webview_Tables_Project_To_Valid_Catalogs() {
 		assert_eq!(super::WebviewBundle_Instances().len(), 7);
 
-		assert!(Catalog::New(super::WebviewBundle_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::WebviewBundleSchema>::From(super::WebviewBundle_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
 
 		assert_eq!(super::WebviewGroupedBundle_Instances().len(), 5);
 
 		assert!(
-			Catalog::New(super::WebviewGroupedBundle_Instances())
+			Knowledge::<super::WebviewGroupedBundleSchema>::From(super::WebviewGroupedBundle_Instances(), "1", "All", "Rest.Extension.Webview", "Default")
 				.Validate()
 				.is_ok()
 		);
 
 		assert_eq!(super::WebviewPdfCmap_Instances().len(), 8);
 
-		assert!(Catalog::New(super::WebviewPdfCmap_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::WebviewPdfCmapSchema>::From(super::WebviewPdfCmap_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
 
 		assert_eq!(super::WebviewPdfFont_Instances().len(), 3);
 
-		assert!(Catalog::New(super::WebviewPdfFont_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::WebviewPdfFontSchema>::From(super::WebviewPdfFont_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
 	}
 
 	#[test]

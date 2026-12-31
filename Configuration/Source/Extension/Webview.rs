@@ -117,7 +117,8 @@
 /// the TypeScript/JavaScript source relative to it, the output file relative
 /// to it, whether the output is an ES module (otherwise CommonJS), and an
 /// optional package name to alias to its installed directory.
-struct Entry {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Entry {
 	Extension:&'static str,
 
 	Source:&'static str,
@@ -138,105 +139,11 @@ struct Entry {
 /// preview bundle.
 const THROTTLE_SHIM:&str = include_str!("Webview/Throttle.cjs");
 
-/// The webview entries this product produces, in emission order.
-const ENTRIES:&[Entry] = &[
-	Entry {
-		Extension:"notebook-renderers",
-
-		Source:"src/index.ts",
-
-		Destination:"renderer-out/index.js",
-
-		Module:true,
-
-		Alias:None,
-
-		Shim:None,
-	},
-	Entry {
-		Extension:"ipynb",
-
-		Source:"notebook-src/cellAttachmentRenderer.ts",
-
-		Destination:"notebook-out/cellAttachmentRenderer.js",
-
-		Module:true,
-
-		Alias:None,
-
-		Shim:None,
-	},
-	Entry {
-		Extension:"ipynb",
-
-		Source:"out/notebookSerializerWorker.web.js",
-
-		Destination:"dist/browser/notebookSerializerWorker.js",
-
-		Module:false,
-
-		Alias:None,
-
-		Shim:None,
-	},
-	Entry {
-		Extension:"markdown-language-features",
-
-		Source:"notebook/index.ts",
-
-		Destination:"notebook-out/index.js",
-
-		Module:true,
-
-		Alias:None,
-
-		Shim:None,
-	},
-	Entry {
-		Extension:"markdown-math",
-
-		Source:"notebook/katex.ts",
-
-		Destination:"notebook-out/katex.js",
-
-		Module:true,
-
-		Alias:Some("katex"),
-
-		Shim:None,
-	},
-	Entry {
-		Extension:"markdown-language-features",
-
-		Source:"preview-src/index.ts",
-
-		Destination:"media/index.js",
-
-		Module:true,
-
-		Alias:None,
-
-		Shim:Some(("lodash.throttle", THROTTLE_SHIM)),
-	},
-	Entry {
-		Extension:"simple-browser",
-
-		Source:"preview-src/index.ts",
-
-		Destination:"media/index.js",
-
-		Module:true,
-
-		Alias:None,
-
-		Shim:None,
-	},
-];
-
 /// One script entry of the grouped `mermaid-markdown-features` webview build:
 /// the flat output name upstream's `esbuild.webview.mts` gives the entry, and
 /// its source relative to the extension directory.
-struct Grouped_Entry {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Grouped_Entry {
 	Name:&'static str,
 
 	Source:&'static str,
@@ -248,28 +155,6 @@ const MERMAID_OUTPUT:&str = "webview-out";
 
 /// The stylesheet entry `mermaid-markdown-features` emits beside its scripts.
 const MERMAID_STYLESHEET:&str = "codicon.css";
-
-/// The five script entries of the grouped `mermaid-markdown-features`
-/// webview build, in upstream emission order.
-const MERMAID_ENTRIES:&[Grouped_Entry] = &[
-	Grouped_Entry {
-		Name:"markdown-preview",
-
-		Source:"preview-src/markdown/index.ts",
-	},
-	Grouped_Entry { Name:"notebook", Source:"preview-src/notebook/index.ts" },
-	Grouped_Entry {
-		Name:"markdown-editor",
-
-		Source:"preview-src/markdownEditor/index.ts",
-	},
-	Grouped_Entry { Name:"chat", Source:"preview-src/chat/index.ts" },
-	Grouped_Entry {
-		Name:"diagram-editor",
-
-		Source:"preview-src/chat/index-editor.ts",
-	},
-];
 
 /// The `pdf-preview` extension directory under the staging root.
 const PDF_EXTENSION:&str = "pdf-preview";
@@ -291,23 +176,7 @@ const PDF_VIEWER_STYLESHEET:&str = "web/pdf_viewer.css";
 /// `pdfjs/pdf.worker.min.mjs`.
 const PDF_WORKER:&str = "build/pdf.worker.min.mjs";
 
-/// The CJK CMaps copied from `pdfjs-dist/cmaps/` to `preview-out/pdfjs/cmaps/`
-/// (the `.bcmap` suffix is added when copying).
-const PDF_CMAPS:&[&str] = &[
-	"UniJIS-UCS2-H",
-	"Adobe-Japan1-UCS2",
-	"UniGB-UCS2-H",
-	"Adobe-GB1-UCS2",
-	"UniCNS-UCS2-H",
-	"Adobe-CNS1-UCS2",
-	"UniKS-UCS2-H",
-	"Adobe-Korea1-UCS2",
-];
-
-/// The standard font files copied from `pdfjs-dist/standard_fonts/` to
-/// `preview-out/pdfjs/standard_fonts/`.
-const PDF_STANDARD_FONTS:&[&str] =
-	&["FoxitSymbol.pfb", "FoxitDingbats.pfb", "LICENSE_FOXIT"];
+mod Schema;
 
 /// Bundle every present notebook renderer and preview script under `Base`.
 ///
@@ -323,14 +192,12 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 	// Rolldown resolves every entry relative to `CWD`; a relative `CWD` joined
 	// with a relative entry repeats the prefix and cannot be resolved. Resolve
 	// the root once, exactly as `Extension::Browser::Fn` does for its bundles.
-	let Base = std::fs::canonicalize(Base)
+	let Base = Hosted::File::Canonical::Resolve(Base)
 		.map_err(|Cause| anyhow!("canonicalize {}: {Cause}", Base.display()))?;
-
-	let Base = super::Compile::Plain_Path(&Base);
 
 	let mut Written = 0usize;
 
-	for Each in ENTRIES {
+	for Each in Schema::WebviewBundle_Rows() {
 		let Directory = Base.join(Each.Extension);
 
 		let Module = Directory.join(Each.Source);
@@ -458,7 +325,9 @@ pub fn Assets(Base:&Path) -> Result<usize> {
 async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	let Directory = Base.join("mermaid-markdown-features");
 
-	let Present:Vec<bool> = MERMAID_ENTRIES
+	let Mermaid_Entries = Schema::WebviewGroupedBundle_Rows();
+
+	let Present:Vec<bool> = Mermaid_Entries
 		.iter()
 		.map(|Each| Directory.join(Each.Source).is_file())
 		.collect();
@@ -467,7 +336,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 		return Ok(0);
 	}
 
-	let Missing:Vec<&str> = MERMAID_ENTRIES
+	let Missing:Vec<&str> = Mermaid_Entries
 		.iter()
 		.zip(Present.iter())
 		.filter(|(_, Present)| !**Present)
@@ -549,12 +418,12 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	let Outcome = Bundle(crate::Bundler::Options::Struct {
 		CWD:Some(Directory.clone()),
 
-		Entries:MERMAID_ENTRIES
+		Entries:Mermaid_Entries
 			.iter()
 			.map(|Each| Directory.join(Each.Source))
 			.collect(),
 
-		EntryNames:MERMAID_ENTRIES
+		EntryNames:Mermaid_Entries
 			.iter()
 			.map(|Each| Some(Each.Name.to_string()))
 			.collect(),
@@ -617,9 +486,9 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	})?;
 
 	let Names:Vec<&str> =
-		MERMAID_ENTRIES.iter().map(|Each| Each.Name).collect();
+		Mermaid_Entries.iter().map(|Each| Each.Name).collect();
 
-	for Each in MERMAID_ENTRIES {
+	for Each in Mermaid_Entries {
 		let Built = Output.join(format!("{}.js", Each.Name));
 
 		if !Built.is_file() {
@@ -837,7 +706,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 
 	Copy(PDF_WORKER, "pdfjs/pdf.worker.min.mjs")?;
 
-	for Name in PDF_CMAPS {
+	for Name in Schema::WebviewPdfCmap_Rows() {
 		Copy(
 			&format!("cmaps/{Name}.bcmap"),
 			&format!("pdfjs/cmaps/{Name}.bcmap"),
@@ -846,7 +715,7 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 
 	Copy("cmaps/LICENSE", "pdfjs/cmaps/LICENSE")?;
 
-	for Name in PDF_STANDARD_FONTS {
+	for Name in Schema::WebviewPdfFont_Rows() {
 		Copy(
 			&format!("standard_fonts/{Name}"),
 			&format!("pdfjs/standard_fonts/{Name}"),
@@ -1164,7 +1033,7 @@ mod Tests {
 	fn Entries_Are_Distinct_And_Contained() {
 		let mut Seen:Vec<(&str, &str)> = Vec::new();
 
-		for Each in super::ENTRIES {
+		for Each in super::Schema::WebviewBundle_Rows() {
 			assert!(!Each.Extension.is_empty());
 
 			for Relative in [Each.Source, Each.Destination] {
@@ -1195,7 +1064,7 @@ mod Tests {
 	#[test]
 	fn Markdown_Preview_Entry_Aliases_Throttle_Shim() {
 		assert_eq!(
-			super::ENTRIES
+			super::Schema::WebviewBundle_Rows()
 				.iter()
 				.find(|Each| {
 					Each.Extension == "markdown-language-features"
@@ -1213,7 +1082,7 @@ mod Tests {
 			"the embedded throttle shim must export the Throttle function"
 		);
 
-		for Each in super::ENTRIES {
+		for Each in super::Schema::WebviewBundle_Rows() {
 			if Each.Extension == "markdown-language-features"
 				&& Each.Source == "preview-src/index.ts"
 			{
@@ -1236,8 +1105,10 @@ mod Tests {
 	/// distinct.
 	#[test]
 	fn Grouped_Entries_Are_Contained_And_Complete() {
+		let Mermaid_Entries = super::Schema::WebviewGroupedBundle_Rows();
+
 		let Names:Vec<&str> =
-			super::MERMAID_ENTRIES.iter().map(|Each| Each.Name).collect();
+			Mermaid_Entries.iter().map(|Each| Each.Name).collect();
 
 		assert_eq!(
 			Names,
@@ -1250,7 +1121,7 @@ mod Tests {
 			]
 		);
 
-		for Each in super::MERMAID_ENTRIES {
+		for Each in Mermaid_Entries {
 			assert!(!Each.Name.is_empty());
 
 			assert!(!Each.Name.contains('/') && !Each.Name.contains('\\'));
@@ -1287,9 +1158,9 @@ mod Tests {
 			);
 		}
 
-		assert_eq!(super::PDF_CMAPS.len(), 8);
+		assert_eq!(super::Schema::WebviewPdfCmap_Rows().len(), 8);
 
-		let mut Unique = super::PDF_CMAPS.to_vec();
+		let mut Unique = super::Schema::WebviewPdfCmap_Rows().to_vec();
 
 		Unique.sort_unstable();
 
@@ -1297,7 +1168,7 @@ mod Tests {
 
 		assert_eq!(Unique.len(), 8, "CMaps must be distinct");
 
-		assert_eq!(super::PDF_STANDARD_FONTS.len(), 3);
+		assert_eq!(super::Schema::WebviewPdfFont_Rows().len(), 3);
 	}
 
 	/// Standard base64 with padding, matching esbuild's `dataurl` output.

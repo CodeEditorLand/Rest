@@ -9,7 +9,7 @@
 //! - The patterns are static data; nothing is deleted by pattern.
 
 /// One exclusion family.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Struct {
 	/// The family's name.
 	pub Identity:&'static str,

@@ -1060,8 +1060,7 @@ fn Plan_Closure(
 
 	By_Name:&mut BBTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
-	let Canonical =
-		std::fs::canonicalize(Real).unwrap_or_else(|_| Real.to_path_buf());
+	let Canonical = Hosted::File::Canonical::Fn(Real);
 
 	if !Visited.insert(Canonical.clone()) {
 		return Ok(());
@@ -1144,7 +1143,7 @@ fn Plan_Closure(
 
 		if let Some((_Version, Found)) = Find_Package(Store, &Dep_Name, &Range)
 		{
-			if let Ok(Real) = std::fs::canonicalize(&Found) {
+			if let Ok(Real) = Hosted::File::Canonical::Resolve(&Found) {
 				if !Dependencies_Dirs.iter().any(|Each| Each == &Real) {
 					Dependencies_Dirs.push(Real);
 				}
@@ -1164,7 +1163,7 @@ fn Plan_Closure(
 /// Push a resolved package directory if it is a package and not the current
 /// one.
 fn Push_Package_Dir(Candidate:&Path, Current:&Path, Into:&mut Vec<PathBuf>) {
-	let Ok(Real) = std::fs::canonicalize(Candidate) else {
+	let Ok(Real) = Hosted::File::Canonical::Resolve(Candidate) else {
 		return;
 	};
 

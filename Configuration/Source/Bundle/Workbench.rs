@@ -11,7 +11,11 @@
 //! - `MUST` map `electron` to
 //!   `vs/code/electron-browser/workbench/workbench.js`, `browser` and
 //!   `workbench` to `vs/code/browser/workbench/workbench.js`, and `sessions` to
-//!   `vs/sessions/electron-browser/sessions.js` (mechanism: `Entry_Of`).
+//!   `vs/sessions/electron-browser/sessions.js` (mechanism:
+//!   `Variant::Entry_Of`).
+//! - `Variant::BundleVariantSchema` + `Instance<BundleVariantSchema>` project
+//!   each variant to boot entry row from `Bundle::Manifest::Schema::Variants`
+//!   and `Common::Bundle::Workbench::Entries`; no second variant list.
 //! - `MUST` rewrite `await import(workbenchUrl)` to a literal relative import
 //!   for the Electron and Sessions boots so Rolldown follows the workbench main
 //!   (mechanism: `Prepare_Entry`).
@@ -48,3 +52,5 @@ pub mod Fn;
 pub mod Input;
 
 pub mod Publish;
+
+pub mod Variant;

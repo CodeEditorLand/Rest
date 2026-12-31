@@ -73,16 +73,12 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 	let Variant = Request.Variant.trim().to_ascii_lowercase();
 
-	let Entry_Relative = match Variant.as_str() {
-		"electron" => Common::Bundle::Workbench::Entries::Electron::Const,
+	let Entry_Relative = match super::Variant::Entry_Of(&Variant) {
+		Some(Entry) => Entry,
 
-		"browser" | "workbench" => Common::Bundle::Workbench::Entries::Browser::Const,
-
-		"sessions" => Common::Bundle::Workbench::Entries::Sessions::Const,
-
-		Other => {
+		None => {
 			bail!(
-				"unknown bundle variant `{Other}` (expected electron, browser, \
+				"unknown bundle variant `{Variant}` (expected electron, browser, \
 				 workbench or sessions)"
 			);
 		},

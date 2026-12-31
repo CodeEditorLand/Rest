@@ -1,17 +1,19 @@
 //! # Rewrite::Pass::Search::Files
 
-/// Every compiled-tree module that registers an upstream search service.
-///
-/// The electron-browser module registers `SearchService`; the browser module
-/// registers `RemoteSearchService` (the web-worker + File System Access
-/// provider used by the web workbench). Both are replaced by the same compiled
-/// `Search/Service` shim, so desktop, web, server, IPC and embedded flavours
-/// share one Mountain-backed provider instead of each flavour keeping its own
-/// upstream provider path.
-const Owned:&[&str] = &[
-	"vs/workbench/services/search/electron-browser/searchService.js",
-	"vs/workbench/services/search/browser/searchService.js",
-];
+/// Every compiled-tree module that registers an upstream search service,
+/// derived from the one `Substitute::Contract::Registry` owner: the
+/// `searchService` contracts are the electron-browser module registering
+/// `SearchService` and the browser module registering `RemoteSearchService`
+/// (the web-worker + File System Access provider used by the web workbench).
+/// Both are replaced by the same compiled `Search/Service` shim, so desktop,
+/// web, server, IPC and embedded flavours share one Mountain-backed provider
+/// instead of each flavour keeping its own upstream provider path.
+fn Owned() -> Vec<String> {
+	crate::Substitute::Contract::Registry::ForService::Fn("searchService")
+		.into_iter()
+		.map(|Each| Each.OriginalModule)
+		.collect()
+}
 
 /// Rewrite every owned search service module under `Root` to register the
 /// Mountain provider as the single owner of `file`-scheme file/text search
@@ -32,8 +34,8 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let mut Result = Report::default();
 
-	for Module in Owned {
-		Rewrite(Root, Module, &mut Result);
+	for Module in Owned() {
+		Rewrite(Root, &Module, &mut Result);
 	}
 
 	Result

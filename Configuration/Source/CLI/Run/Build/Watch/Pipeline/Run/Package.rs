@@ -75,7 +75,7 @@ impl Runner {
 
 				let Specification = Hosted::Process::Specification::New(Program::Fn("pnpm"))
 					.With_Arguments(Arguments)
-					.With_WorkingDirectory(&Land)
+					.With_WorkingDirectory(Land.as_path())
 					.With_Environment(Environment)
 					.With_Stdin(Hosted::Process::Stdin::Inherit)
 					.With_Stdout(Hosted::Process::Output::Inherit)

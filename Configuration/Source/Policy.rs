@@ -47,5 +47,9 @@ pub mod Review;
 /// Whether the grants authorise one operation.
 pub mod Permit;
 
-/// The authored Rest policy tables projected as `Common::Surface::Schema` + `Instance<S>` rows.
+/// The authored Rest policy tables (built-in omissions, prune/platform lists,
+/// reach topics, lean deltas, telemetry rewrites, webview edits, entry-source
+/// overrides, product replacements, server tokens/exclusions, disabled payloads
+/// and rewrite-owned modules) projected as `Common::Surface::Schema` +
+/// `Instance<S>` rows.
 pub mod Schema;

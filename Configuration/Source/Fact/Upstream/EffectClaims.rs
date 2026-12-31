@@ -60,6 +60,8 @@ pub mod Classify;
 
 pub mod Fn;
 
+pub mod Parity;
+
 pub mod Pattern;
 
 pub mod Syntax;

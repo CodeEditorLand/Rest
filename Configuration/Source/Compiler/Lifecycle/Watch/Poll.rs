@@ -13,6 +13,8 @@
 //!   and `Loop` the native watcher uses, and returns the loop's result. A gone
 //!   consumer ends the polling task; a rebuild failure keeps the loop listening
 //!   or stops it exactly as in `Loop`.
+//! - Each poll wait uses `Hosted::Time::Sleep(Period, &Cancellation)`, the
+//!   shared cancellable sleep owner, so this helper adds no bespoke timer.
 //! - Refuses a walk or metadata failure as `Err` (mechanism: `anyhow`).
 //!
 //! ## Limits
@@ -155,11 +157,13 @@ pub(crate) async fn Fn(
 				},
 			};
 	
+			let Sleep_Cancel = Hosted::Time::Cancellation::New();
+	
 			loop {
 				tokio::select! {
 					_ = Task_Stop.notified() => break,
 	
-					_ = tokio::time::sleep(Period) => {},
+					_ = Hosted::Time::Sleep(Period, &Sleep_Cancel) => {},
 				}
 	
 				if Task_Delivery.Lost() {

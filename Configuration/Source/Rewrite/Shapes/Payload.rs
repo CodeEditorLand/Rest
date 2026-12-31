@@ -25,7 +25,7 @@
 //!   embedded; a missing payload dir leaves them empty); they are wire-level
 //!   (`UI` false) and skipped only by `Disable`.
 //! - `PartZIndex` is currently disabled through
-//!   `Table::Payload_Table::Disabled`: `Entries()` filters disabled names out
+//!   `Policy::Schema::PayloadDisabledSchema`: `Entries()` filters disabled names out
 //!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`
 //!   marker reaches generated workbench output. Its definition, compiled
 //!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove

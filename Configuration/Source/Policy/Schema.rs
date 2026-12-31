@@ -22,7 +22,10 @@
 //!   `Rewrite::Shapes::Webview::Patch::Service_Worker_Edits`,
 //!   `Rewrite::Shapes::Product::Replacements`, `Extension::Browser::ENTRY_SOURCES`,
 //!   `Modules::Platforms`, `Server::Product::Services` and
-//!   `Server::Gate::Exclude` remain the one authored table each.
+//!   `Server::Gate::Exclude` remain the one authored table each; disabled
+//!   payloads (`PayloadDisabledSchema`) and rewrite-owned module paths
+//!   (`RewriteOwnedModuleSchema`) are projected here so `Payload_Table` and
+//!   `Owned_Modules` read typed rows instead of raw hand const lists.
 //! - `MUST NOT` read files, author rows or duplicate a Store family; consumers
 //!   pass the rows they already read from the owning Rest modules.
 //!
@@ -1214,9 +1217,59 @@ pub fn TestRunner_Instances() -> Vec<Instance<TestRunnerSchema>> {
 		.collect()
 }
 
+/// One exclusion family transcribed from upstream's ESBuild/Exclude tables.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ExcludeFamilySchema;
+
+impl Kind for ExcludeFamilySchema {
+	type Row = crate::Exclude::Exclusion::Struct;
+
+	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
+}
+
+impl SurfaceSchema for ExcludeFamilySchema {
+	type Policy = Policy::Struct;
+
+	type Provenance = Provenance::Struct;
+
+	const Name:&'static str = "RestExcludeFamily";
+
+	fn Columns() -> &'static [&'static str] {
+		&["Identity", "Kind", "Patterns"]
+	}
+
+	fn Validate(Row:&Self::Row) -> Result<(), String> {
+		if Row.Identity.trim().is_empty() || Row.Patterns.is_empty() {
+			Err(String::from("exclusion family needs an identity and patterns"))
+		} else if Row.Patterns.iter().any(|Pattern| Pattern.trim().is_empty()) {
+			Err(String::from("exclusion family pattern must not be empty"))
+		} else {
+			Ok(())
+		}
+	}
+}
+
+/// Wrap every declared exclusion family as an `Instance<ExcludeFamilySchema>`.
+pub fn ExcludeFamily_Instances() -> Vec<Instance<ExcludeFamilySchema>> {
+	crate::Exclude::Family::Fn()
+		.into_iter()
+		.map(|Row| {
+			Instance::With_Policy(
+				format!("ExcludeFamily@{}", Row.Identity),
+
+				Row,
+
+				Policy_Of("Exclude", "All"),
+
+				Provenance_Of("Rest.Exclude.Family"),
+			)
+		})
+		.collect()
+}
+
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::Catalog;
+	use Common::Surface::Schema::Knowledge;
 
 	#[test]
 	fn Policy_Tables_Project_To_Valid_Catalogs() {
@@ -1225,89 +1278,96 @@ mod Tests {
 			crate::Exclude::BuiltIn::Entries.len()
 		);
 
-		assert!(Catalog::New(super::BuiltInOmission_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::BuiltInOmissionSchema>::From(super::BuiltInOmission_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ModulePrune_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ModulePruneSchema>::From(super::ModulePrune_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ModulePlatform_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ModulePlatformSchema>::From(super::ModulePlatform_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ReachTopic_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ReachTopicSchema>::From(super::ReachTopic_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::LeanDelta_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::LeanDeltaSchema>::From(super::LeanDelta_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::TelemetryHost_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TelemetryHostSchema>::From(super::TelemetryHost_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::TelemetrySubpath_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TelemetrySubpathSchema>::From(super::TelemetrySubpath_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ServiceWorkerEdit_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ServiceWorkerEditSchema>::From(super::ServiceWorkerEdit_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ExtensionEntrySource_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ExtensionEntrySourceSchema>::From(super::ExtensionEntrySource_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ProductReplacement_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ProductReplacementSchema>::From(super::ProductReplacement_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ServerService_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ServerServiceSchema>::From(super::ServerService_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::ServerExclude_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::ServerExcludeSchema>::From(super::ServerExclude_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestHarnessFile_Instances().len(),
 			crate::Test::Stage::Harness::Files.len()
 		);
 
-		assert!(Catalog::New(super::TestHarnessFile_Instances()).Validate().is_ok());
+		assert_eq!(
+			super::ExcludeFamily_Instances().len(),
+			crate::Exclude::Family::Fn().len()
+		);
+
+		assert!(Knowledge::<super::ExcludeFamilySchema>::From(super::ExcludeFamily_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
+
+		assert!(Knowledge::<super::TestHarnessFileSchema>::From(super::TestHarnessFile_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestFixture_Instances().len(),
 			crate::Test::Stage::Runtime::Fixtures.len()
 		);
 
-		assert!(Catalog::New(super::TestFixture_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestFixtureSchema>::From(super::TestFixture_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestPackage_Instances().len(),
 			crate::Test::Stage::Runtime::Packages.len()
 		);
 
-		assert!(Catalog::New(super::TestPackage_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestPackageSchema>::From(super::TestPackage_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestExtensionPackage_Instances().len(),
 			crate::Test::Stage::Runtime::Extension_Packages.len()
 		);
 
-		assert!(Catalog::New(super::TestExtensionPackage_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestPackageSchema>::From(super::TestExtensionPackage_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestCompile_Instances().len(),
 			crate::Test::Build::Extension::Compiles.len()
 		);
 
-		assert!(Catalog::New(super::TestCompile_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestCompileSchema>::From(super::TestCompile_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestSuite_Instances().len(),
 			crate::Test::Build::Extension::Suites.len()
 		);
 
-		assert!(Catalog::New(super::TestSuite_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestSuiteSchema>::From(super::TestSuite_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestCarry_Instances().len(),
 			crate::Test::Build::Extension::Carries.len()
 		);
 
-		assert!(Catalog::New(super::TestCarry_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestCarrySchema>::From(super::TestCarry_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(
 			super::TestRunner_Instances().len(),
 			crate::Test::Build::Extension::Runner.len()
 		);
 
-		assert!(Catalog::New(super::TestRunner_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::TestRunnerSchema>::From(super::TestRunner_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::PayloadDisabled_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::PayloadDisabledSchema>::From(super::PayloadDisabled_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
-		assert!(Catalog::New(super::RewriteOwnedModule_Instances()).Validate().is_ok());
+		assert!(Knowledge::<super::RewriteOwnedModuleSchema>::From(super::RewriteOwnedModule_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
 
 		assert_eq!(super::RewriteOwnedModule_Of("Icon").len(), 2);
 
@@ -1347,6 +1407,15 @@ mod Tests {
 		assert!(
 			super::RewriteOwnedModuleSchema::Validate(&("Worker", "../escape.js"))
 				.is_err()
+		);
+
+		assert!(
+			super::ExcludeFamilySchema::Validate(&crate::Exclude::Exclusion::Struct {
+				Identity:"Electron",
+				Kind:crate::Exclude::Kind::Enum::Path,
+				Patterns:&[],
+			})
+			.is_err()
 		);
 
 		assert!(super::TestHarnessFileSchema::Validate(&"").is_err());

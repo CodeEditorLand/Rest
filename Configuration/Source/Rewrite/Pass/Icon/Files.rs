@@ -1,13 +1,32 @@
 //! # Rewrite::Pass::Icon::Files
 
-/// The prepared asset file names overlaid on the compiled tree, in the order
-/// Maintain publishes them: the generic product logo and the two theme-aware
-/// titlebar icons.
-pub(crate) const Names:&[&str] = &[
-	"code-icon.svg",
-	"titlebar-application-icon-dark.svg",
-	"titlebar-application-icon-light.svg",
-];
+/// The prepared asset file names overlaid on the compiled tree, read from the
+/// prepared directory Maintain publishes (`Element/Rest/Target/Icon`) instead
+/// of a hand-maintained list: every `.svg` file there, sorted for a
+/// deterministic publication order (the generic product logo and the two
+/// theme-aware titlebar icons).
+fn Names(Prepared:&Path) -> Vec<String> {
+	let Ok(Entries) = std::fs::read_dir(Prepared) else {
+		return Vec::new();
+	};
+
+	let mut Names:Vec<String> = Entries
+		.filter_map(|Each| Each.ok())
+		.filter_map(|Each| {
+			let Name = Each.file_name().to_string_lossy().into_owned();
+
+			match Name.ends_with(".svg") {
+				true => Some(Name),
+
+				false => None,
+			}
+		})
+		.collect();
+
+	Names.sort();
+
+	Names
+}
 
 /// The file name of the real stylesheet the `TitlebarIcon` payload links.
 pub(crate) const Stylesheet_Name:&str = "titlebar-application-icon.css";
@@ -40,10 +59,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let mut Refused:Vec<String> = Vec::new();
 
-	for Name in Names {
-		let Target = Target_Dir.join(*Name);
+	for Name in Names(&Prepared) {
+		let Target = Target_Dir.join(Name.as_str());
 
-		match Hosted::File::CopyChanged::Fn(&Prepared.join(*Name), &Target) {
+		match Hosted::File::CopyChanged::Fn(&Prepared.join(Name.as_str()), &Target) {
 			Ok(true) => {
 				let _ = Hosted::Scan::Cache::Invalidate_Any(&Target);
 

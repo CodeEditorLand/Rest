@@ -983,15 +983,9 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// `../Rest/Target/...`). Rolldown resolves every entry relative to `CWD`,
 	// so pass it an absolute tree; a relative `CWD` joined with the relative
 	// entries repeats the prefix and cannot be resolved.
-	let Absolute = std::fs::canonicalize(Out).map_err(|Cause| {
+	let Absolute = Hosted::File::Canonical::Resolve(Out).map_err(|Cause| {
 		anyhow::anyhow!("canonicalize {}: {Cause}", Out.display())
 	})?;
-
-	// `canonicalize` yields a verbatim (`\\?\`) path on Windows; rolldown's
-	// resolver expects an ordinary absolute path. Strip the verbatim marker on
-	// the text form: `Path::strip_prefix` compares parsed components, and a
-	// `VerbatimDisk` prefix does not equal the `Verbatim` prefix `\\?\`.
-	let Absolute = Plain_Path(&Absolute);
 
 	let Out = Absolute.as_path();
 
@@ -1178,21 +1172,6 @@ fn Package_Is_Module(Out:&Path) -> bool {
 	false
 }
 
-/// Converts a canonicalized Windows verbatim path into an ordinary absolute
-/// path without changing its meaning.
-pub(super) fn Plain_Path(Path:&Path) -> PathBuf {
-	let Text = Path.to_string_lossy();
-
-	if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {
-		return PathBuf::from(format!(r"\\{Rest}"));
-	}
-
-	if let Some(Rest) = Text.strip_prefix(r"\\?\") {
-		return PathBuf::from(Rest);
-	}
-
-	Path.to_path_buf()
-}
 
 fn CollectJs(
 	Directory:&Path,

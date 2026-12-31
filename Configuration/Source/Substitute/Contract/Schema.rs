@@ -14,7 +14,7 @@
 //!   one typed owner with policy rows.
 //! - `Validate(Row)` requires non-empty `Identity`, `OriginalModule`,
 //!   `ProviderModule` and `Service`, relative forward-slash module paths (no
-//!   leading `/` and no `\\`), and non-empty `Original`/`Replacement` on every
+//!   leading `/` and no backslashes), and non-empty `Original`/`Replacement` on every
 //!   declared `ExportBinding` (a contract may declare zero exports, as the
 //!   browser workbench update registration does).
 //! - `MUST NOT` read files, author rows or duplicate a registry: callers pass
@@ -168,10 +168,10 @@ pub fn Realised_Instances() -> Vec<Instance<SubstitutionSchema>> {
 
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::Catalog;
+	use Common::Surface::Schema::{Knowledge, Schema as _};
 
 	#[test]
-	fn Substitution_Contracts_Project_To_Valid_Catalogs() {
+	fn Substitution_Contracts_Project_To_Valid_Knowledge() {
 		let Declared = super::Instances();
 
 		assert_eq!(
@@ -179,17 +179,38 @@ mod Tests {
 			crate::Substitute::Contract::Registry::Registry::Fn().len()
 		);
 
-		assert!(Catalog::New(Declared.clone()).Validate().is_ok());
+		let Declared_Knowledge =
+			Knowledge::<super::SubstitutionSchema>::From(
+				Declared,
+				"1",
+				"All",
+				"Rest.Substitute.Contract.Registry",
+				"Declared",
+			);
+		assert_eq!(
+			Declared_Knowledge.Len(),
+			crate::Substitute::Contract::Registry::Registry::Fn().len()
+		);
+		assert!(Declared_Knowledge.Validate().is_ok());
 
 		let Realised = super::Realised_Instances();
 
 		assert_eq!(Realised.len(), 4);
 
-		assert!(Catalog::New(Realised).Validate().is_ok());
+		let Realised_Knowledge =
+			Knowledge::<super::SubstitutionSchema>::From(
+				Realised,
+				"1",
+				"All",
+				"Rest.Substitute.Contract.Registry.Realised",
+				"Realised",
+			);
+		assert!(Realised_Knowledge.Validate().is_ok());
+		let Declared_Rows = Declared_Knowledge.Project();
 
 		for Row in crate::Substitute::Contract::Registry::Realised::Fn() {
 			assert!(
-				Declared.iter().any(|Each| Each.Row.Identity == Row.Identity),
+				Declared_Rows.iter().any(|Each| Each.Identity == Row.Identity),
 				"realised contract `{}` must also be declared",
 				Row.Identity
 			);

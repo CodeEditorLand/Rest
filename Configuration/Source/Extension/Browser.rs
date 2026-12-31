@@ -144,10 +144,8 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 	// resolves entries relative to `CWD`, so a relative `CWD` joined with a
 	// relative entry repeats the prefix and cannot be resolved. Canonicalize
 	// the root once and strip the Windows verbatim marker.
-	let Base = std::fs::canonicalize(Base)
+	let Base = Hosted::File::Canonical::Resolve(Base)
 		.map_err(|Cause| anyhow!("canonicalize {}: {Cause}", Base.display()))?;
-
-	let Base = super::Compile::Plain_Path(&Base);
 
 	let mut Written = 0usize;
 

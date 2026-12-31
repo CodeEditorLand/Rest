@@ -19,8 +19,8 @@
 /// could have rewritten from a clean base.
 pub(crate) fn Fn() -> Vec<String> {
 	let mut Out:Vec<String> = vec![
-		String::from("vs/code/electron-browser/workbench/workbench.js"),
-		String::from("vs/code/browser/workbench/workbench.js"),
+		String::from(Common::Bundle::Workbench::Entries::Electron::Const),
+		String::from(Common::Bundle::Workbench::Entries::Browser::Const),
 	];
 
 	Out.extend(crate::Rewrite::Shapes::Program::Apply::Owned_Modules::Fn());

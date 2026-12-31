@@ -225,6 +225,44 @@ pub fn Findings(Report:&Report) -> Vec<Finding> {
 		.collect()
 }
 
+/// Expected reflection counts supplied by the caller (for example 425 total,
+/// 421 Exact, 46 MainThread) so no count is hard-coded in this owner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Expected {
+	pub Total:usize,
+
+	pub Exact:usize,
+
+	pub MainThread:usize,
+}
+
+/// Compare a report summary against the caller-supplied expected parity counts.
+pub fn Parity(Report:&Report, Expected:&Expected) -> Vec<Finding> {
+	let mut Out:Vec<Finding> = Vec::new();
+
+	for (Code, Actual, Wanted) in [
+		("effect-claim-parity-total", Report.Summary.Total, Expected.Total),
+		("effect-claim-parity-exact", Report.Summary.Exact, Expected.Exact),
+		(
+			"effect-claim-parity-mainthread",
+			Report.Summary.MainThread,
+			Expected.MainThread,
+		),
+	] {
+		if Actual != Wanted {
+			Out.push(Finding {
+				Code,
+
+				Subject:String::from("Summary"),
+
+				Detail:format!("{Code}: actual={Actual} expected={Wanted}"),
+			});
+		}
+	}
+
+	Out
+}
+
 #[cfg(test)]
 mod Test {
 	use super::{Findings, Fn, Origin};

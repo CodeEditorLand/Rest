@@ -1412,20 +1412,6 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Esm_Detector {
 	}
 }
 
-/// Strip a Windows verbatim prefix from an absolute path.
-fn Plain_Path(Path:&Path) -> PathBuf {
-	let Text = Path.to_string_lossy();
-
-	if let Some(Rest) = Text.strip_prefix(r"\\?\UNC\") {
-		return PathBuf::from(format!(r"\\{Rest}"));
-	}
-
-	if let Some(Rest) = Text.strip_prefix(r"\\?\") {
-		return PathBuf::from(Rest);
-	}
-
-	Path.to_path_buf()
-}
 
 /// Convert one compiled extension test output tree to CommonJS.
 fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
@@ -1460,14 +1446,12 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 		return Ok((Files.len(), false));
 	}
 
-	let Absolute = std::fs::canonicalize(Out).map_err(|Cause| {
+	let Absolute = Hosted::File::Canonical::Resolve(Out).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: canonicalize {}: {Cause}",
 			Out.display()
 		)
 	})?;
-
-	let Absolute = Plain_Path(&Absolute);
 
 	let Out_Plain = Absolute.as_path();
 
