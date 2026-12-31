@@ -46,7 +46,7 @@
 	},
 	"dependencies": {
 		"@azure/ms-rest-azure-env": "2.0.0",
-		"@azure/msal-node": "5.4.3",
+		"@azure/msal-node": "7.2.5",
 		"@azure/msal-node-extensions": "5.3.2",
 		"@azure/msal-node-runtime": "0.20.1",
 		"@codeeditorland/common": "0.0.6",
