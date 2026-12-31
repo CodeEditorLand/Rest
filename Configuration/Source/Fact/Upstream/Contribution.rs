@@ -70,4 +70,4 @@ where
 	Items.iter().map(|Each| Work(Each)).collect()
 }
 
-use std::ops::Fn;
+use std::ops::Fn as StdFn;
