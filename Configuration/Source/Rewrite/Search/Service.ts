@@ -35,7 +35,7 @@
  *   `IFileMatch` rows with 0-based `source`/`preview` `rangeLocations` and
  *   returns `{ limitHit, messages, results }`.
  * - `fileSearch` fans out one `search:findFiles` call per folder root
- *   (`folderQueries[].folder`) and include glob (`**/*<filePattern>*`,
+ *   (`folderQueries[].folder`) and include glob (`**` plus `/*<filePattern>*`,
  *   `includePattern` keys, or `**`), using a `{ base, pattern }`
  *   RelativePattern for folder roots, merges/deduplicates the URI lists and
  *   returns `IFileMatch` `{ resource }` rows plus `limitHit`.
