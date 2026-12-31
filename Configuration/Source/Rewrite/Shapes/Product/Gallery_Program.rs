@@ -59,7 +59,7 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 		.map_err(|Diagnostics| {
 			let Messages = Diagnostics
 				.iter()
-				.map(|Each| Each.Message.clone())
+				.map(|Each| Each.Body.Message.clone())
 				.collect::<Vec<_>>()
 				.join("; ");
 
