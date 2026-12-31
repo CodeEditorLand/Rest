@@ -29,8 +29,6 @@ pub mod ChainFor;
 
 pub mod Chain;
 
-pub mod Modules;
-
 pub mod Rebase;
 
 pub mod SheetMarker;

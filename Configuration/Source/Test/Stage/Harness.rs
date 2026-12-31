@@ -53,7 +53,7 @@ pub const Files:&[&str] = &[
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {
-	match std::env::var("LandTestHarness")
+	match Hosted::Environment::Read::String("LandTestHarness")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
 	{

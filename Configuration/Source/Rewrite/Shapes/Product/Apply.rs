@@ -5,15 +5,15 @@
 pub fn Fn(Text:&str) -> Option<String> {
 	let mut Current:Option<String> = None;
 
-	for (From, To) in Replacements {
+	for (From, To) in Replacements::Pairs() {
 		let Haystack = Current.as_deref().unwrap_or(Text);
 
 		if Haystack.contains(From) {
-			Current = Some(Haystack.replace(From, To));
+			Current = Some(Haystack.replace(From, To.as_str()));
 		}
 	}
 
 	Current
 }
 
-use crate::Rewrite::Shapes::Product::Replacements::Const as Replacements;
+use crate::Rewrite::Shapes::Product::Replacements;

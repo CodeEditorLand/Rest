@@ -7,12 +7,14 @@
 //!   injector and the sibling stylesheet asset at first use, and only when that
 //!   payload is enabled; a disabled payload carries no program so the first
 //!   rewrite never pays for assembling code that cannot be emitted.
-//! - `Disabled`: payload names temporarily switched off without deleting their
-//!   definitions from this table. `Live::Entries()` filters these names out, so
-//!   a disabled payload contributes neither its program nor its marker to
-//!   generated workbench output and cannot be re-introduced through a live
-//!   payload directory.
-//! - `Enabled(Name)`: whether a payload name is not in `Disabled`.
+//! - Disabled payloads are projected as `Policy::Schema::PayloadDisabledSchema`
+//!   rows (`PayloadDisabled_Instances`), temporarily switched off without
+//!   deleting their definitions from this table. `Live::Entries()` filters
+//!   these names out, so a disabled payload contributes neither its program nor
+//!   its marker to generated workbench output and cannot be re-introduced
+//!   through a live payload directory.
+//! - `Enabled(Name)`: whether a payload name is not in the schema's disabled
+//!   payload rows.
 //! - The lazy-paint, interactivity and macOS titlebar offset stylesheets live
 //!   as real `.css` assets under `Rewrite/Style/`, emitted by `Apply::Files`
 //!   through `Table::Asset_Table`. Their payload programs link the emitted
@@ -22,15 +24,17 @@
 //!
 //! - `PartZIndex` is disabled: the injected z-index ladder broke workbench
 //!   layering, leaving HTML `.monaco-action-bar` menus rendering behind the
-//!   workbench. To re-enable it, remove `"PartZIndex"` from `Disabled`; the
-//!   entry, its compiled injector (`Entry/Part_Z.rs`), and its stylesheet
+//!   workbench. To re-enable it, remove the `PartZIndex` row from
+//!   `Policy::Schema::PayloadDisabled_Instances()`; the entry, its compiled
+//!   injector (`Entry/Part_Z.rs`), and its stylesheet
 //!   (`Program/Payload/PartZIndex.css`) are preserved.
 
-/// Payload names temporarily disabled without deleting their definitions.
-pub(crate) const Disabled:&[&str] = &["PartZIndex"];
-
-/// Whether the named payload is enabled (not listed in `Disabled`).
-pub(crate) fn Enabled(Name:&str) -> bool { !Disabled.contains(&Name) }
+/// Whether the named payload is enabled (not listed in the disabled payload schema rows).
+pub(crate) fn Enabled(Name:&str) -> bool {
+	!crate::Policy::Schema::PayloadDisabled_Names()
+		.iter()
+		.any(|Each| *Each == Name)
+}
 
 /// The payload table, in the order the programs prepend.
 pub(crate) static Const:std::sync::LazyLock<[Entry; 15]> =
@@ -125,7 +129,7 @@ fn Build() -> [Entry; 15] {
 
 		Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z,
 
-		// `PartZIndex` is disabled in `Disabled`; `Live::Entries` filters it
+		// `PartZIndex` is disabled in `Policy::Schema::PayloadDisabledSchema`; `Live::Entries` filters it
 		// out before reading `Program`. Only assemble the injector when the
 		// payload is re-enabled, so the OXC placeholder pass is not paid for
 		// on every first rewrite while it stays off.

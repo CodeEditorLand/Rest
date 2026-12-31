@@ -88,6 +88,7 @@ use rayon::prelude::*;
 use crate::{Compiler, Configuration};
 
 /// One upstream extension test compile root.
+#[derive(Clone, Copy)]
 pub struct Compile {
 	/// Stable identifier used by `Suite.Compile`.
 	pub ID:&'static str,
@@ -210,6 +211,7 @@ pub const Compiles:&[Compile] = &[
 ];
 
 /// One upstream extension-host test suite invocation.
+#[derive(Clone, Copy)]
 pub struct Suite {
 	/// Stable suite id (`<extension>` or `<extension>/<folder>`).
 	pub ID:&'static str,
@@ -364,6 +366,7 @@ pub const Suites:&[Suite] = &[
 ];
 
 /// One verbatim extension fixture copied from `<Dependency>` to `<Target>`.
+#[derive(Clone, Copy)]
 pub struct Carry {
 	/// Path relative to `<Dependency>` and to `<Target>`.
 	pub Source:&'static str,

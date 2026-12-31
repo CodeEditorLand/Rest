@@ -23,7 +23,7 @@
 
 /// Whether upstream VS Code test staging is enabled.
 pub fn Fn() -> bool {
-	Parse(&std::env::var("LandTestMode").unwrap_or_default())
+	Parse(&Hosted::Environment::Read::String("LandTestMode").unwrap_or_default())
 }
 
 /// Parse one `LandTestMode` value without reading the process environment.

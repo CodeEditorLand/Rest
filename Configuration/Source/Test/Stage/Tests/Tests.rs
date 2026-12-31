@@ -747,7 +747,7 @@ fn Full_Corpus_Compiles_When_Upstream_Is_Present() {
 
 	let Directory = tempfile::tempdir().expect("temp out");
 
-	let Out = match std::env::var_os("LAND_TEST_FULL_CORPUS_OUT") {
+	let Out = match Hosted::Environment::Read::OS("LAND_TEST_FULL_CORPUS_OUT") {
 		Some(Kept) => std::path::PathBuf::from(Kept),
 
 		None => Directory.path().join("out"),

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: `{ Name, Value, Family, Origin }` where `Family` is the
-//!   pointer's file suffix, `Value` is the resolved string constant and
-//!   `Origin` is the `<file>:<line>` of the declaring initializer.
+//!   declaring file's root-relative path, `Value` is the resolved string
+//!   constant and `Origin` is the `<file>:<line>` of the declaring initializer.
 //! - `MUST` carry the origin of every row (mechanism: the `Origin` field).
 //!
 //! ## Limits
@@ -21,7 +21,7 @@ pub struct Struct {
 	/// The resolved string value.
 	pub Value:String,
 
-	/// The pointer's file suffix the constant comes from.
+	/// The declaring file's root-relative path.
 	pub Family:String,
 
 	/// The upstream origin: `<Relative>:<line>`.

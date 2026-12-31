@@ -5,10 +5,14 @@
 //! - `Apply(Text: &str) -> Option<String>`: replaces each declared `From`
 //!   string with its Land `To` string (mechanism: `str::replace`), returning
 //!   `None` when nothing matched.
-//! - `Replacements`: the identity table, longest `From` first so a specific
-//!   identity (`.vscode-oss-shared`) is not eaten by its generic suffix
-//!   (`code-oss`): product names, data folders, bundle id, URL protocol,
-//!   application ids and telemetry names.
+//! - `Replacements::Pairs()`: the identity pairs, longest `From` first so a
+//!   specific identity (`.vscode-oss-shared`) is not eaten by its generic
+//!   suffix (`code-oss`). The right-hand side values are read from the
+//!   generated `Common::Generated::ProductIdentity` projection (projected from
+//!   `Element/Sky/Public/product.json` by `Maintain Codegen Identity`); only
+//!   the upstream OSS `From` literals and the composition of derived values
+//!   (`Microsoft.CodeOSS` = nameLong + `.Editor`, `code-tunnel-oss` =
+//!   urlProtocol + `-tunnel`, `code-oss://` = urlProtocol + `://`) live here.
 //! - `MUST` be idempotent: a replaced string no longer contains its `From`
 //!   form, so a second pass returns `None` (mechanism: `Text.contains`).
 //! - `MUST` map the upstream OSS identity to the values
@@ -20,9 +24,6 @@
 //! - Plain text replacement on the compiled output, exactly as the retired
 //!   transform did: an obfuscated upstream string is missed and the upstream
 //!   value survives.
-//! - The win32/telemetry rows (`Microsoft Code OSS`, `CodeOSS`, `vscodeoss`,
-//!   `code-tunnel-oss`) have no `product.json` field to compare against; they
-//!   keep the retired transform's values.
 //!
 //! Because: VS Code's build scripts embed "Code - OSS" identity in compiled JS
 //! and HTML; the workbench reads `product.json` at runtime, but strings baked

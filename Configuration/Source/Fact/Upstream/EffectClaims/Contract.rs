@@ -8,8 +8,6 @@
 //!
 //! - Nothing at this level: declaration file.
 
-pub mod Alias;
-
 pub mod Generated;
 
 pub mod Normalise;

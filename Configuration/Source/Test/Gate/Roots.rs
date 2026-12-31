@@ -52,7 +52,7 @@ pub const Unit:&str = "unit";
 
 /// The upstream test roots selected for this run.
 pub fn Fn() -> anyhow::Result<Vec<String>> {
-	let Raw = std::env::var("LandTestRoots").unwrap_or_default();
+	let Raw = Hosted::Environment::Read::String("LandTestRoots").unwrap_or_default();
 
 	Parse(&Raw)
 }

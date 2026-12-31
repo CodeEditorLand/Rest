@@ -1,7 +1,7 @@
 //! # Rewrite::Resource::Loader::Module
 
-/// The module this operation owns.
-pub const Const:&str = "vs/code/electron-browser/workbench/workbench.js";
+/// The module this operation owns, from the shared bundle-entry owner.
+pub const Const:&str = Common::Bundle::Workbench::Entries::Electron::Const;
 
 use Syntactic::{
 	Text::Patch,

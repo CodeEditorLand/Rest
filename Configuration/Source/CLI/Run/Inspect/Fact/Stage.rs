@@ -180,7 +180,7 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 	let mut Family_Parts:Vec<String> = Vec::new();
 
 	for Family in
-		crate::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables
+		crate::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables()
 	{
 		let Digest = Store_Snapshot.Digest(Family).ok()?;
 

@@ -251,22 +251,33 @@ fn Publish(
 
 /// Store-backed scanned fact family names whose canonical table digest is
 /// sealed by `Seal_Digests` and verified by the Rest Fact stage state digest.
-pub const Store_Tables:&[&str] = &[
-	"Service",
-	"Consumer",
-	"Channel",
-	"Schema",
-	"Proxy",
-	"Condition",
-	"Command",
-	"Keybinding",
-	"ExtensionPoint",
-	"Menu",
-	"StateFamily",
-	"Event",
-	"Surface",
-	"Mined",
-];
+///
+/// Derived from the one `Fact::Family::Families()` owner: every fact family
+/// fed by the upstream OXC scan whose sections are Store sections (Contract,
+/// Projection, Inventory, Lifecycle, Knowledge or the ExtensionPoint contract)
+/// rather than Upstream/Runtime/Interface/Contribution projections.
+pub fn Store_Tables() -> Vec<&'static str> {
+	crate::Fact::Family::Families()
+		.iter()
+		.filter(|Family| {
+			Family.Sources.iter().any(|Source| {
+				Source.Kind == crate::Fact::Family::Source_Kind::Scan
+					&& Source.Value == crate::Fact::Family::Upstream_Source
+			})
+		})
+		.filter(|Family| {
+			Family.Sections.iter().all(|Section| {
+				Section.starts_with("Contract.")
+					|| Section.starts_with("Projection.")
+					|| Section.starts_with("Inventory.")
+					|| Section.starts_with("Lifecycle.")
+					|| Section.starts_with("Knowledge.")
+					|| *Section == "Interface.ExtensionPoint"
+			})
+		})
+		.map(|Family| Family.Name)
+		.collect()
+}
 
 /// Seal the canonical digest of every store-backed scanned fact table in the
 /// store metadata (`Metadata/Rest.Fact/StoreTables`) and seal every knowledge
@@ -286,7 +297,7 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 	let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(Path)
 		.map_err(|Why| format!("store snapshot: {Why}"))?;
 
-	for Family in Store_Tables {
+	for Family in Store_Tables() {
 		let Digest = Store_Snapshot
 			.Digest(Family)
 			.map_err(|Why| format!("store digest {Family}: {Why}"))?;

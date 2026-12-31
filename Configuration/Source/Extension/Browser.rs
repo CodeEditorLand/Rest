@@ -757,7 +757,7 @@ const EXTERNAL:[&str; 2] = ["vscode", "@vscode/internal-github"];
 
 /// Manifest `dist/browser/...` entries whose upstream esbuild script emits a
 /// bundle name that does not match the compiled source module's file name.
-const ENTRY_SOURCES:&[(&str, &str, &str)] = &[(
+pub(crate) const ENTRY_SOURCES:&[(&str, &str, &str)] = &[(
 	"vscode-test-resolver",
 	"dist/browser/testResolverMain.js",
 	"out/extension.browser.js",

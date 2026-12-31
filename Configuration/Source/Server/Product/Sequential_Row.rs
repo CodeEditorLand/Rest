@@ -5,7 +5,11 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Sequential::Selection::Struct> {
-	serde_json::from_str::<serde_json::Value>(&Row.Value).ok()?;
+	Hosted::Boundary::Decode::Fn(
+		&Row.Value,
+		&Hosted::Boundary::Limit::Default(),
+	)
+	.ok()?;
 
 	Some(Sequential::Selection::Struct {
 		Entry:Row.Key.clone(),

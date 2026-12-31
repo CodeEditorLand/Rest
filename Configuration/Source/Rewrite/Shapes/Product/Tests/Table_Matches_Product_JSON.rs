@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Product::Tests::Table_Matches_Product_JSON
 
-/// Every product.json identity the table carries maps to the value
+/// Every product.json identity the derived table carries maps to the value
 /// `Element/Sky/Public/product.json` declares today.
 #[test]
 fn Table_Matches_Product_JSON() {
@@ -29,18 +29,20 @@ fn Table_Matches_Product_JSON() {
 		(".vscode-server-oss", Field("serverDataFolderName")),
 		("com.visualstudio.code.oss", Field("darwinBundleIdentifier")),
 		("code-oss://", format!("{}://", Field("urlProtocol"))),
+		("Microsoft.CodeOSS", format!("{}.Editor", Field("nameLong"))),
+		("code-tunnel-oss", format!("{}-tunnel", Field("urlProtocol"))),
 	];
+
+	let Pairs = crate::Rewrite::Shapes::Product::Replacements::Pairs();
 
 	for (From, To) in Expect {
 		assert_eq!(
-			Replacements
+			Pairs
 				.iter()
 				.find(|(Each, _)| *Each == From)
-				.map(|(_, Each)| *Each),
+				.map(|(_, Each)| Each.as_str()),
 			Some(To.as_str()),
-			"the table maps `{From}` to product.json's value"
+			"the derived table maps `{From}` to product.json's value"
 		);
 	}
 }
-
-use crate::Rewrite::Shapes::Product::Replacements::Const as Replacements;

@@ -1,13 +1,14 @@
 //! # Rewrite::Shapes::Payload::Entry::Workbench_Entries
 
-/// Every workbench entry module: the browser entry (Server route, Sky static
-/// routes), the Electron desktop entry and the Sessions desktop entry. The
-/// `sessions` bundle variant boots `sessions.js` directly, so it must receive
-/// the same shell payloads as the other two entries.
+/// Every workbench entry module, derived from the shared
+/// `Common::Bundle::Workbench::Entries` owner: the browser entry (Server route,
+/// Sky static routes), the Electron desktop entry and the Sessions desktop
+/// entry. The `sessions` bundle variant boots `sessions.js` directly, so it
+/// must receive the same shell payloads as the other two entries.
 pub(crate) const Const:&[&str] = &[
-	"vs/code/browser/workbench/workbench.js",
-	"vs/code/electron-browser/workbench/workbench.js",
-	"vs/sessions/electron-browser/sessions.js",
+	Common::Bundle::Workbench::Entries::Browser::Const,
+	Common::Bundle::Workbench::Entries::Electron::Const,
+	Common::Bundle::Workbench::Entries::Sessions::Const,
 ];
 
 use std::{

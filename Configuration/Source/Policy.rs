@@ -46,3 +46,6 @@ pub mod Review;
 
 /// Whether the grants authorise one operation.
 pub mod Permit;
+
+/// The authored Rest policy tables projected as `Common::Surface::Schema` + `Instance<S>` rows.
+pub mod Schema;

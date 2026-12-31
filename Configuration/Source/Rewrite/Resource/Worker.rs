@@ -41,8 +41,6 @@
 
 pub mod Marker;
 
-pub mod Modules;
-
 pub mod Workers;
 
 pub mod IsWorkerEntry;

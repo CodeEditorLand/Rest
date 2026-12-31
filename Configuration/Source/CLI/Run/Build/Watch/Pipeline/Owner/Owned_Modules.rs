@@ -25,11 +25,7 @@ pub(crate) fn Fn() -> Vec<String> {
 
 	Out.extend(crate::Rewrite::Shapes::Program::Apply::Owned_Modules::Fn());
 
-	Out.extend(
-		crate::Rewrite::Resource::Icon::Modules::Const
-			.iter()
-			.map(|Each| Each.to_string()),
-	);
+	Out.extend(crate::Policy::Schema::RewriteOwnedModule_Of("Icon"));
 
 	Out.push(String::from(
 		crate::Rewrite::Resource::OutputFolder::Owned::Const,
@@ -41,17 +37,11 @@ pub(crate) fn Fn() -> Vec<String> {
 
 	Out.push(String::from(crate::Rewrite::Shapes::Terminal::Owned::Const));
 
-	Out.extend(
-		crate::Rewrite::Shapes::Webview::Contract::Modules::Const
-			.iter()
-			.map(|Each| Each.to_string()),
-	);
+	Out.push(String::from(
+		crate::Rewrite::Shapes::Webview::Contract::Element_Suffix::Const,
+	));
 
-	Out.extend(
-		crate::Rewrite::Resource::Worker::Modules::Const
-			.iter()
-			.map(|Each| Each.to_string()),
-	);
+	Out.extend(crate::Policy::Schema::RewriteOwnedModule_Of("Worker"));
 
 	Out.sort();
 

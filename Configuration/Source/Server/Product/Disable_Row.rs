@@ -6,7 +6,10 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Disable::Selection::Struct> {
-	let Kind = match serde_json::from_str::<serde_json::Value>(&Row.Value) {
+	let Kind = match Hosted::Boundary::Decode::Fn(
+		&Row.Value,
+		&Hosted::Boundary::Limit::Default(),
+	) {
 		Ok(serde_json::Value::String(Text)) => Text,
 
 		_ => return None,

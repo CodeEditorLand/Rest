@@ -109,6 +109,7 @@ pub const Modules_Dir:&str = "test-runtime/node_modules";
 pub const Manifest_File:&str = "test-runtime.json";
 
 /// One curated read-only upstream source fixture.
+#[derive(Clone, Copy)]
 pub struct Fixture {
 	/// Path relative to the upstream `src/` root and to `<Target>/src`.
 	pub Path:&'static str,
@@ -144,6 +145,7 @@ pub const Fixtures:&[Fixture] = &[
 ];
 
 /// One upstream test-only package and the modules that need it.
+#[derive(Clone, Copy)]
 pub struct Package {
 	/// Upstream package name.
 	pub Name:&'static str,
@@ -391,7 +393,7 @@ struct Planned_Package {
 /// `Dependency` is `<repo>/Dependency/Microsoft/Dependency/Editor`, so four
 /// parent steps reach the repository root. `LandTestPnpmStore` overrides it.
 pub fn Store(Dependency:&str) -> String {
-	if let Some(Override) = std::env::var("LandTestPnpmStore")
+	if let Some(Override) = Hosted::Environment::Read::String("LandTestPnpmStore")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
 	{

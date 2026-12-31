@@ -28,4 +28,6 @@ pub mod Schema;
 
 pub mod TauriConfig;
 
+pub mod VSCodeProcessModel;
+
 pub mod VSCodeSchema;

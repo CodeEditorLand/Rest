@@ -5,7 +5,7 @@
 //! the `__LAND_PART_ZINDEX_CSS__` placeholder.
 //!
 //! The payload is currently disabled in
-//! `Rewrite::Shapes::Payload::Table::Payload_Table::Disabled`; removing
+//! `Policy::Schema::PayloadDisabledSchema` rows; removing
 //! `"PartZIndex"` from that list re-enables it. The definition, program and
 //! stylesheet asset stay in place meanwhile.
 

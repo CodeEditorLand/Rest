@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::Constants::Fn(<Text>, <Program>, <Relative>)` over the
-//!   pinned upstream files returns the requested symbols with exact values and
-//!   an `Origin` (`<file>:<line>`) ending in the declaring file name.
+//! - `Fact::Upstream::Constants::Fn(<Text>, <Program>, <Relative>)` over any
+//!   upstream file returns its exported string constants with exact values and
+//!   an `Origin` (`<file>:<line>`) ending in the declaring file name; no hand
+//!   pointer list gates which files contribute.
 //! - `MUST` resolve `export const` declarations, constant identifiers and
 //!   template literals with identifier substitutions (`configuration.ts`'s
 //!   `FOLDER_SETTINGS_PATH`).
@@ -46,3 +47,6 @@ pub mod FolderConfigurationConstantsAreReflected;
 pub mod PreferencesAndExtensionsConstantsAreReflected;
 #[path = "Constants/ExtensionStorageConstantsAreReflected.rs"]
 pub mod ExtensionStorageConstantsAreReflected;
+
+#[path = "Constants/ExportedConstantsAreDerivedWithoutPointers.rs"]
+pub mod ExportedConstantsAreDerivedWithoutPointers;

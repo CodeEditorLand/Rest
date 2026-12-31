@@ -21,6 +21,11 @@
 //! - `MUST` recover a claim from `CreateEffect` match arms when the predicate
 //!   carries no literal (the generated-`Claims` domain shape), for both leaf
 //!   and legacy layouts.
+//! - `MUST` resolve domain-prefix aliases (`authentication` vs `auth`,
+//!   `command` vs `commands`, `filesystem` vs `file`, `task` vs `tasks`,
+//!   `workspace` vs `workspaces`) from the channel wire vocabulary without a
+//!   hand alias table; unrelated prefixes and suffix mismatches stay
+//!   `Known == false`.
 //! - `MUST` keep a delegated domain's claims (including `Grove`'s `Prefix`)
 //!   from the generated `Rows` table, prune every `Exact` row whose method is
 //!   absent from the current `CreateEffect` literal arms (including nested
@@ -64,3 +69,6 @@ pub mod ArmsRecoverClaimsAndAliasesResolve;
 
 #[path = "EffectClaims/WarmStoreAppendsNewArmsAsExact.rs"]
 pub mod WarmStoreAppendsNewArmsAsExact;
+
+#[path = "EffectClaims/PrefixAliasesDeriveFromWires.rs"]
+pub mod PrefixAliasesDeriveFromWires;

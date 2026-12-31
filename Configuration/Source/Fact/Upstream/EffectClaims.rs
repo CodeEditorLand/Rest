@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the leaves: `Row` (`{ Domain, Method, Kind, Known }`), `Write`
-//!   (the JSON table), `Alias` (domain-to-wire prefix aliases), `Normalise`
+//!   (the JSON table), `Normalise`
 //!   (comparison spelling), `Resolves` (does an exact claim name a wire),
 //!   `WireRow`/`Wires` (the channel table read), `Generated` (the committed
 //!   generated rows), `Prune` (the retired exact-claim filter), `CurrentArms`
@@ -46,14 +46,17 @@
 //! - `CreateEffect` arm scanning reads only literal patterns at the outer
 //!   `match MethodName`; a guard or binding arm is not a claim.
 //! - Vocabulary resolution is a normalised comparison (case, `.` and `:` folded
-//!   to `:`); a domain alias whose prefix differs (`Authentication` vs `auth`)
-//!   still reports `Known == false`.
+//!   to `:`); a domain prefix that differs from the wire prefix (`Authentication`
+//!   vs `auth`, `Command` vs `commands`) resolves through wire-derived prefix
+//!   compatibility (equal, plural, or prefix-of), with no hand alias table.
 //!
 //! Because: the claim table was hand-listed in every domain's `Matches` and
 //! duplicated the IPC vocabulary; reflecting it makes the build the single
 //! author of the routing facts.
 
 pub mod Contract;
+
+pub mod Classify;
 
 pub mod Fn;
 

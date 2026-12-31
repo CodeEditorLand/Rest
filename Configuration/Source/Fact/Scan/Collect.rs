@@ -178,16 +178,13 @@ pub fn Fn(
 		);
 	}
 
-	// The managed-settings and workspace paths are upstream constants: the
-	// collector runs only on the pointer files and resolves each requested
-	// symbol through the file's own constant table.
-	if crate::Fact::Upstream::Constants::Matches::Fn(Relative) {
-		Out.Constants.extend(crate::Fact::Upstream::Constants::Fn(
-			Text,
-			&Parsed.program,
-			Relative,
-		));
-	}
+	// Upstream exported string constants are derived from every scanned file
+	// (no hand pointer list); unresolved or non-exported values are skipped.
+	Out.Constants.extend(crate::Fact::Upstream::Constants::Fn(
+		Text,
+		&Parsed.program,
+		Relative,
+	));
 
 	// Keybindings and extension points are rows of `FactKind`, interpreted by
 	// the one generic matcher: no bespoke visitor per family. Menus are read

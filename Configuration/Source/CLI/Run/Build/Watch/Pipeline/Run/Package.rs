@@ -39,38 +39,64 @@ impl Runner {
 		let Task = Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::Enum::Background,
 			move || {
-				let mut Command = Command::new(Program::Fn("pnpm"));
-	
-				Command
-					.current_dir(&Land)
-					.args(["exec", "turbo", "run", "prepublishOnly"])
-					.arg("--framework-inference=false")
-					.arg("--filter=@codeeditorland/sky...")
-					.arg(format!("--filter={Name}..."))
-					.env("NODE_OPTIONS", "--max-old-space-size=16384");
-	
+				let Arguments = vec![
+					String::from("exec"),
+					String::from("turbo"),
+					String::from("run"),
+					String::from("prepublishOnly"),
+					String::from("--framework-inference=false"),
+					String::from("--filter=@codeeditorland/sky..."),
+					format!("--filter={Name}..."),
+				];
+
+				let mut Environment = vec![(
+					String::from("NODE_OPTIONS"),
+					String::from("--max-old-space-size=16384"),
+				)];
+
 				if let Some(Increment) = Increment.as_deref() {
-					Command.env("Increment", Increment);
+					Environment.push((String::from("Increment"), Increment.to_string()));
 				}
-	
-				Command.env("__INCREMENT__", &Final);
-	
-				Command.env("__DEV__", Dev.to_string());
-	
-				Command.env("__TRACK_DISPOSABLES__", Track.to_string());
-	
-				Command.env("__LAND_DEFINES__", &Defines);
-	
+
+				Environment.push((String::from("__INCREMENT__"), Final.clone()));
+
+				Environment.push((String::from("__DEV__"), Dev.to_string()));
+
+				Environment.push((
+					String::from("__TRACK_DISPOSABLES__"),
+					Track.to_string(),
+				));
+
+				Environment.push((String::from("__LAND_DEFINES__"), Defines.clone()));
+
 				if let Some(Variant) = Variant.as_deref() {
-					Command.env("Variant", Variant);
+					Environment.push((String::from("Variant"), Variant.to_string()));
 				}
-	
-				let Status = R!((Command.status()) |> Context("turbo"))?;
-	
-				match Status.success() {
+
+				let Specification = Hosted::Process::Specification::New(Program::Fn("pnpm"))
+					.With_Arguments(Arguments)
+					.With_WorkingDirectory(&Land)
+					.With_Environment(Environment)
+					.With_Stdin(Hosted::Process::Stdin::Inherit)
+					.With_Stdout(Hosted::Process::Output::Inherit)
+					.With_Stderr(Hosted::Process::Output::Inherit);
+
+				let Outcome = R!((
+					Hosted::Process::Run::Block(
+						&Specification,
+						&Hosted::Process::Cancellation::New(),
+					)
+				) |> Context("turbo"))?;
+
+				match Outcome.Success {
 					true => Ok(()),
-	
+
 					false => {
+						let Status = Outcome
+							.ExitCode
+							.map(|Code| format!("exit status: {Code}"))
+							.unwrap_or_else(|| String::from("exit status: terminated"));
+
 						Err(format!(
 							"turbo prepublishOnly failed for {Name} ({Status})"
 						))
@@ -79,11 +105,7 @@ impl Runner {
 			},
 		)
 		.await;
-
-		Task.await.map_err(|Each| format!("turbo task: {Each}"))?
-	}
 }
 
-use std::process::Command;
 
 use super::super::{Owner::Program, Runner};
