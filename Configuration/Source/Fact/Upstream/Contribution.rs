@@ -49,7 +49,7 @@ pub mod Write;
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
 	
-	Work:impl std::ops::Fn(&Item) -> Out + Sync,
+	Work:impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
@@ -62,7 +62,7 @@ where
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
 	
-	Work:impl std::ops::Fn(&Item) -> Out + Sync,
+	Work:impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
