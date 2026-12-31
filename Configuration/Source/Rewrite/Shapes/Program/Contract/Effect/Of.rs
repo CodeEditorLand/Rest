@@ -1,27 +1,27 @@
 //! # Rewrite::Shapes::Program::Contract::Effect::Of: Of
 
-impl Enum {
+impl ContractEffectEnum {
 	/// Map one outcome to the effect its caller acts on.
 	pub(crate) fn Of(Name:&str, Outcome:Outcome) -> Self {
 		match Outcome {
-			Outcome::Rewritten(Each) => Enum::Rewritten(Each),
+			Outcome::Rewritten(Each) => ContractEffectEnum::Rewritten(Each),
 
-			Outcome::AlreadyPresent => Enum::Satisfied,
+			Outcome::AlreadyPresent => ContractEffectEnum::Satisfied,
 
 			Outcome::Absent(Each) => {
-				Enum::Refused(format!(
+				ContractEffectEnum::Refused(format!(
 					"the {Name} shape `{Each}` was not found"
 				))
 			},
 
 			Outcome::Ambiguous(Each, Count) => {
-				Enum::Refused(format!(
+				ContractEffectEnum::Refused(format!(
 					"the {Name} shape `{Each}` occurs {Count} times"
 				))
 			},
 
 			Outcome::Refused(Cause) => {
-				Enum::Refused(format!("the {Name} programs refused: {Cause}"))
+				ContractEffectEnum::Refused(format!("the {Name} programs refused: {Cause}"))
 			},
 		}
 	}
@@ -49,5 +49,5 @@ use Syntactic::{
 	},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Outcome::Enum as Outcome;
-use super::Enum;
+use crate::Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType as Outcome;
+use super::ContractEffectEnum;

@@ -10,12 +10,12 @@
 //! - Reads the process environment only; no configuration file is consulted.
 
 /// The mode `LandBuiltinExtensionMode` selects; unset means `Auto`.
-pub fn Fn() -> Enum {
+pub fn Fn() -> BuiltinModeEnum {
 	match Hosted::Environment::Read::String("LandBuiltinExtensionMode") {
 		Some(Value) => super::Parse::Fn(&Value),
 
-		None => Enum::Auto,
+		None => BuiltinModeEnum::Auto,
 	}
 }
 
-use super::Enum::Enum;
+use super::Enum::BuiltinModeEnum;

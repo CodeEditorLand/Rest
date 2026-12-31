@@ -16,7 +16,7 @@
 //!   the empty string.
 
 /// Finish the emitted text: map comment, then the inlined runtime.
-pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> Struct {
+pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> OutputEmit {
 	let Code = match &Map {
 		// The comment is what makes the map discoverable at runtime; a map
 		// file nobody references is dead weight.
@@ -36,9 +36,9 @@ pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> Struct {
 
 	let Code = crate::Inline::Runtime::Fn::Fn(Code);
 
-	Struct { Code, Map }
+	OutputEmit { Code, Map }
 }
 
 use std::path::Path;
 
-use super::Struct;
+use super::OutputEmit;

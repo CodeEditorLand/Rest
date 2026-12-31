@@ -11,8 +11,8 @@ pub(in crate::Define) fn Fn(
 	End:usize,
 
 	Replacement:String,
-) -> Patch::Edit::Struct {
-	Patch::Edit::Struct {
+) -> Patch::Edit::PatchEdit {
+	Patch::Edit::PatchEdit {
 		End,
 
 		Expected:Text[Start..End].to_string(),

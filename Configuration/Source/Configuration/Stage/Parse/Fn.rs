@@ -12,9 +12,9 @@
 //!
 //! - `JSX` is the compiler-wide gate; `.tsx`/`.jsx` paths are JSX regardless.
 
-impl Struct {
+impl StageParse {
 	/// Derive the parser options from the compiler options.
-	pub fn Fn(Config:&Compiler::Struct) -> Self {
+	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
 			Decorators:true,
 
@@ -28,4 +28,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-use super::Struct;
+use super::StageParse;

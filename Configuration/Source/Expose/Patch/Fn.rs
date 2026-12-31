@@ -104,8 +104,8 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
 use super::{
-	Anchors::Struct as Anchors,
+	Anchors::PatchAnchors as Anchors,
 	Marker::Const as Marker,
-	Outcome::Enum as Outcome,
+	Outcome::PatchOutcomeEnum as Outcome,
 	Owns::Fn as Owns,
 };

@@ -3,7 +3,7 @@
 /// One `MainThread*` channel with its shape methods.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeChannelRow {
 	/// Canonical channel identifier.
 	pub Name:String,
 
@@ -53,6 +53,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{
-	Host_Method::Struct as Host_Method,
-	Shape::Struct as Shape,
+	Host_Method::ShapeHost_Method as Host_Method,
+	Shape::ShapeShapeRow as Shape,
 };

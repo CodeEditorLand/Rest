@@ -2,7 +2,7 @@
 
 /// What one webview transform did.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ContractEffectEnumType {
 	/// The module with at least one patch applied.
 	Rewritten(String),
 

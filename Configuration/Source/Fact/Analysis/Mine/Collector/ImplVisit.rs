@@ -33,7 +33,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 			Some(Motif) => {
 				let Line = self.Lines.Line(It.span.start);
 
-				self.Out.push(Hit::Struct { Line, Motif });
+				self.Out.push(Hit::MineHitRow { Line, Motif });
 			},
 
 			None => {},
@@ -53,5 +53,5 @@ use Syntactic::TypeScript::{
 
 use super::{
 	super::{Hit, Is_Noise},
-	Struct as Collector,
+	MineCollectorRow as Collector,
 };

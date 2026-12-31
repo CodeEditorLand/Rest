@@ -14,7 +14,7 @@
 //!   and are already restricted to safe segments by `Pin::Fn`.
 
 /// Build the exact-version VSIX download URL for `Pin` on `ServiceURL`.
-pub fn Fn(ServiceURL:&str, Pin:&Pin::Struct) -> Option<String> {
+pub fn Fn(ServiceURL:&str, Pin:&Pin::BuiltinPin) -> Option<String> {
 	let ServiceURL = ServiceURL.trim().trim_end_matches('/');
 
 	if ServiceURL.is_empty() {

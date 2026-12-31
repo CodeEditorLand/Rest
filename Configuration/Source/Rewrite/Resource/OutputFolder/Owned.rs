@@ -4,4 +4,4 @@
 /// from source before realising.
 pub const Const:&str = "vs/workbench/contrib/output/browser/outputServices.js";
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType as Outcome;

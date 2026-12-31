@@ -2,8 +2,8 @@
 /// module `NotOwned`.
 #[test]
 pub fn Fn() {
-	let Selections = vec![Disable::Selection::Struct {
-		Subject:Disable::Subject::Enum::Contribution(
+	let Selections = vec![Disable::Selection::DisableSelectionRow {
+		Subject:Disable::Subject::DisableSubjectEnum::Contribution(
 			"workbench.contrib.example".to_string(),
 		),
 
@@ -17,7 +17,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/example/browser/example.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::Enum::Disabled(Disable::Body::Const.to_string())
+		Disable::Outcome::DisableOutcomeEnum::Disabled(Disable::Body::Const.to_string())
 	);
 
 	assert_eq!(
@@ -26,7 +26,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::Enum::NotOwned,
+		Disable::Outcome::DisableOutcomeEnum::NotOwned,
 		"a module the caller did not select is left alone"
 	);
 }

@@ -3,7 +3,7 @@
 /// The derived VS Code language-feature schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeModelRow {
 	/// Interfaces parsed from `languageFeatures.ts`.
 	pub Interfaces:Vec<Interface>,
 
@@ -14,12 +14,12 @@ pub struct Struct {
 	/// Exported namespace functions from `vscode.d.ts`, sorted by
 	/// `(Namespace, Name)` with source order preserved within overloads.
 	#[serde(default, rename = "api")]
-	pub API:Vec<API::Struct>,
+	pub API:Vec<API::SchemaAPI>,
 
 	/// Declaration inventory from `vscode.d.ts` (interfaces, classes, enums,
 	/// type aliases, events, namespaces, variables, functions).
 	#[serde(default)]
-	pub Types:Types::Struct,
+	pub Types:Types::SchemaTypes,
 }
 
 use std::path::{Path, PathBuf};
@@ -69,6 +69,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	API,
-	Shape::{Interface::Struct as Interface, Method::Struct as Method},
+	Shape::{Interface::ShapeInterface as Interface, Method::ShapeMethod as Method},
 	Types,
 };

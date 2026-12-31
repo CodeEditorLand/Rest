@@ -122,8 +122,8 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Conflicts::Fn as Conflicts,
-	ID::Type as ID,
-	Pass::Struct as Pass,
-	Refusal::Enum as Refusal,
-	Set::Type as Set,
+	ID::PlanIDType as ID,
+	Pass::PlanPassRow as Pass,
+	Refusal::PlanRefusalEnum as Refusal,
+	Set::PlanSet as Set,
 };

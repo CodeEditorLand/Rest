@@ -69,4 +69,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Schema::Shape::Model::Struct as Model;
+use crate::Schema::Shape::Model::ShapeModelRow as Model;

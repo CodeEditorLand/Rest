@@ -1074,4 +1074,4 @@ use crate::{
 	Compiler::BuildCache::Cache as Rest_Cache,
 	Extension::Tree_Archive,
 };
-use super::Options::Struct as Options;
+use super::Options::BundlerOptionsRow as Options;

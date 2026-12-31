@@ -16,7 +16,7 @@
 
 /// One claimed method, with its domain and how the domain matches it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ContractRowRow {
 	/// The domain name: leaf directory name or legacy module stem (e.g.
 	/// `Clipboard`).
 	pub Domain:String,

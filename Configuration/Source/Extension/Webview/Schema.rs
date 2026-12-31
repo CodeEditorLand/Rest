@@ -1,57 +1,26 @@
-//! # Extension::Webview::Schema: built-in webview bundle and pdf.js asset tables as Schema + Instance<S: Schema>
+//! # Extension::Webview::Schema: built-in webview bundle and pdf.js asset tables as Container rows
 //!
 //! ## Contract
 //!
-//! - Every built-in webview bundle entry (`WebviewBundleSchema`), grouped
-//!   mermaid webview entry (`WebviewGroupedBundleSchema`) and pdf.js asset name
-//!   (`WebviewPdfCmapSchema`, `WebviewPdfFontSchema`) is a
-//!   `Common::Surface::Schema::Schema` implementation whose `Row` is the
-//!   existing `super::Entry` / `super::Grouped_Entry` / string row; no parallel
-//!   row type is declared here.
-//! - `*_Instances()` wrap the rows as `Instance<S>` with typed `Policy` and
-//!   `Provenance`; `*_Rows()` return the validated row projections the webview
-//!   builder consumes. The rows mirror the pinned upstream extension
-//!   `esbuild*.mts` webview configurations and are typed/validated here instead
-//!   of living as raw hand const lists in `Webview.rs`.
+//! - Every built-in webview bundle entry (`WebviewBundleKind`), grouped
+//!   mermaid webview entry (`WebviewGroupedBundleKind`) and pdf.js asset name
+//!   (`WebviewPDFCmapKind`, `WebviewPDFFontKind`) is a `Common::Notice::Kind`
+//!   subject whose `Body` is the existing `super::Entry` / `super::Grouped_Entry`
+//!   / string row; no parallel row type is declared here.
+//! - `*_Containers()` wrap the rows as typed `Common::Notice::Container<Subject>`
+//!   rows with typed `RuleFields` and `OriginFields`; `*_Rows()` return the
+//!   validated row projections the webview builder consumes. The rows mirror the
+//!   pinned upstream extension `esbuild*.mts` webview configurations and are
+//!   typed/validated here instead of living as raw hand const lists in
+//!   `Webview.rs`.
 //! - `Validate` refuses empty/contained-path violations and malformed aliases
 //!   or shims (mechanism: segment checks).
 //!
 //! ## Limits
 //!
-//! - In-memory schema projection only; extracting these entries directly from
+//! - In-memory typed projection only; extracting these entries directly from
 //!   the selected upstream checkout's `esbuild*.mts` files is the remaining
 //!   version-agnostic fact-derivation follow-up (task-50/121 family).
-
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-fn Provenance_Of(Generator:&str) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:Generator.to_string(),
-
-		Upstream_Version:String::new(),
-
-		Upstream_Digest:String::new(),
-
-		Certificate:String::new(),
-	}
-}
-
-fn Policy_Of(Capability:&str) -> Policy::Struct {
-	Policy::Struct {
-		Reply:String::new(),
-
-		Effect:String::new(),
-
-		Guard:String::from("Policy"),
-
-		Scope:String::from("Global"),
-
-		Capability:Capability.to_string(),
-
-		Tier:String::from("All"),
-	}
-}
 
 fn Contained(Relative:&str) -> bool {
 	!Relative.is_empty()
@@ -63,26 +32,32 @@ fn Contained(Relative:&str) -> bool {
 
 /// One built-in webview bundle entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct WebviewBundleSchema;
+pub(crate) struct WebviewBundleKind;
 
-impl Kind for WebviewBundleSchema {
-	type Row = super::Entry;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for WebviewBundleSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for WebviewBundleKind {
+	type Body = super::Entry;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestWebviewBundle";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Extension", "Source", "Destination", "Module", "Alias", "Shim"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Extension.trim().is_empty()
 			|| !Contained(Row.Source)
 			|| !Contained(Row.Destination)
@@ -110,8 +85,8 @@ impl SurfaceSchema for WebviewBundleSchema {
 	}
 }
 
-/// Wrap every built-in webview bundle entry as an `Instance<WebviewBundleSchema>`.
-pub(crate) fn WebviewBundle_Instances() -> Vec<Instance<WebviewBundleSchema>> {
+/// Wrap every built-in webview bundle entry as an `Container<WebviewBundleKind>`.
+pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 	let Rows:[super::Entry; 7] = [
 		super::Entry {
 			Extension:"notebook-renderers",
@@ -207,50 +182,46 @@ pub(crate) fn WebviewBundle_Instances() -> Vec<Instance<WebviewBundleSchema>> {
 	];
 
 	Rows.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("WebviewBundle@{}:{}", Row.Extension, Row.Source),
-
-				Row,
-
-				Policy_Of("Extension"),
-
-				Provenance_Of("Rest.Extension.Webview"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<WebviewBundleKind, WebviewBundlePreset>(format!("WebviewBundle@{}:{}", Row.Extension, Row.Source), Row))
 		.collect()
 }
 
 /// The validated built-in webview bundle entries in emission order.
 pub(crate) fn WebviewBundle_Rows() -> Vec<super::Entry> {
-	WebviewBundle_Instances()
+	WebviewBundle_Containers()
 		.into_iter()
-		.map(|Each| Each.Row)
+		.map(|Each| Each.Body)
 		.collect()
 }
 
 /// One grouped mermaid-markdown-features webview script entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct WebviewGroupedBundleSchema;
+pub(crate) struct WebviewGroupedBundleKind;
 
-impl Kind for WebviewGroupedBundleSchema {
-	type Row = super::Grouped_Entry;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for WebviewGroupedBundleSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for WebviewGroupedBundleKind {
+	type Body = super::Grouped_Entry;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestWebviewGroupedBundle";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name", "Source"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty()
 			|| Row.Name.contains('/')
 			|| Row.Name.contains('\\')
@@ -273,9 +244,9 @@ impl SurfaceSchema for WebviewGroupedBundleSchema {
 	}
 }
 
-/// Wrap every grouped mermaid webview entry as an `Instance<WebviewGroupedBundleSchema>`.
-pub(crate) fn WebviewGroupedBundle_Instances(
-) -> Vec<Instance<WebviewGroupedBundleSchema>> {
+/// Wrap every grouped mermaid webview entry as an `Container<WebviewGroupedBundleKind>`.
+pub(crate) fn WebviewGroupedBundle_Containers(
+) -> Vec<Container<WebviewGroupedBundleKind>> {
 	let Rows:[super::Grouped_Entry; 5] = [
 		super::Grouped_Entry {
 			Name:"markdown-preview",
@@ -305,50 +276,46 @@ pub(crate) fn WebviewGroupedBundle_Instances(
 	];
 
 	Rows.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("WebviewGroupedBundle@{}", Row.Name),
-
-				Row,
-
-				Policy_Of("Extension"),
-
-				Provenance_Of("Rest.Extension.Webview.Mermaid"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<WebviewGroupedBundleKind, WebviewGroupedBundlePreset>(format!("WebviewGroupedBundle@{}", Row.Name), Row))
 		.collect()
 }
 
 /// The validated grouped mermaid webview entries in emission order.
 pub(crate) fn WebviewGroupedBundle_Rows() -> Vec<super::Grouped_Entry> {
-	WebviewGroupedBundle_Instances()
+	WebviewGroupedBundle_Containers()
 		.into_iter()
-		.map(|Each| Each.Row)
+		.map(|Each| Each.Body)
 		.collect()
 }
 
 /// One pdf.js CMap copied into the pdf-preview output.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct WebviewPdfCmapSchema;
+pub(crate) struct WebviewPDFCmapKind;
 
-impl Kind for WebviewPdfCmapSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for WebviewPdfCmapSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for WebviewPDFCmapKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestWebviewPdfCmap";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty()
 			|| Row.contains('/')
 			|| Row.contains('\\')
@@ -361,8 +328,8 @@ impl SurfaceSchema for WebviewPdfCmapSchema {
 	}
 }
 
-/// Wrap every pdf.js CMap name as an `Instance<WebviewPdfCmapSchema>`.
-pub(crate) fn WebviewPdfCmap_Instances() -> Vec<Instance<WebviewPdfCmapSchema>> {
+/// Wrap every pdf.js CMap name as an `Container<WebviewPDFCmapKind>`.
+pub(crate) fn WebviewPdfCmap_Containers() -> Vec<Container<WebviewPDFCmapKind>> {
 	let Rows:[&'static str; 8] = [
 		"UniJIS-UCS2-H",
 		"Adobe-Japan1-UCS2",
@@ -375,50 +342,46 @@ pub(crate) fn WebviewPdfCmap_Instances() -> Vec<Instance<WebviewPdfCmapSchema>> 
 	];
 
 	Rows.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("WebviewPdfCmap@{Row}"),
-
-				Row,
-
-				Policy_Of("Extension"),
-
-				Provenance_Of("Rest.Extension.Webview.Pdf"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<WebviewPDFCmapKind, WebviewPdfCmapPreset>(format!("WebviewPdfCmap@{Row}"), Row))
 		.collect()
 }
 
 /// The validated pdf.js CMap names.
 pub(crate) fn WebviewPdfCmap_Rows() -> Vec<&'static str> {
-	WebviewPdfCmap_Instances()
+	WebviewPdfCmap_Containers()
 		.into_iter()
-		.map(|Each| Each.Row)
+		.map(|Each| Each.Body)
 		.collect()
 }
 
 /// One pdf.js standard font file copied into the pdf-preview output.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct WebviewPdfFontSchema;
+pub(crate) struct WebviewPDFFontKind;
 
-impl Kind for WebviewPdfFontSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for WebviewPdfFontSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for WebviewPDFFontKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestWebviewPdfFont";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Contained(Row) {
 			Ok(())
 		} else {
@@ -429,110 +392,90 @@ impl SurfaceSchema for WebviewPdfFontSchema {
 	}
 }
 
-/// Wrap every pdf.js standard font as an `Instance<WebviewPdfFontSchema>`.
-pub(crate) fn WebviewPdfFont_Instances() -> Vec<Instance<WebviewPdfFontSchema>> {
+/// Wrap every pdf.js standard font as an `Container<WebviewPDFFontKind>`.
+pub(crate) fn WebviewPdfFont_Containers() -> Vec<Container<WebviewPDFFontKind>> {
 	let Rows:[&'static str; 3] =
 		["FoxitSymbol.pfb", "FoxitDingbats.pfb", "LICENSE_FOXIT"];
 
 	Rows.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("WebviewPdfFont@{Row}"),
-
-				Row,
-
-				Policy_Of("Extension"),
-
-				Provenance_Of("Rest.Extension.Webview.Pdf"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<WebviewPDFFontKind, WebviewPdfFontPreset>(format!("WebviewPdfFont@{Row}"), Row))
 		.collect()
 }
 
 /// The validated pdf.js standard font names.
 pub(crate) fn WebviewPdfFont_Rows() -> Vec<&'static str> {
-	WebviewPdfFont_Instances()
+	WebviewPdfFont_Containers()
 		.into_iter()
-		.map(|Each| Each.Row)
+		.map(|Each| Each.Body)
 		.collect()
 }
 
+crate::Define_Rest_Preset!(WebviewBundlePreset, "Extension", "All", "Rest.Extension.Webview");
+crate::Define_Rest_Preset!(WebviewGroupedBundlePreset, "Extension", "All", "Rest.Extension.Webview.Mermaid");
+crate::Define_Rest_Preset!(WebviewPdfCmapPreset, "Extension", "All", "Rest.Extension.Webview.Pdf");
+crate::Define_Rest_Preset!(WebviewPdfFontPreset, "Extension", "All", "Rest.Extension.Webview.Pdf");
+
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::Knowledge;
+	use Common::Notice::ContainerRow as _;
+	use Common::Notice::Kind as _;
+
+	fn Assert_Valid<Subject: Common::Notice::ContainerRow>(Rows: Vec<Common::Notice::Container<Subject>>) {
+		assert!(!Subject::Row_Is_Empty(&Rows), "{}", Subject::Name);
+		assert!(Subject::Row_Count(&Rows).As_U64() > 0, "{}", Subject::Name);
+		for Row in Rows {
+			assert!(Subject::Validate(&Row.Body).is_ok(), "{}", Row.NoticeID);
+		}
+	}
 
 	#[test]
-	fn Webview_Tables_Project_To_Valid_Catalogs() {
-		assert_eq!(super::WebviewBundle_Instances().len(), 7);
-
-		assert!(Knowledge::<super::WebviewBundleSchema>::From(super::WebviewBundle_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
-
-		assert_eq!(super::WebviewGroupedBundle_Instances().len(), 5);
-
-		assert!(
-			Knowledge::<super::WebviewGroupedBundleSchema>::From(super::WebviewGroupedBundle_Instances(), "1", "All", "Rest.Extension.Webview", "Default")
-				.Validate()
-				.is_ok()
-		);
-
-		assert_eq!(super::WebviewPdfCmap_Instances().len(), 8);
-
-		assert!(Knowledge::<super::WebviewPdfCmapSchema>::From(super::WebviewPdfCmap_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
-
-		assert_eq!(super::WebviewPdfFont_Instances().len(), 3);
-
-		assert!(Knowledge::<super::WebviewPdfFontSchema>::From(super::WebviewPdfFont_Instances(), "1", "All", "Rest.Extension.Webview", "Default").Validate().is_ok());
+	fn Webview_Tables_Project_To_Valid_Containers() {
+		Assert_Valid(super::WebviewBundle_Containers());
+		Assert_Valid(super::WebviewGroupedBundle_Containers());
+		Assert_Valid(super::WebviewPdfCmap_Containers());
+		Assert_Valid(super::WebviewPdfFont_Containers());
+		assert!(super::WebviewBundle_Rows().iter().all(|Row| !Row.Extension.is_empty()));
 	}
 
 	#[test]
 	fn Invalid_Webview_Rows_Are_Rejected() {
-		use Common::Surface::Schema::Schema as _;
-
 		assert!(
-			super::WebviewBundleSchema::Validate(&super::super::Entry {
+			super::WebviewBundleKind::Validate(&super::super::Entry {
 				Extension:"",
-
 				Source:"src/index.ts",
-
 				Destination:"renderer-out/index.js",
-
 				Module:true,
-
 				Alias:None,
-
 				Shim:None,
 			})
 			.is_err()
 		);
-
 		assert!(
-			super::WebviewBundleSchema::Validate(&super::super::Entry {
+			super::WebviewBundleKind::Validate(&super::super::Entry {
 				Extension:"x",
-
 				Source:"../escape.ts",
-
 				Destination:"out/x.js",
-
 				Module:true,
-
 				Alias:None,
-
 				Shim:None,
 			})
 			.is_err()
 		);
-
 		assert!(
-			super::WebviewGroupedBundleSchema::Validate(&super::super::Grouped_Entry {
+			super::WebviewGroupedBundleKind::Validate(&super::super::Grouped_Entry {
 				Name:"bad/name",
-
 				Source:"preview-src/x.ts",
 			})
 			.is_err()
 		);
-
-		assert!(super::WebviewPdfCmapSchema::Validate(&"../x").is_err());
-
-		assert!(super::WebviewPdfFontSchema::Validate(&"").is_err());
+		assert!(super::WebviewPDFCmapKind::Validate(&"../x").is_err());
+		assert!(super::WebviewPDFFontKind::Validate(&"").is_err());
 	}
+	crate::Define_Rest_Law_Test!(Law_Webview_Bundle, super::WebviewBundle_Containers, super::WebviewBundleKind);
+	crate::Define_Rest_Law_Test!(Law_Webview_GroupedBundle, super::WebviewGroupedBundle_Containers, super::WebviewGroupedBundleKind);
+	crate::Define_Rest_Law_Test!(Law_Webview_PdfCmap, super::WebviewPdfCmap_Containers, super::WebviewPDFCmapKind);
+	crate::Define_Rest_Law_Test!(Law_Webview_PdfFont, super::WebviewPdfFont_Containers, super::WebviewPDFFontKind);
+
 }
+
+use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};

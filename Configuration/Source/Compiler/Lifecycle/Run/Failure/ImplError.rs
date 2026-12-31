@@ -8,6 +8,6 @@
 //!
 //! - It adds no behaviour beyond the marker.
 
-impl std::error::Error for Enum {}
+impl std::error::Error for RunFailure {}
 
-use super::Enum;
+use super::RunFailure;

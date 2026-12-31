@@ -15,18 +15,18 @@ pub mod Find;
 pub mod ImplVisit;
 
 /// Collects fact hits from one program.
-pub(crate) struct Struct<'a> {
+pub(crate) struct MatchCollectorRow<'a> {
 	pub(crate) Text:&'a str,
 
-	pub(crate) Lines:super::Extract::Index::Struct,
+	pub(crate) Lines:super::Extract::Index::ExtractIndexRow,
 
 	pub(crate) Kinds:&'a [Store::Knowledge::FactKind::Type],
 
-	pub(crate) Out:Vec<super::Hit::Struct>,
+	pub(crate) Out:Vec<super::Hit::MatchHit>,
 
 	pub(crate) Consts:bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(crate) Helpers:super::Helper::Helpers::Struct,
+	pub(crate) Helpers:super::Helper::Helpers::HelperHelpers,
 
 	pub(crate) Current:Option<(String, Vec<String>)>,
 

@@ -17,7 +17,7 @@
 /// The Rest–Sky workbench bundle manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ModelManifest {
 	/// The manifest schema identifier.
 	pub Schema:String,
 
@@ -26,7 +26,7 @@ pub struct Struct {
 	pub BuildID:String,
 
 	/// The producer identity.
-	pub Producer:Producer::Struct,
+	pub Producer:Producer::ModelProducer,
 
 	/// The build profile.
 	pub Profile:String,
@@ -53,19 +53,19 @@ pub struct Struct {
 	pub Overlays:Vec<String>,
 
 	/// Every bundle file, sorted by path.
-	pub Files:Vec<File::Struct>,
+	pub Files:Vec<File::ModelFile>,
 
 	/// The runtime roots.
-	pub Runtime:Runtime::Struct,
+	pub Runtime:Runtime::ModelRuntime,
 
 	/// The input identities.
-	pub Inputs:Inputs::Struct,
+	pub Inputs:Inputs::ModelInputs,
 
 	/// Runtime assets copied from the compiled tree into the bundle. Additive
 	/// to `files`: every asset is also a declared file. Absent in manifests
 	/// written before this field existed and then read as an empty list.
 	#[serde(default)]
-	pub Assets:Vec<Asset::Struct>,
+	pub Assets:Vec<Asset::ModelAsset>,
 }
 
 use serde::{Deserialize, Serialize};

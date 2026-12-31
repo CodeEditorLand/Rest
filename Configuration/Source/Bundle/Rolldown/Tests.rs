@@ -1,4 +1,4 @@
-use super::Struct;
+use super::BundleRolldown;
 use crate::Configuration;
 
 /// One bundle request whose target can be changed per assertion.
@@ -8,8 +8,8 @@ fn Request(
 	Out:&std::path::Path,
 
 	Target:&str,
-) -> Configuration::Stage::Bundle::Struct {
-	let mut Config = Configuration::Stage::Bundle::Struct::default();
+) -> Configuration::Stage::Bundle::StageBundleRow {
+	let mut Config = Configuration::Stage::Bundle::StageBundleRow::default();
 
 	Config.Entries = vec![Entry.to_string_lossy().to_string()];
 
@@ -44,7 +44,7 @@ fn rolldown_lowers_to_the_configured_target() {
 
 	let Out = Directory.path().join("out");
 
-	let Outcome = Struct::Fn()
+	let Outcome = BundleRolldown::Fn()
 		.Build(&Request(&Entry, &Out, "es2015"))
 		.expect("es2015 bundle");
 
@@ -73,7 +73,7 @@ fn rolldown_refuses_an_unknown_target() {
 	std::fs::write(&Entry, "export const Value = 1;\n").expect("write entry");
 
 	assert!(
-		Struct::Fn()
+		BundleRolldown::Fn()
 			.Build(&Request(
 				&Entry,
 				&Directory.path().join("out"),

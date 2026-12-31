@@ -12,14 +12,14 @@ pub async fn Fn() {
 	let Output = Directory.path().join("out");
 
 	Compiler::Lifecycle::Run::Attempt::Fn(
-		Configuration::Request::Compile::Struct {
+		Configuration::Request::Compile::RequestCompileRow {
 			Entry:vec![vec![Source.to_string_lossy().to_string()]],
 
 			Output:Output.to_string_lossy().to_string(),
 
 			Pattern:".ts".to_string(),
 
-			..Configuration::Request::Compile::Struct::default()
+			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
 		false,
 		|_| {},

@@ -58,7 +58,7 @@ pub(in crate::Define) fn Fn(
 
 	let mut Members:Vec<(SymbolId, String, String)> = Vec::new();
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Import = match Each {
@@ -220,7 +220,7 @@ pub(in crate::Define) fn Fn(
 	// An import stays when a bound name is used where a literal cannot stand
 	// (an export specifier or an assignment target): dropping the import would
 	// leave the name unresolved at run time.
-	let mut All:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut All:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	if !Replacer.Unhandled {
 		All.extend(Edits);
@@ -258,9 +258,9 @@ use Syntactic::{
 };
 
 use super::{
-	super::Rule::Struct as Rule,
+	super::Rule::DefineRuleRow as Rule,
 	Edit::Fn as Edit,
 	Imported::Fn as Imported,
 	Matches::Fn as Matches,
-	Replacer::Struct as Replacer,
+	Replacer::RewritingReplacer as Replacer,
 };

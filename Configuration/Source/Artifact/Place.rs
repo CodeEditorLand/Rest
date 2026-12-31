@@ -99,7 +99,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use crate::Artifact::{
-	Model::{Candidate::Struct as Candidate, Outcome::Enum as Outcome},
+	Model::{Candidate::ModelCandidateRow as Candidate, Outcome::ModelOutcomeEnum as Outcome},
 	Operation,
 };
 

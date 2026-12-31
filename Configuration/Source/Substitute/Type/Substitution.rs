@@ -2,7 +2,7 @@
 
 /// One selected module substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct TypeSubstitution {
 	/// The substitution's identity, for a receipt.
 	pub Identity:String,
 
@@ -29,6 +29,6 @@ pub struct Struct {
 }
 
 use crate::Substitute::Type::{
-	ExportBinding::Struct as ExportBinding,
-	Surface::Enum as Surface,
+	ExportBinding::TypeExportBinding as ExportBinding,
+	Surface::TypeSurfaceEnum as Surface,
 };

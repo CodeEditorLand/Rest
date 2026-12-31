@@ -13,7 +13,7 @@
 //! - It renders text; it does not validate the settings.
 
 /// Render the `profile` receipt line: each setting with its origin.
-pub fn Fn(Profile:&Struct) -> String {
+pub fn Fn(Profile:&RequestProfile) -> String {
 	match &Profile.Declared {
 		Some(Each) => {
 			let Target = Configuration::Request::Effective::Resolve::Fn(
@@ -57,4 +57,4 @@ pub fn Fn(Profile:&Struct) -> String {
 }
 
 use crate::Configuration;
-use super::Struct;
+use super::RequestProfile;

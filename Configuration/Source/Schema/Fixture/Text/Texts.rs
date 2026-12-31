@@ -55,5 +55,5 @@ use crate::Schema::{
 		Ext_Host::Fn as Ext_Host,
 		Language_Features::Fn as Language_Features,
 	},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

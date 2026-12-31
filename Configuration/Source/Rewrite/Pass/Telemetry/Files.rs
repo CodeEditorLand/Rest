@@ -32,7 +32,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Appender_Changed = matches!(
 		&Appender,
-		crate::Rewrite::Contract::Outcome::Enum::Rewritten(_)
+		crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(_)
 	);
 
 	if Marker_Present && !Legacy_Bundles && !Appender_Changed {
@@ -40,7 +40,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	let mut Current = match Appender {
-		crate::Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
+		crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
 		_ => Text.to_string(),
 	};
@@ -94,7 +94,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		false => {
 			let Ok(Marked) = Patch::Fn::Fn(
 				&Current,
-				&[Patch::Edit::Struct {
+				&[Patch::Edit::PatchEdit {
 					End:0,
 
 					Expected:String::new(),
@@ -132,13 +132,13 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 struct Collector<'a> {
 	Text:&'a str,
 
-	Edits:Vec<Patch::Edit::Struct>,
+	Edits:Vec<Patch::Edit::PatchEdit>,
 }
 
 impl<'a> Collector<'a> {
 	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
 		if let Some(Expected) = self.Text.get(Start..End) {
-			self.Edits.push(Patch::Edit::Struct {
+			self.Edits.push(Patch::Edit::PatchEdit {
 				End,
 
 				Expected:Expected.to_string(),
@@ -228,6 +228,6 @@ use Syntactic::{
 use crate::Rewrite::Pass::Telemetry::{
 	Hosts::Const as Hosts,
 	Marker::Const as Marker,
-	Report::Struct as Report,
+	Report::TelemetryReportRow as Report,
 	Subpaths::Const as Subpaths,
 };

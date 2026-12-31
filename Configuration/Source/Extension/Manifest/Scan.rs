@@ -72,4 +72,4 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 use serde_json::Value;
 
-use super::Found::Struct as Found;
+use super::Found::ManifestFound as Found;

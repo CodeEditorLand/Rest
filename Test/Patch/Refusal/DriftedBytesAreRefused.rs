@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Patch::Fn::Fn("const A = 1;", &[Replace(10, 11, "2", "3")]),
-		Err(Patch::Refusal::Enum::Drift)
+		Err(Patch::Refusal::PatchRefusal::Drift)
 	);
 }
 

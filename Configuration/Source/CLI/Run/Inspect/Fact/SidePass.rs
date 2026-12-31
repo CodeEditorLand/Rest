@@ -60,7 +60,7 @@ pub struct Outcome {
 pub fn Publish(
 	Store:&std::path::Path,
 
-	Shards:&[Store::Shard::Enum::Enum],
+	Shards:&[Store::Shard::Enum::StoreShardEnum],
 
 	Passes:&mut [Pass<'_>],
 ) -> Outcome {

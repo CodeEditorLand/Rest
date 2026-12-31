@@ -34,7 +34,7 @@ pub mod Parse;
 	Default,
 )]
 #[serde(rename_all = "lowercase")]
-pub enum Enum {
+pub enum ConfigurationModuleFormat {
 	/// CommonJS (`require` / `module.exports`); the default.
 	#[default]
 	CommonJS,

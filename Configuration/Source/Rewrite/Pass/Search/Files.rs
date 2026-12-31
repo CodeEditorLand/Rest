@@ -191,5 +191,5 @@ use Syntactic::TypeScript::{
 use crate::Rewrite::Pass::Search::{
 	Marker::Const as Marker,
 	Replacement::Fn as Replacement,
-	Report::Struct as Report,
+	Report::SearchReportRow as Report,
 };

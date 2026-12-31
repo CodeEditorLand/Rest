@@ -41,7 +41,7 @@
 ///
 /// Returns an error when the upstream entry or placed packages are missing,
 /// Rolldown fails, or the generated module is not written.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
+pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
 	let Target = std::path::absolute(Paths.Target).map_err(|Cause| {
 		anyhow::anyhow!("agent host crypto target {}: {Cause}", Paths.Target)
 	})?;
@@ -93,7 +93,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<()> {
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&Entry);
 
 	let Outcome = (|| -> anyhow::Result<()> {
-		let mut Options = crate::Bundler::Options::Struct::Fn(
+		let mut Options = crate::Bundler::Options::BundlerOptionsRow::Fn(
 			Entry.clone(),
 			Destination.clone(),
 		);

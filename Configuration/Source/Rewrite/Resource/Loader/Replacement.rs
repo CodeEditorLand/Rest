@@ -17,8 +17,8 @@ use Syntactic::{
 
 use crate::Rewrite::{
 	Contract::{
-		Outcome::Enum as Outcome,
-		Placement::Struct as Placement,
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Placement::ContractPlacementRow as Placement,
 		Witness::Fn as Witness,
 	},
 	Resource::Loader::ReplacementFor::Fn as ReplacementFor,

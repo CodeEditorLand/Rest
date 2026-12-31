@@ -28,4 +28,4 @@ use std::path::Path;
 
 use Syntactic::TypeScript::{Oxc::Allocator, Traverse::Visit};
 
-use crate::Reach::Support::Collector::Struct as Collector;
+use crate::Reach::Support::Collector::SupportCollectorRow as Collector;

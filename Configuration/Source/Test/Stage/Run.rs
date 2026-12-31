@@ -57,9 +57,9 @@
 
 /// Run the build-time upstream test import on the blocking pool.
 pub async fn Fn(
-	Paths:&crate::Layout::Struct,
+	Paths:&crate::Layout::RestLayoutRow,
 
-	Config:&crate::Configuration::Request::Compiler::Struct,
+	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<()> {
 	let Target = Paths.Target.to_string();
 
@@ -88,7 +88,7 @@ fn Blocking(
 
 	Source_Dir:&str,
 
-	Config:&crate::Configuration::Request::Compiler::Struct,
+	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<()> {
 	crate::Test::Build::Run::Fn(
 		Target,

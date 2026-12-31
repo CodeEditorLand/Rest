@@ -22,4 +22,4 @@ pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
 
 use Syntactic::TypeScript::{Oxc::Ast::ast::Program, Traverse::Visit};
 
-use super::Collector::Struct as Collector;
+use super::Collector::EnumsCollectorRow as Collector;

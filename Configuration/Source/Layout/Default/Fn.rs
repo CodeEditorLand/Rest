@@ -14,8 +14,8 @@
 //!   only.
 
 /// The layout Rest's own product is built with.
-pub fn Fn() -> Struct {
-	Struct {
+pub fn Fn() -> RestLayoutRow {
+	RestLayoutRow {
 		Dependency:"../../Dependency/Microsoft/Dependency/Editor",
 
 		Extension:"extensions",
@@ -28,4 +28,4 @@ pub fn Fn() -> Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::RestLayoutRow;

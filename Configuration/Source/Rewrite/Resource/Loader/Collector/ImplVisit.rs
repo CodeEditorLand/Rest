@@ -1,6 +1,6 @@
 //! # Rewrite::Resource::Loader::Collector::ImplVisit: Visit for Struct
 
-impl<'a, 'ast> Visit<'ast> for Struct<'a> {
+impl<'a, 'ast> Visit<'ast> for LoaderCollectorRow<'a> {
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		match self.Found {
 			Some(_) => {},
@@ -25,8 +25,8 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
-	Placement::Struct as Placement,
+	Outcome::ContractOutcomeEnumType as Outcome,
+	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };
-use super::Struct;
+use super::LoaderCollectorRow;

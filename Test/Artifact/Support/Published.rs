@@ -1,7 +1,7 @@
 /// Assert that an outcome is a publication.
-pub fn Fn(Each:Artifact::Model::Outcome::Enum) {
+pub fn Fn(Each:Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {
-		Artifact::Model::Outcome::Enum::Published(_) => {},
+		Artifact::Model::Outcome::ModelOutcomeEnum::Published(_) => {},
 
 		Other => {
 			panic!("expected a publication, got {:?}", Other);

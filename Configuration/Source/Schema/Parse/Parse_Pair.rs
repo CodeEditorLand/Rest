@@ -70,5 +70,5 @@ use crate::Schema::{
 		Parse_ExtHost::Fn as Parse_ExtHost,
 		Parse_Features::Fn as Parse_Features,
 	},
-	Shape::{Interface::Struct as Interface, Method::Struct as Method},
+	Shape::{Interface::ShapeInterface as Interface, Method::ShapeMethod as Method},
 };

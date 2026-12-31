@@ -87,7 +87,7 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
-	Collect::Languages_Collector::Struct as Languages_Collector,
+	Collect::Languages_Collector::CollectLanguages_Collector as Languages_Collector,
 	Operation::Check_Diagnostics::Fn as Check_Diagnostics,
-	Shape::Method::Struct as Method,
+	Shape::Method::ShapeMethod as Method,
 };

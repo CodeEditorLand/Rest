@@ -10,7 +10,7 @@
 //! - It is private to the `EditContext` module tree.
 
 /// One replacement of a boolean default.
-pub(super) struct Struct {
+pub(super) struct EditContextEdit {
 	pub(super) Start:usize,
 
 	pub(super) End:usize,

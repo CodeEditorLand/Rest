@@ -7,7 +7,7 @@ pub async fn Fn() {
 		0,
 		Vec::new(),
 		std::sync::Arc::new(std::sync::Mutex::new(
-			Reload::Session::State::Struct::default(),
+			Reload::Session::State::SessionStateRow::default(),
 		)),
 		Dir.path(),
 	)

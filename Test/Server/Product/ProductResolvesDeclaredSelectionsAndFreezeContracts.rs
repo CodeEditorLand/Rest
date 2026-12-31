@@ -86,7 +86,7 @@ pub fn Fn() {
 		"the issue contribution modules stay compiled: they register IWorkbenchIssueService"
 	);
 
-	let Expected_Disabled:Vec<LibraryRest::Disable::Selection::Struct> =
+	let Expected_Disabled:Vec<LibraryRest::Disable::Selection::DisableSelectionRow> =
 		LibraryRest::Disable::Witness::Fn()
 			.into_iter()
 			.filter(|Each| {
@@ -114,4 +114,4 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::{Fixture::Struct as Fixture, Write::Fn as Write};
+use crate::Support::{Fixture::SupportFixtureRow as Fixture, Write::Fn as Write};

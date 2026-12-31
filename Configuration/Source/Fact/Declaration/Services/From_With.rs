@@ -23,7 +23,7 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
-	let mut Names = Names_Collector::Struct { Names:BBTreeSet::new() };
+	let mut Names = Names_Collector::ServicesNames_Collector { Names:BBTreeSet::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Names);
 

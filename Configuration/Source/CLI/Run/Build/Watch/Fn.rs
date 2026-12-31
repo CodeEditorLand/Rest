@@ -23,7 +23,7 @@
 ///
 /// Returns an error when only one of `--Input`/`--Output` is given, when the
 /// single-root watcher fails, or when the live loop cannot start.
-pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
+pub async fn Fn(Watch:&BuildWatch) -> anyhow::Result<()> {
 	let Port = Watch.Port.unwrap_or_else(|| {
 		Hosted::Environment::Read::String("LiveReloadPort")
 			.and_then(|Each| Each.trim().parse().ok())
@@ -44,7 +44,7 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 			Compiler::Lifecycle::Watch::Fn(
 				PathBuf::from(&Input),
-				Configuration::Request::Compile::Struct {
+				Configuration::Request::Compile::RequestCompileRow {
 					Config:Options::Fn(
 						&Watch.Target,
 						&Watch.Module,
@@ -65,7 +65,7 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 
 					Output,
 
-					..Configuration::Request::Compile::Struct::default()
+					..Configuration::Request::Compile::RequestCompileRow::default()
 				},
 			)
 			.await
@@ -79,11 +79,11 @@ pub async fn Fn(Watch:&Struct) -> anyhow::Result<()> {
 			Err(anyhow::anyhow!("Watch: --Input is required with --Output"))
 		},
 
-		_ => Live::Fn::Fn(&Live::Struct { Port, Variant }).await,
+		_ => Live::Fn::Fn(&Live::WatchLive { Port, Variant }).await,
 	}
 }
 
 use std::path::PathBuf;
 
 use crate::{Compiler, Configuration};
-use super::{super::super::Options, Live, Struct};
+use super::{super::super::Options, Live, BuildWatch};

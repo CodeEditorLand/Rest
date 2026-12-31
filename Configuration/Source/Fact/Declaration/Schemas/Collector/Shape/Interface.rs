@@ -9,7 +9,7 @@
 //!
 //! - Heritage names are source slices of the type names only.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Collect an interface declaration and its members.
 	pub(crate) fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
 		let mut One = self.Base("interface", It.id.name.to_string(), It.span());
@@ -35,4 +35,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::{Ast::ast::TSInterfaceDeclaration, GetSpan};
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Substitute::{
 	Contract,
-	Install::Contract::Outcome::Enum as Outcome,
+	Install::Contract::Outcome::ContractOutcomeEnumType as Outcome,
 	Materialize,
 	Type,
 };

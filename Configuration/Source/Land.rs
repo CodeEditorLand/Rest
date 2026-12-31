@@ -60,7 +60,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	);
 
 	Compiler::Lifecycle::Run::Fn::Fn(
-		Configuration::Request::Compile::Struct {
+		Configuration::Request::Compile::RequestCompileRow {
 			Config:Profile.Config,
 
 			// Generated trees, vendored dependencies and test harnesses are not
@@ -78,7 +78,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			Output:Output.clone(),
 
-			..Configuration::Request::Compile::Struct::default()
+			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
 		true,
 	)

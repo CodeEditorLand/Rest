@@ -9,11 +9,11 @@ pub fn Fn() {
 	assert_eq!(Search.len(), 2, "desktop and browser both realise the token");
 
 	assert!(Search.iter().any(|Each| {
-		Each.Surface == Substitute::Type::Surface::Enum::Registration
+		Each.Surface == Substitute::Type::Surface::TypeSurfaceEnum::Registration
 	}));
 
 	assert!(Search.iter().any(|Each| {
-		Each.Surface == Substitute::Type::Surface::Enum::Export
+		Each.Surface == Substitute::Type::Surface::TypeSurfaceEnum::Export
 	}));
 
 	assert!(

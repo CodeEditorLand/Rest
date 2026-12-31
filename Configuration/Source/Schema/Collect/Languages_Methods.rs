@@ -151,5 +151,5 @@ use crate::Schema::{
 		Key_Name::Fn as Key_Name,
 		Target_Collector::Struct as Target_Collector,
 	},
-	Shape::Method::Struct as Method,
+	Shape::Method::ShapeMethod as Method,
 };

@@ -22,12 +22,12 @@ pub async fn Fn() {
 	);
 
 	let State = std::sync::Arc::new(std::sync::Mutex::new(
-		Reload::Session::State::Struct {
+		Reload::Session::State::SessionStateRow {
 			Root:String::from("fixture"),
 
 			Packages:1,
 
-			..Reload::Session::State::Struct::default()
+			..Reload::Session::State::SessionStateRow::default()
 		},
 	));
 

@@ -17,4 +17,4 @@ pub mod ImplRebuild;
 
 /// The rebuild the watcher really runs: the same build `compile` runs,
 /// sequentially.
-pub struct Struct;
+pub struct WatchActual;

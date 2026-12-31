@@ -12,22 +12,22 @@
 //!
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop.
 
-impl Struct {
+impl BundleBuilder {
 	/// Build the bundle according to the configured mode.
-	pub fn Build(&mut self) -> anyhow::Result<Outcome::Struct> {
+	pub fn Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		std::fs::create_dir_all(&self.Config.OutputDir)?;
 
 		match self.Config.Mode {
-			Mode::Enum::SingleFile => self.Single(),
+			Mode::BundleModeEnum::SingleFile => self.Single(),
 
-			Mode::Enum::Bundle => self.Whole(),
+			Mode::BundleModeEnum::Bundle => self.Whole(),
 
-			Mode::Enum::Watch => self.Whole(),
+			Mode::BundleModeEnum::Watch => self.Whole(),
 
-			Mode::Enum::Rolldown => self.Fallback(),
+			Mode::BundleModeEnum::Rolldown => self.Fallback(),
 		}
 	}
 }
 
 use crate::Bundle::{Mode, Outcome};
-use super::super::Struct;
+use super::super::BundleBuilder;

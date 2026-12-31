@@ -28,12 +28,12 @@ pub fn Fn<'a>(
 	Program:&Program<'a>,
 
 	Relative:&str,
-) -> Vec<Common::Agent::Directory::Type::Row::Struct> {
+) -> Vec<Common::Agent::Directory::Type::Row::TypeRowRow> {
 	let mut Constants:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Out:Vec<Common::Agent::Directory::Type::Row::Struct> = Vec::new();
+	let mut Out:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Vec::new();
 
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
+	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
 
 	// Pass 1: top-level string constants (`const NAME = '...'`, bare or
 	// exported).
@@ -68,7 +68,7 @@ pub fn Fn<'a>(
 				continue;
 			}
 
-			Out.push(Common::Agent::Directory::Type::Row::Struct {
+			Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
 				Family:String::from(Family::Const),
 
 				Name,
@@ -157,7 +157,7 @@ pub fn Fn<'a>(
 					continue;
 				};
 
-				Out.push(Common::Agent::Directory::Type::Row::Struct {
+				Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
 					Family:Family.clone(),
 
 					Name:format!("{Family}[{Index}]"),

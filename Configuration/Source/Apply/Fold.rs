@@ -5,7 +5,7 @@
 /// The `compile` and `land` verbs emit Land's own JavaScript; the store's
 /// `Freeze` rules (`Define::Rules::Fn`) apply there the same way they do to
 /// the server tree, without the server-only transforms `Configured` carries.
-pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
+pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::DefineRuleRow]) -> Report {
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {
@@ -67,4 +67,4 @@ pub fn Fn(Root:&Path, Defines:&[crate::Define::Rule::Struct]) -> Report {
 
 use std::path::Path;
 
-use super::{Refusal::Struct as Refusal, Report::Struct as Report};
+use super::{Refusal::ApplyRefusal as Refusal, Report::ApplyReportRow as Report};

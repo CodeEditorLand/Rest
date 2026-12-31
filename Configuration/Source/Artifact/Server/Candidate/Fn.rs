@@ -1,7 +1,7 @@
 //! # Artifact::Server::Candidate::Fn: the declared placements, in order
 
 /// The declared placements, in order.
-pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
+pub fn Fn(Paths:&Layout::RestLayoutRow) -> Vec<Candidate> {
 	// Rest declares `@vscode/codicons` and `@xterm/xterm` directly, so a
 	// standard pnpm/npm install places them in Rest's own `node_modules`
 	// (the first candidate, resolved from the Element/Rest working
@@ -221,5 +221,5 @@ pub fn Fn(Paths:&Layout::Struct) -> Vec<Candidate> {
 	List.into_iter().chain(Wrappers).collect()
 }
 
-use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};
+use crate::{Artifact::Model::Candidate::ModelCandidateRow as Candidate, Layout};
 use super::{Excluded::Fn as Excluded, Mirror::Fn as Mirror};

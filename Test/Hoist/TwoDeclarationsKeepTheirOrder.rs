@@ -4,7 +4,7 @@ pub fn Fn() {
 	match Hoist::Fn::Fn("function a() {}\nfunction b() {}\nconst c = 1;\n")
 		.expect("the module parses")
 	{
-		Hoist::Outcome::Enum::Hoisted(Each) => {
+		Hoist::Outcome::HoistOutcomeEnum::Hoisted(Each) => {
 			assert!(
 				Each.find("function a").expect("a")
 					< Each.find("function b").expect("b")

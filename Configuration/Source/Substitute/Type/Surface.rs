@@ -7,7 +7,7 @@
 /// preserves nothing that mattered there; the intervention must replace the
 /// registration instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Enum {
+pub enum TypeSurfaceEnum {
 	/// The module is consumed through its exports.
 	Export,
 

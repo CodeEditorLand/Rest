@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Payload::Contract::Sheet
 
 /// One stylesheet payload: the path predicate, the marker and the sheet text.
-pub(crate) struct Struct {
+pub(crate) struct ContractSheet {
 	/// The sheet file name in the live payload directory (`Style/<Name>.css`).
 	pub(crate) Name:&'static str,
 
@@ -20,4 +20,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum as Effect;

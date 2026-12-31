@@ -79,4 +79,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::Property::Fn as Property, Struct as Anchors};
+use super::{super::Property::Fn as Property, PatchAnchors as Anchors};

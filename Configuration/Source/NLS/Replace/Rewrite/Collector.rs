@@ -14,10 +14,10 @@ pub mod ImplVisit;
 pub mod Replacement;
 
 /// Collects the calls whose key the bundle translates.
-pub(crate) struct Struct<'a> {
+pub(crate) struct RewriteCollectorRow<'a> {
 	pub(crate) Source:&'a str,
 
 	pub(crate) Bundle:&'a bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(crate) Hits:Vec<super::super::Contract::Hit::Struct>,
+	pub(crate) Hits:Vec<super::super::Contract::Hit::ContractHitRow>,
 }

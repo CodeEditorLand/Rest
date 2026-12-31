@@ -29,7 +29,7 @@ pub fn Fn() {
 	);
 
 	assert!(
-		LibraryRest::Flavor::Enum::ExtensionHostWorker
+		LibraryRest::Flavor::RestFlavor::ExtensionHostWorker
 			.Entries()
 			.contains(&"vs/workbench/api/worker/extensionHostWorker.js"),
 		"the ExtensionHostWorker flavour must start from the upstream worker entry"

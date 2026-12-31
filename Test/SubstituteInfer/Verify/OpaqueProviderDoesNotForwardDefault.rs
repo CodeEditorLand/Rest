@@ -9,19 +9,19 @@ pub fn Fn() {
 			&Surface("export * from \"./m.js\";\n"),
 		),
 		vec![
-			Substitute::Infer::Gap::Struct {
+			Substitute::Infer::Gap::InferGap {
 				Side:"Provider",
 
 				Name:"SharedProcessService".to_string(),
 
-				Resolution:Substitute::Infer::Resolution::Enum::Unresolved,
+				Resolution:Substitute::Infer::Resolution::InferResolution::Unresolved,
 			},
-			Substitute::Infer::Gap::Struct {
+			Substitute::Infer::Gap::InferGap {
 				Side:"Provider",
 
 				Name:"default".to_string(),
 
-				Resolution:Substitute::Infer::Resolution::Enum::Absent,
+				Resolution:Substitute::Infer::Resolution::InferResolution::Absent,
 			},
 		],
 		"`export *` never forwards the default export"

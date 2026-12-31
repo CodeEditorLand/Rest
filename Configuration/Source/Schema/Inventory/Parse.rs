@@ -24,7 +24,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&Path,
-) -> Result<crate::Schema::Inventory::Dts::Struct, String> {
+) -> Result<crate::Schema::Inventory::Dts::InventoryDts, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -35,7 +35,7 @@ pub fn Fn(
 
 	crate::Schema::Operation::Check_Diagnostics::Fn(&Parsed.diagnostics, Path)?;
 
-	let mut Out = crate::Schema::Inventory::Dts::Struct::default();
+	let mut Out = crate::Schema::Inventory::Dts::InventoryDts::default();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {

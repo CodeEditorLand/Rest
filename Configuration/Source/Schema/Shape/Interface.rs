@@ -3,7 +3,7 @@
 /// One TypeScript interface from the schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeInterface {
 	/// Exact interface name (`ILanguageFeaturesService`).
 	pub Name:String,
 
@@ -59,4 +59,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Shape::{Field::Struct as Field, Method::Struct as Method};
+use crate::Schema::Shape::{Field::ShapeField as Field, Method::ShapeMethod as Method};

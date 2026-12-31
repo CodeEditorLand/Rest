@@ -4,7 +4,7 @@ pub fn Fn() {
 	let Outcome = Realize::Fn::Fn(
 		"vs/editor/common/theme.js",
 		"import './theme.css';\n",
-		&Realize::Context::Struct {
+		&Realize::Context::RealizeContextRow {
 			Bundled:true,
 
 			Configure:&LibraryRest::Configure::Witness::Fn(),
@@ -31,7 +31,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Outcome,
-		Realize::Outcome::Enum::NotOwned,
+		Realize::Outcome::RealizeOutcomeEnum::NotOwned,
 		"a bundled product keeps the static import for the bundler"
 	);
 }

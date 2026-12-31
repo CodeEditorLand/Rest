@@ -55,4 +55,4 @@ use std::path::PathBuf;
 
 use rolldown::{OutputFormat, Platform};
 
-use super::Struct as Options;
+use super::BundlerOptionsRow as Options;

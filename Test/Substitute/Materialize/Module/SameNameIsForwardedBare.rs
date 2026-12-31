@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Substitute::Materialize::Fn(&Shared()),
-		Substitute::Type::Materialization::Enum::Ok {
+		Substitute::Type::Materialization::TypeMaterialization::Ok {
 			Specifier:"../../../../platform/ipc/electron-browser/\
 			           CELSharedProcessService.js"
 				.to_string(),

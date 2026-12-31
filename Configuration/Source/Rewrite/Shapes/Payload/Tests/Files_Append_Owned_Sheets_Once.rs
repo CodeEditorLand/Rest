@@ -94,5 +94,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Apply::Files::Fn as Files,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

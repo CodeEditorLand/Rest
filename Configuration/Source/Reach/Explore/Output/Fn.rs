@@ -7,7 +7,7 @@
 /// # Errors
 ///
 /// Returns the error from `Report` when the source base is missing.
-pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+pub fn Fn(Paths:&Layout::RestLayoutRow, Entries:&[&str]) -> Result<()> {
 	let (Text, Out) = Report(Paths, Entries)?;
 
 	match Projective::File::Write::Fn(

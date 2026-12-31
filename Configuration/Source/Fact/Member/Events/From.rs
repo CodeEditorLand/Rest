@@ -28,4 +28,4 @@ pub fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::EventsCollectorRow as Collector;

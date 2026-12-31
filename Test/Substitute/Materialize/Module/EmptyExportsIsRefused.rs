@@ -1,7 +1,7 @@
 /// A substitution with no exports is refused with its reason.
 #[test]
 pub fn Fn() {
-	match Substitute::Materialize::Fn(&Substitute::Type::Substitution::Struct {
+	match Substitute::Materialize::Fn(&Substitute::Type::Substitution::TypeSubstitution {
 		Exports:Vec::new(),
 
 		Identity:"Test.EmptyExports".to_string(),
@@ -14,16 +14,16 @@ pub fn Fn() {
 
 		Service:"testService",
 
-		Surface:Substitute::Type::Surface::Enum::Export,
+		Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
 	}) {
-		Substitute::Type::Materialization::Enum::Refused { Reason } => {
+		Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
 			assert_eq!(
 				Reason,
 				"a substitution with no exports would erase the module"
 			);
 		},
 
-		Substitute::Type::Materialization::Enum::Ok { .. } => {
+		Substitute::Type::Materialization::TypeMaterialization::Ok { .. } => {
 			panic!("a substitution with no exports must be refused");
 		},
 	}

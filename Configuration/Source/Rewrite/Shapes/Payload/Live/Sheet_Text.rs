@@ -20,6 +20,6 @@ use std::{
 };
 
 use crate::Rewrite::Shapes::{
-	Payload::Contract::Sheet::Struct as Sheet,
-	Program::Contract::Effect::Enum as Effect,
+	Payload::Contract::Sheet::ContractSheet as Sheet,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

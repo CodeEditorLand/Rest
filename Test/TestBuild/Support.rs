@@ -8,8 +8,8 @@ pub fn Write(Root:&Path, Relative:&str, Text:&str) {
 }
 
 /// The default product compiler config the synthetic tests build under.
-pub fn Config() -> LibraryRest::Configuration::Request::Compiler::Struct {
-	LibraryRest::Configuration::Request::Compiler::Struct::default()
+pub fn Config() -> LibraryRest::Configuration::Request::Compiler::RequestCompilerRow {
+	LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::default()
 }
 
 /// Write every curated fixture path the runtime leaf expects under

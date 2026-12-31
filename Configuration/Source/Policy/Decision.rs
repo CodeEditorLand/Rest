@@ -2,7 +2,7 @@
 
 /// What a caller may do with one operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Enum {
+pub enum PolicyDecisionEnum {
 	/// The operation is an ordinary mutation.
 	Allow,
 

@@ -50,4 +50,4 @@ pub fn Fn(Selection:&Selection) -> bool {
 
 use Common::Disable::Policy;
 
-use super::Selection::Struct as Selection;
+use super::Selection::DisableSelectionRow as Selection;

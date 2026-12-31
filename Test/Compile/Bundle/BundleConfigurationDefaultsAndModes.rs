@@ -2,9 +2,9 @@
 /// option explicit, and only `SingleFile` skips bundling.
 #[test]
 pub fn Fn() {
-	let Config = Configuration::Stage::Bundle::Struct::default();
+	let Config = Configuration::Stage::Bundle::StageBundleRow::default();
 
-	assert_eq!(Config.Mode, Bundle::Mode::Enum::SingleFile);
+	assert_eq!(Config.Mode, Bundle::Mode::BundleModeEnum::SingleFile);
 
 	assert_eq!(Config.OutputDir, "out");
 
@@ -44,11 +44,11 @@ pub fn Fn() {
 
 	assert!(!Config.Requires());
 
-	assert!(Configuration::Stage::Bundle::Struct::Bundle().Requires());
+	assert!(Configuration::Stage::Bundle::StageBundleRow::Bundle().Requires());
 
-	assert!(Configuration::Stage::Bundle::Struct::Rolldown().Requires());
+	assert!(Configuration::Stage::Bundle::StageBundleRow::Rolldown().Requires());
 
-	assert!(Configuration::Stage::Bundle::Struct::Watch().Requires());
+	assert!(Configuration::Stage::Bundle::StageBundleRow::Watch().Requires());
 }
 
 use LibraryRest::{

@@ -7,7 +7,7 @@ pub fn Fn() {
 		".catch(A)",
 		"/* stamp */",
 	) {
-		Insert::Outcome::Enum::Inserted(Each) => Each,
+		Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => Each,
 
 		Other => {
 			panic!("expected an insertion, got {:?}", Other);
@@ -16,12 +16,12 @@ pub fn Fn() {
 
 	assert_eq!(
 		Insert::Fn::Fn(&First, ".then(() => 1)", ".catch(B)", "/* stamp */"),
-		Insert::Outcome::Enum::Stale("/* stamp".to_string())
+		Insert::Outcome::InsertOutcomeEnum::Stale("/* stamp".to_string())
 	);
 
 	assert_eq!(
 		Insert::Fn::Fn(&First, ".then(() => 1)", ".catch(A)", "/* stamp */"),
-		Insert::Outcome::Enum::AlreadyPresent
+		Insert::Outcome::InsertOutcomeEnum::AlreadyPresent
 	);
 }
 

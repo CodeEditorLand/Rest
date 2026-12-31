@@ -12,7 +12,7 @@
 /// The runtime roots the manifest exposes.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ModelRuntime {
 	/// The runtime root the workbench's `FileAccess` resolves computed imports
 	/// against; in bundled mode it is under the manifest `base`.
 	#[serde(rename = "vscodeFileRoot")]

@@ -2,7 +2,7 @@
 
 /// Report the generative exploration of the pinned source tree.
 pub(in crate::Reach::Explore) fn Fn(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Entries:&[&str],
 ) -> Result<(String, Vec<String>)> {

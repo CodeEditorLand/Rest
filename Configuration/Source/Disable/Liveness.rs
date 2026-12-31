@@ -180,7 +180,7 @@ pub fn Guard(
 
 	Rows:&[Candidate],
 
-	Existing:&[Selection::Struct],
+	Existing:&[Selection::DisableSelectionRow],
 ) -> Vec<Verdict> {
 	let mut Selected:BBTreeMap<String, &Candidate> = BBTreeMap::new();
 
@@ -319,8 +319,8 @@ pub fn Guard(
 			continue;
 		}
 
-		if Retained::Fn(&Selection::Struct {
-			Subject:Subject::Enum::Contribution(format!(
+		if Retained::Fn(&Selection::DisableSelectionRow {
+			Subject:Subject::DisableSubjectEnum::Contribution(format!(
 				"ContributionLiveness:{Compiled}"
 			)),
 
@@ -337,7 +337,7 @@ pub fn Guard(
 
 		if !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),
-			crate::Disable::Outcome::Enum::NotOwned
+			crate::Disable::Outcome::DisableOutcomeEnum::NotOwned
 		) {
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
@@ -383,7 +383,7 @@ pub fn Guard(
 }
 
 /// The opt-in build-time liveness selections for one compiled tree.
-pub fn Fn(Out:&Path, Existing:&[Selection::Struct]) -> Vec<Selection::Struct> {
+pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selection::DisableSelectionRow> {
 	if !Enabled() {
 		return Vec::new();
 	}
@@ -405,15 +405,15 @@ pub fn Fn(Out:&Path, Existing:&[Selection::Struct]) -> Vec<Selection::Struct> {
 
 	let mut Kept = 0usize;
 
-	let mut Selections:Vec<Selection::Struct> = Vec::new();
+	let mut Selections:Vec<Selection::DisableSelectionRow> = Vec::new();
 
 	for Verdict in &Verdicts {
 		match Verdict.Disposition.as_str() {
 			"rust" => {
 				Rusted += 1;
 
-				Selections.push(Selection::Struct {
-					Subject:Subject::Enum::Contribution(format!(
+				Selections.push(Selection::DisableSelectionRow {
+					Subject:Subject::DisableSubjectEnum::Contribution(format!(
 						"ContributionLiveness:{}",
 						Verdict.Module
 					)),

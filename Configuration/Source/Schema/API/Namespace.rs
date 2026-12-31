@@ -15,7 +15,7 @@ pub fn Fn(
 
 	Text:&str,
 
-	Out:&mut Vec<Struct>,
+	Out:&mut Vec<SchemaAPI>,
 ) {
 	crate::Schema::API::Namespace_Body::Fn(
 		&Namespace.id.name.to_string(),
@@ -27,4 +27,4 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast::TSNamespaceDeclaration;
 
-use crate::Schema::API::Struct;
+use crate::Schema::API::SchemaAPI;

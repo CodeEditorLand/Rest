@@ -79,7 +79,7 @@
 ///
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
-pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
+pub async fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
 	Run(Paths, Context.as_ref()).await
@@ -88,7 +88,7 @@ pub async fn Fn(Paths:&Layout::Struct) -> Result<()> {
 /// Run the extension compile with an optional cache context; `None` is the
 /// default (gate off) path, byte-for-byte the pre-cache behaviour.
 async fn Run(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Context:Option<&Rest_Cache::Context>,
 ) -> Result<()> {
@@ -198,7 +198,7 @@ async fn Run(
 			}
 
 			crate::Compiler::Lifecycle::Run::Fn::Fn(
-				crate::Configuration::Request::Compile::Struct::Fn(
+				crate::Configuration::Request::Compile::RequestCompileRow::Fn(
 					vec![vec![R!(Source |> Lossy)]],
 					vec![
 						"node_modules".to_string(),
@@ -263,7 +263,7 @@ struct Pending_Tree {
 /// compiler and the extension exclusions.
 async fn Compile_Tree(Source:&Path, Output:&Path) -> Result<()> {
 	crate::Compiler::Lifecycle::Run::Fn::Fn(
-		crate::Configuration::Request::Compile::Struct::Fn(
+		crate::Configuration::Request::Compile::RequestCompileRow::Fn(
 			vec![vec![R!(Source |> Lossy)]],
 			vec![
 				"node_modules".to_string(),
@@ -1045,7 +1045,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 	std::fs::create_dir_all(&Temp)?;
 
-	let Options = crate::Bundler::Options::Struct {
+	let Options = crate::Bundler::Options::BundlerOptionsRow {
 		CWD:Some(Out.to_path_buf()),
 
 		Entries:Entries.clone(),
@@ -1100,7 +1100,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// runtime stays free to drive those tasks instead of deadlocking or
 	// dropping them when no runtime is active.
 	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		move || crate::Bundler::Run::Fn(Options),
 	)
 	.await;

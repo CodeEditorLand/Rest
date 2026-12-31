@@ -35,5 +35,5 @@ use std::path::{Path, PathBuf};
 
 use crate::Rewrite::Pass::Builtin::Result::{
 	Files::Fn as Files,
-	Report::Struct as Report,
+	Report::ResultReportRow as Report,
 };

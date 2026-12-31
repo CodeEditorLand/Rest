@@ -16,7 +16,7 @@
 
 /// Print the compilation summary and, under `Console`, record the telemetry
 /// span and log entry.
-pub fn Fn(Each:&Struct) {
+pub fn Fn(Each:&RunSummaryRow) {
 	println!("\n=== Compilation Summary ===");
 
 	println!("Total files processed: {}", Each.Totals.Count);
@@ -100,4 +100,4 @@ pub fn Fn(Each:&Struct) {
 	}
 }
 
-use super::Struct;
+use super::RunSummaryRow;

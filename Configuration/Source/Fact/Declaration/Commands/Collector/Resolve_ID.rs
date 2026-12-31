@@ -13,7 +13,7 @@
 //! - No general constant evaluation: only literals, identifiers, static members
 //!   and object `id` properties resolve.
 
-impl<'a, 'e> Struct<'a, 'e> {
+impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	/// Resolve an identifier through the file-local then cross-file table.
 	pub(super) fn Resolve_Name(&self, Name:&str) -> Option<String> {
 		self.Consts.get(Name).or_else(|| self.Enums.get(Name)).cloned()
@@ -99,4 +99,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	StaticMemberExpression,
 };
 
-use super::Struct;
+use super::CommandsCollectorRow;

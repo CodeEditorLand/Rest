@@ -11,7 +11,7 @@
 //! - The parameter text is `name? : type` joined with `, `.
 
 /// Build the declared signature `name(params): returns` from one API entry.
-pub(super) fn Fn(API:&crate::Schema::API::Struct) -> String {
+pub(super) fn Fn(API:&crate::Schema::API::SchemaAPI) -> String {
 	let Params = API
 		.Params
 		.iter()

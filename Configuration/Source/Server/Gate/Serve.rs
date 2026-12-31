@@ -27,7 +27,7 @@ pub fn Fn() -> bool {
 		return true;
 	}
 
-	for Key in ["LandPreset", "LandBundleRoute", "LandRoute"] {
+	for Key in ["LandPreset", "LandBundleRoute", Common::Domain::Route::Environment::Route] {
 		let Value = Hosted::Environment::Read::String(Key).unwrap_or_default();
 
 		match Value.trim() {

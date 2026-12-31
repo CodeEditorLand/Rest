@@ -504,7 +504,7 @@ pub fn Fn() -> Vec<Exclusion> {
 	]
 }
 
-use super::{Exclusion::Struct as Exclusion, Kind::Enum as Kind};
+use super::{Exclusion::ExcludeExclusion as Exclusion, Kind::ExcludeKindEnum as Kind};
 
 #[cfg(test)]
 mod Tests {

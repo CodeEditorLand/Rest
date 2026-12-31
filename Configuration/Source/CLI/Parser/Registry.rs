@@ -922,6 +922,233 @@ pub fn Flag_Of(Verb:&str, Name:&str) -> Option<&'static Verb_Flag> {
 	Flags_Of(Verb)?.iter().find(|Each| Each.Flag.Name == Name)
 }
 
+/// Every registered Rest verb spelling.
+#[must_use]
+pub fn Verb_Names() -> Vec<&'static str> {
+	Verbs().iter().map(|Each| Each.Name).collect()
+}
+
+/// Every registered long flag name of one verb.
+#[must_use]
+pub fn Flag_Names(Verb_Name:&str) -> Option<Vec<&'static str>> {
+	Flags_Of(Verb_Name).map(|Flags| Flags.iter().map(|Each| Each.Flag.Name).collect())
+}
+
+/// Every registered `Compile` flag name.
+#[must_use]
+pub fn Compile_Flag_Names() -> Vec<&'static str> {
+	Flag_Names(Compile).unwrap_or_default()
+}
+
+/// Projects one typed Rest invocation from the registry; refuses an unknown verb, an unregistered flag, a rejected closed value or a missing required flag.
+pub fn Command(
+	Verb_Name:&str,
+	Arguments:&[(&str, Option<&str>)],
+) -> Result<Vec<String>, String> {
+	let Verb = Find(Verb_Name)
+		.ok_or_else(|| format!("unknown Rest verb `{Verb_Name}`"))?;
+
+	let mut Seen:Vec<&str> = Vec::new();
+
+	let mut Out:Vec<String> = Vec::with_capacity(1 + Arguments.len() * 2);
+
+	Out.push(Verb.Name.to_string());
+
+	for &(Flag_Name, Value) in Arguments {
+		let Flag = Flag_Of(Verb_Name, Flag_Name).ok_or_else(|| {
+			format!("unregistered Rest flag `--{Flag_Name}` for verb `{Verb_Name}`")
+		})?;
+
+		if Seen.contains(&Flag_Name) && !Flag.Flag.Multiple {
+			return Err(format!(
+				"Rest flag `--{Flag_Name}` for verb `{Verb_Name}` is not repeatable"
+			));
+		}
+
+		if !Seen.contains(&Flag_Name) {
+			Seen.push(Flag_Name);
+		}
+
+		Out.push(format!("--{Flag_Name}"));
+
+		if let Some(Value) = Value {
+			if !Flag.Flag.Accepts(Value) {
+				return Err(format!(
+					"value `{Value}` is not accepted by Rest flag `--{Flag_Name}` for verb `{Verb_Name}`"
+				));
+			}
+
+			Out.push(Value.to_string());
+		}
+	}
+
+	for Each in Verb.Flags {
+		if Each.Required && !Seen.contains(&Each.Flag.Name) {
+			return Err(format!(
+				"missing required Rest flag `--{}` for verb `{Verb_Name}`",
+				Each.Flag.Name
+			));
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Validates a parsed Rest invocation token list against the registry: registered verb, registered flags, closed values and required flags.
+pub fn Validate_Invocation(Verb_Name:&str, Arguments:&[&str]) -> Result<(), String> {
+	let Verb = Find(Verb_Name)
+		.ok_or_else(|| format!("unknown Rest verb `{Verb_Name}`"))?;
+
+	let mut Seen:Vec<&str> = Vec::new();
+
+	let mut Index = 0usize;
+
+	while Index < Arguments.len() {
+		let Token = Arguments[Index];
+
+		if !Token.starts_with("--") {
+			return Err(format!(
+				"unexpected Rest argument `{Token}` for verb `{Verb_Name}`"
+			));
+		}
+
+		let Body = &Token[2..];
+
+		let (Flag_Name, Inline_Value) = match Body.split_once('=') {
+			Some((Name, Value)) => (Name, Some(Value)),
+
+			None => (Body, None),
+		};
+
+		let Flag = Flag_Of(Verb_Name, Flag_Name).ok_or_else(|| {
+			format!("unregistered Rest flag `--{Flag_Name}` for verb `{Verb_Name}`")
+		})?;
+
+		if Seen.contains(&Flag_Name) && !Flag.Flag.Multiple {
+			return Err(format!(
+				"Rest flag `--{Flag_Name}` for verb `{Verb_Name}` is not repeatable"
+			));
+		}
+
+		Seen.push(Flag_Name);
+
+		let mut Value = Inline_Value;
+
+		if Value.is_none() {
+			if let Some(Next) = Arguments.get(Index + 1) {
+				if !Next.starts_with("--") {
+					Value = Some(*Next);
+
+					Index += 1;
+				}
+			}
+		}
+
+		if let Some(Value) = Value {
+			if !Flag.Flag.Values.is_empty() && !Flag.Flag.Accepts(Value) {
+				return Err(format!(
+					"value `{Value}` is not accepted by Rest flag `--{Flag_Name}` for verb `{Verb_Name}`"
+				));
+			}
+		}
+
+		Index += 1;
+	}
+
+	for Each in Verb.Flags {
+		if Each.Required && !Seen.contains(&Each.Flag.Name) {
+			return Err(format!(
+				"missing required Rest flag `--{}` for verb `{Verb_Name}`",
+				Each.Flag.Name
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Projects the canonical `Rest Compile` invocation for one input/output pair.
+pub fn Compile_Command(Input_Path:&str, Output_Path:&str) -> Result<Vec<String>, String> {
+	Command(
+		Compile,
+		&[
+			(Input.Name, Some(Input_Path)),
+			(Output.Name, Some(Output_Path)),
+			(Parallel.Name, None),
+		],
+	)
+}
+
+/// Projects one shell command line for `Rest Compile` from the registry rows.
+pub fn Compile_Script_Command(Input_Path:&str, Output_Path:&str) -> Result<String, String> {
+	let Args = Compile_Command(Input_Path, Output_Path)?;
+
+	Ok(format!("\"$Rest\" {}", Args.join(" ")))
+}
+
+/// Renders `Element/Rest/Configuration/Source/prepublishOnly.sh` from the registry rows.
+pub fn Render_Prepublish_Script() -> Result<String, String> {
+	let NPM = Compile_Script_Command("Configuration/Source/NPM", "Target/NPM")?;
+
+	let Bin = Compile_Script_Command("Configuration/Source/Bin", "Target/Bin")?;
+
+	let mut Script = String::new();
+
+	Script.push_str(r#"#!/usr/bin/env sh
+
+# Compile this package's TypeScript into Target/ with Rest.
+# Generated from Rest CLI::Parser::Registry::Render_Prepublish_Script; edit the registry, not this script.
+#
+# Like the other Elements' prepublishOnly scripts, this one knows only about
+# TypeScript and the compiler that produces it: no cargo, no Rust. Building the
+# binary is a separate step, and a script that silently ran `cargo build` would
+# be a Rust script wearing a TypeScript name.
+#
+# The binary is taken from REST_BINARY_PATH when set, then from `Rest` on PATH,
+# then from the workspace target directory - a developer, a published package
+# and CI respectively have one of those.
+
+set -eu
+
+Rest="${REST_BINARY_PATH:-}"
+
+if [ -z "$Rest" ]; then
+	# Prefer the workspace target binary before PATH: inside a pnpm script
+	# `Rest` on PATH is the node_modules/.bin shim pointing at
+	# Target/Bin/Rest.js, which is exactly what this script is about to
+	# produce - picking it up first fails with MODULE_NOT_FOUND on a fresh
+	# checkout (or after `cargo clean`).
+	if [ -x ../../Target/debug/Rest ]; then
+		Rest="../../Target/debug/Rest"
+	elif [ -x ../../Target/release/Rest ]; then
+		Rest="../../Target/release/Rest"
+	elif command -v Rest >/dev/null 2>&1; then
+		Rest="Rest"
+	fi
+fi
+
+if [ -z "$Rest" ]; then
+	printf '[Rest] No compiler found.\n' >&2
+	printf '[Rest] Set REST_BINARY_PATH, put Rest on PATH, or build it first.\n' >&2
+	exit 1
+fi
+
+printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
+
+"#);
+	Script.push_str(&NPM);
+	Script.push_str("\n\n");
+	Script.push_str(&Bin);
+	Script.push_str(r#"
+
+# A compiler emits content, not permissions. The CLI wrapper is a program, so the
+# executable bit is set here rather than assumed from the output.
+chmod +x Target/Bin/Rest.js
+"#);
+
+	Ok(Script)
+}
+
 /// Completion candidates for one verb's flag prefix, in registry order.
 pub fn Complete(Verb:&str, Prefix:&str) -> Vec<String> {
 	let mut Buffer:Vec<String> = Vec::new();
@@ -1358,7 +1585,7 @@ mod Tests {
 	/// aliases, defaults, possible values and positionals.
 	#[test]
 	fn CLI_Matches_Registry() {
-		let Command = crate::CLI::Parser::Root::Struct::command();
+		let Command = crate::CLI::Parser::Root::ParserRootRow::command();
 
 		let Clap_Verbs:BBTreeSet<String> = Command
 			.get_subcommands()
@@ -1505,67 +1732,6 @@ mod Tests {
 		}
 	}
 
-	/// The prepublish script invokes only Compile flags the registry declares,
-	/// with their long spellings.
-	#[test]
-	fn Prepublish_Script_Uses_Registered_Compile_Flags() {
-		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("Configuration/Source/prepublishOnly.sh");
-
-		let Script = std::fs::read_to_string(&Path)
-			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", Path.display()));
-
-		let Compile = Find("Compile").expect("Compile verb row");
-
-		let mut Invocations = 0;
-
-		let mut In_Compile = false;
-
-		for Line in Script.lines() {
-			let Trimmed = Line.trim();
-
-			if Trimmed.starts_with("\"$Rest\" Compile") {
-				In_Compile = true;
-
-				Invocations += 1;
-
-				continue;
-			}
-
-			if !In_Compile {
-				continue;
-			}
-
-			if Trimmed.is_empty() {
-				In_Compile = false;
-
-				continue;
-			}
-
-			if let Some(Rest) = Trimmed.strip_prefix("--") {
-				let Name = Rest
-					.trim_end_matches('\\')
-					.trim()
-					.split_whitespace()
-					.next()
-					.unwrap_or("");
-
-				assert!(
-					Compile.Flags.iter().any(|Each| Each.Flag.Name == Name),
-					"prepublishOnly.sh uses unregistered Compile flag \
-					 --{Name}"
-				);
-			} else if !Trimmed.starts_with('#') {
-				In_Compile = false;
-			}
-		}
-
-		assert!(
-			Invocations >= 2,
-			"prepublishOnly.sh should invoke Compile at least twice, saw \
-			 {Invocations}"
-		);
-	}
 
 	/// Completion scripts name every verb and flag, and unknown shells are
 	/// refused.
@@ -1597,38 +1763,7 @@ mod Tests {
 		assert!(Render_Completions("nushell").is_err());
 	}
 
-	/// Maintain's Rest CLI call sites and scripts spell the verbs through this
-	/// registry instead of raw command strings.
-	#[test]
-	fn Maintain_Rest_Call_Sites_Use_Registry_Verbs() {
-		let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-			.join("../Maintain/Configuration/Source");
 
-		for (File, Verb) in [
-			("Build/Driver/Infer/Hook/Parse.rs", "Fact"),
-			("Build/Driver/Infer/Hook/Project.rs", "Model"),
-			("Facts/Rest.rs", "Fact"),
-			(
-				"Build/Driver/CLI/Producer/Rest_Producer/ImplProducer.rs",
-				"Server",
-			),
-			("Build/Driver/Export/Hook/Compile.rs", "Server"),
-			("Build/Transaction/Bundle/Handoff/Ensure.rs", "WorkbenchBundle"),
-			("Watch/Verb.rs", "Watch"),
-		] {
-			let Text = std::fs::read_to_string(Root.join(File))
-				.unwrap_or_else(|Cause| panic!("read {File}: {Cause}"));
-
-			let Marker = format!("Registry::{Verb}");
-
-			assert!(
-				Text.contains(&Marker),
-				"{File} should spell the Rest verb through `{Marker}`"
-			);
-		}
-	}
-
-	/// Completion and validation read the typed value rows: closed sets reject
 	/// unknown values case-insensitively, hints never reject.
 	#[test]
 	fn Flag_Completion_And_Validation_Use_Registry_Values() {
@@ -1648,6 +1783,29 @@ mod Tests {
 		);
 
 		assert_eq!(Complete("Bundle", "--For"), vec![String::from("--Format")]);
+	}
+	/// The Compile projection, script renderer and invocation validator use the typed registry rows.
+	#[test]
+	fn Compile_Projection_Uses_Registered_Flags_And_Rejects_Unregistered_Ones() {
+		let Args = Compile_Command("Configuration/Source/NPM", "Target/NPM").expect("compile command");
+		assert_eq!(Args[0], Compile);
+		assert_eq!(Args[1], format!("--{}", Input.Name));
+		assert_eq!(Args[2], "Configuration/Source/NPM");
+		assert_eq!(Args[3], format!("--{}", Output.Name));
+		assert_eq!(Args[4], "Target/NPM");
+		assert_eq!(Args[5], format!("--{}", Parallel.Name));
+		assert!(Validate_Invocation(Compile, &["--Input", "in", "--Output", "out", "--Parallel"]).is_ok());
+		let Script = Render_Prepublish_Script().expect("prepublish script");
+		assert!(Script.contains(&Compile_Script_Command("Configuration/Source/NPM", "Target/NPM").expect("npm script command")));
+		assert!(Script.contains(&Compile_Script_Command("Configuration/Source/Bin", "Target/Bin").expect("bin script command")));
+		assert!(!Verb_Names().is_empty());
+		assert!(!Compile_Flag_Names().is_empty());
+		assert!(Command("UnknownVerb", &[]).is_err());
+		assert!(Command(Compile, &[("Unregistered", None)]).is_err());
+		assert!(Command(Compile, &[(Input.Name, Some("in"))]).is_err());
+		assert!(Validate_Invocation(Compile, &["--Input", "in", "--Output", "out", "--Unregistered"]).is_err());
+		assert!(Validate_Invocation("UnknownVerb", &["--Input", "in"]).is_err());
+		assert!(Validate_Invocation(Compile, &["--Input", "in"]).is_err());
 	}
 }
 

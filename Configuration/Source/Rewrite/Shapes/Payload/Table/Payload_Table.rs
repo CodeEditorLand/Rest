@@ -4,13 +4,13 @@
 //!
 //! - `Const`: the payload table, in the order the programs prepend, projected
 //!   from the `Schema::PayloadTable_Rows()` owner (every payload row is a
-//!   `Common::Surface::Schema::Instance<PayloadTableSchema>`). It is a
+//!   `Common::Notice::Container<PayloadTableKind>`). It is a
 //!   `LazyLock` because `PartZIndex` assembles its program from the compiled
 //!   injector and the sibling stylesheet asset at first use, and only when that
 //!   payload is enabled; a disabled payload carries no program so the first
 //!   rewrite never pays for assembling code that cannot be emitted.
-//! - Disabled payloads are projected as `Policy::Schema::PayloadDisabledSchema`
-//!   rows (`PayloadDisabled_Instances`), temporarily switched off without
+//! - Disabled payloads are projected as `Policy::Schema::PayloadDisabledKind`
+//!   rows (`PayloadDisabled_Containers`), temporarily switched off without
 //!   deleting their definitions from the schema table. `Live::Entries()` filters
 //!   these names out, so a disabled payload contributes neither its program nor
 //!   its marker to generated workbench output and cannot be re-introduced
@@ -27,7 +27,7 @@
 //! - `PartZIndex` is disabled: the injected z-index ladder broke workbench
 //!   layering, leaving HTML `.monaco-action-bar` menus rendering behind the
 //!   workbench. To re-enable it, remove the `PartZIndex` row from
-//!   `Policy::Schema::PayloadDisabled_Instances()`; the entry, its compiled
+//!   `Policy::Schema::PayloadDisabled_Containers()`; the entry, its compiled
 //!   injector (`Entry/Part_Z.rs`), and its stylesheet
 //!   (`Program/Payload/PartZIndex.css`) are preserved.
 
@@ -51,4 +51,4 @@ pub(crate) static Const:std::sync::LazyLock<[Entry; 15]> =
 		Rows.try_into().ok().expect("payload table rows")
 	});
 
-use crate::Rewrite::Shapes::Payload::Contract::Entry::Struct as Entry;
+use crate::Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow as Entry;

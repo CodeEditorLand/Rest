@@ -19,7 +19,7 @@
 
 /// One localizable string.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct NLSEntryRow {
 	/// The key that identifies this string.
 	pub Key:String,
 

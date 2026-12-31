@@ -19,4 +19,4 @@ impl Space {
 	}
 }
 
-use super::Struct as Space;
+use super::IdentitySpace as Space;

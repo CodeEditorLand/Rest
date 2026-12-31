@@ -58,7 +58,7 @@ pub mod Prefixer;
 ///
 /// Returns an error when a sheet cannot be read, the bundle cannot be written,
 /// or a sheet cannot be parsed, visited or printed.
-pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
+pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<usize> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
 	// A previous Rest stage wrote the bundle into `out`, where the browser
@@ -84,7 +84,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 	// Path order, so the bundle is a function of the tree and not of the walk.
 	Sheets.sort();
 
-	let mut Bundle = Hosted::Text::Builder::Struct::New();
+	let mut Bundle = Hosted::Text::Builder::TextBuilderRow::New();
 
 	let Home = std::path::Path::new(&Out).join("vs/code/browser/workbench");
 
@@ -93,7 +93,7 @@ pub fn Fn(Paths:&Layout::Struct) -> anyhow::Result<usize> {
 
 		let Directory = Each.parent().unwrap_or(std::path::Path::new("."));
 
-		let mut Comment = Hosted::Text::Builder::Struct::New();
+		let mut Comment = Hosted::Text::Builder::TextBuilderRow::New();
 
 		let Label = Hosted::Path::Slash::Fn(&Each.to_string_lossy());
 

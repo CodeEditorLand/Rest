@@ -5,7 +5,7 @@ pub fn Fn() {
 		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
 	let Compiler =
-		LibraryRest::Configuration::Request::Compiler::Struct::From(&Declared);
+		LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::From(&Declared);
 
 	assert_eq!(
 		Compiler.Target, "es2024",
@@ -22,7 +22,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Compiler.ModuleFormat,
-		LibraryRest::Configuration::ModuleFormat::Enum::EsModule
+		LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule
 	);
 
 	assert!(Compiler.Comments, "upstream declares removeComments: false");

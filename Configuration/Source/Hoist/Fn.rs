@@ -36,7 +36,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let mut Declarations:Vec<String> = Vec::new();
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Function = match Each {
@@ -66,7 +66,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 		Declarations.push(Source.clone());
 
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
 			Expected:Source,
@@ -89,7 +89,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		return Err(vec![format!("{:?}", Cause)]);
 	}));
 
-	let mut Result = Hosted::Text::Builder::Struct::New();
+	let mut Result = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Result.Text(Marker).Text("\n");
 
@@ -107,4 +107,4 @@ use Syntactic::{
 	TypeScript::Oxc::{Allocator, Ast::ast::Statement, GetSpan, SourceType},
 };
 
-use super::{Marker::Const as Marker, Outcome::Enum as Outcome};
+use super::{Marker::Const as Marker, Outcome::HoistOutcomeEnum as Outcome};

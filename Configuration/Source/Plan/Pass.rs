@@ -2,7 +2,7 @@
 
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct PlanPassRow {
 	/// The pass this is.
 	pub Identity:ID,
 
@@ -16,4 +16,4 @@ pub struct Struct {
 	pub Writes:Set,
 }
 
-use super::{ID::Type as ID, Set::Type as Set};
+use super::{ID::PlanIDType as ID, Set::PlanSet as Set};

@@ -7,7 +7,7 @@ pub fn Fn() {
 			Rewrite::Resource::Loader::Module::Const
 		)
 		.expect("the module parses"),
-		Rewrite::Contract::Outcome::Enum::Absent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent
 	);
 }
 

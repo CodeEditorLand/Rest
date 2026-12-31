@@ -46,7 +46,7 @@ use Hosted::Cache::{
 	Key::Key as Cache_Key,
 	Limits,
 	Manager::{Manager, Read},
-	Policy::Struct as Policy,
+	Policy::CachePolicyRow as Policy,
 };
 use serde::{Deserialize, Serialize};
 

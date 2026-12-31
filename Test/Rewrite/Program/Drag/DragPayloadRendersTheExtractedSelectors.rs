@@ -4,7 +4,7 @@ pub fn Fn() {
 	match Rewrite::Shapes::Program::Apply::Apply::Fn(
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 		"export class TitlebarPart {\n}\n",
-		Some(&Rewrite::Shapes::Drag::Selectors::Struct {
+		Some(&Rewrite::Shapes::Drag::Selectors::DragSelectors {
 			Drag:vec![".part.titlebar > .titlebar-drag-region".to_string()],
 
 			NoDrag:vec![".menubar-menu-button".to_string()],
@@ -12,7 +12,7 @@ pub fn Fn() {
 	)
 	.expect("the titlebar part is owned")
 	{
-		Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each) => {
+		Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(Each) => {
 			assert!(Each.contains(".part.titlebar > .titlebar-drag-region"));
 
 			assert!(Each.contains(".menubar-menu-button"));

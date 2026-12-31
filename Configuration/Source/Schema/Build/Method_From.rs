@@ -85,5 +85,5 @@ use crate::Schema::{
 		Render_Signature::Fn as Render_Signature,
 		Return_Text::Fn as Return_Text,
 	},
-	Shape::Method::Struct as Method,
+	Shape::Method::ShapeMethod as Method,
 };

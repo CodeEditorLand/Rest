@@ -119,7 +119,7 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct { End, Expected, Replacement:Body, Start }],
+		&[Patch::Edit::PatchEdit { End, Expected, Replacement:Body, Start }],
 	)
 	.ok()
 }
@@ -317,7 +317,7 @@ fn Electron_Scanner(
 
 		return Patch::Fn::Fn(
 			Text,
-			&[Patch::Edit::Struct {
+			&[Patch::Edit::PatchEdit {
 				End:Text.len(),
 
 				Expected,
@@ -336,7 +336,7 @@ fn Electron_Scanner(
 		return None;
 	}
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	// Remove the legacy marker comment and its wrapper statements.
 	let Removal = Marker.map(|(Start, Marker_End)| {
@@ -349,7 +349,7 @@ fn Electron_Scanner(
 	if let Some((Start, End)) = Removal {
 		let Expected = Text.get(Start..End)?.to_string();
 
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
 			Expected,
@@ -374,7 +374,7 @@ fn Electron_Scanner(
 
 		let Expected = Text.get(Start..End)?.to_string();
 
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
 			Expected,
@@ -386,7 +386,7 @@ fn Electron_Scanner(
 	}
 
 	// Insert the compiled imports immediately after the URI import.
-	Edits.push(Patch::Edit::Struct {
+	Edits.push(Patch::Edit::PatchEdit {
 		End:URI_End,
 
 		Expected:String::new(),
@@ -403,7 +403,7 @@ fn Electron_Scanner(
 
 	Patch::Fn::Fn(
 		&Base,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End:Trimmed,
 
 			Expected:String::new(),
@@ -456,5 +456,5 @@ use crate::Rewrite::Pass::Builtin::{
 		Electron_Parts::Fn as Electron_Parts,
 		Replacement::Fn as Replacement,
 	},
-	Result::Report::Struct as Report,
+	Result::Report::ResultReportRow as Report,
 };

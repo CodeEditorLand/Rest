@@ -5,7 +5,7 @@
  *
  * ## Contract
  *
- * - `TauriInvoke() -> InvokeFn | undefined`: returns the first function found among `__TAURI_INTERNALS__.invoke`, `__TAURI__.core.invoke`, `__TAURI__.invoke` and `TAURI.invoke`, or `undefined` when `window` is absent or none is a function.
+ * - `TauriInvoke() -> InvokeFunction | undefined`: returns the first function found among `__TAURI_INTERNALS__.invoke`, `__TAURI__.core.invoke`, `__TAURI__.invoke` and `TAURI.invoke`, or `undefined` when `window` is absent or none is a function.
  * - `Invoke(<Command>, <Args>?) -> Promise<T>`: calls `<Command>` with `<Args>`, or wraps a `prefix:method` command as `MountainIPCInvoke({ method: <Command>, params: <Args> })`.
  * - `InvokeMountain(<Method>, <Parameters>) -> Promise<T>`: calls `MountainIPCInvoke({ method: <Method>, params: <Parameters> })`.
  * - `TauriEventListen(<Event>, <Handler>) -> Promise<() => void>`: subscribes to one Tauri event through `__TAURI__.event.listen` when the global API is present, else through `__TAURI_INTERNALS__.transformCallback` plus `plugin:event|listen`; resolves with an unlisten function.
@@ -19,7 +19,7 @@
  */
 
 /** A Tauri invoke function: command name plus optional arguments. */
-type InvokeFn = (Command: string, Args?: unknown) => Promise<unknown>;
+type InvokeFunction = (Command: string, Args?: unknown) => Promise<unknown>;
 
 /** A Tauri event object: the emitted payload is the only field this shim reads. */
 interface TauriEvent {
@@ -30,7 +30,7 @@ interface TauriEvent {
 /** The Tauri internals object exposed to the webview. */
 interface TauriInternals {
 	/** Invoke one Tauri command. */
-	invoke?: InvokeFn;
+	invoke?: InvokeFunction;
 
 	/** Register a callback and return the id the host calls. */
 	transformCallback?: (
@@ -43,10 +43,10 @@ interface TauriInternals {
 /** The global Tauri object exposed when `withGlobalTauri` is enabled. */
 interface TauriGlobal {
 	/** Direct invoke on the global object. */
-	invoke?: InvokeFn;
+	invoke?: InvokeFunction;
 
 	/** Core namespace carrying `invoke`. */
-	core?: { invoke?: InvokeFn };
+	core?: { invoke?: InvokeFunction };
 
 	/** Event namespace carrying `listen`. */
 	event?: {
@@ -60,7 +60,7 @@ interface TauriGlobal {
 }
 
 /** The live Tauri invoke function, or undefined outside Tauri. */
-export function TauriInvoke(): InvokeFn | undefined {
+export function TauriInvoke(): InvokeFunction | undefined {
 	if (typeof window === "undefined") return undefined;
 
 	const Global = window as unknown as {
@@ -77,7 +77,7 @@ export function TauriInvoke(): InvokeFn | undefined {
 		Global.__TAURI__?.invoke ??
 		Global.TAURI?.invoke;
 
-	return typeof Invoke === "function" ? (Invoke as InvokeFn) : undefined;
+	return typeof Invoke === "function" ? (Invoke as InvokeFunction) : undefined;
 }
 
 /**

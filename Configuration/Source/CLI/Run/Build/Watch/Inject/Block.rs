@@ -15,7 +15,7 @@ pub(super) fn Fn(Port:u16) -> String {
 		.trim_end()
 		.replace("__LAND_PORT__", &Port.to_string());
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Out.Text(Marker_Begin::Const)
 		.Text(&Hosted::HTML::Tag::Fn("script", &[], &Script))

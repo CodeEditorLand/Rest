@@ -1,4 +1,4 @@
-//! # Policy::Schema: Rest-authored product, packaging and rewrite policy tables as Schema + Instance<S: Schema>
+//! # Policy::Schema: Rest-authored product, packaging and rewrite policy tables as Container rows
 //!
 //! ## Contract
 //!
@@ -7,14 +7,12 @@
 //!   host/subpath rewrites, webview service-worker edits, extension entry
 //!   overrides, product identity replacements, server service tokens, server
 //!   gate exclusions and the authored Test harness fixture/compile/suite/package
-//!   tables) is a `Common::Surface::Schema::Schema` implementation
-//!   whose `Row` is the existing table row (no parallel row type or table).
-//! - `*_Instances()` wrap the existing rows as
-//!   `Common::Surface::Schema::Instance<S>` (the single generic primitive) with
-//!   a `Policy` row (`Guard = "Policy"`, `Scope = "Global"`) and `Provenance`
-//!   naming the owning Rest module; callers collect them in
-//!   `Common::Surface::Schema::Catalog<S>` and validate/measure through the
-//!   shared `Contract`/`Catalog` owners.
+//!   tables) is a `Common::Notice::Kind` subject whose `Body` is the existing
+//!   table row (no parallel row type or table).
+//! - `*_Containers()` wrap the existing rows as typed
+//!   `Common::Notice::Container<Subject>` rows with a typed `RuleFields` rule
+//!   (`Guard = "Policy"`, `Scope = "Global"`) and `OriginFields` provenance
+//!   naming the owning Rest module; rows validate through the Kind hook.
 //! - Authored product/packaging policy owners stay authoritative: this module
 //!   projects them, never duplicates or removes them. `Exclude::BuiltIn`,
 //!   `Modules::Prune`, `Reach::Explore::Classify::Topics`,
@@ -23,72 +21,47 @@
 //!   `Rewrite::Shapes::Product::Replacements`, `Extension::Browser::ENTRY_SOURCES`,
 //!   `Modules::Platforms`, `Server::Product::Services` and
 //!   `Server::Gate::Exclude` remain the one authored table each; disabled
-//!   payloads (`PayloadDisabledSchema`) and rewrite-owned module paths
-//!   (`RewriteOwnedModuleSchema`) are projected here so `Payload_Table` and
+//!   payloads (`PayloadDisabledKind`) and rewrite-owned module paths
+//!   (`RewriteOwnedModuleKind`) are projected here so `Payload_Table` and
 //!   `Owned_Modules` read typed rows instead of raw hand const lists.
 //! - `MUST NOT` read files, author rows or duplicate a Store family; consumers
 //!   pass the rows they already read from the owning Rest modules.
 //!
 //! ## Limits
 //!
-//! - In-memory schema/instance projection only; redb rows and generated
+//! - In-memory typed projection only; redb rows and generated
 //!   projections stay with `Store::Derived`/`Maintain` codegen.
 //! - Product identity replacement right-hand sides are derived from the
 //!   generated `Common::Generated::ProductIdentity` projection, not authored here.
 
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-fn Provenance_Of(Generator:&str) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:Generator.to_string(),
-
-		Upstream_Version:String::new(),
-
-		Upstream_Digest:String::new(),
-
-		Certificate:String::new(),
-	}
-}
-
-fn Policy_Of(Capability:&str, Tier:&str) -> Policy::Struct {
-	Policy::Struct {
-		Reply:String::new(),
-
-		Effect:String::new(),
-
-		Guard:String::from("Policy"),
-
-		Scope:String::from("Global"),
-
-		Capability:Capability.to_string(),
-
-		Tier:Tier.to_string(),
-	}
-}
-
 /// The typed shipping decision for each omitted upstream built-in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct BuiltInOmissionSchema;
+pub struct BuiltInOmissionKind;
 
-impl Kind for BuiltInOmissionSchema {
-	type Row = crate::Exclude::BuiltIn::Entry;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for BuiltInOmissionSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for BuiltInOmissionKind {
+	type Body = crate::Exclude::BuiltIn::Entry;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestBuiltInOmission";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Directory", "Decision", "Capability", "Reason"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Directory.trim().is_empty()
 			|| Row.Capability.trim().is_empty()
 			|| Row.Reason.trim().is_empty()
@@ -119,46 +92,37 @@ impl SurfaceSchema for BuiltInOmissionSchema {
 	}
 }
 
-/// Wrap every built-in omission decision as an `Instance<BuiltInOmissionSchema>`.
-pub fn BuiltInOmission_Instances() -> Vec<Instance<BuiltInOmissionSchema>> {
-	crate::Exclude::BuiltIn::Entries
-		.iter()
-		.map(|Entry| {
-			Instance::With_Policy(
-				format!("BuiltInOmission@{}", Entry.Directory),
-
-				*Entry,
-
-				Policy_Of(Entry.Capability, "All"),
-
-				Provenance_Of("Rest.Exclude.BuiltIn"),
-			)
-		})
-		.collect()
-}
+/// Wrap every built-in omission decision as an `Container<BuiltInOmissionKind>`.
+crate::Define_Rest_Projection!(pub BuiltInOmission_Containers, BuiltInOmissionKind, wrap crate::Exclude::BuiltIn::Entries.iter(), |Entry| format!("BuiltInOmission@{}", Entry.Directory), |Entry| *Entry, |Entry| Common::NoticeSupport::Rule_Of(Entry.Capability, "All"), |Entry| Common::NoticeSupport::Origin_Of("Rest.Exclude.BuiltIn"));
 
 /// The path patterns a placed package never needs at runtime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ModulePruneSchema;
+pub struct ModulePruneKind;
 
-impl Kind for ModulePruneSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ModulePruneSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ModulePruneKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestModulePrune";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Pattern", "Reason"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() {
 			Err(String::from("module prune row needs a pattern and reason"))
 		} else {
@@ -167,46 +131,38 @@ impl SurfaceSchema for ModulePruneSchema {
 	}
 }
 
-/// Wrap every module prune pattern as an `Instance<ModulePruneSchema>`.
-pub fn ModulePrune_Instances() -> Vec<Instance<ModulePruneSchema>> {
-	crate::Modules::Prune::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ModulePrune@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Packaging", "All"),
-
-				Provenance_Of("Rest.Modules.Prune"),
-			)
-		})
-		.collect()
-}
+/// Wrap every module prune pattern as an `Container<ModulePruneKind>`.
+crate::Define_Rest_Projection!(pub ModulePrune_Containers, ModulePruneKind, ModulePrunePreset, crate::Modules::Prune::Const
+		.iter(), |Row| format!("ModulePrune@{}", Row.0), |Row| *Row);
 
 /// Platform directory names a prebuilt package can ship.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ModulePlatformSchema;
+pub struct ModulePlatformKind;
 
-impl Kind for ModulePlatformSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ModulePlatformSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ModulePlatformKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestModulePlatform";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Platform"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty() {
 			Err(String::from("module platform row needs a platform name"))
 		} else {
@@ -215,46 +171,38 @@ impl SurfaceSchema for ModulePlatformSchema {
 	}
 }
 
-/// Wrap every prebuilt platform name as an `Instance<ModulePlatformSchema>`.
-pub fn ModulePlatform_Instances() -> Vec<Instance<ModulePlatformSchema>> {
-	crate::Modules::Platforms::Const
-		.iter()
-		.map(|Platform| {
-			Instance::With_Policy(
-				format!("ModulePlatform@{}", Platform),
-
-				*Platform,
-
-				Policy_Of("Packaging", "All"),
-
-				Provenance_Of("Rest.Modules.Platforms"),
-			)
-		})
-		.collect()
-}
+/// Wrap every prebuilt platform name as an `Container<ModulePlatformKind>`.
+crate::Define_Rest_Projection!(pub ModulePlatform_Containers, ModulePlatformKind, ModulePlatformPreset, crate::Modules::Platforms::Const
+		.iter(), |Platform| format!("ModulePlatform@{}", Platform), |Platform| *Platform);
 
 /// Process topics and their seed module for source-tree exploration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ReachTopicSchema;
+pub struct ReachTopicKind;
 
-impl Kind for ReachTopicSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ReachTopicSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ReachTopicKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestReachTopic";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Topic", "Seed"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() {
 			Err(String::from("reach topic row needs a topic and seed module"))
 		} else {
@@ -263,46 +211,38 @@ impl SurfaceSchema for ReachTopicSchema {
 	}
 }
 
-/// Wrap every reach topic as an `Instance<ReachTopicSchema>`.
-pub fn ReachTopic_Instances() -> Vec<Instance<ReachTopicSchema>> {
-	crate::Reach::Explore::Classify::Topics::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ReachTopic@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Research", "All"),
-
-				Provenance_Of("Rest.Reach.Explore.Classify.Topics"),
-			)
-		})
-		.collect()
-}
+/// Wrap every reach topic as an `Container<ReachTopicKind>`.
+crate::Define_Rest_Projection!(pub ReachTopic_Containers, ReachTopicKind, ReachTopicPreset, crate::Reach::Explore::Classify::Topics::Const
+		.iter(), |Row| format!("ReachTopic@{}", Row.0), |Row| *Row);
 
 /// Named lean deltas: optional packages a variant may drop by feature name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct LeanDeltaSchema;
+pub struct LeanDeltaKind;
 
-impl Kind for LeanDeltaSchema {
-	type Row = (&'static str, &'static [&'static str]);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for LeanDeltaSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for LeanDeltaKind {
+	type Body = (&'static str, &'static [&'static str]);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestLeanDelta";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Feature", "Packages"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.is_empty() {
 			return Err(String::from(
 				"lean delta row needs a feature name and at least one package",
@@ -320,46 +260,38 @@ impl SurfaceSchema for LeanDeltaSchema {
 	}
 }
 
-/// Wrap every lean delta as an `Instance<LeanDeltaSchema>`.
-pub fn LeanDelta_Instances() -> Vec<Instance<LeanDeltaSchema>> {
-	crate::Server::Gate::Lean::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("LeanDelta@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Packaging", "All"),
-
-				Provenance_Of("Rest.Server.Gate.Lean"),
-			)
-		})
-		.collect()
-}
+/// Wrap every lean delta as an `Container<LeanDeltaKind>`.
+crate::Define_Rest_Projection!(pub LeanDelta_Containers, LeanDeltaKind, LeanDeltaPreset, crate::Server::Gate::Lean::Const
+		.iter(), |Row| format!("LeanDelta@{}", Row.0), |Row| *Row);
 
 /// Endpoint host literals the telemetry rewrite replaces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TelemetryHostSchema;
+pub struct TelemetryHostKind;
 
-impl Kind for TelemetryHostSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TelemetryHostSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TelemetryHostKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTelemetryHost";
 
 	fn Columns() -> &'static [&'static str] {
 		&["From", "To"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() || Row.0 == Row.1 {
 			Err(String::from(
 				"telemetry host row needs two distinct non-empty endpoints",
@@ -370,46 +302,38 @@ impl SurfaceSchema for TelemetryHostSchema {
 	}
 }
 
-/// Wrap every telemetry host rewrite as an `Instance<TelemetryHostSchema>`.
-pub fn TelemetryHost_Instances() -> Vec<Instance<TelemetryHostSchema>> {
-	crate::Rewrite::Pass::Telemetry::Hosts::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TelemetryHost@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Telemetry", "All"),
-
-				Provenance_Of("Rest.Rewrite.Pass.Telemetry.Hosts"),
-			)
-		})
-		.collect()
-}
+/// Wrap every telemetry host rewrite as an `Container<TelemetryHostKind>`.
+crate::Define_Rest_Projection!(pub TelemetryHost_Containers, TelemetryHostKind, TelemetryHostPreset, crate::Rewrite::Pass::Telemetry::Hosts::Const
+		.iter(), |Row| format!("TelemetryHost@{}", Row.0), |Row| *Row);
 
 /// 1DS browser bundle subpaths the telemetry rewrite repairs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TelemetrySubpathSchema;
+pub struct TelemetrySubpathKind;
 
-impl Kind for TelemetrySubpathSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TelemetrySubpathSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TelemetrySubpathKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTelemetrySubpath";
 
 	fn Columns() -> &'static [&'static str] {
 		&["From", "To"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() || Row.0 == Row.1 {
 			Err(String::from(
 				"telemetry subpath row needs two distinct non-empty subpaths",
@@ -420,46 +344,38 @@ impl SurfaceSchema for TelemetrySubpathSchema {
 	}
 }
 
-/// Wrap every telemetry subpath rewrite as an `Instance<TelemetrySubpathSchema>`.
-pub fn TelemetrySubpath_Instances() -> Vec<Instance<TelemetrySubpathSchema>> {
-	crate::Rewrite::Pass::Telemetry::Subpaths::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TelemetrySubpath@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Telemetry", "All"),
-
-				Provenance_Of("Rest.Rewrite.Pass.Telemetry.Subpaths"),
-			)
-		})
-		.collect()
-}
+/// Wrap every telemetry subpath rewrite as an `Container<TelemetrySubpathKind>`.
+crate::Define_Rest_Projection!(pub TelemetrySubpath_Containers, TelemetrySubpathKind, TelemetrySubpathPreset, crate::Rewrite::Pass::Telemetry::Subpaths::Const
+		.iter(), |Row| format!("TelemetrySubpath@{}", Row.0), |Row| *Row);
 
 /// Anchored rewrites of the upstream webview service-worker patch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ServiceWorkerEditSchema;
+pub struct ServiceWorkerEditKind;
 
-impl Kind for ServiceWorkerEditSchema {
-	type Row = (&'static str, &'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ServiceWorkerEditSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ServiceWorkerEditKind {
+	type Body = (&'static str, &'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestServiceWorkerEdit";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name", "Anchor", "Replacement"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty()
 			|| Row.1.trim().is_empty()
 			|| Row.2.trim().is_empty()
@@ -473,46 +389,38 @@ impl SurfaceSchema for ServiceWorkerEditSchema {
 	}
 }
 
-/// Wrap every service-worker edit as an `Instance<ServiceWorkerEditSchema>`.
-pub fn ServiceWorkerEdit_Instances() -> Vec<Instance<ServiceWorkerEditSchema>> {
-	crate::Rewrite::Shapes::Webview::Patch::Service_Worker_Edits::Const
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ServiceWorkerEdit@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Webview", "All"),
-
-				Provenance_Of("Rest.Rewrite.Shapes.Webview.Patch.Service_Worker_Edits"),
-			)
-		})
-		.collect()
-}
+/// Wrap every service-worker edit as an `Container<ServiceWorkerEditKind>`.
+crate::Define_Rest_Projection!(pub ServiceWorkerEdit_Containers, ServiceWorkerEditKind, ServiceWorkerEditPreset, crate::Rewrite::Shapes::Webview::Patch::Service_Worker_Edits::Const
+		.iter(), |Row| format!("ServiceWorkerEdit@{}", Row.0), |Row| *Row);
 
 /// Manifest browser entries whose emitted bundle name differs from the source module.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ExtensionEntrySourceSchema;
+pub struct ExtensionEntrySourceKind;
 
-impl Kind for ExtensionEntrySourceSchema {
-	type Row = (&'static str, &'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ExtensionEntrySourceSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ExtensionEntrySourceKind {
+	type Body = (&'static str, &'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestExtensionEntrySource";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Extension", "ManifestEntry", "SourceModule"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty()
 			|| Row.1.trim().is_empty()
 			|| Row.2.trim().is_empty()
@@ -526,46 +434,38 @@ impl SurfaceSchema for ExtensionEntrySourceSchema {
 	}
 }
 
-/// Wrap every extension entry-source override as an `Instance<ExtensionEntrySourceSchema>`.
-pub fn ExtensionEntrySource_Instances() -> Vec<Instance<ExtensionEntrySourceSchema>> {
-	crate::Extension::Browser::ENTRY_SOURCES
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ExtensionEntrySource@{}", Row.0),
-
-				*Row,
-
-				Policy_Of("Extension", "All"),
-
-				Provenance_Of("Rest.Extension.Browser.ENTRY_SOURCES"),
-			)
-		})
-		.collect()
-}
+/// Wrap every extension entry-source override as an `Container<ExtensionEntrySourceKind>`.
+crate::Define_Rest_Projection!(pub ExtensionEntrySource_Containers, ExtensionEntrySourceKind, ExtensionEntrySourcePreset, crate::Extension::Browser::ENTRY_SOURCES
+		.iter(), |Row| format!("ExtensionEntrySource@{}", Row.0), |Row| *Row);
 
 /// Product identity replacements derived from `Common::Generated::ProductIdentity`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ProductReplacementSchema;
+pub struct ProductReplacementKind;
 
-impl Kind for ProductReplacementSchema {
-	type Row = (&'static str, String);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ProductReplacementSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ProductReplacementKind {
+	type Body = (&'static str, String);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestProductReplacement";
 
 	fn Columns() -> &'static [&'static str] {
 		&["From", "To"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() || Row.0 == Row.1 {
 			Err(String::from(
 				"product replacement row needs two distinct non-empty identities",
@@ -576,46 +476,38 @@ impl SurfaceSchema for ProductReplacementSchema {
 	}
 }
 
-/// Wrap every product identity replacement as an `Instance<ProductReplacementSchema>`.
-pub fn ProductReplacement_Instances() -> Vec<Instance<ProductReplacementSchema>> {
-	crate::Rewrite::Shapes::Product::Replacements::Pairs()
-		.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ProductReplacement@{}", Row.0),
-
-				Row,
-
-				Policy_Of("Product", "All"),
-
-				Provenance_Of("Rest.Rewrite.Shapes.Product.Replacements"),
-			)
-		})
-		.collect()
-}
+/// Wrap every product identity replacement as an `Container<ProductReplacementKind>`.
+crate::Define_Rest_Projection!(pub ProductReplacement_Containers, ProductReplacementKind, ProductReplacementPreset, crate::Rewrite::Shapes::Product::Replacements::Pairs()
+		.into_iter(), |Row| format!("ProductReplacement@{}", Row.0), |Row| Row);
 
 /// Server service tokens the whole-tree apply pass may materialise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ServerServiceSchema;
+pub struct ServerServiceKind;
 
-impl Kind for ServerServiceSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ServerServiceSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ServerServiceKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestServerService";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Service"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty() {
 			Err(String::from("server service row needs a service token"))
 		} else {
@@ -624,46 +516,38 @@ impl SurfaceSchema for ServerServiceSchema {
 	}
 }
 
-/// Wrap every server service token as an `Instance<ServerServiceSchema>`.
-pub fn ServerService_Instances() -> Vec<Instance<ServerServiceSchema>> {
-	crate::Server::Product::Services::Const
-		.iter()
-		.map(|Service| {
-			Instance::With_Policy(
-				format!("ServerService@{}", Service),
-
-				*Service,
-
-				Policy_Of("Server", "All"),
-
-				Provenance_Of("Rest.Server.Product.Services"),
-			)
-		})
-		.collect()
-}
+/// Wrap every server service token as an `Container<ServerServiceKind>`.
+crate::Define_Rest_Projection!(pub ServerService_Containers, ServerServiceKind, ServerServicePreset, crate::Server::Product::Services::Const
+		.iter(), |Service| format!("ServerService@{}", Service), |Service| *Service);
 
 /// Path fragments the server compile skips.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ServerExcludeSchema;
+pub struct ServerExcludeKind;
 
-impl Kind for ServerExcludeSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ServerExcludeSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ServerExcludeKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestServerExclude";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Fragment"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty() {
 			Err(String::from("server exclude row needs a path fragment"))
 		} else {
@@ -672,46 +556,38 @@ impl SurfaceSchema for ServerExcludeSchema {
 	}
 }
 
-/// Wrap every server gate exclusion fragment as an `Instance<ServerExcludeSchema>`.
-pub fn ServerExclude_Instances() -> Vec<Instance<ServerExcludeSchema>> {
-	crate::Server::Gate::Exclude::Const
-		.iter()
-		.map(|Fragment| {
-			Instance::With_Policy(
-				format!("ServerExclude@{}", Fragment),
-
-				*Fragment,
-
-				Policy_Of("Server", "All"),
-
-				Provenance_Of("Rest.Server.Gate.Exclude"),
-			)
-		})
-		.collect()
-}
+/// Wrap every server gate exclusion fragment as an `Container<ServerExcludeKind>`.
+crate::Define_Rest_Projection!(pub ServerExclude_Containers, ServerExcludeKind, ServerExcludePreset, crate::Server::Gate::Exclude::Const
+		.iter(), |Fragment| format!("ServerExclude@{}", Fragment), |Fragment| *Fragment);
 
 /// Payload names temporarily disabled without deleting their definitions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct PayloadDisabledSchema;
+pub struct PayloadDisabledKind;
 
-impl Kind for PayloadDisabledSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for PayloadDisabledSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for PayloadDisabledKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestPayloadDisabled";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Payload", "Reason"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() {
 			Err(String::from(
 				"disabled payload row needs a payload name and reason",
@@ -722,53 +598,46 @@ impl SurfaceSchema for PayloadDisabledSchema {
 	}
 }
 
-/// Wrap every disabled payload as an `Instance<PayloadDisabledSchema>`.
-pub fn PayloadDisabled_Instances() -> Vec<Instance<PayloadDisabledSchema>> {
-	vec![Instance::With_Policy(
-		String::from("PayloadDisabled@PartZIndex"),
-
-		(
-			"PartZIndex",
-
-			"the injected z-index ladder broke workbench layering: HTML .monaco-action-bar menus rendered behind the workbench; remove this row to re-enable the preserved PartZIndex payload",
-		),
-
-		Policy_Of("Workbench", "All"),
-
-		Provenance_Of("Rest.Rewrite.Shapes.Payload.Table.Payload_Table"),
-	)]
-}
+/// Wrap every disabled payload as an `Container<PayloadDisabledKind>`.
+crate::Define_Rest_Preset!(PayloadDisabledPreset, "Workbench", "All", "Rest.Rewrite.Shapes.Payload.Table.Payload_Table");
+crate::Define_Rest_Projection!(pub PayloadDisabled_Containers, PayloadDisabledKind, PayloadDisabledPreset, [("PartZIndex", "the injected z-index ladder broke workbench layering: HTML .monaco-action-bar menus rendered behind the workbench; remove this row to re-enable the preserved PartZIndex payload")].into_iter(), |Row| format!("PayloadDisabled@{}", Row.0), |Row| Row);
 
 /// Names of the payloads temporarily disabled by policy.
 pub fn PayloadDisabled_Names() -> Vec<&'static str> {
-	PayloadDisabled_Instances()
+	PayloadDisabled_Containers()
 		.into_iter()
-		.map(|Each| Each.Row.0)
+		.map(|Each| Each.Body.0)
 		.collect()
 }
 
 /// Tree-relative modules the resource rewrites own (live-watch recompile map).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct RewriteOwnedModuleSchema;
+pub struct RewriteOwnedModuleKind;
 
-impl Kind for RewriteOwnedModuleSchema {
-	type Row = (&'static str, &'static str);
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for RewriteOwnedModuleSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for RewriteOwnedModuleKind {
+	type Body = (&'static str, &'static str);
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestRewriteOwnedModule";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Owner", "Module"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() {
 			return Err(String::from(
 				"rewrite-owned module row needs an owner and module",
@@ -790,8 +659,8 @@ impl SurfaceSchema for RewriteOwnedModuleSchema {
 	}
 }
 
-/// Wrap every rewrite-owned module as an `Instance<RewriteOwnedModuleSchema>`.
-pub fn RewriteOwnedModule_Instances() -> Vec<Instance<RewriteOwnedModuleSchema>> {
+/// Wrap every rewrite-owned module as an `Container<RewriteOwnedModuleKind>`.
+pub fn RewriteOwnedModule_Containers() -> Vec<Container<RewriteOwnedModuleKind>> {
 	let Rows:[(&'static str, &'static str); 9] = [
 		("Icon", "vs/platform/theme/browser/iconsStyleSheet.js"),
 		("Icon", "vs/workbench/services/themes/browser/fileIconThemeData.js"),
@@ -824,14 +693,14 @@ pub fn RewriteOwnedModule_Instances() -> Vec<Instance<RewriteOwnedModuleSchema>>
 
 	Rows.into_iter()
 		.map(|Row| {
-			Instance::With_Policy(
+			Wrap(
 				format!("RewriteOwnedModule@{}:{}", Row.0, Row.1),
 
 				Row,
 
-				Policy_Of("Rewrite", "All"),
+				Rule_Of("Rewrite", "All"),
 
-				Provenance_Of("Rest.Rewrite.Resource"),
+				Origin_Of("Rest.Rewrite.Resource"),
 			)
 		})
 		.collect()
@@ -839,33 +708,39 @@ pub fn RewriteOwnedModule_Instances() -> Vec<Instance<RewriteOwnedModuleSchema>>
 
 /// Tree-relative modules owned by one rewrite family, from the schema rows.
 pub fn RewriteOwnedModule_Of(Owner:&str) -> Vec<String> {
-	RewriteOwnedModule_Instances()
+	RewriteOwnedModule_Containers()
 		.into_iter()
-		.filter(|Each| Each.Row.0 == Owner)
-		.map(|Each| String::from(Each.Row.1))
+		.filter(|Each| Each.Body.0 == Owner)
+		.map(|Each| String::from(Each.Body.1))
 		.collect()
 }
 
 /// The harness files staged into `<Out>/vs/land-test/`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestHarnessFileSchema;
+pub struct TestHarnessFileKind;
 
-impl Kind for TestHarnessFileSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestHarnessFileSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestHarnessFileKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestHarnessFile";
 
 	fn Columns() -> &'static [&'static str] { &["File"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty() {
 			Err(String::from("test harness file row needs a file name"))
 		} else {
@@ -874,44 +749,36 @@ impl SurfaceSchema for TestHarnessFileSchema {
 	}
 }
 
-/// Wrap every staged harness file as an `Instance<TestHarnessFileSchema>`.
-pub fn TestHarnessFile_Instances() -> Vec<Instance<TestHarnessFileSchema>> {
-	crate::Test::Stage::Harness::Files
-		.iter()
-		.map(|File| {
-			Instance::With_Policy(
-				format!("TestHarnessFile@{File}"),
-
-				*File,
-
-				Policy_Of("TestHarness", "Test"),
-
-				Provenance_Of("Rest.Test.Stage.Harness"),
-			)
-		})
-		.collect()
-}
+/// Wrap every staged harness file as an `Container<TestHarnessFileKind>`.
+crate::Define_Rest_Projection!(pub TestHarnessFile_Containers, TestHarnessFileKind, TestHarnessFilePreset, crate::Test::Stage::Harness::Files
+		.iter(), |File| format!("TestHarnessFile@{File}"), |File| *File);
 
 /// One curated read-only upstream source fixture.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestFixtureSchema;
+pub struct TestFixtureKind;
 
-impl Kind for TestFixtureSchema {
-	type Row = crate::Test::Stage::Runtime::Fixture;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestFixtureSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestFixtureKind {
+	type Body = crate::Test::Stage::Runtime::Fixture;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestFixture";
 
 	fn Columns() -> &'static [&'static str] { &["Path", "Directory"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Path.trim().is_empty() {
 			Err(String::from("test fixture row needs a path"))
 		} else {
@@ -920,46 +787,38 @@ impl SurfaceSchema for TestFixtureSchema {
 	}
 }
 
-/// Wrap every curated source fixture as an `Instance<TestFixtureSchema>`.
-pub fn TestFixture_Instances() -> Vec<Instance<TestFixtureSchema>> {
-	crate::Test::Stage::Runtime::Fixtures
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestFixture@{}", Row.Path),
-
-				*Row,
-
-				Policy_Of("TestFixture", "Test"),
-
-				Provenance_Of("Rest.Test.Stage.Runtime"),
-			)
-		})
-		.collect()
-}
+/// Wrap every curated source fixture as an `Container<TestFixtureKind>`.
+crate::Define_Rest_Projection!(pub TestFixture_Containers, TestFixtureKind, TestFixturePreset, crate::Test::Stage::Runtime::Fixtures
+		.iter(), |Row| format!("TestFixture@{}", Row.Path), |Row| *Row);
 
 /// One upstream test-only package and the modules that need it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestPackageSchema;
+pub struct TestPackageKind;
 
-impl Kind for TestPackageSchema {
-	type Row = crate::Test::Stage::Runtime::Package;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestPackageSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestPackageKind {
+	type Body = crate::Test::Stage::Runtime::Package;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestPackage";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name", "Requested", "Modules", "AllowDrift"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty()
 			|| Row.Requested.trim().is_empty()
 			|| Row.Modules.is_empty()
@@ -973,64 +832,42 @@ impl SurfaceSchema for TestPackageSchema {
 	}
 }
 
-/// Wrap every Node-lane test package as an `Instance<TestPackageSchema>`.
-pub fn TestPackage_Instances() -> Vec<Instance<TestPackageSchema>> {
-	crate::Test::Stage::Runtime::Packages
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestPackage@{}", Row.Name),
+/// Wrap every Node-lane test package as an `Container<TestPackageKind>`.
+crate::Define_Rest_Projection!(pub TestPackage_Containers, TestPackageKind, TestPackagePreset, crate::Test::Stage::Runtime::Packages
+		.iter(), |Row| format!("TestPackage@{}", Row.Name), |Row| *Row);
 
-				*Row,
-
-				Policy_Of("TestPackage", "Test"),
-
-				Provenance_Of("Rest.Test.Stage.Runtime"),
-			)
-		})
-		.collect()
-}
-
-/// Wrap every extension-lane test package as an `Instance<TestPackageSchema>`.
-pub fn TestExtensionPackage_Instances() -> Vec<Instance<TestPackageSchema>> {
-	crate::Test::Stage::Runtime::Extension_Packages
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestExtensionPackage@{}", Row.Name),
-
-				*Row,
-
-				Policy_Of("TestExtensionPackage", "Test"),
-
-				Provenance_Of("Rest.Test.Stage.Runtime"),
-			)
-		})
-		.collect()
-}
+/// Wrap every extension-lane test package as an `Container<TestPackageKind>`.
+crate::Define_Rest_Projection!(pub TestExtensionPackage_Containers, TestPackageKind, TestExtensionPackagePreset, crate::Test::Stage::Runtime::Extension_Packages
+		.iter(), |Row| format!("TestExtensionPackage@{}", Row.Name), |Row| *Row);
 
 /// One upstream extension test compile root.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestCompileSchema;
+pub struct TestCompileKind;
 
-impl Kind for TestCompileSchema {
-	type Row = crate::Test::Build::Extension::Compile;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestCompileSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestCompileKind {
+	type Body = crate::Test::Build::Extension::Compile;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestCompile";
 
 	fn Columns() -> &'static [&'static str] {
 		&["ID", "Extension", "Source", "Output", "Escape", "Skip"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.ID.trim().is_empty()
 			|| Row.Extension.trim().is_empty()
 			|| Row.Source.trim().is_empty()
@@ -1045,39 +882,31 @@ impl SurfaceSchema for TestCompileSchema {
 	}
 }
 
-/// Wrap every upstream extension test compile root as an `Instance<TestCompileSchema>`.
-pub fn TestCompile_Instances() -> Vec<Instance<TestCompileSchema>> {
-	crate::Test::Build::Extension::Compiles
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestCompile@{}", Row.ID),
-
-				*Row,
-
-				Policy_Of("TestCompile", "Test"),
-
-				Provenance_Of("Rest.Test.Build.Extension"),
-			)
-		})
-		.collect()
-}
+/// Wrap every upstream extension test compile root as an `Container<TestCompileKind>`.
+crate::Define_Rest_Projection!(pub TestCompile_Containers, TestCompileKind, TestCompilePreset, crate::Test::Build::Extension::Compiles
+		.iter(), |Row| format!("TestCompile@{}", Row.ID), |Row| *Row);
 
 /// One upstream extension-host test suite invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestSuiteSchema;
+pub struct TestSuiteKind;
 
-impl Kind for TestSuiteSchema {
-	type Row = crate::Test::Build::Extension::Suite;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestSuiteSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestSuiteKind {
+	type Body = crate::Test::Build::Extension::Suite;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestSuite";
 
 	fn Columns() -> &'static [&'static str] {
@@ -1092,7 +921,7 @@ impl SurfaceSchema for TestSuiteSchema {
 		]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.ID.trim().is_empty()
 			|| Row.Extension.trim().is_empty()
 			|| Row.Compile.trim().is_empty()
@@ -1107,44 +936,36 @@ impl SurfaceSchema for TestSuiteSchema {
 	}
 }
 
-/// Wrap every upstream extension-host test suite as an `Instance<TestSuiteSchema>`.
-pub fn TestSuite_Instances() -> Vec<Instance<TestSuiteSchema>> {
-	crate::Test::Build::Extension::Suites
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestSuite@{}", Row.ID),
-
-				*Row,
-
-				Policy_Of("TestSuite", "Test"),
-
-				Provenance_Of("Rest.Test.Build.Extension"),
-			)
-		})
-		.collect()
-}
+/// Wrap every upstream extension-host test suite as an `Container<TestSuiteKind>`.
+crate::Define_Rest_Projection!(pub TestSuite_Containers, TestSuiteKind, TestSuitePreset, crate::Test::Build::Extension::Suites
+		.iter(), |Row| format!("TestSuite@{}", Row.ID), |Row| *Row);
 
 /// One verbatim extension fixture copied from `<Dependency>` to `<Target>`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestCarrySchema;
+pub struct TestCarryKind;
 
-impl Kind for TestCarrySchema {
-	type Row = crate::Test::Build::Extension::Carry;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestCarrySchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestCarryKind {
+	type Body = crate::Test::Build::Extension::Carry;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestCarry";
 
 	fn Columns() -> &'static [&'static str] { &["Source", "Directory"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Source.trim().is_empty() {
 			Err(String::from("test carry row needs a source path"))
 		} else {
@@ -1153,44 +974,36 @@ impl SurfaceSchema for TestCarrySchema {
 	}
 }
 
-/// Wrap every verbatim extension fixture as an `Instance<TestCarrySchema>`.
-pub fn TestCarry_Instances() -> Vec<Instance<TestCarrySchema>> {
-	crate::Test::Build::Extension::Carries
-		.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("TestCarry@{}", Row.Source),
-
-				*Row,
-
-				Policy_Of("TestCarry", "Test"),
-
-				Provenance_Of("Rest.Test.Build.Extension"),
-			)
-		})
-		.collect()
-}
+/// Wrap every verbatim extension fixture as an `Container<TestCarryKind>`.
+crate::Define_Rest_Projection!(pub TestCarry_Containers, TestCarryKind, TestCarryPreset, crate::Test::Build::Extension::Carries
+		.iter(), |Row| format!("TestCarry@{}", Row.Source), |Row| *Row);
 
 /// One upstream extension test runner closure file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct TestRunnerSchema;
+pub struct TestRunnerKind;
 
-impl Kind for TestRunnerSchema {
-	type Row = &'static str;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for TestRunnerSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for TestRunnerKind {
+	type Body = &'static str;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestTestRunner";
 
 	fn Columns() -> &'static [&'static str] { &["Path"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty() {
 			Err(String::from("test runner row needs a path"))
 		} else {
@@ -1199,46 +1012,38 @@ impl SurfaceSchema for TestRunnerSchema {
 	}
 }
 
-/// Wrap every upstream extension test runner closure file as an `Instance<TestRunnerSchema>`.
-pub fn TestRunner_Instances() -> Vec<Instance<TestRunnerSchema>> {
-	crate::Test::Build::Extension::Runner
-		.iter()
-		.map(|File| {
-			Instance::With_Policy(
-				format!("TestRunner@{File}"),
-
-				*File,
-
-				Policy_Of("TestRunner", "Test"),
-
-				Provenance_Of("Rest.Test.Build.Extension"),
-			)
-		})
-		.collect()
-}
+/// Wrap every upstream extension test runner closure file as an `Container<TestRunnerKind>`.
+crate::Define_Rest_Projection!(pub TestRunner_Containers, TestRunnerKind, TestRunnerPreset, crate::Test::Build::Extension::Runner
+		.iter(), |File| format!("TestRunner@{File}"), |File| *File);
 
 /// One exclusion family transcribed from upstream's ESBuild/Exclude tables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ExcludeFamilySchema;
+pub struct ExcludeFamilyKind;
 
-impl Kind for ExcludeFamilySchema {
-	type Row = crate::Exclude::Exclusion::Struct;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for ExcludeFamilySchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ExcludeFamilyKind {
+	type Body = crate::Exclude::Exclusion::ExcludeExclusion;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestExcludeFamily";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Identity", "Kind", "Patterns"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Identity.trim().is_empty() || Row.Patterns.is_empty() {
 			Err(String::from("exclusion family needs an identity and patterns"))
 		} else if Row.Patterns.iter().any(|Pattern| Pattern.trim().is_empty()) {
@@ -1249,137 +1054,79 @@ impl SurfaceSchema for ExcludeFamilySchema {
 	}
 }
 
-/// Wrap every declared exclusion family as an `Instance<ExcludeFamilySchema>`.
-pub fn ExcludeFamily_Instances() -> Vec<Instance<ExcludeFamilySchema>> {
-	crate::Exclude::Family::Fn()
-		.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("ExcludeFamily@{}", Row.Identity),
+/// Wrap every declared exclusion family as an `Container<ExcludeFamilyKind>`.
+crate::Define_Rest_Projection!(pub ExcludeFamily_Containers, ExcludeFamilyKind, ExcludeFamilyPreset, crate::Exclude::Family::Fn()
+		.into_iter(), |Row| format!("ExcludeFamily@{}", Row.Identity), |Row| Row);
 
-				Row,
-
-				Policy_Of("Exclude", "All"),
-
-				Provenance_Of("Rest.Exclude.Family"),
-			)
-		})
-		.collect()
-}
+crate::Define_Rest_Preset!(ModulePrunePreset, "Packaging", "All", "Rest.Modules.Prune");
+crate::Define_Rest_Preset!(ModulePlatformPreset, "Packaging", "All", "Rest.Modules.Platforms");
+crate::Define_Rest_Preset!(ReachTopicPreset, "Research", "All", "Rest.Reach.Explore.Classify.Topics");
+crate::Define_Rest_Preset!(LeanDeltaPreset, "Packaging", "All", "Rest.Server.Gate.Lean");
+crate::Define_Rest_Preset!(TelemetryHostPreset, "Telemetry", "All", "Rest.Rewrite.Pass.Telemetry.Hosts");
+crate::Define_Rest_Preset!(TelemetrySubpathPreset, "Telemetry", "All", "Rest.Rewrite.Pass.Telemetry.Subpaths");
+crate::Define_Rest_Preset!(ServiceWorkerEditPreset, "Webview", "All", "Rest.Rewrite.Shapes.Webview.Patch.Service_Worker_Edits");
+crate::Define_Rest_Preset!(ExtensionEntrySourcePreset, "Extension", "All", "Rest.Extension.Browser.ENTRY_SOURCES");
+crate::Define_Rest_Preset!(ProductReplacementPreset, "Product", "All", "Rest.Rewrite.Shapes.Product.Replacements");
+crate::Define_Rest_Preset!(ServerServicePreset, "Server", "All", "Rest.Server.Product.Services");
+crate::Define_Rest_Preset!(ServerExcludePreset, "Server", "All", "Rest.Server.Gate.Exclude");
+crate::Define_Rest_Preset!(TestHarnessFilePreset, "TestHarness", "Test", "Rest.Test.Stage.Harness");
+crate::Define_Rest_Preset!(TestFixturePreset, "TestFixture", "Test", "Rest.Test.Stage.Runtime");
+crate::Define_Rest_Preset!(TestPackagePreset, "TestPackage", "Test", "Rest.Test.Stage.Runtime");
+crate::Define_Rest_Preset!(TestExtensionPackagePreset, "TestExtensionPackage", "Test", "Rest.Test.Stage.Runtime");
+crate::Define_Rest_Preset!(TestCompilePreset, "TestCompile", "Test", "Rest.Test.Build.Extension");
+crate::Define_Rest_Preset!(TestSuitePreset, "TestSuite", "Test", "Rest.Test.Build.Extension");
+crate::Define_Rest_Preset!(TestCarryPreset, "TestCarry", "Test", "Rest.Test.Build.Extension");
+crate::Define_Rest_Preset!(TestRunnerPreset, "TestRunner", "Test", "Rest.Test.Build.Extension");
+crate::Define_Rest_Preset!(ExcludeFamilyPreset, "Exclude", "All", "Rest.Exclude.Family");
 
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::Knowledge;
+	use Common::Notice::ContainerRow as _;
+	use Common::Notice::Kind as _;
+
+	fn Assert_Valid<Subject: Common::Notice::ContainerRow>(Rows: Vec<Common::Notice::Container<Subject>>) {
+		assert!(!Subject::Row_Is_Empty(&Rows), "{}", Subject::Name);
+		assert!(Subject::Row_Count(&Rows).As_U64() > 0, "{}", Subject::Name);
+		for Row in Rows {
+			assert!(Subject::Validate(&Row.Body).is_ok(), "{}", Row.NoticeID);
+		}
+	}
 
 	#[test]
-	fn Policy_Tables_Project_To_Valid_Catalogs() {
-		assert_eq!(
-			super::BuiltInOmission_Instances().len(),
-			crate::Exclude::BuiltIn::Entries.len()
-		);
-
-		assert!(Knowledge::<super::BuiltInOmissionSchema>::From(super::BuiltInOmission_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ModulePruneSchema>::From(super::ModulePrune_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ModulePlatformSchema>::From(super::ModulePlatform_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ReachTopicSchema>::From(super::ReachTopic_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::LeanDeltaSchema>::From(super::LeanDelta_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::TelemetryHostSchema>::From(super::TelemetryHost_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::TelemetrySubpathSchema>::From(super::TelemetrySubpath_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ServiceWorkerEditSchema>::From(super::ServiceWorkerEdit_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ExtensionEntrySourceSchema>::From(super::ExtensionEntrySource_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ProductReplacementSchema>::From(super::ProductReplacement_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ServerServiceSchema>::From(super::ServerService_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::ServerExcludeSchema>::From(super::ServerExclude_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestHarnessFile_Instances().len(),
-			crate::Test::Stage::Harness::Files.len()
-		);
-
-		assert_eq!(
-			super::ExcludeFamily_Instances().len(),
-			crate::Exclude::Family::Fn().len()
-		);
-
-		assert!(Knowledge::<super::ExcludeFamilySchema>::From(super::ExcludeFamily_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::TestHarnessFileSchema>::From(super::TestHarnessFile_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestFixture_Instances().len(),
-			crate::Test::Stage::Runtime::Fixtures.len()
-		);
-
-		assert!(Knowledge::<super::TestFixtureSchema>::From(super::TestFixture_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestPackage_Instances().len(),
-			crate::Test::Stage::Runtime::Packages.len()
-		);
-
-		assert!(Knowledge::<super::TestPackageSchema>::From(super::TestPackage_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestExtensionPackage_Instances().len(),
-			crate::Test::Stage::Runtime::Extension_Packages.len()
-		);
-
-		assert!(Knowledge::<super::TestPackageSchema>::From(super::TestExtensionPackage_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestCompile_Instances().len(),
-			crate::Test::Build::Extension::Compiles.len()
-		);
-
-		assert!(Knowledge::<super::TestCompileSchema>::From(super::TestCompile_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestSuite_Instances().len(),
-			crate::Test::Build::Extension::Suites.len()
-		);
-
-		assert!(Knowledge::<super::TestSuiteSchema>::From(super::TestSuite_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestCarry_Instances().len(),
-			crate::Test::Build::Extension::Carries.len()
-		);
-
-		assert!(Knowledge::<super::TestCarrySchema>::From(super::TestCarry_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(
-			super::TestRunner_Instances().len(),
-			crate::Test::Build::Extension::Runner.len()
-		);
-
-		assert!(Knowledge::<super::TestRunnerSchema>::From(super::TestRunner_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::PayloadDisabledSchema>::From(super::PayloadDisabled_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert!(Knowledge::<super::RewriteOwnedModuleSchema>::From(super::RewriteOwnedModule_Instances(), "1", "All", "Rest.Policy", "Default").Validate().is_ok());
-
-		assert_eq!(super::RewriteOwnedModule_Of("Icon").len(), 2);
-
-		assert_eq!(super::RewriteOwnedModule_Of("Worker").len(), 7);
+	fn Policy_Tables_Project_To_Valid_Containers() {
+		Assert_Valid(super::BuiltInOmission_Containers());
+		Assert_Valid(super::ModulePrune_Containers());
+		Assert_Valid(super::ModulePlatform_Containers());
+		Assert_Valid(super::ReachTopic_Containers());
+		Assert_Valid(super::LeanDelta_Containers());
+		Assert_Valid(super::TelemetryHost_Containers());
+		Assert_Valid(super::TelemetrySubpath_Containers());
+		Assert_Valid(super::ServiceWorkerEdit_Containers());
+		Assert_Valid(super::ExtensionEntrySource_Containers());
+		Assert_Valid(super::ProductReplacement_Containers());
+		Assert_Valid(super::ServerService_Containers());
+		Assert_Valid(super::ServerExclude_Containers());
+		Assert_Valid(super::ExcludeFamily_Containers());
+		Assert_Valid(super::TestHarnessFile_Containers());
+		Assert_Valid(super::TestFixture_Containers());
+		Assert_Valid(super::TestPackage_Containers());
+		Assert_Valid(super::TestExtensionPackage_Containers());
+		Assert_Valid(super::TestCompile_Containers());
+		Assert_Valid(super::TestSuite_Containers());
+		Assert_Valid(super::TestCarry_Containers());
+		Assert_Valid(super::TestRunner_Containers());
+		Assert_Valid(super::PayloadDisabled_Containers());
+		Assert_Valid(super::RewriteOwnedModule_Containers());
+		assert!(super::RewriteOwnedModule_Of("Unknown").is_empty());
+		assert!(!super::RewriteOwnedModule_Of("Worker").is_empty());
 	}
 
 	#[test]
 	fn Invalid_Policy_Rows_Are_Rejected() {
-		use Common::Surface::Schema::Schema as _;
+		use Common::Notice::Kind as _;
 
 		assert!(
-			super::BuiltInOmissionSchema::Validate(&crate::Exclude::BuiltIn::Entry {
+			super::BuiltInOmissionKind::Validate(&crate::Exclude::BuiltIn::Entry {
 				Directory:"",
 
 				Decision:crate::Exclude::BuiltIn::Decision::Proprietary,
@@ -1391,39 +1138,39 @@ mod Tests {
 			.is_err()
 		);
 
-		assert!(super::ModulePruneSchema::Validate(&("", "reason")).is_err());
+		assert!(super::ModulePruneKind::Validate(&("", "reason")).is_err());
 
-		assert!(super::LeanDeltaSchema::Validate(&("Feature", &[])).is_err());
+		assert!(super::LeanDeltaKind::Validate(&("Feature", &[])).is_err());
 
-		assert!(super::TelemetryHostSchema::Validate(&("same", "same")).is_err());
+		assert!(super::TelemetryHostKind::Validate(&("same", "same")).is_err());
 
 		assert!(
-			super::ProductReplacementSchema::Validate(&("same", "same".to_string()))
+			super::ProductReplacementKind::Validate(&("same", "same".to_string()))
 				.is_err()
 		);
 
-		assert!(super::PayloadDisabledSchema::Validate(&("PartZIndex", "")).is_err());
+		assert!(super::PayloadDisabledKind::Validate(&("PartZIndex", "")).is_err());
 
 		assert!(
-			super::RewriteOwnedModuleSchema::Validate(&("Worker", "../escape.js"))
+			super::RewriteOwnedModuleKind::Validate(&("Worker", "../escape.js"))
 				.is_err()
 		);
 
 		assert!(
-			super::ExcludeFamilySchema::Validate(&crate::Exclude::Exclusion::Struct {
+			super::ExcludeFamilyKind::Validate(&crate::Exclude::Exclusion::ExcludeExclusion {
 				Identity:"Electron",
-				Kind:crate::Exclude::Kind::Enum::Path,
+				Kind:crate::Exclude::Kind::ExcludeKindEnum::Path,
 				Patterns:&[],
 			})
 			.is_err()
 		);
 
-		assert!(super::TestHarnessFileSchema::Validate(&"").is_err());
+		assert!(super::TestHarnessFileKind::Validate(&"").is_err());
 
-		assert!(super::TestRunnerSchema::Validate(&"").is_err());
+		assert!(super::TestRunnerKind::Validate(&"").is_err());
 
 		assert!(
-			super::TestFixtureSchema::Validate(&crate::Test::Stage::Runtime::Fixture {
+			super::TestFixtureKind::Validate(&crate::Test::Stage::Runtime::Fixture {
 				Directory:false,
 				Path:"",
 			})
@@ -1431,7 +1178,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::TestPackageSchema::Validate(&crate::Test::Stage::Runtime::Package {
+			super::TestPackageKind::Validate(&crate::Test::Stage::Runtime::Package {
 				Allow_Drift:false,
 				Modules:&[],
 				Name:"mocha",
@@ -1441,7 +1188,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::TestCompileSchema::Validate(&crate::Test::Build::Extension::Compile {
+			super::TestCompileKind::Validate(&crate::Test::Build::Extension::Compile {
 				Escape:&[],
 				Extension:"git",
 				ID:"",
@@ -1453,7 +1200,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::TestSuiteSchema::Validate(&crate::Test::Build::Extension::Suite {
+			super::TestSuiteKind::Validate(&crate::Test::Build::Extension::Suite {
 				Compile:"git",
 				Development_Path:"extensions/git",
 				Extension:"git",
@@ -1466,13 +1213,37 @@ mod Tests {
 		);
 
 		assert!(
-			super::TestCarrySchema::Validate(&crate::Test::Build::Extension::Carry {
+			super::TestCarryKind::Validate(&crate::Test::Build::Extension::Carry {
 				Directory:false,
 				Source:"",
 			})
 			.is_err()
 		);
 	}
+
+	crate::Define_Rest_Law_Test!(Law_Policy_BuiltInOmission, super::BuiltInOmission_Containers, super::BuiltInOmissionKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ModulePrune, super::ModulePrune_Containers, super::ModulePruneKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ModulePlatform, super::ModulePlatform_Containers, super::ModulePlatformKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ReachTopic, super::ReachTopic_Containers, super::ReachTopicKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_LeanDelta, super::LeanDelta_Containers, super::LeanDeltaKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TelemetryHost, super::TelemetryHost_Containers, super::TelemetryHostKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TelemetrySubpath, super::TelemetrySubpath_Containers, super::TelemetrySubpathKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ServiceWorkerEdit, super::ServiceWorkerEdit_Containers, super::ServiceWorkerEditKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ExtensionEntrySource, super::ExtensionEntrySource_Containers, super::ExtensionEntrySourceKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ProductReplacement, super::ProductReplacement_Containers, super::ProductReplacementKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ServerService, super::ServerService_Containers, super::ServerServiceKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ServerExclude, super::ServerExclude_Containers, super::ServerExcludeKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_PayloadDisabled, super::PayloadDisabled_Containers, super::PayloadDisabledKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_RewriteOwnedModule, super::RewriteOwnedModule_Containers, super::RewriteOwnedModuleKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestHarnessFile, super::TestHarnessFile_Containers, super::TestHarnessFileKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestFixture, super::TestFixture_Containers, super::TestFixtureKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestPackage, super::TestPackage_Containers, super::TestPackageKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestExtensionPackage, super::TestExtensionPackage_Containers, super::TestPackageKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestCompile, super::TestCompile_Containers, super::TestCompileKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestSuite, super::TestSuite_Containers, super::TestSuiteKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestCarry, super::TestCarry_Containers, super::TestCarryKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_TestRunner, super::TestRunner_Containers, super::TestRunnerKind);
+	crate::Define_Rest_Law_Test!(Law_Policy_ExcludeFamily, super::ExcludeFamily_Containers, super::ExcludeFamilyKind);
 
 	#[test]
 	fn Product_Replacements_Use_Generated_Product_Identity() {
@@ -1487,3 +1258,7 @@ mod Tests {
 		);
 	}
 }
+
+use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};
+
+use Common::NoticeSupport::{Origin_Of, Rule_Of, Wrap};

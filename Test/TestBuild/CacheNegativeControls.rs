@@ -262,7 +262,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		Cache::Directory(&Out_Text),
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	);
 
 	let After = Manager.Collect();
@@ -315,7 +315,7 @@ fn Manager_Of(Out:&str) -> Hosted::Cache::Manager::Manager {
 
 	Hosted::Cache::Manager::Manager::New(
 		Root,
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
 

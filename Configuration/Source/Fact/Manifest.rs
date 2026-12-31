@@ -54,7 +54,8 @@ pub const Upstream_Root:&str = crate::Fact::Upstream::Identity::Default_Root;
 /// Side-pass inputs outside the scanned source tree, relative to the Land root.
 pub const Inputs:&[&str] = &[
 	Common::Profile::Layout::Manifest::TauriConfiguration::Const,
-	"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+	"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
+	"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",

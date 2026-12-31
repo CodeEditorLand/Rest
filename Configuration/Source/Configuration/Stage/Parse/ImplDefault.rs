@@ -9,7 +9,7 @@
 //!
 //! - `JSX` defaults to `false`; a `.tsx`/`.jsx` path is still JSX.
 
-impl Default for Struct {
+impl Default for StageParse {
 	fn default() -> Self {
 		Self {
 			Decorators:true,
@@ -23,4 +23,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::StageParse;

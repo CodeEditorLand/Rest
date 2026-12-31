@@ -59,7 +59,7 @@ pub mod Names;
 /// The parsed proxy identifier table and channel signatures.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SchemaProtocolRow {
 	/// Canonical channel identifier -> channel info.
 	#[serde(default)]
 	pub Channels:BBTreeMap<String, Channel>,
@@ -114,6 +114,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{
-	Channel::Struct as Channel,
-	Shape::Struct as Shape_Struct,
+	Channel::ShapeChannelRow as Channel,
+	Shape::ShapeShapeRow as Shape_Struct,
 };

@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Helper_Fn("vs/editor/common/model.js", "export const Model = 1;\n"),
-		Realize::Outcome::Enum::NotOwned
+		Realize::Outcome::RealizeOutcomeEnum::NotOwned
 	);
 }
 

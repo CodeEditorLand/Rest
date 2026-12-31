@@ -21,7 +21,7 @@
 pub fn Fn(
 	Directory:&Path,
 
-	Pin:&Pin::Struct,
+	Pin:&Pin::BuiltinPin,
 
 	Bytes:&[u8],
 ) -> Result<(), String> {
@@ -29,7 +29,7 @@ pub fn Fn(
 
 	let Target = Directory.join(&FileName);
 
-	Hosted::File::Port::Local::Struct::New()
+	Hosted::File::Port::Local::PortLocal::New()
 		.Atomic_Replace(&Target, Bytes)
 		.map_err(|Cause| Cause.to_string())?;
 
@@ -38,6 +38,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
+use Hosted::File::Port::{Local, Provider, Provider::PortProvider as _};
 
 use super::super::Pin;

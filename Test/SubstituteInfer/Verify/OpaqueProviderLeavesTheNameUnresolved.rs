@@ -7,12 +7,12 @@ pub fn Fn() {
 			&Surface("export class ElectronIPCMainProcessService {}\n"),
 			&Surface("export * from \"./m.js\";\n")
 		),
-		vec![Substitute::Infer::Gap::Struct {
+		vec![Substitute::Infer::Gap::InferGap {
 			Side:"Provider",
 
 			Name:"TauriMainProcessService".to_string(),
 
-			Resolution:Substitute::Infer::Resolution::Enum::Unresolved,
+			Resolution:Substitute::Infer::Resolution::InferResolution::Unresolved,
 		}],
 		"an open surface cannot prove a name absent, but it does not \
 		 establish it"

@@ -16,8 +16,8 @@
 /// other schemes and AI text search stay stock-owned. Rest ships no
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:SearchBindings(),
 
 		Identity:"Rest.SearchService".to_string(),
@@ -34,7 +34,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"searchService",
 
-		Surface:Type::Surface::Enum::Registration,
+		Surface:Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

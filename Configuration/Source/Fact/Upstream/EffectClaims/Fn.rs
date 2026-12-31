@@ -57,7 +57,7 @@
 /// Returns a message when the domain directory, a leaf or legacy domain source
 /// or the channel file cannot be read, or when a leaf or legacy domain source
 /// or the channel file does not parse.
-pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
+pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, String> {
 	let Wires:BBTreeSet<String> = Wires::Fn(Channel)?
 		.into_iter()
 		.map(|Each| Normalise::Fn(&Each))
@@ -212,7 +212,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			}
 
 			let Rows = match Claims.is_empty() {
-				true => vec![Row::Struct {
+				true => vec![Row::ContractRowRow {
 					Domain:Domain.clone(),
 
 					Method:String::from("*"),
@@ -228,7 +228,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 						let Known = Kind == "Exact"
 							&& Resolves::Fn(&Wires, &Normalise::Fn(&Method));
 
-						Row::Struct {
+						Row::ContractRowRow {
 							Domain:Domain.clone(),
 
 							Method,
@@ -244,7 +244,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 			Ok(Domain_Outcome::Done { Domain:Domain.clone(), Leaf, Rows })
 		});
 
-	let mut Out:Vec<Row::Struct> = Vec::new();
+	let mut Out:Vec<Row::ContractRowRow> = Vec::new();
 
 	let mut Handled:BBTreeSet<String> = BBTreeSet::new();
 
@@ -269,7 +269,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::Struct>, String> {
 enum Domain_Outcome {
 	Skipped,
 
-	Done { Domain:String, Leaf:bool, Rows:Vec<Row::Struct> },
+	Done { Domain:String, Leaf:bool, Rows:Vec<Row::ContractRowRow> },
 }
 
 use std::path::{Path, PathBuf};

@@ -170,7 +170,7 @@ fn Rest_Envelope(
 }
 
 fn Write_File_To_Legacy(
-	Session:&Store::Cache::FactScan::Session::Struct,
+	Session:&Store::Cache::FactScan::Session::FactScanSession,
 
 	Version:&str,
 
@@ -210,7 +210,7 @@ fn Write_File_To_Legacy(
 	let Contribution_Key =
 		Cache::Key::Contribution::Fn(Version, Relative, Content, Kinds, Enums);
 
-	let mut Part = Partial::Struct::default();
+	let mut Part = Partial::ScanPartial::default();
 
 	Part.Scanned = 1;
 
@@ -291,17 +291,17 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 	assert_eq!(Record_Count(&Scratch), RECORDS);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Base), 3);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Base), 3);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Editor), 3);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Editor), 3);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Platform), 2);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Platform), 2);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Workbench), 3);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Workbench), 3);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Extensions), 2);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Extensions), 2);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Other), 3);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Other), 3);
 
 	let Warm = Scratch.Run(&Kinds, &Enabled);
 
@@ -342,7 +342,7 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 	let mut Saved:Vec<(String, String, Vec<u8>)> = Vec::new();
 
-	let mut Shard_Counts:Vec<(Store::Cache::FactScan::Shard::Enum, usize)> = Vec::new();
+	let mut Shard_Counts:Vec<(Store::Cache::FactScan::Shard::FactScanShard, usize)> = Vec::new();
 
 	for Shard in Store::Cache::FactScan::Shard::All::Fn() {
 		let Shard_Config =
@@ -544,13 +544,13 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 
 	assert!(!Store::Cache::FactScan::Path::Fn(&Config).is_file());
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Base), 3);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Base), 3);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Editor), 2);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Editor), 2);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Platform), 0);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Platform), 0);
 
-	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::Enum::Other), 1);
+	assert_eq!(Shard_Count(&Scratch, Store::Cache::FactScan::Shard::FactScanShard::Other), 1);
 
 	assert_eq!(Record_Count(&Scratch), 6);
 
@@ -721,17 +721,17 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert_eq!(Record_Count(&Scratch), RECORDS);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::Enum::Platform)
+		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Platform)
 			.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::Enum::Extensions)
+		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Extensions)
 			.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::Enum::Base)
+		Cache::Store::Report::Fn(&Gc, Store::Cache::FactScan::Shard::FactScanShard::Base)
 			.is_none()
 	);
 
@@ -756,13 +756,13 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert!(
 		Reports
 			.iter()
-			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::Enum::Base)
+			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::FactScanShard::Base)
 	);
 
 	assert!(
 		Reports
 			.iter()
-			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::Enum::Other)
+			.any(|(Shard, _)| *Shard == Store::Cache::FactScan::Shard::FactScanShard::Other)
 	);
 
 	let Rebuilt = Scratch.Run(&Kinds, &Gc);

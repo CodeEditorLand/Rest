@@ -149,14 +149,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
 	Parse::{
-		Protocol_Collector::Struct as Protocol_Collector,
+		Protocol_Collector::ParseProtocol_Collector as Protocol_Collector,
 		Shape_Methods::Fn as Shape_Methods,
 	},
 	Shape::{
-		Channel::Struct as Channel,
-		Host_Method::Struct as Host_Method,
-		Shape::Struct as Shape,
+		Channel::ShapeChannelRow as Channel,
+		Host_Method::ShapeHost_Method as Host_Method,
+		Shape::ShapeShapeRow as Shape,
 	},
 	Signature::Signature::Fn as Signature,
-	Struct as Protocol,
+	SchemaProtocolRow as Protocol,
 };

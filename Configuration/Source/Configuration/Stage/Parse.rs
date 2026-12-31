@@ -25,7 +25,7 @@ pub mod ImplDefault;
 
 /// The parser options.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct StageParse {
 	/// Target ECMAScript version.
 	pub Target:String,
 

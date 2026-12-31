@@ -83,7 +83,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-		Store::Shard::Enum::Enum::Upstream,
+		Store::Shard::Enum::StoreShardEnum::Upstream,
 		|| {
 			Store::Upstream::ContributionMeta::Write(Store_Path, &[Meta])?;
 

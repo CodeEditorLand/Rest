@@ -13,7 +13,7 @@
 //!
 //! - `Amd` and `Umd` are parsed here and refused later by the transformer.
 
-impl Enum {
+impl ConfigurationModuleFormat {
 	/// Read a module format from its lowercase spelling.
 	///
 	/// `nodenext` and `node16`/`node18`/`node20` resolve to `EsModule`: the
@@ -23,17 +23,17 @@ impl Enum {
 	pub fn Parse(Value:&str) -> Self {
 		match Value.to_lowercase().as_str() {
 			"esmodule" | "esm" | "esnext" | "es" | "nodenext" | "node16"
-			| "node18" | "node20" => Enum::EsModule,
+			| "node18" | "node20" => ConfigurationModuleFormat::EsModule,
 
-			"amd" => Enum::Amd,
+			"amd" => ConfigurationModuleFormat::Amd,
 
-			"umd" => Enum::Umd,
+			"umd" => ConfigurationModuleFormat::Umd,
 
-			"none" => Enum::None,
+			"none" => ConfigurationModuleFormat::None,
 
-			_ => Enum::CommonJS,
+			_ => ConfigurationModuleFormat::CommonJS,
 		}
 	}
 }
 
-use super::Enum;
+use super::ConfigurationModuleFormat;

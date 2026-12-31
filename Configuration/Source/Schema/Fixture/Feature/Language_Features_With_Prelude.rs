@@ -138,5 +138,5 @@ use crate::Schema::{
 		Ambient_Prelude::Fn as Ambient_Prelude,
 		Provider_Types::Fn as Provider_Types,
 	},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

@@ -25,7 +25,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 		match Find_Anchor(&Current, Anchor) {
 			Some((Start, End)) => {
-				let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+				let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 					&Current,
 					Start,
 					End,
@@ -107,5 +107,5 @@ use regex::Regex;
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Service_Worker::Const as Marker_Service_Worker,
 	Patch::Service_Worker_Edits::Const as Service_Worker_Edits,
-	ServiceWorker::{Find_Anchor::Fn as Find_Anchor, Step::Enum as Step},
+	ServiceWorker::{Find_Anchor::Fn as Find_Anchor, Step::ServiceWorkerStepEnum as Step},
 };

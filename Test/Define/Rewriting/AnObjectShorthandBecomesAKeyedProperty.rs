@@ -2,7 +2,7 @@
 #[test]
 pub fn Fn() {
 	let Rules = [
-		Define::Rule::Struct {
+		Define::Rule::DefineRuleRow {
 			Export:"isWeb".to_string(),
 
 			Global:String::new(),
@@ -15,7 +15,7 @@ pub fn Fn() {
 
 			Source:"./platform.js".to_string(),
 		},
-		Define::Rule::Struct {
+		Define::Rule::DefineRuleRow {
 			Export:"isMobile".to_string(),
 
 			Global:String::new(),

@@ -2,16 +2,16 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		Coordinate::UTF16ToByte::Fn("abc", Coordinate::UTF16Offset::Struct(2)),
-		Some(Coordinate::SourceByteOffset::Struct(2))
+		Coordinate::UTF16ToByte::Fn("abc", Coordinate::UTF16Offset::CoordinateUTF16Offset(2)),
+		Some(Coordinate::SourceByteOffset::CoordinateSourceByteOffset(2))
 	);
 
 	assert_eq!(
 		Coordinate::ByteToUTF16::Fn(
 			"abc",
-			Coordinate::SourceByteOffset::Struct(2)
+			Coordinate::SourceByteOffset::CoordinateSourceByteOffset(2)
 		),
-		Some(Coordinate::UTF16Offset::Struct(2))
+		Some(Coordinate::UTF16Offset::CoordinateUTF16Offset(2))
 	);
 }
 

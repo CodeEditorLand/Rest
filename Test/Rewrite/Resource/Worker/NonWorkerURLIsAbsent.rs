@@ -7,7 +7,7 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::Worker::Fn(&Other, WorkerModule)
 			.expect("the module parses"),
-		Rewrite::Contract::Outcome::Enum::Absent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent
 	);
 }
 

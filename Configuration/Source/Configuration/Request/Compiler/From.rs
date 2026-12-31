@@ -16,7 +16,7 @@
 //! - AMD and UMD parse to their own variants and are refused later by the
 //!   transformer, not here.
 
-impl Struct {
+impl RequestCompilerRow {
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land
@@ -44,7 +44,7 @@ impl Struct {
 
 		// The format is derived from the module spelling, never left at a
 		// default that disagrees with it.
-		Each.ModuleFormat = ModuleFormat::Enum::Parse(&Each.Module);
+		Each.ModuleFormat = ModuleFormat::ConfigurationModuleFormat::Parse(&Each.Module);
 
 		match &Declared.ExperimentalDecorators {
 			Some(Enabled) => {
@@ -62,7 +62,7 @@ impl Struct {
 			None => {},
 		}
 
-		Each.JSX = Struct::JSX_Declared(Declared.JSX.as_deref());
+		Each.JSX = RequestCompilerRow::JSX_Declared(Declared.JSX.as_deref());
 
 		match &Declared.SourceMap {
 			Some(Enabled) => {
@@ -87,6 +87,6 @@ impl Struct {
 
 use crate::Configuration::{
 	ModuleFormat,
-	Request::Effective::Model::Declared::Struct as Declared,
+	Request::Effective::Model::Declared::ModelDeclaredRow as Declared,
 };
-use super::Struct;
+use super::RequestCompilerRow;

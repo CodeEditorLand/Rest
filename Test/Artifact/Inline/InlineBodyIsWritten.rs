@@ -6,7 +6,7 @@ pub fn Fn() {
 	let Destination = Root.join("nested/deeper/Module.js");
 
 	Published(Artifact::Operation::Fn::Fn(&[
-		Artifact::Model::Candidate::Struct {
+		Artifact::Model::Candidate::ModelCandidateRow {
 			Exclude:vec![],
 
 			Force:true,

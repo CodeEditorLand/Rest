@@ -21,7 +21,7 @@ fn Blob_Script_Rewrites_CDN_URLs() {
 
 use crate::Rewrite::Shapes::Webview::{
 	Apply::Apply::Fn as Apply,
-	Contract::Effect::Enum as Effect,
+	Contract::Effect::ContractEffectEnumType as Effect,
 	Tests::Support::{
 		Pre_Index::Const as Pre_Index,
 		Pre_Index_Module::Const as Pre_Index_Module,

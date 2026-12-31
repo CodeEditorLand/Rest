@@ -10,7 +10,7 @@
 //!
 //! - A row whose `Claimed` is false never matches.
 
-impl<'a> Struct<'a> {
+impl<'a> MatchCollectorRow<'a> {
 	/// The first claimed kind matching the node kind, callee name and form.
 	pub(crate) fn Find(
 		&self,
@@ -32,4 +32,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
 
-use super::Struct;
+use super::MatchCollectorRow;

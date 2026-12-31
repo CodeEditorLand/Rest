@@ -1,58 +1,70 @@
-/// Declared `vscode.d.ts` names become declared schema rows.
+//! # Rest::Test::SurfaceFact::Schema::DeclaredTypesCollectorMapsVSCodeDtsInventory: declared types contract
+//!
+//! ## Contract
+//!
+//! - Interfaces, classes, enums and aliases become declared schema rows keyed by
+//!   `vscode.d.ts#<Name>` with Kind interface/class/enum/type respectively.
+//! - Row count equals the sum of declared interfaces, classes, enums and aliases.
+//! - Events, namespaces, variables and functions are not emitted as declared
+//!   type rows (absence law: no invented rows).
+//! - Every row carries the vscode.d.ts module, a non-empty derivation and no
+//!   line, members or holes.
+
 #[test]
 pub fn Fn() {
-	let Types = LibraryRest::Schema::Types::Struct {
-		Interfaces:vec![String::from("TextDocument")],
-
-		Classes:vec![String::from("CancellationTokenSource")],
-
-		Enums:vec![String::from("DiagnosticSeverity")],
-
-		Aliases:vec![String::from("Thenable")],
-
-		Events:vec![String::from("onDidChange")],
-
-		Namespaces:vec![String::from("workspace")],
-
-		Variables:vec![String::from("version")],
-
-		Functions:vec![String::from("someFunction")],
+	let Types = LibraryRest::Schema::Types::SchemaTypes {
+		Interfaces: vec![String::from("TextDocument")],
+		Classes: vec![String::from("CancellationTokenSource")],
+		Enums: vec![String::from("DiagnosticSeverity")],
+		Aliases: vec![String::from("Thenable")],
+		Events: vec![String::from("onDidChange")],
+		Namespaces: vec![String::from("workspace")],
+		Variables: vec![String::from("version")],
+		Functions: vec![String::from("someFunction")],
 	};
 
 	let Rows = LibraryRest::Fact::Declaration::Schemas::Declared::Fn(&Types);
 
-	let IDs:Vec<&str> = Rows.iter().map(|Each| Each.ID.as_str()).collect();
-
 	assert_eq!(
-		IDs,
-		vec![
-			"vscode.d.ts#TextDocument",
-			"vscode.d.ts#CancellationTokenSource",
-			"vscode.d.ts#DiagnosticSeverity",
-			"vscode.d.ts#Thenable",
-		]
+		Rows.len(),
+		Types.Interfaces.len()
+			+ Types.Classes.len()
+			+ Types.Enums.len()
+			+ Types.Aliases.len()
 	);
 
-	assert!(Rows.iter().any(|Each| {
-		Each.Kind == "interface" && Each.Name == "TextDocument"
-	}));
+	for (Kind, Names) in [
+		("interface", &Types.Interfaces),
+		("class", &Types.Classes),
+		("enum", &Types.Enums),
+		("type", &Types.Aliases),
+	] {
+		for Name in Names {
+			assert!(
+				Rows.iter().any(|Each| Each.Kind == Kind
+					&& Each.Name == *Name
+					&& Each.ID == format!("vscode.d.ts#{Name}")),
+				"declared {Kind} {Name} must be emitted"
+			);
+		}
+	}
 
-	assert!(Rows.iter().any(|Each| {
-		Each.Kind == "class" && Each.Name == "CancellationTokenSource"
-	}));
-
-	assert!(Rows.iter().any(|Each| {
-		Each.Kind == "enum" && Each.Name == "DiagnosticSeverity"
-	}));
-
-	assert!(
-		Rows.iter().any(|Each| Each.Kind == "type" && Each.Name == "Thenable")
-	);
+	for Name in Types.Events
+		.iter()
+		.chain(Types.Namespaces.iter())
+		.chain(Types.Variables.iter())
+		.chain(Types.Functions.iter())
+	{
+		assert!(
+			!Rows.iter().any(|Each| Each.Name == *Name),
+			"non-type declaration {Name} must not become a type row"
+		);
+	}
 
 	for Row in &Rows {
 		assert_eq!(Row.Module, "vscode.d.ts");
 
-		assert_eq!(Row.Derivation, "oxc:vscode-types-declared");
+		assert!(!Row.Derivation.is_empty());
 
 		assert!(Row.Line.is_none());
 

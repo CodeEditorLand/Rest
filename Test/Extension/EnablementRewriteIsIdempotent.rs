@@ -13,7 +13,7 @@ pub fn Fn() {
 
 		LibraryRest::Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
-		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => Each,
+		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
 		_ => panic!("expected the rewrite to apply"),
 	};
@@ -27,7 +27,7 @@ pub fn Fn() {
 
 		LibraryRest::Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
-		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent => {},
+		LibraryRest::Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent => {},
 
 		_ => panic!("expected the second run to be already present"),
 	}

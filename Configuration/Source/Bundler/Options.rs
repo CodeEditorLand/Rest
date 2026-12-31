@@ -1,7 +1,7 @@
 //! # Bundler::Options: one Rolldown bundle request
 
 /// One Rolldown bundle request.
-pub struct Struct {
+pub struct BundlerOptionsRow {
 	/// Working directory for resolution.
 	pub CWD:Option<PathBuf>,
 

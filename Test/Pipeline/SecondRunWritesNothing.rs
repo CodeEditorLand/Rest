@@ -5,7 +5,7 @@ pub fn Fn() {
 
 	Tree(&Root);
 
-	let Policy = LibraryRest::Apply::Policy::Struct {
+	let Policy = LibraryRest::Apply::Policy::ApplyPolicy {
 		Bundled:false,
 
 		Configure:&LibraryRest::Configure::Witness::Fn(),

@@ -34,14 +34,14 @@ pub mod Kind;
 ///
 /// Returns an error when `<Source>` cannot be read or `<Output>` cannot be
 /// written, with the failing path in the message.
-pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::Enum) -> anyhow::Result<()> {
+pub fn Fn(Source:&Path, Output:&Path, Kind:&Kind::WorkerKindEnum) -> anyhow::Result<()> {
 	let Text = Read!(Source);
 
 	// The source path becomes the bootstrap's import specifier, which is
 	// generated JavaScript text and therefore uses `/` on every host.
 	let Entry = Hosted::Path::Slash::Fn(&Source.to_string_lossy());
 
-	let mut Result = Hosted::Text::Builder::Struct::New();
+	let mut Result = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Result
 		.Text(&Bootstrap::Fn(Kind, &Entry, &[]))

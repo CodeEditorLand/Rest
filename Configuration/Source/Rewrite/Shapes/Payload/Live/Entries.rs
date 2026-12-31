@@ -49,7 +49,7 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::Entry::Struct as Entry,
+		Contract::Entry::ContractEntryRow as Entry,
 		Entry::Part_Z::{
 			Inline as Inline_Part_Z,
 			Placeholder as Part_Z_Placeholder,
@@ -57,5 +57,5 @@ use crate::Rewrite::Shapes::{
 		Live::{Live_Dir::Fn as Live_Dir, Live_Path::Fn as Live_Path},
 		Table::Payload_Table::{Const as Payload_Table, Enabled},
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

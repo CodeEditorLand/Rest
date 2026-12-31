@@ -6,7 +6,7 @@ pub fn Fn() {
 		"./vs/workbench/services/sharedProcess/electron-browser/\
 		 sharedProcessService.js",
 	) {
-		Substitute::Select::Selection::Enum::One(Each) => {
+		Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
 			assert_eq!(Each.Identity, "Rest.SharedProcessService");
 		},
 

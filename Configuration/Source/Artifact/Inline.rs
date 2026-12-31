@@ -57,7 +57,7 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 }
 
 use super::Model::{
-	Candidate::Struct as Candidate,
+	Candidate::ModelCandidateRow as Candidate,
 	DataPrefix,
-	Outcome::Enum as Outcome,
+	Outcome::ModelOutcomeEnum as Outcome,
 };

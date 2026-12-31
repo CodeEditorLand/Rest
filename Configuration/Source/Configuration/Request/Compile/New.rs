@@ -12,7 +12,7 @@
 //!   separator is not `/`, a root composed by `Path::join` and split on `/`
 //!   would split in the wrong place.
 
-impl Struct {
+impl RequestCompileRow {
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
 	/// Two facts are identical at every call site and were written out twice:
@@ -38,4 +38,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::RequestCompileRow;

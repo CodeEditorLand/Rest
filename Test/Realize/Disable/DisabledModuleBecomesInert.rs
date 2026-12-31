@@ -6,7 +6,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/update/browser/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Realize::Outcome::Enum::Realized(
+		Realize::Outcome::RealizeOutcomeEnum::Realized(
 			LibraryRest::Disable::Body::Const.to_string()
 		)
 	);

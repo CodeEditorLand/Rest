@@ -2,7 +2,7 @@
 
 /// The bare and qualified type reference names of one parsed program.
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct BuildType_References {
 	/// Bare type names referenced anywhere in a type position.
 	pub(crate) Bare:BBTreeSet<String>,
 
@@ -50,4 +50,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Schema::Shape::Model::Struct as Model;
+use crate::Schema::Shape::Model::ShapeModelRow as Model;

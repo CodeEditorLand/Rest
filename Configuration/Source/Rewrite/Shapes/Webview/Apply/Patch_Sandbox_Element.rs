@@ -60,7 +60,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End,
 
 			Expected:Expected.to_string(),
@@ -151,5 +151,5 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Sandbox::Const as Marker_Sandbox,
 	Patch::Sandbox_Replacement::Comment as Sandbox_Comment,
-	ServiceWorker::Step::Enum as Step,
+	ServiceWorker::Step::ServiceWorkerStepEnum as Step,
 };

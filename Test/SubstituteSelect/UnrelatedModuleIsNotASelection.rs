@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Substitute::Select::Fn(&Contracts(), "vs/editor/common/model.js"),
-		Substitute::Select::Selection::Enum::None
+		Substitute::Select::Selection::SelectSelectionEnum::None
 	);
 }
 

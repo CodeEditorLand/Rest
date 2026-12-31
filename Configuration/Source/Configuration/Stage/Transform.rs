@@ -29,7 +29,7 @@ pub mod ImplDefault;
 
 /// The transformer options.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct StageTransform {
 	/// Target ECMAScript version.
 	pub Target:String,
 
@@ -39,7 +39,7 @@ pub struct Struct {
 	/// `EnvOptions::module`. That option is evaluated only by the TypeScript
 	/// transform - `import =` / `export =` and namespaces - so a declaration
 	/// here changes those forms and leaves plain `import`/`export` alone.
-	pub ModuleFormat:crate::Configuration::ModuleFormat::Enum,
+	pub ModuleFormat:crate::Configuration::ModuleFormat::ConfigurationModuleFormat,
 
 	/// Emit decorator metadata.
 	pub EmitDecoratorsMetadata:bool,

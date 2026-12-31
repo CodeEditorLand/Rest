@@ -12,7 +12,7 @@ pub fn Fn() {
 	))
 	.expect("the module parses")
 	{
-		StaticBlock::Outcome::Enum::Rewritten(Each) => {
+		StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(Each) => {
 			assert!(Each.contains("function inner() { return A.x; }"));
 
 			assert!(Each.contains("        this.y();"));

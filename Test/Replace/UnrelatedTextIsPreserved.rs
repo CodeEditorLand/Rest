@@ -6,7 +6,7 @@ pub fn Fn() {
 		&[Rule("'vs/../../extensions'", "'vs/../extensions'")],
 		None,
 	) {
-		Replace::Literal::Outcome::Enum::Changed { Text, .. } => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text, .. } => {
 			assert!(
 				Text.contains(
 					"const nodeModulesPath = 'vs/../../node_modules';"

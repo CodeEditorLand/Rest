@@ -30,4 +30,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::super::Contract::Hit::Struct as Hit, Struct as Collector};
+use super::{super::super::Contract::Hit::ContractHitRow as Hit, RewriteCollectorRow as Collector};

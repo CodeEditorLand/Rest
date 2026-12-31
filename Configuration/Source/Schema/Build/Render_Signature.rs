@@ -65,5 +65,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	Build::Build_Method_Signature::Fn as Build_Method_Signature,
-	Shape::Method_Param::Struct as Method_Param,
+	Shape::Method_Param::ShapeMethod_Param as Method_Param,
 };

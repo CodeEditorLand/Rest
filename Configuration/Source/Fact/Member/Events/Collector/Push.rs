@@ -11,7 +11,7 @@
 //! - `Module` is left empty; only `Line`, `Name`, `Service` and `Signature` are
 //!   filled.
 
-impl<'a> Struct<'a> {
+impl<'a> EventsCollectorRow<'a> {
 	/// Record one event row when the name is an event, a service is open and
 	/// the member is a direct interface/class member (`Depth == 0`).
 	pub(super) fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
@@ -40,4 +40,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::Span;
 
-use super::Struct;
+use super::EventsCollectorRow;

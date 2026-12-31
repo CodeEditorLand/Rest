@@ -12,7 +12,7 @@
 pub mod ImplVisit;
 
 /// Finds the `default` literal inside the property whose id matches.
-pub(super) struct Struct<'a> {
+pub(super) struct TerminalFinderRow<'a> {
 	pub(super) Property:&'a str,
 
 	pub(super) From:&'a str,

@@ -22,4 +22,4 @@ impl Server {
 	}
 }
 
-use super::Struct as Server;
+use super::SessionServer as Server;

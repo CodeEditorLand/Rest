@@ -57,4 +57,4 @@ use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},
 };
 
-use crate::Substitute::{Infer::Surface::Struct as Surface, Type};
+use crate::Substitute::{Infer::Surface::InferSurface as Surface, Type};

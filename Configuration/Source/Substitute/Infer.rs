@@ -47,7 +47,7 @@ pub mod Match;
 /// # Errors
 ///
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
+pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::InferSurface, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return =
@@ -64,7 +64,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::Struct, Vec<String>> {
 		},
 	}
 
-	let mut Surface = Surface::Struct::default();
+	let mut Surface = Surface::InferSurface::default();
 
 	for Each in &Return.program.body {
 		match Each {

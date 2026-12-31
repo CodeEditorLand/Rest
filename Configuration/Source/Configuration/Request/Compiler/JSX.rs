@@ -19,7 +19,7 @@
 //! - An unknown `jsx` spelling does not enable JSX; TypeScript would reject it
 //!   rather than guess.
 
-impl Struct {
+impl RequestCompilerRow {
 	/// Whether JSX is enabled for every file.
 	pub fn JSX(&self) -> bool { self.JSX }
 
@@ -48,14 +48,14 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::RequestCompilerRow;
 
 #[cfg(test)]
 mod Tests {
 	use crate::Configuration::{
 		Request::{
-			Compiler::Struct as Compiler,
-			Effective::Model::Declared::Struct as Declared,
+			Compiler::RequestCompilerRow as Compiler,
+			Effective::Model::Declared::ModelDeclaredRow as Declared,
 		},
 		Stage,
 	};
@@ -98,9 +98,9 @@ mod Tests {
 
 		assert!(Config.JSX(), "compiler gate");
 
-		assert!(Stage::Parse::Struct::Fn(&Config).JSX, "parser gate");
+		assert!(Stage::Parse::StageParse::Fn(&Config).JSX, "parser gate");
 
-		assert!(Stage::Transform::Struct::Fn(&Config).JSX, "transform gate");
+		assert!(Stage::Transform::StageTransform::Fn(&Config).JSX, "transform gate");
 
 		let None_Declared = Declared::default();
 
@@ -108,9 +108,9 @@ mod Tests {
 
 		assert!(!Config.JSX());
 
-		assert!(!Stage::Parse::Struct::Fn(&Config).JSX);
+		assert!(!Stage::Parse::StageParse::Fn(&Config).JSX);
 
-		assert!(!Stage::Transform::Struct::Fn(&Config).JSX);
+		assert!(!Stage::Transform::StageTransform::Fn(&Config).JSX);
 	}
 
 	/// A `.tsx`/`.jsx` path is JSX even when the compiler gate is off; a `.ts`

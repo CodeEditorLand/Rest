@@ -155,5 +155,5 @@ use crate::Schema::{
 			Language_Features_With_Prelude::Fn as Language_Features_With_Prelude,
 		},
 	},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

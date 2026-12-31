@@ -35,7 +35,7 @@ pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
 		}
 
 		let Rows = syn::punctuated::Punctuated::<
-			super::WireRow::Struct,
+			super::WireRow::ContractWireRow,
 			syn::Token![,],
 		>::parse_terminated
 			.parse2(Each.mac.tokens.clone())

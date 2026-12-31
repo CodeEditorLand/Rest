@@ -73,7 +73,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Ok(Next) = Patch::Fn::Fn(
 		&Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End:Start,
 
 			Expected:String::new(),
@@ -173,7 +173,7 @@ use Syntactic::{
 use crate::Rewrite::Pass::Asset::{
 	Marker::Const as Marker,
 	Mount::Const as Mount,
-	Report::Struct as Report,
+	Report::AssetReportRow as Report,
 	Tree::Const as Tree,
 	User::Const as User,
 	UserMount::Const as UserMount,

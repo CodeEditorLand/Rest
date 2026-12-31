@@ -4,7 +4,7 @@ pub fn Fn() {
 	assert_eq!(
 		StaticBlock::Fn::Fn("class A { method() { return A; } }\n")
 			.expect("the module parses"),
-		StaticBlock::Outcome::Enum::Absent
+		StaticBlock::Outcome::StaticBlockOutcomeEnum::Absent
 	);
 }
 

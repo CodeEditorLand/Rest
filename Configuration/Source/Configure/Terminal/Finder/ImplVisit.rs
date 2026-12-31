@@ -61,4 +61,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::Struct as Finder;
+use super::TerminalFinderRow as Finder;

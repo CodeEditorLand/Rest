@@ -9,7 +9,7 @@
 //!
 //! - It is the standalone default.
 
-impl Default for Struct {
+impl Default for StageWorker {
 	fn default() -> Self {
 		Self {
 			BootstrapScripts:Vec::new(),
@@ -18,7 +18,7 @@ impl Default for Struct {
 
 			InlineDependencies:true,
 
-			Kind:Kind::Enum::Module,
+			Kind:Kind::WorkerKindEnum::Module,
 
 			OutputDir:"out/workers".to_string(),
 		}
@@ -26,4 +26,4 @@ impl Default for Struct {
 }
 
 use crate::Worker::Kind;
-use super::Struct;
+use super::StageWorker;

@@ -10,20 +10,20 @@
 //!
 //! - It records a hole instead of resolving the type.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	pub(crate) fn Holes_Of(
 		&self,
 
 		Text:&str,
-	) -> Vec<Store::Contract::Schema::Hole::Struct> {
+	) -> Vec<Store::Contract::Schema::Hole::SchemaHole> {
 		if (Text.contains("extends ")
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")
 			|| Text.contains("typeof "))
 			|| (Text.contains(": any") || Text.contains(" any,"))
 		{
-			vec![Store::Contract::Schema::Hole::Struct {
+			vec![Store::Contract::Schema::Hole::SchemaHole {
 				Expected:String::from("Type"),
 
 				Text:Text.to_string(),
@@ -34,4 +34,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

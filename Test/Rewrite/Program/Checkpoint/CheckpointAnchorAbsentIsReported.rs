@@ -8,7 +8,7 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Checkpoint_Marker::Const,
 			Rewrite::Shapes::Program::Checkpoint::Checkpoint::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Absent(
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Absent(
 			"new NativeWorkbenchEnvironmentService(...)".to_string()
 		)
 	);

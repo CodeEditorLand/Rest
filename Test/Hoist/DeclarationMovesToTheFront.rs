@@ -5,7 +5,7 @@ pub fn Fn() {
 		match Hoist::Fn::Fn("console.log(1);\nfunction f() { return 1; }\n")
 			.expect("the module parses")
 		{
-			Hoist::Outcome::Enum::Hoisted(Each) => Each,
+			Hoist::Outcome::HoistOutcomeEnum::Hoisted(Each) => Each,
 
 			Other => {
 				panic!("expected a hoist, got {:?}", Other);

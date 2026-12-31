@@ -65,7 +65,7 @@ pub fn Fn(
 
 	Exclude:&[&str],
 
-	Config:&crate::Configuration::Request::Compiler::Struct,
+	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<Report> {
 	let Plan = crate::Test::Build::Plan::Fn(Source_Root, Roots, Exclude)?;
 

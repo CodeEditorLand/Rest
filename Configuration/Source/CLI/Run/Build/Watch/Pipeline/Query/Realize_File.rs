@@ -25,7 +25,7 @@ impl Runner {
 			.map_err(|_| String::from("product lock poisoned"))?
 			.Realize(Module, &Text)
 		{
-			crate::Realize::Outcome::Enum::Realized(Next) => {
+			crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Next) => {
 				let Changed = Hosted::File::WriteChanged::Fn(&At, &Next)
 					.map_err(|Each| format!("write {Module}: {Each}"))?;
 	
@@ -34,10 +34,10 @@ impl Runner {
 				}
 			},
 
-			crate::Realize::Outcome::Enum::Unchanged
-			| crate::Realize::Outcome::Enum::NotOwned => {},
+			crate::Realize::Outcome::RealizeOutcomeEnum::Unchanged
+			| crate::Realize::Outcome::RealizeOutcomeEnum::NotOwned => {},
 
-			crate::Realize::Outcome::Enum::Refused(Reason) => {
+			crate::Realize::Outcome::RealizeOutcomeEnum::Refused(Reason) => {
 				return Err(format!("realize {Module}: {Reason}"));
 			},
 		}

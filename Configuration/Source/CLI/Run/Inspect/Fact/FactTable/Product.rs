@@ -21,7 +21,7 @@
 
 /// Write the tables the server product owns (services, consumers, channels,
 /// commands, conditions, proxies, schemas) in one shard-group transaction.
-pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
+pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow) {
 	let Path = std::path::Path::new(Store);
 
 	if let Err(Why) = Store::Shard::Publish::Group::Fn(
@@ -37,7 +37,7 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 fn Publish(
 	Path:&std::path::Path,
 
-	Outcome:&crate::Fact::Scan::Outcome::Struct,
+	Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow,
 ) -> Result<usize, String> {
 	let Scanned = Outcome.Scanned;
 
@@ -321,6 +321,6 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 	Ok(Count)
 }
 
-use Store::Shard::Enum::Enum as Shard;
+use Store::Shard::Enum::StoreShardEnum as Shard;
 
 use crate::CLI::Run::Service::Record;

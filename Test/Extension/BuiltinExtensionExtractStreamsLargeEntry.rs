@@ -29,7 +29,7 @@ pub fn Fn() {
 		.start_file("extension/assets/large.bin", Options)
 		.expect("start large entry");
 
-	let mut Expected = Hosted::Digest::Stream::Struct::New();
+	let mut Expected = Hosted::Digest::Stream::DigestStream::New();
 
 	let mut Chunk = vec![0u8; CHUNK_LENGTH];
 

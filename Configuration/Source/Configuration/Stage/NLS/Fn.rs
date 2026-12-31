@@ -12,9 +12,9 @@
 //!
 //! - It delegates to `Default`.
 
-impl Struct {
+impl StageNLS {
 	/// The default localization options.
 	pub fn Fn() -> Self { Self::default() }
 }
 
-use super::Struct;
+use super::StageNLS;

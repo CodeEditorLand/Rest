@@ -8,7 +8,7 @@ pub fn Fn() {
 			"call();",
 			"/* __LAND_MARK__ */"
 		),
-		Insert::Outcome::Enum::Absent("const a = 1;".to_string())
+		Insert::Outcome::InsertOutcomeEnum::Absent("const a = 1;".to_string())
 	);
 }
 

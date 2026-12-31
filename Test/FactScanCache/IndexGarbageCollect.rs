@@ -48,7 +48,7 @@ use super::Support::{
 	Snapshot,
 };
 
-fn Collecting(Scratch:&Scratch) -> Hosted::FactScan::Configuration::Struct {
+fn Collecting(Scratch:&Scratch) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let mut Config = Scratch.Config(true);
 
 	Config.Max_Bytes = 64 * 1024 * 1024;

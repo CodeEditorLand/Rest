@@ -11,7 +11,7 @@
 //!
 //! - It reads only the values it is given; it never parses process arguments.
 
-impl Struct {
+impl PathOptionsRow {
 	/// Build the walk options from the parsed `Walk` arguments.
 	pub fn Fn(
 		Root:&str,
@@ -44,4 +44,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::PathOptionsRow;

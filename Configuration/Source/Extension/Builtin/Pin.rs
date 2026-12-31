@@ -20,7 +20,7 @@
 
 /// One `builtInExtensions` entry.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct BuiltinPin {
 	/// The product.json `name`, for example `ms-vscode.js-debug`.
 	pub Name:String,
 
@@ -39,7 +39,7 @@ pub struct Struct {
 /// # Errors
 ///
 /// Returns an error naming the first malformed entry.
-pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
+pub fn Fn(Product:&serde_json::Value) -> Result<Vec<BuiltinPin>, String> {
 	let Some(Items) = Product.get("builtInExtensions") else {
 		return Ok(Vec::new());
 	};
@@ -99,7 +99,7 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<Struct>, String> {
 			));
 		}
 
-		Pins.push(Struct {
+		Pins.push(BuiltinPin {
 			Name:Name.to_string(),
 
 			Version:Version.to_string(),

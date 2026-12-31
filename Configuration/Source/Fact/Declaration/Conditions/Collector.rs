@@ -13,7 +13,7 @@ pub mod ImplVisit;
 pub mod Push;
 
 /// Collects condition sites from anywhere in a module.
-pub(super) struct Struct<'a> {
+pub(super) struct ConditionsCollectorRow<'a> {
 	pub(super) Text:&'a str,
 
 	pub(super) Out:Vec<Store::Contract::Condition::Type>,

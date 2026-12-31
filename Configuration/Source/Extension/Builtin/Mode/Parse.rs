@@ -11,16 +11,16 @@
 //! - Never fails: an unknown spelling is treated as the safe default `Auto`.
 
 /// Parse one mode spelling.
-pub fn Fn(Value:&str) -> Enum {
+pub fn Fn(Value:&str) -> BuiltinModeEnum {
 	match Value.trim().to_ascii_lowercase().as_str() {
-		"off" | "0" | "false" | "no" => Enum::Off,
+		"off" | "0" | "false" | "no" => BuiltinModeEnum::Off,
 
-		"cache" | "offline" => Enum::Cache,
+		"cache" | "offline" => BuiltinModeEnum::Cache,
 
-		"require" | "strict" => Enum::Require,
+		"require" | "strict" => BuiltinModeEnum::Require,
 
-		_ => Enum::Auto,
+		_ => BuiltinModeEnum::Auto,
 	}
 }
 
-use super::Enum::Enum;
+use super::Enum::BuiltinModeEnum;

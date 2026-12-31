@@ -7,6 +7,6 @@ pub fn Fn(Receipt:&Receipt, Payload:&str, Text:&str) -> bool {
 
 use super::{
 	Fingerprint::Fn as Fingerprint,
-	Receipt::Struct as Receipt,
+	Receipt::ReceiptReceiptRow as Receipt,
 	Satisfied::Fn as Satisfied,
 };

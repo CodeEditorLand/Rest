@@ -7,7 +7,7 @@ pub fn Fn() {
 			"vs\\workbench\\contrib\\issue\\browser\\issue.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::Enum::Disabled(Disable::Body::Const.to_string())
+		Disable::Outcome::DisableOutcomeEnum::Disabled(Disable::Body::Const.to_string())
 	);
 }
 

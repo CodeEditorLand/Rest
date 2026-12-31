@@ -21,7 +21,7 @@
 ///
 /// Implementations return a `Send` future so the watch loop can await a
 /// rebuild without blocking the runtime.
-pub trait Trait: Sync {
+pub trait WatchRebuild: Sync {
 	/// Rebuild one changed file and say what happened.
 	///
 	/// Returns `Ok(())` on a successful rebuild and a `Failure::Enum` for a
@@ -29,8 +29,8 @@ pub trait Trait: Sync {
 	fn Fn(
 		&self,
 
-		Options:Configuration::Request::Compile::Struct,
-	) -> impl std::future::Future<Output = Result<(), Failure::Enum>> + Send;
+		Options:Configuration::Request::Compile::RequestCompileRow,
+	) -> impl std::future::Future<Output = Result<(), Failure::RunFailure>> + Send;
 }
 
 use crate::{Compiler::Lifecycle::Run::Failure, Configuration};

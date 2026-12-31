@@ -16,7 +16,7 @@
 //!   recursively before the argument text is embedded in the outer call's
 //!   replacement.
 
-impl<'a> Struct<'a> {
+impl<'a> RewriteCollectorRow<'a> {
 	/// The replacement for one call, or `None` when the call is not ours.
 	pub(crate) fn Replacement(&self, It:&CallExpression) -> Option<String> {
 		let Name = Callee::Fn(&It.callee)?;
@@ -169,7 +169,7 @@ use Syntactic::TypeScript::Oxc::{
 	GetSpan,
 };
 
-use super::Struct;
+use super::RewriteCollectorRow;
 use crate::NLS::{
 	Extract::Parse::{Callee, Key_Of},
 	Replace::{

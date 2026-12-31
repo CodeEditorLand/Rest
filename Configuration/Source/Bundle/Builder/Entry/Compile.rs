@@ -10,22 +10,22 @@
 //! - Reads the source with `Read!`; a read or compile failure returns the
 //!   error.
 
-impl Struct {
+impl BundleBuilder {
 	/// Compile one entry through `Compiler`, with the bundle's options.
 	pub(in crate::Bundle::Builder) fn Compile(
 		&self,
 
 		Source:&Path,
-	) -> anyhow::Result<Compiler::Output::Emit::Struct> {
+	) -> anyhow::Result<Compiler::Output::Emit::OutputEmit> {
 		let Text = Read!(Source);
 
 		let Config = self.Config.Compiler();
 
-		let Parser = Configuration::Stage::Parse::Struct::Fn(&Config);
+		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::Struct::Fn(&Config);
+		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::Struct::Fn(&Config);
+		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Destination = self.Destination(Source);
 
@@ -49,4 +49,4 @@ impl Struct {
 use std::path::Path;
 
 use crate::{Compiler, Configuration};
-use super::super::Struct;
+use super::super::BundleBuilder;

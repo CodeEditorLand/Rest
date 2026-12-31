@@ -16,9 +16,9 @@ pub fn Fn<'a>(
 	Text:&'a str,
 
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
-) -> Vec<super::Hit::Struct> {
+) -> Vec<super::Hit::MineHitRow> {
 	let mut Collector = Collector {
-		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
 
 		Out:Vec::new(),
 
@@ -32,4 +32,4 @@ pub fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::MineCollectorRow as Collector;

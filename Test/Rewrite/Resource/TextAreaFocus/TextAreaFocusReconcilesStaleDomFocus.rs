@@ -10,7 +10,7 @@ pub fn Fn() {
 		"\t\tthis._setHasFocus(this._textArea.hasFocus());\n",
 		"\t}\n",
 	)) {
-		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_TEXTAREA_FOCUS_REFRESH__"));
 
 			assert!(

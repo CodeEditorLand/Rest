@@ -5,4 +5,4 @@ impl Space {
 	pub fn Len(&self) -> usize { self.ByID.len() }
 }
 
-use super::Struct as Space;
+use super::IdentitySpace as Space;

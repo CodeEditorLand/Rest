@@ -29,7 +29,7 @@ pub mod Extract;
 
 /// One file's extracted enum and const pairs and how they were obtained.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct ScanSymbols {
 	/// `Enum.Member -> value` pairs in declaration order.
 	pub Enums:Vec<(String, String)>,
 

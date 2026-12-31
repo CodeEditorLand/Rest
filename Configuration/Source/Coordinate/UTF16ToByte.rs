@@ -36,6 +36,6 @@ pub fn Fn(Text:&str, At:UTF16Offset) -> Option<SourceByteOffset> {
 }
 
 use super::{
-	SourceByteOffset::Struct as SourceByteOffset,
-	UTF16Offset::Struct as UTF16Offset,
+	SourceByteOffset::CoordinateSourceByteOffset as SourceByteOffset,
+	UTF16Offset::CoordinateUTF16Offset as UTF16Offset,
 };

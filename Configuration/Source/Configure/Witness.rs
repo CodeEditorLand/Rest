@@ -24,6 +24,6 @@ pub fn Fn() -> Vec<Selection> {
 
 use super::{
 	EditContext,
-	Selection::Struct as Selection,
-	Subject::Enum as Subject,
+	Selection::ConfigureSelection as Selection,
+	Subject::ConfigureSubject as Subject,
 };

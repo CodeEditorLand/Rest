@@ -3,7 +3,7 @@
 /// A parsed shape method signature from `extHost.protocol.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeHost_Method {
 	/// Canonical host channel identifier (or shape name for `Shapes` entries
 	/// without a `MainContext` channel).
 	pub Channel:String,
@@ -81,6 +81,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{
-	Channel::Struct as Channel,
-	Param_Signature::Struct as Param_Signature,
+	Channel::ShapeChannelRow as Channel,
+	Param_Signature::ShapeParam_Signature as Param_Signature,
 };

@@ -147,9 +147,9 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::Protocol::{
 	Names::Collect_Type_Names::Fn as Collect_Type_Names,
 	Shape::{
-		Channel::Struct as Channel,
-		Host_Method::Struct as Host_Method,
-		Param_Signature::Struct as Param_Signature,
+		Channel::ShapeChannelRow as Channel,
+		Host_Method::ShapeHost_Method as Host_Method,
+		Param_Signature::ShapeParam_Signature as Param_Signature,
 	},
 	Signature::Return_Signature::Fn as Return_Signature,
 };

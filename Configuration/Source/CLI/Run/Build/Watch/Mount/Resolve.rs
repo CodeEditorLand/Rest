@@ -105,4 +105,4 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 
 use std::path::PathBuf;
 
-use super::{Normalize, Struct as Entry};
+use super::{Normalize, WatchMount as Entry};

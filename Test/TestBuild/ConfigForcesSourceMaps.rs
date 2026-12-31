@@ -66,15 +66,15 @@ pub fn Fn() {
 	assert_eq!(
 		Config::Module_Format(&Test),
 		match Test.ModuleFormat {
-			LibraryRest::Configuration::ModuleFormat::Enum::EsModule => "esm",
+			LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => "esm",
 
-			LibraryRest::Configuration::ModuleFormat::Enum::CommonJS => "cjs",
+			LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => "cjs",
 
-			LibraryRest::Configuration::ModuleFormat::Enum::None => "preserve",
+			LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::None => "preserve",
 
-			LibraryRest::Configuration::ModuleFormat::Enum::Amd => "amd",
+			LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::Amd => "amd",
 
-			LibraryRest::Configuration::ModuleFormat::Enum::Umd => "umd",
+			LibraryRest::Configuration::ModuleFormat::ConfigurationModuleFormat::Umd => "umd",
 		}
 	);
 

@@ -21,7 +21,7 @@ pub mod Requires;
 
 /// The build a bundle runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Enum {
+pub enum BundleModeEnum {
 	/// Compile each entry on its own; the default.
 	#[default]
 	SingleFile,

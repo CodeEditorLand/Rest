@@ -12,7 +12,7 @@
 
 /// One module's localization keys and default messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractModuleRow {
 	/// The module id: its path relative to the walked root with `/` separators
 	/// and its script extension removed.
 	pub ModuleID:String,
@@ -24,4 +24,4 @@ pub struct Struct {
 	pub Messages:Vec<String>,
 }
 
-use super::Key::Enum as Key;
+use super::Key::ContractKeyEnum as Key;

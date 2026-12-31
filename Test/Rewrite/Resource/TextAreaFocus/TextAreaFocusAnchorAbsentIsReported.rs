@@ -2,7 +2,7 @@
 #[test]
 pub fn Fn() {
 	match Rewrite::Resource::TextAreaFocus::Fn("const unrelated = true;\n") {
-		Rewrite::Contract::Outcome::Enum::Absent => {},
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent => {},
 
 		Other => {
 			Compositional::Panicked!("expected Absent, got {:?}", Other);

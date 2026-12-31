@@ -61,6 +61,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::{
-	API_Param::Struct as API_Param,
-	Model::Struct as Model,
+	API_Param::ShapeAPI_Param as API_Param,
+	Model::ShapeModelRow as Model,
 };

@@ -1,7 +1,7 @@
 //! # StaticBlock::Refs: collects the spans of class-name references inside one static block
 
 /// Collects the spans of class-name references inside one static block.
-pub(super) struct Struct<'a> {
+pub(super) struct StaticBlockRefs<'a> {
 	/// The class name a reference must spell.
 	pub(super) Name:&'a str,
 

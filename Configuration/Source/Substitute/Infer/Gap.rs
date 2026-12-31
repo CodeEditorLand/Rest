@@ -2,7 +2,7 @@
 
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct InferGap {
 	/// `Original` or `Provider`.
 	pub Side:&'static str,
 
@@ -20,6 +20,6 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::Substitute::{
-	Infer::{Name::Fn as Name, Resolution::Enum as Resolution},
+	Infer::{Name::Fn as Name, Resolution::InferResolution as Resolution},
 	Type,
 };

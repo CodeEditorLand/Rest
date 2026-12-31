@@ -88,7 +88,7 @@ use crate::Rewrite::Shapes::Webview::{
 		Patch_Sandbox::Fn as Patch_Sandbox,
 	},
 	Contract::{
-		Effect::Enum as Effect,
+		Effect::ContractEffectEnumType as Effect,
 		Marker_Blob::Const as Marker_Blob,
 		Marker_Csp::Const as Marker_Csp,
 		Marker_Sandbox::Const as Marker_Sandbox,
@@ -97,6 +97,6 @@ use crate::Rewrite::Shapes::Webview::{
 	Patch::Sandbox_Pre_Index_Pattern::Const as Sandbox_Pre_Index_Pattern,
 	ServiceWorker::{
 		Patch_Service_Worker::Fn as Patch_Service_Worker,
-		Step::Enum as Step,
+		Step::ServiceWorkerStepEnum as Step,
 	},
 };

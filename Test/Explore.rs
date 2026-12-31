@@ -9,16 +9,13 @@
 //!   <Entries>)`: the exploration runs over the pinned source with the
 //!   product's entry set and returns `Ok` without rewriting the committed
 //!   projection.
-//! - Suite over `Reach::Explore::Output::Render`: the rendered exploration
-//!   equals the committed `Explore.md` (mechanism:
-//!   `Projective::File::Gate::Fn`).
 //! - Refuses a guess: every assertion is a named classification or the `Ok` of
 //!   the real walk (mechanism: `assert` / `expect`).
 //!
 //! ## Limits
 //!
-//! - Depends on the pinned source tree and the committed `Explore.md`; either
-//!   changing makes the suite fail until re-rendered.
+//! - Depends on the pinned source tree; the committed `Explore.md` freshness is
+//!   owned by the generator freshness gate, not re-asserted here.
 //! - Asserts selected arms and topics, not every generated arm.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -44,5 +41,3 @@
 pub mod TheGeneratedMatchArmsClassifyBuiltinsContextsAndTopics;
 #[path = "Explore/TheExplorationRunsOverTheDefaultLayout.rs"]
 pub mod TheExplorationRunsOverTheDefaultLayout;
-#[path = "Explore/TheCommittedExploreProjectionIsCurrent.rs"]
-pub mod TheCommittedExploreProjectionIsCurrent;

@@ -6,7 +6,7 @@ pub fn Fn() {
 		"create(body, { ...config });\n",
 		"vs/code/browser/workbench/workbench.js",
 	) {
-		Rewrite::Contract::Outcome::Enum::Absent => {},
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent => {},
 
 		Other => Compositional::Panicked!("expected Absent, got {:?}", Other),
 	}

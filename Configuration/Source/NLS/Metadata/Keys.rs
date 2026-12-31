@@ -33,4 +33,4 @@ pub fn Fn(Modules:&[Module]) -> serde_json::Value {
 	)
 }
 
-use crate::NLS::Extract::Contract::Module::Struct as Module;
+use crate::NLS::Extract::Contract::Module::ContractModuleRow as Module;

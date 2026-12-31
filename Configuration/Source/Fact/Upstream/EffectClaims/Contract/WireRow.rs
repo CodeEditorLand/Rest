@@ -15,7 +15,7 @@
 //! - A trailing comma is consumed by the punctuated list, not this parser.
 
 /// One `Variant => "wire"` row of the `DefineChannels!` table.
-pub struct Struct {
+pub struct ContractWireRow {
 	/// The wire string literal.
 	pub Wire:syn::LitStr,
 }

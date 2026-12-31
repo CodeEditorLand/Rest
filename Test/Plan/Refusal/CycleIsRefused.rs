@@ -6,7 +6,7 @@ pub fn Fn() {
 		Pass("A", &["B"], &[], &[]),
 		Pass("B", &["A"], &[], &[]),
 	]) {
-		Err(Plan::Refusal::Enum::Cycle(Each)) => {
+		Err(Plan::Refusal::PlanRefusalEnum::Cycle(Each)) => {
 			let Names:BBTreeSet<String> = Each.into_iter().collect();
 
 			assert_eq!(Names, Wave(&["A", "B"]));

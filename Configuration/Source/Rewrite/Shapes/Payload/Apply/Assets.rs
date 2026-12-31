@@ -52,9 +52,9 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::{Refusal::Struct as Refusal, Report::Struct as Report},
+		Contract::{Refusal::ContractRefusalRow as Refusal, Report::ContractReportRowType as Report},
 		Live::{Asset_Text::Fn as Asset_Text, Live_Dir::Fn as Live_Dir},
 		Table::Asset_Table::Const as Asset_Table,
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

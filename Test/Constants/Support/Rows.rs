@@ -1,5 +1,5 @@
 /// Reflect one pinned upstream file and return its rows.
-pub fn Fn(Relative:&str) -> Vec<Constants::Row::Struct> {
+pub fn Fn(Relative:&str) -> Vec<Constants::Row::ConstantsRowRow> {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src/vs")
 		.join(Relative);

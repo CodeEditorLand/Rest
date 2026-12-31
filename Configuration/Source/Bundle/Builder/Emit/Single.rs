@@ -11,11 +11,11 @@
 //!
 //! - Missing entries are skipped silently.
 
-impl Struct {
+impl BundleBuilder {
 	/// Build each entry on its own.
 	pub(in crate::Bundle::Builder) fn Single(
 		&mut self,
-	) -> anyhow::Result<Outcome::Struct> {
+	) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		let mut Bundled = Vec::new();
 
 		let mut Map:Option<String> = None;
@@ -61,7 +61,7 @@ impl Struct {
 			Bundled.push(R!(Destination |> Lossy));
 		}
 
-		Ok(Outcome::Struct {
+		Ok(Outcome::BundleOutcomeRow {
 			BundledFiles:Bundled,
 
 			Hash:self.Digest(),
@@ -76,4 +76,4 @@ impl Struct {
 use std::path::Path;
 
 use crate::{Bundle::Outcome, Compiler};
-use super::super::Struct;
+use super::super::BundleBuilder;

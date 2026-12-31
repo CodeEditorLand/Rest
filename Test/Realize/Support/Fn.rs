@@ -1,9 +1,9 @@
 /// Realise one module with no sibling map.
-pub fn Fn(Module:&str, Text:&str) -> Realize::Outcome::Enum {
+pub fn Fn(Module:&str, Text:&str) -> Realize::Outcome::RealizeOutcomeEnum {
 	Realize::Fn::Fn(
 		Module,
 		Text,
-		&Realize::Context::Struct {
+		&Realize::Context::RealizeContextRow {
 			Bundled:false,
 
 			Configure:&LibraryRest::Configure::Witness::Fn(),

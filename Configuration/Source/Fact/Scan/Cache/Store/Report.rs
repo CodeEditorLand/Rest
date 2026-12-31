@@ -18,10 +18,10 @@
 
 /// The last scheduler outcome for one shard database.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Shard: ::Store::Cache::FactScan::Shard::Enum,
-) -> Option<::Store::Derived::Compact::Outcome::Struct> {
+	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
+) -> Option<::Store::Derived::Compact::Outcome::CompactOutcomeRow> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return None;
 	}
@@ -31,10 +31,10 @@ pub fn Fn(
 
 /// Every shard database that has a recorded scheduler verdict.
 pub fn All(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Vec<(
-	::Store::Cache::FactScan::Shard::Enum,
-	::Store::Derived::Compact::Outcome::Struct,
+	::Store::Cache::FactScan::Shard::FactScanShard,
+	::Store::Derived::Compact::Outcome::CompactOutcomeRow,
 )> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Vec::new();

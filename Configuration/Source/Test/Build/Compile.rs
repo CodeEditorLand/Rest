@@ -108,13 +108,13 @@ pub fn Fn(
 
 	Plan:&super::Plan::Plan,
 
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<Report> {
 	let Test_Config = super::Config::Fn(Config);
 
 	let Config_Digest = super::Config::Fingerprint(&Test_Config);
 
-	let Compiler = Compiler::Struct::Fn(Test_Config.clone());
+	let Compiler = Compiler::RestCompiler::Fn(Test_Config.clone());
 
 	let Out_Owned = Out.to_string();
 

@@ -106,7 +106,7 @@ pub struct Runner {
 
 	/// The product policy (`Defines`, `Drag`, `Disable`, `DisableUIFixes`),
 	/// behind a lock so a stylesheet change can refresh `Drag`.
-	pub Product:std::sync::RwLock<crate::Server::Product::Struct>,
+	pub Product:std::sync::RwLock<crate::Server::Product::ServerProduct>,
 
 	/// The Sky shell variant the turbo `prepublishOnly` env carries.
 	pub Variant:Option<String>,

@@ -16,7 +16,7 @@ pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Vec<String> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, Kind);
 
-	let mut Collector = Messages_Keys::Struct { Entries:Vec::new() };
+	let mut Collector = Messages_Keys::VisitMessages_Keys { Entries:Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 

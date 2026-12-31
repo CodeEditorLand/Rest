@@ -9,7 +9,7 @@
 //!
 //! - Heritage names are source slices of the expressions only.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Collect a class declaration, its heritage and members.
 	pub(crate) fn Class(&mut self, It:&Class<'a>) {
 		let mut One = self.Base(
@@ -50,4 +50,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::{Ast::ast::Class, GetSpan};
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

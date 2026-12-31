@@ -2,7 +2,7 @@
 
 /// One selected subject and the module that currently realises it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DisableSelectionRow {
 	/// What the selection is about.
 	pub Subject:Subject,
 
@@ -10,4 +10,4 @@ pub struct Struct {
 	pub Module:String,
 }
 
-use super::Subject::Enum as Subject;
+use super::Subject::DisableSubjectEnum as Subject;

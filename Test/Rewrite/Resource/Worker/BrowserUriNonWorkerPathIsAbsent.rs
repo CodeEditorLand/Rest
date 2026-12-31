@@ -11,7 +11,7 @@ pub fn Fn() {
 			"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
 		)
 		.expect("the module parses"),
-		Rewrite::Contract::Outcome::Enum::Absent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent
 	);
 }
 

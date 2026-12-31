@@ -2,7 +2,7 @@
 
 /// Walk `Dir` collecting every `.css` and `.html` file.
 pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 		Suffixes:&[".css", ".html"],
 		Skip_Directories:&[],
@@ -25,5 +25,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Live::Entries::Fn as Entries,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

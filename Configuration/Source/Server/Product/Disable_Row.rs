@@ -5,7 +5,7 @@
 /// `Contribution` (the kind and name may be swapped).
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
-) -> Option<Disable::Selection::Struct> {
+) -> Option<Disable::Selection::DisableSelectionRow> {
 	let Kind = match Hosted::Boundary::Decode::Fn(
 		&Row.Value,
 		&Hosted::Boundary::Limit::Default(),
@@ -32,11 +32,11 @@ pub(crate) fn Fn(
 		},
 	};
 
-	Some(Disable::Selection::Struct {
+	Some(Disable::Selection::DisableSelectionRow {
 		Subject:match Kind.as_str() {
-			"Capability" => Disable::Subject::Enum::Capability(Name),
+			"Capability" => Disable::Subject::DisableSubjectEnum::Capability(Name),
 
-			"Contribution" => Disable::Subject::Enum::Contribution(Name),
+			"Contribution" => Disable::Subject::DisableSubjectEnum::Contribution(Name),
 
 			_ => return None,
 		},

@@ -3,28 +3,28 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		Configuration::ModuleFormat::Enum::Parse("esm"),
-		Configuration::ModuleFormat::Enum::EsModule
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("esm"),
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule
 	);
 
 	assert_eq!(
-		Configuration::ModuleFormat::Enum::Parse("nodenext"),
-		Configuration::ModuleFormat::Enum::EsModule,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("nodenext"),
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule,
 		"the pinned module spelling is ESM for this tree"
 	);
 
 	assert_eq!(
-		Configuration::ModuleFormat::Enum::Parse("CommonJS"),
-		Configuration::ModuleFormat::Enum::CommonJS
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("CommonJS"),
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS
 	);
 
 	assert_eq!(
-		Configuration::ModuleFormat::Enum::Parse("something else"),
-		Configuration::ModuleFormat::Enum::CommonJS
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("something else"),
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS
 	);
 
 	assert_eq!(
-		Configuration::ModuleFormat::Enum::EsModule.As_str(),
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule.As_str(),
 		"esmodule"
 	);
 }

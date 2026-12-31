@@ -23,7 +23,7 @@
 //! - A poisoned metric mutex is recovered through `Hosted::Poison::Recover::Fn`
 //!   rather than turning one panic into a cascading lock panic.
 
-impl Struct {
+impl RestCompiler {
 	/// Compile one source text into the given output path.
 	///
 	/// The parse, the transform and the code generation happen in one
@@ -63,7 +63,7 @@ impl Struct {
 
 		Output:&Path,
 
-		Rebase:&Rebase::Context::Struct<'_>,
+		Rebase:&Rebase::Context::RebaseContextRow<'_>,
 	) -> anyhow::Result<String> {
 		self.Run(FilePath, Input, Output, Some(Rebase))
 	}
@@ -78,7 +78,7 @@ impl Struct {
 
 		Output:&Path,
 
-		Rebase:Option<&Rebase::Context::Struct<'_>>,
+		Rebase:Option<&Rebase::Context::RebaseContextRow<'_>>,
 	) -> anyhow::Result<String> {
 		let Begin = self.Clock.Uptime();
 
@@ -88,13 +88,13 @@ impl Struct {
 		let Result = (|| -> anyhow::Result<String> {
 			let Emitted = {
 				let Parser =
-					Configuration::Stage::Parse::Struct::Fn(&self.Config);
+					Configuration::Stage::Parse::StageParse::Fn(&self.Config);
 
 				let Options =
-					Configuration::Stage::Transform::Struct::Fn(&self.Config);
+					Configuration::Stage::Transform::StageTransform::Fn(&self.Config);
 
 				let Generator =
-					Configuration::Stage::Generate::Struct::Fn(&self.Config);
+					Configuration::Stage::Generate::StageGenerateRowType::Fn(&self.Config);
 
 				// Parse, transform and generate in one scope. The AST never
 				// outlives the allocator it borrows, so no lifetime has to be
@@ -179,7 +179,7 @@ use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 use super::{
 	super::{
 		Output::{Emit, Write},
-		Struct,
+		RestCompiler,
 	},
 	Format::Formatted,
 	Parse,

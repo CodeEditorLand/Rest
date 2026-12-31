@@ -16,7 +16,7 @@
 //! - Does not include the bundle's `Language` or `Hash`.
 
 /// Render one bundle as the loader's metadata object.
-pub fn Fn(Bundle:&Bundle::Struct) -> serde_json::Value {
+pub fn Fn(Bundle:&Bundle::NLSBundleRow) -> serde_json::Value {
 	let mut Metadata = serde_json::Map::new();
 
 	for Each in &Bundle.Entries {

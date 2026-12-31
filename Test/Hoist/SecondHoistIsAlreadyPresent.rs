@@ -6,7 +6,7 @@ pub fn Fn() {
 			&(match Hoist::Fn::Fn("function f() {}\nconst a = 1;\n")
 				.expect("the module parses")
 			{
-				Hoist::Outcome::Enum::Hoisted(Each) => Each,
+				Hoist::Outcome::HoistOutcomeEnum::Hoisted(Each) => Each,
 
 				Other => {
 					panic!("expected a hoist, got {:?}", Other);
@@ -14,7 +14,7 @@ pub fn Fn() {
 			})
 		)
 		.expect("the module parses"),
-		Hoist::Outcome::Enum::AlreadyPresent
+		Hoist::Outcome::HoistOutcomeEnum::AlreadyPresent
 	);
 }
 

@@ -1,6 +1,6 @@
 //! # Server::Stylesheet::Prefixer::ImplVisitor: Visitor for Struct
 
-impl<'i> Visitor<'i> for Struct {
+impl<'i> Visitor<'i> for StylesheetPrefixer {
 	type Error = std::convert::Infallible;
 
 	fn visit_types(&self) -> VisitTypes { visit_types!(URLS) }
@@ -25,7 +25,7 @@ impl<'i> Visitor<'i> for Struct {
 			return Ok(());
 		}
 
-		let mut Joined = Hosted::Text::Builder::Struct::New();
+		let mut Joined = Hosted::Text::Builder::TextBuilderRow::New();
 
 		Joined.Text(&self.Prefix).Text(Text.trim_start_matches("./"));
 
@@ -51,4 +51,4 @@ use crate::{
 	Layout,
 	Server::{File, Stylesheet::Prefix::Fn as Prefix},
 };
-use super::{Normalise::Fn as Normalise, Struct};
+use super::{Normalise::Fn as Normalise, StylesheetPrefixer};

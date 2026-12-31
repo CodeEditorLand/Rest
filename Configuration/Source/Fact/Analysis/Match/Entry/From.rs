@@ -17,7 +17,7 @@ pub fn Fn<'a>(
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
-) -> Vec<super::super::Hit::Struct> {
+) -> Vec<super::super::Hit::MatchHit> {
 	From_With::Fn(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 

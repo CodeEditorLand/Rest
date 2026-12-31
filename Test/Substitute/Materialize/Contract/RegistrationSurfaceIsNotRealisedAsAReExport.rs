@@ -7,10 +7,10 @@
 pub fn Fn() {
 	let Each = Substitute::Contract::Search::SearchService::Fn();
 
-	assert_eq!(Each.Surface, Substitute::Type::Surface::Enum::Registration);
+	assert_eq!(Each.Surface, Substitute::Type::Surface::TypeSurfaceEnum::Registration);
 
 	match Substitute::Materialize::Fn(&Each) {
-		Substitute::Type::Materialization::Enum::Refused { Reason } => {
+		Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
 			assert!(Reason.contains("registration effect"), "{}", Reason);
 		},
 

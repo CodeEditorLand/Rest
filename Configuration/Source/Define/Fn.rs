@@ -31,5 +31,5 @@ pub fn Fn(
 use super::{
 	Folding::Fold::Fn as Fold,
 	Rewriting::Substitute::Fn as Substitute,
-	Rule::Struct as Rule,
+	Rule::DefineRuleRow as Rule,
 };

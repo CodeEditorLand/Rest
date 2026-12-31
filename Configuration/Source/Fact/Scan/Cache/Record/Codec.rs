@@ -78,7 +78,7 @@ pub fn Decode(Bytes:&[u8]) -> Option<super::Data> {
 	match *Tag {
 		Contribution_Tag => {
 			let (Payload, Remainder) = postcard::take_from_bytes::<
-				crate::Fact::Scan::Partial::Struct,
+				crate::Fact::Scan::Partial::ScanPartial,
 			>(Rest)
 			.ok()?;
 

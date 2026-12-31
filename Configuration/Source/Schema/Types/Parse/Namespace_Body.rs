@@ -52,5 +52,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{
 	Parse::Variables::Fn as Variables,
-	Struct as Types,
+	SchemaTypes as Types,
 };

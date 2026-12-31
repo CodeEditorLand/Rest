@@ -319,11 +319,7 @@ pub fn Fn() -> anyhow::Result<()> {
 			if RouteShell_Hit {
 				None
 			} else {
-				Some(crate::Fact::Upstream::RouteShell::Fn::Fn(
-					std::path::Path::new(
-						"../Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
-					),
-				))
+				Some(crate::Fact::Upstream::RouteShell::Fn::Fn())
 			}
 		},
 		|| {
@@ -431,11 +427,11 @@ pub fn Fn() -> anyhow::Result<()> {
 	let Path = std::path::Path::new(&Store);
 
 	let Shards = [
-		Store::Shard::Enum::Enum::Upstream,
+		Store::Shard::Enum::StoreShardEnum::Upstream,
 
-		Store::Shard::Enum::Enum::Interface,
+		Store::Shard::Enum::StoreShardEnum::Interface,
 
-		Store::Shard::Enum::Enum::Runtime,
+		Store::Shard::Enum::StoreShardEnum::Runtime,
 	];
 
 	let Catalog_Cached = if Catalog_Hit {

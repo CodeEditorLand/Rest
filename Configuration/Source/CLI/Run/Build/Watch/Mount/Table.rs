@@ -45,4 +45,4 @@ pub fn Fn(Land:&Path) -> Vec<Entry> {
 
 use std::path::Path;
 
-use super::Struct as Entry;
+use super::WatchMount as Entry;

@@ -32,7 +32,7 @@
 /// # Errors
 ///
 /// Returns an error when the manifest cannot be serialised or written.
-pub fn Fn(Paths:&Layout::Struct) -> Result<()> {
+pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 	let mut Roots:Vec<std::path::PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
@@ -169,4 +169,4 @@ use anyhow::Result;
 use serde_json::{Value, json};
 
 use crate::Layout;
-use super::{Found::Struct as Found, Scan};
+use super::{Found::ManifestFound as Found, Scan};

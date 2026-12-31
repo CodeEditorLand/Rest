@@ -60,7 +60,7 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Program::{
 	Checkpoint::Checkpoint::Fn as Checkpoint,
 	Configure::{Configuration::Fn as Configuration, Drag::Fn as Drag},
-	Contract::Step::Struct as Step,
+	Contract::Step::ContractStepRow as Step,
 	Enablement::Enablement::Fn as Enablement,
 	Marker::{
 		Checkpoint_Marker::Const as Checkpoint_Marker,

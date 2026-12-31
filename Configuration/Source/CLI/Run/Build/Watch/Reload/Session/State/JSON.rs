@@ -23,4 +23,4 @@ impl State {
 	}
 }
 
-use super::Struct as State;
+use super::SessionStateRow as State;

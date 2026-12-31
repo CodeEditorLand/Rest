@@ -33,11 +33,11 @@ pub fn Fn(
 
 	SHA:Option<&str>,
 
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Session:Option<&Cache::Store::Session>,
-) -> super::Struct {
-	let mut Out = super::Struct::default();
+) -> super::ScanSymbols {
+	let mut Out = super::ScanSymbols::default();
 
 	let Some(Text) = Text else {
 		return Out;
@@ -133,10 +133,10 @@ pub fn Read_Indexed(
 
 	SHA:&str,
 
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Session:Option<&Cache::Store::Session>,
-) -> Option<super::Struct> {
+) -> Option<super::ScanSymbols> {
 	let Session = Session?;
 
 	let Key = Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA);
@@ -152,7 +152,7 @@ pub fn Read_Indexed(
 			)
 		})?;
 
-	let mut Out = super::Struct::default();
+	let mut Out = super::ScanSymbols::default();
 
 	Out.Enums = Enums;
 

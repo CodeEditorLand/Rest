@@ -6,7 +6,7 @@
 /// behave alike. A gap whose resolution is `Unresolved` is a demand for the
 /// re-export graph, not a refusal.
 pub fn Fn(
-	Each:&Type::Substitution::Struct,
+	Each:&Type::Substitution::TypeSubstitution,
 
 	Original:&Surface,
 
@@ -47,11 +47,11 @@ use Syntactic::TypeScript::Oxc::{
 
 use crate::Substitute::{
 	Infer::{
-		Gap::Struct as Gap,
+		Gap::InferGap as Gap,
 		Match::Fn as Match,
 		Name::Fn as Name,
-		Resolution::Enum as Resolution,
-		Surface::Struct as Surface,
+		Resolution::InferResolution as Resolution,
+		Surface::InferSurface as Surface,
 	},
 	Type,
 };

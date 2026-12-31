@@ -70,8 +70,8 @@ impl Scratch {
 	}
 
 	/// The scan layout pointing at this scratch tree.
-	pub fn Layout(&self) -> LibraryRest::Layout::Struct {
-		LibraryRest::Layout::Struct {
+	pub fn Layout(&self) -> LibraryRest::Layout::RestLayoutRow {
+		LibraryRest::Layout::RestLayoutRow {
 			Dependency:{
 				let Eliminated:&'static str = Box::leak(
 					self.Root.to_string_lossy().into_owned().into_boxed_str(),
@@ -101,8 +101,8 @@ impl Scratch {
 		&self,
 
 		Enabled:bool,
-	) -> Hosted::FactScan::Configuration::Struct {
-		Hosted::FactScan::Configuration::Struct {
+	) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
+		Hosted::FactScan::Configuration::FactScanConfigurationRow {
 			Enabled,
 
 			Directory:self.Cache.clone(),
@@ -126,8 +126,8 @@ impl Scratch {
 
 		Kinds:&[Store::Knowledge::FactKind::Type],
 
-		Config:&Hosted::FactScan::Configuration::Struct,
-	) -> Outcome::Struct {
+		Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	) -> Outcome::ScanOutcomeRow {
 		let Layout = self.Layout();
 
 		Run::With::Configured(&Layout, Kinds, Config).expect("scan succeeds")
@@ -137,7 +137,7 @@ impl Scratch {
 	pub fn Snapshot(
 		&self,
 
-		Config:&Hosted::FactScan::Configuration::Struct,
+		Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 	) -> String {
 		let Kinds = Defaults::Fn();
 
@@ -177,7 +177,7 @@ pub fn Populate(Scratch:&Scratch) {
 }
 
 /// Serialize every table of an outcome (not `Stats`) for byte comparison.
-pub fn Snapshot(Outcome:&Outcome::Struct) -> String {
+pub fn Snapshot(Outcome:&Outcome::ScanOutcomeRow) -> String {
 	serde_json::to_string(&serde_json::json!({
 		"Channels": &Outcome.Channels,
 		"Commands": &Outcome.Commands,
@@ -248,7 +248,7 @@ pub fn Shard_Config(
 	Scratch:&Scratch,
 
 	Relative:&str,
-) -> Hosted::FactScan::Configuration::Struct {
+) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::Configuration::Fn(
@@ -261,8 +261,8 @@ pub fn Shard_Config(
 pub fn Shard_Configuration(
 	Scratch:&Scratch,
 
-	Shard:Store::Cache::FactScan::Shard::Enum,
-) -> Hosted::FactScan::Configuration::Struct {
+	Shard:Store::Cache::FactScan::Shard::FactScanShard,
+) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard)
@@ -272,7 +272,7 @@ pub fn Shard_Configuration(
 pub fn Shard_Count(
 	Scratch:&Scratch,
 
-	Shard:Store::Cache::FactScan::Shard::Enum,
+	Shard:Store::Cache::FactScan::Shard::FactScanShard,
 ) -> usize {
 	let Config = Shard_Configuration(Scratch, Shard);
 
@@ -350,7 +350,7 @@ pub fn Artifact_Count(Scratch:&Scratch) -> usize {
 /// Open the scratch cache session with the test configuration.
 pub fn Open_Session(
 	Scratch:&Scratch,
-) -> Store::Cache::FactScan::Shard::Session::Struct {
+) -> Store::Cache::FactScan::Shard::Session::ShardSessionRow {
 	Store::Cache::FactScan::Shard::Session::Open(&Scratch.Config(true))
 		.expect("open sharded cache")
 }

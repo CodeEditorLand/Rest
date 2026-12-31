@@ -14,7 +14,7 @@
 
 /// Collect the declared `vscode.d.ts` types from the parsed inventory.
 pub fn Fn(
-	Types:&crate::Schema::Types::Struct,
+	Types:&crate::Schema::Types::SchemaTypes,
 ) -> Vec<Store::Contract::Schema::Type> {
 	let mut Out:Vec<Store::Contract::Schema::Type> = Vec::new();
 

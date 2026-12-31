@@ -73,5 +73,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{
 	Parse::{Namespace_Body::Fn as Namespace_Body, Variables::Fn as Variables},
-	Struct as Types,
+	SchemaTypes as Types,
 };

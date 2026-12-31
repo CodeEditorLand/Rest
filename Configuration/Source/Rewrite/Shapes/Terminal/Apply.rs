@@ -53,7 +53,7 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End,
 
 			Expected:Expected.to_string(),
@@ -79,7 +79,7 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Terminal::{
-	Effect::Enum as Effect,
+	Effect::TerminalEffectEnum as Effect,
 	Land_Body::Fn as Land_Body,
 	Marker::Const as Marker,
 	Module_Suffix::Const as Module_Suffix,

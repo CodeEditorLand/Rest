@@ -17,7 +17,7 @@ pub mod Symbol;
 
 /// The four name spaces one compilation uses.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct IdentitySnapshotRow {
 	/// Module identities.
 	pub Module:Space,
 
@@ -31,4 +31,4 @@ pub struct Struct {
 	pub Symbol:Space,
 }
 
-use super::Space::Struct as Space;
+use super::Space::IdentitySpace as Space;

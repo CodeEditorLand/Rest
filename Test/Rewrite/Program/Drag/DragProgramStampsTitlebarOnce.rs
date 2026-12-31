@@ -13,7 +13,7 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Marker::Drag_Marker::Const,
 		Rewrite::Shapes::Program::Configure::Drag::Fn(),
 	) {
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			Each
 		},
 
@@ -38,7 +38,7 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Drag_Marker::Const,
 			Rewrite::Shapes::Program::Configure::Drag::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent
 	);
 }
 

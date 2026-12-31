@@ -2,7 +2,7 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		LibraryRest::Configuration::Request::Compiler::Struct::default().Target,
+		LibraryRest::Configuration::Request::Compiler::RequestCompilerRow::default().Target,
 		"esnext"
 	);
 }

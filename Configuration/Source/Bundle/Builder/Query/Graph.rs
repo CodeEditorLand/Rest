@@ -9,11 +9,11 @@
 //!
 //! - It borrows the builder's map; the caller cannot mutate it.
 
-impl Struct {
+impl BundleBuilder {
 	/// The module graph collected so far.
 	pub fn Graph(&self) -> &BBTreeMap<String, Vec<String>> { &self.ModuleGraph }
 }
 
 use bbtree::unsync::BBTreeMap;
 
-use super::super::Struct;
+use super::super::BundleBuilder;

@@ -78,9 +78,9 @@ pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
 pub async fn Fn(
 	Root:PathBuf,
 
-	Options:Configuration::Request::Compile::Struct,
+	Options:Configuration::Request::Compile::RequestCompileRow,
 ) -> anyhow::Result<()> {
-	let Shared = Scope::Struct::New(Debounce_Options());
+	let Shared = Scope::WatchScopeRow::New(Debounce_Options());
 
 	use notify::Watcher as _;
 
@@ -107,7 +107,7 @@ pub async fn Fn(
 		Ok(mut Watcher) => {
 			Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
-			Loop::Fn(Shared, Options, &Actual::Struct).await
+			Loop::Fn(Shared, Options, &Actual::WatchActual).await
 		},
 
 		Err(Cause) => {
@@ -144,12 +144,12 @@ mod Test {
 		Seen:Arc<Mutex<Vec<String>>>,
 	}
 
-	impl Rebuild::Trait for Broken {
+	impl Rebuild::WatchRebuild for Broken {
 		async fn Fn(
 			&self,
 
-			Options:crate::Configuration::Request::Compile::Struct,
-		) -> Result<(), Failure::Enum> {
+			Options:crate::Configuration::Request::Compile::RequestCompileRow,
+		) -> Result<(), Failure::RunFailure> {
 			let File = R!(Options
 				.Entry
 				.first()
@@ -159,7 +159,7 @@ mod Test {
 
 			self.Seen.lock().unwrap().push(File.clone());
 
-			Err(Failure::Enum::Diagnostic(vec![Diagnostic::Struct {
+			Err(Failure::RunFailure::Diagnostic(vec![Diagnostic::RunDiagnostic {
 				File,
 
 				Cause:"Unexpected token.".to_string(),
@@ -176,12 +176,12 @@ mod Test {
 		Seen:Arc<Mutex<Vec<String>>>,
 	}
 
-	impl Rebuild::Trait for Recorded {
+	impl Rebuild::WatchRebuild for Recorded {
 		async fn Fn(
 			&self,
 
-			Options:crate::Configuration::Request::Compile::Struct,
-		) -> Result<(), Failure::Enum> {
+			Options:crate::Configuration::Request::Compile::RequestCompileRow,
+		) -> Result<(), Failure::RunFailure> {
 			let File = R!(Options
 				.Entry
 				.first()
@@ -198,13 +198,13 @@ mod Test {
 	/// A rebuild that cannot run at all: there is nothing to compile against.
 	struct Unrunnable;
 
-	impl Rebuild::Trait for Unrunnable {
+	impl Rebuild::WatchRebuild for Unrunnable {
 		async fn Fn(
 			&self,
 
-			_Options:crate::Configuration::Request::Compile::Struct,
-		) -> Result<(), Failure::Enum> {
-			Err(Failure::Enum::Pipeline(anyhow::anyhow!(
+			_Options:crate::Configuration::Request::Compile::RequestCompileRow,
+		) -> Result<(), Failure::RunFailure> {
+			Err(Failure::RunFailure::Pipeline(anyhow::anyhow!(
 				"No compilation root was selected."
 			)))
 		}
@@ -214,7 +214,7 @@ mod Test {
 	/// reads is a hang that looks healthy.
 	#[tokio::test]
 	async fn watch_stops_when_session_is_disposed() {
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		Scope.Dispose();
 
@@ -223,8 +223,8 @@ mod Test {
 				Duration::from_secs(5),
 				Loop::Fn(
 					Scope.clone(),
-					crate::Configuration::Request::Compile::Struct::default(),
-					&Actual::Struct,
+					crate::Configuration::Request::Compile::RequestCompileRow::default(),
+					&Actual::WatchActual,
 				),
 			)
 			.await
@@ -247,15 +247,15 @@ mod Test {
 	/// above only means something if the loop does not always end.
 	#[tokio::test]
 	async fn watch_keeps_running_while_session_is_open() {
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		let Running_Scope = Scope.clone();
 
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
-				crate::Configuration::Request::Compile::Struct::default(),
-				&Actual::Struct,
+				crate::Configuration::Request::Compile::RequestCompileRow::default(),
+				&Actual::WatchActual,
 			)
 			.await
 		});
@@ -297,7 +297,7 @@ mod Test {
 				.finish(),
 		);
 
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		let Broken = Broken { Seen:Arc::new(Mutex::new(Vec::new())) };
 
@@ -356,7 +356,7 @@ mod Test {
 			tokio::join!(
 				Loop::Fn(
 					Scope.clone(),
-					crate::Configuration::Request::Compile::Struct::default(),
+					crate::Configuration::Request::Compile::RequestCompileRow::default(),
 					&Broken,
 				),
 				Driver,
@@ -403,7 +403,7 @@ mod Test {
 				.finish(),
 		);
 
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		// No dispose is ever sent: only the loop itself can end it here.
 		Scope.Submit(Watch_Event {
@@ -416,7 +416,7 @@ mod Test {
 				Duration::from_secs(5),
 				Loop::Fn(
 					Scope.clone(),
-					crate::Configuration::Request::Compile::Struct::default(),
+					crate::Configuration::Request::Compile::RequestCompileRow::default(),
 					&Unrunnable,
 				),
 			)
@@ -440,7 +440,7 @@ mod Test {
 	/// coalesce and every distinct path is rebuilt once.
 	#[tokio::test]
 	async fn watch_coalesces_a_burst_without_losing_a_file() {
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		let Count = 64usize;
 
@@ -481,7 +481,7 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
-				crate::Configuration::Request::Compile::Struct::default(),
+				crate::Configuration::Request::Compile::RequestCompileRow::default(),
 				Builder.as_ref(),
 			)
 			.await
@@ -537,7 +537,7 @@ mod Test {
 		std::fs::write(&File, "export const Value = 1;\n")
 			.expect("write new file");
 
-		let Scope = Scope::Struct::New(Debounce_Options());
+		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		let Recorder =
 			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
@@ -569,7 +569,7 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
-				crate::Configuration::Request::Compile::Struct::default(),
+				crate::Configuration::Request::Compile::RequestCompileRow::default(),
 				Builder.as_ref(),
 			)
 			.await

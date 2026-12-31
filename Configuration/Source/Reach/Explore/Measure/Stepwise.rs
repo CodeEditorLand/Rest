@@ -101,6 +101,6 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::Reach::Explore::Topology::{
 	Count_Seen::Fn as Count_Seen,
-	Graph::Struct as Graph,
+	Graph::TopologyGraphRow as Graph,
 	Reach::Fn as Reach,
 };

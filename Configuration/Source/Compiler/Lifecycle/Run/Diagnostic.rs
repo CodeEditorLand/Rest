@@ -21,7 +21,7 @@ pub mod ImplDisplay;
 /// One file that did not build: the file, its cause, and whether the read
 /// failed.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct RunDiagnostic {
 	/// The file that failed.
 	pub File:String,
 

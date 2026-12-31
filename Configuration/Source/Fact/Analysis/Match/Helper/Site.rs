@@ -11,7 +11,7 @@
 
 /// One same-file call site of a helper function: its line and each argument
 /// resolved to a string key.
-pub(crate) struct Struct {
+pub(crate) struct HelperSite {
 	pub(crate) Line:u32,
 
 	pub(crate) Args:Vec<Option<String>>,

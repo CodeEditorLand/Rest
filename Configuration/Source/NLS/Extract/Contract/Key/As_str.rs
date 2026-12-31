@@ -8,15 +8,15 @@
 //!
 //! - It borrows the stored text; it does not normalise it.
 
-impl Enum {
+impl ContractKeyEnum {
 	/// The key text, without translator metadata.
 	pub fn As_str(&self) -> &str {
 		match self {
-			Enum::Name(Each) => Each,
+			ContractKeyEnum::Name(Each) => Each,
 
-			Enum::Info { Key, .. } => Key,
+			ContractKeyEnum::Info { Key, .. } => Key,
 		}
 	}
 }
 
-use super::Enum;
+use super::ContractKeyEnum;

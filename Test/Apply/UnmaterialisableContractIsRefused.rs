@@ -6,14 +6,14 @@ pub fn Fn() {
 
 	let Path = Write(&Root, "export class A {}\n");
 
-	let Mutated = vec![Substitute::Type::Substitution::Struct {
+	let Mutated = vec![Substitute::Type::Substitution::TypeSubstitution {
 		Identity:"Test.NoProvider".to_string(),
 
 		OriginalModule:Module.to_string(),
 
 		ProviderModule:String::new(),
 
-		Exports:vec![Substitute::Type::ExportBinding::Struct {
+		Exports:vec![Substitute::Type::ExportBinding::TypeExportBinding {
 			Original:"A".to_string(),
 
 			Replacement:"A".to_string(),
@@ -21,7 +21,7 @@ pub fn Fn() {
 
 		Service:"testService",
 
-		Surface:Substitute::Type::Surface::Enum::Export,
+		Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
 
 		IncludeDefault:false,
 	}];

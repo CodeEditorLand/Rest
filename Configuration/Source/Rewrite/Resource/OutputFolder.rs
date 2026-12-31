@@ -31,21 +31,21 @@ pub fn Fn(Text:&str) -> Outcome {
 	let Payload = crate::Rewrite::Shapes::Program::Substitute::OutputFolder_Catch_Handler::Fn();
 
 	match crate::Insert::Fn::Fn(Text, &Anchor, &Payload, Marker) {
-		crate::Insert::Outcome::Enum::Inserted(Each) => {
+		crate::Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 			Outcome::Rewritten(Each)
 		},
 
-		crate::Insert::Outcome::Enum::AlreadyPresent => Outcome::AlreadyPresent,
+		crate::Insert::Outcome::InsertOutcomeEnum::AlreadyPresent => Outcome::AlreadyPresent,
 
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
-		crate::Insert::Outcome::Enum::Absent(_)
-		| crate::Insert::Outcome::Enum::Ambiguous(_)
-		| crate::Insert::Outcome::Enum::Stale(_) => Outcome::Absent,
+		crate::Insert::Outcome::InsertOutcomeEnum::Absent(_)
+		| crate::Insert::Outcome::InsertOutcomeEnum::Ambiguous(_)
+		| crate::Insert::Outcome::InsertOutcomeEnum::Stale(_) => Outcome::Absent,
 	}
 }
 
 use crate::Rewrite::{
-	Contract::Outcome::Enum as Outcome,
+	Contract::Outcome::ContractOutcomeEnumType as Outcome,
 	Resource::OutputFolder::Marker::Const as Marker,
 };

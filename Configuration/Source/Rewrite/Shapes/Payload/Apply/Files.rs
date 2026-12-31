@@ -44,15 +44,15 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 				let Shell = match crate::Rewrite::Shapes::Webview::Apply::Apply::Fn(&Module, &Next)
 
 				{
-					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(Each)) => {
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Rewritten(Each)) => {
 						Next = Each;
 
 						true
 					},
 
-					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Satisfied) => false,
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Satisfied) => false,
 
-					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::Enum::Refused(Reason)) => {
+					Some(crate::Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Refused(Reason)) => {
 						Shell_Refused = Some(Reason);
 
 						false
@@ -167,12 +167,12 @@ use crate::Rewrite::Shapes::{
 	Payload::{
 		Apply::Collect::Fn as Collect,
 		Contract::{
-			Refusal::Struct as Refusal,
-			Report::Struct as Report,
-			Sheet::Struct as Sheet,
+			Refusal::ContractRefusalRow as Refusal,
+			Report::ContractReportRowType as Report,
+			Sheet::ContractSheet as Sheet,
 		},
 		Live::{Live_Dir::Fn as Live_Dir, Sheet_Text::Fn as Sheet_Text},
 		Table::Sheet_Table::Const as Sheet_Table,
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

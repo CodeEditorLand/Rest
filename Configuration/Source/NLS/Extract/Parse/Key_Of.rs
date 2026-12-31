@@ -111,4 +111,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	PropertyKey,
 };
 
-use super::super::Contract::Key::Enum as Key;
+use super::super::Contract::Key::ContractKeyEnum as Key;

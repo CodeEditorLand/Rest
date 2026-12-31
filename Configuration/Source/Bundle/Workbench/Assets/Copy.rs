@@ -134,4 +134,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::Bundle::Manifest::Model::Asset::Struct as Asset;
+use crate::Bundle::Manifest::Model::Asset::ModelAsset as Asset;

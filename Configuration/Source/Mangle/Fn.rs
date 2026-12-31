@@ -44,14 +44,14 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 		Map.insert(Name.clone(), Short(Index));
 	}
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	struct Renamer<'a, 'm> {
 		Text:&'a str,
 
 		Map:&'m BBTreeMap<String, String>,
 
-		Edits:Vec<Patch::Edit::Struct>,
+		Edits:Vec<Patch::Edit::PatchEdit>,
 	}
 
 	impl<'a> Visit<'a> for Renamer<'a, '_> {
@@ -64,7 +64,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 				let End = It.span.end as usize;
 
 				if let Some(Expected) = self.Text.get(Start..End) {
-					self.Edits.push(Patch::Edit::Struct {
+					self.Edits.push(Patch::Edit::PatchEdit {
 						Start,
 
 						End,
@@ -104,4 +104,4 @@ use Syntactic::{
 	},
 };
 
-use super::{Collector::Struct as Collector, Short::Fn as Short};
+use super::{Collector::MangleCollectorRow as Collector, Short::Fn as Short};

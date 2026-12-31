@@ -94,13 +94,13 @@ const Scan_Source:Source =
 const Shell_Table:Source = Source {
 	Kind:Source_Kind::File,
 
-	Value:crate::Fact::Upstream::RouteShell::Source::Pointer::Const,
+	Value:"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
 };
 
 const Route_Catalog:Source = Source {
 	Kind:Source_Kind::File,
 
-	Value:crate::Fact::Upstream::RouteShell::Source::CatalogPointer::Const,
+	Value:"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 };
 
 const Lifecycle_File:Source = Source {

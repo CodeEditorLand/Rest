@@ -7,7 +7,7 @@
 /// # Errors
 ///
 /// Returns the error from `Build` when the source base is missing.
-pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<String> {
+pub fn Fn(Paths:&Layout::RestLayoutRow, Entries:&[&str]) -> Result<String> {
 	Ok(Report(Paths, Entries)?.0)
 }
 

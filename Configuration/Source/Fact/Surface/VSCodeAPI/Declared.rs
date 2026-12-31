@@ -17,7 +17,7 @@
 
 /// Collect the declared `vscode.<namespace>.<member>` API functions.
 pub fn Fn(
-	Model:&crate::Schema::Shape::Model::Struct,
+	Model:&crate::Schema::Shape::Model::ShapeModelRow,
 ) -> Vec<Store::Inventory::Surface::Type> {
 	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
 

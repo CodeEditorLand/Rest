@@ -1,19 +1,20 @@
-//! # Test::RouteShell: Sky's shell table reflected with origins
+//! # Test::RouteShell: canonical shell table projected with origins
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::RouteShell::Fn(<ShellTable.ts>)` reflects every
-//!   `ShellTable` row into `Common::RouteShell::Row::Row` with `Variant`,
-//!   `Page`, `RouteID`, `Routes`, `Boot`, `PackName`, `Desktop` and `Origin`
-//!   (`Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:<line>`).
+//! - `Fact::Upstream::RouteShell::Fn()` projects every canonical
+//!   `Common::Domain::RouteShell::Table::Const` row into
+//!   `Common::RouteShell::Row::Row` with `Variant`, `Page`, `RouteID`, `Routes`,
+//!   `Boot`, `PackName`, `Desktop` and `Origin`
+//!   (`Common::Domain::RouteShell::Table::Const#<Variant>`).
 //! - `MUST` keep the representative Wind route ids: `Browser -> R1`, `Mountain
 //!   -> R3`, `Node -> R33`.
-//! - `MUST` carry an origin on every row.
+//! - `MUST` carry an origin on every row and name only known routes.
 //!
 //! ## Limits
 //!
-//! - Reads the authored Sky and Wind source files only; asserts representative
-//!   rows, not the full table.
+//! - Projects the canonical Common tables only; asserts representative rows, not
+//!   the full table.
 //!
 //! Because: the shell table is the one Sky declaration Rest needs, and it lies
 //! outside Rest's pinned VS Code source scan.

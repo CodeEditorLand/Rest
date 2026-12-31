@@ -11,6 +11,6 @@ use std::{
 };
 
 use crate::Rewrite::Shapes::{
-	Payload::Contract::Entry::Struct as Entry,
-	Program::Contract::Effect::Enum as Effect,
+	Payload::Contract::Entry::ContractEntryRow as Entry,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

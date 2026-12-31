@@ -1,7 +1,7 @@
 /// Assert that an outcome is unchanged.
-pub fn Fn(Each:Artifact::Model::Outcome::Enum) {
+pub fn Fn(Each:Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {
-		Artifact::Model::Outcome::Enum::Unchanged(_) => {},
+		Artifact::Model::Outcome::ModelOutcomeEnum::Unchanged(_) => {},
 
 		Other => {
 			panic!("expected an unchanged destination, got {:?}", Other);

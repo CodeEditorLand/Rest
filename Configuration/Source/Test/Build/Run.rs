@@ -79,7 +79,7 @@ pub fn Fn(
 
 	Source_Dir:&str,
 
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<super::Summary::Summary> {
 	let Selected = crate::Test::Gate::Roots::Fn()?;
 
@@ -96,7 +96,7 @@ pub fn Fn_With(
 
 	Source_Dir:&str,
 
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 
 	Selected:&[String],
 ) -> anyhow::Result<super::Summary::Summary> {
@@ -361,7 +361,7 @@ fn Extension_Suite_Count() -> usize { super::Extension::Suites.len() }
 
 /// The active product fold rules (`Platform`/`Define`/`Product`/`Folder`),
 /// scoped to `ProductFlavor` when set — the same owner the product build uses.
-fn Active_Defines() -> Vec<crate::Define::Rule::Struct> {
+fn Active_Defines() -> Vec<crate::Define::Rule::DefineRuleRow> {
 	let Variant = crate::Define::Variant::Fn();
 
 	let Store = crate::CLI::Run::Service::Store::Path();

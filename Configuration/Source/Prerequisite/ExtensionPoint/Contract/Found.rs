@@ -10,7 +10,7 @@
 //! - It carries names only; the caller compares them with the committed table.
 
 /// What one pass found.
-pub struct Struct {
+pub struct ContractFoundRow {
 	/// The names it read.
 	pub Names:bbtree::unsync::BBTreeSet<String>,
 

@@ -1,7 +1,7 @@
 //! # Style::Compile::Struct
 
 /// One compiled stylesheet.
-pub struct Struct {
+pub struct StyleCompileRow {
 	/// The emitted CSS.
 	pub Code:String,
 

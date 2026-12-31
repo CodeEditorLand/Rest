@@ -39,5 +39,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Apply::Apply::Fn as Apply,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

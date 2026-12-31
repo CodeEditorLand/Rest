@@ -176,8 +176,8 @@ use Syntactic::TypeScript::{
 use crate::Define::Rewriting::Edit::Fn as Edit;
 use super::{
 	super::{
-		Const::Enum as Const,
+		Const::FoldingConst as Const,
 		Constant::{Binary, Fn as Constant, Unary},
 	},
-	Struct as Folder,
+	FoldingFolder as Folder,
 };

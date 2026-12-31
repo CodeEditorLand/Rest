@@ -2,7 +2,7 @@
 
 /// Collects the `languages` namespace object and its `register*Provider`
 /// methods.
-pub(crate) struct Struct<'a> {
+pub(crate) struct CollectLanguages_Collector<'a> {
 	/// Source text the AST spans index into.
 	pub(crate) Text:&'a str,
 
@@ -61,4 +61,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Shape::Method::Struct as Method;
+use crate::Schema::Shape::Method::ShapeMethod as Method;

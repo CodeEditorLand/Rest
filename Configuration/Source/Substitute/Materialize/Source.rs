@@ -1,7 +1,7 @@
 //! # Substitute::Materialize::Source
 
 /// The ESM text that replaces one upstream module.
-pub fn Fn(Each:&Type::Substitution::Struct, Specifier:&str) -> String {
+pub fn Fn(Each:&Type::Substitution::TypeSubstitution, Specifier:&str) -> String {
 	let mut Lines:Vec<String> = Vec::new();
 
 	for Export in Each.Exports.iter() {

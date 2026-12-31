@@ -5,4 +5,4 @@ impl Space {
 	pub fn New() -> Space { Space::default() }
 }
 
-use super::Struct as Space;
+use super::IdentitySpace as Space;

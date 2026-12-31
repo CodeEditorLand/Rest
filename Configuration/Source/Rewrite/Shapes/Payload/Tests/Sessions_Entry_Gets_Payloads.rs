@@ -38,8 +38,8 @@ use std::{
 use crate::Rewrite::Shapes::{
 	Payload::{
 		Apply::Apply::Fn as Apply,
-		Contract::Entry::Struct as Entry,
+		Contract::Entry::ContractEntryRow as Entry,
 		Table::Payload_Table::{Const as Payload_Table, Enabled},
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

@@ -23,7 +23,7 @@ pub mod Resolve;
 /// Owns only strings: the tree is walked file by file, and a registration in
 /// one file can only be resolved against declarations and call sites in others.
 #[derive(Default)]
-pub(crate) struct Struct {
+pub(crate) struct VisitCollectorRow {
 	pub(crate) Names:bbtree::unsync::BBTreeSet<String>,
 
 	pub(crate) Unresolved:usize,

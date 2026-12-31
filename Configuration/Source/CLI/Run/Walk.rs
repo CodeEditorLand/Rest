@@ -24,11 +24,11 @@ pub(super) async fn Fn(
 
 	Output:&str,
 ) -> anyhow::Result<()> {
-	let Options = crate::CLI::Path::Options::Struct::Fn(
+	let Options = crate::CLI::Path::Options::PathOptionsRow::Fn(
 		Root, Pattern, Exclude, Parallel, Output,
 	);
 
-	let Entry = crate::CLI::Path::Entry::Struct::Fn(&Options);
+	let Entry = crate::CLI::Path::Entry::PathEntryRow::Fn(&Options);
 
 	match Entry.Parallel {
 		true => {

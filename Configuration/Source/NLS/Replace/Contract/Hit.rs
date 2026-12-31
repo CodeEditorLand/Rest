@@ -10,7 +10,7 @@
 //! - The span is the whole call expression.
 
 /// One replaced call span.
-pub(crate) struct Struct {
+pub(crate) struct ContractHitRow {
 	pub(crate) Start:usize,
 
 	pub(crate) End:usize,

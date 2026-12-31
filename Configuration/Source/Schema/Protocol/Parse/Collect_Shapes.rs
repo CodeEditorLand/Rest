@@ -55,6 +55,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
-	Parse::Protocol_Collector::Struct as Protocol_Collector,
-	Shape::Shape::Struct as Shape,
+	Parse::Protocol_Collector::ParseProtocol_Collector as Protocol_Collector,
+	Shape::Shape::ShapeShapeRow as Shape,
 };

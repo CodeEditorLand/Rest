@@ -2,7 +2,7 @@
 
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
-pub struct Struct {
+pub struct ContractStepRow {
 	/// The shape to match.
 	pub Find:Find,
 
@@ -39,6 +39,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::Contract::{
-	Find::Enum as Find,
-	Place::Enum as Place,
+	Find::ContractFind as Find,
+	Place::ContractPlace as Place,
 };

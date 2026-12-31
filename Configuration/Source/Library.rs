@@ -147,6 +147,9 @@ pub mod Policy;
 
 pub mod Prerequisite;
 
+/// Procedural Rest Container projection presets, generators and law tests.
+pub mod Projection;
+
 pub mod Replace;
 
 pub mod Rewrite;

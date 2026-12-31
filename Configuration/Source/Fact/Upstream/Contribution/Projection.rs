@@ -1435,39 +1435,39 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	Out
 }
 
-fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::Text(Value.to_string()),
+		Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
-fn Column_Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Column_Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::Flag(Value),
+		Value:Store::Derived::Value::DerivedValueEnum::Flag(Value),
 	}
 }
 
-fn Column_Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Column_Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::Unsigned(Value as u64),
+		Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64),
 	}
 }
 
-fn Column_List(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Column_List(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::TextList(Value.to_vec()),
+		Value:Store::Derived::Value::DerivedValueEnum::TextList(Value.to_vec()),
 	}
 }
 
-fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::Type {
+fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedColumn {
 	Column_List(
 		Name,
 		&Value.iter().map(|Each| Each.to_string()).collect::<Vec<_>>(),
@@ -1479,12 +1479,12 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::Type {
 /// Every command, menu, keybinding, when-clause, configuration, view and
 /// activation row is keyed by its table and index; the runtime command gateway
 /// keeps only the folded routed/relay/argument-bearing command rows.
-pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Model.Digest.as_str();
 
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::ContributionRegistry,
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
 			Key,
 			Values,
 			Provenance:Derived_Provenance.to_string(),
@@ -1492,7 +1492,7 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 		}
 	};
 
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Index, Each) in Model.Commands.iter().enumerate() {
 		Out.push(Row(
@@ -1685,7 +1685,7 @@ pub fn Write(
 
 	Store::Derived::Replace::Fn(
 		StorePath,
-		Store::Derived::Kind::Enum::ContributionRegistry,
+		Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
 		&Rows(&Model),
 	)?;
 

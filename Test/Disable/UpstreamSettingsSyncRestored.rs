@@ -6,7 +6,7 @@
 pub fn Fn() {
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
-	let Active:Vec<LibraryRest::Disable::Selection::Struct> = Witness
+	let Active:Vec<LibraryRest::Disable::Selection::DisableSelectionRow> = Witness
 		.iter()
 		.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
 		.cloned()
@@ -31,7 +31,7 @@ pub fn Fn() {
 				&Target,
 				"export function register() {}\n"
 			),
-			LibraryRest::Disable::Outcome::Enum::NotOwned,
+			LibraryRest::Disable::Outcome::DisableOutcomeEnum::NotOwned,
 			"{Module} must not be blanked in the Tauri product"
 		);
 	}

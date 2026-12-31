@@ -2,7 +2,7 @@
 
 /// What one rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum SequentialOutcomeEnum {
 	/// The module replaced by a sequential loader.
 	Rewritten(String),
 

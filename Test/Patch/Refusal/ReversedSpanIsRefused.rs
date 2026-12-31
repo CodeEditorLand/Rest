@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Patch::Fn::Fn("abc", &[Replace(2, 1, "", "")]),
-		Err(Patch::Refusal::Enum::Range)
+		Err(Patch::Refusal::PatchRefusal::Range)
 	);
 }
 

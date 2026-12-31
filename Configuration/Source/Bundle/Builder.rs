@@ -43,9 +43,9 @@ pub mod Query;
 mod Tests;
 
 /// Builds bundles from the configured entries.
-pub struct Struct {
+pub struct BundleBuilder {
 	/// The bundler options.
-	Config:Configuration::Stage::Bundle::Struct,
+	Config:Configuration::Stage::Bundle::StageBundleRow,
 
 	/// The module graph collected while the entries were read.
 	ModuleGraph:BBTreeMap<String, Vec<String>>,

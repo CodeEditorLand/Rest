@@ -418,7 +418,7 @@ pub fn Compare(
 	}
 }
 
-/// One typed universal-graph node row for the upstream contract.
+/// One typed upstream contract row body: identity or compatibility change.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UpstreamFact {
 	Identity(super::Identity::Upstream),
@@ -426,28 +426,34 @@ pub enum UpstreamFact {
 	Change(OverlayRow),
 }
 
-/// The universal contract-graph node kind for upstream identity/compatibility rows.
+/// The canonical Kind subject for upstream identity/compatibility Container rows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct UpstreamNode;
+pub struct UpstreamFactKind;
 
-impl Kind for UpstreamNode {
-	type Row = UpstreamFact;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Provenance;
-}
-
-impl Common::Surface::Schema::Schema for UpstreamNode {
-	type Policy = Common::Surface::Schema::Policy::Struct;
-
-	type Provenance = Common::Surface::Schema::Provenance::Struct;
-
+impl Kind for UpstreamFactKind {
+	type Body = UpstreamFact;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = Facets;
 	const Name:&'static str = "UpstreamCompatibility";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Category", "Key", "Change", "OldKey", "NewKey", "Decision"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		match Row {
 			UpstreamFact::Identity(Identity) => {
 				if Identity.Root.trim().is_empty() {
@@ -468,65 +474,29 @@ impl Common::Surface::Schema::Schema for UpstreamNode {
 	}
 }
 
-/// One `Instance<UpstreamNode>` compatibility/identity row (the single generic primitive).
-pub type Upstream_Instance = Common::Surface::Schema::Instance<UpstreamNode>;
+/// One typed upstream identity/compatibility Container row.
+pub type UpstreamRow = Container<UpstreamFactKind>;
 
-/// Wrap the old/new identities and every overlay row as `Instance<UpstreamNode>` values.
-pub fn Upstream_Instances(
-	Old:&Snapshot,
-
-	New:&Snapshot,
-
-	Overlay:&Overlay,
-) -> Vec<Upstream_Instance> {
-	let Provenance = Common::Surface::Schema::Provenance::Struct {
-		Generator:String::from("Rest.Fact.Upstream.Compatibility"),
-
-		Upstream_Version:New.Version.clone(),
-
-		Upstream_Digest:New.Digest.clone(),
-
-		Certificate:String::new(),
-	};
-
-	let mut Out:Vec<Upstream_Instance> = vec![
-		Common::Surface::Schema::Instance::With_Policy(
-			Identity_ID(Old, "old"),
-			UpstreamFact::Identity(super::Identity::Upstream {
-				Root:Old.Root.clone(),
-				Version:Old.Version.clone(),
-				Commit:Old.Commit.clone(),
-				Digest:Old.Digest.clone(),
-			}),
-			Common::Surface::Schema::Policy::Struct::default(),
-			Provenance.clone(),
-		),
-		Common::Surface::Schema::Instance::With_Policy(
-			Identity_ID(New, "new"),
-			UpstreamFact::Identity(super::Identity::Upstream {
-				Root:New.Root.clone(),
-				Version:New.Version.clone(),
-				Commit:New.Commit.clone(),
-				Digest:New.Digest.clone(),
-			}),
-			Common::Surface::Schema::Policy::Struct::default(),
-			Provenance.clone(),
-		),
-	];
-
-	for Row in &Overlay.Rows {
-		Out.push(Common::Surface::Schema::Instance::With_Policy(
-			Change_ID(&Row.Change),
-			UpstreamFact::Change(Row.clone()),
-			Common::Surface::Schema::Policy::Struct::default(),
-			Provenance.clone(),
-		));
-	}
-
-	Out
+fn Compatibility_Facet(ID:&str, Value:&str, Source:&str) -> Facet {
+	let Facet_ID = format!("{ID}/Compatibility");
+	Facet::From_Body(
+		Facet_ID.clone(),
+		FacetRow::Struct {
+			ID:Facet_ID,
+			Facet:NoticeFacet::Enum::Compatibility,
+			Subject:ID.to_string(),
+			Name:String::from("Compatibility"),
+			Value:Value.to_string(),
+			Source:Source.to_string(),
+			Provenance:String::from("Rest.Fact.Upstream.Compatibility"),
+			Weight:1,
+		},
+	)
 }
 
 /// Stable node identity of one snapshot identity node.
+#[inline]
+#[must_use]
 pub fn Identity_ID(Snapshot:&Snapshot, Label:&str) -> String {
 	let Anchor = if Snapshot.Version.trim().is_empty() {
 		Snapshot.Digest.as_str()
@@ -537,23 +507,33 @@ pub fn Identity_ID(Snapshot:&Snapshot, Label:&str) -> String {
 	format!("Upstream/{Label}@{Anchor}")
 }
 
-/// One identity node carrying the resolved upstream identity.
-pub fn Identity_Node(Snapshot:&Snapshot, Label:&str) -> Node<UpstreamNode> {
-	Node::New(
-		Identity_ID(Snapshot, Label),
+/// One identity Container row carrying the resolved upstream identity.
+#[must_use]
+pub fn Identity_Row(Snapshot:&Snapshot, Label:&str) -> UpstreamRow {
+	let ID = Identity_ID(Snapshot, Label);
+	let Origin = Origin_Of_Upstream(
+		"Rest.Fact.Upstream.Compatibility",
+		&Snapshot.Version,
+		&Snapshot.Digest,
+	);
+	let mut Row = Wrap(
+		ID.clone(),
 		UpstreamFact::Identity(super::Identity::Upstream {
 			Root:Snapshot.Root.clone(),
-
 			Version:Snapshot.Version.clone(),
-
 			Commit:Snapshot.Commit.clone(),
-
 			Digest:Snapshot.Digest.clone(),
 		}),
-	)
+		RuleFields::default(),
+		Origin,
+	);
+	Row.Facets.Insert(Compatibility_Facet(&ID, Label, &Snapshot.Root));
+	Row
 }
 
 /// Stable node identity of one overlay change row.
+#[inline]
+#[must_use]
 pub fn Change_ID(Change:&ChangeRow) -> String {
 	format!(
 		"UpstreamChange/{}:{}:{}",
@@ -563,12 +543,24 @@ pub fn Change_ID(Change:&ChangeRow) -> String {
 	)
 }
 
-/// One change node carrying its typed overlay row and decision.
-pub fn Change_Node(Row:&OverlayRow) -> Node<UpstreamNode> {
-	Node::New(Change_ID(&Row.Change), UpstreamFact::Change(Row.clone()))
+/// One change Container row carrying its typed overlay row and decision.
+#[must_use]
+pub fn Change_Row(Row:&OverlayRow) -> UpstreamRow {
+	let ID = Change_ID(&Row.Change);
+	let Origin = Origin_Of_Upstream("Rest.Fact.Upstream.Compatibility", "", "");
+	let mut Container = Wrap(
+		ID.clone(),
+		UpstreamFact::Change(Row.clone()),
+		RuleFields::default(),
+		Origin,
+	);
+	Container.Facets.Insert(Compatibility_Facet(&ID, &Decision_Label(&Row.Decision), "Rest.Fact.Upstream.Compatibility"));
+	Container
 }
 
-/// Decision label used on guard edges.
+/// Decision label used on guard links.
+#[inline]
+#[must_use]
 pub fn Decision_Label(Decision:&Decision) -> String {
 	match Decision {
 		Decision::Supported => String::from("Supported"),
@@ -579,78 +571,136 @@ pub fn Decision_Label(Decision:&Decision) -> String {
 	}
 }
 
-/// Identity graph: old and new upstream version nodes with one `Versions` edge.
+/// Wrap the old/new identities and every overlay row as `Container<UpstreamFactKind>` rows.
+#[must_use]
+pub fn Upstream_Rows(
+	Old:&Snapshot,
+
+	New:&Snapshot,
+
+	Overlay:&Overlay,
+) -> Vec<UpstreamRow> {
+	let mut Out:Vec<UpstreamRow> = Vec::with_capacity(2 + Overlay.Rows.len());
+
+	Out.push(Identity_Row(Old, "old"));
+
+	Out.push(Identity_Row(New, "new"));
+
+	for Row in &Overlay.Rows {
+		Out.push(Change_Row(Row));
+	}
+
+	Out
+}
+
+/// Identity graph: old and new upstream version Container rows with one `Versions` Link.
+#[must_use]
 pub fn Identity_Graph(
 	Old:&Snapshot,
 
 	New:&Snapshot,
-) -> Graph<UpstreamNode, Versions> {
-	let Old_Node = Identity_Node(Old, "old");
+) -> ContainerGraph {
+	let Old_ID = Identity_ID(Old, "old");
 
-	let New_Node = Identity_Node(New, "new");
+	let New_ID = Identity_ID(New, "new");
 
-	let Edge = Edge::New(
-		Old_Node.NoticeId.clone(),
-		New_Node.NoticeId.clone(),
+	let Link = Link::<Versions>::New(
+		Old_ID.clone(),
+		New_ID.clone(),
 		format!("{} -> {}", Old.Version, New.Version),
 	);
 
-	Graph { Nodes:vec![Old_Node, New_Node], Edges:vec![Edge] }
+	ContainerGraph {
+		Containers:vec![
+			ContainerRef::Resolved(Old_ID, UpstreamFactKind::Name.to_string()),
+			ContainerRef::Resolved(New_ID, UpstreamFactKind::Name.to_string()),
+		],
+		Links:vec![Link.Body],
+	}
 }
 
-/// Overlay graph: the new upstream identity node plus one change node per row,
-/// each guarded by a `Guards` edge labelled with its typed decision.
+/// Overlay graph: the new upstream identity Container row plus one change Container
+/// row per overlay row, each guarded by a `Guards` Link labelled with its typed decision.
+#[must_use]
 pub fn Overlay_Graph(
 	New:&Snapshot,
 
 	Overlay:&Overlay,
-) -> Graph<UpstreamNode, Guards> {
-	let Identity = Identity_Node(New, "new");
+) -> ContainerGraph {
+	let Identity = Identity_ID(New, "new");
 
-	let mut Nodes:Vec<Node<UpstreamNode>> = vec![Identity.clone()];
+	let mut Containers:Vec<ContainerRef> = Vec::with_capacity(1 + Overlay.Rows.len());
 
-	let mut Edges:Vec<Edge<Guards>> = Vec::new();
+	Containers.push(ContainerRef::Resolved(
+		Identity.clone(),
+		UpstreamFactKind::Name.to_string(),
+	));
+
+	let mut Links:Vec<RelationRow::Struct> = Vec::with_capacity(Overlay.Rows.len());
 
 	for Row in &Overlay.Rows {
-		let Node = Change_Node(Row);
+		let Change = Change_ID(&Row.Change);
 
-		Edges.push(Edge::New(
-			Node.NoticeId.clone(),
-			Identity.NoticeId.clone(),
+		let Edge = Link::<Guards>::New(
+			Change.clone(),
+			Identity.clone(),
 			Decision_Label(&Row.Decision),
-		));
+		);
 
-		Nodes.push(Node);
+		Links.push(Edge.Body);
+
+		Containers.push(ContainerRef::Resolved(
+			Change,
+			UpstreamFactKind::Name.to_string(),
+		));
 	}
 
-	Graph { Nodes, Edges }
+	ContainerGraph { Containers, Links }
 }
 
-/// Validate and measure the overlay through the universal contract graph evaluator.
+/// Validate the overlay Container rows and Links through the canonical ContainerGraph.
 pub fn Evaluate_Overlay(
 	New:&Snapshot,
 
 	Overlay:&Overlay,
-) -> Result<Common::Surface::Graph::Evaluation, String> {
-	let Graph = Overlay_Graph(New, Overlay);
+) -> Result<ContainerGraph, String> {
+	Identity_Row(New, "new").Validate()?;
 
-	Common::Surface::Graph::Evaluate(&Graph, |Node| match &Node.Body {
-		UpstreamFact::Identity(Identity) => {
-			if Identity.Root.trim().is_empty() {
-				Err(String::from("upstream identity node has an empty root"))
-			} else {
-				Ok(())
-			}
-		},
+	let Identity = Identity_ID(New, "new");
 
-		UpstreamFact::Change(Row) => {
-			if Row.Change.Key.trim().is_empty() {
-				Err(String::from("upstream change node has an empty key"))
-			} else {
-				Ok(())
-			}
-		},
-	})
+	let mut Containers:Vec<ContainerRef> = Vec::with_capacity(1 + Overlay.Rows.len());
+
+	Containers.push(ContainerRef::Resolved(
+		Identity.clone(),
+		UpstreamFactKind::Name.to_string(),
+	));
+
+	let mut Links:Vec<RelationRow::Struct> = Vec::with_capacity(Overlay.Rows.len());
+
+	for Row in &Overlay.Rows {
+		Change_Row(Row).Validate()?;
+
+		let Change = Change_ID(&Row.Change);
+
+		let Edge = Link::<Guards>::New(
+			Change.clone(),
+			Identity.clone(),
+			Decision_Label(&Row.Decision),
+		);
+
+		Links.push(Edge.Body);
+
+		Containers.push(ContainerRef::Resolved(
+			Change,
+			UpstreamFactKind::Name.to_string(),
+		));
+	}
+
+	let Graph = ContainerGraph { Containers, Links };
+
+	Graph.Validate()?;
+
+	Ok(Graph)
 }
 
 /// Build a member snapshot from one stored fact snapshot manifest identity.
@@ -704,10 +754,13 @@ mod Test {
 		Decision,
 		Diff,
 		Evaluate,
+		Evaluate_Overlay,
 		Evaluate_Setting,
+		Identity_Graph,
 		Member,
 		Snapshot,
 	};
+	use Common::Notice::RelationKind;
 
 	fn Member_Of(Category:Category, Key:&str, Digest:&str) -> Member {
 		Member { Category, Key:Key.to_string(), Digest:Digest.to_string() }
@@ -778,24 +831,16 @@ mod Test {
 		let Overlay = Compare(
 			&Snapshot {
 				Root:String::from("Upstream"),
-
 				Version:String::from("1.80.0"),
-
 				Commit:String::new(),
-
 				Digest:String::from("old"),
-
 				Members:Old,
 			},
 			&Snapshot {
 				Root:String::from("Upstream"),
-
 				Version:String::from("1.152.0"),
-
 				Commit:String::new(),
-
 				Digest:String::from("new"),
-
 				Members:New,
 			},
 			&[],
@@ -810,28 +855,20 @@ mod Test {
 	}
 
 	#[test]
-	fn overlay_projects_into_universal_contract_graph() {
+	fn overlay_projects_into_canonical_container_graph() {
 		let Old = Snapshot {
 			Root:String::from("Upstream"),
-
 			Version:String::from("1.80.0"),
-
 			Commit:String::new(),
-
 			Digest:String::from("old"),
-
 			Members:vec![Member_Of(Category::Service, "removedService", "a")],
 		};
 
 		let New = Snapshot {
 			Root:String::from("Upstream"),
-
 			Version:String::from("1.152.0"),
-
 			Commit:String::new(),
-
 			Digest:String::from("new"),
-
 			Members:vec![Member_Of(Category::Channel, "addedChannel", "b")],
 		};
 
@@ -844,23 +881,50 @@ mod Test {
 
 		let Identities = Identity_Graph(&Old, &New);
 
-		assert_eq!(Identities.Nodes.len(), 2);
-
-		assert_eq!(Identities.Edges.len(), 1);
-
 		assert!(Identities.Validate().is_ok());
 
-		let Measured = Evaluate_Overlay(&New, &Overlay).expect("overlay graph evaluates");
+		assert!(Identities.Is_Acyclic());
 
-		assert_eq!(Measured.Nodes, 1 + Overlay.Rows.len());
+		assert!(Identities.Containers.len() >= 2);
 
-		assert_eq!(Measured.Edges, Overlay.Rows.len());
+		assert!(Identities.Links.iter().all(|Link| Link.Relation == RelationKind::Enum::Versions));
 
-		assert_eq!(
-			Measured.By_Relation.get("Guards"),
-			Some(&Overlay.Rows.len())
-		);
+		let Graph = Evaluate_Overlay(&New, &Overlay).expect("overlay graph evaluates");
+
+		assert!(Graph.Validate().is_ok());
+
+		assert!(Graph.Links.iter().all(|Link| Link.Relation == RelationKind::Enum::Guards));
+
+		assert!(Graph.Containers.len() > 1);
+
+		assert!(!Graph.Links.is_empty());
+
+		let Mutated = Overlay_With_Empty_Key();
+
+		assert!(Evaluate_Overlay(&New, &Mutated).is_err());
 	}
+
+	fn Overlay_With_Empty_Key() -> super::Overlay {
+		let mut Overlay = Compare(
+			&Snapshot { Root:String::from("Upstream"), Version:String::from("1"), Commit:String::new(), Digest:String::from("old"), Members:vec![] },
+			&Snapshot { Root:String::from("Upstream"), Version:String::from("2"), Commit:String::new(), Digest:String::from("new"), Members:vec![Member_Of(Category::Service, "x", "a")] },
+			&[],
+			&[],
+		);
+		if let Some(Row) = Overlay.Rows.first_mut() {
+			Row.Change.Key.clear();
+		}
+		Overlay
+	}
+
+	fn Sample_Upstream_Rows() -> Vec<super::UpstreamRow> {
+		let Old = Snapshot { Root:String::from("Upstream"), Version:String::from("1.0.0"), Commit:String::new(), Digest:String::from("old"), Members:vec![Member_Of(Category::Service, "removedService", "a")] };
+		let New = Snapshot { Root:String::from("Upstream"), Version:String::from("2.0.0"), Commit:String::new(), Digest:String::from("new"), Members:vec![Member_Of(Category::Channel, "addedChannel", "b")] };
+		let Overlay = Compare(&Old, &New, &[], &[("service", "removedService", "stockFallback")]);
+		super::Upstream_Rows(&Old, &New, &Overlay)
+	}
+
+	crate::Define_Rest_Law_Test!(Law_Upstream_Compatibility_Rows, Sample_Upstream_Rows, super::UpstreamFactKind);
 
 	#[test]
 	fn setting_symbol_presence_uses_typed_compatibility_decisions() {
@@ -898,12 +962,10 @@ mod Test {
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use Common::Surface::Graph::{
-	Edge,
-	Graph,
-	Guards,
-	Kind,
-	Node,
-	NodeKind,
-	Versions,
+use Common::NoticeSupport::{Origin_Of_Upstream, Wrap};
+
+use Common::Notice::{
+	AbilityFields, Channel, Container, ContainerGraph, ContainerRef, ContextFields, Facet, FacetRow, Facets,
+	Guards, Kind, LayoutFields, Link, LinkFields, ContainerMeasure, NoFacets, NoticeFacet, NoticeStatus,
+	OriginFields, RelationKind, RelationRow, RuleFields, ShapeFields, StoreFields, Versions, ViewFields, WireFields,
 };

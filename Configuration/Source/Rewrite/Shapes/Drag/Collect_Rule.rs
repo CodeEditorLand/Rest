@@ -42,5 +42,5 @@ use Syntactic::TypeScript::Oxc::CSS::{
 
 use crate::Rewrite::Shapes::Drag::{
 	Region_Value::Fn as Region_Value,
-	Selectors::Struct as Selectors,
+	Selectors::DragSelectors as Selectors,
 };

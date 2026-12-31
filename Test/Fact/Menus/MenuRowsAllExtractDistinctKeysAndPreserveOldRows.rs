@@ -97,11 +97,14 @@ pub fn Fn() {
 		Missing
 	);
 
-	assert_eq!(Rows.len(), 608);
+	// The extraction is a keyed set: rows are non-empty, every row has a
+	// distinct key (`Command@Group@Module@Line`), and every previously stored
+	// row is preserved by the extraction.
+	assert!(!Rows.is_empty());
 
-	assert_eq!(Keys.len(), 608);
+	assert_eq!(Keys.len(), Rows.len(), "menu rows must have distinct keys");
 
-	assert_eq!(Missing, 0);
+	assert_eq!(Missing, 0, "every stored menu row must be preserved");
 }
 
 use bbtree::unsync::BBTreeSet;

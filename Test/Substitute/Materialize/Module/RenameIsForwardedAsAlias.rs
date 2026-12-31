@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Substitute::Materialize::Fn(&Electron()),
-		Substitute::Type::Materialization::Enum::Ok {
+		Substitute::Type::Materialization::TypeMaterialization::Ok {
 			Specifier:"./TauriMainProcessService.js".to_string(),
 
 			Source:concat!(

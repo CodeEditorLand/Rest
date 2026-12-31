@@ -10,7 +10,7 @@
 //! - The standalone default preserves what each file already wrote; `From`
 //!   derives the format from `Module`.
 
-impl Default for Struct {
+impl Default for RequestCompilerRow {
 	fn default() -> Self {
 		Self {
 			// Off keeps the bytes Rest emits today (comment-free modules);
@@ -41,7 +41,7 @@ impl Default for Struct {
 
 			// Derived from `Module` by `From` and the CLI; the standalone
 			// default preserves what each file already wrote.
-			ModuleFormat:ModuleFormat::Enum::None,
+			ModuleFormat:ModuleFormat::ConfigurationModuleFormat::None,
 
 			// VS Code's pinned `src/tsconfig.json` declares `sourceMap: false`.
 			SourceMap:false,
@@ -60,4 +60,4 @@ impl Default for Struct {
 }
 
 use crate::Configuration::ModuleFormat;
-use super::Struct;
+use super::RequestCompilerRow;

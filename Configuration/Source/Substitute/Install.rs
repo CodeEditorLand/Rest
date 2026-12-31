@@ -92,7 +92,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Substitute::{
 	Install::{
-		Contract::Report::Struct as Report,
+		Contract::Report::ContractReportRowType as Report,
 		Provider::{
 			Gallery::Fn as Gallery,
 			Telemetry::Fn as Telemetry,

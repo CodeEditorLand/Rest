@@ -17,7 +17,7 @@ pub mod New;
 
 /// The walk options: what to exclude, where to start, and what to match.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct PathOptionsRow {
 	/// Path fragments a walk skips.
 	pub Exclude:Vec<String>,
 

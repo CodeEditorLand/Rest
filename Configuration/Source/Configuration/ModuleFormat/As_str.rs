@@ -9,21 +9,21 @@
 //!
 //! - It is a total match over the variants.
 
-impl Enum {
+impl ConfigurationModuleFormat {
 	/// The lowercase spelling this format serialises as.
 	pub fn As_str(&self) -> &'static str {
 		match self {
-			Enum::CommonJS => "commonjs",
+			ConfigurationModuleFormat::CommonJS => "commonjs",
 
-			Enum::EsModule => "esmodule",
+			ConfigurationModuleFormat::EsModule => "esmodule",
 
-			Enum::Amd => "amd",
+			ConfigurationModuleFormat::Amd => "amd",
 
-			Enum::Umd => "umd",
+			ConfigurationModuleFormat::Umd => "umd",
 
-			Enum::None => "none",
+			ConfigurationModuleFormat::None => "none",
 		}
 	}
 }
 
-use super::Enum;
+use super::ConfigurationModuleFormat;

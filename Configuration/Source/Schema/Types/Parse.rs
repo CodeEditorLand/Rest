@@ -22,7 +22,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&Path,
-) -> Result<crate::Schema::Types::Struct, String> {
+) -> Result<crate::Schema::Types::SchemaTypes, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -35,7 +35,7 @@ pub fn Fn(
 
 	let mut Found = false;
 
-	let mut Out = crate::Schema::Types::Struct::default();
+	let mut Out = crate::Schema::Types::SchemaTypes::default();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {

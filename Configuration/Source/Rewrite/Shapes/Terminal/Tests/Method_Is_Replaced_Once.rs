@@ -27,6 +27,6 @@ fn Method_Is_Replaced_Once() {
 
 use crate::Rewrite::Shapes::Terminal::{
 	Apply::Fn as Apply,
-	Effect::Enum as Effect,
+	Effect::TerminalEffectEnum as Effect,
 	Marker::Const as Marker,
 };

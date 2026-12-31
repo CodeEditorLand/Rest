@@ -43,7 +43,7 @@ pub(crate) fn Fn(
 		return Err(Errors);
 	}
 
-	let mut Edits = Syntactic::TypeScript::Rewrite::Edits::Struct::New(Text);
+	let mut Edits = Syntactic::TypeScript::Rewrite::Edits::RewriteEdits::New(Text);
 
 	for Each in &Return.program.body {
 		let Declaration = match Each {

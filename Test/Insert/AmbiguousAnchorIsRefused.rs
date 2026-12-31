@@ -8,7 +8,7 @@ pub fn Fn() {
 			".catch()",
 			"/* stamp */"
 		),
-		Insert::Outcome::Enum::Ambiguous(2)
+		Insert::Outcome::InsertOutcomeEnum::Ambiguous(2)
 	);
 }
 

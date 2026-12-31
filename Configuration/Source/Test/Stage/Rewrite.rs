@@ -52,7 +52,7 @@ pub fn Outputs(
 
 	Outputs:&[String],
 
-	Defines:&[crate::Define::Rule::Struct],
+	Defines:&[crate::Define::Rule::DefineRuleRow],
 ) -> anyhow::Result<usize> {
 	let mut Rewritten = 0usize;
 
@@ -68,7 +68,7 @@ pub fn Outputs(
 			)
 		})?;
 
-		let Context = crate::Realize::Context::Struct {
+		let Context = crate::Realize::Context::RealizeContextRow {
 			Bundled:false,
 
 			Configure:&[],
@@ -93,7 +93,7 @@ pub fn Outputs(
 		};
 
 		match crate::Realize::Fn::Fn(&Module, &Text, &Context) {
-			crate::Realize::Outcome::Enum::Realized(Next) => {
+			crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Next) => {
 				if Next != Text {
 					Hosted::File::WriteChanged::Fn(&Path, &Next).map_err(
 						|Cause| {
@@ -108,10 +108,10 @@ pub fn Outputs(
 				}
 			},
 
-			crate::Realize::Outcome::Enum::Unchanged
-			| crate::Realize::Outcome::Enum::NotOwned => {},
+			crate::Realize::Outcome::RealizeOutcomeEnum::Unchanged
+			| crate::Realize::Outcome::RealizeOutcomeEnum::NotOwned => {},
 
-			crate::Realize::Outcome::Enum::Refused(Reason) => {
+			crate::Realize::Outcome::RealizeOutcomeEnum::Refused(Reason) => {
 				return Err(anyhow::anyhow!(
 					"test rewrite: {Module}: {Reason}"
 				));
@@ -140,7 +140,7 @@ pub fn With_Defines(
 
 	Compiled:&[super::Compile::Compiled],
 
-	Defines:&[crate::Define::Rule::Struct],
+	Defines:&[crate::Define::Rule::DefineRuleRow],
 ) -> anyhow::Result<usize> {
 	let Targets:Vec<String> =
 		Compiled.iter().map(|Each| Each.Output.clone()).collect();

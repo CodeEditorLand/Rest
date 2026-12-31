@@ -21,9 +21,9 @@
 //! - Fold refusals do not change the returned `Ok`.
 
 /// Run `Compile`: one build over the selected root.
-pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
+pub async fn Fn(Compile:&BuildCompileRow) -> anyhow::Result<()> {
 	Compiler::Lifecycle::Run::Fn::Fn(
-		Configuration::Request::Compile::Struct {
+		Configuration::Request::Compile::RequestCompileRow {
 			Config:Options::Fn(
 				&Compile.Target,
 				&Compile.Module,
@@ -45,7 +45,7 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 			// The separator and the suffix are not flags: the default
 			// carries both, so a caller cannot set them to a value the
 			// walker would not match.
-			..Configuration::Request::Compile::Struct::default()
+			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
 		Compile.Parallel,
 	)
@@ -114,5 +114,5 @@ pub async fn Fn(Compile:&Struct) -> anyhow::Result<()> {
 use crate::{Compiler, Configuration};
 use super::{
 	super::{super::Options, Compile::Defines},
-	Struct,
+	BuildCompileRow,
 };

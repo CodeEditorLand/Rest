@@ -68,17 +68,17 @@ pub fn Fn() {
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn("offline"),
-		LibraryRest::Extension::Builtin::Mode::Enum::Enum::Cache
+		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Cache
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn("strict"),
-		LibraryRest::Extension::Builtin::Mode::Enum::Enum::Require
+		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Require
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn(""),
-		LibraryRest::Extension::Builtin::Mode::Enum::Enum::Auto
+		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Auto
 	);
 
 	assert!(

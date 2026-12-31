@@ -8,12 +8,12 @@ pub fn Fn() {
 			&Surface("export class Renamed {}\n"),
 			&Surface("export class TauriMainProcessService {}\n")
 		),
-		vec![Substitute::Infer::Gap::Struct {
+		vec![Substitute::Infer::Gap::InferGap {
 			Side:"Original",
 
 			Name:"ElectronIPCMainProcessService".to_string(),
 
-			Resolution:Substitute::Infer::Resolution::Enum::Absent,
+			Resolution:Substitute::Infer::Resolution::InferResolution::Absent,
 		}]
 	);
 }

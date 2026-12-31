@@ -445,7 +445,7 @@ fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 
 use Syntactic::TypeScript::{
 	Oxc::GetSpan,
-	Rewrite::{Edits::Struct as Rewrite_Edits, Fault::Enum as Fault},
+	Rewrite::{Edits::RewriteEdits as Rewrite_Edits, Fault::RewriteFaultEnum as Fault},
 	Traverse::{Visit, walk},
 };
 

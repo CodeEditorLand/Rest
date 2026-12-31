@@ -24,7 +24,7 @@ pub fn Fn(
 		return Outcome::Refused(String::from("the module does not parse"));
 	}
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for Step in Steps {
 		let Hits = Locate(&Parsed.program, Text, &Step.Find);
@@ -72,7 +72,7 @@ pub fn Fn(
 			Place::Replace => (Start, End, Program.trim_end().to_string()),
 		};
 
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
 			Expected:Text[Start..End].to_string(),
@@ -117,10 +117,10 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Program::{
 	Boot::Live::Fn as Live,
 	Contract::{
-		Find::Enum as Find,
-		Outcome::Enum as Outcome,
-		Place::Enum as Place,
-		Step::Struct as Step,
+		Find::ContractFind as Find,
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Place::ContractPlace as Place,
+		Step::ContractStepRow as Step,
 	},
 	Render::{
 		Describe::Fn as Describe,

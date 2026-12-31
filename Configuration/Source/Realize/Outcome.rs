@@ -2,7 +2,7 @@
 
 /// What one module became.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum RealizeOutcomeEnum {
 	/// The module's new text.
 	Realized(String),
 

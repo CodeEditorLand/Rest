@@ -343,7 +343,7 @@ fn Collect_Js(
 /// options and the generator identity.
 fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 	let Options = serde_json::to_string(
-		&crate::Configuration::Request::Compiler::Struct::default(),
+		&crate::Configuration::Request::Compiler::RequestCompilerRow::default(),
 	)
 	.ok()?;
 

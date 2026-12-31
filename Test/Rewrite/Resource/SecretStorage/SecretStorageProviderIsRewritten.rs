@@ -10,7 +10,7 @@ pub fn Fn() {
 	);
 
 	match Rewrite::Resource::SecretStorage::Fn(Text, "vs/code/browser/workbench/workbench.js") {
-		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_SECRET_STORAGE_PROVIDER_REWRITTEN__"));
 
 			assert!(Each.contains(

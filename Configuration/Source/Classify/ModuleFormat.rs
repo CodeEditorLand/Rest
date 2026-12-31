@@ -16,7 +16,7 @@
 
 /// The module system the program's own syntax names: `EsModule` for any
 /// top-level import or export declaration, `CommonJS` otherwise.
-pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
+pub fn Fn(Program:&Program<'_>) -> ModuleFormat::ConfigurationModuleFormat {
 	for Each in &Program.body {
 		match Each {
 			Statement::ImportDeclaration(_)
@@ -24,14 +24,14 @@ pub fn Fn(Program:&Program<'_>) -> ModuleFormat::Enum {
 			| Statement::ExportFromDeclaration(_)
 			| Statement::ExportNamedDeclaration(_)
 			| Statement::ExportDefaultDeclaration(_) => {
-				return ModuleFormat::Enum::EsModule;
+				return ModuleFormat::ConfigurationModuleFormat::EsModule;
 			},
 
 			_ => {},
 		}
 	}
 
-	ModuleFormat::Enum::CommonJS
+	ModuleFormat::ConfigurationModuleFormat::CommonJS
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast::{Program, Statement};

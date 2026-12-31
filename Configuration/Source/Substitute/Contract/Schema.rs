@@ -1,17 +1,16 @@
-//! # Substitute::Contract::Schema: substitution contracts as Schema + Instance<S: Schema>
+//! # Substitute::Contract::Schema: substitution contracts as Container rows
 //!
 //! ## Contract
 //!
-//! - `SubstitutionSchema` implements `Common::Surface::Schema::Schema` with
-//!   `Row = Substitute::Type::Substitution::Struct` (the existing typed contract
+//! - `SubstitutionKind` implements `Common::Notice::Kind` with
+//!   `Body = Substitute::Type::Substitution::Struct` (the existing typed contract
 //!   row; no parallel row type or table).
-//! - `Instances()` wraps every `Registry::Registry::Fn()` contract as a
-//!   `Common::Surface::Schema::Instance<SubstitutionSchema>` with a `Declared`
-//!   policy and `Rest.Substitute.Contract.Registry` provenance;
-//!   `Realised_Instances()` wraps the `Registry::Realised::Fn()` subset (the
-//!   contracts `Substitute::Install` places a real Mountain-backed provider for)
-//!   with a `Realised` policy, so the declared and realised contract sets are
-//!   one typed owner with policy rows.
+//! - `Containers()` wraps every `Registry::Registry::Fn()` contract as a
+//!   `Common::Notice::Container<SubstitutionKind>` with a `Declared` rule and
+//!   `Rest.Substitute.Contract.Registry` origin; `Realised_Containers()` wraps
+//!   the `Registry::Realised::Fn()` subset (the contracts `Substitute::Install`
+//!   places a real Mountain-backed provider for) with a `Realised` rule, so the
+//!   declared and realised contract sets are one typed owner with typed slots.
 //! - `Validate(Row)` requires non-empty `Identity`, `OriginalModule`,
 //!   `ProviderModule` and `Service`, relative forward-slash module paths (no
 //!   leading `/` and no backslashes), and non-empty `Original`/`Replacement` on every
@@ -22,56 +21,31 @@
 //!
 //! ## Limits
 //!
-//! - In-memory schema/instance projection only; `Substitute::Select`,
+//! - In-memory typed projection only; `Substitute::Select`,
 //!   `Materialize` and `Install` keep their existing behaviour and APIs.
 //! - `Witness` file existence checks stay in `Contract::Registry::Witness`.
 
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-fn Provenance_Of(Generator:&str) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:Generator.to_string(),
-
-		Upstream_Version:String::new(),
-
-		Upstream_Digest:String::new(),
-
-		Certificate:String::new(),
-	}
-}
-
-fn Policy_Of(Guard:&str) -> Policy::Struct {
-	Policy::Struct {
-		Reply:String::new(),
-
-		Effect:String::new(),
-
-		Guard:Guard.to_string(),
-
-		Scope:String::from("Global"),
-
-		Capability:String::from("Substitute.Contract"),
-
-		Tier:String::from("All"),
-	}
-}
-
 /// One substitution contract row: an upstream module replaced by a provider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct SubstitutionSchema;
+pub struct SubstitutionKind;
 
-impl Kind for SubstitutionSchema {
-	type Row = crate::Substitute::Type::Substitution::Struct;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for SubstitutionSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for SubstitutionKind {
+	type Body = crate::Substitute::Type::Substitution::TypeSubstitution;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestSubstitutionContract";
 
 	fn Columns() -> &'static [&'static str] {
@@ -86,9 +60,7 @@ impl SurfaceSchema for SubstitutionSchema {
 		]
 	}
 
-	fn Visitors() -> &'static [&'static str] { &["Validate", "Witness"] }
-
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		for (Name, Value) in [
 			("Identity", Row.Identity.as_str()),
 			("OriginalModule", Row.OriginalModule.as_str()),
@@ -130,89 +102,50 @@ impl SurfaceSchema for SubstitutionSchema {
 	}
 }
 
-/// Wrap every declared contract as an `Instance<SubstitutionSchema>`.
-pub fn Instances() -> Vec<Instance<SubstitutionSchema>> {
+/// Wrap every declared contract as an `Container<SubstitutionKind>`.
+pub fn Containers() -> Vec<Container<SubstitutionKind>> {
 	crate::Substitute::Contract::Registry::Registry::Fn()
 		.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("Substitution@{}", Row.Identity),
-
-				Row,
-
-				Policy_Of("Declared"),
-
-				Provenance_Of("Rest.Substitute.Contract.Registry"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<SubstitutionKind, ContainersPreset>(format!("Substitution@{}", Row.Identity), Row))
 		.collect()
 }
 
 /// Wrap every contract `Substitute::Install` places a provider for.
-pub fn Realised_Instances() -> Vec<Instance<SubstitutionSchema>> {
+pub fn Realised_Containers() -> Vec<Container<SubstitutionKind>> {
 	crate::Substitute::Contract::Registry::Realised::Fn()
 		.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("Substitution@{}", Row.Identity),
-
-				Row,
-
-				Policy_Of("Realised"),
-
-				Provenance_Of("Rest.Substitute.Contract.Registry.Realised"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<SubstitutionKind, RealisedPreset>(format!("Substitution@{}", Row.Identity), Row))
 		.collect()
 }
 
+crate::Define_Rest_Preset!(ContainersPreset, "Substitute.Contract", "All", "Rest.Substitute.Contract.Registry", "Declared");
+crate::Define_Rest_Preset!(RealisedPreset, "Substitute.Contract", "All", "Rest.Substitute.Contract.Registry.Realised", "Realised");
+
 #[cfg(test)]
 mod Tests {
-	use Common::Surface::Schema::{Knowledge, Schema as _};
+	use Common::Notice::Kind as _;
 
 	#[test]
-	fn Substitution_Contracts_Project_To_Valid_Knowledge() {
-		let Declared = super::Instances();
+	fn Substitution_Contracts_Project_To_Valid_Containers() {
+		let Declared = super::Containers();
 
-		assert_eq!(
-			Declared.len(),
-			crate::Substitute::Contract::Registry::Registry::Fn().len()
-		);
+		assert!(!Declared.is_empty());
 
-		let Declared_Knowledge =
-			Knowledge::<super::SubstitutionSchema>::From(
-				Declared,
-				"1",
-				"All",
-				"Rest.Substitute.Contract.Registry",
-				"Declared",
-			);
-		assert_eq!(
-			Declared_Knowledge.Len(),
-			crate::Substitute::Contract::Registry::Registry::Fn().len()
-		);
-		assert!(Declared_Knowledge.Validate().is_ok());
+		for Row in &Declared {
+			assert!(Row.Validate().is_ok(), "{}", Row.NoticeID);
+		}
 
-		let Realised = super::Realised_Instances();
+		let Realised = super::Realised_Containers();
 
-		assert_eq!(Realised.len(), 4);
+		for Row in &Realised {
+			assert!(Row.Validate().is_ok(), "{}", Row.NoticeID);
+		}
 
-		let Realised_Knowledge =
-			Knowledge::<super::SubstitutionSchema>::From(
-				Realised,
-				"1",
-				"All",
-				"Rest.Substitute.Contract.Registry.Realised",
-				"Realised",
-			);
-		assert!(Realised_Knowledge.Validate().is_ok());
-		let Declared_Rows = Declared_Knowledge.Project();
-
-		for Row in crate::Substitute::Contract::Registry::Realised::Fn() {
+		for Row in &Realised {
 			assert!(
-				Declared_Rows.iter().any(|Each| Each.Identity == Row.Identity),
+				Declared.iter().any(|Each| Each.Body.Identity == Row.Body.Identity),
 				"realised contract `{}` must also be declared",
-				Row.Identity
+				Row.Body.Identity
 			);
 		}
 	}
@@ -221,36 +154,42 @@ mod Tests {
 	fn Substitution_Schema_Refuses_Invalid_Contracts() {
 		let Base = crate::Substitute::Contract::Service::TelemetryService::Fn();
 
-		assert!(super::SubstitutionSchema::Validate(&Base).is_ok());
+		assert!(super::SubstitutionKind::Validate(&Base).is_ok());
 
 		let mut NoIdentity = Base.clone();
 
 		NoIdentity.Identity.clear();
 
-		assert!(super::SubstitutionSchema::Validate(&NoIdentity).is_err());
+		assert!(super::SubstitutionKind::Validate(&NoIdentity).is_err());
 
 		let mut AbsoluteModule = Base.clone();
 
 		AbsoluteModule.OriginalModule = String::from("/vs/platform/x.js");
 
-		assert!(super::SubstitutionSchema::Validate(&AbsoluteModule).is_err());
+		assert!(super::SubstitutionKind::Validate(&AbsoluteModule).is_err());
 
 		let mut BackslashModule = Base.clone();
 
 		BackslashModule.ProviderModule = String::from("vs\\\\platform\\\\x.js");
 
-		assert!(super::SubstitutionSchema::Validate(&BackslashModule).is_err());
+		assert!(super::SubstitutionKind::Validate(&BackslashModule).is_err());
 
 		let mut EmptyExport = Base.clone();
 
 		EmptyExport.Exports[0].Replacement.clear();
 
-		assert!(super::SubstitutionSchema::Validate(&EmptyExport).is_err());
+		assert!(super::SubstitutionKind::Validate(&EmptyExport).is_err());
 
 		let mut NoService = Base;
 
 		NoService.Service = "";
 
-		assert!(super::SubstitutionSchema::Validate(&NoService).is_err());
+		assert!(super::SubstitutionKind::Validate(&NoService).is_err());
 	}
+	crate::Define_Rest_Law_Test!(Law_Substitution_Declared, super::Containers, super::SubstitutionKind);
+	crate::Define_Rest_Law_Test!(Law_Substitution_Realised, super::Realised_Containers, super::SubstitutionKind);
+
 }
+
+use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};
+

@@ -55,4 +55,4 @@ use Syntactic::{
 	},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
+use crate::Rewrite::Shapes::Program::Contract::Find::ContractFind as Find;

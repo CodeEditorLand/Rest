@@ -46,9 +46,9 @@ pub mod Watch;
 
 /// The bundler options.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct StageBundleRow {
 	/// The build mode.
-	pub Mode:Mode::Enum,
+	pub Mode:Mode::BundleModeEnum,
 
 	/// The directory bundled files are written to.
 	pub OutputDir:String,

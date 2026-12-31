@@ -15,7 +15,7 @@
 //!   covered by the other FactScanCache modules.
 
 use LibraryRest::Fact::{
-	Analysis::Mine::Hit::Struct as Hit,
+	Analysis::Mine::Hit::MineHitRow as Hit,
 	Scan::{Merge, Partial},
 };
 
@@ -61,7 +61,7 @@ pub fn Fn() {
 		Type:String::new(),
 	};
 
-	let mut First = Partial::Struct::default();
+	let mut First = Partial::ScanPartial::default();
 
 	First.Module = Declaring.clone();
 
@@ -79,7 +79,7 @@ pub fn Fn() {
 
 	First.Mined.push(Hit { Motif:String::from("sharedMotif"), Line:10 });
 
-	let mut Second = Partial::Struct::default();
+	let mut Second = Partial::ScanPartial::default();
 
 	Second.Module = String::from("vs/platform/terminal/common/second.ts");
 

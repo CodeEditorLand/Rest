@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Match::Matcher::ImplVisit: Visit for Struct
 
-impl<'a> Visit<'a> for Struct {
+impl<'a> Visit<'a> for MatchMatcher {
 	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
 		if let Expression::CallExpression(Call) = &It.expression {
 			match self.Find {
@@ -122,7 +122,7 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::{
-	Contract::Find::Enum as Find,
+	Contract::Find::ContractFind as Find,
 	Match::Matches_Declaration::Fn as Matches_Declaration,
 };
-use super::Struct;
+use super::MatchMatcher;

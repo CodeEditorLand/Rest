@@ -22,6 +22,6 @@ pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
 use std::sync::{Arc, Mutex};
 
 use super::{
-	super::Session::{Server::Struct as Server, State::Struct as State},
+	super::Session::{Server::SessionServer as Server, State::SessionStateRow as State},
 	Fn_Mounted,
 };

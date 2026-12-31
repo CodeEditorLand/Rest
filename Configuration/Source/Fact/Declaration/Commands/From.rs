@@ -61,4 +61,4 @@ pub fn With<'a, 'e>(
 use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::CommandsCollectorRow as Collector;

@@ -2,7 +2,7 @@
 
 /// Count the `.d.ts` files below a directory.
 pub(super) fn Fn(Root:&Path) -> usize {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 		Suffixes:&[".d.ts"],
 		Skip_Directories:&[],

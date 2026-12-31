@@ -37,7 +37,7 @@ pub struct Request {
 	pub ExtensionsRoot:std::path::PathBuf,
 
 	/// The pinned built-in extensions to stage, in product order.
-	pub Pins:Vec<super::Pin::Struct>,
+	pub Pins:Vec<super::Pin::BuiltinPin>,
 
 	/// The configured gallery `serviceUrl`, when one is available.
 	pub Gallery:Option<String>,
@@ -67,19 +67,19 @@ pub struct Outcome {
 ///
 /// Returns an error when the staging root cannot be created, or when
 /// `Require` mode is on and a pin cannot be verified and staged.
-pub async fn Fn(Paths:&crate::Layout::Struct) -> anyhow::Result<()> {
+pub async fn Fn(Paths:&crate::Layout::RestLayoutRow) -> anyhow::Result<()> {
 	let Mode = super::Mode::Fn::Fn();
 
-	if Mode == super::Mode::Enum::Enum::Off {
+	if Mode == super::Mode::Enum::BuiltinModeEnum::Off {
 		println!("builtin-extensions\tdisabled by LandBuiltinExtensionMode");
 
 		return Ok(());
 	}
 
-	let Require = Mode == super::Mode::Enum::Enum::Require;
+	let Require = Mode == super::Mode::Enum::BuiltinModeEnum::Require;
 
 	let Offline =
-		Mode == super::Mode::Enum::Enum::Cache || super::Mode::Offline::Fn();
+		Mode == super::Mode::Enum::BuiltinModeEnum::Cache || super::Mode::Offline::Fn();
 
 	let ProductPath =
 		std::path::Path::new(Paths.Dependency).join("product.json");
@@ -416,7 +416,7 @@ pub async fn Stage_With(Request:&Request) -> anyhow::Result<Outcome> {
 fn Stage_Archive(
 	Root:&std::path::Path,
 
-	Pin:&super::Pin::Struct,
+	Pin:&super::Pin::BuiltinPin,
 
 	Bytes:&[u8],
 ) -> Result<usize, String> {

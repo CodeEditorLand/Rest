@@ -60,5 +60,5 @@ use Syntactic::TypeScript::Oxc::CSS::{
 
 use crate::Rewrite::Shapes::Drag::{
 	Collect_Rule::Fn as Collect_Rule,
-	Selectors::Struct as Selectors,
+	Selectors::DragSelectors as Selectors,
 };

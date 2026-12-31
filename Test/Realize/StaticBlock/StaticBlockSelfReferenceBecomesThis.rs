@@ -5,7 +5,7 @@ pub fn Fn() {
 		"vs/workbench/services/thing/browser/thing.js",
 		"class A {\n    static {\n        A.start();\n    }\n}\n",
 	) {
-		Realize::Outcome::Enum::Realized(Each) => {
+		Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => {
 			assert!(Each.contains("this.start();"));
 
 			assert!(Each.contains(LibraryRest::StaticBlock::Marker::Const));

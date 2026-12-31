@@ -32,6 +32,6 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::Substitute::{
-	Infer::{Name::Fn as Name, Surface::Struct as Surface},
+	Infer::{Name::Fn as Name, Surface::InferSurface as Surface},
 	Type,
 };

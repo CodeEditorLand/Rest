@@ -9,7 +9,7 @@
 //!
 //! - Only a static identifier or static string-literal key is recognised.
 
-impl<'a> Struct<'a> {
+impl<'a> EventsCollectorRow<'a> {
 	/// The member name and its start offset when the key is static.
 	pub(super) fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
 		match Key {
@@ -30,4 +30,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey;
 
-use super::Struct;
+use super::EventsCollectorRow;

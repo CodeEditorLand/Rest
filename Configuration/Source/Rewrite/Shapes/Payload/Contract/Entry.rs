@@ -1,7 +1,8 @@
 //! # Rewrite::Shapes::Payload::Contract::Entry
 
 /// One payload Rest prepends to a workbench entry module.
-pub struct Struct {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContractEntryRow {
 	/// The payload name, as reported in refusals and diagnostics.
 	pub Name:&'static str,
 
@@ -24,4 +25,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum as Effect;

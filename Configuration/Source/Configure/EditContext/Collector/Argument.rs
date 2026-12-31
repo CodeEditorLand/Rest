@@ -62,4 +62,4 @@ use Syntactic::TypeScript::Oxc::{
 	GetSpan,
 };
 
-use super::{super::Edit::Struct as Edit, Struct as Collector};
+use super::{super::Edit::EditContextEdit as Edit, EditContextCollectorRow as Collector};

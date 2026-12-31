@@ -87,7 +87,7 @@ use Syntactic::TypeScript::{
 use crate::Schema::{
 	Fixture::Build::{
 		Ambient_Alias::Fn as Ambient_Alias,
-		Type_References::Struct as Type_References,
+		Type_References::BuildType_References as Type_References,
 	},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

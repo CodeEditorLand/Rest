@@ -9,7 +9,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Outcome,
-		Replace::Literal::Outcome::Enum::Absent(
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Absent(
 			Replace::Package::NodeModules::Fn()
 				.into_iter()
 				.map(|Each| Each.Find)

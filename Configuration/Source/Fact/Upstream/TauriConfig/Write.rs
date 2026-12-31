@@ -39,7 +39,7 @@ pub fn Fn(
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-		Store::Shard::Enum::Enum::Upstream,
+		Store::Shard::Enum::StoreShardEnum::Upstream,
 		|| Store::Upstream::TauriConfig::Write(Store_Path, &Typed),
 	)?;
 

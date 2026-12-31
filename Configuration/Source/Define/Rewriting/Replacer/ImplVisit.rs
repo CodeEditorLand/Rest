@@ -305,4 +305,4 @@ use Syntactic::TypeScript::{
 };
 
 use crate::Define::Rewriting::Edit::Fn as Edit;
-use super::Struct as Replacer;
+use super::RewritingReplacer as Replacer;

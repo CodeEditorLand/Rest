@@ -10,9 +10,9 @@
 /// `customEndpointTelemetry:publicLogError`; it is a no-op only when telemetry
 /// is disabled. `Substitute::Install` copies the upstream module beside the
 /// provider, places the provider and writes the re-export.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
-		Exports:vec![Type::ExportBinding::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
+		Exports:vec![Type::ExportBinding::TypeExportBinding {
 			Original:"TelemetryService".to_string(),
 
 			Replacement:"TelemetryService".to_string(),
@@ -31,7 +31,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"telemetryService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

@@ -3,7 +3,7 @@
 /// One parsed parameter of a shape method signature.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeParam_Signature {
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	pub Name:String,

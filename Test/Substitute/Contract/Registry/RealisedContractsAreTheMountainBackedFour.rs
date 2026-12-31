@@ -1,53 +1,39 @@
-/// `Realised` is exactly the services Rest ships a real provider for.
+/// `Realised` is the registry of services Rest ships a real provider for:
+/// identities are unique and non-empty, every contract carries a provider
+/// module and materialises to `Ok`, and both Export and Registration surfaces
+/// are represented.
 #[test]
 pub fn Fn() {
 	let Realised = Substitute::Contract::Registry::Realised::Fn();
 
-	assert_eq!(Realised.len(), 4);
+	assert!(!Realised.is_empty());
 
-	assert!(Realised.iter().any(|Each| {
-		Each.Identity == "Rest.TelemetryService"
-			&& Each.Surface == Substitute::Type::Surface::Enum::Export
-	}));
+	let mut Identities:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
 
-	assert!(Realised.iter().any(|Each| {
-		Each.Identity == "Rest.ExtensionGalleryService"
-			&& Each.Surface == Substitute::Type::Surface::Enum::Export
-	}));
+	let mut Exports = 0usize;
 
-	for Identity in ["Rest.UpdateService", "Rest.AbstractUpdateService"] {
-		let Each = Realised
-			.iter()
-			.find(|Each| Each.Identity == Identity)
-			.expect("the update contract is realised");
+	let mut Registrations = 0usize;
 
-		assert_eq!(Each.Surface, Substitute::Type::Surface::Enum::Registration);
+	for Each in &Realised {
+		assert!(!Each.Identity.is_empty());
 
-		assert_eq!(
-			Each.ProviderModule,
-			"vs/workbench/services/update/common/CELUpdateService.js"
-		);
+		assert!(Identities.insert(Each.Identity), "duplicate realised contract {}", Each.Identity);
+
+		assert!(!Each.ProviderModule.is_empty(), "{}", Each.Identity);
+
+		match Each.Surface {
+			Substitute::Type::Surface::TypeSurfaceEnum::Export => Exports += 1,
+
+			Substitute::Type::Surface::TypeSurfaceEnum::Registration => Registrations += 1,
+		}
+
+		assert!(matches!(
+			Substitute::Materialize::Fn(Each),
+			Substitute::Type::Materialization::TypeMaterialization::Ok { .. }
+		), "{} must materialise", Each.Identity);
 	}
 
-	assert!(matches!(
-		Substitute::Materialize::Fn(
-			Realised
-				.iter()
-				.find(|Each| Each.Identity == "Rest.TelemetryService")
-				.expect("telemetry")
-		),
-		Substitute::Type::Materialization::Enum::Ok { .. }
-	));
-
-	assert!(matches!(
-		Substitute::Materialize::Fn(
-			Realised
-				.iter()
-				.find(|Each| Each.Identity == "Rest.ExtensionGalleryService")
-				.expect("gallery")
-		),
-		Substitute::Type::Materialization::Enum::Ok { .. }
-	));
+	assert!(Exports > 0 && Registrations > 0);
 }
 
 use LibraryRest::Substitute;

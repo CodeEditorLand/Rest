@@ -104,7 +104,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		Context.Drag,
 	) {
 		match Effect {
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(
 				Each,
 			) => {
 				Current = std::borrow::Cow::Owned(Each);
@@ -112,11 +112,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Applied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied => {
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Satisfied => {
 				Satisfied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Refused(
 				Reason,
 			) => {
 				Refused.push(Reason);
@@ -131,7 +131,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		Context.SkipUI,
 	) {
 		match Effect {
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(
 				Each,
 			) => {
 				Current = std::borrow::Cow::Owned(Each);
@@ -139,11 +139,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 				Applied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied => {
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Satisfied => {
 				Satisfied = true;
 			},
 
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Refused(
 				Reason,
 			) => {
 				Refused.push(Reason);
@@ -156,7 +156,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Rewrite::Shapes::Webview::Apply::Apply::Fn(Module, &Current)
 		{
 			match Effect {
-				Rewrite::Shapes::Webview::Contract::Effect::Enum::Rewritten(
+				Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Rewritten(
 					Each,
 				) => {
 					Current = std::borrow::Cow::Owned(Each);
@@ -164,11 +164,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 					Applied = true;
 				},
 
-				Rewrite::Shapes::Webview::Contract::Effect::Enum::Satisfied => {
+				Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Satisfied => {
 					Satisfied = true;
 				},
 
-				Rewrite::Shapes::Webview::Contract::Effect::Enum::Refused(
+				Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Refused(
 					Reason,
 				) => {
 					Refused.push(Reason);
@@ -186,17 +186,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 			Rewrite::Shapes::Terminal::Apply::Fn(Module, &Current)
 		{
 			match Effect {
-				Rewrite::Shapes::Terminal::Effect::Enum::Rewritten(Each) => {
+				Rewrite::Shapes::Terminal::Effect::TerminalEffectEnum::Rewritten(Each) => {
 					Current = std::borrow::Cow::Owned(Each);
 
 					Applied = true;
 				},
 
-				Rewrite::Shapes::Terminal::Effect::Enum::Satisfied => {
+				Rewrite::Shapes::Terminal::Effect::TerminalEffectEnum::Satisfied => {
 					Satisfied = true;
 				},
 
-				Rewrite::Shapes::Terminal::Effect::Enum::Refused(Reason) => {
+				Rewrite::Shapes::Terminal::Effect::TerminalEffectEnum::Refused(Reason) => {
 					Refused.push(Reason);
 				},
 			}
@@ -204,13 +204,13 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		if Expose::Patch::Owns::Fn(Module) {
 			match Expose::Patch::Fn::Fn(&Current, Module) {
-				Expose::Patch::Outcome::Enum::Rewritten(Each) => {
+				Expose::Patch::Outcome::PatchOutcomeEnum::Rewritten(Each) => {
 					Current = std::borrow::Cow::Owned(Each);
 
 					Applied = true;
 				},
 
-				Expose::Patch::Outcome::Enum::Unchanged => {
+				Expose::Patch::Outcome::PatchOutcomeEnum::Unchanged => {
 					Satisfied = true;
 				},
 			}
@@ -278,32 +278,32 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 		&Replace::Package::NodeModules::Fn(),
 		Some(Replace::Package::NodeModulesMarker::Const),
 	) {
-		Replace::Literal::Outcome::Enum::Changed { Text: Each, .. } => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text: Each, .. } => {
 			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
 		},
 
-		Replace::Literal::Outcome::Enum::Unchanged => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Unchanged => {
 			Satisfied = true;
 		},
 
-		Replace::Literal::Outcome::Enum::Absent(_) => {},
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Absent(_) => {},
 	}
 
 	if Current.contains("static {") {
 		match StaticBlock::Fn::Fn(&Current) {
-			Ok(StaticBlock::Outcome::Enum::Rewritten(Each)) => {
+			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(Each)) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
 
-			Ok(StaticBlock::Outcome::Enum::AlreadyPresent) => {
+			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::AlreadyPresent) => {
 				Satisfied = true;
 			},
 
-			Ok(StaticBlock::Outcome::Enum::Absent) => {},
+			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::Absent) => {},
 
 			Err(Each) => {
 				Refused.push(Each.join("; "));
@@ -356,7 +356,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 use crate::{Configure, Define, Expose, Replace, Rewrite, StaticBlock, Strip};
 use super::{
-	Context::Struct as Context,
-	Outcome::Enum as Outcome,
+	Context::RealizeContextRow as Context,
+	Outcome::RealizeOutcomeEnum as Outcome,
 	State::Fn as State,
 };

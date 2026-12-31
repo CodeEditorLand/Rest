@@ -2,7 +2,7 @@
 
 /// What the builtin-scanner pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ResultReportRow {
 	/// The module whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

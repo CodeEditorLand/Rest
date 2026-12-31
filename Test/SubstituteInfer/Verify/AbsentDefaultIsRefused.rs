@@ -7,12 +7,12 @@ pub fn Fn() {
 			&Surface("export class SharedProcessService {}\n"),
 			&Surface("export class SharedProcessService {}\n"),
 		),
-		vec![Substitute::Infer::Gap::Struct {
+		vec![Substitute::Infer::Gap::InferGap {
 			Side:"Provider",
 
 			Name:"default".to_string(),
 
-			Resolution:Substitute::Infer::Resolution::Enum::Absent,
+			Resolution:Substitute::Infer::Resolution::InferResolution::Absent,
 		}]
 	);
 }

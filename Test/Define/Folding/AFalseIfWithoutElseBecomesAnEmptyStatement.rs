@@ -1,7 +1,7 @@
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 pub fn Fn() {
-	let Rules = [Define::Rule::Struct {
+	let Rules = [Define::Rule::DefineRuleRow {
 		Export:"isWeb".to_string(),
 
 		Global:String::new(),

@@ -3,4 +3,4 @@
 /// A UTF-16 code-unit position in one source text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-pub struct Struct(pub u32);
+pub struct CoordinateUTF16Offset(pub u32);

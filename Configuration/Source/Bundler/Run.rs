@@ -319,5 +319,5 @@ use rolldown::{
 use super::{
 	Cache,
 	Match_Pattern::Fn as Match_Pattern,
-	Options::Struct as Options,
+	Options::BundlerOptionsRow as Options,
 };

@@ -12,7 +12,7 @@
 /// `Force` is fixed at true: a placement that refuses to overwrite would
 /// leave the previous build's file in a tree the compile just rewrote.
 pub fn Fn(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Relative:&str,
 
@@ -33,4 +33,4 @@ pub fn Fn(
 	}
 }
 
-use crate::{Artifact::Model::Candidate::Struct as Candidate, Layout};
+use crate::{Artifact::Model::Candidate::ModelCandidateRow as Candidate, Layout};

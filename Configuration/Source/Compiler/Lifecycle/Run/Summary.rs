@@ -20,7 +20,7 @@
 pub mod Fn;
 
 /// The numbers one build reports.
-pub struct Struct {
+pub struct RunSummaryRow {
 	/// Files compiled without a diagnostic.
 	pub Count:usize,
 
@@ -28,7 +28,7 @@ pub struct Struct {
 	pub Failed:usize,
 
 	/// The compiler's own totals.
-	pub Totals:Metric::Struct,
+	pub Totals:Metric::CompilerMetric,
 
 	/// Time spent walking the roots.
 	pub Walked:std::time::Duration,

@@ -22,14 +22,14 @@ pub fn Fn() {
 				.find(|Each| Each.Identity == Identity)
 				.expect("the contract is in the registry"),
 		) {
-			Substitute::Type::Materialization::Enum::Ok {
+			Substitute::Type::Materialization::TypeMaterialization::Ok {
 				Specifier: Actual,
 				..
 			} => {
 				assert_eq!(Actual, Specifier, "{}", Identity);
 			},
 
-			Substitute::Type::Materialization::Enum::Refused { Reason } => {
+			Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
 				panic!("{} must materialise: {}", Identity, Reason);
 			},
 		}

@@ -45,19 +45,19 @@ pub fn Fn(Text:&str) -> Outcome {
 	let Rules = [Rule { Find:Find.to_string(), With:With.to_string() }];
 
 	match crate::Replace::Literal::Fn::Fn(Text, &Rules, Some(Marker)) {
-		crate::Replace::Literal::Outcome::Enum::Changed {
+		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Changed {
 			Text: Each, ..
 		} => Outcome::Rewritten(Each),
 
-		crate::Replace::Literal::Outcome::Enum::Unchanged => {
+		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Unchanged => {
 			Outcome::AlreadyPresent
 		},
 
-		crate::Replace::Literal::Outcome::Enum::Absent(_) => Outcome::Absent,
+		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Absent(_) => Outcome::Absent,
 	}
 }
 
 use crate::{
-	Replace::Literal::Rule::Struct as Rule,
-	Rewrite::Contract::Outcome::Enum as Outcome,
+	Replace::Literal::Rule::LiteralRuleRow as Rule,
+	Rewrite::Contract::Outcome::ContractOutcomeEnumType as Outcome,
 };

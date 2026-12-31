@@ -11,7 +11,7 @@ pub fn Fn(Placement:&Placement) -> String {
 }
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
-	Placement::Struct as Placement,
+	Outcome::ContractOutcomeEnumType as Outcome,
+	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };

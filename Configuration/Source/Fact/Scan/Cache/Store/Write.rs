@@ -26,7 +26,7 @@
 pub fn Fn(
 	Session:&super::Session,
 
-	Record:&super::super::Record::Struct,
+	Record:&super::super::Record::CacheRecordRow,
 ) -> Result<bool, String> {
 	let Payload = super::super::Record::Codec::Encode(&Record.Data)?;
 

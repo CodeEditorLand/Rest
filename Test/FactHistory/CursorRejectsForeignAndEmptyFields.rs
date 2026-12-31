@@ -60,4 +60,4 @@ pub fn Fn() {
 	assert!(Empty_Rev.Validate().is_err(), "an empty Rev is refused");
 }
 
-use LibraryRest::Fact::Scan::History::Contract::Cursor::Struct as Cursor;
+use LibraryRest::Fact::Scan::History::Contract::Cursor::ContractCursor as Cursor;

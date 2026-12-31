@@ -3,7 +3,7 @@
 /// One method, either on an interface or on the `languages` namespace.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeMethod {
 	/// Exact method name (`registerCodeActionsProvider`, ...).
 	pub Name:String,
 
@@ -78,4 +78,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Shape::Method_Param::Struct as Method_Param;
+use crate::Schema::Shape::Method_Param::ShapeMethod_Param as Method_Param;

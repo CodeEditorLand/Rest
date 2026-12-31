@@ -126,4 +126,4 @@ mod Tests {
 }
 use std::path::Path;
 
-use super::{NeedsCopy, Step::Enum as Step};
+use super::{NeedsCopy, Step::CopyStepEnum as Step};

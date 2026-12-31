@@ -12,9 +12,9 @@
 //! - `SourceMapName` is never derived here; an empty name means the generator
 //!   derives the map path from the output file name.
 
-impl Struct {
+impl StageGenerateRowType {
 	/// Derive the generator options from the compiler options.
-	pub fn Fn(Config:&Compiler::Struct) -> Self {
+	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
 			Comments:Config.Comments,
 
@@ -30,4 +30,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-use super::Struct;
+use super::StageGenerateRowType;

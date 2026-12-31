@@ -77,7 +77,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 									self.Text, It, Index,
 								);
 
-								self.Out.push(Hit::Struct {
+								self.Out.push(Hit::MatchHit {
 									Call_Line:self.Lines.Line(It.span.start),
 									ID,
 									Interface,
@@ -133,7 +133,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 													continue;
 												}
 
-												self.Out.push(Hit::Struct {
+												self.Out.push(Hit::MatchHit {
 													Call_Line:Site.Line,
 													ID:ID.clone(),
 													Interface:Interface.clone(),
@@ -261,7 +261,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 											_ => String::new(),
 										};
 
-										self.Out.push(Hit::Struct {
+										self.Out.push(Hit::MatchHit {
 											Call_Line:self
 												.Lines
 												.Line(It.span.start),
@@ -314,5 +314,5 @@ use Syntactic::TypeScript::{
 
 use super::{
 	super::{Callee, Extract, Hit, Target},
-	Struct as Collector,
+	MatchCollectorRow as Collector,
 };

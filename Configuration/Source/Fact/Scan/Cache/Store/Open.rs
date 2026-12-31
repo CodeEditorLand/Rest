@@ -25,7 +25,7 @@
 
 /// Open the scan's sharded cache session, or `None` when the cache is off.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Option<super::Session>, String> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(None);

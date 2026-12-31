@@ -3,7 +3,7 @@
 pub fn Fn() {
 	let Text =
 		match Rewrite::Resource::Worker::Fn("const W = new URL(\"../../../api/worker/extensionHostWorkerMain.ts?esm\", import.meta.url);\n", "/Volumes/Land/Element/Rest/Target/Microsoft/VSCode.staging/out/vs/workbench/services/extensions/browser/webWorkerExtensionHost.js").expect("the module parses") {
-			Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
+			Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
 			Other => {
 				Compositional::Panicked!("expected a rewrite, got {:?}", Other);

@@ -41,13 +41,13 @@ pub(super) const Mountain_Dts_Path:&str =
 pub(super) fn Publish(
 	Store_Path:&Path,
 
-	Model:&crate::Schema::Shape::Model::Struct,
+	Model:&crate::Schema::Shape::Model::ShapeModelRow,
 
-	Protocol:&crate::Schema::Protocol::Struct,
+	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
 
-	Inventory:&crate::Schema::Inventory::Protocol::Struct,
+	Inventory:&crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Dts:&crate::Schema::Inventory::Dts::Struct,
+	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
 
 	API:&[Store::Inventory::Surface::Type],
 
@@ -57,7 +57,7 @@ pub(super) fn Publish(
 ) -> Result<usize, String> {
 	Store::Shard::Publish::Fn(
 		Store_Path,
-		Store::Shard::Enum::Enum::Upstream,
+		Store::Shard::Enum::StoreShardEnum::Upstream,
 		|| Publish_Rows(Store_Path, Model, Protocol, Inventory, Dts, API, Types, Proxies),
 	)
 }
@@ -66,13 +66,13 @@ pub(super) fn Publish(
 fn Publish_Rows(
 	Store_Path:&Path,
 
-	Model:&crate::Schema::Shape::Model::Struct,
+	Model:&crate::Schema::Shape::Model::ShapeModelRow,
 
-	Protocol:&crate::Schema::Protocol::Struct,
+	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
 
-	Inventory:&crate::Schema::Inventory::Protocol::Struct,
+	Inventory:&crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Dts:&crate::Schema::Inventory::Dts::Struct,
+	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
 
 	API:&[Store::Inventory::Surface::Type],
 
@@ -327,7 +327,7 @@ fn Publish_Rows(
 		Store::Upstream::VSCodeSchemaMethod::Type,
 	> = BBTreeMap::new();
 
-	let mut Push_Method = |Method:&crate::Schema::Shape::Method::Struct,
+	let mut Push_Method = |Method:&crate::Schema::Shape::Method::ShapeMethod,
 
 	                       Schema_Methods:&mut BBTreeMap<
 		String,
@@ -719,7 +719,7 @@ fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
 pub(super) fn Emit_Mountain(
 	API:&[Store::Upstream::VSCodeAPI::Type],
 
-	Dts:&crate::Schema::Inventory::Dts::Struct,
+	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
 ) -> Result<(), String> {
 	let mut Sorted:Vec<&Store::Upstream::VSCodeAPI::Type> =
 		API.iter().collect();

@@ -36,12 +36,12 @@ pub mod Output;
 pub mod Stage;
 
 /// The OXC compiler: options, totals, and the compile run.
-pub struct Struct {
+pub struct RestCompiler {
 	/// The typed options every file is compiled under.
-	pub Config:Configuration::Request::Compiler::Struct,
+	pub Config:Configuration::Request::Compiler::RequestCompilerRow,
 
 	/// The running totals a build reports.
-	pub Metric:Arc<Mutex<Metric::Struct>>,
+	pub Metric:Arc<Mutex<Metric::CompilerMetric>>,
 
 	/// Monotonic clock for per-file phase timing.
 	pub Clock:Arc<dyn Hosted::Time::Clock>,

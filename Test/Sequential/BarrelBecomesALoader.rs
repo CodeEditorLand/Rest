@@ -4,7 +4,7 @@
 pub fn Fn() {
 	let Text =
 		match Sequential::Fn::Fn(Barrel, false).expect("the module parses") {
-			Sequential::Outcome::Enum::Rewritten(Each) => Each,
+			Sequential::Outcome::SequentialOutcomeEnum::Rewritten(Each) => Each,
 
 			Other => {
 				panic!("expected a rewrite, got {:?}", Other);

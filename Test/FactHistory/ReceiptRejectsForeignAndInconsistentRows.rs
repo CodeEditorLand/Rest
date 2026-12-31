@@ -89,4 +89,4 @@ pub fn Fn() {
 	assert!(Empty_Digest.Validate().is_err(), "an empty Digest is refused");
 }
 
-use LibraryRest::Fact::Scan::History::Contract::Receipt::Struct as Receipt;
+use LibraryRest::Fact::Scan::History::Contract::Receipt::ContractReceipt as Receipt;

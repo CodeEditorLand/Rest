@@ -7,7 +7,7 @@ pub fn Fn() {
 		"\t\treturn this._hasFocus;\n",
 		"\t}\n",
 	)) {
-		Rewrite::Contract::Outcome::Enum::AlreadyPresent => {},
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent => {},
 
 		Other => {
 			Compositional::Panicked!(

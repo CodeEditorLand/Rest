@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Helper_Fn("vs/editor/common/module.js", "import './a.css';\n"),
-		Realize::Outcome::Enum::Realized(
+		Realize::Outcome::RealizeOutcomeEnum::Realized(
 			"window._LOAD_CSS_WORKER?.(new \
 			 URL(\"./a.css\", import.meta.url).pathname);\n"
 				.to_string()

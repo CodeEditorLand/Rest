@@ -7,8 +7,8 @@ use crate::{Compiler, Configuration};
 fn failed_compile_increments_error_total_and_success_does_not() {
 	let Directory = tempfile::tempdir().expect("temp dir");
 
-	let Compiler = Compiler::Struct::Fn(
-		Configuration::Request::Compiler::Struct::default(),
+	let Compiler = Compiler::RestCompiler::Fn(
+		Configuration::Request::Compiler::RequestCompilerRow::default(),
 	);
 
 	let Output = Directory.path().join("out.js");

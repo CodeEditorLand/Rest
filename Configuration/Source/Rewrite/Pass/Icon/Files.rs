@@ -102,4 +102,4 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 use std::path::{Path, PathBuf};
 
-use crate::Rewrite::Pass::Icon::Report::Struct as Report;
+use crate::Rewrite::Pass::Icon::Report::IconReportRow as Report;

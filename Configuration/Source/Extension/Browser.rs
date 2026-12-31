@@ -385,7 +385,7 @@ pub(super) async fn Bundle_With(
 
 	let _ = std::fs::remove_file(&Temp);
 
-	let Options = crate::Bundler::Options::Struct {
+	let Options = crate::Bundler::Options::BundlerOptionsRow {
 		CWD:Some(Directory.to_path_buf()),
 
 		Entries:vec![Module.to_path_buf()],
@@ -450,7 +450,7 @@ pub(super) async fn Bundle_With(
 	};
 
 	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		move || crate::Bundler::Run::Fn(Options),
 	)
 	.await;
@@ -732,7 +732,7 @@ fn Inlined_Javascript_Libs(
 			.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?,
 	));
 
-	let mut Code = Hosted::Text::Builder::Struct::New();
+	let mut Code = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Code.Line("const libs = {};");
 

@@ -8,7 +8,7 @@ pub fn Fn(Node:&Node, Key:&str) -> String {
 }
 
 use Composite::Structure::Atlas::{
-	Atlas::Struct as Atlas,
-	Node::Struct as Node,
+	Atlas::AtlasAtlas as Atlas,
+	Node::AtlasNode as Node,
 };
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};

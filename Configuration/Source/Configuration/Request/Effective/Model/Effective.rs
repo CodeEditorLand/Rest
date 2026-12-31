@@ -11,12 +11,12 @@
 
 /// One effective setting and its provenance.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ModelEffective {
 	/// The value in force.
 	pub Value:String,
 
 	/// Where that value came from.
-	pub Origin:Origin::Enum,
+	pub Origin:Origin::ModelOriginEnum,
 
 	/// The upstream value, when the product overrode it.
 	pub Declared:Option<String>,

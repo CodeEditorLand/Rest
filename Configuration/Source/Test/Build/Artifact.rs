@@ -169,7 +169,7 @@ pub struct Assembled {
 
 	pub Config_JSON:serde_json::Value,
 
-	pub Test_Config:Configuration::Request::Compiler::Struct,
+	pub Test_Config:Configuration::Request::Compiler::RequestCompilerRow,
 }
 
 /// What writing the artifact and certificate produced.
@@ -200,9 +200,9 @@ pub fn Assemble(
 
 	Compiled:&super::Compile::Report,
 
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 
-	Defines:&[Define::Rule::Struct],
+	Defines:&[Define::Rule::DefineRuleRow],
 
 	Extensions:&super::Extension::Report,
 ) -> anyhow::Result<Assembled> {
@@ -1512,7 +1512,7 @@ pub fn Verify_Freshness(
 }
 
 /// Content digest of the active fold rules applied to test modules.
-fn Defines_Digest(Defines:&[Define::Rule::Struct]) -> String {
+fn Defines_Digest(Defines:&[Define::Rule::DefineRuleRow]) -> String {
 	let mut Material = String::from("land-test-defines/1\n");
 
 	for Each in Defines {

@@ -77,6 +77,6 @@ pub mod Remove;
 pub mod Write;
 
 /// The one held sharded session of a scan's cache databases.
-pub type Session = ::Store::Cache::FactScan::Shard::Session::Struct;
+pub type Session = ::Store::Cache::FactScan::Shard::Session::ShardSessionRow;
 
 pub use ::Store::Cache::FactScan::Shard::Clear;

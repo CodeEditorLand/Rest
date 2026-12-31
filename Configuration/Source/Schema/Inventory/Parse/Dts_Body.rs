@@ -69,7 +69,7 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::{
 	Collect::Key_Name::Fn as Key_Name,
 	Inventory::{
-		Dts::Struct as Dts,
+		Dts::InventoryDts as Dts,
 		Parse::Namespace_Members::Fn as Namespace_Members,
 	},
 };

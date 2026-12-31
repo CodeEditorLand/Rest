@@ -40,8 +40,8 @@ pub fn Fn() {
 
 use bbtree::unsync::BBTreeSet;
 use Composite::Structure::Atlas::{
-	Atlas::Struct as Atlas,
-	Node::Struct as Node,
+	Atlas::AtlasAtlas as Atlas,
+	Node::AtlasNode as Node,
 };
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};
 

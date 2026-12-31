@@ -26,14 +26,14 @@
 /// Returns a diagnostic with `Read: true` when the file cannot be read, or
 /// `Read: false` when compilation fails.
 pub fn Fn(
-	Compiler:&Compiler::Struct,
+	Compiler:&Compiler::RestCompiler,
 
 	File:&str,
 
 	Root:&str,
 
 	Output:&str,
-) -> Result<(), Diagnostic::Struct> {
+) -> Result<(), Diagnostic::RunDiagnostic> {
 	let Path = Path::new(File);
 
 	// A watched rebuild names one file as its root, and stripping that
@@ -60,7 +60,7 @@ pub fn Fn(
 	let Destination = Path::new(Output).join(Relative).with_extension("js");
 
 	let Source = R!(Take_Ok(Hosted::Scan::File::Text(Path), Text, Cause, {
-		return Err(Diagnostic::Struct {
+		return Err(Diagnostic::RunDiagnostic {
 			File:File.to_string(),
 
 			Cause:Cause.to_string(),
@@ -86,7 +86,7 @@ pub fn Fn(
 		Compiler.CompileRebased(File, Source.to_string(), &Destination, &Rebase);
 
 	Compiled.map(|_| ()).map_err(|Cause| {
-		Diagnostic::Struct {
+		Diagnostic::RunDiagnostic {
 			Cause:Cause.to_string(),
 
 			File:File.to_string(),

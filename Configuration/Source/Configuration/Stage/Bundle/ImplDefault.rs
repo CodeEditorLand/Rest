@@ -10,7 +10,7 @@
 //!
 //! - It is the standalone default; the builder applies it verbatim.
 
-impl Default for Struct {
+impl Default for StageBundleRow {
 	fn default() -> Self {
 		Self {
 			Declarations:false,
@@ -33,7 +33,7 @@ impl Default for Struct {
 
 			Minify:false,
 
-			Mode:Mode::Enum::SingleFile,
+			Mode:Mode::BundleModeEnum::SingleFile,
 
 			OutputDir:"out".to_string(),
 
@@ -55,4 +55,4 @@ impl Default for Struct {
 }
 
 use crate::Bundle::Mode;
-use super::Struct;
+use super::StageBundleRow;

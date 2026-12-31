@@ -44,8 +44,8 @@ pub fn Fn(
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
-) -> Partial::Struct {
-	let mut Out = Partial::Struct::default();
+) -> Partial::ScanPartial {
+	let mut Out = Partial::ScanPartial::default();
 
 	Out.Module = Relative.to_string();
 

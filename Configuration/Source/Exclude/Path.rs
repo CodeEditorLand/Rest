@@ -38,8 +38,8 @@ pub fn Fn(Module:&str) -> Vec<Exclusion> {
 }
 
 use super::{
-	Exclusion::Struct as Exclusion,
+	Exclusion::ExcludeExclusion as Exclusion,
 	Family,
-	Kind::Enum as Kind,
+	Kind::ExcludeKindEnum as Kind,
 	Pattern,
 };

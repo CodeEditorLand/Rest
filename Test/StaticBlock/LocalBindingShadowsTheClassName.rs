@@ -11,9 +11,9 @@ pub fn Fn() {
 	))
 	.expect("the module parses")
 	{
-		StaticBlock::Outcome::Enum::Absent => {},
+		StaticBlock::Outcome::StaticBlockOutcomeEnum::Absent => {},
 
-		StaticBlock::Outcome::Enum::Rewritten(Each) => {
+		StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(Each) => {
 			panic!("the shadowed reference must not become `this`: {}", Each);
 		},
 

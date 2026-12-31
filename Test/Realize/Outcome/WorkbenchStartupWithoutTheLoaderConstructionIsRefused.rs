@@ -6,7 +6,7 @@ pub fn Fn() {
 		"vs/code/electron-browser/workbench/workbench.js",
 		"const a = 1;\n",
 	) {
-		Realize::Outcome::Enum::Refused(Reason) => {
+		Realize::Outcome::RealizeOutcomeEnum::Refused(Reason) => {
 			assert!(Reason.contains("base URL"), "{}", Reason);
 		},
 

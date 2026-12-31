@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::{
-	Bundle::{Builder::Struct as Builder, Mode},
+	Bundle::{Builder::BundleBuilder as Builder, Mode},
 	Configuration,
 };
 
@@ -13,9 +13,9 @@ fn Config(
 	TreeShaking:bool,
 
 	SourceMap:bool,
-) -> Configuration::Stage::Bundle::Struct {
-	Configuration::Stage::Bundle::Struct {
-		Mode:Mode::Enum::Bundle,
+) -> Configuration::Stage::Bundle::StageBundleRow {
+	Configuration::Stage::Bundle::StageBundleRow {
+		Mode:Mode::BundleModeEnum::Bundle,
 
 		OutputDir:Directory.join("out").to_string_lossy().to_string(),
 

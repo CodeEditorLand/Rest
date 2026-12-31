@@ -21,7 +21,7 @@ pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 		SourceType::ts(),
 	);
 
-	let mut Collector = Keys::Struct { Entries:BBTreeMap::new() };
+	let mut Collector = Keys::VisitKeys { Entries:BBTreeMap::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 

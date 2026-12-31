@@ -6,7 +6,7 @@ pub fn Fn() {
 			"vs/base/common/network.js",
 			"const nodeModulesPath = 'vs/../../node_modules';\n",
 		),
-		Realize::Outcome::Enum::Realized(format!(
+		Realize::Outcome::RealizeOutcomeEnum::Realized(format!(
 			"{}\nconst nodeModulesPath = 'vs/../node_modules';\n",
 			LibraryRest::Replace::Package::NodeModulesMarker::Const
 		))

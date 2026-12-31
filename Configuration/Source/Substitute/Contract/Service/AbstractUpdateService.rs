@@ -7,8 +7,8 @@
 /// `vs/platform/update/common/abstractUpdateService.js`; that module is not in
 /// the pinned tree. The real browser registration surface is
 /// `vs/workbench/services/update/browser/updateService.js`.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:Vec::new(),
 
 		Identity:"Rest.AbstractUpdateService".to_string(),
@@ -25,7 +25,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"updateService",
 
-		Surface:Type::Surface::Enum::Registration,
+		Surface:Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

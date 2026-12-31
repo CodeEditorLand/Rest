@@ -52,4 +52,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::Wanted, Struct as Collector};
+use super::{super::Wanted, StateFamiliesCollectorRow as Collector};

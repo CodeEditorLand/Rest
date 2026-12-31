@@ -15,7 +15,7 @@
 
 /// Collect the declared proxy identifiers from the parsed protocol model.
 pub fn Fn(
-	Protocol:&crate::Schema::Protocol::Struct,
+	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
 ) -> Vec<Store::Contract::Proxy::Type> {
 	Protocol
 		.Channels

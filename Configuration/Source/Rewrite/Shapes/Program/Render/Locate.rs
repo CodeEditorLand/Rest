@@ -46,6 +46,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::{
-	Contract::Find::Enum as Find,
-	Match::Matcher::Struct as Matcher,
+	Contract::Find::ContractFind as Find,
+	Match::Matcher::MatchMatcher as Matcher,
 };

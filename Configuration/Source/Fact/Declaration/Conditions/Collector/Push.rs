@@ -10,7 +10,7 @@
 //!
 //! - The line is counted from the text; `Module` and `Side` stay empty.
 
-impl<'a> Struct<'a> {
+impl<'a> ConditionsCollectorRow<'a> {
 	/// Record one condition row at the 1-based line of `Start`.
 	pub(super) fn Push(&mut self, Kind:&str, Start:u32) {
 		let At = (Start as usize).min(self.Text.len());
@@ -37,4 +37,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::Struct;
+use super::ConditionsCollectorRow;

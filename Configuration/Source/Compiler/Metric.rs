@@ -17,7 +17,7 @@
 
 /// The running totals one build reports.
 #[derive(Debug, Default)]
-pub struct Struct {
+pub struct CompilerMetric {
 	/// Files compiled.
 	pub Count:usize,
 

@@ -7,7 +7,7 @@
 pub fn Fn() {
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
-	let Active:Vec<LibraryRest::Disable::Selection::Struct> = Witness
+	let Active:Vec<LibraryRest::Disable::Selection::DisableSelectionRow> = Witness
 		.iter()
 		.filter(|Each| !LibraryRest::Disable::Retained::Fn(Each))
 		.cloned()
@@ -29,7 +29,7 @@ pub fn Fn() {
 			&Module,
 			"export function register() {}\n"
 		),
-		LibraryRest::Disable::Outcome::Enum::NotOwned,
+		LibraryRest::Disable::Outcome::DisableOutcomeEnum::NotOwned,
 		"the upstream update contribution must not be blanked"
 	);
 
@@ -68,7 +68,7 @@ pub fn Fn() {
 			&Active,
 			"Target/Static/Application/vs/workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
 			"export function register() {}\n"
-		) == LibraryRest::Disable::Outcome::Enum::Disabled(
+		) == LibraryRest::Disable::Outcome::DisableOutcomeEnum::Disabled(
 			LibraryRest::Disable::Body::Const.to_string()
 		),
 		"ProcessExplorer stays disabled in the Tauri product"

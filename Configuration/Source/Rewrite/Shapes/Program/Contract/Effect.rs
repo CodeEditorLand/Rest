@@ -2,7 +2,7 @@
 
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ContractEffectEnum {
 	/// The programs were placed; the module's new text.
 	Rewritten(String),
 

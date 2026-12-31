@@ -75,5 +75,5 @@ use Syntactic::TypeScript::{
 
 use crate::Schema::{
 	Fixture::Build::Type_Argument::Fn as Type_Argument,
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

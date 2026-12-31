@@ -24,7 +24,7 @@ pub fn Fn(
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
 	let mut Out:Vec<Common::LifecyclePhase::Row::Row> = Vec::new();
 
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
+	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
 
 	for Member in &Decl.body.members {
 		let Name = match &Member.id {

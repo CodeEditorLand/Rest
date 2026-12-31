@@ -72,7 +72,7 @@ pub fn Fn(
 
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End:End as usize,
 
 			Expected:Text[Start as usize..End as usize].to_string(),
@@ -96,4 +96,4 @@ use Syntactic::{
 	},
 };
 
-use super::Finder::Struct as Finder;
+use super::Finder::TerminalFinderRow as Finder;

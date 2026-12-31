@@ -2,7 +2,7 @@
 
 /// Builds one `languages` object method from a structured `Method`.
 pub(crate) fn Fn<'a>(
-	Method:&crate::Schema::Shape::Method::Struct,
+	Method:&crate::Schema::Shape::Method::ShapeMethod,
 
 	Allocator:&'a Allocator,
 ) -> Result<ObjectPropertyKind<'a>, String> {
@@ -163,4 +163,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Schema::Shape::Model::Struct as Model;
+use crate::Schema::Shape::Model::ShapeModelRow as Model;

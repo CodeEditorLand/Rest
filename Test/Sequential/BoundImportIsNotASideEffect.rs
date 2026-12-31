@@ -7,7 +7,7 @@ pub fn Fn() {
 	)
 	.expect("the module parses")
 	{
-		Sequential::Outcome::Enum::Rewritten(Each) => {
+		Sequential::Outcome::SequentialOutcomeEnum::Rewritten(Each) => {
 			assert!(Each.contains("const _Imports = [\"./b.js\"];"));
 
 			assert!(Each.contains("await import(_Imports[_i])"));

@@ -14,7 +14,7 @@ pub mod Argument;
 pub mod ImplVisit;
 
 /// Collects the default argument of the named option registration.
-pub(super) struct Struct<'a> {
+pub(super) struct EditContextCollectorRow<'a> {
 	pub(super) Text:&'a str,
 
 	pub(super) Property:&'a str,
@@ -22,4 +22,4 @@ pub(super) struct Struct<'a> {
 	pub(super) Found:Vec<Edit>,
 }
 
-use super::Edit::Struct as Edit;
+use super::Edit::EditContextEdit as Edit;

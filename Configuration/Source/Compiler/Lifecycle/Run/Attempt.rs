@@ -37,13 +37,13 @@
 /// # Panics
 ///
 /// Panics when the compiler's metric mutex is poisoned.
-pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
-	Options:Configuration::Request::Compile::Struct,
+pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
+	Options:Configuration::Request::Compile::RequestCompileRow,
 
 	Parallel:bool,
 
 	Report:Report,
-) -> Result<(), Failure::Enum> {
+) -> Result<(), Failure::RunFailure> {
 	With_Clock(
 		Options,
 		Parallel,
@@ -63,15 +63,15 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 /// # Panics
 ///
 /// Panics when the compiler's metric mutex is poisoned.
-pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
-	Options:Configuration::Request::Compile::Struct,
+pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
+	Options:Configuration::Request::Compile::RequestCompileRow,
 
 	Parallel:bool,
 
 	Clock:Arc<dyn Hosted::Time::Clock>,
 
 	mut Report:Report,
-) -> Result<(), Failure::Enum> {
+) -> Result<(), Failure::RunFailure> {
 	let _ = tracing_subscriber::fmt::try_init();
 
 	#[cfg(feature = "Console")]
@@ -86,12 +86,12 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
 	if Roots.is_empty() {
-		return Err(Failure::Enum::Pipeline(anyhow::anyhow!(
+		return Err(Failure::RunFailure::Pipeline(anyhow::anyhow!(
 			"No compilation root was selected."
 		)));
 	}
 
-	let Compiler = Arc::new(Compiler::Struct::With_Clock(
+	let Compiler = Arc::new(Compiler::RestCompiler::With_Clock(
 		Options.Config.clone(),
 		Arc::clone(&Clock),
 	));
@@ -140,7 +140,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 
 	let Finished = Clock.Uptime();
 
-	Summary::Fn::Fn(&Summary::Struct {
+	Summary::Fn::Fn(&Summary::RunSummaryRow {
 		Compiled:Finished.saturating_sub(CompileStarted),
 
 		Count,
@@ -158,13 +158,13 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 		Telemetry_Start,
 
 		Totals:{
-			let Eliminated:Metric::Struct = {
+			let Eliminated:Metric::CompilerMetric = {
 				let Outlook = Compiler
 					.Metric
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
-				Metric::Struct {
+				Metric::CompilerMetric {
 					Count:Outlook.Count,
 
 					Elapsed:Outlook.Elapsed,
@@ -184,7 +184,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::Struct) + Send>(
 	match Failed.is_empty() {
 		true => Ok(()),
 
-		false => Err(Failure::Enum::Diagnostic(Failed)),
+		false => Err(Failure::RunFailure::Diagnostic(Failed)),
 	}
 }
 

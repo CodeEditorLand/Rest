@@ -84,7 +84,7 @@ fn Lifecycle_Row(Name:&str, Value:u32) -> Store::Upstream::LifecyclePhase::Type 
 fn Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root.join("stage-cache"),
-		Hosted::Cache::Policy::Struct::Persistent(),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent(),
 	)
 }
 
@@ -101,7 +101,7 @@ fn Lifecycle_Input(Root:&Path) -> PathBuf {
 fn Prune_Manager(Root:&Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root.join("stage-cache"),
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
 			Hosted::Cache::Limits {
 				Temp_Grace:std::time::Duration::ZERO,
 				..Default::default()
@@ -2118,7 +2118,7 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 
 	let Metrics_Before = Hosted::Cache::Metrics::Shared().Snapshot();
 
-	let Config = Hosted::FactScan::Configuration::Struct {
+	let Config = Hosted::FactScan::Configuration::FactScanConfigurationRow {
 		Enabled:true,
 
 		Directory:Root.join("fact-cache"),
@@ -2178,7 +2178,7 @@ fn SidePass_Cache_Unaffected_By_Sharded_FactCache_Migration_And_Compaction() {
 
 	let _ = LibraryRest::Fact::Scan::Cache::Store::Compact::One(
 		&Config,
-		Store::Cache::FactScan::Shard::Enum::Base,
+		Store::Cache::FactScan::Shard::FactScanShard::Base,
 	)
 	.expect("compact fact cache");
 
@@ -2933,7 +2933,7 @@ use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
-use Store::Foundation::Family::Snapshot::Type as Snapshot;
+use Store::Foundation::Family::Snapshot::FamilySnapshotType as Snapshot;
 
-use Store::Shard::Enum::Enum as Shard;
+use Store::Shard::Enum::StoreShardEnum as Shard;
 

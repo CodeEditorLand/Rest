@@ -8,9 +8,9 @@
 /// serves the MessagePort itself, so the upstream module works unmodified.
 /// Rest ships no `CELSharedProcessService.js`, so `Substitute::Install` does
 /// not apply this contract.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
-		Exports:vec![Type::ExportBinding::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
+		Exports:vec![Type::ExportBinding::TypeExportBinding {
 			Original:"SharedProcessService".to_string(),
 
 			Replacement:"SharedProcessService".to_string(),
@@ -30,7 +30,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"sharedProcessService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

@@ -4,11 +4,11 @@
 pub fn Fn() {
 	for Each in Witness() {
 		match Each.Subject {
-			Disable::Subject::Enum::Capability(Name) => {
+			Disable::Subject::DisableSubjectEnum::Capability(Name) => {
 				assert!(!Name.is_empty());
 			},
 
-			Disable::Subject::Enum::Contribution(Name) => {
+			Disable::Subject::DisableSubjectEnum::Contribution(Name) => {
 				assert!(!Name.is_empty());
 			},
 		}

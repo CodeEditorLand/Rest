@@ -2,7 +2,7 @@
 
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Enum {
+pub enum InferResolution {
 	/// The module exports the name.
 	Present,
 

@@ -74,7 +74,7 @@ use regex::Regex;
 use crate::Rewrite::Shapes::Webview::{
 	Apply::Apply::Fn as Apply,
 	Contract::{
-		Effect::Enum as Effect,
+		Effect::ContractEffectEnumType as Effect,
 		Marker_Blob::Const as Marker_Blob,
 		Marker_Csp::Const as Marker_Csp,
 		Marker_Sandbox::Const as Marker_Sandbox,

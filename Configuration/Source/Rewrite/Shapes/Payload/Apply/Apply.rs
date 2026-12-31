@@ -20,7 +20,7 @@ pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 		return None;
 	}
 
-	let mut Prefix = Hosted::Text::Builder::Struct::New();
+	let mut Prefix = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Entry in &Matching {
 		if Text.contains(Entry.Marker) {
@@ -50,8 +50,8 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::Entry::Struct as Entry,
+		Contract::Entry::ContractEntryRow as Entry,
 		Live::{Entries::Fn as Entries, Targets::Fn as Targets},
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

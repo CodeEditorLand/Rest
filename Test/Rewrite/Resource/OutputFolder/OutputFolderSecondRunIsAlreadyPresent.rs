@@ -6,7 +6,7 @@ pub fn Fn() {
 			&(match Rewrite::Resource::OutputFolder::Fn(
 				".then(() => undefined);\n"
 			) {
-				Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
+				Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
 				Other => {
 					Compositional::Panicked!(
@@ -16,7 +16,7 @@ pub fn Fn() {
 				},
 			})
 		),
-		Rewrite::Contract::Outcome::Enum::AlreadyPresent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent
 	);
 }
 

@@ -1,7 +1,7 @@
 //! # Expose::Patch::Anchors: finds the three anchors in one module
 
 /// Finds the three anchors in one module.
-pub(super) struct Struct {
+pub(super) struct PatchAnchors {
 	/// Whether the module is `desktop.main.js`.
 	pub(super) Desktop:bool,
 

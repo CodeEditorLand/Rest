@@ -6,7 +6,7 @@ pub fn Fn() {
 		"Target/Static/Application/vs/platform/ipc/electron-browser/\
 		 mainProcessService.js",
 	) {
-		Substitute::Select::Selection::Enum::One(Each) => {
+		Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
 			assert_eq!(Each.Identity, "Rest.ElectronIPCMainProcessService");
 		},
 

@@ -7,8 +7,8 @@ pub fn Fn(
 	Expected:&str,
 
 	Replacement:&str,
-) -> Patch::Edit::Struct {
-	Patch::Edit::Struct {
+) -> Patch::Edit::PatchEdit {
+	Patch::Edit::PatchEdit {
 		End,
 
 		Expected:Expected.to_string(),

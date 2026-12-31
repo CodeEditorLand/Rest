@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Plan::Fn::Fn(&[Pass("A", &["Ghost"], &[], &[])]),
-		Err(Plan::Refusal::Enum::MissingPredecessor {
+		Err(Plan::Refusal::PlanRefusalEnum::MissingPredecessor {
 			Pass:"A".to_string(),
 
 			Predecessor:"Ghost".to_string(),

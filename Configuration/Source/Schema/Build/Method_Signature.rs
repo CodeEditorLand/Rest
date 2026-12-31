@@ -70,5 +70,5 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::{
 	Build::Method_From::Fn as Method_From,
 	Collect::Key_Name::Fn as Key_Name,
-	Shape::Method::Struct as Method,
+	Shape::Method::ShapeMethod as Method,
 };

@@ -22,7 +22,7 @@ pub(crate) fn Fn<'a>(
 
 	Consts:&bbtree::unsync::BBTreeMap<String, String>,
 
-	Lines:&'a super::super::Extract::Index::Struct,
+	Lines:&'a super::super::Extract::Index::ExtractIndexRow,
 ) -> Helpers {
 	let mut Params:bbtree::unsync::BBTreeMap<String, Vec<String>> =
 		bbtree::unsync::BBTreeMap::new();
@@ -81,7 +81,7 @@ use Syntactic::TypeScript::{
 };
 
 use super::{
-	Helpers::Struct as Helpers,
-	Site::Struct as Site,
-	Site_Collector::Struct as Site_Collector,
+	Helpers::HelperHelpers as Helpers,
+	Site::HelperSite as Site,
+	Site_Collector::HelperSite_Collector as Site_Collector,
 };

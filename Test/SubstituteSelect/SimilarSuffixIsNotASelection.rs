@@ -6,7 +6,7 @@ pub fn Fn() {
 			&Contracts(),
 			"vs/platform/ipc/electron-browser/otherMainProcessService.js",
 		),
-		Substitute::Select::Selection::Enum::None
+		Substitute::Select::Selection::SelectSelectionEnum::None
 	);
 }
 

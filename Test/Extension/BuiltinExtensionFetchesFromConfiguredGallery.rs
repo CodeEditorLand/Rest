@@ -19,7 +19,7 @@ pub async fn Fn() {
 		("extension/src/extension.js", b"\"use strict\";\n"),
 	]);
 
-	let Pin = LibraryRest::Extension::Builtin::Pin::Struct {
+	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
 		Name:"ms-vscode.js-debug".to_string(),
 
 		Version:"1.151.0".to_string(),

@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Webview::ServiceWorker::Step
 
 /// One step of a patch pipeline.
-pub(crate) enum Enum {
+pub(crate) enum ServiceWorkerStepEnum {
 	/// The marker was already present; nothing changed.
 	Skipped,
 

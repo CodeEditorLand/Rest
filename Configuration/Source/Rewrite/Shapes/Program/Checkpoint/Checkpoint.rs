@@ -27,5 +27,5 @@ use Syntactic::{
 
 use crate::Rewrite::Shapes::Program::{
 	Checkpoint::Checkpoint_Steps::Const as Checkpoint_Steps,
-	Contract::Step::Struct as Step,
+	Contract::Step::ContractStepRow as Step,
 };

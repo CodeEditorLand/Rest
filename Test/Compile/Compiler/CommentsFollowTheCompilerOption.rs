@@ -12,7 +12,7 @@ pub fn Fn() {
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
-	Compiler::Struct::Fn(Configuration::Request::Compiler::Struct::default())
+	Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow::default())
 		.Compile(Source.to_str().expect("path"), Text.clone(), &Output)
 		.expect("compile");
 
@@ -23,10 +23,10 @@ pub fn Fn() {
 		"the default keeps the comment-free bytes: {Without}"
 	);
 
-	Compiler::Struct::Fn(Configuration::Request::Compiler::Struct {
+	Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow {
 		Comments:true,
 
-		..Configuration::Request::Compiler::Struct::default()
+		..Configuration::Request::Compiler::RequestCompilerRow::default()
 	})
 	.Compile(Source.to_str().expect("path"), Text, &Output)
 	.expect("compile");

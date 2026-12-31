@@ -3,7 +3,7 @@
 /// Inventory of `extHost.protocol.ts` shapes and proxy calls.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct InventoryProtocol {
 	/// Exported top-level interfaces whose name ends with `Shape`.
 	pub Shapes:usize,
 
@@ -17,7 +17,7 @@ pub struct Struct {
 	/// interface (including `ExtHost*` and digit-suffixed `Shape2`).
 	#[serde(default)]
 	pub Shape_Signatures:
-		BBTreeMap<String, crate::Schema::Protocol::Shape::Shape::Struct>,
+		BBTreeMap<String, crate::Schema::Protocol::Shape::Shape::ShapeShapeRow>,
 
 	/// `$` method signatures inside those interfaces.
 	pub Dollar_Methods:usize,

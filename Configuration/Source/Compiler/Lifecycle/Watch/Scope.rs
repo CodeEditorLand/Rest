@@ -40,7 +40,7 @@ use Hosted::{
 
 /// The shared watch scope: one Hosted session plus its wake signal.
 #[derive(Clone)]
-pub(crate) struct Struct {
+pub(crate) struct WatchScopeRow {
 	/// The single owner of pending watch work.
 	Session:Arc<Mutex<Session>>,
 
@@ -48,7 +48,7 @@ pub(crate) struct Struct {
 	Wake:Arc<Notify>,
 }
 
-impl Struct {
+impl WatchScopeRow {
 	/// Opens an empty shared scope over `Options`.
 	pub(crate) fn New(Options:Options) -> Self {
 		Self {
@@ -108,7 +108,7 @@ mod Tests {
 	/// repeated path coalesces to the latest kind.
 	#[test]
 	fn Shared_Scope_Delegates_Coalescing_And_Capacity() {
-		let Scope = super::Struct::New(Options::New(Duration::ZERO, 2));
+		let Scope = super::WatchScopeRow::New(Options::New(Duration::ZERO, 2));
 
 		assert_eq!(
 			Scope.Submit(Event {
@@ -192,7 +192,7 @@ mod Tests {
 	/// admitting work, so build and metadata segments never enter the pending map.
 	#[test]
 	fn Shared_Scope_Ignores_Default_Skip_Segments() {
-		let Scope = super::Struct::New(Options::New(Duration::ZERO, 4));
+		let Scope = super::WatchScopeRow::New(Options::New(Duration::ZERO, 4));
 
 		assert_eq!(
 			Scope.Submit(Event {

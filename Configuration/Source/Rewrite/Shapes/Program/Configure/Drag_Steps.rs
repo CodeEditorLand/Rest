@@ -37,8 +37,8 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Program::{
 	Configure::Drag_Titlebar::Const as Drag_Titlebar,
 	Contract::{
-		Find::Enum as Find,
-		Place::Enum as Place,
-		Step::Struct as Step,
+		Find::ContractFind as Find,
+		Place::ContractPlace as Place,
+		Step::ContractStepRow as Step,
 	},
 };

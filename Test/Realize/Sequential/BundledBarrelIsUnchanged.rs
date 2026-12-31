@@ -4,7 +4,7 @@ pub fn Fn() {
 	let Outcome = Realize::Fn::Fn(
 		"vs/workbench/workbench.desktop.main.js",
 		"import './a.js';\n",
-		&Realize::Context::Struct {
+		&Realize::Context::RealizeContextRow {
 			Bundled:true,
 
 			Configure:&LibraryRest::Configure::Witness::Fn(),
@@ -29,7 +29,7 @@ pub fn Fn() {
 		},
 	);
 
-	assert_eq!(Outcome, Realize::Outcome::Enum::Unchanged);
+	assert_eq!(Outcome, Realize::Outcome::RealizeOutcomeEnum::Unchanged);
 }
 
 use LibraryRest::{Realize, Substitute};

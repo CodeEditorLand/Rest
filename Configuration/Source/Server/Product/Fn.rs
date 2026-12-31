@@ -1,7 +1,7 @@
 //! # Server::Product::Fn
 
 /// Resolve the policy for `Out` under the caller's gates.
-pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
+pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> ServerProduct {
 	let Variant = crate::Define::Variant::Fn();
 
 	let Store = crate::CLI::Run::Service::Store::Path();
@@ -30,7 +30,7 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> Struct {
 		Some(Value) if Value.eq_ignore_ascii_case("bundled")
 	);
 
-	Struct {
+	ServerProduct {
 		Bundled,
 
 		Defines:match crate::Define::Rules::Fn(Store, Variant.as_deref()) {
@@ -71,8 +71,8 @@ use crate::{
 	Sequential,
 	Server::Product::{
 		Resolve::Fn as Resolve,
-		Resolved::Struct as Resolved,
-		Struct,
+		Resolved::ProductResolvedRow as Resolved,
+		ServerProduct,
 	},
 	Substitute,
 };

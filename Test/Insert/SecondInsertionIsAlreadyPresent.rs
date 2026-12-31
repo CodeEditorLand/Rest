@@ -9,7 +9,7 @@ pub fn Fn() {
 				"call();",
 				"/* __LAND_MARK__ */",
 			) {
-				Insert::Outcome::Enum::Inserted(Each) => Each,
+				Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => Each,
 
 				Other => {
 					panic!("expected an insertion, got {:?}", Other);
@@ -19,7 +19,7 @@ pub fn Fn() {
 			"call();",
 			"/* __LAND_MARK__ */"
 		),
-		Insert::Outcome::Enum::AlreadyPresent
+		Insert::Outcome::InsertOutcomeEnum::AlreadyPresent
 	);
 }
 

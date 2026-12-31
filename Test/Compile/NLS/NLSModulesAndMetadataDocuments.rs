@@ -24,8 +24,8 @@ pub fn Fn() {
 	assert_eq!(
 		Modules[0].Keys,
 		vec![
-			NLS::Extract::Contract::Key::Enum::Name("a".to_string()),
-			NLS::Extract::Contract::Key::Enum::Info {
+			NLS::Extract::Contract::Key::ContractKeyEnum::Name("a".to_string()),
+			NLS::Extract::Contract::Key::ContractKeyEnum::Info {
 				Key:"b".to_string(),
 				Comment:Some(vec!["note".to_string()]),
 			},
@@ -38,7 +38,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Modules[1].Keys,
-		vec![NLS::Extract::Contract::Key::Enum::Name("a".to_string())]
+		vec![NLS::Extract::Contract::Key::ContractKeyEnum::Name("a".to_string())]
 	);
 
 	assert_eq!(Modules[1].Messages, vec!["Third"]);

@@ -1,6 +1,6 @@
 //! # Rewrite::Resource::Worker::Workers::Match: Match
 
-impl<'a> Struct<'a> {
+impl<'a> WorkerWorkers<'a> {
 	/// Record one construction when it names a worker entry.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -91,10 +91,10 @@ use Syntactic::{
 };
 
 use crate::Rewrite::{
-	Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Witness::Fn as Witness},
 	Resource::Worker::{
 		IsWorkerEntry::Fn as IsWorkerEntry,
 		Resolve::Fn as Resolve,
 	},
 };
-use super::Struct;
+use super::WorkerWorkers;

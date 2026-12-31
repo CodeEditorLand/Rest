@@ -10,7 +10,7 @@
 //! - It does not check that `Source` exists on disk; the builder skips a
 //!   missing entry when building.
 
-impl Struct {
+impl BundleEntryRow {
 	/// Set the module name this file exports under.
 	pub fn With(mut self, Name:impl Into<String>) -> Self {
 		self.ModuleName = Some(Name.into());
@@ -19,4 +19,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::BundleEntryRow;

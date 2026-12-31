@@ -12,7 +12,7 @@
 /// The input identities recorded by the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ModelInputs {
 	/// The compiled-source digest.
 	pub SourceDigest:String,
 

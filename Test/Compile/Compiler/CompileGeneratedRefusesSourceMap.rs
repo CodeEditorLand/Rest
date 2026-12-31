@@ -10,13 +10,13 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const A = 1;\n").expect("write");
 
-	let mut Config = Configuration::Request::Compiler::Struct::default();
+	let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
 
 	Config.Generated = true;
 
 	Config.SourceMap = true;
 
-	let Compiler = Compiler::Struct::Fn(Config);
+	let Compiler = Compiler::RestCompiler::Fn(Config);
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 

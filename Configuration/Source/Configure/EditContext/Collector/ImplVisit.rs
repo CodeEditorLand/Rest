@@ -32,4 +32,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk::walk_new_expression},
 };
 
-use super::Struct as Collector;
+use super::EditContextCollectorRow as Collector;

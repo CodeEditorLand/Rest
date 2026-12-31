@@ -9,44 +9,44 @@
 /// workbench subclass and every importer keep working. This is not a no-op
 /// stub: Land reaches the gallery through Mountain, not through a direct
 /// marketplace request.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:vec![
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"AbstractExtensionGalleryService".to_string(),
 
 				Replacement:"AbstractExtensionGalleryService".to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"ExtensionGalleryService".to_string(),
 
 				Replacement:"ExtensionGalleryService".to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
 
 				Replacement:"ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"getBlockingInfo".to_string(),
 
 				Replacement:"getBlockingInfo".to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"sortExtensionVersions".to_string(),
 
 				Replacement:"sortExtensionVersions".to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
 
 				Replacement:"filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
 			},
-			Type::ExportBinding::Struct {
+			Type::ExportBinding::TypeExportBinding {
 				Original:"getGalleryLinkTemplate".to_string(),
 
 				Replacement:"getGalleryLinkTemplate".to_string(),
@@ -67,7 +67,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"extensionGalleryService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

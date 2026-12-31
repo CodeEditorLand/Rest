@@ -39,7 +39,7 @@ pub mod DefaultRoot;
 
 /// The Rest verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum ParserVerbEnum {
 	/// Walk the tree and compile every matching TypeScript source
 	#[command(name = "Walk")]
 	Walk {

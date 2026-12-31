@@ -1,7 +1,7 @@
 /// Both the live and single-root forms parse.
 #[test]
 pub fn Fn() {
-	let Live = CLIRoot::Struct::try_parse_from([
+	let Live = CLIRoot::ParserRootRow::try_parse_from([
 		"Rest",
 		"Watch",
 		"--Live",
@@ -13,7 +13,7 @@ pub fn Fn() {
 	.expect("`Watch --Live` parses");
 
 	match Live.Verb {
-		Some(LibraryRest::CLI::Parser::Verb::Enum::Watch {
+		Some(LibraryRest::CLI::Parser::Verb::ParserVerbEnum::Watch {
 			Input,
 			Output,
 			Live,
@@ -36,13 +36,13 @@ pub fn Fn() {
 		_ => panic!("expected Watch verb"),
 	}
 
-	let Single = CLIRoot::Struct::try_parse_from([
+	let Single = CLIRoot::ParserRootRow::try_parse_from([
 		"Rest", "Watch", "--Input", "in", "--Output", "out",
 	])
 	.expect("single-root `Watch` parses");
 
 	match Single.Verb {
-		Some(LibraryRest::CLI::Parser::Verb::Enum::Watch {
+		Some(LibraryRest::CLI::Parser::Verb::ParserVerbEnum::Watch {
 			Input,
 			Output,
 			Live,

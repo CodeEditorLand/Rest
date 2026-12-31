@@ -9,7 +9,7 @@
 //!
 //! - `OutputDir` is a plain string.
 
-impl Default for Struct {
+impl Default for StageNLS {
 	fn default() -> Self {
 		Self {
 			Inline:false,
@@ -25,4 +25,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::StageNLS;

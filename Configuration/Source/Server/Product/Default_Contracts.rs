@@ -1,7 +1,7 @@
 //! # Server::Product::Default_Contracts
 
 /// The contracts Rest ships a provider for.
-pub(crate) fn Fn() -> Vec<Substitute::Type::Substitution::Struct> {
+pub(crate) fn Fn() -> Vec<Substitute::Type::Substitution::TypeSubstitution> {
 	Substitute::Contract::Registry::Realised::Fn()
 }
 

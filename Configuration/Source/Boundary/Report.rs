@@ -7,4 +7,4 @@ pub fn Fn(RestRoot:&Path) -> Result<Summary, String> {
 
 use std::path::Path;
 
-use super::Summary::Type as Summary;
+use super::Summary::BoundarySummaryType as Summary;

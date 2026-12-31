@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use crate::Substitute::{
 	Contract,
 	Install::{
-		Contract::Report::Struct as Report,
+		Contract::Report::ContractReportRowType as Report,
 		Write::{Put::Fn as Put, Record::Fn as Record},
 	},
 	Materialize,

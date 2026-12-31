@@ -26,7 +26,7 @@ pub fn Fn<'a>(
 
 	Program:&mut Program<'a>,
 
-	Context:&super::Context::Struct<'_>,
+	Context:&super::Context::RebaseContextRow<'_>,
 ) -> usize {
 	let mut Rewritten = 0usize;
 
@@ -103,17 +103,17 @@ mod Tests {
 
 		Destination:&Path,
 	) -> (String, String) {
-		let mut Config = Configuration::Request::Compiler::Struct::default();
+		let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
 
 		// Keep comments so the parity check covers trivia as well as
 		// specifiers.
 		Config.Comments = true;
 
-		let Parser = Configuration::Stage::Parse::Struct::Fn(&Config);
+		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::Struct::Fn(&Config);
+		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::Struct::Fn(&Config);
+		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Rebased = Rebase::Fn::Fn(Text, File, Root, Destination);
 
@@ -258,13 +258,13 @@ mod Tests {
 		// compiler can report the parse error.
 		assert_eq!(Rebase::Fn::Fn(Text, File, Root, Destination), Text);
 
-		let Config = Configuration::Request::Compiler::Struct::default();
+		let Config = Configuration::Request::Compiler::RequestCompilerRow::default();
 
-		let Parser = Configuration::Stage::Parse::Struct::Fn(&Config);
+		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::Struct::Fn(&Config);
+		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::Struct::Fn(&Config);
+		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Context = Rebase::Context::Fn(File, Root, Destination);
 

@@ -3,7 +3,7 @@
 /// One parameter of a schema method signature.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeMethod_Param {
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	#[serde(default)]

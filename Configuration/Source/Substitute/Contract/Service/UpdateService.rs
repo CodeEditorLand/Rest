@@ -9,8 +9,8 @@
 /// `update:*` handlers and emits `onStateChange` itself. This is not a
 /// never-update stub: an explicit check always asks Mountain and a failed
 /// check is reported as an error state, never as "latest".
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:Vec::new(),
 
 		Identity:"Rest.UpdateService".to_string(),
@@ -27,7 +27,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"updateService",
 
-		Surface:Type::Surface::Enum::Registration,
+		Surface:Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

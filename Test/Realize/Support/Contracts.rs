@@ -1,5 +1,5 @@
 /// The contracts this test product selected.
-pub fn Fn() -> Vec<Substitute::Type::Substitution::Struct> {
+pub fn Fn() -> Vec<Substitute::Type::Substitution::TypeSubstitution> {
 	Substitute::Contract::Registry::Registry::Fn()
 }
 

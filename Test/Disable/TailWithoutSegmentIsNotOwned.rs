@@ -8,7 +8,7 @@ pub fn Fn() {
 			"vendor/update.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::Enum::NotOwned
+		Disable::Outcome::DisableOutcomeEnum::NotOwned
 	);
 }
 

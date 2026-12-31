@@ -35,10 +35,10 @@
 
 /// Fold the per-file results into the pass's outcome.
 pub fn Fn(
-	Parts:Vec<Partial::Struct>,
+	Parts:Vec<Partial::ScanPartial>,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
-) -> Outcome::Struct {
+) -> Outcome::ScanOutcomeRow {
 	let mut Services:Vec<Store::Contract::Service::Type> = Vec::new();
 
 	let mut Channels:Vec<Store::Contract::Channel::Type> = Vec::new();
@@ -64,10 +64,10 @@ pub fn Fn(
 
 	let mut Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
 
-	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct> =
+	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> =
 		Vec::new();
 
-	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct> =
+	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::ConstantsRowRow> =
 		Vec::new();
 
 	let mut Reference_Entries:Vec<(String, BBTreeSet<String>)> = Vec::new();
@@ -220,7 +220,7 @@ pub fn Fn(
 	let Consumers =
 		Store::Projection::Consumer::Derive::Fn(&Services, &ReferenceMap);
 
-	Outcome::Struct {
+	Outcome::ScanOutcomeRow {
 		Channels,
 
 		Commands,
@@ -259,7 +259,7 @@ pub fn Fn(
 
 		Surfaces,
 
-		Stats:Hosted::FactScan::Stats::Struct::default(),
+		Stats:Hosted::FactScan::Stats::FactScanStatsRow::default(),
 	}
 }
 
@@ -344,7 +344,7 @@ impl Combine for AccumulateMined {
 
 #[cfg(test)]
 mod Tests {
-	use crate::Fact::Analysis::Mine::Hit::Struct as Hit;
+	use crate::Fact::Analysis::Mine::Hit::MineHitRow as Hit;
 	use super::*;
 
 	#[test]
@@ -427,7 +427,7 @@ mod Tests {
 
 	#[test]
 	fn Merge_Preserves_Walk_Order_Counts_And_First_Location() {
-		let mut First = Partial::Struct::default();
+		let mut First = Partial::ScanPartial::default();
 
 		First.Module = String::from("vs/a.ts");
 
@@ -449,7 +449,7 @@ mod Tests {
 			Line:12,
 		});
 
-		let mut Second = Partial::Struct::default();
+		let mut Second = Partial::ScanPartial::default();
 
 		Second.Module = String::from("vs/b.ts");
 

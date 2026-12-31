@@ -105,5 +105,5 @@ use std::path::{Path, PathBuf};
 
 use crate::Rewrite::Pass::Static::{
 	Marker::Const as Marker,
-	Report::Struct as Report,
+	Report::StaticReportRow as Report,
 };

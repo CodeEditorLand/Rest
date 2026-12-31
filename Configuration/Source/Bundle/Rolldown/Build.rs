@@ -31,15 +31,15 @@
 //!   unknown target spelling.
 //! - `Declarations` is not mapped: this pass emits no declaration files.
 
-impl Struct {
+impl BundleRolldown {
 	/// Bundle one configuration.
 	pub fn Build(
 		&self,
 
-		Config:&Configuration::Stage::Bundle::Struct,
-	) -> anyhow::Result<Outcome::Struct> {
+		Config:&Configuration::Stage::Bundle::StageBundleRow,
+	) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		if Config.Entries.is_empty() {
-			return Ok(Outcome::Struct {
+			return Ok(Outcome::BundleOutcomeRow {
 				BundledFiles:Vec::new(),
 
 				Hash:String::new(),
@@ -97,7 +97,7 @@ impl Struct {
 			(false, false) => None,
 		};
 
-		Bundler::Run::Fn(Bundler::Options::Struct {
+		Bundler::Run::Fn(Bundler::Options::BundlerOptionsRow {
 			CWD:std::env::current_dir().ok(),
 
 			Entries:Config
@@ -164,7 +164,7 @@ impl Struct {
 			));
 		}
 
-		Ok(Outcome::Struct {
+		Ok(Outcome::BundleOutcomeRow {
 			BundledFiles:Bundled.clone(),
 
 			Hash:String::new(),
@@ -187,4 +187,4 @@ use std::path::{Path, PathBuf};
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::{Bundle::Outcome, Bundler, Configuration};
-use super::Struct;
+use super::BundleRolldown;

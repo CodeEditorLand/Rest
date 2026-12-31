@@ -58,8 +58,8 @@ pub fn Fn() {
 		Candidate("vs/fixture/kept.js", "Kept", "required-entry"),
 	];
 
-	let Existing = vec![Disable::Selection::Struct {
-		Subject:Disable::Subject::Enum::Contribution(String::from("existing")),
+	let Existing = vec![Disable::Selection::DisableSelectionRow {
+		Subject:Disable::Subject::DisableSubjectEnum::Contribution(String::from("existing")),
 
 		Module:String::from("vs/fixture/entry.js"),
 	}];

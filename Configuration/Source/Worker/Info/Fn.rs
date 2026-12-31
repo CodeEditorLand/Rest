@@ -1,8 +1,8 @@
 //! # Worker::Info::Fn: Fn
 
-impl Struct {
+impl WorkerInfo {
 	/// A worker for the given source and kind.
-	pub fn Fn(SourcePath:impl Into<String>, Kind:Kind::Enum) -> Self {
+	pub fn Fn(SourcePath:impl Into<String>, Kind:Kind::WorkerKindEnum) -> Self {
 		let SourcePath = SourcePath.into();
 
 		let Name = std::path::Path::new(&SourcePath)
@@ -28,4 +28,4 @@ impl Struct {
 }
 
 use crate::Worker::Kind;
-use super::Struct;
+use super::WorkerInfo;

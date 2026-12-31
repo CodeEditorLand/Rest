@@ -64,7 +64,7 @@ use crate::Substitute::{
 	Install::{
 		Contract::{
 			GalleryMarker::Const as GalleryMarker,
-			Report::Struct as Report,
+			Report::ContractReportRowType as Report,
 		},
 		Provider::Gallery_Text::Fn as Gallery_Text,
 		Write::{

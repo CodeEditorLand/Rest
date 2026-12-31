@@ -2,7 +2,7 @@
 
 /// One literal rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct LiteralRuleRow {
 	/// The exact text to find.
 	pub Find:String,
 

@@ -38,7 +38,7 @@ pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
 	};
 
 	for Name in Names::Const {
-		let mut Quoted = Hosted::Text::Builder::Struct::New();
+		let mut Quoted = Hosted::Text::Builder::TextBuilderRow::New();
 
 		Quoted.Char('"').Text(&Emitted::Fn(Name)).Char('"');
 

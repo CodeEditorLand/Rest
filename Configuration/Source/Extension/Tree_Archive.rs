@@ -118,7 +118,7 @@ pub fn Tag(Root:&Path) -> Result<String, String> {
 
 	Files.sort();
 
-	let mut Hasher = Hosted::Digest::Stream::Struct::New();
+	let mut Hasher = Hosted::Digest::Stream::DigestStream::New();
 	
 	let mut Any = false;
 

@@ -7,7 +7,7 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const A = 1;\n").expect("write");
 
-	let mut Config = Configuration::Stage::Bundle::Struct::SingleFile();
+	let mut Config = Configuration::Stage::Bundle::StageBundleRow::SingleFile();
 
 	Config.OutputDir =
 		Directory.path().join("out").to_string_lossy().to_string();

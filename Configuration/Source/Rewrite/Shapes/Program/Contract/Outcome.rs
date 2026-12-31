@@ -2,7 +2,7 @@
 
 /// What one application did.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ContractOutcomeEnumType {
 	/// The programs were placed.
 	Rewritten(String),
 

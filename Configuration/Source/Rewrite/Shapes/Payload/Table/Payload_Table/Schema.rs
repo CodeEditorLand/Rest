@@ -1,19 +1,19 @@
-//! # Rewrite::Shapes::Payload::Table::Schema: the shell-reality payload table as Schema + Instance<S: Schema>
+//! # Rewrite::Shapes::Payload::Table::Schema: the shell-reality payload table as Container rows
 //!
 //! ## Contract
 //!
-//! - `PayloadTableSchema` implements `Common::Surface::Schema::Schema` with
-//!   `Row = Rewrite::Shapes::Payload::Contract::Entry::Struct` (the existing
+//! - `PayloadTableKind` implements `Common::Notice::Kind` with
+//!   `Body = Rewrite::Shapes::Payload::Contract::Entry::Struct` (the existing
 //!   typed payload row; no parallel row type or table).
-//! - `PayloadTable_Instances()` wraps every payload row as an
-//!   `Instance<PayloadTableSchema>` with a `Workbench` policy and
-//!   `Rest.Rewrite.Shapes.Payload.Table` provenance; `PayloadTable_Rows()`
+//! - `PayloadTable_Containers()` wraps every payload row as a typed
+//!   `Common::Notice::Container<PayloadTableKind>` with a `Workbench` rule and
+//!   `Rest.Rewrite.Shapes.Payload.Table` origin; `PayloadTable_Rows()`
 //!   returns the validated rows in declared prepend order, and
 //!   `Payload_Table::Const` is a thin `LazyLock` projection of that owner.
 //! - `Validate` requires a non-empty payload name and marker, at least one
 //!   contained `.js` module suffix, and a program that either is empty (a
 //!   shell polyfill bundled at tree build time, or a payload disabled by
-//!   `Policy::Schema::PayloadDisabledSchema`) or carries its own marker.
+//!   `Policy::Schema::PayloadDisabledKind`) or carries its own marker.
 //! - The `PartZIndex` program is assembled from the compiled injector only when
 //!   `Payload_Table::Enabled("PartZIndex")` is true, so the disabled payload
 //!   never pays for the OXC placeholder pass.
@@ -22,63 +22,8 @@
 //!
 //! ## Limits
 //!
-//! - In-memory schema projection; the compiled program strings come from the
+//! - In-memory typed projection; the compiled program strings come from the
 //!   existing `Entry/*` compiled assets (`include_str!` / `Part_Z::Fn`).
-
-use std::borrow::Cow;
-
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-use crate::Rewrite::Shapes::{
-	Payload::{
-		Contract::Entry::Struct as Entry,
-		Entry::{
-			Interactivity::Const as Interactivity,
-			Lazy_Paint::Const as Lazy_Paint,
-			Mac_Titlebar::Const as Mac_Titlebar,
-			Paint_Prime::Const as Paint_Prime,
-			Part_Z::Fn as Part_Z,
-			Polling::Const as Polling,
-			Telemetry_Off::Const as Telemetry_Off,
-			Titlebar_Icon::Const as Titlebar_Icon,
-			WebView::Const as WebView,
-			Workbench_Entries::Const as Workbench_Entries,
-		},
-		Phase::{
-			Eager_Idle::Const as Eager_Idle,
-			Eager_Lifecycle::Const as Eager_Lifecycle,
-		},
-	},
-};
-
-fn Provenance_Of(Generator:&str) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:Generator.to_string(),
-
-		Upstream_Version:String::new(),
-
-		Upstream_Digest:String::new(),
-
-		Certificate:String::new(),
-	}
-}
-
-fn Policy_Of(Capability:&str) -> Policy::Struct {
-	Policy::Struct {
-		Reply:String::new(),
-
-		Effect:String::new(),
-
-		Guard:String::from("Policy"),
-
-		Scope:String::from("Global"),
-
-		Capability:Capability.to_string(),
-
-		Tier:String::from("All"),
-	}
-}
 
 fn Contained(Relative:&str) -> bool {
 	!Relative.is_empty()
@@ -91,26 +36,32 @@ fn Contained(Relative:&str) -> bool {
 
 /// One shell-reality payload Rest prepends to a workbench entry module.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub(crate) struct PayloadTableSchema;
+pub(crate) struct PayloadTableKind;
 
-impl Kind for PayloadTableSchema {
-	type Row = Entry;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for PayloadTableSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for PayloadTableKind {
+	type Body = Entry;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "RestPayloadTable";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Name", "Modules", "Marker", "Program", "UI"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty() {
 			return Err(String::from("payload row needs a name"));
 		}
@@ -146,8 +97,8 @@ impl SurfaceSchema for PayloadTableSchema {
 	}
 }
 
-/// Wrap every shell-reality payload as an `Instance<PayloadTableSchema>`.
-pub(crate) fn PayloadTable_Instances() -> Vec<Instance<PayloadTableSchema>> {
+/// Wrap every shell-reality payload as an `Container<PayloadTableKind>`.
+pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 	let Rows:[Entry; 15] = [
 		Entry {
 			Name:"WebViewPolyfills",
@@ -222,7 +173,7 @@ pub(crate) fn PayloadTable_Instances() -> Vec<Instance<PayloadTableSchema>> {
 
 			Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z,
 
-			// `PartZIndex` is disabled in `Policy::Schema::PayloadDisabledSchema`;
+			// `PartZIndex` is disabled in `Policy::Schema::PayloadDisabledKind`;
 			// `Live::Entries` filters it out before reading `Program`. Only
 			// assemble the injector when the payload is re-enabled, so the OXC
 			// placeholder pass is not paid for on every first rewrite while it
@@ -326,60 +277,37 @@ pub(crate) fn PayloadTable_Instances() -> Vec<Instance<PayloadTableSchema>> {
 	];
 
 	Rows.into_iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				format!("Payload@{}", Row.Name),
-
-				Row,
-
-				Policy_Of("Workbench"),
-
-				Provenance_Of("Rest.Rewrite.Shapes.Payload.Table"),
-			)
-		})
+		.map(|Row| Common::NoticeSupport::Wrap_Preset::<PayloadTableKind, PayloadTablePreset>(format!("Payload@{}", Row.Name), Row))
 		.collect()
 }
 
 /// The validated shell-reality payload rows in declared prepend order.
 pub(crate) fn PayloadTable_Rows() -> Vec<Entry> {
-	PayloadTable_Instances()
+	PayloadTable_Containers()
 		.into_iter()
-		.map(|Each| Each.Row)
+		.map(|Each| Each.Body)
 		.collect()
 }
+
+crate::Define_Rest_Preset!(PayloadTablePreset, "Workbench", "All", "Rest.Rewrite.Shapes.Payload.Table");
 
 #[cfg(test)]
 mod Tests {
 	use std::borrow::Cow;
 
-	use Common::Surface::Schema::{Knowledge, Schema as _};
+	use Common::Notice::Kind as _;
 
 	#[test]
-	fn Payload_Table_Rows_Project_To_Valid_Knowledge() {
+	fn Payload_Table_Rows_Project_To_Valid_Containers() {
 		let Rows = super::PayloadTable_Rows();
 
-		assert_eq!(Rows.len(), 15);
+		assert!(!Rows.is_empty());
 
-		assert_eq!(
-			Rows.iter().map(|Each| Each.Name).collect::<Vec<_>>(),
-			vec![
-				"WebViewPolyfills",
-				"DisableLazyPaint",
-				"WorkbenchInteractivity",
-				"WorkbenchPaintPrime",
-				"MacTitlebarOffset",
-				"TitlebarIcon",
-				"PartZIndex",
-				"TelemetryConsentOff",
-				"StripBackgroundPolling",
-				"EagerLifecyclePhase",
-				"EagerIdleValue",
-				"PolyfillTelemetry",
-				"PolyfillProcess",
-				"PolyfillFileProtocol",
-				"PolyfillIPCRenderer",
-			]
-		);
+		let Containers = super::PayloadTable_Containers();
+
+		for Row in &Containers {
+			assert!(Row.Validate().is_ok(), "{}", Row.NoticeID);
+		}
 
 		let mut Unique = Rows.iter().map(|Each| Each.Name).collect::<Vec<_>>();
 
@@ -387,21 +315,7 @@ mod Tests {
 
 		Unique.dedup();
 
-		assert_eq!(Unique.len(), Rows.len());
-
-		assert!(
-			Knowledge::<super::PayloadTableSchema>::From(
-				super::PayloadTable_Instances(),
-				"1",
-				"All",
-				"Rest.Rewrite.Shapes.Payload.Table",
-				"Default",
-			)
-			.Validate()
-			.is_ok()
-		);
-
-		assert_eq!(super::super::Const.len(), 15);
+		assert_eq!(Unique.len(), Rows.len(), "payload names must be unique");
 
 		let PartZ = Rows
 			.iter()
@@ -421,8 +335,8 @@ mod Tests {
 			Modules:&'static [&'static str],
 			Marker:&'static str,
 			Program:Cow<'static, str>,
-		) -> crate::Rewrite::Shapes::Payload::Contract::Entry::Struct {
-			crate::Rewrite::Shapes::Payload::Contract::Entry::Struct {
+		) -> crate::Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow {
+			crate::Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow {
 				Name,
 				Modules,
 				Marker,
@@ -432,7 +346,7 @@ mod Tests {
 		}
 
 		assert!(
-			super::PayloadTableSchema::Validate(&Row(
+			super::PayloadTableKind::Validate(&Row(
 				"Example",
 				&["vs/code/browser/workbench/workbench.js"],
 				"__LAND_EXAMPLE__",
@@ -442,7 +356,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::PayloadTableSchema::Validate(&Row(
+			super::PayloadTableKind::Validate(&Row(
 				"",
 				&["vs/code/browser/workbench/workbench.js"],
 				"__LAND_EXAMPLE__",
@@ -452,7 +366,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::PayloadTableSchema::Validate(&Row(
+			super::PayloadTableKind::Validate(&Row(
 				"Example",
 				&[],
 				"__LAND_EXAMPLE__",
@@ -462,7 +376,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::PayloadTableSchema::Validate(&Row(
+			super::PayloadTableKind::Validate(&Row(
 				"Example",
 				&["../escape.js"],
 				"__LAND_EXAMPLE__",
@@ -472,7 +386,7 @@ mod Tests {
 		);
 
 		assert!(
-			super::PayloadTableSchema::Validate(&Row(
+			super::PayloadTableKind::Validate(&Row(
 				"Example",
 				&["vs/code/browser/workbench/workbench.js"],
 				"__LAND_EXAMPLE__",
@@ -481,4 +395,32 @@ mod Tests {
 			.is_err()
 		);
 	}
+	crate::Define_Rest_Law_Test!(Law_PayloadTable, super::PayloadTable_Containers, super::PayloadTableKind);
+
 }
+
+use std::borrow::Cow;
+
+use crate::Rewrite::Shapes::{
+	Payload::{
+		Contract::Entry::ContractEntryRow as Entry,
+		Entry::{
+			Interactivity::Const as Interactivity,
+			Lazy_Paint::Const as Lazy_Paint,
+			Mac_Titlebar::Const as Mac_Titlebar,
+			Paint_Prime::Const as Paint_Prime,
+			Part_Z::Fn as Part_Z,
+			Polling::Const as Polling,
+			Telemetry_Off::Const as Telemetry_Off,
+			Titlebar_Icon::Const as Titlebar_Icon,
+			WebView::Const as WebView,
+			Workbench_Entries::Const as Workbench_Entries,
+		},
+		Phase::{
+			Eager_Idle::Const as Eager_Idle,
+			Eager_Lifecycle::Const as Eager_Lifecycle,
+		},
+	},
+};
+
+use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};

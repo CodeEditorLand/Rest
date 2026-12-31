@@ -10,7 +10,7 @@ pub fn Fn() {
 	)
 	.expect("write");
 
-	let Config = Configuration::Stage::Worker::Struct::Fn();
+	let Config = Configuration::Stage::Worker::StageWorker::Fn();
 
 	let Found = Worker::Detect::Fn(Directory.path(), &Config);
 
@@ -18,7 +18,7 @@ pub fn Fn() {
 
 	assert_eq!(Found[0].Name, "thing");
 
-	assert_eq!(Found[0].Kind, Worker::Kind::Enum::Module);
+	assert_eq!(Found[0].Kind, Worker::Kind::WorkerKindEnum::Module);
 }
 
 use LibraryRest::{

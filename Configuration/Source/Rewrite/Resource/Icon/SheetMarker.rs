@@ -4,7 +4,7 @@
 pub const Const:&str = Store::Foundation::Vocabulary::Marker::Icon_Stylesheet;
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
-	Placement::Struct as Placement,
+	Outcome::ContractOutcomeEnumType as Outcome,
+	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };

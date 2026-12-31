@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use crate::Substitute::{
 	Contract,
-	Install::Contract::{Outcome::Enum as Outcome, Report::Struct as Report},
+	Install::Contract::{Outcome::ContractOutcomeEnumType as Outcome, Report::ContractReportRowType as Report},
 	Materialize,
 	Type,
 };

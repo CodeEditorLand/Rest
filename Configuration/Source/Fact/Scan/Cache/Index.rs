@@ -61,7 +61,7 @@ impl Entry {
 
 		Needs_Symbols:bool,
 
-		Partial:&super::super::Partial::Struct,
+		Partial:&super::super::Partial::ScanPartial,
 	) -> Self {
 		Entry {
 			Stamp,

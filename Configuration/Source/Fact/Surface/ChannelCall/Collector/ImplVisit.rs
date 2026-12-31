@@ -78,4 +78,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::Channel_Shaped, Struct as Collector};
+use super::{super::Channel_Shaped, ChannelCallCollectorRow as Collector};

@@ -5,7 +5,7 @@ pub fn Fn() {
 		"vs/workbench/workbench.desktop.main.js",
 		"import './a.js';\nimport './b.js';\n",
 	) {
-		Realize::Outcome::Enum::Realized(Each) => {
+		Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => {
 			assert!(Each.contains("await import(_Imports[_i])"));
 
 			assert!(Each.contains(LibraryRest::Sequential::Marker::Const));

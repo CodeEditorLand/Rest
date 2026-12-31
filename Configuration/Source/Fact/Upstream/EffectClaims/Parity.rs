@@ -74,11 +74,11 @@ pub struct ParitySnapshot {
 	pub Findings:Vec<Finding>,
 }
 
-fn Row_Line(Row:&Row::Struct) -> String {
+fn Row_Line(Row:&Row::ContractRowRow) -> String {
 	format!("{}|{}|{}|{}", Row.Domain, Row.Method, Row.Kind, Row.Known)
 }
 
-fn Sorted_Lines(Rows:&[Row::Struct]) -> Vec<String> {
+fn Sorted_Lines(Rows:&[Row::ContractRowRow]) -> Vec<String> {
 	let mut Lines:Vec<String> = Rows.iter().map(Row_Line).collect();
 
 	Lines.sort();
@@ -88,7 +88,7 @@ fn Sorted_Lines(Rows:&[Row::Struct]) -> Vec<String> {
 
 /// Typed Land wire/domain policy projection with provenance.
 pub fn Policy(
-	Rows:&[Row::Struct],
+	Rows:&[Row::ContractRowRow],
 
 	Protocol:&[Store::Upstream::VSCodeProtocolMethod::Type],
 
@@ -127,7 +127,7 @@ pub fn Policy(
 
 /// Build one deterministic parity snapshot (counts, row digest, findings).
 pub fn Snapshot(
-	Rows:&[Row::Struct],
+	Rows:&[Row::ContractRowRow],
 
 	Protocol:&[Store::Upstream::VSCodeProtocolMethod::Type],
 
@@ -237,8 +237,8 @@ mod Test {
 	use super::{Compare, Policy, Snapshot};
 	use crate::Fact::Upstream::EffectClaims::{Classify::Expected, Contract::Row};
 
-	fn Claim(Domain:&str, Method:&str, Kind:&str, Known:bool) -> Row::Struct {
-		Row::Struct {
+	fn Claim(Domain:&str, Method:&str, Kind:&str, Known:bool) -> Row::ContractRowRow {
+		Row::ContractRowRow {
 			Domain:Domain.to_string(),
 			Method:Method.to_string(),
 			Kind:Kind.to_string(),

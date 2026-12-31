@@ -11,7 +11,7 @@
 //! - Only an identifier property value is resolved as a parameter; any other
 //!   value is unresolved.
 
-impl Struct {
+impl VisitCollectorRow {
 	/// Record a descriptor whose `extensionPoint` is a parameter reference.
 	pub(crate) fn Descriptor(&mut self, Object:&ast::ObjectExpression<'_>) {
 		for Each in &Object.properties {
@@ -65,4 +65,4 @@ impl Struct {
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use super::{super::super::Contract::PropertyName, Struct};
+use super::{super::super::Contract::PropertyName, VisitCollectorRow};

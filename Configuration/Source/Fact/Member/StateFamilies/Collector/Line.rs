@@ -9,7 +9,7 @@
 //!
 //! - Counts `\n` bytes only.
 
-impl<'a> Struct<'a> {
+impl<'a> StateFamiliesCollectorRow<'a> {
 	/// The 1-based line at `Offset`.
 	pub(super) fn Line(&self, Offset:u32) -> u32 {
 		let At = (Offset as usize).min(self.Text.len());
@@ -18,4 +18,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::Struct;
+use super::StateFamiliesCollectorRow;

@@ -6,7 +6,7 @@ pub fn Fn(
 
 	Text:&str,
 
-	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::Struct>,
+	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::DragSelectors>,
 ) -> Option<Effect> {
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(*Suffix))?;
 
@@ -15,7 +15,7 @@ pub fn Fn(
 	match Name {
 		"drag" => {
 			let Empty =
-				crate::Rewrite::Shapes::Drag::Selectors::Struct::default();
+				crate::Rewrite::Shapes::Drag::Selectors::DragSelectors::default();
 
 			let Values = crate::Rewrite::Shapes::Drag::Values::Fn(match Drag {
 				Some(Each) => Each,
@@ -60,6 +60,6 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Program::{
 	Apply::Fn_Values::Fn as Fn_Values,
 	Configure::Drag::Fn as Drag,
-	Contract::{Effect::Enum as Effect, Sets::Const as Sets},
+	Contract::{Effect::ContractEffectEnum as Effect, Sets::Const as Sets},
 	Fn as Sibling_Fn,
 };

@@ -2,7 +2,7 @@
 
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]
-pub enum Enum {
+pub enum ContractPlace {
 	/// At the top of the module.
 	Prepend,
 

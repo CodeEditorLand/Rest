@@ -17,7 +17,7 @@ impl Runner {
 		let Land = self.Land.clone();
 
 		Hosted::Execution::Spawn::Blocking(
-			Hosted::Execution::Lane::Enum::Normal,
+			Hosted::Execution::Lane::ExecutionLane::Normal,
 			move || super::Cargo::Build(&Land, "Mountain"),
 		)
 		.await

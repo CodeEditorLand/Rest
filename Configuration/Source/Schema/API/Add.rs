@@ -22,7 +22,7 @@ pub fn Fn(
 
 	Text:&str,
 
-	Out:&mut Vec<Struct>,
+	Out:&mut Vec<SchemaAPI>,
 ) {
 	let Some(Name) = &Function.id else {
 		return;
@@ -30,7 +30,7 @@ pub fn Fn(
 
 	let Params = crate::Schema::API::Params::Fn(Function, Text);
 
-	Out.push(Struct {
+	Out.push(SchemaAPI {
 		Namespace:Namespace.to_string(),
 
 		Name:Name.name.to_string(),
@@ -52,4 +52,4 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::{Ast::ast::Function, GetSpan};
 
-use crate::Schema::API::Struct;
+use crate::Schema::API::SchemaAPI;

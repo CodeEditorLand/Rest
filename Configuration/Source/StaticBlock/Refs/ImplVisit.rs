@@ -45,4 +45,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk::walk_expression},
 };
 
-use super::Struct as Refs;
+use super::StaticBlockRefs as Refs;

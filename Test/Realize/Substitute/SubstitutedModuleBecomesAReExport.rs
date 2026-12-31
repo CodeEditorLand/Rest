@@ -6,7 +6,7 @@ pub fn Fn() {
 			"vs/platform/ipc/electron-browser/mainProcessService.js",
 			"export class ElectronIPCMainProcessService {}\n",
 		),
-		Realize::Outcome::Enum::Realized(
+		Realize::Outcome::RealizeOutcomeEnum::Realized(
 			concat!(
 				"export { TauriMainProcessService as \
 				 ElectronIPCMainProcessService } ",

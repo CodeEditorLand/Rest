@@ -19,8 +19,8 @@
 //!   `IncludeDefault` is the value the contract declares.
 //! - `MUST NOT` order the contracts: `Registry` is a list and the caller
 //!   chooses which contracts a product enables.
-//! - `Schema::SubstitutionSchema` projects the declared and realised contract
-//!   sets as `Common::Surface::Schema::Schema` + `Instance<S: Schema>` rows;
+//! - `Schema::SubstitutionKind` projects the declared and realised contract
+//!   sets as `Common::Notice::Kind` + `Container<SubstitutionKind>` rows;
 //!   `Registry` remains the only constructor of contract rows.
 //!
 //! ## Limits

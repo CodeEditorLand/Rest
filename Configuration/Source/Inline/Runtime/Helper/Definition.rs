@@ -32,7 +32,7 @@ pub(crate) fn Fn(Name:&str, Local:String) -> String {
 	// export keyword is dropped wherever it sits, not only at the start.
 	let Body = match Body.find("export default ") {
 		Some(Index) => {
-			let mut Out = Hosted::Text::Builder::Struct::New();
+			let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 			Out.Text(&Body[..Index])
 				.Text(&Body[Index + "export default ".len()..]);
@@ -45,7 +45,7 @@ pub(crate) fn Fn(Name:&str, Local:String) -> String {
 
 	// The emitter names the local after the helper, but the definition is
 	// renamed to whatever the import asked for rather than assuming it.
-	let mut Canonical = Hosted::Text::Builder::Struct::New();
+	let mut Canonical = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Canonical.Text("function _").Text(Name);
 
@@ -55,7 +55,7 @@ pub(crate) fn Fn(Name:&str, Local:String) -> String {
 	// parameter list, so the slice begins exactly there.
 	match Body.find(&Canonical) {
 		Some(Index) => {
-			let mut Out = Hosted::Text::Builder::Struct::New();
+			let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 			Out.Text(&Body[..Index])
 				.Text("function ")

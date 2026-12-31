@@ -21,7 +21,7 @@
 /// # Errors
 ///
 /// Returns an error string when `Entry.Pattern` is not a valid glob.
-pub async fn Fn(Entry:Entry::Struct) -> Result<(), String> {
+pub async fn Fn(Entry:Entry::PathEntryRow) -> Result<(), String> {
 	let Pattern = Entry.Pattern;
 
 	let Output = Entry.Output;

@@ -29,7 +29,7 @@ pub mod Defines;
 pub mod Fn;
 
 /// The arguments of one `Compile` run.
-pub struct Struct {
+pub struct BuildCompileRow {
 	/// Input directory containing TypeScript files.
 	pub Input:String,
 

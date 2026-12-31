@@ -2,8 +2,8 @@
 /// `Configure::Selected::Fn`.
 #[test]
 pub fn Fn() {
-	let Selections = [Configure::Selection::Struct {
-		Subject:Configure::Subject::Enum::Schema,
+	let Selections = [Configure::Selection::ConfigureSelection {
+		Subject:Configure::Subject::ConfigureSubject::Schema,
 
 		Property:Configure::Terminal::Property::Const.to_string(),
 

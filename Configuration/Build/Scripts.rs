@@ -34,6 +34,6 @@ pub(super) fn Fn(
 	Ok(())
 }
 
-use Compositional::Build::Build::Struct as Build;
+use Compositional::Build::Build::BuildBuild as Build;
 
 use super::Walk;

@@ -27,5 +27,5 @@ use Syntactic::{
 
 use crate::Rewrite::Shapes::Program::{
 	Boot::Boot_Steps::Const as Boot_Steps,
-	Contract::Step::Struct as Step,
+	Contract::Step::ContractStepRow as Step,
 };

@@ -9,7 +9,7 @@
 //!
 //! - The alias type text is the source slice collapsed to one line.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Collect a type alias as a one-member schema.
 	pub(crate) fn Alias(&mut self, It:&TSTypeAliasDeclaration<'a>) {
 		let mut One = self.Base("type", It.id.name.to_string(), It.span());
@@ -35,4 +35,4 @@ impl<'a> Struct<'a> {
 
 use Syntactic::TypeScript::Oxc::{Ast::ast::TSTypeAliasDeclaration, GetSpan};
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

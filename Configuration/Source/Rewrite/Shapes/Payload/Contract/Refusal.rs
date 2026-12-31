@@ -2,7 +2,7 @@
 
 /// One file whose shell rewrite refused, with the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractRefusalRow {
 	/// The file the pass could not rewrite.
 	pub Path:PathBuf,
 
@@ -15,4 +15,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum as Effect;

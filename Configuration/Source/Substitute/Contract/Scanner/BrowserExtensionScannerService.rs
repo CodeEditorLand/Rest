@@ -10,8 +10,8 @@
 /// rewrites to read the shipped `extensions.manifest.json`. Rest ships no
 /// `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
 /// this contract.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:ScannerBindings(),
 
 		Identity:"Rest.BrowserExtensionScannerService".to_string(),
@@ -28,7 +28,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"IExtensionsScannerService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

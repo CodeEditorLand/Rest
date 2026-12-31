@@ -11,12 +11,12 @@
 //!   dependency-free polling fallback when the native watcher cannot be
 //!   created.
 
-impl Struct {
+impl StageBundleRow {
 	/// A watched build.
 	pub fn Watch() -> Self {
-		Self { Mode:Mode::Enum::Watch, Watch:true, ..Default::default() }
+		Self { Mode:Mode::BundleModeEnum::Watch, Watch:true, ..Default::default() }
 	}
 }
 
 use crate::Bundle::Mode;
-use super::Struct;
+use super::StageBundleRow;

@@ -1,7 +1,7 @@
 /// The four rules are one layout difference, not four facts.
 #[test]
 pub fn Fn() {
-	let Root = Replace::Package::PackageRoot::Struct {
+	let Root = Replace::Package::PackageRoot::PackagePackageRoot {
 		Original:"vs/../../",
 
 		Selected:"vs/../",

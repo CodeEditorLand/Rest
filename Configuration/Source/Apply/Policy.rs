@@ -4,9 +4,9 @@
 ///
 /// The named fields keep the axes from being reordered at a call site and make
 /// a new axis one field rather than one more positional parameter.
-pub struct Struct<'a> {
+pub struct ApplyPolicy<'a> {
 	/// The substitution contracts this product selected.
-	pub Contracts:&'a [Type::Substitution::Struct],
+	pub Contracts:&'a [Type::Substitution::TypeSubstitution],
 
 	/// Whether the product is bundled; a bundled product keeps its static
 	/// graph.
@@ -14,16 +14,16 @@ pub struct Struct<'a> {
 
 	/// The disabled subjects this product selected, with their current module
 	/// locators.
-	pub Disable:&'a [crate::Disable::Selection::Struct],
+	pub Disable:&'a [crate::Disable::Selection::DisableSelectionRow],
 
 	/// The configuration properties this product selected to flip.
-	pub Configure:&'a [crate::Configure::Selection::Struct],
+	pub Configure:&'a [crate::Configure::Selection::ConfigureSelection],
 
 	/// The fold rules this product selected: `(source, export) -> literal`.
-	pub Defines:&'a [crate::Define::Rule::Struct],
+	pub Defines:&'a [crate::Define::Rule::DefineRuleRow],
 
 	/// The entry modules this product selected to load sequentially.
-	pub Sequential:&'a [crate::Sequential::Selection::Struct],
+	pub Sequential:&'a [crate::Sequential::Selection::SequentialSelectionRow],
 
 	/// The service tokens this product replaces. Empty means every supplied
 	/// contract; non-empty is the product's decision.
@@ -37,7 +37,7 @@ pub struct Struct<'a> {
 
 	/// The drag/no-drag selectors extracted from the tree's CSS; `None`
 	/// renders the `Drag` payload with empty lists.
-	pub Drag:Option<&'a crate::Rewrite::Shapes::Drag::Selectors::Struct>,
+	pub Drag:Option<&'a crate::Rewrite::Shapes::Drag::Selectors::DragSelectors>,
 }
 
 pub mod New;

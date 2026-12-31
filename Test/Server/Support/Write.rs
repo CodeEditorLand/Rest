@@ -13,4 +13,4 @@ pub fn Fn(At:&Path, Body:&str) {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Fixture::SupportFixtureRow as Fixture;

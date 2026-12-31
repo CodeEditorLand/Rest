@@ -1,6 +1,6 @@
 /// One rule.
-pub fn Fn(Find:&str, With:&str) -> Replace::Literal::Rule::Struct {
-	Replace::Literal::Rule::Struct {
+pub fn Fn(Find:&str, With:&str) -> Replace::Literal::Rule::LiteralRuleRow {
+	Replace::Literal::Rule::LiteralRuleRow {
 		Find:Find.to_string(),
 
 		With:With.to_string(),

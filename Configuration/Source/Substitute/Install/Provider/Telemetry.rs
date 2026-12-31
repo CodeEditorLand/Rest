@@ -64,7 +64,7 @@ use crate::Substitute::{
 	Contract,
 	Install::{
 		Contract::{
-			Report::Struct as Report,
+			Report::ContractReportRowType as Report,
 			TelemetryMarker::Const as TelemetryMarker,
 		},
 		Provider::Telemetry_Text::Fn as Telemetry_Text,

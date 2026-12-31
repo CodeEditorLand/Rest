@@ -19,7 +19,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> Result<Vec<File>> {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 		Suffixes:&[],
 		Skip_Directories:&[],
@@ -108,5 +108,5 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use Common::Bundle::Manifest::Model::File::Struct as File;
+use Common::Bundle::Manifest::Model::File::ModelFile as File;
 use super::Kind_Of;

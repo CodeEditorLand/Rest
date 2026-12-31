@@ -78,7 +78,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Workers = Workers::Struct {
+	let mut Workers = Workers::WorkerWorkers {
 		File:FilePath,
 
 		Found:Vec::new(),
@@ -98,10 +98,10 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for (Start, End, Replaced) in &Workers.Found {
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End:*End,
 
 			Expected:match Text.get(*Start..*End) {
@@ -141,6 +141,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::{
-	Contract::{Outcome::Enum as Outcome, Witness::Fn as Witness},
+	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Witness::Fn as Witness},
 	Resource::Worker::Marker::Const as Marker,
 };

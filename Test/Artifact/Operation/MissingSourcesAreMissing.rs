@@ -10,7 +10,7 @@ pub fn Fn() {
 		true,
 	)]);
 
-	assert_eq!(Outcome, Artifact::Model::Outcome::Enum::Missing);
+	assert_eq!(Outcome, Artifact::Model::Outcome::ModelOutcomeEnum::Missing);
 }
 
 use std::path::{Path, PathBuf};

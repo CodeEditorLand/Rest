@@ -46,7 +46,7 @@ pub mod Pattern_Name;
 /// One exported VS Code API function from `vscode.d.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SchemaAPI {
 	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
 	pub Namespace:String,
 
@@ -55,7 +55,7 @@ pub struct Struct {
 	pub Name:String,
 
 	/// Parameters in source order, including a trailing rest parameter.
-	pub Params:Vec<crate::Schema::Shape::API_Param::Struct>,
+	pub Params:Vec<crate::Schema::Shape::API_Param::ShapeAPI_Param>,
 
 	/// Exact return type text from the AST (`Thenable<T | undefined>`).
 	pub Returns:String,

@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 
 # Compile this package's TypeScript into Target/ with Rest.
+# Generated from Rest CLI::Parser::Registry::Render_Prepublish_Script; edit the registry, not this script.
 #
 # Like the other Elements' prepublishOnly scripts, this one knows only about
 # TypeScript and the compiler that produces it: no cargo, no Rust. Building the
@@ -38,15 +39,9 @@ fi
 
 printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
 
-"$Rest" Compile \
-	--Input Configuration/Source/NPM \
-	--Output Target/NPM \
-	--Parallel
+"$Rest" Compile --Input Configuration/Source/NPM --Output Target/NPM --Parallel
 
-"$Rest" Compile \
-	--Input Configuration/Source/Bin \
-	--Output Target/Bin \
-	--Parallel
+"$Rest" Compile --Input Configuration/Source/Bin --Output Target/Bin --Parallel
 
 # A compiler emits content, not permissions. The CLI wrapper is a program, so the
 # executable bit is set here rather than assumed from the output.

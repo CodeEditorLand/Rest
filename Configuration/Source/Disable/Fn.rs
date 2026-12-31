@@ -25,6 +25,6 @@ pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
 use super::{
 	Body::Const as Body,
 	Marker::Const as Marker,
-	Outcome::Enum as Outcome,
-	Selection::Struct as Selection,
+	Outcome::DisableOutcomeEnum as Outcome,
+	Selection::DisableSelectionRow as Selection,
 };

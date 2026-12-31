@@ -8,7 +8,7 @@ pub fn Fn() {
 		"ExposeAccessor(instantiationService);",
 		"/* __LAND_EXPOSE_ACCESSOR__ */",
 	) {
-		Insert::Outcome::Enum::Inserted(Each) => {
+		Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 			assert!(
 				Each.find("workbench.startup();")
 					.expect("the anchor is present")

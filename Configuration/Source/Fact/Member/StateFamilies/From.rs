@@ -25,4 +25,4 @@ pub(crate) fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::StateFamiliesCollectorRow as Collector;

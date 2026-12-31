@@ -13,7 +13,7 @@ pub fn Fn() {
 		File(&Root.join("missing.js"), &Destination, false, true),
 		File(&Present, &Destination, false, true),
 	]) {
-		Artifact::Model::Outcome::Enum::Published(Each) => {
+		Artifact::Model::Outcome::ModelOutcomeEnum::Published(Each) => {
 			assert_eq!(Each.From, Present.to_string_lossy());
 		},
 

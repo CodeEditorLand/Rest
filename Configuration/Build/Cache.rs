@@ -715,7 +715,7 @@ fn Manager_For(Context:&Context) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		&Context.Dir,
 
-		Hosted::Cache::Policy::Struct::Persistent()
+		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Context.Limits),
 	)
 }
@@ -784,7 +784,7 @@ fn Read(Dir:&Path) -> BBTreeMap<String, Entry> {
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		Dir,
 
-		Hosted::Cache::Policy::Struct::Persistent()
+		Hosted::Cache::Policy::CachePolicyRow::Persistent()
 			.With_Limits(Limits::default()),
 	);
 

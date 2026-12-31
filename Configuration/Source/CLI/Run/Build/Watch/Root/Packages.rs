@@ -148,4 +148,4 @@ mod Tests {
 }
 use std::path::Path;
 
-use super::Package::Struct as Package;
+use super::Package::RootPackageRow as Package;

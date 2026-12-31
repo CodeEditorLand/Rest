@@ -4,14 +4,14 @@
 /// module and `Key` the entry; `Value` is the selection marker.
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
-) -> Option<Sequential::Selection::Struct> {
+) -> Option<Sequential::Selection::SequentialSelectionRow> {
 	Hosted::Boundary::Decode::Fn(
 		&Row.Value,
 		&Hosted::Boundary::Limit::Default(),
 	)
 	.ok()?;
 
-	Some(Sequential::Selection::Struct {
+	Some(Sequential::Selection::SequentialSelectionRow {
 		Entry:Row.Key.clone(),
 
 		Module:Row.Target.clone(),

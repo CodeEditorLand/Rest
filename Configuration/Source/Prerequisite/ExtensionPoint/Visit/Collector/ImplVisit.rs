@@ -114,5 +114,5 @@ use super::{
 		Contract::MethodName,
 		Index::{Argument, Literal},
 	},
-	Struct as Collector,
+	VisitCollectorRow as Collector,
 };

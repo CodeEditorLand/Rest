@@ -6,7 +6,7 @@ pub fn Fn() {
 			"vs/editor/common/module.js",
 			"code();\n//# sourceMappingURL=module.js.map\n"
 		),
-		Realize::Outcome::Enum::Realized("code();\n".to_string())
+		Realize::Outcome::RealizeOutcomeEnum::Realized("code();\n".to_string())
 	);
 }
 

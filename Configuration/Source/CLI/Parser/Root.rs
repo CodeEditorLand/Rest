@@ -26,10 +26,10 @@
 	version = crate::CLI::Parser::Version::Identity,
 	about = "Rest: the TypeScript compiler and the VS Code output pipeline"
 )]
-pub struct Struct {
+pub struct ParserRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Parser::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Parser::Verb::ParserVerbEnum>,
 }
 
 use clap::Parser;

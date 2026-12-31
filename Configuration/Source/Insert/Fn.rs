@@ -56,7 +56,7 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 		},
 	};
 
-	let mut Result = Hosted::Text::Builder::Struct::New();
+	let mut Result = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Result
 		.Text(&Text[..At])
@@ -69,4 +69,4 @@ pub fn Fn(Text:&str, Anchor:&str, Payload:&str, Marker:&str) -> Outcome {
 	Outcome::Inserted(Result.Finish())
 }
 
-use super::{Fingerprint::Fn as Fingerprint, Outcome::Enum as Outcome};
+use super::{Fingerprint::Fn as Fingerprint, Outcome::InsertOutcomeEnum as Outcome};

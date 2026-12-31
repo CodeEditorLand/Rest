@@ -19,7 +19,7 @@ use Syntactic::TypeScript::Oxc::{
 use crate::Schema::{
 	API::Params::Rows::Fn as Rows,
 	Shape::{
-		API_Param::Struct as API_Param,
-		Method_Param::Struct as Method_Param,
+		API_Param::ShapeAPI_Param as API_Param,
+		Method_Param::ShapeMethod_Param as Method_Param,
 	},
 };

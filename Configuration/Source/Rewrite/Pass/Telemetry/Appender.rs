@@ -101,4 +101,4 @@ pub fn Guard(Text:&str) -> Outcome {
 	Outcome::Rewritten(Next)
 }
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType as Outcome;

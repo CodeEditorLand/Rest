@@ -1,7 +1,7 @@
 //! # Expose::Patch::Outcome: what happened to one module
 
 /// What happened to one module.
-pub enum Enum {
+pub enum PatchOutcomeEnum {
 	/// The module was patched.
 	Rewritten(String),
 

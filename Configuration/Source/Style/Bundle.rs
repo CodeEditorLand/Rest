@@ -34,7 +34,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Compile::Struct::Struct, Vec<String>> {
+) -> Result<Compile::Struct::StyleCompileRow, Vec<String>> {
 	let Files = FileProvider::new();
 
 	let mut Bundler = Bundler::new(&Files, None, ParserOptions::default());
@@ -59,7 +59,7 @@ pub fn Fn(
 		})
 		.map_err(|Cause| vec![format!("CSS print error: {}", Cause)])?;
 
-	Ok(Compile::Struct::Struct { Code:Printed.code, Map:None })
+	Ok(Compile::Struct::StyleCompileRow { Code:Printed.code, Map:None })
 }
 
 use std::path::Path;

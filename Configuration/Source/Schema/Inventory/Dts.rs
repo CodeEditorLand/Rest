@@ -3,7 +3,7 @@
 /// Inventory of `vscode.d.ts` declarations and namespace surfaces.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct InventoryDts {
 	/// Exported top-level namespace declarations in `declare module 'vscode'`.
 	pub Namespaces:usize,
 

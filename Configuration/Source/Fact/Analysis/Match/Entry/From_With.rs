@@ -23,14 +23,14 @@ pub fn Fn<'a>(
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
-) -> Vec<super::super::Hit::Struct> {
+) -> Vec<super::super::Hit::MatchHit> {
 	let mut Consts = bbtree::unsync::BBTreeMap::new();
 
 	for (Key, Value) in Enums.iter() {
 		Consts.insert(Key.clone(), Value.clone());
 	}
 
-	let Lines = super::super::Extract::Index::Struct::New(Text);
+	let Lines = super::super::Extract::Index::ExtractIndexRow::New(Text);
 
 	let Helpers = Helpers_Of::Fn(Text, Program, &Consts, &Lines);
 
@@ -59,4 +59,4 @@ pub fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::super::{Collector::Struct as Collector, Helper::Helpers_Of};
+use super::super::{Collector::MatchCollectorRow as Collector, Helper::Helpers_Of};

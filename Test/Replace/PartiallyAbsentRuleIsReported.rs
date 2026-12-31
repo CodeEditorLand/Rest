@@ -10,7 +10,7 @@ pub fn Fn() {
 		],
 		None,
 	) {
-		Replace::Literal::Outcome::Enum::Changed { Text, Absent } => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text, Absent } => {
 			assert!(Text.contains("'vs/../extensions'"));
 
 			assert_eq!(Absent, vec!["'vs/../../node_modules'".to_string()]);

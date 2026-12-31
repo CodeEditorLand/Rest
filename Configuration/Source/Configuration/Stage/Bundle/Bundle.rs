@@ -8,12 +8,12 @@
 //!
 //! - Every other field comes from `Default`.
 
-impl Struct {
+impl StageBundleRow {
 	/// A multi-file bundle.
 	pub fn Bundle() -> Self {
-		Self { Mode:Mode::Enum::Bundle, ..Default::default() }
+		Self { Mode:Mode::BundleModeEnum::Bundle, ..Default::default() }
 	}
 }
 
 use crate::Bundle::Mode;
-use super::Struct;
+use super::StageBundleRow;

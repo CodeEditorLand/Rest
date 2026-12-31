@@ -118,18 +118,18 @@ pub(crate) fn Events(
 pub(crate) async fn Fn(
 	Root:PathBuf,
 
-	Options:Configuration::Request::Compile::Struct,
+	Options:Configuration::Request::Compile::RequestCompileRow,
 
 	Period:std::time::Duration,
 ) -> anyhow::Result<()> {
-	let Scope = super::Scope::Struct::New(super::Debounce_Options());
+	let Scope = super::Scope::WatchScopeRow::New(super::Debounce_Options());
 
 	let Task_Scope = Scope.clone();
 
 	let Task_Root = Root.clone();
 
 	let Task = Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		async move {
 			let mut Previous = match Snapshot(&Task_Root) {
 				Ok(Each) => Each,
@@ -180,7 +180,7 @@ pub(crate) async fn Fn(
 	)
 	.expect("watch poll task requires a Tokio runtime");
 
-	let Outcome = Loop::Fn(Scope.clone(), Options, &Actual::Struct).await;
+	let Outcome = Loop::Fn(Scope.clone(), Options, &Actual::WatchActual).await;
 
 	Scope.Dispose();
 

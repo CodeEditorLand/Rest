@@ -7,8 +7,8 @@ pub fn Fn(
 	Recursive:bool,
 
 	Force:bool,
-) -> Artifact::Model::Candidate::Struct {
-	Artifact::Model::Candidate::Struct {
+) -> Artifact::Model::Candidate::ModelCandidateRow {
+	Artifact::Model::Candidate::ModelCandidateRow {
 		Exclude:vec![],
 
 		Force,

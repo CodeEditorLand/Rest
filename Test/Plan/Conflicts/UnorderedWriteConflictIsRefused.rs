@@ -6,7 +6,7 @@ pub fn Fn() {
 		Pass("A", &[], &[], &["Y"]),
 		Pass("B", &[], &[], &["Y"]),
 	]) {
-		Err(Plan::Refusal::Enum::UnorderedConflict {
+		Err(Plan::Refusal::PlanRefusalEnum::UnorderedConflict {
 			Left,
 			Right,
 			Resources,

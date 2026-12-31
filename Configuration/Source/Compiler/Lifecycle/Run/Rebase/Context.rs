@@ -16,7 +16,7 @@ use std::path::Path;
 
 /// The file, root and destination a single-parse rebase rewrites for.
 #[derive(Clone, Copy)]
-pub struct Struct<'a> {
+pub struct RebaseContextRow<'a> {
 	/// The compiled source file.
 	pub File:&'a str,
 
@@ -28,6 +28,6 @@ pub struct Struct<'a> {
 }
 
 /// Borrow the rebase inputs for one single-parse compile.
-pub fn Fn<'a>(File:&'a str, Root:&'a str, Destination:&'a Path) -> Struct<'a> {
-	Struct { File, Root, Destination }
+pub fn Fn<'a>(File:&'a str, Root:&'a str, Destination:&'a Path) -> RebaseContextRow<'a> {
+	RebaseContextRow { File, Root, Destination }
 }

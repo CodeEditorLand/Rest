@@ -124,9 +124,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	// All phases write to the staging root; nothing touches `Final` until the
 	// swap.
-	let Paths = Layout::Struct { Target:StagingRoot, ..Paths };
+	let Paths = Layout::RestLayoutRow { Target:StagingRoot, ..Paths };
 
-	let mut Options = Configuration::Request::Compile::Struct::Fn(
+	let mut Options = Configuration::Request::Compile::RequestCompileRow::Fn(
 		vec![vec![Join!(Paths.Dependency, Paths.Source)]],
 		R!(Texted_List(Exclude)),
 		Join!(Paths.Target, Paths.Out),

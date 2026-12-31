@@ -10,7 +10,7 @@
 //! - Non-object elements and elements without an `item` object or `command` are
 //!   skipped.
 
-impl<'a, 'c> Struct<'a, 'c> {
+impl<'a, 'c> MenusCollectorRow<'a, 'c> {
 	/// Read each `{ id, item }` element of one menu item array.
 	pub(super) fn Append_Array(
 		&mut self,
@@ -49,5 +49,5 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 
 use super::{
 	super::{Fields_Of, Property},
-	Struct,
+	MenusCollectorRow,
 };

@@ -1,9 +1,9 @@
 //! # Realize::Context: what the caller knows that the text does not carry
 
 /// What the caller knows that the text does not carry.
-pub struct Struct<'a> {
+pub struct RealizeContextRow<'a> {
 	/// The substitution contracts this product selected.
-	pub Contracts:&'a [crate::Substitute::Type::Substitution::Struct],
+	pub Contracts:&'a [crate::Substitute::Type::Substitution::TypeSubstitution],
 
 	/// Whether the sibling `.map` exists for this module.
 	pub MapExists:bool,
@@ -14,16 +14,16 @@ pub struct Struct<'a> {
 
 	/// The disabled subjects this product selected, with their current module
 	/// locators. Supplied by the caller: the compiler holds no product policy.
-	pub Disable:&'a [crate::Disable::Selection::Struct],
+	pub Disable:&'a [crate::Disable::Selection::DisableSelectionRow],
 
 	/// The configuration properties this product selected to flip.
-	pub Configure:&'a [crate::Configure::Selection::Struct],
+	pub Configure:&'a [crate::Configure::Selection::ConfigureSelection],
 
 	/// The fold rules this product selected: `(source, export) -> literal`.
-	pub Defines:&'a [crate::Define::Rule::Struct],
+	pub Defines:&'a [crate::Define::Rule::DefineRuleRow],
 
 	/// The entry modules this product selected to load sequentially.
-	pub Sequential:&'a [crate::Sequential::Selection::Struct],
+	pub Sequential:&'a [crate::Sequential::Selection::SequentialSelectionRow],
 
 	/// The service tokens this product replaces. Empty means every supplied
 	/// contract; non-empty is the product's decision, and the module locator
@@ -38,5 +38,5 @@ pub struct Struct<'a> {
 
 	/// The drag/no-drag selectors extracted from the tree's CSS; `None`
 	/// renders the `Drag` payload with empty lists.
-	pub Drag:Option<&'a crate::Rewrite::Shapes::Drag::Selectors::Struct>,
+	pub Drag:Option<&'a crate::Rewrite::Shapes::Drag::Selectors::DragSelectors>,
 }

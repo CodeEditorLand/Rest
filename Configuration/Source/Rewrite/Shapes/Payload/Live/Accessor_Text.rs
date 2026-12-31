@@ -17,5 +17,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Phase::Accessor_Module::Const as Accessor_Module,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

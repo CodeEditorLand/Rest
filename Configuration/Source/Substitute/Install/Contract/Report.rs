@@ -2,7 +2,7 @@
 
 /// What one install run wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractReportRowType {
 	/// Modules whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

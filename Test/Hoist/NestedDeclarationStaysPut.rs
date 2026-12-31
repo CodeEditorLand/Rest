@@ -4,7 +4,7 @@ pub fn Fn() {
 	match Hoist::Fn::Fn("function outer() {\n    function inner() {}\n}\n")
 		.expect("the module parses")
 	{
-		Hoist::Outcome::Enum::Hoisted(Each) => {
+		Hoist::Outcome::HoistOutcomeEnum::Hoisted(Each) => {
 			assert!(Each.contains("    function inner() {}"));
 		},
 

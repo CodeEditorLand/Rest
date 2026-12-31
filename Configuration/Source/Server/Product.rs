@@ -118,16 +118,16 @@ pub mod Realize;
 pub mod Configured;
 
 /// The product policy one tree (or one live module) is transformed under.
-pub struct Struct {
+pub struct ServerProduct {
 	/// Whether the product is bundled; a bundled product keeps its static
 	/// import graph so the bundler can extract and deduplicate it.
 	pub Bundled:bool,
 
 	/// The store's fold rules for the active variant.
-	pub Defines:Vec<Define::Rule::Struct>,
+	pub Defines:Vec<Define::Rule::DefineRuleRow>,
 
 	/// The drag/no-drag selectors extracted from the tree's CSS.
-	pub Drag:Rewrite::Shapes::Drag::Selectors::Struct,
+	pub Drag:Rewrite::Shapes::Drag::Selectors::DragSelectors,
 
 	/// The master `Disable` gate: true skips every payload and transform.
 	pub Disable:bool,
@@ -137,18 +137,18 @@ pub struct Struct {
 
 	/// The substitution contracts the store and the declared registry
 	/// resolved.
-	pub Contracts:Vec<Substitute::Type::Substitution::Struct>,
+	pub Contracts:Vec<Substitute::Type::Substitution::TypeSubstitution>,
 
 	/// The disabled subjects the product declared.
-	pub Disabled:Vec<Disable::Selection::Struct>,
+	pub Disabled:Vec<Disable::Selection::DisableSelectionRow>,
 
 	/// The configuration selections the store's `Configure` rows resolved, or
 	/// `Configure::Witness::Fn()` when the store carries no valid `Configure`
 	/// row.
-	pub Configure_Selections:Vec<Configure::Selection::Struct>,
+	pub Configure_Selections:Vec<Configure::Selection::ConfigureSelection>,
 
 	/// The sequential entries the product declared.
-	pub Sequential_Selections:Vec<Sequential::Selection::Struct>,
+	pub Sequential_Selections:Vec<Sequential::Selection::SequentialSelectionRow>,
 }
 
 use std::path::Path;

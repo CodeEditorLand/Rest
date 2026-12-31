@@ -1,6 +1,6 @@
 //! # Schema::Protocol::Parse::Protocol_Collector::Main_Context: Main_Context
 
-impl<'a> Struct<'a> {
+impl<'a> ParseProtocol_Collector<'a> {
 	/// Reads `key: createProxyIdentifier<Shape>('Name')` entries.
 	pub(crate) fn Main_Context(
 		Object:&ObjectExpression<'a>,
@@ -78,6 +78,6 @@ use crate::Schema::Protocol::{
 		Shape_Argument::Fn as Shape_Argument,
 		String_Argument::Fn as String_Argument,
 	},
-	Shape::Shape::Struct as Shape,
+	Shape::Shape::ShapeShapeRow as Shape,
 };
-use super::Struct;
+use super::ParseProtocol_Collector;

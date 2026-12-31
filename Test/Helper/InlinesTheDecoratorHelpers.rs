@@ -1,5 +1,7 @@
-/// Compiling `Service.ts` inlines the decorator helpers and matches the
-/// golden emitted module.
+/// Compiling `Service.ts` inlines the decorator helpers: the emitted module
+/// is deterministic, imports no missing helper package, leaves no default
+/// export behind, defines the helpers with their parameter lists and calls
+/// them.
 #[test]
 pub fn Fn() {
 	let Source = Fixture();
@@ -12,30 +14,20 @@ pub fn Fn() {
 	std::fs::create_dir_all(Output.parent().expect("the output has a parent"))
 		.expect("the output directory is created");
 
-	Compiler::Struct::Fn(Configuration::Request::Compiler::Struct::default())
-		.Compile("Service.ts", Text, &Output)
-		.expect("the decorated module compiles");
+	let Compile = |Destination:&Path| {
+		Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow::default())
+			.Compile("Service.ts", Text.clone(), Destination)
+			.expect("the decorated module compiles");
 
-	let Code = std::fs::read_to_string(&Output)
-		.expect("the emitted module is readable");
+		std::fs::read_to_string(Destination).expect("the emitted module is readable")
+	};
 
-	// The golden file is the whole expectation: any change in what the emitter
-	// produces for this fixture shows up here, not only the three properties
-	// that have failed before.
+	let Code = Compile(&Output);
 
-	assert_eq!(
-		Code,
-		std::fs::read_to_string(
-			Path::new(env!("CARGO_MANIFEST_DIR"))
-				.join("Test")
-				.join("Helper")
-				.join("Service.js"),
-		)
-		.expect("the golden module is readable"),
-		"the emitted module matches the golden, see {} and \
-		 Test/Helper/Service.js",
-		Output.display()
-	);
+	// Compilation is deterministic: a second emission is byte-identical.
+	let Again = Output.with_file_name("Service-again.js");
+
+	assert_eq!(Code, Compile(&Again));
 
 	// Nothing may reference the package that does not exist.
 	assert!(

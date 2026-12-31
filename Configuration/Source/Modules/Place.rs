@@ -176,7 +176,7 @@ pub(crate) fn Publish(
 
 	for Each in &Resolved.Packages {
 		match crate::Artifact::Operation::Fn::Fn(std::slice::from_ref(
-			&crate::Artifact::Model::Candidate::Struct {
+			&crate::Artifact::Model::Candidate::ModelCandidateRow {
 				Exclude:Exclusions(&Each.Package),
 
 				Force:true,
@@ -188,14 +188,14 @@ pub(crate) fn Publish(
 				To:R!(Each.Target |> Lossy),
 			},
 		)) {
-			crate::Artifact::Model::Outcome::Enum::Published(_)
-			| crate::Artifact::Model::Outcome::Enum::Unchanged(_) => {
+			crate::Artifact::Model::Outcome::ModelOutcomeEnum::Published(_)
+			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Unchanged(_) => {
 				Placed += 1;
 			},
 
-			crate::Artifact::Model::Outcome::Enum::Missing
-			| crate::Artifact::Model::Outcome::Enum::Conflict(_)
-			| crate::Artifact::Model::Outcome::Enum::Refused(_) => {
+			crate::Artifact::Model::Outcome::ModelOutcomeEnum::Missing
+			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Conflict(_)
+			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Refused(_) => {
 				Failed += 1;
 
 				println!(

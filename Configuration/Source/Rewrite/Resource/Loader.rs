@@ -75,7 +75,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector::Struct { Found:None, Text };
+	let mut Collector = Collector::LoaderCollectorRow { Found:None, Text };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collector);
 
@@ -97,7 +97,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End,
 			Expected,
 			Replacement:Replacement(),
@@ -124,8 +124,8 @@ use Syntactic::{
 
 use crate::Rewrite::{
 	Contract::{
-		Outcome::Enum as Outcome,
-		Placement::Struct as Placement,
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Placement::ContractPlacementRow as Placement,
 		Witness::Fn as Witness,
 	},
 	Resource::Loader::{

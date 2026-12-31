@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::Loader::ReplacementFor::Fn(
-			&Rewrite::Contract::Placement::Struct {
+			&Rewrite::Contract::Placement::ContractPlacementRow {
 				Application:"/App/",
 
 				Extension:"/Ext/",

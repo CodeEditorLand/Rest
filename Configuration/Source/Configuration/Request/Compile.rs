@@ -27,7 +27,7 @@ pub mod New;
 
 /// The compilation request: roots, pattern, options and output.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct RequestCompileRow {
 	/// The selected compilation roots, component by component.
 	pub Entry:Vec<Vec<String>>,
 
@@ -47,7 +47,7 @@ pub struct Struct {
 	pub Exclude:Vec<String>,
 
 	/// The typed compiler options.
-	pub Config:Compiler::Struct,
+	pub Config:Compiler::RequestCompilerRow,
 
 	/// The directory the compiled files are written to.
 	pub Output:String,

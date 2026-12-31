@@ -25,7 +25,7 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+			let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 				Text,
 				Found.start(),
 				Found.end(),
@@ -65,5 +65,5 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Sandbox::Const as Marker_Sandbox,
 	Patch::Sandbox_Replacement::Comment as Sandbox_Comment,
-	ServiceWorker::Step::Enum as Step,
+	ServiceWorker::Step::ServiceWorkerStepEnum as Step,
 };

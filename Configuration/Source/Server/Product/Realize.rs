@@ -1,12 +1,12 @@
 //! # Server::Product::Realize: Realize
 
-impl Struct {
+impl ServerProduct {
 	/// Realise one module through the same policy the tree build applies.
-	pub fn Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::Enum {
+	pub fn Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::RealizeOutcomeEnum {
 		Realize::Fn::Fn(
 			Module,
 			Text,
-			&Realize::Context::Struct {
+			&Realize::Context::RealizeContextRow {
 				Contracts:&self.Contracts,
 
 				MapExists:false,
@@ -46,4 +46,4 @@ use crate::{
 	Server::Product::Services::Const as Services,
 	Substitute,
 };
-use super::Struct;
+use super::ServerProduct;

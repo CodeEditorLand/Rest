@@ -67,5 +67,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	Parse::{API::Fn as API, Parse_Pair::Fn as Parse_Pair, Types::Fn as Types},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

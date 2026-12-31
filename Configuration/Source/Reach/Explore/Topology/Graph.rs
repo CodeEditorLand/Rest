@@ -1,7 +1,7 @@
 //! # Reach::Explore::Topology::Graph: one import graph over the pinned source
 
 /// One import graph over the pinned source.
-pub(in crate::Reach::Explore) struct Struct {
+pub(in crate::Reach::Explore) struct TopologyGraphRow {
 	pub(in crate::Reach::Explore) Files:Vec<String>,
 
 	pub(in crate::Reach::Explore) Index:BBTreeMap<String, usize>,

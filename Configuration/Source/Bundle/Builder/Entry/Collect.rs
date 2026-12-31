@@ -14,7 +14,7 @@
 //! - A computed specifier is not recorded; parse diagnostics are ignored and
 //!   the statements the parser recovered are still walked.
 
-impl Struct {
+impl BundleBuilder {
 	/// Collect the imports one entry names.
 	pub(in crate::Bundle::Builder) fn Collect(
 		&mut self,
@@ -33,4 +33,4 @@ impl Struct {
 
 use std::path::Path;
 
-use super::super::Struct;
+use super::super::BundleBuilder;

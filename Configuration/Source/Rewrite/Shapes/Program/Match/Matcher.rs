@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Match::Matcher
 
 /// The visitor that collects the spans of the nodes matching one shape.
-pub(crate) struct Struct {
+pub(crate) struct MatchMatcher {
 	/// The shape to match.
 	pub(crate) Find:Find,
 
@@ -33,4 +33,4 @@ use Syntactic::{
 	},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Find::Enum as Find;
+use crate::Rewrite::Shapes::Program::Contract::Find::ContractFind as Find;

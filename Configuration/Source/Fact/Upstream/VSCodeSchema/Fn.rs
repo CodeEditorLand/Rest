@@ -18,6 +18,9 @@
 //!   hard-coded checkout path or a version assumption.
 //! - Refuses a parse failure, a repeated row key or an unwritable store or
 //!   projection file as `Err` naming the cause.
+//! - `Prepared::Surface_Rows()` wraps parsed API rows as typed
+//!   `Container<InventoryKind>` rows and `Prepared::Surface_Descriptors()`
+//!   projects them to typed `SurfaceDescriptor` (`Container<SurfaceKind>`) rows.
 //!
 //! ## Limits
 //!
@@ -25,13 +28,13 @@
 
 /// Pure prepared inputs of the VS Code schema side pass.
 pub struct Prepared {
-	Model:crate::Schema::Shape::Model::Struct,
+	Model:crate::Schema::Shape::Model::ShapeModelRow,
 
-	Protocol:crate::Schema::Protocol::Struct,
+	Protocol:crate::Schema::Protocol::SchemaProtocolRow,
 
-	Inventory:crate::Schema::Inventory::Protocol::Struct,
+	Inventory:crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Dts:crate::Schema::Inventory::Dts::Struct,
+	Dts:crate::Schema::Inventory::Dts::InventoryDts,
 
 	API:Vec<Store::Inventory::Surface::Type>,
 
@@ -96,16 +99,19 @@ pub fn Derive() -> Result<Prepared, String> {
 }
 
 impl Prepared {
-	/// Wraps the parsed VS Code API surface rows as `Instance<SurfaceInventorySchema>`.
-	pub fn Surface_Instances(
-		&self,
-	) -> Vec<Common::Surface::Schema::Instance<crate::Fact::Surface::Schema::SurfaceInventorySchema>> {
-		crate::Fact::Surface::Schema::Surface_Instances(&self.API)
+	/// Wraps the parsed VS Code API surface rows as typed `Container<InventoryKind>` rows.
+	pub fn Surface_Rows(&self) -> Vec<Common::Surface::Inventory::InventoryRow> {
+		Common::Surface::Inventory::Rows(&crate::Fact::Surface::Schema::Convert(&self.API))
 	}
 
-	/// Projects the parsed VS Code API surface rows directly to SurfaceDescriptor rows.
-	pub fn Surface_Descriptors(&self) -> Vec<Common::Notice::NoticeBody> {
-		crate::Fact::Surface::Schema::Surface_Descriptors(&self.API)
+	/// Projects the parsed VS Code API surface rows to typed SurfaceDescriptor containers.
+	pub fn Surface_Descriptors(&self) -> Vec<Common::Notice::SurfaceDescriptor> {
+		Common::Surface::Inventory::Descriptors(&crate::Fact::Surface::Schema::Convert(&self.API))
+	}
+
+	/// Projects the parsed VS Code API surface rows to typed inventory Containers and SurfaceDescriptor Containers in one fused pass.
+	pub fn Surface_Projection(&self) -> (Vec<Common::Surface::Inventory::InventoryRow>, Vec<Common::Notice::SurfaceDescriptor>) {
+		Common::Surface::Inventory::Rows_And_Descriptors(&crate::Fact::Surface::Schema::Convert(&self.API))
 	}
 
 	/// Counts the parsed schema model outputs `(types, proxies, api_surfaces)`.

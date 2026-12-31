@@ -13,7 +13,7 @@ pub mod JSON;
 
 /// The dev-session record served at `/_dev/state`.
 #[derive(Clone, Default)]
-pub struct Struct {
+pub struct SessionStateRow {
 	/// The Land root the session watches.
 	pub Root:String,
 

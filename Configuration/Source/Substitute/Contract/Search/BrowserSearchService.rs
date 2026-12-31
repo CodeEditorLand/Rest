@@ -12,8 +12,8 @@
 /// Rust search host boundary is the single owner across all flavours. Rest ships no
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
 		Exports:SearchBindings(),
 
 		Identity:"Rest.BrowserSearchService".to_string(),
@@ -29,7 +29,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"searchService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

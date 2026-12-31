@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Fixture::SupportFixtureRow as Fixture;
 use crate::Support::Write::Fn as Write;
 
 /// `Server::Generated` writes the NLS message array in sorted tree order and
@@ -12,7 +12,7 @@ pub fn Fn() {
 	let Target:&'static str =
 		Box::leak(Temp.path().to_string_lossy().into_owned().into_boxed_str());
 
-	let Paths = LibraryRest::Layout::Struct {
+	let Paths = LibraryRest::Layout::RestLayoutRow {
 		Dependency:"",
 
 		Extension:"",

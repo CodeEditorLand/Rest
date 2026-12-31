@@ -2,7 +2,7 @@
 /// contract for what a person may ask for.
 #[test]
 pub fn Fn() {
-	let Surface = Root::Struct::command();
+	let Surface = Root::ParserRootRow::command();
 
 	let Listed:Vec<String> = Surface
 		.get_subcommands()

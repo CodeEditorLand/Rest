@@ -22,7 +22,7 @@ pub fn Fn<'a>(
 	let mut Collector = Collector {
 		Consts,
 
-		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
 
 		Out:Vec::new(),
 
@@ -37,4 +37,4 @@ pub fn Fn<'a>(
 use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::MenusCollectorRow as Collector;

@@ -2,7 +2,7 @@
 
 /// The runtime export surface of one module.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
+pub struct InferSurface {
 	/// Names exported as values.
 	pub Names:BBTreeSet<String>,
 

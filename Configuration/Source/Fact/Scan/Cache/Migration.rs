@@ -67,7 +67,7 @@ struct Expected {
 
 /// Migrate a legacy cache (when present), then verify and repair shards.
 pub fn Migrate(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
@@ -86,7 +86,7 @@ pub fn Migrate(
 
 /// Verify and repair an existing sharded cache without legacy expectations.
 pub fn Verify(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
@@ -97,7 +97,7 @@ pub fn Verify(
 
 /// Read valid current-version index records from the legacy single database.
 fn Read_Legacy(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Expected, String> {
 	let mut Expected = Expected::default();
 
@@ -160,8 +160,8 @@ fn Rest_Record(
 	Envelope:&::Store::Cache::FactScan::Record::Envelope,
 
 	Data:super::Record::Data,
-) -> super::Record::Struct {
-	Hosted::FactScan::Record::Struct {
+) -> super::Record::CacheRecordRow {
+	Hosted::FactScan::Record::FactScanRecordRow {
 		Schema:Envelope.Schema.clone(),
 
 		Key:Envelope.Key.clone(),
@@ -182,7 +182,7 @@ fn Rest_Record(
 
 /// Verify and repair per-shard index records and the manifest.
 fn Repair(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Expected:&Expected,
 
@@ -310,7 +310,7 @@ fn Repair(
 			Report.Manifest_Repaired = true;
 
 			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
-				::Store::Cache::FactScan::Shard::Enum::Other,
+				::Store::Cache::FactScan::Shard::FactScanShard::Other,
 				0,
 				0,
 				1,

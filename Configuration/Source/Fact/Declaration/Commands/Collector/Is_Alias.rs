@@ -9,7 +9,7 @@
 //!
 //! - Only an identifier or a static member property is recognised.
 
-impl<'a, 'e> Struct<'a, 'e> {
+impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	/// Whether a callee is `registerCommandAlias`.
 	pub(super) fn Is_Alias(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
@@ -26,4 +26,4 @@ impl<'a, 'e> Struct<'a, 'e> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
 
-use super::Struct;
+use super::CommandsCollectorRow;

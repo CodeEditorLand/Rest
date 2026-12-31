@@ -12,7 +12,7 @@
 //! - A malformed or empty-key entry is skipped silently.
 
 /// Turn `KEY=VALUE` define arguments into fold rules.
-pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::Struct> {
+pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::DefineRuleRow> {
 	Define
 		.iter()
 		.filter_map(|Each| {
@@ -28,7 +28,7 @@ pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::Struct> {
 
 			match Key.rsplit_once('.') {
 				Some((Object, Member)) if !Object.is_empty() => {
-					Some(crate::Define::Rule::Struct {
+					Some(crate::Define::Rule::DefineRuleRow {
 						Source:String::new(),
 
 						Export:String::new(),
@@ -44,7 +44,7 @@ pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::Struct> {
 				},
 
 				_ => {
-					Some(crate::Define::Rule::Struct {
+					Some(crate::Define::Rule::DefineRuleRow {
 						Source:String::new(),
 
 						Export:String::new(),

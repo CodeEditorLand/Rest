@@ -54,7 +54,7 @@ pub fn Fn() {
 		"content",
 		"kinds",
 		"enums",
-		LibraryRest::Fact::Scan::Partial::Struct::default(),
+		LibraryRest::Fact::Scan::Partial::ScanPartial::default(),
 	);
 
 	let Contribution_Bytes = Cache::Record::Codec::Encode(&Record.Data)

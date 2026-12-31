@@ -38,8 +38,8 @@ pub mod Imports;
 pub fn Fn(
 	Root:&Path,
 
-	Config:&Configuration::Stage::Worker::Struct,
-) -> Vec<Info::Struct> {
+	Config:&Configuration::Stage::Worker::StageWorker,
+) -> Vec<Info::WorkerInfo> {
 	match Config.Enabled {
 		false => {
 			return Vec::new();

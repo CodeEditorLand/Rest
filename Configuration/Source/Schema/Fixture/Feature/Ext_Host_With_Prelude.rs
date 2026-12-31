@@ -81,5 +81,5 @@ use crate::Schema::{
 		Build_Method_Property::Fn as Build_Method_Property,
 		Find_Languages_Object::Fn as Find_Languages_Object,
 	},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

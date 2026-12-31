@@ -2,9 +2,9 @@
 
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum<'a> {
+pub enum SelectSelectionEnum<'a> {
 	/// One contract owns the module.
-	One(&'a Type::Substitution::Struct),
+	One(&'a Type::Substitution::TypeSubstitution),
 
 	/// No contract owns the module.
 	None,

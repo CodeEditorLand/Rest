@@ -231,9 +231,9 @@ impl Kind {
 		for Family in self.Output_Families() {
 			let Family_Schema = Families
 				.iter()
-				.find(|Each| Each.Name == *Family)
-				.map(|Each| Each.Schema)
-				.unwrap_or("unknown");
+				.find(|Each| Each.Name() == *Family)
+				.map(|Each| Each.Schema())
+				.unwrap_or_else(|| String::from("unknown"));
 
 			Parts.push(format!("family={Family}:{Family_Schema}"));
 		}
@@ -257,7 +257,12 @@ impl Kind {
 			Kind::RouteShell => {
 				Parts.push(File_Part(
 					Root,
-					"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+					"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
+				));
+
+				Parts.push(File_Part(
+					Root,
+					"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 				));
 			},
 
@@ -466,7 +471,7 @@ fn Source_Tree_Part(Editor:&Path) -> String {
 fn Family_Digest(
 	Kind:&Kind,
 
-	Snapshot:&Store::Foundation::Family::Snapshot::Type,
+	Snapshot:&Store::Foundation::Family::Snapshot::FamilySnapshotType,
 ) -> Option<String> {
 	let mut Parts:Vec<String> = Vec::with_capacity(Kind.Output_Families().len());
 
@@ -486,7 +491,7 @@ fn Combined_Output_Digest(
 
 	Root:&Path,
 
-	Snapshot:&Store::Foundation::Family::Snapshot::Type,
+	Snapshot:&Store::Foundation::Family::Snapshot::FamilySnapshotType,
 ) -> Option<String> {
 	let mut Parts:Vec<String> = vec![format!(
 		"families={}",
@@ -516,7 +521,7 @@ fn Outputs_Current(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 
-	Snapshot:Option<&Store::Foundation::Family::Snapshot::Type>,
+	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Hosted::Stage::Cache::Output_State {
 	use Hosted::Stage::Cache::Output_State;
 
@@ -580,7 +585,7 @@ pub fn Probe(
 
 	Input_Digest:&str,
 
-	Snapshot:Option<&Store::Foundation::Family::Snapshot::Type>,
+	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Decision {
 	let Identity = Identity(Kind, Input_Digest);
 
@@ -628,7 +633,7 @@ pub fn Record(
 
 	Input_Digest:&str,
 
-	Snapshot:Option<&Store::Foundation::Family::Snapshot::Type>,
+	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 
 	Catalog_Surfaces:Option<&[Store::Inventory::Surface::Type]>,
 ) -> bool {
@@ -822,7 +827,7 @@ pub fn Prune(
 
 	Inputs:&[(Kind, String)],
 
-	Snapshot:Option<&Store::Foundation::Family::Snapshot::Type>,
+	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Hosted::Cache::Collect::Report {
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| -> bool {
 		if Entry.Namespace != Namespace {

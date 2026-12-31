@@ -7,7 +7,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
 			Disable::Body::Const,
 		),
-		Disable::Outcome::Enum::AlreadyDisabled
+		Disable::Outcome::DisableOutcomeEnum::AlreadyDisabled
 	);
 }
 

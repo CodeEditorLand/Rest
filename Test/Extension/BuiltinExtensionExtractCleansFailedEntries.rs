@@ -117,7 +117,7 @@ pub async fn Fn() {
 
 	std::fs::create_dir_all(&Cache).expect("cache directory");
 
-	let Pin = LibraryRest::Extension::Builtin::Pin::Struct {
+	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
 		Name:"ms-vscode.js-debug".to_string(),
 
 		Version:"1.151.0".to_string(),

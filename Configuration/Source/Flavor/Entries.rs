@@ -1,6 +1,6 @@
 //! # Flavor::Entries: the compiled modules a flavour starts from
 
-impl Enum {
+impl RestFlavor {
 	/// The compiled modules this flavour starts from.
 	///
 	/// Every path here is the `.js` a `.ts` of that name compiles to, and all
@@ -15,7 +15,7 @@ impl Enum {
 		match self {
 			// The node server serves the web workbench and runs the extension
 			// host; `server.main.js` is its own entry.
-			Enum::Server => {
+			RestFlavor::Server => {
 				&[
 					"vs/workbench/workbench.web.main.js",
 					"vs/code/browser/workbench/workbench.js",
@@ -29,7 +29,7 @@ impl Enum {
 			// here - except for the `Remote` route (`Server::Gate::Serve`),
 			// whose `Workbench=RemoteWeb` window loads the local server this
 			// tree starts from `serve.js` when `LandRemoteURL` is unset.
-			Enum::Static => {
+			RestFlavor::Static => {
 				match crate::Server::Gate::Serve::Fn() {
 					true => {
 						&[
@@ -53,7 +53,7 @@ impl Enum {
 			// The `Headless` route (`Server::Gate::Serve`) also starts the
 			// Node server entry so the extension host agent and WebSocket
 			// upgrade are reachable with no workbench window.
-			Enum::ExtensionHost => {
+			RestFlavor::ExtensionHost => {
 				match crate::Server::Gate::Serve::Fn() {
 					true => {
 						&[
@@ -67,12 +67,12 @@ impl Enum {
 			},
 
 			// The web-worker extension host alone, for browser hosts.
-			Enum::ExtensionHostWorker => {
+			RestFlavor::ExtensionHostWorker => {
 				&["vs/workbench/api/worker/extensionHostWorker.js"]
 			},
 
 			// The Electron desktop workbench, kept for legacy measurement.
-			Enum::Desktop => {
+			RestFlavor::Desktop => {
 				&[
 					"vs/workbench/workbench.desktop.main.js",
 					"vs/code/electron-browser/workbench/workbench.js",
@@ -82,7 +82,7 @@ impl Enum {
 			// The IPC product: the static workbench served by the shell over
 			// Tauri IPC, with the node extension host spawned by Cocoon. No
 			// `server.main.js` - the shell, not a node server, serves the tree.
-			Enum::IPC => {
+			RestFlavor::IPC => {
 				&[
 					"vs/workbench/workbench.web.main.js",
 					"vs/code/browser/workbench/workbench.js",
@@ -93,4 +93,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::RestFlavor;

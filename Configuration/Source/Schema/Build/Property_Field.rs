@@ -80,5 +80,5 @@ use crate::Schema::{
 		Key_Name::Fn as Key_Name,
 		Slice::Fn as Slice,
 	},
-	Shape::Field::Struct as Field,
+	Shape::Field::ShapeField as Field,
 };

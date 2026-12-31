@@ -39,8 +39,8 @@ pub const Policy_Version:&str = "land-test-compile-policy/1";
 
 /// Derive the test compile configuration from the product compiler config.
 pub fn Fn(
-	Config:&Configuration::Request::Compiler::Struct,
-) -> Configuration::Request::Compiler::Struct {
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+) -> Configuration::Request::Compiler::RequestCompilerRow {
 	let mut Out = Config.clone();
 
 	// Upstream tests are never minified or mangled: assertion messages, stack
@@ -60,7 +60,7 @@ pub fn Fn(
 }
 
 /// Content digest of every emitted-bytes option of a test compile config.
-pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
+pub fn Fingerprint(Config:&Configuration::Request::Compiler::RequestCompilerRow) -> String {
 	let Canonical = format!(
 		"{Policy_Version}\n\
 		 target={}\n\
@@ -95,17 +95,17 @@ pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
 
 /// The emitted module kind recorded per compiled module.
 pub fn Module_Format(
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 ) -> &'static str {
 	match Config.ModuleFormat {
-		Configuration::ModuleFormat::Enum::EsModule => "esm",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => "esm",
 
-		Configuration::ModuleFormat::Enum::CommonJS => "cjs",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => "cjs",
 
-		Configuration::ModuleFormat::Enum::None => "preserve",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::None => "preserve",
 
-		Configuration::ModuleFormat::Enum::Amd => "amd",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Amd => "amd",
 
-		Configuration::ModuleFormat::Enum::Umd => "umd",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Umd => "umd",
 	}
 }

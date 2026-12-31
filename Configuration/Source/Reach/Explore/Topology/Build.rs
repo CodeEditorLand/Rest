@@ -123,4 +123,4 @@ use crate::Reach::{
 	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
 	Specifiers::Fn as Specifiers,
 };
-use super::{Graph::Struct as Graph, Resolve_Ts::Fn as Resolve_Ts};
+use super::{Graph::TopologyGraphRow as Graph, Resolve_Ts::Fn as Resolve_Ts};

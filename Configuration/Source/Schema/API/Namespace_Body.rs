@@ -19,7 +19,7 @@ pub fn Fn(
 
 	Text:&str,
 
-	Out:&mut Vec<Struct>,
+	Out:&mut Vec<SchemaAPI>,
 ) {
 	match Body {
 		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
@@ -53,4 +53,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSNamespaceDeclarationBody,
 };
 
-use crate::Schema::API::Struct;
+use crate::Schema::API::SchemaAPI;

@@ -10,9 +10,9 @@
 //!
 //! - It does not re-walk; the entries are computed once in `Walk::Fn`.
 
-impl Struct {
+impl PathEntryRow {
 	/// Turn the walk options into the list the builders consume.
-	pub fn Fn(Options:&Options::Struct) -> Self {
+	pub fn Fn(Options:&Options::PathOptionsRow) -> Self {
 		Self {
 			Entry:Walk::Fn(Options),
 
@@ -28,4 +28,4 @@ impl Struct {
 }
 
 use crate::CLI::Path::{Options, Walk};
-use super::Struct;
+use super::PathEntryRow;

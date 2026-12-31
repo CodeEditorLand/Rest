@@ -7,7 +7,7 @@ pub async fn Fn() {
 	let Target:&'static str =
 		Box::leak(Temp.path().to_string_lossy().into_owned().into_boxed_str());
 
-	let Paths = LibraryRest::Layout::Struct {
+	let Paths = LibraryRest::Layout::RestLayoutRow {
 		Dependency:"",
 
 		Extension:"extensions",

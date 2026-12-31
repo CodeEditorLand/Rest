@@ -11,7 +11,7 @@
 //! - `ID`, `Module` and `Side` are left empty; `Extends`, `Holes` and `Members`
 //!   start empty.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Build a schema row with the common defaults.
 	pub(crate) fn Base(
 		&mut self,
@@ -48,4 +48,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

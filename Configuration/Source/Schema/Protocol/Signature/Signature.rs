@@ -40,6 +40,6 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
-	Shape::Host_Method::Struct as Host_Method,
+	Shape::Host_Method::ShapeHost_Method as Host_Method,
 	Signature::Signature_Named::Fn as Signature_Named,
 };

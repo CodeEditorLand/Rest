@@ -79,7 +79,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		},
 	}
 
-	let Edits = vec![Patch::Edit::Struct {
+	let Edits = vec![Patch::Edit::PatchEdit {
 		Start:Edit.Start,
 
 		End:Edit.End,
@@ -101,4 +101,4 @@ use Syntactic::{
 	TypeScript::{Oxc::Allocator, Traverse::Visit},
 };
 
-use super::{Collector::Struct as Collector, Marker};
+use super::{Collector::EditContextCollectorRow as Collector, Marker};

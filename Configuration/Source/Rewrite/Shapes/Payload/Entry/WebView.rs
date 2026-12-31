@@ -15,5 +15,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Macro::Payload,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

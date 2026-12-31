@@ -16,7 +16,7 @@ pub mod To_JSON;
 /// One localization key as it is written: a string literal or an info object
 /// with an optional translator comment.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ContractKeyEnum {
 	/// `localize('key', ...)`.
 	Name(String),
 

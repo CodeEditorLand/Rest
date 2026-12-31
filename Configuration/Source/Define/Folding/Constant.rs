@@ -343,7 +343,7 @@ use Syntactic::TypeScript::Oxc::{
 	Syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator},
 };
 
-use super::Const::Enum as Const;
+use super::Const::FoldingConst as Const;
 
 #[cfg(test)]
 mod Tests;

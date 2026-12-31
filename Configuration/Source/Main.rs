@@ -49,10 +49,10 @@ async fn main() {
 
 	// [Boot] [Telemetry] Bring up the shared OTLP telemetry pipe.
 	// A no-op in release builds and when `Capture=false`.
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Rest)
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Rest)
 		.await;
 
-	match CLI::Run::Fn::Fn(CLI::Parser::Root::Struct::parse().Verb).await {
+	match CLI::Run::Fn::Fn(CLI::Parser::Root::ParserRootRow::parse().Verb).await {
 		Ok(()) => {},
 
 		Err(Cause) => {

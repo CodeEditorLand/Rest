@@ -32,7 +32,7 @@ impl<'a> Visit<'a> for Collector<'_> {
 
 					self.Sites.push((
 						Callee,
-						super::super::Site::Struct { Args, Line },
+						super::super::Site::HelperSite { Args, Line },
 					));
 				}
 			},
@@ -49,4 +49,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::Struct as Collector;
+use super::HelperSite_Collector as Collector;

@@ -10,7 +10,7 @@
 //! - It carries the name, directory and input globs only.
 
 /// One workspace package that turbo's `prepublishOnly` task owns.
-pub struct Struct {
+pub struct RootPackageRow {
 	/// The package name from `package.json` (`@codeeditorland/sky`).
 	pub Name:String,
 

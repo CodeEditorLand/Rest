@@ -15,7 +15,7 @@
 //!   required.
 //! - Does not sort entries before hashing; insertion order affects `Hash`.
 
-impl Struct {
+impl NLSBundleRow {
 	/// Seal the digest of the current entries.
 	pub fn Compute(&mut self) {
 		let mut Material:Vec<u8> = Vec::new();
@@ -35,4 +35,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::NLSBundleRow;

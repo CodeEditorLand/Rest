@@ -3,7 +3,7 @@
 /// One `*Shape` interface and its parsed method signatures.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeShapeRow {
 	/// Exact shape interface name (`ExtHostLanguageFeaturesShape`, ...).
 	pub Name:String,
 
@@ -46,4 +46,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Protocol::Shape::Host_Method::Struct as Host_Method;
+use crate::Schema::Protocol::Shape::Host_Method::ShapeHost_Method as Host_Method;

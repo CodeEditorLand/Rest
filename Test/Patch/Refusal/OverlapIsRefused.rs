@@ -6,7 +6,7 @@ pub fn Fn() {
 			"abcdef",
 			&[Replace(0, 3, "abc", "x"), Replace(2, 4, "cd", "y")],
 		),
-		Err(Patch::Refusal::Enum::Overlap)
+		Err(Patch::Refusal::PatchRefusal::Overlap)
 	);
 }
 

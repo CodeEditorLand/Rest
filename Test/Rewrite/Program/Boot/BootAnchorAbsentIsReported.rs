@@ -7,7 +7,7 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Boot_Marker::Const,
 			Rewrite::Shapes::Program::Boot::Boot::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Absent(
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Absent(
 			"const configuration = await resolveWindowConfiguration(...)"
 				.to_string()
 		)

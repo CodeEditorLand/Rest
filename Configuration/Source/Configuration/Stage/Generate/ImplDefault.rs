@@ -9,7 +9,7 @@
 //!
 //! - Only `Fn` copies the flags from the compiler options.
 
-impl Default for Struct {
+impl Default for StageGenerateRowType {
 	fn default() -> Self {
 		Self {
 			Comments:false,
@@ -25,4 +25,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::StageGenerateRowType;

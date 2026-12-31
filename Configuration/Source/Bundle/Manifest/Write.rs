@@ -12,7 +12,7 @@
 //! - Nothing at this level: the shared file owner decides parent creation and
 //!   replacement policy.
 
-impl Struct {
+impl ModelManifest {
 	/// Write one manifest as pretty JSON with a trailing newline.
 	pub fn Write(At:&Path, Manifest:&Self) -> Result<()> {
 		let Text = serde_json::to_string_pretty(Manifest)
@@ -31,4 +31,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use super::Model::Manifest::Struct;
+use super::Model::Manifest::ModelManifest;

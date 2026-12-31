@@ -39,10 +39,10 @@ pub mod Source;
 ///
 /// Returns `Refused` with a reason rather than an error; the reason names the
 /// rule the contract breaks.
-pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
+pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::TypeMaterialization {
 	match Each.Surface {
-		crate::Substitute::Type::Surface::Enum::Registration => {
-			return crate::Substitute::Type::Materialization::Enum::Refused {
+		crate::Substitute::Type::Surface::TypeSurfaceEnum::Registration => {
+			return crate::Substitute::Type::Materialization::TypeMaterialization::Refused {
 				Reason:format!(
 					"{}: the contract is a registration effect, not an export \
 					 surface",
@@ -51,11 +51,11 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 			};
 		},
 
-		crate::Substitute::Type::Surface::Enum::Export => {},
+		crate::Substitute::Type::Surface::TypeSurfaceEnum::Export => {},
 	}
 
 	if Each.OriginalModule.is_empty() || Each.ProviderModule.is_empty() {
-		return Type::Materialization::Enum::Refused {
+		return Type::Materialization::TypeMaterialization::Refused {
 			Reason:"a substitution needs both an original module and a \
 			        provider"
 				.to_string(),
@@ -63,7 +63,7 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 	}
 
 	if Each.Exports.is_empty() && !Each.IncludeDefault {
-		return Type::Materialization::Enum::Refused {
+		return Type::Materialization::TypeMaterialization::Refused {
 			Reason:"a substitution with no exports would erase the module"
 				.to_string(),
 		};
@@ -74,13 +74,13 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 			Ok(_) => {},
 
 			Err(Reason) => {
-				return Type::Materialization::Enum::Refused { Reason };
+				return Type::Materialization::TypeMaterialization::Refused { Reason };
 			},
 		}
 	}
 
 	if Normalised(&Each.OriginalModule) == Normalised(&Each.ProviderModule) {
-		return Type::Materialization::Enum::Refused {
+		return Type::Materialization::TypeMaterialization::Refused {
 			Reason:"a substitution must replace one module with another"
 				.to_string(),
 		};
@@ -93,7 +93,7 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 			true => {},
 
 			false => {
-				return Type::Materialization::Enum::Refused {
+				return Type::Materialization::TypeMaterialization::Refused {
 					Reason:"a substitution must not forward one export name \
 					        twice"
 						.to_string(),
@@ -106,7 +106,7 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 		Specifier(&Each.OriginalModule, &Each.ProviderModule),
 		Each,
 		{
-			return Type::Materialization::Enum::Refused {
+			return Type::Materialization::TypeMaterialization::Refused {
 				Reason:"the provider is not reachable from the original \
 				        module's root"
 					.to_string(),
@@ -114,7 +114,7 @@ pub fn Fn(Each:&Type::Substitution::Struct) -> Type::Materialization::Enum {
 		}
 	));
 
-	Type::Materialization::Enum::Ok {
+	Type::Materialization::TypeMaterialization::Ok {
 		Source:Source(Each, &Relative),
 
 		Specifier:Relative.clone(),

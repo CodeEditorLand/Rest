@@ -126,7 +126,7 @@ fn telemetry_marked_appender_is_repaired_once() {
 use std::path::{Path, PathBuf};
 
 use crate::Rewrite::{
-	Contract::Outcome::Enum as Outcome,
+	Contract::Outcome::ContractOutcomeEnumType as Outcome,
 	Pass::Telemetry::{
 		Appender::Guard,
 		Files::Fn as Files,

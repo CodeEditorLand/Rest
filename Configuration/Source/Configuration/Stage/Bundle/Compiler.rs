@@ -12,10 +12,10 @@
 //!
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
 
-impl Struct {
+impl StageBundleRow {
 	/// The compiler options a bundled file is compiled under.
-	pub fn Compiler(&self) -> Compiler::Struct {
-		Compiler::Struct {
+	pub fn Compiler(&self) -> Compiler::RequestCompilerRow {
+		Compiler::RequestCompilerRow {
 			Comments:false,
 
 			EmitDecoratorsMetadata:true,
@@ -32,7 +32,7 @@ impl Struct {
 
 			Module:self.Format.clone(),
 
-			ModuleFormat:crate::Configuration::ModuleFormat::Enum::Parse(
+			ModuleFormat:crate::Configuration::ModuleFormat::ConfigurationModuleFormat::Parse(
 				&self.Format,
 			),
 
@@ -46,4 +46,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-use super::Struct;
+use super::StageBundleRow;

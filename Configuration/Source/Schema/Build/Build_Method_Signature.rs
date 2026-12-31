@@ -93,5 +93,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	Build::{Build_Params::Fn as Build_Params, Parse_Type::Fn as Parse_Type},
-	Shape::Method_Param::Struct as Method_Param,
+	Shape::Method_Param::ShapeMethod_Param as Method_Param,
 };

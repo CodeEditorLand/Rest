@@ -100,4 +100,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::Struct as Collector;
+use super::SupportCollectorRow as Collector;

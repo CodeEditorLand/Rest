@@ -23,7 +23,7 @@ pub fn Fn(Operation:&str, Grants:&[Grant]) -> Decision {
 }
 
 use super::{
-	Decision::Enum as Decision,
-	Grant::Struct as Grant,
+	Decision::PolicyDecisionEnum as Decision,
+	Grant::PolicyGrant as Grant,
 	Review::Fn as Review,
 };

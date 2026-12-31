@@ -20,7 +20,7 @@
 ///
 /// Returns an error when the request is missing, unreadable or invalid, when
 /// no output directory is supplied, or when the bundle cannot be published.
-pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
+pub fn Fn(Options:&BuildWorkbenchBundle) -> anyhow::Result<()> {
 	let Request_Path = Options
 		.Request
 		.clone()
@@ -39,7 +39,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		anyhow::anyhow!("request read {Request_Path}: {Each}")
 	})?;
 
-	let Request:crate::Bundle::Manifest::Model::Request::Struct =
+	let Request:crate::Bundle::Manifest::Model::Request::ModelRequestRow =
 		serde_json::from_str(&Raw).map_err(|Each| {
 			anyhow::anyhow!("request parse {Request_Path}: {Each}")
 		})?;
@@ -73,4 +73,4 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 
 use std::path::Path;
 
-use super::Struct;
+use super::BuildWorkbenchBundle;

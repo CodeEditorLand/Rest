@@ -40,4 +40,4 @@ pub fn Fn(EditorRoot:&Path) -> Option<Declared> {
 
 use std::path::Path;
 
-use super::{Merge, Model::Declared::Struct as Declared, Read};
+use super::{Merge, Model::Declared::ModelDeclaredRow as Declared, Read};

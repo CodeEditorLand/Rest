@@ -9,4 +9,4 @@ pub fn Fn() -> Vec<Selection> {
 	}]
 }
 
-use super::Selection::Struct as Selection;
+use super::Selection::SequentialSelectionRow as Selection;

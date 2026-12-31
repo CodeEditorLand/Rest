@@ -29,7 +29,7 @@ use Syntactic::{
 
 use crate::Rewrite::Shapes::Program::{
 	Boot::Boot::Fn as Boot,
-	Contract::Effect::Enum as Effect,
+	Contract::Effect::ContractEffectEnum as Effect,
 	Fn as Sibling_Fn,
 	Marker::Boot_Marker::Const as Boot_Marker,
 };

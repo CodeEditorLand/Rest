@@ -44,4 +44,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::Kinds, Struct as Collector};
+use super::{super::Kinds, ConditionsCollectorRow as Collector};

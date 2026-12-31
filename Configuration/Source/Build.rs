@@ -88,8 +88,8 @@ pub async fn Fn(
 		))
 	})?;
 
-	let Compiler = Compiler::Struct::Fn(
-		Configuration::Request::Compiler::Struct::default(),
+	let Compiler = Compiler::RestCompiler::Fn(
+		Configuration::Request::Compiler::RequestCompilerRow::default(),
 	);
 
 	let Produced = Compiler

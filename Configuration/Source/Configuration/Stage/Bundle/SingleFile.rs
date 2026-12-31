@@ -8,12 +8,12 @@
 //!
 //! - Every other field comes from `Default`.
 
-impl Struct {
+impl StageBundleRow {
 	/// A single-file build; the current default.
 	pub fn SingleFile() -> Self {
-		Self { Mode:Mode::Enum::SingleFile, ..Default::default() }
+		Self { Mode:Mode::BundleModeEnum::SingleFile, ..Default::default() }
 	}
 }
 
 use crate::Bundle::Mode;
-use super::Struct;
+use super::StageBundleRow;

@@ -130,7 +130,7 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::{
-	Contract::Find::Enum as Find,
+	Contract::Find::ContractFind as Find,
 	Match::{
 		Await_Call::Fn as Await_Call,
 		Binding_Name::Fn as Binding_Name,

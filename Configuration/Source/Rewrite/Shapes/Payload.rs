@@ -25,11 +25,11 @@
 //!   embedded; a missing payload dir leaves them empty); they are wire-level
 //!   (`UI` false) and skipped only by `Disable`.
 //! - `PartZIndex` is currently disabled through
-//!   `Policy::Schema::PayloadDisabledSchema`: `Entries()` filters disabled names out
+//!   `Policy::Schema::PayloadDisabledKind`: `Entries()` filters disabled names out
 //!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`
 //!   marker reaches generated workbench output. Its definition, compiled
 //!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove
-//!   the `PartZIndex` row from `Policy::Schema::PayloadDisabled_Instances()` to
+//!   the `PartZIndex` row from `Policy::Schema::PayloadDisabled_Containers()` to
 //!   re-enable it.
 //! - The lazy-paint, interactivity and macOS titlebar offset stylesheets are
 //!   real `.css` assets under `Rewrite/Style/` (`DisableLazyPaint.css`,

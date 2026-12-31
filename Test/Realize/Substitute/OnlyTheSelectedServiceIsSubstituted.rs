@@ -9,7 +9,7 @@ pub fn Fn() {
 		Realize::Fn::Fn(
 			Module,
 			"export class ElectronIPCMainProcessService {}\n",
-			&Realize::Context::Struct {
+			&Realize::Context::RealizeContextRow {
 				Bundled:false,
 
 				Configure:&LibraryRest::Configure::Witness::Fn(),
@@ -33,14 +33,14 @@ pub fn Fn() {
 				SkipUI:false,
 			},
 		),
-		Realize::Outcome::Enum::NotOwned,
+		Realize::Outcome::RealizeOutcomeEnum::NotOwned,
 		"the module belongs to a service this product did not select"
 	);
 
 	let Selected = Realize::Fn::Fn(
 		Module,
 		"export class ElectronIPCMainProcessService {}\n",
-		&Realize::Context::Struct {
+		&Realize::Context::RealizeContextRow {
 			Bundled:false,
 
 			Configure:&LibraryRest::Configure::Witness::Fn(),
@@ -66,7 +66,7 @@ pub fn Fn() {
 	);
 
 	assert!(
-		matches!(Selected, Realize::Outcome::Enum::Realized(_)),
+		matches!(Selected, Realize::Outcome::RealizeOutcomeEnum::Realized(_)),
 		"the selected service is realised: {:?}",
 		Selected
 	);

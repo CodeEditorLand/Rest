@@ -38,7 +38,7 @@ pub(crate) const Const:[Asset; 3] = [
 ];
 
 use crate::Rewrite::Shapes::Payload::{
-	Contract::Asset::Struct as Asset,
+	Contract::Asset::ContractAssetRow as Asset,
 	Phase::{
 		Disable_Lazy_Paint::Const as Disable_Lazy_Paint,
 		Mac_Titlebar_Offset::Const as Mac_Titlebar_Offset,

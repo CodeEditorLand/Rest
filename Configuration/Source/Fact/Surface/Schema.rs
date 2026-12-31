@@ -1,162 +1,45 @@
-//! # Fact::Surface::Schema: Rest Surface collector rows as Schema + Instance<S: Schema> and SurfaceDescriptor rows
+//! # Fact::Surface::Schema: Rest Surface collector row mapping to the canonical Surface inventory owner
 //!
 //! ## Contract
 //!
-//! - `SurfaceInventorySchema: Common::Surface::Schema::Schema` has `Row =
-//!   Store::Inventory::Surface::Type` (the existing Rest Surface collector row:
-//!   VSCodeAPI, IPCRendererUse, ChannelCall, Contribution, TauriCommand); no
-//!   parallel collector table or row type is declared here.
-//! - `Surface_Instances(Rows)` wraps collector rows as
-//!   `Common::Surface::Schema::Instance<SurfaceInventorySchema>` with policy and
-//!   provenance derived from the row's Provider/Status/Source fields.
-//! - `Surface_Descriptors(Rows)` projects the same rows directly to
-//!   `Common::Notice::NoticeBody` (SurfaceDescriptor row body) rows with owner,
-//!   codec, policy, guard, scope, capability, tier, provenance, tests,
-//!   implementation (Stock for Upstream, Native for Native, Bridge otherwise),
-//!   state Described and verification Static derived from the row fields; the
-//!   rows validate through `Common::Surface::Validate::Rows` and conform through
-//!   `Common::Surface::Closure::Conform::Rows`.
+//! - `Convert(Rows)` maps `Store::Inventory::Surface::Type` collector rows onto
+//!   the one canonical `Common::Surface::Inventory::Row`; the projections
+//!   (`Rows`, `Descriptors`, `Facet_Rows`, `Facet_Links`, `Graph`) are owned by
+//!   `Common::Surface::Inventory` (no parallel projection, table or registry here).
+//! - `Store::Inventory::Surface::Type` stays the Rest collector body; this module
+//!   is only the Store-row-to-canonical-row boundary adapter.
+//! - `MUST NOT` declare a second collector row, descriptor table, schema registry or
+//!   parallel validation vocabulary.
 //!
 //! ## Limits
 //!
-//! - In-memory typed projection of rows the Rest Fact/Surface owners already
-//!   collected; Store::Upstream persistence and Maintain codegen remain with
-//!   their owners.
+//! - In-memory mapping only; Store::Upstream persistence and Maintain codegen
+//!   remain with their owners.
 
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-/// Schema for Rest Surface inventory rows (one row per collected surface).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct SurfaceInventorySchema;
-
-impl Kind for SurfaceInventorySchema {
-	type Row = Store::Inventory::Surface::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Operation;
-}
-
-impl SurfaceSchema for SurfaceInventorySchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
-	const Name:&'static str = "RestSurfaceInventory";
-
-	fn Columns() -> &'static [&'static str] {
-		&["ID", "Plane", "Mechanism", "Key", "Method", "Signature", "Owner", "Provider", "Source", "Status", "Derivation"]
-	}
-
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
-		if Row.ID.trim().is_empty() {
-			Err(String::from("surface inventory row needs an id"))
-		} else {
-			Ok(())
-		}
-	}
-}
-
-fn Policy_Of(Row:&Store::Inventory::Surface::Type) -> Policy::Struct {
-	Policy::Struct {
-		Reply:String::from("Reply"),
-		Effect:String::from("None"),
-		Guard:String::from("OwnerGate"),
-		Scope:String::from("Session"),
-		Capability:String::from("SurfaceInventory"),
-		Tier:String::from("Mountain"),
-	}
-}
-
-fn Provenance_Of(Row:&Store::Inventory::Surface::Type) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:format!("Rest.Fact.Surface@{}", Row.Derivation),
-		Upstream_Version:String::new(),
-		Upstream_Digest:String::new(),
-		Certificate:String::from("Rest.Fact.Surface.Schema"),
-	}
-}
-
-/// Wraps Rest Surface collector rows as `Instance<SurfaceInventorySchema>`.
-pub fn Surface_Instances(
-	Rows:&[Store::Inventory::Surface::Type],
-) -> Vec<Instance<SurfaceInventorySchema>> {
+/// Maps Rest Surface collector rows onto the canonical Surface inventory row.
+pub fn Convert(Rows:&[Store::Inventory::Surface::Type]) -> Vec<Common::Surface::Inventory::Row> {
 	Rows.iter()
-		.map(|Row| {
-			Instance::With_Policy(
-				Row.ID.clone(),
-				Row.clone(),
-				Policy_Of(Row),
-				Provenance_Of(Row),
-			)
+		.map(|Row| Common::Surface::Inventory::Row {
+			ID:Row.ID.clone(),
+			Plane:Row.Plane.clone(),
+			Mechanism:Row.Mechanism.clone(),
+			Key:Row.Key.clone(),
+			Method:Row.Method.clone(),
+			Signature:Row.Signature.clone(),
+			Owner:Row.Owner.clone(),
+			Provider:Row.Provider.clone(),
+			Source:Row.Source.clone(),
+			Status:Row.Status.clone(),
+			Derivation:Row.Derivation.clone(),
 		})
 		.collect()
 }
 
-/// Projects Rest Surface collector rows directly to SurfaceDescriptor rows.
-pub fn Surface_Descriptors(
-	Rows:&[Store::Inventory::Surface::Type],
-) -> Vec<Common::Notice::NoticeBody> {
-	let mut Out = Vec::new();
-
-	for Row in Rows {
-		let Member = match Row.Method.trim().is_empty() {
-			true => Row.Key.clone(),
-			false => format!("{}.{}", Row.Key, Row.Method),
-		};
-
-		let ID = Common::Surface::Validate::Key(
-			Common::Surface::Kind::Enum::HostBoundaryIPC,
-			&Row.Mechanism,
-			&Member,
-		);
-
-		Out.push(Common::Notice::NoticeBody {
-			ID,
-			Kind:Common::Surface::Kind::Enum::HostBoundaryIPC,
-			Pattern:Common::Surface::Pattern::Enum::RequestResponse,
-			Shape:Row.Mechanism.clone(),
-			Member,
-			TypeSignature:match Row.Signature.trim().is_empty() {
-				true => format!("{}({})", Row.Key, Row.Plane),
-				false => Row.Signature.clone(),
-			},
-			Direction:"ClientToHost".to_string(),
-			Request:Row.Plane.clone(),
-			Response:"Result".to_string(),
-			Event:String::new(),
-			Stream:String::new(),
-			Handle:String::new(),
-			Key:Row.ID.clone(),
-			Codec:"Hosted::Boundary".to_string(),
-			Owner:Row.Owner.clone(),
-			ReplyPolicy:"Reply".to_string(),
-			EffectPolicy:"None".to_string(),
-			Guard:"OwnerGate".to_string(),
-			SessionScope:"Session".to_string(),
-			Capability:"SurfaceInventory".to_string(),
-			Tier:"Mountain".to_string(),
-			Provenance:format!("Rest.Fact.Surface@{}", Row.Derivation),
-			Certificate:"Rest.Fact.Surface.Schema".to_string(),
-			Tests:"Element/Rest/Test/Fact/Surface".to_string(),
-			Family:"SurfaceInventory".to_string(),
-			Source:Row.Source.clone(),
-			State:Common::Surface::State::Lifecycle::Enum::Described,
-			Implementation:match Row.Provider.as_str() {
-				"Upstream" => Common::Surface::State::Implementation::Enum::Stock,
-				"Native" => Common::Surface::State::Implementation::Enum::Native,
-				_ => Common::Surface::State::Implementation::Enum::Bridge,
-			},
-			Verification:Common::Surface::State::Verification::Enum::Static,
-			Weight:1,
-		});
-	}
-
-	Out
-}
-
 #[cfg(test)]
 mod Test {
-	use super::{Surface_Descriptors, Surface_Instances};
+	use super::Convert;
+	use Common::Notice::{ChannelKind, Container, ContainerRow, NoticeFacet, NoticeStatus, SurfaceKind};
+	use Common::Surface::Inventory::{self, InventoryKind};
 
 	fn Row(ID:&str) -> Store::Inventory::Surface::Type {
 		Store::Inventory::Surface::Type {
@@ -175,30 +58,60 @@ mod Test {
 	}
 
 	#[test]
-	fn Surface_Collector_Rows_Project_To_Valid_Instances_And_Descriptors() {
-		let Rows = vec![Row("RendererMain/registerChannel/localPty:createProcess/createProcess")];
-
-		let Instances = Surface_Instances(&Rows);
-
-		assert_eq!(Instances.len(), 1);
-
-		assert!(Common::Surface::Schema::Contract::Validate(&Instances[0]).is_ok());
-
-		let Descriptors = Surface_Descriptors(&Rows);
-
+	fn Surface_Collector_Rows_Project_To_Valid_Containers_And_Descriptors() {
+		let Rows = Convert(&[Row("RendererMain/registerChannel/localPty:createProcess/createProcess")]);
+		let (Containers, Fused_Descriptors) = Inventory::Rows_And_Descriptors(&Rows);
+		assert_eq!(Containers.len(), 1);
+		assert_eq!(Fused_Descriptors.len(), 1);
+		assert!(!InventoryKind::Row_Is_Empty(&Containers));
+		assert_eq!(InventoryKind::Row_Count(&Containers).As_U64(), 1);
+		assert!(InventoryKind::Row_Is_Empty(&Inventory::Rows(&[])));
+		assert!(Containers[0].Validate().is_ok());
+		assert_eq!(Containers[0].Status, NoticeStatus::Enum::Described);
+		assert_eq!(Containers[0].Channel.ChannelKind, ChannelKind::Enum::RequestResponse);
+		assert!(Containers[0].Facets.Get(NoticeFacet::Enum::Compatibility).is_some());
+		assert!(Containers[0].Facets.Validate().is_ok());
+		let Descriptors = Inventory::Descriptors(&Rows);
 		assert_eq!(Descriptors.len(), 1);
-
-		assert!(Common::Surface::Validate::Rows(&Descriptors).is_ok());
-
-		assert!(Common::Surface::Closure::Conform::Rows(&Descriptors).is_ok());
+		assert!(Descriptors[0].Validate().is_ok());
+		assert_eq!(Descriptors[0].Status, NoticeStatus::Enum::Described);
+		assert_eq!(Descriptors[0].Rule.Capability, "SurfaceInventory");
+		assert_eq!(Descriptors[0].Channel.Direction, "ClientToHost");
+		assert_eq!(Descriptors[0].Origin.Source, Rows[0].Source);
+		let Facets = Inventory::Facet_Rows(&Rows);
+		assert!(!Facets.is_empty());
+		for Facet in &Facets {
+			assert!(Facet.Validate().is_ok());
+			assert_eq!(Facet.Body.Facet, NoticeFacet::Enum::Compatibility);
+		}
+		let Links = Inventory::Facet_Links(&Rows);
+		assert!(!Links.is_empty());
+		for Link in &Links {
+			assert_eq!(Link.Body.Relation, Common::Notice::RelationKind::Enum::Contains);
+			assert!(Link.Body.From.starts_with("HostBoundaryIPC:"));
+			assert_eq!(Link.Body.To, format!("{}/Compatibility", Link.Body.From));
+		}
+		let Graph = Inventory::Graph(&Rows);
+		assert!(Graph.Validate().is_ok());
+		assert!(Graph.Is_Acyclic());
+		assert!(!Graph.Links.is_empty());
+		assert!(Graph.Containers.len() > Graph.Links.len());
 	}
 
 	#[test]
 	fn NegativeControl_Empty_Surface_Row_Id_Is_Refused() {
-		let Rows = vec![Row("")];
+		let Rows = Convert(&[Row("")]);
+		assert!(Rows[0].Validate().is_err(), "empty collector id must fail canonical row validation");
+		assert!(Inventory::Rows(&Rows)[0].Validate().is_err(), "empty collector id must fail container validation");
+		assert!(Inventory::Descriptors(&Rows)[0].Body.Key.is_empty(), "descriptor carries the collector identity in its Key slot");
+	}
 
-		let Instances = Surface_Instances(&Rows);
-
-		assert!(Common::Surface::Schema::Contract::Validate(&Instances[0]).is_err());
+	#[test]
+	fn Surface_Descriptor_Container_Identity_Is_The_Canonical_Address() {
+		let Rows = Convert(&[Row("RendererMain/registerChannel/localPty:createProcess/createProcess")]);
+		let Descriptors = Inventory::Descriptors(&Rows);
+		let Container = Container::<SurfaceKind>::From_Body(Descriptors[0].NoticeID.clone(), Descriptors[0].Body.clone());
+		assert_eq!(Container.NoticeID, Descriptors[0].NoticeID);
+		assert_eq!(Container.NoticeID, Common::Surface::Validate::Key(Common::Surface::Kind::Enum::HostBoundaryIPC, "registerChannel", "localPty:createProcess.createProcess"));
 	}
 }

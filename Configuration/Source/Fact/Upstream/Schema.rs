@@ -1,64 +1,53 @@
-//! # Fact::Upstream::Schema: Rest upstream fact families as Schema + Instance<S: Schema>
+//! # Fact::Upstream::Schema: Rest upstream fact families as Container rows
 //!
 //! ## Contract
 //!
-//! - Every Rest-owned upstream fact family is a `Common::Surface::Schema::Schema`
-//!   implementation whose `Row` is the existing `Store::Upstream` row type (or
+//! - Every Rest-owned upstream fact family is a `Common::Notice::Kind` subject
+//!   whose `Body` is the existing `Store::Upstream` row type (or
 //!   `Identity::Upstream` / `Compatibility::OverlayRow`); no parallel row type
 //!   or table is declared here.
-//! - `*_Instances(...)` wrap existing typed rows as
-//!   `Common::Surface::Schema::Instance<S>` (the single generic primitive) with
-//!   `Policy`/`Provenance` rows and the schema's closed `NodeKind`; callers
-//!   collect them in `Catalog<S>` and validate/measure through the shared
-//!   `Contract`/`Catalog` owners.
-//! - `Schema::Columns`/`Name`/`Validate` describe the existing rows; `All()`
-//!   stays the default empty (dynamic rows come from the typed owners, never a
-//!   hand-maintained ALL table here).
+//! - `*_Containers(...)` wrap existing typed rows as
+//!   `Common::Notice::Container<Subject>` rows with typed `RuleFields` /
+//!   `OriginFields` slots through `Common::NoticeSupport`; callers validate each
+//!   Container through its Kind hook.
+//! - `Columns`/`Name`/`Validate` on each Kind describe the existing rows; no
+//!   hand-maintained ALL table lives here.
 //! - `MUST NOT` read files, author rows or duplicate a Store family; consumers
 //!   pass the rows they already read from `Store::Upstream`/Rest owners.
 //!
 //! ## Limits
 //!
-//! - In-memory schema/instance projection only; redb rows and generated
+//! - In-memory typed projection only; redb rows and generated
 //!   projections stay with `Store::Upstream`/`Maintain` codegen.
-
-use Common::Surface::Graph::{Kind, NodeKind};
-use Common::Surface::Schema::{Instance, Policy, Provenance, Schema as SurfaceSchema};
-
-fn Provenance_Of(Generator:&str, Version:&str, Digest:&str) -> Provenance::Struct {
-	Provenance::Struct {
-		Generator:Generator.to_string(),
-
-		Upstream_Version:Version.to_string(),
-
-		Upstream_Digest:Digest.to_string(),
-
-		Certificate:String::new(),
-	}
-}
 
 /// The upstream identity schema (`Identity::Upstream` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct UpstreamIdentitySchema;
+pub struct UpstreamIdentityKind;
 
-impl Kind for UpstreamIdentitySchema {
-	type Row = super::Identity::Upstream;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Version;
-}
-
-impl SurfaceSchema for UpstreamIdentitySchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for UpstreamIdentityKind {
+	type Body = super::Identity::Upstream;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "UpstreamIdentity";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Root", "Version", "Commit", "Digest"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Root.trim().is_empty() {
 			Err(String::from("upstream identity row needs a root"))
 		} else {
@@ -67,46 +56,52 @@ impl SurfaceSchema for UpstreamIdentitySchema {
 	}
 }
 
-/// Wrap one resolved upstream identity as an `Instance<UpstreamIdentitySchema>`.
-pub fn Identity_Instances(
+/// Wrap one resolved upstream identity as an `Container<UpstreamIdentityKind>`.
+pub fn Identity_Containers(
 	Identity:&super::Identity::Upstream,
-) -> Vec<Instance<UpstreamIdentitySchema>> {
+) -> Vec<Container<UpstreamIdentityKind>> {
 	let Anchor = if Identity.Version.trim().is_empty() {
 		Identity.Digest.as_str()
 	} else {
 		Identity.Version.as_str()
 	};
 
-	vec![Instance::With_Policy(
+	vec![Wrap(
 		format!("UpstreamIdentity@{Anchor}"),
 		Identity.clone(),
-		Policy::Struct::default(),
-		Provenance_Of("Rest.Fact.Upstream.Identity", &Identity.Version, &Identity.Digest),
+		RuleFields::default(),
+		Origin_Of_Upstream("Rest.Fact.Upstream.Identity", &Identity.Version, &Identity.Digest),
 	)]
 }
 
 /// The old-version compatibility overlay schema (`Compatibility::OverlayRow` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct CompatibilitySchema;
+pub struct CompatibilityKind;
 
-impl Kind for CompatibilitySchema {
-	type Row = super::Compatibility::OverlayRow;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Policy;
-}
-
-impl SurfaceSchema for CompatibilitySchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for CompatibilityKind {
+	type Body = super::Compatibility::OverlayRow;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "UpstreamCompatibility";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Category", "Key", "Change", "OldKey", "NewKey", "Decision"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Change.Key.trim().is_empty() {
 			Err(String::from("upstream compatibility row needs a member key"))
 		} else {
@@ -115,19 +110,19 @@ impl SurfaceSchema for CompatibilitySchema {
 	}
 }
 
-/// Wrap every compatibility overlay row as an `Instance<CompatibilitySchema>`.
-pub fn Compatibility_Instances(
+/// Wrap every compatibility overlay row as an `Container<CompatibilityKind>`.
+pub fn Compatibility_Containers(
 	Overlay:&super::Compatibility::Overlay,
-) -> Vec<Instance<CompatibilitySchema>> {
+) -> Vec<Container<CompatibilityKind>> {
 	Overlay
 		.Rows
 		.iter()
 		.map(|Row| {
-			Instance::With_Policy(
+			Wrap(
 				super::Compatibility::Change_ID(&Row.Change),
 				Row.clone(),
-				Policy::Struct::default(),
-				Provenance_Of(
+				RuleFields::default(),
+				Origin_Of_Upstream(
 					"Rest.Fact.Upstream.Compatibility",
 					&Overlay.NewVersion,
 					&Overlay.NewDigest,
@@ -139,26 +134,32 @@ pub fn Compatibility_Instances(
 
 /// The reflected effect-claim schema (`Store::Upstream::EffectClaim::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct EffectClaimSchema;
+pub struct EffectClaimKind;
 
-impl Kind for EffectClaimSchema {
-	type Row = Store::Upstream::EffectClaim::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Effect;
-}
-
-impl SurfaceSchema for EffectClaimSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for EffectClaimKind {
+	type Body = Store::Upstream::EffectClaim::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "EffectClaim";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Domain", "Method", "Kind", "Known"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Domain.trim().is_empty() || Row.Method.trim().is_empty() {
 			return Err(String::from("effect claim row needs a domain and method"));
 		}
@@ -171,13 +172,13 @@ impl SurfaceSchema for EffectClaimSchema {
 	}
 }
 
-/// Wrap reflected effect-claim rows as `Instance<EffectClaimSchema>`.
-pub fn EffectClaim_Instances(
+/// Wrap reflected effect-claim rows as `Container<EffectClaimKind>`.
+pub fn EffectClaim_Containers(
 	Rows:&[Store::Upstream::EffectClaim::Type],
-) -> Vec<Instance<EffectClaimSchema>> {
+) -> Vec<Container<EffectClaimKind>> {
 	Rows.iter()
 		.map(|Row| {
-			Instance::New(
+			Wrap_Default(
 				format!("EffectClaim/{}:{}", Row.Domain, Row.Method),
 				Row.clone(),
 			)
@@ -187,19 +188,25 @@ pub fn EffectClaim_Instances(
 
 /// The VS Code protocol-method schema (`Store::Upstream::VSCodeProtocolMethod::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct VSCodeProtocolSchema;
+pub struct VSCodeProtocolKind;
 
-impl Kind for VSCodeProtocolSchema {
-	type Row = Store::Upstream::VSCodeProtocolMethod::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Operation;
-}
-
-impl SurfaceSchema for VSCodeProtocolSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for VSCodeProtocolKind {
+	type Body = Store::Upstream::VSCodeProtocolMethod::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "VSCodeProtocolMethod";
 
 	fn Columns() -> &'static [&'static str] {
@@ -209,7 +216,7 @@ impl SurfaceSchema for VSCodeProtocolSchema {
 		]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Method.trim().is_empty() {
 			Err(String::from("protocol method row needs a method name"))
 		} else {
@@ -218,13 +225,13 @@ impl SurfaceSchema for VSCodeProtocolSchema {
 	}
 }
 
-/// Wrap VS Code protocol-method rows as `Instance<VSCodeProtocolSchema>`.
-pub fn VSCodeProtocol_Instances(
+/// Wrap VS Code protocol-method rows as `Container<VSCodeProtocolKind>`.
+pub fn VSCodeProtocol_Containers(
 	Rows:&[Store::Upstream::VSCodeProtocolMethod::Type],
-) -> Vec<Instance<VSCodeProtocolSchema>> {
+) -> Vec<Container<VSCodeProtocolKind>> {
 	Rows.iter()
 		.map(|Row| {
-			Instance::New(
+			Wrap_Default(
 				format!("VSCodeProtocolMethod/{}:{}", Row.Owner, Row.Method),
 				Row.clone(),
 			)
@@ -234,24 +241,30 @@ pub fn VSCodeProtocol_Instances(
 
 /// The VS Code schema-type schema (`Store::Upstream::VSCodeSchemaType::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct VSCodeSchemaSchema;
+pub struct VSCodeSchemaKind;
 
-impl Kind for VSCodeSchemaSchema {
-	type Row = Store::Upstream::VSCodeSchemaType::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Type;
-}
-
-impl SurfaceSchema for VSCodeSchemaSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for VSCodeSchemaKind {
+	type Body = Store::Upstream::VSCodeSchemaType::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "VSCodeSchemaType";
 
 	fn Columns() -> &'static [&'static str] { &["Index", "Kind", "Name"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty() {
 			Err(String::from("VS Code schema type row needs a name"))
 		} else {
@@ -260,32 +273,38 @@ impl SurfaceSchema for VSCodeSchemaSchema {
 	}
 }
 
-/// Wrap VS Code schema-type rows as `Instance<VSCodeSchemaSchema>`.
-pub fn VSCodeSchema_Instances(
+/// Wrap VS Code schema-type rows as `Container<VSCodeSchemaKind>`.
+pub fn VSCodeSchema_Containers(
 	Rows:&[Store::Upstream::VSCodeSchemaType::Type],
-) -> Vec<Instance<VSCodeSchemaSchema>> {
+) -> Vec<Container<VSCodeSchemaKind>> {
 	Rows.iter()
 		.map(|Row| {
-			Instance::New(format!("VSCodeSchemaType/{}", Row.Name), Row.clone())
+			Wrap_Default(format!("VSCodeSchemaType/{}", Row.Name), Row.clone())
 		})
 		.collect()
 }
 
 /// The declared VS Code API schema (`Store::Upstream::VSCodeAPI::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct VSCodeAPISchema;
+pub struct VSCodeAPIKind;
 
-impl Kind for VSCodeAPISchema {
-	type Row = Store::Upstream::VSCodeAPI::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Type;
-}
-
-impl SurfaceSchema for VSCodeAPISchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for VSCodeAPIKind {
+	type Body = Store::Upstream::VSCodeAPI::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "VSCodeAPI";
 
 	fn Columns() -> &'static [&'static str] {
@@ -295,7 +314,7 @@ impl SurfaceSchema for VSCodeAPISchema {
 		]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.ID.trim().is_empty() {
 			Err(String::from("VS Code API row needs an ID"))
 		} else {
@@ -304,37 +323,43 @@ impl SurfaceSchema for VSCodeAPISchema {
 	}
 }
 
-/// Wrap declared VS Code API rows as `Instance<VSCodeAPISchema>`.
-pub fn VSCodeAPI_Instances(
+/// Wrap declared VS Code API rows as `Container<VSCodeAPIKind>`.
+pub fn VSCodeAPI_Containers(
 	Rows:&[Store::Upstream::VSCodeAPI::Type],
-) -> Vec<Instance<VSCodeAPISchema>> {
+) -> Vec<Container<VSCodeAPIKind>> {
 	Rows.iter()
-		.map(|Row| Instance::New(format!("VSCodeAPI/{}", Row.ID), Row.clone()))
+		.map(|Row| Wrap_Default(format!("VSCodeAPI/{}", Row.ID), Row.clone()))
 		.collect()
 }
 
 /// The VS Code declaration-inventory schema (`Store::Upstream::VSCodeDTS::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct VSCodeDTSSchema;
+pub struct VSCodeDTSKind;
 
-impl Kind for VSCodeDTSSchema {
-	type Row = Store::Upstream::VSCodeDTS::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Type;
-}
-
-impl SurfaceSchema for VSCodeDTSSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for VSCodeDTSKind {
+	type Body = Store::Upstream::VSCodeDTS::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "VSCodeDTS";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Key", "Namespaces", "Declarations", "Members"]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Key.trim().is_empty() {
 			Err(String::from("VS Code DTS row needs a key"))
 		} else {
@@ -343,35 +368,41 @@ impl SurfaceSchema for VSCodeDTSSchema {
 	}
 }
 
-/// Wrap VS Code DTS inventory rows as `Instance<VSCodeDTSSchema>`.
-pub fn VSCodeDTS_Instances(
+/// Wrap VS Code DTS inventory rows as `Container<VSCodeDTSKind>`.
+pub fn VSCodeDTS_Containers(
 	Rows:&[Store::Upstream::VSCodeDTS::Type],
-) -> Vec<Instance<VSCodeDTSSchema>> {
+) -> Vec<Container<VSCodeDTSKind>> {
 	Rows.iter()
-		.map(|Row| Instance::New(format!("VSCodeDTS/{}", Row.Key), Row.clone()))
+		.map(|Row| Wrap_Default(format!("VSCodeDTS/{}", Row.Key), Row.clone()))
 		.collect()
 }
 
 /// The mirrored upstream constant schema (`Store::Upstream::Constant::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ConstantSchema;
+pub struct ConstantKind;
 
-impl Kind for ConstantSchema {
-	type Row = Store::Upstream::Constant::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Value;
-}
-
-impl SurfaceSchema for ConstantSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for ConstantKind {
+	type Body = Store::Upstream::Constant::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "UpstreamConstant";
 
 	fn Columns() -> &'static [&'static str] { &["Name", "Value", "Family", "Origin"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty() {
 			Err(String::from("upstream constant row needs a name"))
 		} else {
@@ -380,35 +411,41 @@ impl SurfaceSchema for ConstantSchema {
 	}
 }
 
-/// Wrap mirrored upstream constant rows as `Instance<ConstantSchema>`.
-pub fn Constant_Instances(
+/// Wrap mirrored upstream constant rows as `Container<ConstantKind>`.
+pub fn Constant_Containers(
 	Rows:&[Store::Upstream::Constant::Type],
-) -> Vec<Instance<ConstantSchema>> {
+) -> Vec<Container<ConstantKind>> {
 	Rows.iter()
-		.map(|Row| Instance::New(format!("UpstreamConstant/{}", Row.Name), Row.clone()))
+		.map(|Row| Wrap_Default(format!("UpstreamConstant/{}", Row.Name), Row.clone()))
 		.collect()
 }
 
 /// The lifecycle-phase schema (`Store::Upstream::LifecyclePhase::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct LifecyclePhaseSchema;
+pub struct LifecyclePhaseKind;
 
-impl Kind for LifecyclePhaseSchema {
-	type Row = Store::Upstream::LifecyclePhase::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::State;
-}
-
-impl SurfaceSchema for LifecyclePhaseSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for LifecyclePhaseKind {
+	type Body = Store::Upstream::LifecyclePhase::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "LifecyclePhase";
 
 	fn Columns() -> &'static [&'static str] { &["Name", "Value", "Origin"] }
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty() {
 			Err(String::from("lifecycle phase row needs a name"))
 		} else {
@@ -417,30 +454,36 @@ impl SurfaceSchema for LifecyclePhaseSchema {
 	}
 }
 
-/// Wrap lifecycle-phase rows as `Instance<LifecyclePhaseSchema>`.
-pub fn LifecyclePhase_Instances(
+/// Wrap lifecycle-phase rows as `Container<LifecyclePhaseKind>`.
+pub fn LifecyclePhase_Containers(
 	Rows:&[Store::Upstream::LifecyclePhase::Type],
-) -> Vec<Instance<LifecyclePhaseSchema>> {
+) -> Vec<Container<LifecyclePhaseKind>> {
 	Rows.iter()
-		.map(|Row| Instance::New(format!("LifecyclePhase/{}", Row.Name), Row.clone()))
+		.map(|Row| Wrap_Default(format!("LifecyclePhase/{}", Row.Name), Row.clone()))
 		.collect()
 }
 
 /// The fact-snapshot schema (`Store::Upstream::FactSnapshot::Type` rows).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct FactSnapshotSchema;
+pub struct FactSnapshotKind;
 
-impl Kind for FactSnapshotSchema {
-	type Row = Store::Upstream::FactSnapshot::Type;
-
-	const Kind:NodeKind::Enum = NodeKind::Enum::Provenance;
-}
-
-impl SurfaceSchema for FactSnapshotSchema {
-	type Policy = Policy::Struct;
-
-	type Provenance = Provenance::Struct;
-
+impl Kind for FactSnapshotKind {
+	type Body = Store::Upstream::FactSnapshot::Type;
+	type Status = NoticeStatus::Enum;
+	type Authority = String;
+	type Rule = RuleFields;
+	type Origin = OriginFields;
+	type Measure = ContainerMeasure;
+	type Context = ContextFields;
+	type Link = LinkFields;
+	type Ability = AbilityFields;
+	type View = ViewFields;
+	type Store = StoreFields;
+	type Layout = LayoutFields;
+	type Wire = WireFields;
+	type Shape = ShapeFields;
+	type Channel = Channel;
+	type Facets = NoFacets;
 	const Name:&'static str = "FactSnapshot";
 
 	fn Columns() -> &'static [&'static str] {
@@ -451,7 +494,7 @@ impl SurfaceSchema for FactSnapshotSchema {
 		]
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
+	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Key.trim().is_empty() {
 			Err(String::from("fact snapshot row needs a key"))
 		} else {
@@ -460,11 +503,153 @@ impl SurfaceSchema for FactSnapshotSchema {
 	}
 }
 
-/// Wrap fact-snapshot rows as `Instance<FactSnapshotSchema>`.
-pub fn FactSnapshot_Instances(
+/// Wrap fact-snapshot rows as `Container<FactSnapshotKind>`.
+pub fn FactSnapshot_Containers(
 	Rows:&[Store::Upstream::FactSnapshot::Type],
-) -> Vec<Instance<FactSnapshotSchema>> {
+) -> Vec<Container<FactSnapshotKind>> {
 	Rows.iter()
-		.map(|Row| Instance::New(format!("FactSnapshot/{}", Row.Key), Row.clone()))
+		.map(|Row| Wrap_Default(format!("FactSnapshot/{}", Row.Key), Row.clone()))
 		.collect()
 }
+
+#[cfg(test)]
+mod Test {
+	fn Sample_Identity_Rows() -> Vec<Common::Notice::Container<super::UpstreamIdentityKind>> {
+		super::Identity_Containers(&super::super::Identity::Upstream {
+			Root:String::from("Upstream"),
+			Version:String::from("1.0.0"),
+			Commit:String::new(),
+			Digest:String::from("digest"),
+		})
+	}
+
+	fn Sample_Compatibility_Rows() -> Vec<Common::Notice::Container<super::CompatibilityKind>> {
+		use crate::Fact::Upstream::Compatibility::{Category, Change, ChangeRow, Decision, Overlay, OverlayRow};
+		let Overlay = Overlay {
+			OldVersion:String::new(),
+			NewVersion:String::from("1.0.0"),
+			OldDigest:String::new(),
+			NewDigest:String::new(),
+			Rows:vec![OverlayRow {
+				Change:ChangeRow {
+					Category:Category::Service,
+					Key:String::from("service"),
+					Change:Change::Added,
+					OldKey:String::new(),
+					NewKey:String::from("service"),
+				},
+				Decision:Decision::Supported,
+			}],
+		};
+		super::Compatibility_Containers(&Overlay)
+	}
+
+	fn Sample_EffectClaim_Rows() -> Vec<Common::Notice::Container<super::EffectClaimKind>> {
+		super::EffectClaim_Containers(&[Store::Upstream::EffectClaim::Type {
+			Domain:String::from("Domain"),
+			Method:String::from("method"),
+			Kind:String::from("Exact"),
+			Known:false,
+		}])
+	}
+
+	fn Sample_VSCodeProtocol_Rows() -> Vec<Common::Notice::Container<super::VSCodeProtocolKind>> {
+		super::VSCodeProtocol_Containers(&[Store::Upstream::VSCodeProtocolMethod::Type {
+			Owner:String::from("Shape"),
+			OwnerKind:String::from("Shape"),
+			Method:String::from("method"),
+			Channel:String::new(),
+			Params:Vec::new(),
+			ParamTypes:Vec::new(),
+			Return:String::new(),
+			ReturnNames:Vec::new(),
+			ReturnOptionalThenable:false,
+			ReturnVoid:false,
+			TypeParams:Vec::new(),
+			Event:false,
+			Register:false,
+		}])
+	}
+
+	fn Sample_VSCodeSchema_Rows() -> Vec<Common::Notice::Container<super::VSCodeSchemaKind>> {
+		super::VSCodeSchema_Containers(&[Store::Upstream::VSCodeSchemaType::Type {
+			Index:0,
+			Kind:String::from("interfaces"),
+			Name:String::from("TextDocument"),
+		}])
+	}
+
+	fn Sample_VSCodeAPI_Rows() -> Vec<Common::Notice::Container<super::VSCodeAPIKind>> {
+		super::VSCodeAPI_Containers(&[Store::Upstream::VSCodeAPI::Type {
+			ID:String::from("API/x"),
+			Plane:String::new(),
+			Mechanism:String::new(),
+			Key:String::from("x"),
+			Method:String::new(),
+			Signature:String::new(),
+			Owner:String::new(),
+			Provider:String::new(),
+			Source:String::new(),
+			Status:String::new(),
+			Derivation:String::new(),
+		}])
+	}
+
+	fn Sample_VSCodeDTS_Rows() -> Vec<Common::Notice::Container<super::VSCodeDTSKind>> {
+		super::VSCodeDTS_Containers(&[Store::Upstream::VSCodeDTS::Type {
+			Key:String::from("vscode-dts"),
+			Namespaces:0,
+			Declarations:0,
+			Members:0,
+		}])
+	}
+
+	fn Sample_Constant_Rows() -> Vec<Common::Notice::Container<super::ConstantKind>> {
+		super::Constant_Containers(&[Store::Upstream::Constant::Type {
+			Name:String::from("Name"),
+			Value:String::new(),
+			Family:String::new(),
+			Origin:String::new(),
+		}])
+	}
+
+	fn Sample_LifecyclePhase_Rows() -> Vec<Common::Notice::Container<super::LifecyclePhaseKind>> {
+		super::LifecyclePhase_Containers(&[Store::Upstream::LifecyclePhase::Type {
+			Name:String::from("Starting"),
+			Value:0,
+			Origin:String::from("lifecycle.ts:1"),
+		}])
+	}
+
+	fn Sample_FactSnapshot_Rows() -> Vec<Common::Notice::Container<super::FactSnapshotKind>> {
+		super::FactSnapshot_Containers(&[Store::Upstream::FactSnapshot::Type {
+			Key:String::from("Rest.Fact"),
+			Schema:String::new(),
+			Generator:String::new(),
+			Version:String::new(),
+			UpstreamRoot:String::new(),
+			UpstreamVersion:String::new(),
+			UpstreamCommit:String::new(),
+			UpstreamDigest:String::new(),
+			Scanned:0,
+			Skipped:0,
+			Tables:Default::default(),
+			Inputs:Default::default(),
+		}])
+	}
+
+	crate::Define_Rest_Law_Test!(Law_Upstream_Identity, Sample_Identity_Rows, super::UpstreamIdentityKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_Compatibility, Sample_Compatibility_Rows, super::CompatibilityKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_EffectClaim, Sample_EffectClaim_Rows, super::EffectClaimKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeProtocol, Sample_VSCodeProtocol_Rows, super::VSCodeProtocolKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeSchema, Sample_VSCodeSchema_Rows, super::VSCodeSchemaKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeAPI, Sample_VSCodeAPI_Rows, super::VSCodeAPIKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeDTS, Sample_VSCodeDTS_Rows, super::VSCodeDTSKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_Constant, Sample_Constant_Rows, super::ConstantKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_LifecyclePhase, Sample_LifecyclePhase_Rows, super::LifecyclePhaseKind);
+	crate::Define_Rest_Law_Test!(Law_Upstream_FactSnapshot, Sample_FactSnapshot_Rows, super::FactSnapshotKind);
+}
+
+use Common::NoticeSupport::{Origin_Of_Upstream, Wrap, Wrap_Default};
+
+use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};

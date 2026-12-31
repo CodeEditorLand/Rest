@@ -17,7 +17,7 @@ pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 use super::{
 	Compose::Fn as Compose,
-	Context::Struct as Context,
-	Outcome::Enum as Outcome,
+	Context::RealizeContextRow as Context,
+	Outcome::RealizeOutcomeEnum as Outcome,
 	Replacing::Fn as Replacing,
 };

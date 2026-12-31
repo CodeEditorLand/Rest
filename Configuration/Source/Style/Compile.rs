@@ -42,7 +42,7 @@ pub fn Fn(
 	Minify:bool,
 
 	Targets:Targets,
-) -> Result<Struct::Struct, Vec<String>> {
+) -> Result<Struct::StyleCompileRow, Vec<String>> {
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 
@@ -66,7 +66,7 @@ pub fn Fn(
 	// enabled; without it the printer returns code, CSS-module exports and
 	// references, and nothing else. The field stays in the record so enabling
 	// the feature later is a one-line change here rather than a new shape.
-	Ok(Struct::Struct { Code:Printed.code, Map:None })
+	Ok(Struct::StyleCompileRow { Code:Printed.code, Map:None })
 }
 
 use Syntactic::TypeScript::Oxc::CSS::{

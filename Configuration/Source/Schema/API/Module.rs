@@ -13,7 +13,7 @@
 //! - Pure AST walk: no errors or refusals.
 
 /// Walks a module block and visits each namespace declaration.
-pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<Struct>) {
+pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<SchemaAPI>) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
@@ -41,4 +41,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSModuleBlock,
 };
 
-use crate::Schema::API::Struct;
+use crate::Schema::API::SchemaAPI;

@@ -87,6 +87,6 @@ use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Service_Worker::Const as Marker_Service_Worker,
 	ServiceWorker::{
 		Patch_Service_Worker::Fn as Patch_Service_Worker,
-		Step::Enum as Step,
+		Step::ServiceWorkerStepEnum as Step,
 	},
 };

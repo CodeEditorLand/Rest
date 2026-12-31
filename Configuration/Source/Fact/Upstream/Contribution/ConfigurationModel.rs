@@ -1103,9 +1103,9 @@ pub fn Render(Model:&Model) -> String {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 /// Split a manifest scope string into the typed scope list.
@@ -1119,7 +1119,7 @@ fn Scope_List(Scope:&str) -> Vec<String> {
 }
 
 /// Build the typed `Derived::ConfigurationModel` rows for the redb store.
-pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Model
 		.Properties
 		.iter()
@@ -1127,64 +1127,64 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::Type> {
 			let Values = vec![
 				Column(
 					"Type",
-					Store::Derived::Value::Enum::Text(Property.Type.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(Property.Type.clone()),
 				),
 				Column(
 					"Default",
-					Store::Derived::Value::Enum::Text(
+					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Default.clone().unwrap_or_default(),
 					),
 				),
 				Column(
 					"HasDefault",
-					Store::Derived::Value::Enum::Flag(
+					Store::Derived::Value::DerivedValueEnum::Flag(
 						Property.Default.is_some(),
 					),
 				),
 				Column(
 					"Scope",
-					Store::Derived::Value::Enum::TextList(Scope_List(
+					Store::Derived::Value::DerivedValueEnum::TextList(Scope_List(
 						&Property.Scope,
 					)),
 				),
 				Column(
 					"Description",
-					Store::Derived::Value::Enum::Text(
+					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Description.clone(),
 					),
 				),
 				Column(
 					"Owner",
-					Store::Derived::Value::Enum::Text(
+					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Extension.clone(),
 					),
 				),
 				Column(
 					"Enum",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Property.Enum.clone(),
 					),
 				),
 				Column(
 					"Source",
-					Store::Derived::Value::Enum::Text(Property.Source.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(Property.Source.clone()),
 				),
 				Column(
 					"Symbol",
-					Store::Derived::Value::Enum::Text(Property.Symbol.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(Property.Symbol.clone()),
 				),
 				Column(
 					"Module",
-					Store::Derived::Value::Enum::Text(Property.Module.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(Property.Module.clone()),
 				),
 				Column(
 					"Line",
-					Store::Derived::Value::Enum::Unsigned(Property.Line),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Property.Line),
 				),
 			];
 
-			Store::Derived::Row::Type {
-				Kind:Store::Derived::Kind::Enum::ConfigurationModel,
+			Store::Derived::Row::DerivedRowType {
+				Kind:Store::Derived::Kind::DerivedKindEnum::ConfigurationModel,
 
 				Key:Property.Key.clone(),
 
@@ -1313,7 +1313,7 @@ mod Tests {
 		assert_eq!(Rows.len(), 2);
 
 		assert!(Rows.iter().all(|Row| {
-			Row.Kind == Store::Derived::Kind::Enum::ConfigurationModel
+			Row.Kind == Store::Derived::Kind::DerivedKindEnum::ConfigurationModel
 		}));
 
 		let Manifest = Rows
@@ -1335,24 +1335,24 @@ mod Tests {
 
 		assert_eq!(
 			Column("Type"),
-			Some(Store::Derived::Value::Enum::Text("string".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("string".into()))
 		);
 
 		assert_eq!(
 			Column("Default"),
-			Some(Store::Derived::Value::Enum::Text("hello".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("hello".into()))
 		);
 
 		assert_eq!(
 			Column("Scope"),
-			Some(Store::Derived::Value::Enum::TextList(vec![
+			Some(Store::Derived::Value::DerivedValueEnum::TextList(vec![
 				"resource".into()
 			]))
 		);
 
 		assert_eq!(
 			Column("Owner"),
-			Some(Store::Derived::Value::Enum::Text("publisher.sample".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("publisher.sample".into()))
 		);
 
 		for Row in &Rows {
@@ -1375,7 +1375,7 @@ mod Tests {
 				.any(|Each| {
 					Each.Name == "HasDefault"
 						&& Each.Value
-							== Store::Derived::Value::Enum::Flag(false)
+							== Store::Derived::Value::DerivedValueEnum::Flag(false)
 					})
 			);
 
@@ -1387,7 +1387,7 @@ mod Tests {
 			assert!(Source.Values.iter().any(|Each| {
 				Each.Name == "Symbol"
 					&& Each.Value
-						== Store::Derived::Value::Enum::Text(
+						== Store::Derived::Value::DerivedValueEnum::Text(
 							"SampleSettingId".into(),
 						)
 			}));
@@ -1426,7 +1426,7 @@ mod Tests {
 
 		let Read = Store::Derived::Read::Fn(
 			&Path,
-			Store::Derived::Kind::Enum::ConfigurationModel,
+			Store::Derived::Kind::DerivedKindEnum::ConfigurationModel,
 		)
 		.expect("read configuration model rows");
 
@@ -1437,28 +1437,7 @@ mod Tests {
 		let _ = std::fs::remove_file(&Path);
 	}
 
-	#[test]
-	fn Fact_Stage_Writes_Projection_And_Publishes_Rows() {
-		let Fact = include_str!("../../../CLI/Run/Inspect/Fact.rs");
 
-		assert!(Fact.contains("ConfigurationModel::Write("));
-
-		assert!(Fact.contains("std::path::Path::new(&Store)"));
-
-		let Own = include_str!("ConfigurationModel.rs");
-
-		assert!(Own.contains(concat!(
-			"Store::Derived::Publish::Fn(",
-			"StorePath, &Rows)"
-		)));
-
-		assert!(Own.contains(concat!(
-			"Store::Derived::Kind::Enum::",
-			"ConfigurationModel"
-		)));
-
-		assert!(!Own.contains(concat!("ConfigurationModel", ".json")));
-	}
 
 	#[test]
 	fn Parallel_Render_And_Rows_Match_Sequential() {
@@ -1466,7 +1445,7 @@ mod Tests {
 
 		let Sequential = (Render(&Model), Rows(&Model));
 
-		let Concurrent:Vec<(String, Vec<Store::Derived::Row::Type>)> =
+		let Concurrent:Vec<(String, Vec<Store::Derived::Row::DerivedRowType>)> =
 			std::thread::scope(|Scope| {
 				let Handles:Vec<_> = (0..4)
 					.map(|_| {

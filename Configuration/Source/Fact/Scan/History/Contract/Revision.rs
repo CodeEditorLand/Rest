@@ -13,7 +13,7 @@
 
 /// One git revision of a file.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ContractRevision {
 	/// The commit hash.
 	pub Rev:String,
 

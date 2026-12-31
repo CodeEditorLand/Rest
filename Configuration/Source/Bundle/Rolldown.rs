@@ -40,4 +40,4 @@ pub mod New;
 mod Tests;
 
 /// The Rolldown bundler wrapper.
-pub struct Struct;
+pub struct BundleRolldown;

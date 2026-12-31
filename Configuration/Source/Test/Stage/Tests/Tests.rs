@@ -66,8 +66,8 @@ fn Write(Root:&Path, Relative:&str, Text:&str) {
 	std::fs::write(Path, Text).expect("fixture file");
 }
 
-fn Default_Config() -> Configuration::Request::Compiler::Struct {
-	Configuration::Request::Compiler::Struct::default()
+fn Default_Config() -> Configuration::Request::Compiler::RequestCompilerRow {
+	Configuration::Request::Compiler::RequestCompilerRow::default()
 }
 
 #[test]

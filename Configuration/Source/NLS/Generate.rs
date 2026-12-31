@@ -18,8 +18,8 @@
 //! Because: the digest is sealed in exactly one place.
 
 /// Build and seal one language's bundle.
-pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::Struct {
-	let mut Result = Bundle::Struct::Fn(Language);
+pub fn Fn(Entries:&BBTreeMap<String, String>, Language:&str) -> Bundle::NLSBundleRow {
+	let mut Result = Bundle::NLSBundleRow::Fn(Language);
 
 	for (Key, Value) in Entries {
 		Result.Add(Key, Value);

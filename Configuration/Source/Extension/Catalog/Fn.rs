@@ -17,7 +17,7 @@
 //! - `Fn` skips hidden directories and `node_modules`.
 
 /// Derive the extension rows from the pinned upstream tree.
-pub fn Fn(Paths:&Layout::Struct) -> Outcome {
+pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
 
 	let mut Rows:Vec<Store::Interface::Extension::Type> = Vec::new();
@@ -158,14 +158,14 @@ pub fn Fn(Paths:&Layout::Struct) -> Outcome {
 use std::path::Path;
 
 use crate::Layout;
-use super::{Dependencies_Of, Outcome::Struct as Outcome};
+use super::{Dependencies_Of, Outcome::CatalogOutcomeRow as Outcome};
 
 #[cfg(test)]
 mod Test {
 	use super::Fn;
 	use crate::Layout;
 
-	fn Scratch(Name:&str) -> (std::path::PathBuf, Layout::Struct) {
+	fn Scratch(Name:&str) -> (std::path::PathBuf, Layout::RestLayoutRow) {
 		let Root = std::env::temp_dir().join(format!(
 			"land-extension-catalog-{Name}-{}",
 			std::process::id()
@@ -191,7 +191,7 @@ mod Test {
 		let Dependency:&'static str =
 			Box::leak(Root.to_string_lossy().into_owned().into_boxed_str());
 
-		let Paths = Layout::Struct {
+		let Paths = Layout::RestLayoutRow {
 			Dependency,
 
 			Target:"Target",

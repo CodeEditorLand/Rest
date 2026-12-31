@@ -8,7 +8,7 @@ pub mod ImplDrop;
 pub mod New;
 
 /// A scratch directory removed when the test ends.
-pub struct Struct {
+pub struct SupportFixtureRow {
 	/// The scratch directory this fixture owns.
 	Root:PathBuf,
 }

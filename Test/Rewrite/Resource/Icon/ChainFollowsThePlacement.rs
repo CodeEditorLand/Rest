@@ -2,7 +2,7 @@
 #[test]
 pub fn Fn() {
 	let Chain = Rewrite::Resource::Icon::ChainFor::Fn(
-		&Rewrite::Contract::Placement::Struct {
+		&Rewrite::Contract::Placement::ContractPlacementRow {
 			Application:"/App/",
 
 			Extension:"/Ext/",

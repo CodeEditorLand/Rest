@@ -62,6 +62,6 @@ use Syntactic::TypeScript::{
 };
 
 use super::{
-	super::Contract::Hit::Struct as Hit,
-	Collector::Struct as Collector,
+	super::Contract::Hit::ContractHitRow as Hit,
+	Collector::RewriteCollectorRow as Collector,
 };

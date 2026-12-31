@@ -49,7 +49,7 @@ pub mod Package;
 pub mod Sides;
 
 pub fn Fn(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Out:&str,
 ) -> anyhow::Result<Vec<Package::Struct::Struct>> {
@@ -281,7 +281,7 @@ mod Tests {
 		)
 		.expect("compiled module");
 
-		let Paths = crate::Layout::Struct {
+		let Paths = crate::Layout::RestLayoutRow {
 			Dependency:{
 				let Eliminated:&'static str = Box::leak(
 					Editor.to_string_lossy().into_owned().into_boxed_str(),

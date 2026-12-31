@@ -7,7 +7,7 @@ pub fn Fn() {
 			"vs/workbench/contrib/search/browser/search.contribution.js",
 			"export function register() {}\n",
 		),
-		Disable::Outcome::Enum::NotOwned
+		Disable::Outcome::DisableOutcomeEnum::NotOwned
 	);
 }
 

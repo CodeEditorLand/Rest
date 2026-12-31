@@ -36,8 +36,8 @@ use Syntactic::{
 use crate::Rewrite::Shapes::Program::{
 	Configure::Configuration_Overlay::Const as Configuration_Overlay,
 	Contract::{
-		Find::Enum as Find,
-		Place::Enum as Place,
-		Step::Struct as Step,
+		Find::ContractFind as Find,
+		Place::ContractPlace as Place,
+		Step::ContractStepRow as Step,
 	},
 };

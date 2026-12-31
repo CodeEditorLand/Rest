@@ -10,7 +10,7 @@
 //! - A path nothing owns classifies as `None`, not as a kind.
 
 /// The owner of one changed path.
-pub enum Enum {
+pub enum PipelineKindEnum {
 	/// A pinned Editor TypeScript module.
 	VSCode(PathBuf),
 

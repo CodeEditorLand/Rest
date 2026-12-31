@@ -22,5 +22,5 @@ use crate::Rewrite::Shapes::Drag::{
 	Drag_Token::Const as Drag_Token,
 	JSON::Fn as JSON,
 	No_Drag_Token::Const as No_Drag_Token,
-	Selectors::Struct as Selectors,
+	Selectors::DragSelectors as Selectors,
 };

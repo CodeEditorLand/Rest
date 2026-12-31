@@ -4,7 +4,7 @@ use Syntactic::TypeScript::Oxc::Syntax::operator::{
 };
 
 use super::{Binary, Unary};
-use crate::Define::Folding::Const::Enum as Const;
+use crate::Define::Folding::Const::FoldingConst as Const;
 
 fn Number(Value:f64) -> Const { Const::Number(Value) }
 

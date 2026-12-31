@@ -37,10 +37,10 @@ use Syntactic::TypeScript::Oxc::{
 
 use crate::Substitute::{
 	Infer::{
-		Gap::Struct as Gap,
+		Gap::InferGap as Gap,
 		Name::Fn as Name,
-		Resolution::Enum as Resolution,
-		Surface::Struct as Surface,
+		Resolution::InferResolution as Resolution,
+		Surface::InferSurface as Surface,
 	},
 	Type,
 };

@@ -64,4 +64,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Shape::Model::Struct as Model;
+use crate::Schema::Shape::Model::ShapeModelRow as Model;

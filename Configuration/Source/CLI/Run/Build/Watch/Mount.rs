@@ -34,7 +34,7 @@ pub mod Resolve;
 pub mod Table;
 
 /// One mounted destination.
-pub struct Struct {
+pub struct WatchMount {
 	/// The bundle-relative URL prefix (`Static/Application/vs`).
 	pub URL:String,
 

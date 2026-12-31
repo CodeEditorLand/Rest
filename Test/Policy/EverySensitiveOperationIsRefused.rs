@@ -8,7 +8,7 @@ pub fn Fn() {
 	for Each in &Names {
 		assert_eq!(
 			Policy::Review::Fn(Each),
-			Policy::Decision::Enum::Refuse,
+			Policy::Decision::PolicyDecisionEnum::Refuse,
 			"{}",
 			Each
 		);

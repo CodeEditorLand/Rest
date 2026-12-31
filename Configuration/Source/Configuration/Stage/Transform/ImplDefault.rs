@@ -9,7 +9,7 @@
 //!
 //! - It is the standalone default.
 
-impl Default for Struct {
+impl Default for StageTransform {
 	fn default() -> Self {
 		Self {
 			EmitDecoratorsMetadata:false,
@@ -20,7 +20,7 @@ impl Default for Struct {
 
 			Minify:false,
 
-			ModuleFormat:crate::Configuration::ModuleFormat::Enum::None,
+			ModuleFormat:crate::Configuration::ModuleFormat::ConfigurationModuleFormat::None,
 
 			Target:"esnext".to_string(),
 
@@ -29,4 +29,4 @@ impl Default for Struct {
 	}
 }
 
-use super::Struct;
+use super::StageTransform;

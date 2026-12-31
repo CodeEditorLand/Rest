@@ -37,7 +37,7 @@ pub fn Fn<'a>(
 
 	SourceType:SourceType,
 
-	Config:&Configuration::Stage::Transform::Struct,
+	Config:&Configuration::Stage::Transform::StageTransform,
 ) -> Result<(), Vec<String>> {
 	// OXC's transformer reads `Program.source_type` for the TS gating, the
 	// JSX pragma scan and the JSX emitter, so the caller's type is written
@@ -135,14 +135,14 @@ pub fn Fn<'a>(
 	// AMD and UMD are in the declaration's vocabulary and not in OXC's, so a
 	// caller asking for one is refused rather than silently given ESM.
 	Environment.module = match Config.ModuleFormat {
-		Configuration::ModuleFormat::Enum::None => OxcModule::Preserve,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::None => OxcModule::Preserve,
 
-		Configuration::ModuleFormat::Enum::EsModule => OxcModule::Esm,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => OxcModule::Esm,
 
-		Configuration::ModuleFormat::Enum::CommonJS => OxcModule::CommonJS,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => OxcModule::CommonJS,
 
-		Configuration::ModuleFormat::Enum::Amd
-		| Configuration::ModuleFormat::Enum::Umd => {
+		Configuration::ModuleFormat::ConfigurationModuleFormat::Amd
+		| Configuration::ModuleFormat::ConfigurationModuleFormat::Umd => {
 			return Err(vec![format!(
 				"Module format {} is not one OXC can emit (Preserve, Esm, \
 				 CommonJS)",

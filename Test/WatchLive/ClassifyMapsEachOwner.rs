@@ -61,7 +61,7 @@ pub fn Fn() {
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &VSCode),
-			Some(Pipeline::Kind::Enum::VSCode(_))
+			Some(Pipeline::Kind::PipelineKindEnum::VSCode(_))
 		),
 		"Editor src .ts is VSCode"
 	);
@@ -69,7 +69,7 @@ pub fn Fn() {
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rewrite_File),
-			Some(Pipeline::Kind::Enum::Rewrite(_))
+			Some(Pipeline::Kind::PipelineKindEnum::Rewrite(_))
 		),
 		"Rewrite .ts is Rewrite"
 	);
@@ -77,7 +77,7 @@ pub fn Fn() {
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rest_File),
-			Some(Pipeline::Kind::Enum::Rest(_))
+			Some(Pipeline::Kind::PipelineKindEnum::Rest(_))
 		),
 		"Rest compiler source is Rest"
 	);
@@ -85,7 +85,7 @@ pub fn Fn() {
 	assert!(
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Rust),
-			Some(Pipeline::Kind::Enum::Rust)
+			Some(Pipeline::Kind::PipelineKindEnum::Rust)
 		),
 		"Mountain .rs is Rust"
 	);
@@ -102,7 +102,7 @@ pub fn Fn() {
 		matches!(
 			Pipeline::Owner::Classify::Fn(Land, &Packages, &Source),
 
-			Some(Pipeline::Kind::Enum::Package(Name)) if Name == "@codeeditorland/demo"
+			Some(Pipeline::Kind::PipelineKindEnum::Package(Name)) if Name == "@codeeditorland/demo"
 		),
 		"package Source is Package"
 	);

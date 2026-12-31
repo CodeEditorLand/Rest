@@ -10,8 +10,8 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
 
-	let Compiler = Compiler::Struct::Fn(
-		Configuration::Request::Compiler::Struct::default(),
+	let Compiler = Compiler::RestCompiler::Fn(
+		Configuration::Request::Compiler::RequestCompilerRow::default(),
 	);
 
 	let Text = std::fs::read_to_string(&Source).expect("read");

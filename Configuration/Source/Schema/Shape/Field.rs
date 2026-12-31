@@ -3,7 +3,7 @@
 /// One field of an interface.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ShapeField {
 	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
 	pub Name:String,
 

@@ -14,7 +14,7 @@
 //!   not here.
 
 /// Every derived record and the coverage of the pass.
-pub struct Struct {
+pub struct ScanOutcomeRow {
 	/// Declared service ids with side and dependents.
 	pub Services:Vec<Store::Contract::Service::Type>,
 
@@ -58,10 +58,10 @@ pub struct Struct {
 	pub Mined:Vec<Store::Knowledge::Mined::Type>,
 
 	/// Prompt and agent source folders the pointer file declares.
-	pub PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct>,
+	pub PromptLocations:Vec<Common::Agent::Directory::Type::Row::TypeRowRow>,
 
 	/// Upstream exported constants reflected from the pointer files.
-	pub Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct>,
+	pub Constants:Vec<crate::Fact::Upstream::Constants::Row::ConstantsRowRow>,
 
 	/// Hits per `FactKind` id (including promoted kinds): the matcher's
 	/// coverage of the declared patterns.
@@ -75,5 +75,5 @@ pub struct Struct {
 
 	/// Typed counters and phase timings of this scan (diagnostics only; never
 	/// part of the committed manifest).
-	pub Stats:Hosted::FactScan::Stats::Struct,
+	pub Stats:Hosted::FactScan::Stats::FactScanStatsRow,
 }

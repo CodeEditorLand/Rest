@@ -13,9 +13,9 @@
 
 /// One selected configuration property and the module that registers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ConfigureSelection {
 	/// The registration shape the property lives in.
-	pub Subject:Subject::Enum,
+	pub Subject:Subject::ConfigureSubject,
 
 	/// The property name the registration declares.
 	pub Property:String,

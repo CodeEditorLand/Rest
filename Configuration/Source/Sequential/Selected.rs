@@ -29,6 +29,6 @@ pub fn Fn(
 
 use super::{
 	Fn::Fn as Rewrite,
-	Outcome::Enum as Outcome,
-	Selection::Struct as Selection,
+	Outcome::SequentialOutcomeEnum as Outcome,
+	Selection::SequentialSelectionRow as Selection,
 };

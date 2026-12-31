@@ -22,7 +22,7 @@ pub fn Fn() {
 
 	let Out_True = Directory.path().join("out-true");
 
-	let mut Config = Configuration::Stage::Bundle::Struct::Rolldown();
+	let mut Config = Configuration::Stage::Bundle::StageBundleRow::Rolldown();
 
 	Config.Entries = vec![Entry.to_string_lossy().to_string()];
 
@@ -39,7 +39,7 @@ pub fn Fn() {
 	Config.SplitChunks = false;
 
 	let Outcome =
-		Bundle::Rolldown::Struct::Fn().Build(&Config).expect("browser bundle");
+		Bundle::Rolldown::BundleRolldown::Fn().Build(&Config).expect("browser bundle");
 
 	assert_eq!(Outcome.BundledFiles.len(), 1);
 
@@ -51,7 +51,7 @@ pub fn Fn() {
 		Config.Platform = Platform.to_string();
 
 		assert!(
-			Bundle::Rolldown::Struct::Fn().Build(&Config).is_ok(),
+			Bundle::Rolldown::BundleRolldown::Fn().Build(&Config).is_ok(),
 			"platform {Platform}"
 		);
 	}
@@ -61,7 +61,7 @@ pub fn Fn() {
 	Bad_Platform.Platform = "unknown".to_string();
 
 	assert!(
-		Bundle::Rolldown::Struct::Fn().Build(&Bad_Platform).is_err(),
+		Bundle::Rolldown::BundleRolldown::Fn().Build(&Bad_Platform).is_err(),
 		"unknown platform must refuse"
 	);
 
@@ -70,7 +70,7 @@ pub fn Fn() {
 	Bad_Format.Format = "unknown".to_string();
 
 	assert!(
-		Bundle::Rolldown::Struct::Fn().Build(&Bad_Format).is_err(),
+		Bundle::Rolldown::BundleRolldown::Fn().Build(&Bad_Format).is_err(),
 		"unknown format must refuse"
 	);
 
@@ -81,7 +81,7 @@ pub fn Fn() {
 	Config.SplitChunks = true;
 
 	assert_eq!(
-		Bundle::Rolldown::Struct::Fn()
+		Bundle::Rolldown::BundleRolldown::Fn()
 			.Build(&Config)
 			.expect("split-chunks bundle")
 			.BundledFiles

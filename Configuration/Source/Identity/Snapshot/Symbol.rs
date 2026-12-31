@@ -7,5 +7,5 @@ impl Snapshot {
 	}
 }
 
-use super::Struct as Snapshot;
-use crate::Identity::SymbolID::Struct as SymbolID;
+use super::IdentitySnapshotRow as Snapshot;
+use crate::Identity::SymbolID::IdentitySymbolID as SymbolID;

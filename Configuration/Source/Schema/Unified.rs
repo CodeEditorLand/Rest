@@ -25,13 +25,13 @@ pub mod Parse;
 /// Combined schema model and protocol channels.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SchemaUnified {
 	/// Language-feature schema model.
-	pub Model:crate::Schema::Shape::Model::Struct,
+	pub Model:crate::Schema::Shape::Model::ShapeModelRow,
 
 	/// Parsed protocol channels and aliases.
 	#[serde(default, rename = "protocol")]
-	pub Protocol:crate::Schema::Protocol::Struct,
+	pub Protocol:crate::Schema::Protocol::SchemaProtocolRow,
 }
 
 use serde::{Deserialize, Serialize};

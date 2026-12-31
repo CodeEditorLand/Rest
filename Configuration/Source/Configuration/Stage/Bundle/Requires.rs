@@ -9,9 +9,9 @@
 //!
 //! - It classifies the mode only.
 
-impl Struct {
+impl StageBundleRow {
 	/// Whether this configuration requires actual bundling.
 	pub fn Requires(&self) -> bool { self.Mode.Requires() }
 }
 
-use super::Struct;
+use super::StageBundleRow;

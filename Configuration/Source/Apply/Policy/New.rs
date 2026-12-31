@@ -27,4 +27,4 @@ impl<'a> Policy<'a> {
 	}
 }
 
-use super::Struct as Policy;
+use super::ApplyPolicy as Policy;

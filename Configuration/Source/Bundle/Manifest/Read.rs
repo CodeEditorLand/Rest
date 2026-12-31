@@ -11,7 +11,7 @@
 //!
 //! - It validates the schema only; file verification is `Verify`.
 
-impl Struct {
+impl ModelManifest {
 	/// Read and validate one manifest's schema.
 	pub fn Read(At:&Path) -> Result<Self> {
 		let Text = Hosted::Scan::File::Text(At).map_err(|Each| {
@@ -38,4 +38,4 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};
 
-use super::{Constants::Manifest_Schema, Model::Manifest::Struct};
+use super::{Constants::Manifest_Schema, Model::Manifest::ModelManifest};

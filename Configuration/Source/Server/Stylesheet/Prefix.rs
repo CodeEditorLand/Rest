@@ -8,7 +8,7 @@ pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
 
 	let Shared = A.iter().zip(B.iter()).take_while(|(X, Y)| X == Y).count();
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for _ in Shared..A.len() {
 		Out.Text("../");

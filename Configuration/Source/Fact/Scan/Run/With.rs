@@ -111,21 +111,21 @@
 /// kinds plus any promoted from the store, using the environment's cache
 /// settings.
 pub fn Fn(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
-) -> anyhow::Result<super::super::Outcome::Struct> {
+) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
 	Configured(Paths, Kinds, &Cache::Config::From_Env::Fn())
 }
 
 /// Derive all facts from one walk with an explicit cache configuration.
 pub fn Configured(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
-	Cache_Config:&Hosted::FactScan::Configuration::Struct,
-) -> anyhow::Result<super::super::Outcome::Struct> {
+	Cache_Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
 	let Clock = Hosted::Time::System_Clock::New();
 
 	Configured_With_Clock(Paths, Kinds, Cache_Config, &Clock)
@@ -134,14 +134,14 @@ pub fn Configured(
 /// Derive all facts from one walk with an explicit cache configuration and an
 /// injected monotonic clock for phase timings.
 pub fn Configured_With_Clock(
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 
-	Cache_Config:&Hosted::FactScan::Configuration::Struct,
+	Cache_Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Clock:&dyn Hosted::Time::Clock,
-) -> anyhow::Result<super::super::Outcome::Struct> {
+) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then
@@ -195,11 +195,11 @@ pub fn Configured_With_Clock(
 
 	let Threads = Cache_Config.Threads;
 
-	let Garbage_Shards:std::sync::Mutex<BBTreeSet<Shard::Enum>> =
+	let Garbage_Shards:std::sync::Mutex<BBTreeSet<Shard::FactScanShard>> =
 		std::sync::Mutex::new(BBTreeSet::new());
 
 	let mut Outcome = Parallel::Run(Threads, || {
-		let mut Stats = Stats::Struct::default();
+		let mut Stats = Stats::FactScanStatsRow::default();
 
 		Stats.Files = Candidate_Paths.len();
 
@@ -420,7 +420,7 @@ pub fn Configured_With_Clock(
 		// reads its text only when that record is missing or corrupt.
 		let Symbols_Started = Clock.Uptime();
 
-		let Extracted:Vec<Symbols::Struct> = Sources
+		let Extracted:Vec<Symbols::ScanSymbols> = Sources
 			.par_iter_mut()
 			.map(|Each| {
 				if Each.Text.is_none()
@@ -433,7 +433,7 @@ pub fn Configured_With_Clock(
 						.is_some_and(|Entry| Entry.Needs_Symbols);
 
 					if !Needs_Symbols {
-						return Symbols::Struct::default();
+						return Symbols::ScanSymbols::default();
 					}
 
 					if let Some(Out) = Symbols::Extract::Read_Indexed(
@@ -536,7 +536,7 @@ pub fn Configured_With_Clock(
 
 		let Index_Updates = AtomicUsize::new(0);
 
-		let Parts:Vec<super::super::Partial::Struct> = Sources
+		let Parts:Vec<super::super::Partial::ScanPartial> = Sources
 			.par_iter_mut()
 			.map(|Each| {
 				let Hit = if let (Some(Session), Some(SHA)) =
@@ -772,7 +772,7 @@ pub fn Configured_With_Clock(
 		// failure skips GC for this scan so a live record is never mistaken
 		// for garbage; stale generations and the byte budget stay with Prune.
 		if Cache_Enabled && Cache_Config.Max_Bytes > 0 && Session.is_some() {
-			let mut Files:Vec<(Shard::Enum, String, String, bool)> = Vec::new();
+			let mut Files:Vec<(Shard::FactScanShard, String, String, bool)> = Vec::new();
 
 			let mut Complete = true;
 
@@ -813,7 +813,7 @@ pub fn Configured_With_Clock(
 						&Enums_Digest,
 					);
 
-					let mut Keep:BBTreeMap<Shard::Enum, BBTreeSet<String>> =
+					let mut Keep:BBTreeMap<Shard::FactScanShard, BBTreeSet<String>> =
 						BBTreeMap::new();
 
 					for (Shard, Each) in Groups {
@@ -868,7 +868,7 @@ pub fn Configured_With_Clock(
 	if Cache_Enabled {
 		let Writable_Session = Cache_Session.is_some() && !Cache_Read_Only;
 
-		let mut Mutated:BBTreeSet<Shard::Enum> = {
+		let mut Mutated:BBTreeSet<Shard::FactScanShard> = {
 			let Guard = Garbage_Shards
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner());
@@ -947,6 +947,6 @@ use crate::{
 	Fact::Scan::{Cache, Symbols},
 	Layout,
 };
-use super::Source::Struct as Source;
+use super::Source::RunSourceRow as Source;
 
 use Store::Cache::FactScan::Shard;

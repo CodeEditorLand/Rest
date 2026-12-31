@@ -3,7 +3,7 @@
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction and
 /// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the
 /// file-local string constants those calls may name.
-pub(crate) struct Struct<'a> {
+pub(crate) struct WorkerWorkers<'a> {
 	pub(super) Text:&'a str,
 
 	pub(super) File:&'a str,
@@ -47,6 +47,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
+	Outcome::ContractOutcomeEnumType as Outcome,
 	Witness::Fn as Witness,
 };

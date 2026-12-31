@@ -20,4 +20,4 @@ pub fn Fn(Subject:&str, Payload:&str, Output:&str) -> Option<Receipt> {
 	}
 }
 
-use super::{Fingerprint::Fn as Fingerprint, Receipt::Struct as Receipt};
+use super::{Fingerprint::Fn as Fingerprint, Receipt::ReceiptReceiptRow as Receipt};

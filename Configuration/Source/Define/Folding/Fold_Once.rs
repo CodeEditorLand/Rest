@@ -45,4 +45,4 @@ use Syntactic::{
 	TypeScript::{Oxc::Allocator, Traverse::Visit},
 };
 
-use super::Folder::Struct as Folder;
+use super::Folder::FoldingFolder as Folder;

@@ -7,7 +7,7 @@ pub fn Fn() {
 		".catch()",
 		"/* stamp */",
 	) {
-		Insert::Outcome::Enum::Inserted(Each) => {
+		Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 			assert!(Each.contains(".catch()"));
 		},
 

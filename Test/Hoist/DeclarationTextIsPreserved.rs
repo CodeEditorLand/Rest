@@ -6,7 +6,7 @@ pub fn Fn() {
 	)
 	.expect("the module parses")
 	{
-		Hoist::Outcome::Enum::Hoisted(Each) => {
+		Hoist::Outcome::HoistOutcomeEnum::Hoisted(Each) => {
 			assert!(Each.contains("function f(a, b) {\n    return a + b;\n}"));
 		},
 

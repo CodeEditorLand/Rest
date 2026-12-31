@@ -40,7 +40,7 @@ pub mod Row;
 pub mod Template;
 
 /// Collect every exported string constant of one upstream file.
-pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
+pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsRowRow> {
 	let mut Table:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Exported:Vec<(String, String, u32)> = Vec::new();
@@ -84,11 +84,11 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::Struct> {
 		return Vec::new();
 	}
 
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text);
+	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
 
 	Exported
 		.into_iter()
-		.map(|(Name, Value, Offset)| Row::Struct {
+		.map(|(Name, Value, Offset)| Row::ConstantsRowRow {
 			Name,
 
 			Value,

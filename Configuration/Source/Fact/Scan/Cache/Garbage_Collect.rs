@@ -155,7 +155,7 @@ impl Reference {
 	pub fn From_Cache(
 		Session:&super::Store::Session,
 
-		Config:&Hosted::FactScan::Configuration::Struct,
+		Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 		Kinds_SHA256:&str,
 
@@ -222,10 +222,10 @@ pub fn Collect(
 pub fn Collect_Grouped(
 	Session:&super::Store::Session,
 
-	Keep:&BBTreeMap<::Store::Cache::FactScan::Shard::Enum, BBTreeSet<String>>,
+	Keep:&BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, BBTreeSet<String>>,
 
 	Limit:usize,
-) -> Result<BBTreeMap<::Store::Cache::FactScan::Shard::Enum, usize>, String> {
+) -> Result<BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, usize>, String> {
 	Session.Collect_Garbage_By_Shard_Each(Keep, Limit)
 }
 
@@ -234,12 +234,12 @@ pub fn Collect_Grouped(
 fn Reference_By_Shard(
 	Session:&super::Store::Session,
 
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Kinds_SHA256:&str,
 
 	Enums_SHA256:&str,
-) -> Option<BBTreeMap<::Store::Cache::FactScan::Shard::Enum, BBTreeSet<String>>> {
+) -> Option<BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, BBTreeSet<String>>> {
 	if Kinds_SHA256.is_empty() || Enums_SHA256.is_empty() {
 		return None;
 	}
@@ -253,7 +253,7 @@ fn Reference_By_Shard(
 	)?;
 
 	let mut Files:Vec<(
-		::Store::Cache::FactScan::Shard::Enum,
+		::Store::Cache::FactScan::Shard::FactScanShard,
 		String,
 		String,
 		bool,
@@ -282,14 +282,14 @@ fn Reference_By_Shard(
 
 	let Groups = Reference::Grouped(&Config.Version, Files, Kinds_SHA256, Enums_SHA256);
 
-	let mut Keep:BBTreeMap<::Store::Cache::FactScan::Shard::Enum, BBTreeSet<String>> =
+	let mut Keep:BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for (Shard, Each) in Groups {
 		Keep.insert(Shard, Each.Keys().clone());
 	}
 
-	Keep.entry(::Store::Cache::FactScan::Shard::Enum::Other)
+	Keep.entry(::Store::Cache::FactScan::Shard::FactScanShard::Other)
 		.or_insert_with(|| {
 			let mut Keys = BBTreeSet::new();
 
@@ -304,7 +304,7 @@ fn Reference_By_Shard(
 /// Standalone GC: build the reference from the cache manifest/index records,
 /// then remove unreferenced records and schedule compaction after removals.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Kinds_SHA256:&str,
 

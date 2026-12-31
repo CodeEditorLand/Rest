@@ -11,15 +11,15 @@
 //!
 //! - It classifies modes only; `Builder::Build` owns what each mode runs.
 
-impl Enum {
+impl BundleModeEnum {
 	/// Whether this mode requires actual bundling.
 	pub fn Requires(&self) -> bool {
 		match self {
-			Enum::SingleFile => false,
+			BundleModeEnum::SingleFile => false,
 
-			Enum::Bundle | Enum::Watch | Enum::Rolldown => true,
+			BundleModeEnum::Bundle | BundleModeEnum::Watch | BundleModeEnum::Rolldown => true,
 		}
 	}
 }
 
-use super::Enum;
+use super::BundleModeEnum;

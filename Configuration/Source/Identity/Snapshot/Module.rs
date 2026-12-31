@@ -7,5 +7,5 @@ impl Snapshot {
 	}
 }
 
-use super::Struct as Snapshot;
-use crate::Identity::ModuleID::Struct as ModuleID;
+use super::IdentitySnapshotRow as Snapshot;
+use crate::Identity::ModuleID::IdentityModuleID as ModuleID;

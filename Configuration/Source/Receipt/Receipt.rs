@@ -2,7 +2,7 @@
 
 /// One realisation, as evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ReceiptReceiptRow {
 	/// What was realised: a module identity or a contract identity.
 	pub Subject:String,
 

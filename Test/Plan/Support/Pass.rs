@@ -7,8 +7,8 @@ pub fn Fn(
 	Reads:&[&str],
 
 	Writes:&[&str],
-) -> Plan::Pass::Struct {
-	Plan::Pass::Struct {
+) -> Plan::Pass::PlanPassRow {
+	Plan::Pass::PlanPassRow {
 		After:After.iter().map(|Each| Each.to_string()).collect(),
 
 		Identity:Identity.to_string(),

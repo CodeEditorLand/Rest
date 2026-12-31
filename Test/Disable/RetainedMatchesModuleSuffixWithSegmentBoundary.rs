@@ -19,7 +19,7 @@ pub fn Fn() {
 		"the leading-slash policy suffix must withhold the un-slashed witness module"
 	);
 
-	let Slashed = LibraryRest::Disable::Selection::Struct {
+	let Slashed = LibraryRest::Disable::Selection::DisableSelectionRow {
 		Subject:Issue.Subject.clone(),
 
 		Module:format!("/{}", Issue.Module),
@@ -30,7 +30,7 @@ pub fn Fn() {
 		"a selection carrying a leading slash must be withheld too"
 	);
 
-	let Tail = LibraryRest::Disable::Selection::Struct {
+	let Tail = LibraryRest::Disable::Selection::DisableSelectionRow {
 		Subject:Issue.Subject.clone(),
 
 		Module:String::from(

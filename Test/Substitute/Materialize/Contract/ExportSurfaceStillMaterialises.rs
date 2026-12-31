@@ -3,11 +3,11 @@
 pub fn Fn() {
 	let Each = Substitute::Contract::Search::BrowserSearchService::Fn();
 
-	assert_eq!(Each.Surface, Substitute::Type::Surface::Enum::Export);
+	assert_eq!(Each.Surface, Substitute::Type::Surface::TypeSurfaceEnum::Export);
 
 	assert!(matches!(
 		Substitute::Materialize::Fn(&Each),
-		Substitute::Type::Materialization::Enum::Ok { .. }
+		Substitute::Type::Materialization::TypeMaterialization::Ok { .. }
 	));
 }
 

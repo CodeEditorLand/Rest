@@ -33,17 +33,17 @@ pub fn Fn(Each:&Candidate) -> Outcome {
 			)
 		},
 	} {
-		Copy::Step::Enum::Published => Outcome::Published(Each.clone()),
+		Copy::Step::CopyStepEnum::Published => Outcome::Published(Each.clone()),
 
-		Copy::Step::Enum::Unchanged => Outcome::Unchanged(Each.clone()),
+		Copy::Step::CopyStepEnum::Unchanged => Outcome::Unchanged(Each.clone()),
 
-		Copy::Step::Enum::Conflict => Outcome::Conflict(Each.clone()),
+		Copy::Step::CopyStepEnum::Conflict => Outcome::Conflict(Each.clone()),
 
-		Copy::Step::Enum::Refused(Reason) => Outcome::Refused(Reason),
+		Copy::Step::CopyStepEnum::Refused(Reason) => Outcome::Refused(Reason),
 	}
 }
 
 use super::{
 	Copy,
-	Model::{Candidate::Struct as Candidate, Outcome::Enum as Outcome},
+	Model::{Candidate::ModelCandidateRow as Candidate, Outcome::ModelOutcomeEnum as Outcome},
 };

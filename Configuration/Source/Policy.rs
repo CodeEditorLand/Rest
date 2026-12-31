@@ -50,6 +50,6 @@ pub mod Permit;
 /// The authored Rest policy tables (built-in omissions, prune/platform lists,
 /// reach topics, lean deltas, telemetry rewrites, webview edits, entry-source
 /// overrides, product replacements, server tokens/exclusions, disabled payloads
-/// and rewrite-owned modules) projected as `Common::Surface::Schema` +
-/// `Instance<S>` rows.
+/// and rewrite-owned modules) projected as `Common::Notice::Kind` +
+/// `Container<Subject>` rows.
 pub mod Schema;

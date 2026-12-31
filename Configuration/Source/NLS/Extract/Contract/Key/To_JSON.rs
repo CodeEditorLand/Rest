@@ -9,14 +9,14 @@
 //!
 //! - A comment is emitted only when present.
 
-impl Enum {
+impl ContractKeyEnum {
 	/// The key as the metadata document renders it: a string, or an info
 	/// object with its comment.
 	pub fn To_JSON(&self) -> serde_json::Value {
 		match self {
-			Enum::Name(Each) => serde_json::Value::String(Each.clone()),
+			ContractKeyEnum::Name(Each) => serde_json::Value::String(Each.clone()),
 
-			Enum::Info { Key, Comment } => {
+			ContractKeyEnum::Info { Key, Comment } => {
 				let mut Item = serde_json::Map::new();
 
 				Item.insert(
@@ -44,4 +44,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::ContractKeyEnum;

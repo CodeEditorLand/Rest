@@ -34,11 +34,11 @@
 pub fn Fn(
 	Store_Path:&std::path::Path,
 
-	Outcome:&crate::Fact::Scan::Outcome::Struct,
+	Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow,
 ) -> Result<usize, String> {
 	Store::Shard::Publish::Fn(
 		Store_Path,
-		Store::Shard::Enum::Enum::Upstream,
+		Store::Shard::Enum::StoreShardEnum::Upstream,
 		|| {
 			Store::Upstream::PromptLocation::Write(Store_Path, &{
 				let Eliminated:Vec<Store::Upstream::PromptLocation::Type> =

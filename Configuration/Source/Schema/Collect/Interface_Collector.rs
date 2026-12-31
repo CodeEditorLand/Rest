@@ -1,7 +1,7 @@
 //! # Schema::Collect::Interface_Collector
 
 /// Collects the `ILanguageFeaturesService` interface declaration.
-pub(crate) struct Struct<'a> {
+pub(crate) struct CollectInterface_Collector<'a> {
 	/// Source text the AST spans index into.
 	pub(crate) Text:&'a str,
 
@@ -60,4 +60,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Shape::Interface::Struct as Interface;
+use crate::Schema::Shape::Interface::ShapeInterface as Interface;

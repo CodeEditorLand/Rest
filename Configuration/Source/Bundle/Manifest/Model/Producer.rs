@@ -13,7 +13,7 @@
 /// The producer identity recorded in the manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ModelProducer {
 	/// The producer's name.
 	pub Name:String,
 

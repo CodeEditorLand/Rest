@@ -79,19 +79,19 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 	let mut Applied = false;
 
 	match crate::Insert::Fn::Fn(Text, &Anchor, &Chain, Stamp) {
-		crate::Insert::Outcome::Enum::Inserted(Each) => {
+		crate::Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 			Current = Each;
 
 			Applied = true;
 		},
 
-		crate::Insert::Outcome::Enum::AlreadyPresent => {},
+		crate::Insert::Outcome::InsertOutcomeEnum::AlreadyPresent => {},
 
 		// An ambiguous anchor is refused at the dispatcher: `Absent` is the
 		// conservative answer here, and `Realize` turns it into a refusal.
-		crate::Insert::Outcome::Enum::Absent(_)
-		| crate::Insert::Outcome::Enum::Ambiguous(_)
-		| crate::Insert::Outcome::Enum::Stale(_) => return Outcome::Absent,
+		crate::Insert::Outcome::InsertOutcomeEnum::Absent(_)
+		| crate::Insert::Outcome::InsertOutcomeEnum::Ambiguous(_)
+		| crate::Insert::Outcome::InsertOutcomeEnum::Stale(_) => return Outcome::Absent,
 	}
 
 	// The generated CSS stores absolute loopback URLs. Upstream persists it
@@ -107,17 +107,17 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 			&Rebase(),
 			StorageMarker,
 		) {
-			crate::Insert::Outcome::Enum::Inserted(Each) => {
+			crate::Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 				Current = Each;
 
 				Applied = true;
 			},
 
-			crate::Insert::Outcome::Enum::AlreadyPresent => {},
+			crate::Insert::Outcome::InsertOutcomeEnum::AlreadyPresent => {},
 
-			crate::Insert::Outcome::Enum::Absent(_)
-			| crate::Insert::Outcome::Enum::Ambiguous(_)
-			| crate::Insert::Outcome::Enum::Stale(_) => {
+			crate::Insert::Outcome::InsertOutcomeEnum::Absent(_)
+			| crate::Insert::Outcome::InsertOutcomeEnum::Ambiguous(_)
+			| crate::Insert::Outcome::InsertOutcomeEnum::Stale(_) => {
 				return Outcome::Absent;
 			},
 		}
@@ -132,8 +132,8 @@ pub fn Fn(Text:&str, FilePath:&str) -> Outcome {
 
 use crate::Rewrite::{
 	Contract::{
-		Outcome::Enum as Outcome,
-		Placement::Struct as Placement,
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Placement::ContractPlacementRow as Placement,
 		Witness::Fn as Witness,
 	},
 	Resource::Icon::{

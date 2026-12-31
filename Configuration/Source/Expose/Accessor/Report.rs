@@ -2,7 +2,7 @@
 
 /// What the accessor file pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct AccessorReportRow {
 	/// The accessor file whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

@@ -9,7 +9,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&Path,
-) -> Result<crate::Schema::Inventory::Protocol::Struct, String> {
+) -> Result<crate::Schema::Inventory::Protocol::InventoryProtocol, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -20,7 +20,7 @@ pub fn Fn(
 
 	crate::Schema::Operation::Check_Diagnostics::Fn(&Parsed.diagnostics, Path)?;
 
-	let mut Out = crate::Schema::Inventory::Protocol::Struct::default();
+	let mut Out = crate::Schema::Inventory::Protocol::InventoryProtocol::default();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::ExportDeclaration(Export) = Statement {
@@ -115,7 +115,7 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::{
 	Collect::Key_Name::Fn as Key_Name,
 	Inventory::{
-		Parse::Proxy_Collector::Struct as Proxy_Collector,
+		Parse::Proxy_Collector::ParseProxy_Collector as Proxy_Collector,
 		Shape_Digits::Fn as Shape_Digits,
 	},
 };

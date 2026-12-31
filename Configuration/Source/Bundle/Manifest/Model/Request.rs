@@ -14,7 +14,7 @@
 /// One workbench bundle request.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct ModelRequestRow {
 	/// The request schema identifier.
 	#[serde(default)]
 	pub Schema:String,

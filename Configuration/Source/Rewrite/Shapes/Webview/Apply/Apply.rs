@@ -25,7 +25,7 @@ use crate::Rewrite::Shapes::Webview::{
 		Apply_Pre_Index::Fn as Apply_Pre_Index,
 	},
 	Contract::{
-		Effect::Enum as Effect,
+		Effect::ContractEffectEnumType as Effect,
 		Element_Suffix::Const as Element_Suffix,
 		Pre_Index_Suffix::Const as Pre_Index_Suffix,
 	},

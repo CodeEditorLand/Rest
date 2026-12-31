@@ -23,8 +23,8 @@
 
 /// Compile every file, reporting each failure through `Report` in file order;
 /// returns the success count and the failed diagnostics.
-pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
-	Compiler:&Arc<Compiler::Struct>,
+pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
+	Compiler:&Arc<Compiler::RestCompiler>,
 
 	Files:Vec<(String, String)>,
 
@@ -33,11 +33,11 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 	Workers:usize,
 
 	Report:&mut Report,
-) -> (usize, Vec<Diagnostic::Struct>) {
+) -> (usize, Vec<Diagnostic::RunDiagnostic>) {
 	let ((Count, Failed), Measured) = Hosted::Stage::Measure_Async(async {
 		let mut Count = 0usize;
 
-		let mut Failed:Vec<Diagnostic::Struct> = Vec::new();
+		let mut Failed:Vec<Diagnostic::RunDiagnostic> = Vec::new();
 
 		match Workers > 1 {
 			false => {
@@ -57,7 +57,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 			},
 
 			true => {
-				let mut Results:Vec<(usize, Result<(), Diagnostic::Struct>)> =
+				let mut Results:Vec<(usize, Result<(), Diagnostic::RunDiagnostic>)> =
 					futures::stream::iter(Files.into_iter().enumerate())
 						.map(|(Index, (File, Root))| {
 							let Compiler = Arc::clone(Compiler);
@@ -69,7 +69,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 									Index,
 									{
 										let Task = Hosted::Execution::Spawn::Blocking(
-											Hosted::Execution::Lane::Enum::Background,
+											Hosted::Execution::Lane::ExecutionLane::Background,
 											move || {
 												One::Fn(
 													&Compiler, &File, &Root, &Output,
@@ -79,7 +79,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::Struct) + Send>(
 										.await;
 
 										Task.await.unwrap_or_else(|Cause| {
-											Err(Diagnostic::Struct {
+											Err(Diagnostic::RunDiagnostic {
 												Cause:Cause.to_string(),
 
 												File:"<worker>".to_string(),

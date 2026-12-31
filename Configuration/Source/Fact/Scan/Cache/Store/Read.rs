@@ -22,12 +22,12 @@ pub fn Fn(
 	Relative:&str,
 
 	Key:&str,
-) -> Option<super::super::Record::Struct> {
+) -> Option<super::super::Record::CacheRecordRow> {
 	let Envelope = Session.Read(Relative, Key)?;
 
 	let Data = super::super::Record::Codec::Decode(&Envelope.Payload)?;
 
-	Some(Hosted::FactScan::Record::Struct {
+	Some(Hosted::FactScan::Record::FactScanRecordRow {
 		Schema:Envelope.Schema,
 
 		Key:Envelope.Key,

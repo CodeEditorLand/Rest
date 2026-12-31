@@ -42,14 +42,14 @@ pub fn Compile(
 
 	FilePath:&str,
 
-	Config:&Configuration::Stage::Parse::Struct,
+	Config:&Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::Struct,
+	Transform:&Configuration::Stage::Transform::StageTransform,
 
 	Output:&std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::Struct,
-) -> Result<Generate::Struct, anyhow::Error> {
+	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
+) -> Result<Generate::StageGenerateRow, anyhow::Error> {
 	CompileWith(Text, FilePath, Config, Transform, Output, Generator, None)
 }
 
@@ -66,16 +66,16 @@ pub fn CompileRebased(
 
 	FilePath:&str,
 
-	Config:&Configuration::Stage::Parse::Struct,
+	Config:&Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::Struct,
+	Transform:&Configuration::Stage::Transform::StageTransform,
 
 	Output:&std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::Struct,
+	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
 
-	Rebase:&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
-) -> Result<Generate::Struct, anyhow::Error> {
+	Rebase:&crate::Compiler::Lifecycle::Run::Rebase::Context::RebaseContextRow<'_>,
+) -> Result<Generate::StageGenerateRow, anyhow::Error> {
 	CompileWith(
 		Text,
 		FilePath,
@@ -93,18 +93,18 @@ fn CompileWith(
 
 	FilePath:&str,
 
-	Config:&Configuration::Stage::Parse::Struct,
+	Config:&Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::Struct,
+	Transform:&Configuration::Stage::Transform::StageTransform,
 
 	Output:&std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::Struct,
+	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
 
 	Rebase:Option<
-		&crate::Compiler::Lifecycle::Run::Rebase::Context::Struct<'_>,
+		&crate::Compiler::Lifecycle::Run::Rebase::Context::RebaseContextRow<'_>,
 	>,
-) -> Result<Generate::Struct, anyhow::Error> {
+) -> Result<Generate::StageGenerateRow, anyhow::Error> {
 	let Allocator = Allocator::default();
 
 	let Base = crate::Classify::SourceType::Fn(FilePath);

@@ -25,10 +25,10 @@
 /// the inserted blank lines and banner shift every mapping, so that pair is
 /// refused rather than written stale.
 pub(in crate::Compiler) fn Fn(
-	mut Emitted:Emit::Struct,
+	mut Emitted:Emit::OutputEmit,
 
 	Output:&Path,
-) -> anyhow::Result<Emit::Struct> {
+) -> anyhow::Result<Emit::OutputEmit> {
 	if Emitted.Map.is_some() {
 		return Err(anyhow::anyhow!(
 			"generated output cannot carry a source map: {}",

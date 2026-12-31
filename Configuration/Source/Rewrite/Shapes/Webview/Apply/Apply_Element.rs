@@ -15,6 +15,6 @@ use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Apply::Patch_Sandbox_Element::Fn as Patch_Sandbox_Element,
-	Contract::Effect::Enum as Effect,
-	ServiceWorker::Step::Enum as Step,
+	Contract::Effect::ContractEffectEnumType as Effect,
+	ServiceWorker::Step::ServiceWorkerStepEnum as Step,
 };

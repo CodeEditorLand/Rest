@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Policy::Permit::Fn("StripWebviewIframeSandbox", &[]),
-		Policy::Decision::Enum::Refuse
+		Policy::Decision::PolicyDecisionEnum::Refuse
 	);
 }
 

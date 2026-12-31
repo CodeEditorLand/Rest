@@ -12,7 +12,7 @@
 
 /// Walk `Dir` for HTML files, skipping build-owned asset directories.
 pub(super) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["html"],
 		Suffixes:&[],
 		Skip_Directories:&[

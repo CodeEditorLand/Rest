@@ -10,7 +10,7 @@
 
 /// What one copy step did.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum CopyStepEnum {
 	Published,
 
 	Unchanged,

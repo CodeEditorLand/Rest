@@ -1,4 +1,4 @@
-impl Struct {
+impl SupportFixtureRow {
 	/// A path inside the scratch directory, as a display string.
 	pub fn At(&self, Name:&str) -> String {
 		self.Root.join(Name).display().to_string()
@@ -7,4 +7,4 @@ impl Struct {
 
 use std::path::{Path, PathBuf};
 
-use super::Struct;
+use super::SupportFixtureRow;

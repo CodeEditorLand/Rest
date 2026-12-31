@@ -23,7 +23,7 @@ pub mod Fn;
 
 /// One detected worker file.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct WorkerInfo {
 	/// The path to the worker source.
 	pub SourcePath:String,
 
@@ -34,7 +34,7 @@ pub struct Struct {
 	pub Name:String,
 
 	/// The context the worker runs in.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::WorkerKindEnum,
 
 	/// The dependencies the worker named.
 	pub Dependencies:Vec<String>,

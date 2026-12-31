@@ -6,7 +6,7 @@ pub fn Fn() {
 		Define::Fn::Fn(
 			"import { isWeb } from \"./platform.js\";\nexport { isWeb };\n",
 			"vs/base/common/other.js",
-			&[Define::Rule::Struct {
+			&[Define::Rule::DefineRuleRow {
 				Export:"isWeb".to_string(),
 
 				Global:String::new(),

@@ -153,4 +153,4 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use super::Rule::Struct as Rule;
+use super::Rule::DefineRuleRow as Rule;

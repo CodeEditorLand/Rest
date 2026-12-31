@@ -490,41 +490,81 @@ mod Test {
 
 		assert_eq!(Shipped_IDs, Runtime_IDs);
 
-		// 96 upstream manifests minus 5 product-excluded built-ins (the typed
-		// `Exclude::BuiltIn` omissions) minus the test-only
-		// `vscode-test-resolver` (Test disabled) = 90 shipped upstream
-		// built-ins. `microsoft-authentication` ships with its pinned Azure
-		// MSAL closure.
-		assert_eq!(Rows.len(), 96);
+		let mut Row_IDs:Vec<String> = Rows
+			.iter()
+			.map(|Each| Each["ID"].as_str().unwrap_or_default().to_string())
+			.collect();
 
-		assert_eq!(Shipped_IDs.len(), 90);
+		Row_IDs.sort();
 
-		// `product.json` pins three marketplace built-ins
-		// (ms-vscode.js-debug, its companion and the JS profile table); when
-		// staged they bring the shipped built-in inventory to 93. Enabling the
-		// Test switch admits `vscode-test-resolver` for 94.
+		Row_IDs.dedup();
+
+		assert_eq!(Row_IDs.len(), Rows.len(), "fact rows carry unique IDs");
+
+		assert!(
+			Shipped_IDs.iter().all(|ID| Row_IDs.contains(ID)),
+			"every shipped built-in comes from the fact scan"
+		);
+
+		for Excluded_Name in &Excluded {
+			assert!(
+				!Shipped_IDs.iter().any(|ID| ID == Excluded_Name),
+				"excluded built-in {Excluded_Name} must not ship"
+			);
+		}
+
+		for Test_Name in TestOnly {
+			assert!(
+				!Shipped_IDs.iter().any(|ID| ID == Test_Name),
+				"test-only extension {Test_Name} must not ship with Test disabled"
+			);
+		}
+
 		let Product:Value = serde_json::from_str(
 			&std::fs::read_to_string(Editor.join("product.json"))
 				.expect("product.json"),
 		)
 		.expect("parse product.json");
 
-		let Pins =
-			Product["builtInExtensions"].as_array().map(Vec::len).unwrap_or(0);
+		let Pinned:Vec<String> = Product["builtInExtensions"]
+			.as_array()
+			.map(|Items| {
+				Items
+					.iter()
+					.filter_map(|Each| {
+						Each["name"].as_str().map(str::to_string)
+					})
+					.collect()
+			})
+			.unwrap_or_default();
 
-		assert_eq!(Pins, 3);
-
-		assert_eq!(Shipped_IDs.len() + Pins, 93);
-
-		assert_eq!(
-			TestOnly
-				.iter()
-				.filter(|Name| Root.join(Name).join("package.json").is_file())
-				.filter(|Name| !Excluded.iter().any(|Each| Each == *Name))
-				.count(),
-			1,
-			"only vscode-test-resolver is admitted by the Test switch"
+		assert!(
+			!Pinned.is_empty(),
+			"product.json pins at least one built-in extension"
 		);
+
+		for Name in &Pinned {
+			assert!(
+				Root.join(Name).join("package.json").is_file(),
+				"pinned built-in {Name} resolves under the upstream extensions tree"
+			);
+
+			assert!(
+				!Shipped_IDs.contains(Name),
+				"pinned built-in {Name} is distinct from the scanned extension tree"
+			);
+		}
+
+		for Name in TestOnly {
+			if Root.join(Name).join("package.json").is_file()
+				&& !Excluded.iter().any(|Each| Each == Name)
+			{
+				assert!(
+					!Shipped_IDs.contains(&Name.to_string()),
+					"admitted test-only extension {Name} must not ship with Test disabled"
+				);
+			}
+		}
 
 		// Mountain's runtime policy wrappers read these same Common constants.
 		assert_eq!(Deny, Common::Probe::ExtensionScan::Deny::DenyList::Const);

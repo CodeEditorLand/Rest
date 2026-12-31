@@ -9,7 +9,7 @@ pub fn Fn() {
 			"//# sourceMappingURL=composed.js.map\n",
 		),
 	) {
-		Realize::Outcome::Enum::Realized(Each) => {
+		Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => {
 			assert!(
 				Each.contains("_LOAD_CSS_WORKER"),
 				"the CSS import was realised"

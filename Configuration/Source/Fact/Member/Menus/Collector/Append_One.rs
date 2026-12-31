@@ -10,7 +10,7 @@
 //! - A call whose argument 1 is not an object, or whose command is missing or
 //!   empty, yields no row.
 
-impl<'a, 'c> Struct<'a, 'c> {
+impl<'a, 'c> MenusCollectorRow<'a, 'c> {
 	/// Read one `appendMenuItem(menuId, item)` call.
 	pub(super) fn Append_One(&mut self, Call:&CallExpression<'a>) {
 		let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(1)
@@ -30,4 +30,4 @@ impl<'a, 'c> Struct<'a, 'c> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast::{Argument, CallExpression};
 
-use super::{super::Fields_Of, Struct};
+use super::{super::Fields_Of, MenusCollectorRow};

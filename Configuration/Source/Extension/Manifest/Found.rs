@@ -10,7 +10,7 @@
 //! - It is private to the `Extension::Manifest` module tree.
 
 /// One extension as the manifest records it.
-pub(super) struct Struct {
+pub(super) struct ManifestFound {
 	/// The extension id (`<publisher>.<name>`).
 	pub(super) ID:String,
 

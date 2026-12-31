@@ -91,7 +91,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	match Patch::Fn::Fn(
 		Text,
-		&[Patch::Edit::Struct {
+		&[Patch::Edit::PatchEdit {
 			End,
 			Expected,
 			Replacement,
@@ -149,4 +149,4 @@ use Syntactic::{
 	},
 };
 
-use crate::Rewrite::Contract::Outcome::Enum as Outcome;
+use crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType as Outcome;

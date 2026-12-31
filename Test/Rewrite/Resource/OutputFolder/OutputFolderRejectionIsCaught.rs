@@ -7,7 +7,7 @@ pub fn Fn() {
 		"    this.outputLocation,\n",
 		").then(() => undefined);\n",
 	)) {
-		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_OUTPUT_FOLDER_CATCH__"));
 
 			assert!(Each.contains(".catch(() => undefined)"));

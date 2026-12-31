@@ -2,7 +2,7 @@
 
 /// Why a set of passes could not be planned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum PlanRefusalEnum {
 	/// Two passes share an identity.
 	Duplicate(ID),
 
@@ -17,4 +17,4 @@ pub enum Enum {
 	UnorderedConflict { Left:ID, Right:ID, Resources:Set },
 }
 
-use super::{ID::Type as ID, Set::Type as Set};
+use super::{ID::PlanIDType as ID, Set::PlanSet as Set};

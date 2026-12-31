@@ -9,7 +9,7 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "self.onmessage = () => {};\n").expect("write");
 
-	Worker::Fn(&Source, &Output, &Worker::Kind::Enum::Module).expect("wrap");
+	Worker::Fn(&Source, &Output, &Worker::Kind::WorkerKindEnum::Module).expect("wrap");
 
 	let Text = std::fs::read_to_string(&Output).expect("output");
 

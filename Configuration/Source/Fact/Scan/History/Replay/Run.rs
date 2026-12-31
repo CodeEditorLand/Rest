@@ -50,15 +50,15 @@ pub fn Fn(
 	Out:&Path,
 
 	Cursor:&Path,
-) -> Result<Vec<super::super::Contract::Receipt::Struct>, String> {
+) -> Result<Vec<super::super::Contract::Receipt::ContractReceipt>, String> {
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
-	let Resumed:Option<super::super::Contract::Cursor::Struct> =
+	let Resumed:Option<super::super::Contract::Cursor::ContractCursor> =
 		match std::fs::File::open(Cursor) {
 			Ok(File) => {
 				let Record = serde_json::from_reader::<
 					_,
-					super::super::Contract::Cursor::Struct,
+					super::super::Contract::Cursor::ContractCursor,
 				>(std::io::BufReader::new(File))
 				.map_err(|Each| {
 					format!("cursor parse {}: {Each}", Cursor.display())
@@ -90,10 +90,10 @@ pub fn Fn(
 		}
 	}
 
-	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::Struct> =
+	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::ContractReceipt> =
 		BBTreeMap::new();
 
-	let mut Receipts:Vec<super::super::Contract::Receipt::Struct> = Vec::new();
+	let mut Receipts:Vec<super::super::Contract::Receipt::ContractReceipt> = Vec::new();
 
 	let mut Started = Resumed.is_none();
 
@@ -159,7 +159,7 @@ pub fn Fn(
 		.write_all(Line.as_bytes())
 		.map_err(|Each| format!("receipt write: {Each}"))?;
 
-		let Record = super::super::Contract::Cursor::Struct {
+		let Record = super::super::Contract::Cursor::ContractCursor {
 			Blob,
 
 			Date:Each.Date.clone(),

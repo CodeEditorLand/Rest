@@ -37,7 +37,7 @@
 
 /// Prune every shard cache database to its proportional byte budget.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {

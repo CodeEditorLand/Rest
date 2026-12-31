@@ -33,7 +33,7 @@ pub mod Parse;
 /// Declaration names parsed from `vscode.d.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct SchemaTypes {
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
 	pub Interfaces:Vec<String>,

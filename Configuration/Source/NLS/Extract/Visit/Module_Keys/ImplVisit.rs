@@ -40,5 +40,5 @@ use Syntactic::TypeScript::{
 
 use super::{
 	super::super::Parse::{Callee, Key_Of, Literal},
-	Struct as Collector,
+	VisitModule_Keys as Collector,
 };

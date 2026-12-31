@@ -4,7 +4,7 @@ pub fn Fn() {
 	assert_eq!(
 		Policy::Permit::Fn(
 			"RewriteWebviewShellCSP",
-			&[Policy::Grant::Struct {
+			&[Policy::Grant::PolicyGrant {
 				Operation:"RewriteWebviewShellCSP",
 
 				Target:"  ",
@@ -12,7 +12,7 @@ pub fn Fn() {
 				Scope:"product.security.webview-csp",
 			}]
 		),
-		Policy::Decision::Enum::Refuse
+		Policy::Decision::PolicyDecisionEnum::Refuse
 	);
 }
 

@@ -13,7 +13,7 @@
 //!
 //! - It checks only the files listed in the manifest.
 
-impl Struct {
+impl ModelManifest {
 	/// Verify every declared file exists and matches its length and hash.
 	pub fn Verify(&self, Dir:&Path) -> Result<()> {
 		if self.Schema != Manifest_Schema::Const {
@@ -107,5 +107,5 @@ use anyhow::{Result, anyhow, bail};
 
 use super::{
 	Constants::Manifest_Schema,
-	Model::Manifest::Struct,
+	Model::Manifest::ModelManifest,
 };

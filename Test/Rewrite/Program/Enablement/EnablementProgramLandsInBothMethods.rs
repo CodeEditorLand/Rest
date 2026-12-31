@@ -28,7 +28,7 @@ pub fn Fn() {
 		Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
 		Rewrite::Shapes::Program::Enablement::Enablement::Fn(),
 	) {
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			Each
 		},
 
@@ -45,7 +45,7 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Enablement_Marker::Const,
 			Rewrite::Shapes::Program::Enablement::Enablement::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::AlreadyPresent
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent
 	);
 }
 

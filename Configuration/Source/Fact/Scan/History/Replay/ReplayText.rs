@@ -26,7 +26,7 @@ pub fn Fn(
 	Text:&str,
 
 	Blob:&str,
-) -> super::super::Contract::Receipt::Struct {
+) -> super::super::Contract::Receipt::ContractReceipt {
 	let Kinds = crate::Fact::Analysis::Kinds::Static::Fn();
 
 	let Enums = BBTreeMap::new();
@@ -63,7 +63,7 @@ pub fn Fn(
 
 	let Digest = Projective::File::Digest_Of::Fn(&IDs.join("\n"));
 
-	super::super::Contract::Receipt::Struct {
+	super::super::Contract::Receipt::ContractReceipt {
 		Rev:Rev.to_string(),
 
 		Date:Date.to_string(),

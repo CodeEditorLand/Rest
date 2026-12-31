@@ -9,7 +9,7 @@ pub fn Fn() {
 		 result.content = cssRules.join(\"\\n\");\n",
 		"vs/workbench/services/themes/browser/fileIconThemeData.js",
 	) {
-		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			assert!(Each.contains("__LAND_FILE_ICON_THEME_URL_REWRITE_V2__"));
 
 			assert!(

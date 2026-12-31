@@ -26,9 +26,9 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 		Sequential:Sequential::Witness::Fn(),
 	};
 
-	let mut Disable_Rows:Vec<Disable::Selection::Struct> = Vec::new();
+	let mut Disable_Rows:Vec<Disable::Selection::DisableSelectionRow> = Vec::new();
 
-	let mut Sequential_Rows:Vec<Sequential::Selection::Struct> = Vec::new();
+	let mut Sequential_Rows:Vec<Sequential::Selection::SequentialSelectionRow> = Vec::new();
 
 	let mut Saw_Disable = false;
 
@@ -67,7 +67,7 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 		},
 	};
 
-	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution::Struct> =
+	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution::TypeSubstitution> =
 		Vec::new();
 
 	let mut Saw_Substitute = false;
@@ -79,11 +79,11 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					&Each.Value,
 				) {
 					Ok(serde_json::Value::Bool(_)) => {
-						Configure::Subject::Enum::Boolean
+						Configure::Subject::ConfigureSubject::Boolean
 					},
 
 					Ok(serde_json::Value::String(_)) => {
-						Configure::Subject::Enum::Schema
+						Configure::Subject::ConfigureSubject::Schema
 					},
 
 					_ => {
@@ -104,7 +104,7 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 
 				Saw_Configure = true;
 
-				Out.Configure.push(Configure::Selection::Struct {
+				Out.Configure.push(Configure::Selection::ConfigureSelection {
 					Subject,
 
 					Property:Each.Key.clone(),
@@ -198,7 +198,7 @@ use crate::{
 		Default_Contracts::Fn as Default_Contracts,
 		Disable_Row::Fn as Disable_Row,
 		Freeze_Contract::Fn as Freeze_Contract,
-		Resolved::Struct as Resolved,
+		Resolved::ProductResolvedRow as Resolved,
 		Sequential_Row::Fn as Sequential_Row,
 	},
 	Substitute,

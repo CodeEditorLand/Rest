@@ -119,7 +119,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Ok(Rewritten) = Patch::Fn::Fn(
 		&Text,
 		&[
-			Patch::Edit::Struct {
+			Patch::Edit::PatchEdit {
 				End:Import_End,
 
 				Expected:String::new(),
@@ -128,7 +128,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 				Start:Import_End,
 			},
-			Patch::Edit::Struct {
+			Patch::Edit::PatchEdit {
 				End,
 
 				Expected:Expected.to_string(),

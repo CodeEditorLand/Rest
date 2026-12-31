@@ -14,9 +14,9 @@
 //! - `Target` is a free string and is not validated here;
 //!   `EnvironmentOptions::from_target` decides whether it resolves.
 
-impl Struct {
+impl StageTransform {
 	/// Derive the transformer options from the compiler options.
-	pub fn Fn(Config:&Compiler::Struct) -> Self {
+	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
 			EmitDecoratorsMetadata:Config.EmitDecoratorsMetadata,
 
@@ -36,4 +36,4 @@ impl Struct {
 }
 
 use crate::Configuration::Request::Compiler;
-use super::Struct;
+use super::StageTransform;

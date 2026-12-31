@@ -28,6 +28,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::{
-	Contract::Step::Struct as Step,
+	Contract::Step::ContractStepRow as Step,
 	Enablement::Enablement_Steps::Const as Enablement_Steps,
 };

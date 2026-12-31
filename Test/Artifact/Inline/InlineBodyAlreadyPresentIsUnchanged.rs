@@ -6,7 +6,7 @@ pub fn Fn() {
 
 	let Destination = Root.join("Module.js");
 
-	let Candidate = Artifact::Model::Candidate::Struct {
+	let Candidate = Artifact::Model::Candidate::ModelCandidateRow {
 		Exclude:vec![],
 
 		Force:true,

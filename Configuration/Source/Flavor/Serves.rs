@@ -1,22 +1,22 @@
 //! # Flavor::Serves: whether a flavour serves the tree itself
 
-impl Enum {
+impl RestFlavor {
 	/// Whether this flavour serves the tree itself.
 	pub fn Serves(&self) -> bool {
 		match self {
-			Enum::Server => true,
+			RestFlavor::Server => true,
 
-			Enum::Static => false,
+			RestFlavor::Static => false,
 
-			Enum::ExtensionHost => false,
+			RestFlavor::ExtensionHost => false,
 
-			Enum::ExtensionHostWorker => false,
+			RestFlavor::ExtensionHostWorker => false,
 
-			Enum::Desktop => false,
+			RestFlavor::Desktop => false,
 
-			Enum::IPC => false,
+			RestFlavor::IPC => false,
 		}
 	}
 }
 
-use super::Enum;
+use super::RestFlavor;

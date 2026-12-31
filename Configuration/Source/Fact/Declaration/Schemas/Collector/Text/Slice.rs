@@ -9,7 +9,7 @@
 //!
 //! - An inverted range collapses to an empty string.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Slice `Start..End` clamped to the source and collapse whitespace.
 	pub(crate) fn Slice(&self, Start:u32, End:u32) -> String {
 		let From = (Start as usize).min(self.Text.len());
@@ -20,4 +20,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::super::Struct;
+use super::super::SchemasCollectorRow;

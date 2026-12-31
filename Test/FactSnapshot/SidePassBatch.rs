@@ -16,7 +16,7 @@
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
 
-use Store::Shard::Enum::Enum as Shard;
+use Store::Shard::Enum::StoreShardEnum as Shard;
 
 fn Constant(Name:&str) -> Store::Upstream::Constant::Type {
 	Store::Upstream::Constant::Type {

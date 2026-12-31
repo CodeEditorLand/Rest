@@ -2,14 +2,14 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		Reason(&Substitute::Type::Substitution::Struct {
+		Reason(&Substitute::Type::Substitution::TypeSubstitution {
 			Exports:vec![
-				Substitute::Type::ExportBinding::Struct {
+				Substitute::Type::ExportBinding::TypeExportBinding {
 					Original:"A".to_string(),
 
 					Replacement:"A".to_string(),
 				},
-				Substitute::Type::ExportBinding::Struct {
+				Substitute::Type::ExportBinding::TypeExportBinding {
 					Original:"A".to_string(),
 
 					Replacement:"B".to_string(),
@@ -26,7 +26,7 @@ pub fn Fn() {
 
 			Service:"testService",
 
-			Surface:Substitute::Type::Surface::Enum::Export,
+			Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
 		}),
 		"a substitution must not forward one export name twice"
 	);

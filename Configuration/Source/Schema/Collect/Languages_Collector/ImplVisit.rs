@@ -1,6 +1,6 @@
 //! # Schema::Collect::Languages_Collector::ImplVisit: Visit for Struct
 
-impl<'a> Visit<'a> for Struct<'a> {
+impl<'a> Visit<'a> for CollectLanguages_Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let BindingPattern::BindingIdentifier(ID) = &It.id else {
 			walk::walk_variable_declarator(self, It);
@@ -74,4 +74,4 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Languages_Methods::Fn as Languages_Methods;
-use super::Struct;
+use super::CollectLanguages_Collector;

@@ -17,7 +17,7 @@
 
 /// Write the five mined tables the `facts` verb owns in one shard-group
 /// transaction.
-pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
+pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow) {
 	let Path = std::path::Path::new(Store);
 
 	if let Err(Why) = Store::Shard::Publish::Group::Fn(
@@ -33,7 +33,7 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::Struct) {
 fn Publish(
 	Path:&std::path::Path,
 
-	Outcome:&crate::Fact::Scan::Outcome::Struct,
+	Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow,
 ) -> Result<usize, String> {
 	let Scanned = Outcome.Scanned;
 
@@ -96,6 +96,6 @@ fn Publish(
 	Ok(0)
 }
 
-use Store::Shard::Enum::Enum as Shard;
+use Store::Shard::Enum::StoreShardEnum as Shard;
 
 use crate::CLI::Run::Service::Record;

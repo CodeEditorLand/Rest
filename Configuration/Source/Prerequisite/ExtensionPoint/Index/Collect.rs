@@ -13,7 +13,7 @@
 pub(crate) fn Fn(Directory:&Path, Files:&mut Vec<std::path::PathBuf>) {
 	let Skip_File = |Name:&str| Name.ends_with(".d.ts");
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["ts"],
 		Suffixes:&[],
 		Skip_Directories:&[],

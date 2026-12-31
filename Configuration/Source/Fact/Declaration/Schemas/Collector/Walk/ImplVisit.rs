@@ -33,4 +33,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::super::Struct as Collector;
+use super::super::SchemasCollectorRow as Collector;

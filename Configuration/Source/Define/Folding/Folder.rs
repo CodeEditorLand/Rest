@@ -2,10 +2,10 @@
 
 /// The visitor that replaces a constant-tested branch or constant expression
 /// by its value.
-pub(super) struct Struct<'s> {
+pub(super) struct FoldingFolder<'s> {
 	pub(super) Text:&'s str,
 
-	pub(super) Edits:Vec<Patch::Edit::Struct>,
+	pub(super) Edits:Vec<Patch::Edit::PatchEdit>,
 }
 
 pub mod ImplVisit;

@@ -88,7 +88,7 @@ use Syntactic::TypeScript::{
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
-	Collect::Interface_Collector::Struct as Interface_Collector,
+	Collect::Interface_Collector::CollectInterface_Collector as Interface_Collector,
 	Operation::Check_Diagnostics::Fn as Check_Diagnostics,
-	Shape::Interface::Struct as Interface,
+	Shape::Interface::ShapeInterface as Interface,
 };

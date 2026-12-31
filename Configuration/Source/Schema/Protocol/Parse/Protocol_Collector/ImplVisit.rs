@@ -1,6 +1,6 @@
 //! # Schema::Protocol::Parse::Protocol_Collector::ImplVisit: Visit for Struct
 
-impl<'a> Visit<'a> for Struct<'a> {
+impl<'a> Visit<'a> for ParseProtocol_Collector<'a> {
 	/// Collects every `*Shape` interface method signature.
 	fn visit_ts_interface_declaration(
 		&mut self,
@@ -81,6 +81,6 @@ use crate::Schema::Protocol::{
 		Is_Shape_Name::Fn as Is_Shape_Name,
 		Shape_Methods::Fn as Shape_Methods,
 	},
-	Shape::Shape::Struct as Shape,
+	Shape::Shape::ShapeShapeRow as Shape,
 };
-use super::Struct;
+use super::ParseProtocol_Collector;

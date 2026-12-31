@@ -2,7 +2,7 @@
 
 /// What the stylesheet payload pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractReportRowType {
 	/// The sheets whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 
@@ -19,6 +19,6 @@ use std::{
 };
 
 use crate::Rewrite::Shapes::{
-	Payload::Contract::Refusal::Struct as Refusal,
-	Program::Contract::Effect::Enum as Effect,
+	Payload::Contract::Refusal::ContractRefusalRow as Refusal,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

@@ -108,5 +108,5 @@ pub(crate) use Macro::Program;
 
 use crate::Rewrite::Shapes::Program::{
 	Apply::Fn_Values::Fn as Fn_Values,
-	Contract::{Outcome::Enum as Outcome, Step::Struct as Step},
+	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Step::ContractStepRow as Step},
 };

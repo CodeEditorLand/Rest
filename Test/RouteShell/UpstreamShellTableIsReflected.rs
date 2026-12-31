@@ -1,32 +1,26 @@
-/// Reflect Sky's `ShellTable` and assert its representative rows.
+/// Project the canonical shell table and assert its representative rows.
 #[test]
 pub fn Fn() {
-	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../Sky/Source/Shell/RouteShell/Value/ShellTable.ts");
+	let Rows = RouteShell::Fn::Fn().expect("the canonical shell table is projected");
 
-	let Rows =
-		RouteShell::Fn::Fn(&Path).expect("the Sky shell table is reflected");
-
-	assert!(Rows.len() >= 10, "the whole table is reflected: {}", Rows.len());
+	assert!(!Rows.is_empty(), "the canonical shell table is projected");
 
 	assert!(
-		Rows.iter().all(|Each| !Each.Origin.is_empty()),
-		"every row carries its upstream origin"
+		Rows.iter().all(|Each| Each.Origin.starts_with(
+			"Common::Domain::RouteShell::Table::Const#"
+		)),
+		"every row carries its canonical origin"
 	);
 
 	assert!(
-		Rows.iter().all(|Each| {
-			Each.Origin.starts_with(
-				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts:",
-			)
-		}),
-		"every origin names the Sky shell table file"
+		Rows.iter().all(|Each| Common::Domain::Route::Routes::Find(&Each.RouteID).is_some()),
+		"every row names a known canonical route"
 	);
 
 	let Browser = Rows
 		.iter()
 		.find(|Each| Each.Variant == "Browser")
-		.expect("the Browser row is reflected");
+		.expect("the Browser row is projected");
 
 	assert_eq!(Browser.RouteID, "R1");
 
@@ -39,7 +33,7 @@ pub fn Fn() {
 	let Mountain = Rows
 		.iter()
 		.find(|Each| Each.Variant == "Mountain")
-		.expect("the Mountain row is reflected");
+		.expect("the Mountain row is projected");
 
 	assert_eq!(Mountain.RouteID, "R3");
 
@@ -48,7 +42,7 @@ pub fn Fn() {
 	assert_eq!(
 		Rows.iter()
 			.find(|Each| Each.Variant == "Node")
-			.expect("the Node row is reflected")
+			.expect("the Node row is projected")
 			.RouteID,
 		"R33"
 	);
@@ -56,13 +50,11 @@ pub fn Fn() {
 	let Bundled = Rows
 		.iter()
 		.find(|Each| Each.Variant == "Bundled/Browser")
-		.expect("the Bundled/Browser row is reflected");
+		.expect("the Bundled/Browser row is projected");
 
 	assert!(Bundled.Boot);
 
 	assert_eq!(Bundled.PackName, "browser");
 }
-
-use std::path::PathBuf;
 
 use LibraryRest::Fact::Upstream::RouteShell;

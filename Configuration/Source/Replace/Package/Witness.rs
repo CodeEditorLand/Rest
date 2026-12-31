@@ -5,4 +5,4 @@ pub fn Fn() -> PackageRoot {
 	PackageRoot { Original:"vs/../../", Selected:"vs/../" }
 }
 
-use super::PackageRoot::Struct as PackageRoot;
+use super::PackageRoot::PackagePackageRoot as PackageRoot;

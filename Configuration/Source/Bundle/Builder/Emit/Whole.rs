@@ -28,11 +28,11 @@
 //!   comment and inlines runtime helpers; a chunk whose helper import expands
 //!   to extra lines keeps the compiler's original generated line positions.
 
-impl Struct {
+impl BundleBuilder {
 	/// Concatenate every entry into one output file.
 	pub(in crate::Bundle::Builder) fn Whole(
 		&mut self,
-	) -> anyhow::Result<Outcome::Struct> {
+	) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		let mut Bundled = Vec::new();
 
 		let mut All = String::new();
@@ -137,7 +137,7 @@ impl Struct {
 
 		Write!(&Destination, &All);
 
-		Ok(Outcome::Struct {
+		Ok(Outcome::BundleOutcomeRow {
 			BundledFiles:Bundled,
 
 			Hash:self.Digest(),
@@ -157,4 +157,4 @@ mod Tests;
 use std::{fmt::Write as _, path::Path};
 
 use crate::Bundle::Outcome;
-use super::super::Struct;
+use super::super::BundleBuilder;

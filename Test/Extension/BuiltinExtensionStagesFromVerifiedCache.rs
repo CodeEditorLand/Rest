@@ -21,7 +21,7 @@ pub async fn Fn() {
 		("[Content_Types].xml", b"<Types/>"),
 	]);
 
-	let Pin = LibraryRest::Extension::Builtin::Pin::Struct {
+	let Pin = LibraryRest::Extension::Builtin::Pin::BuiltinPin {
 		Name:"ms-vscode.js-debug".to_string(),
 
 		Version:"1.151.0".to_string(),
@@ -95,7 +95,7 @@ pub async fn Fn() {
 		"staging must not leave hidden temporary directories behind"
 	);
 
-	LibraryRest::Extension::Manifest::Fn::Fn(&LibraryRest::Layout::Struct {
+	LibraryRest::Extension::Manifest::Fn::Fn(&LibraryRest::Layout::RestLayoutRow {
 		Dependency:"",
 
 		Extension:"extensions",

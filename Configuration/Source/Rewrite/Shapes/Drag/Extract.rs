@@ -69,6 +69,6 @@ use Syntactic::TypeScript::Oxc::CSS::{
 };
 
 use crate::Rewrite::Shapes::Drag::{
-	Selectors::Struct as Selectors,
+	Selectors::DragSelectors as Selectors,
 	Visit_Rules::Fn as Visit_Rules,
 };

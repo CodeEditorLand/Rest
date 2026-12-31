@@ -7,5 +7,5 @@ impl Snapshot {
 	}
 }
 
-use super::Struct as Snapshot;
-use crate::Identity::OperationID::Struct as OperationID;
+use super::IdentitySnapshotRow as Snapshot;
+use crate::Identity::OperationID::IdentityOperationID as OperationID;

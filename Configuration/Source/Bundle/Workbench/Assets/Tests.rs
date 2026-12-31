@@ -4,11 +4,11 @@ use crate::Bundle::{
 	Manifest::{
 		Hash::Bytes as Hash_Bytes,
 		Model::{
-			Asset::Struct as Asset,
-			Inputs::Struct as Inputs,
-			Manifest::Struct as Manifest,
-			Producer::Struct as Producer,
-			Runtime::Struct as Runtime,
+			Asset::ModelAsset as Asset,
+			Inputs::ModelInputs as Inputs,
+			Manifest::ModelManifest as Manifest,
+			Producer::ModelProducer as Producer,
+			Runtime::ModelRuntime as Runtime,
 		},
 	},
 	Workbench::{
@@ -17,7 +17,7 @@ use crate::Bundle::{
 	},
 };
 
-use Common::Bundle::Manifest::Model::File::Struct as File;
+use Common::Bundle::Manifest::Model::File::ModelFile as File;
 
 /// One file under a root, creating its parent directories.
 fn Write(Root:&Path, Relative:&str, Text:&str) {

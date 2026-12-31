@@ -542,21 +542,21 @@ fn Suite_Of(Compile_ID:&str, Relative:&str) -> Option<&'static str> {
 
 /// Derive the extension test compile policy from the product config.
 pub fn Config(
-	Config:&Configuration::Request::Compiler::Struct,
-) -> Configuration::Request::Compiler::Struct {
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+) -> Configuration::Request::Compiler::RequestCompilerRow {
 	let mut Out = super::Config::Fn(Config);
 
 	// Upstream extension tsconfigs compile with `module: commonjs`; the
 	// TypeScript transform must see CommonJS so `export =` is lowered.
 	Out.Module = "commonjs".to_string();
 
-	Out.ModuleFormat = Configuration::ModuleFormat::Enum::CommonJS;
+	Out.ModuleFormat = Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS;
 
 	Out
 }
 
 /// Content digest of the extension test compile policy.
-pub fn Fingerprint(Config:&Configuration::Request::Compiler::Struct) -> String {
+pub fn Fingerprint(Config:&Configuration::Request::Compiler::RequestCompilerRow) -> String {
 	let Extension_Config = super::Config::Fn(Config);
 
 	let Base = super::Config::Fingerprint(&Extension_Config);
@@ -572,7 +572,7 @@ pub fn Fn(
 
 	Out:&str,
 
-	Config:&Configuration::Request::Compiler::Struct,
+	Config:&Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<Report> {
 	let Upstream = Path::new(Dependency);
 
@@ -586,7 +586,7 @@ pub fn Fn(
 
 	let Config_Digest = Fingerprint(Config);
 
-	let Compiler = Compiler::Struct::Fn(Extension_Config.clone());
+	let Compiler = Compiler::RestCompiler::Fn(Extension_Config.clone());
 
 	let Pool = Hosted::Execution::Rayon::Build_Named(
 		super::Jobs::Fn(),
@@ -1490,7 +1490,7 @@ fn Convert_Tree(Out:&Path, Escape:&[&str]) -> anyhow::Result<(usize, bool)> {
 	}
 
 	if let Err(Cause) =
-		crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
+		crate::Bundler::Run::Fn(crate::Bundler::Options::BundlerOptionsRow {
 			Alias:Vec::new(),
 
 			Banner:None,

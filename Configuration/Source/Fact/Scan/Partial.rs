@@ -25,7 +25,7 @@
 /// The value is the payload of one contribution cache record: every field
 /// round-trips through serde so a warm scan can reuse it without parsing.
 #[derive(Default, Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ScanPartial {
 	/// Service declarations found in the file.
 	pub Services:Vec<Store::Contract::Service::Type>,
 
@@ -63,13 +63,13 @@ pub struct Struct {
 	pub Surfaces:Vec<Store::Inventory::Surface::Type>,
 
 	/// Prompt and agent source folders declared by the pointer file.
-	pub PromptLocations:Vec<Common::Agent::Directory::Type::Row::Struct>,
+	pub PromptLocations:Vec<Common::Agent::Directory::Type::Row::TypeRowRow>,
 
 	/// Upstream exported constants reflected from the pointer files.
-	pub Constants:Vec<crate::Fact::Upstream::Constants::Row::Struct>,
+	pub Constants:Vec<crate::Fact::Upstream::Constants::Row::ConstantsRowRow>,
 
 	/// Mined call motif hits from the file.
-	pub Mined:Vec<crate::Fact::Analysis::Mine::Hit::Struct>,
+	pub Mined:Vec<crate::Fact::Analysis::Mine::Hit::MineHitRow>,
 
 	/// Hit counts per `FactKind` id.
 	pub Matched:bbtree::unsync::BBTreeMap<String, usize>,

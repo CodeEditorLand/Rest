@@ -1,7 +1,7 @@
 //! # Schema::Protocol::Parse::Protocol_Collector
 
 /// Collects shape interfaces and `MainContext` entries.
-pub(crate) struct Struct<'a> {
+pub(crate) struct ParseProtocol_Collector<'a> {
 	pub(crate) Text:&'a str,
 
 	pub(crate) Shapes:BBTreeMap<String, Shape>,
@@ -49,4 +49,4 @@ use Syntactic::TypeScript::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Protocol::Shape::Shape::Struct as Shape;
+use crate::Schema::Protocol::Shape::Shape::ShapeShapeRow as Shape;

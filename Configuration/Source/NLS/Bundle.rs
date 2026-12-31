@@ -33,7 +33,7 @@ pub mod New;
 
 /// Every string one language receives.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct NLSBundleRow {
 	/// The language code (for example `en`, `de`, `fr`).
 	pub Language:String,
 
@@ -41,7 +41,7 @@ pub struct Struct {
 	pub Hash:String,
 
 	/// The entries.
-	pub Entries:Vec<Entry::Struct>,
+	pub Entries:Vec<Entry::NLSEntryRow>,
 }
 
 use crate::NLS::Entry;

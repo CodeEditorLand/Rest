@@ -13,14 +13,14 @@
 pub mod ImplVisit;
 
 /// The call-site visitor for the helper pre-pass.
-pub(crate) struct Struct<'a> {
+pub(crate) struct HelperSite_Collector<'a> {
 	pub(crate) Text:&'a str,
 
-	pub(crate) Lines:&'a super::super::Extract::Index::Struct,
+	pub(crate) Lines:&'a super::super::Extract::Index::ExtractIndexRow,
 
 	pub(crate) Params:&'a bbtree::unsync::BBTreeMap<String, Vec<String>>,
 
 	pub(crate) Consts:&'a bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(crate) Sites:&'a mut Vec<(String, super::Site::Struct)>,
+	pub(crate) Sites:&'a mut Vec<(String, super::Site::HelperSite)>,
 }

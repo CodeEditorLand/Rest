@@ -9,9 +9,9 @@
 /// so the upstream module works unmodified and needs no provider. Rest does
 /// not ship `TauriMainProcessService.js`, so `Substitute::Install` does not
 /// apply this contract.
-pub fn Fn() -> Type::Substitution::Struct {
-	Type::Substitution::Struct {
-		Exports:vec![Type::ExportBinding::Struct {
+pub fn Fn() -> Type::Substitution::TypeSubstitution {
+	Type::Substitution::TypeSubstitution {
+		Exports:vec![Type::ExportBinding::TypeExportBinding {
 			Original:"ElectronIPCMainProcessService".to_string(),
 
 			Replacement:"TauriMainProcessService".to_string(),
@@ -30,7 +30,7 @@ pub fn Fn() -> Type::Substitution::Struct {
 
 		Service:"mainProcessService",
 
-		Surface:Type::Surface::Enum::Export,
+		Surface:Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

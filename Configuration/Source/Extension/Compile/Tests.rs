@@ -7,7 +7,7 @@ struct Fixture {
 
 	Target:PathBuf,
 
-	Paths:Layout::Struct,
+	Paths:Layout::RestLayoutRow,
 
 	Context:Rest_Cache::Context,
 }
@@ -37,7 +37,7 @@ impl Fixture {
 			std::fs::write(&At, Text).expect("source file");
 		}
 
-		let Paths = Layout::Struct {
+		let Paths = Layout::RestLayoutRow {
 			Dependency:"",
 
 			Extension:"extensions",

@@ -38,4 +38,4 @@ use Syntactic::TypeScript::Oxc::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Types::{Parse::Is_Event::Fn as Is_Event, Struct as Types};
+use crate::Schema::Types::{Parse::Is_Event::Fn as Is_Event, SchemaTypes as Types};

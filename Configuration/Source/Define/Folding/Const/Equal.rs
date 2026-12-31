@@ -19,4 +19,4 @@ impl Const {
 	}
 }
 
-use super::Enum as Const;
+use super::FoldingConst as Const;

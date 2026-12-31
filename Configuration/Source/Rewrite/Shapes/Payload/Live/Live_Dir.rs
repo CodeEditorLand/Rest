@@ -14,4 +14,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Rewrite::Shapes::Program::Contract::Effect::Enum as Effect;
+use crate::Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum as Effect;

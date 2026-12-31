@@ -2,7 +2,7 @@
 /// literal.
 #[test]
 pub fn Fn() {
-	let Rules = [Define::Rule::Struct {
+	let Rules = [Define::Rule::DefineRuleRow {
 		Export:String::new(),
 
 		Global:String::new(),

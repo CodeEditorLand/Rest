@@ -31,14 +31,14 @@ pub fn Fn(
 	StripComments:bool,
 
 	Mangle:bool,
-) -> Struct {
+) -> RequestProfile {
 	let Declared =
 		Configuration::Request::Effective::Fn::Fn(std::path::Path::new(Root));
 
 	let mut Config = match &Declared {
-		Some(Each) => Configuration::Request::Compiler::Struct::From(Each),
+		Some(Each) => Configuration::Request::Compiler::RequestCompilerRow::From(Each),
 
-		None => Configuration::Request::Compiler::Struct::default(),
+		None => Configuration::Request::Compiler::RequestCompilerRow::default(),
 	};
 
 	Config.SourceMap = SourceMaps;
@@ -51,8 +51,8 @@ pub fn Fn(
 		Config.Comments = false;
 	}
 
-	Struct { Config, Declared, Root:Root.to_string() }
+	RequestProfile { Config, Declared, Root:Root.to_string() }
 }
 
 use crate::Configuration;
-use super::Struct;
+use super::RequestProfile;

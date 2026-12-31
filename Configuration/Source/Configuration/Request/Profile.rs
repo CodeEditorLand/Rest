@@ -30,16 +30,16 @@ pub mod Fn;
 pub mod Line;
 
 /// The compiler options for one tree, with the declaration they came from.
-pub struct Struct {
+pub struct RequestProfile {
 	/// The tree the profile was resolved for.
 	pub Root:String,
 
 	/// The options in force.
-	pub Config:Configuration::Request::Compiler::Struct,
+	pub Config:Configuration::Request::Compiler::RequestCompilerRow,
 
 	/// The pinned declaration the tree carries, when it has one.
 	pub Declared:
-		Option<Configuration::Request::Effective::Model::Declared::Struct>,
+		Option<Configuration::Request::Effective::Model::Declared::ModelDeclaredRow>,
 }
 
 use crate::Configuration;

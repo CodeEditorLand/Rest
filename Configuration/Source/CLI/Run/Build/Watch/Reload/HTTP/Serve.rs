@@ -164,8 +164,8 @@ use tokio::{
 	sync::broadcast,
 };
 
-use super::{super::Session::State::Struct as State, MIME, Respond};
+use super::{super::Session::State::SessionStateRow as State, MIME, Respond};
 use crate::CLI::Run::Build::Watch::{
 	Inject::Patch_Text,
-	Mount::{Resolve, Struct as Mount_Entry},
+	Mount::{Resolve, WatchMount as Mount_Entry},
 };

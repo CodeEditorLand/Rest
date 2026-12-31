@@ -415,7 +415,7 @@ async fn Mermaid_Webview(Base:&Path) -> Result<usize> {
 	Hosted::File::WriteChanged::Fn(&Temp, &Diagram_CSS)
 		.map_err(|Cause| anyhow!("write {}: {Cause}", Temp.display()))?;
 
-	let Outcome = Bundle(crate::Bundler::Options::Struct {
+	let Outcome = Bundle(crate::Bundler::Options::BundlerOptionsRow {
 		CWD:Some(Directory.clone()),
 
 		Entries:Mermaid_Entries
@@ -558,7 +558,7 @@ async fn PDF_Webview(Base:&Path) -> Result<usize> {
 
 	let _ = std::fs::remove_file(&Temp);
 
-	if let Err(Cause) = Bundle(crate::Bundler::Options::Struct {
+	if let Err(Cause) = Bundle(crate::Bundler::Options::BundlerOptionsRow {
 		CWD:Some(Directory.clone()),
 
 		Entries:vec![Module.clone()],
@@ -779,9 +779,9 @@ fn PDF_Assets(Package:&Path, Output:&Path) -> Result<usize> {
 
 /// Run one Rolldown bundle on the blocking pool, turning the bundler's error
 /// text into an `anyhow::Error`.
-async fn Bundle(Options:crate::Bundler::Options::Struct) -> Result<()> {
+async fn Bundle(Options:crate::Bundler::Options::BundlerOptionsRow) -> Result<()> {
 	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		move || crate::Bundler::Run::Fn(Options),
 	)
 	.await;

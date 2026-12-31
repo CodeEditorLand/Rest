@@ -99,7 +99,7 @@ pub struct Requirements {
 
 /// One module's layer, host eligibility and direct requirements.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct StageClassify {
 	/// The upstream layer (same value as `Layer::Fn`).
 	pub Layer:&'static str,
 
@@ -111,7 +111,7 @@ pub struct Struct {
 }
 
 /// Classify one unit module from its module id and source text.
-pub fn Fn(Module:&str, Source:&str) -> Struct {
+pub fn Fn(Module:&str, Source:&str) -> StageClassify {
 	let Requirements = Requirements_Of(Source);
 
 	let Layer = super::Layer::Fn(Module);
@@ -150,7 +150,7 @@ pub fn Fn(Module:&str, Source:&str) -> Struct {
 
 	let Electron = Has_Test;
 
-	Struct {
+	StageClassify {
 		Layer,
 
 		Host:Host {

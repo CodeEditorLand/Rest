@@ -3,10 +3,10 @@
 /// One `Substitute` Freeze row as a substitution contract.
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
-) -> Option<Substitute::Type::Substitution::Struct> {
+) -> Option<Substitute::Type::Substitution::TypeSubstitution> {
 	let Value:serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
 
-	let Known = || -> Option<Substitute::Type::Substitution::Struct> {
+	let Known = || -> Option<Substitute::Type::Substitution::TypeSubstitution> {
 		Substitute::Contract::Registry::Registry::Fn().into_iter().find(
 			|Each| {
 				Each.OriginalModule == Row.Target
@@ -42,7 +42,7 @@ pub(crate) fn Fn(
 				|> Texted)?
 			.to_string();
 
-			let mut Exports:Vec<Substitute::Type::ExportBinding::Struct> =
+			let mut Exports:Vec<Substitute::Type::ExportBinding::TypeExportBinding> =
 				Vec::new();
 
 			if let Some(Items) = R!(Object |> Key("exports") |> Listed) {
@@ -50,7 +50,7 @@ pub(crate) fn Fn(
 					match Item {
 						serde_json::Value::String(Name) => {
 							Exports.push(
-								Substitute::Type::ExportBinding::Struct {
+								Substitute::Type::ExportBinding::TypeExportBinding {
 									Original:Name.clone(),
 
 									Replacement:Name.clone(),
@@ -74,7 +74,7 @@ pub(crate) fn Fn(
 							.unwrap_or_else(|| Original.clone());
 
 							Exports.push(
-								Substitute::Type::ExportBinding::Struct {
+								Substitute::Type::ExportBinding::TypeExportBinding {
 									Original,
 
 									Replacement,
@@ -100,9 +100,9 @@ pub(crate) fn Fn(
 				|> Texted
 				|> Or("Export"))
 			{
-				"Registration" => Substitute::Type::Surface::Enum::Registration,
+				"Registration" => Substitute::Type::Surface::TypeSurfaceEnum::Registration,
 
-				_ => Substitute::Type::Surface::Enum::Export,
+				_ => Substitute::Type::Surface::TypeSurfaceEnum::Export,
 			};
 
 			let Service = Substitute::Contract::Registry::Registry::Fn()
@@ -115,7 +115,7 @@ pub(crate) fn Fn(
 				.map(|Each| Each.Service)
 				.unwrap_or("");
 
-			Some(Substitute::Type::Substitution::Struct {
+			Some(Substitute::Type::Substitution::TypeSubstitution {
 				Exports,
 
 				Identity,

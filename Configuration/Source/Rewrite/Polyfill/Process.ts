@@ -133,7 +133,7 @@ type ProcessEventType =
 type ProcessEventListener = (...args: unknown[]) => void;
 
 /** Configuration used to build one `ProcessPolyfill` instance. */
-interface ProcessConfig {
+interface ProcessConfiguration {
 	/** Application executable path. */
 	execPath?: string;
 
@@ -170,7 +170,7 @@ interface ProcessConfig {
 // ============================================================================
 
 /** Configuration used when no Tauri-reported configuration is available. */
-const DEFAULT_PROCESS_CONFIG: ProcessConfig = {
+const DEFAULT_PROCESS_CONFIG: ProcessConfiguration = {
 	arch: "unknown",
 
 	env: {
@@ -220,7 +220,7 @@ function versionsFromConfiguration(
  * Query Tauri for the process configuration; falls back to
  * `DEFAULT_PROCESS_CONFIG` when no Tauri invoke is available or a query throws.
  */
-async function getProcessConfiguration(): Promise<ProcessConfig> {
+async function getProcessConfiguration(): Promise<ProcessConfiguration> {
 	try {
 		if (TauriInvoke() !== undefined) {
 			// Try to get actual process info from Tauri
@@ -496,7 +496,7 @@ class ProcessPolyfill {
 	/** Working directory from configuration, or `null`. */
 	private cwdPath: string | null = null;
 
-	constructor(config: ProcessConfig) {
+	constructor(config: ProcessConfiguration) {
 		// Initialize core properties
 		this.platform =
 			config.platform ?? DEFAULT_PROCESS_CONFIG.platform ?? "unknown";
@@ -842,7 +842,7 @@ class ProcessPolyfill {
 let processInstance: ProcessPolyfill | null = null;
 
 /** Shared promise for the first configuration query. */
-let processConfigPromise: Promise<ProcessConfig> | null = null;
+let processConfigPromise: Promise<ProcessConfiguration> | null = null;
 
 /**
  * Get the process singleton, creating it from the Tauri-reported configuration

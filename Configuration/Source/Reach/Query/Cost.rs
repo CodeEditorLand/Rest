@@ -15,7 +15,7 @@
 pub fn Fn(
 	Feature:&[&str],
 
-	Paths:&Layout::Struct,
+	Paths:&Layout::RestLayoutRow,
 
 	Entries:&[&str],
 ) -> Result<()> {

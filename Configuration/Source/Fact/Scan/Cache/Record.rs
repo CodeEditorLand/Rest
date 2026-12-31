@@ -41,7 +41,7 @@ pub mod Codec;
 #[serde(tag = "Kind", content = "Value")]
 pub enum Data {
 	/// One file's collected contributions.
-	Contribution(super::super::Partial::Struct),
+	Contribution(super::super::Partial::ScanPartial),
 
 	/// One file's extracted enum and const pairs.
 	Symbols { Enums:Vec<(String, String)>, Consts:Vec<(String, String)> },
@@ -54,7 +54,7 @@ pub enum Data {
 }
 
 /// The shared record envelope specialised to Rest's payload.
-pub type Struct = Hosted::FactScan::Record::Struct<Data>;
+pub type CacheRecordRow = Hosted::FactScan::Record::FactScanRecordRow<Data>;
 
 /// A contribution record for one file.
 pub fn Contribution(
@@ -70,9 +70,9 @@ pub fn Contribution(
 
 	Enums_SHA256:&str,
 
-	Payload:super::super::Partial::Struct,
-) -> Struct {
-	Struct::New(
+	Payload:super::super::Partial::ScanPartial,
+) -> CacheRecordRow {
+	CacheRecordRow::New(
 		Key,
 		Version,
 		Relative,
@@ -96,8 +96,8 @@ pub fn Symbols(
 	Enums:Vec<(String, String)>,
 
 	Consts:Vec<(String, String)>,
-) -> Struct {
-	Struct::New(
+) -> CacheRecordRow {
+	CacheRecordRow::New(
 		Key,
 		Version,
 		Relative,
@@ -119,8 +119,8 @@ pub fn Index(
 	Content_SHA256:&str,
 
 	Entry:super::Index::Entry,
-) -> Struct {
-	Struct::New(
+) -> CacheRecordRow {
+	CacheRecordRow::New(
 		Key,
 		Version,
 		Relative,
@@ -132,14 +132,14 @@ pub fn Index(
 }
 
 /// The indexed-path manifest record.
-pub fn Index_Manifest(Key:&str, Version:&str, Paths:Vec<String>) -> Struct {
-	Struct::New(Key, Version, "", "", "", "", Data::Index_Manifest(Paths))
+pub fn Index_Manifest(Key:&str, Version:&str, Paths:Vec<String>) -> CacheRecordRow {
+	CacheRecordRow::New(Key, Version, "", "", "", "", Data::Index_Manifest(Paths))
 }
 
 /// Accept a decoded record as the contribution of `Relative` at `Key` and the
 /// given identity digests, or reject it as a miss.
 pub fn Into_Contribution(
-	Record:Struct,
+	Record:CacheRecordRow,
 
 	Key:&str,
 
@@ -152,7 +152,7 @@ pub fn Into_Contribution(
 	Kinds_SHA256:&str,
 
 	Enums_SHA256:&str,
-) -> Option<super::super::Partial::Struct> {
+) -> Option<super::super::Partial::ScanPartial> {
 	let Data::Contribution(Payload) = Record.Into_Data(
 		Key,
 		Version,
@@ -179,7 +179,7 @@ pub fn Into_Contribution(
 /// Accept a decoded record as the symbol pairs of `Relative` at `Key` and the
 /// given identity, or reject it as a miss.
 pub fn Into_Symbols(
-	Record:Struct,
+	Record:CacheRecordRow,
 
 	Key:&str,
 
@@ -204,7 +204,7 @@ pub fn Into_Symbols(
 /// `Version`, returning the entry and its indexed content SHA-256, or reject
 /// it as a miss.
 pub fn Into_Index(
-	Record:Struct,
+	Record:CacheRecordRow,
 
 	Key:&str,
 
@@ -234,7 +234,7 @@ pub fn Into_Index(
 /// Accept a decoded record as the indexed-path manifest at `Key` and
 /// `Version`, or reject it as a miss.
 pub fn Into_Index_Manifest(
-	Record:Struct,
+	Record:CacheRecordRow,
 
 	Key:&str,
 

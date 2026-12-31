@@ -23,7 +23,7 @@
 ///
 /// Returns an `Err` naming the path on parse diagnostics or when no
 /// `declare module 'vscode'` block is present.
-pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
+pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<SchemaAPI>, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -36,7 +36,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<Struct>, String> {
 
 	let mut Found = false;
 
-	let mut Out:Vec<Struct> = Vec::new();
+	let mut Out:Vec<SchemaAPI> = Vec::new();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
@@ -75,4 +75,4 @@ use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{Declaration, Statement},
 };
 
-use crate::Schema::API::Struct;
+use crate::Schema::API::SchemaAPI;

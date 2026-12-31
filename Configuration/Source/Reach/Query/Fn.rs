@@ -1,7 +1,7 @@
 //! # Reach::Query::Fn: report how much of the tree the entries reach
 
 /// Report how much of the tree the entries reach.
-pub fn Fn(Paths:&Layout::Struct, Entries:&[&str]) -> Result<()> {
+pub fn Fn(Paths:&Layout::RestLayoutRow, Entries:&[&str]) -> Result<()> {
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (Seen, Unresolved) = Reachable(&Base, Entries);

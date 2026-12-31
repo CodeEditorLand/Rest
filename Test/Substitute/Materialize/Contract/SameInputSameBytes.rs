@@ -2,13 +2,13 @@
 /// and three registration contracts refuse.
 #[test]
 pub fn Fn() {
-	let First:Vec<Substitute::Type::Materialization::Enum> =
+	let First:Vec<Substitute::Type::Materialization::TypeMaterialization> =
 		Substitute::Contract::Registry::Registry::Fn()
 			.iter()
 			.map(Substitute::Materialize::Fn)
 			.collect();
 
-	let Second:Vec<Substitute::Type::Materialization::Enum> =
+	let Second:Vec<Substitute::Type::Materialization::TypeMaterialization> =
 		Substitute::Contract::Registry::Registry::Fn()
 			.iter()
 			.map(Substitute::Materialize::Fn)
@@ -24,14 +24,14 @@ pub fn Fn() {
 
 	for Each in &First {
 		match Each {
-			Substitute::Type::Materialization::Enum::Ok { .. } => {
+			Substitute::Type::Materialization::TypeMaterialization::Ok { .. } => {
 				Materialised += 1;
 			},
 
 			// The desktop search and both update modules are registration
 			// surfaces, so a re-export is refused on purpose; every other
 			// contract materialises.
-			Substitute::Type::Materialization::Enum::Refused { Reason } => {
+			Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
 				assert!(Reason.contains("registration effect"), "{}", Reason);
 
 				Registration += 1;

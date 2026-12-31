@@ -1,7 +1,7 @@
 //! # Schema::Inventory::Parse::Proxy_Collector
 
 /// Counts `createProxyIdentifier` call expressions.
-pub(crate) struct Struct {
+pub(crate) struct ParseProxy_Collector {
 	pub(crate) Count:usize,
 }
 

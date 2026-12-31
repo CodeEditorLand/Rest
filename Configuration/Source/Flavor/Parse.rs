@@ -1,23 +1,23 @@
 //! # Flavor::Parse: read a flavour from its declared spelling
 
-impl Enum {
+impl RestFlavor {
 	/// Read a flavour from its declared spelling.
 	///
 	/// An unknown spelling prints a refusal and exits the process with status
 	/// 1.
 	pub fn Parse(Value:&str) -> Self {
 		match Value {
-			"Static" | "Web" => Enum::Static,
+			"Static" | "Web" => RestFlavor::Static,
 
-			"ExtensionHost" | "Extension" => Enum::ExtensionHost,
+			"ExtensionHost" | "Extension" => RestFlavor::ExtensionHost,
 
-			"ExtensionHostWorker" | "Worker" => Enum::ExtensionHostWorker,
+			"ExtensionHostWorker" | "Worker" => RestFlavor::ExtensionHostWorker,
 
-			"Desktop" | "Electron" => Enum::Desktop,
+			"Desktop" | "Electron" => RestFlavor::Desktop,
 
-			"IPC" => Enum::IPC,
+			"IPC" => RestFlavor::IPC,
 
-			"Server" | "" => Enum::Server,
+			"Server" | "" => RestFlavor::Server,
 
 			Other => {
 				eprintln!(
@@ -32,4 +32,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::RestFlavor;

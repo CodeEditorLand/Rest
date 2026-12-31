@@ -16,7 +16,7 @@ pub fn Fn(Operation:&str) -> Decision {
 }
 
 use super::{
-	Decision::Enum as Decision,
+	Decision::PolicyDecisionEnum as Decision,
 	Ordinary::Fn as Ordinary,
 	Sensitive::Fn as Sensitive,
 };

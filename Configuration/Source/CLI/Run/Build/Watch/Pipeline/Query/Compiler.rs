@@ -12,7 +12,7 @@
 impl Runner {
 	/// The compiler the tree is built with (same profile as
 	/// `Server::Run::Fn::Fn`).
-	pub(crate) fn Compiler(&self) -> Compiler::Struct {
+	pub(crate) fn Compiler(&self) -> Compiler::RestCompiler {
 		let Dependency = self.Dependency();
 
 		let Profile = Configuration::Request::Profile::Fn::Fn(
@@ -23,7 +23,7 @@ impl Runner {
 			Flag!("Mangle"),
 		);
 
-		Compiler::Struct::Fn(Profile.Config)
+		Compiler::RestCompiler::Fn(Profile.Config)
 	}
 }
 

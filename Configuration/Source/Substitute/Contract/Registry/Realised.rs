@@ -14,7 +14,7 @@
 /// the rewritten builtin scanner). Only the telemetry, update (two workbench
 /// variants) and extension-gallery services below have a Mountain-backed
 /// provider compiled into Rest and placed by `Substitute::Install`.
-pub fn Fn() -> Vec<Type::Substitution::Struct> {
+pub fn Fn() -> Vec<Type::Substitution::TypeSubstitution> {
 	vec![
 		TelemetryService(),
 		UpdateService(),

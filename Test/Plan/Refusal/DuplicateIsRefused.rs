@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Plan::Fn::Fn(&[Pass("A", &[], &[], &[]), Pass("A", &[], &[], &[])]),
-		Err(Plan::Refusal::Enum::Duplicate("A".to_string()))
+		Err(Plan::Refusal::PlanRefusalEnum::Duplicate("A".to_string()))
 	);
 }
 

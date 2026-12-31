@@ -33,7 +33,7 @@ pub mod JSX;
 
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct RequestCompilerRow {
 	/// Target ECMAScript version (for example `esnext`).
 	pub Target:String,
 
@@ -61,7 +61,7 @@ pub struct Struct {
 	pub Mangle:bool,
 
 	/// The module format the generator emits.
-	pub ModuleFormat:ModuleFormat::Enum,
+	pub ModuleFormat:ModuleFormat::ConfigurationModuleFormat,
 
 	/// Write a source map beside each emitted file and append the
 	/// `//# sourceMappingURL=` comment that points at it.

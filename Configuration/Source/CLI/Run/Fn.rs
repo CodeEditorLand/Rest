@@ -27,7 +27,7 @@
 ///
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
-pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -35,11 +35,11 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 	}
 
 	match Verb {
-		Some(Enum::Walk { Root, Pattern, Exclude, Parallel, Output }) => {
+		Some(ParserVerbEnum::Walk { Root, Pattern, Exclude, Parallel, Output }) => {
 			Walk::Fn(&Root, &Pattern, &Exclude, Parallel, &Output).await
 		},
 
-		Some(Enum::Compile {
+		Some(ParserVerbEnum::Compile {
 			Input,
 			Output,
 			Target,
@@ -56,7 +56,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Define,
 			DefineFile,
 		}) => {
-			Compile::Fn::Fn(&Compile::Struct {
+			Compile::Fn::Fn(&Compile::BuildCompileRow {
 				Input,
 				Output,
 				Target,
@@ -76,7 +76,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			.await
 		},
 
-		Some(Enum::Bundle {
+		Some(ParserVerbEnum::Bundle {
 			Entry,
 			Out,
 			Format,
@@ -91,7 +91,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Banner,
 			KeepNames,
 		}) => {
-			Bundle::Fn::Fn(&Bundle::Struct {
+			Bundle::Fn::Fn(&Bundle::BuildBundle {
 				Entry,
 				Out,
 				Format,
@@ -108,11 +108,11 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			})
 		},
 
-		Some(Enum::WorkbenchBundle { Request, Out }) => {
-			WorkbenchBundle::Fn::Fn(&WorkbenchBundle::Struct { Request, Out })
+		Some(ParserVerbEnum::WorkbenchBundle { Request, Out }) => {
+			WorkbenchBundle::Fn::Fn(&WorkbenchBundle::BuildWorkbenchBundle { Request, Out })
 		},
 
-		Some(Enum::Watch {
+		Some(ParserVerbEnum::Watch {
 			Input,
 			Output,
 			Target,
@@ -128,7 +128,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			Port,
 			Variant,
 		}) => {
-			Watch::Fn::Fn(&Watch::Struct {
+			Watch::Fn::Fn(&Watch::BuildWatch {
 				Input,
 				Output,
 				Target,
@@ -147,17 +147,17 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			.await
 		},
 
-		Some(Enum::Land) => crate::Land::Fn().await,
+		Some(ParserVerbEnum::Land) => crate::Land::Fn().await,
 
-		Some(Enum::Reach) => Reach::Fn(),
+		Some(ParserVerbEnum::Reach) => Reach::Fn(),
 
-		Some(Enum::Explore) => Explore::Fn(),
+		Some(ParserVerbEnum::Explore) => Explore::Fn(),
 
-		Some(Enum::Model) => Model::Fn(),
+		Some(ParserVerbEnum::Model) => Model::Fn(),
 
-		Some(Enum::Fact) => Fact::Fn(),
+		Some(ParserVerbEnum::Fact) => Fact::Fn(),
 
-		Some(Enum::History { Path, Out, Cursor, GitRoot, JSON }) => {
+		Some(ParserVerbEnum::History { Path, Out, Cursor, GitRoot, JSON }) => {
 			History::Fn::Fn(
 				&Path,
 				Out.as_deref(),
@@ -167,13 +167,13 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 			)
 		},
 
-		Some(Enum::Server) => Server::Fn().await,
+		Some(ParserVerbEnum::Server) => Server::Fn().await,
 
-		Some(Enum::Artifact { Config }) => Artifact::Fn(Config.as_deref()),
+		Some(ParserVerbEnum::Artifact { Config }) => Artifact::Fn(Config.as_deref()),
 
-		Some(Enum::Provider) => Provider::Fn::Fn(),
+		Some(ParserVerbEnum::Provider) => Provider::Fn::Fn(),
 
-		Some(Enum::Completions { Shell }) => Completions::Fn(&Shell),
+		Some(ParserVerbEnum::Completions { Shell }) => Completions::Fn(&Shell),
 
 		None => {
 			Walk::Fn(
@@ -190,7 +190,7 @@ pub async fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 	}
 }
 
-use crate::CLI::Parser::Verb::Enum;
+use crate::CLI::Parser::Verb::ParserVerbEnum;
 use super::{
 	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
 	Completions,

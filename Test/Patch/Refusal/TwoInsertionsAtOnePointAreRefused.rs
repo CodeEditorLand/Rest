@@ -6,7 +6,7 @@ pub fn Fn() {
 			"body",
 			&[Replace(2, 2, "", "A"), Replace(2, 2, "", "B")]
 		),
-		Err(Patch::Refusal::Enum::AmbiguousInsertion)
+		Err(Patch::Refusal::PatchRefusal::AmbiguousInsertion)
 	);
 }
 

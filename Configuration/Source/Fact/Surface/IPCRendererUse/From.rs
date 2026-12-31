@@ -26,7 +26,7 @@ pub fn Fn(
 	let mut Collector = Collector {
 		Enums,
 
-		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
 
 		Out:Vec::new(),
 
@@ -42,4 +42,4 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::IPCRendererUseCollectorRow as Collector;

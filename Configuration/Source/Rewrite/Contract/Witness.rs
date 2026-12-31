@@ -13,4 +13,4 @@ pub fn Fn() -> Placement {
 	}
 }
 
-use crate::Rewrite::Contract::Placement::Struct as Placement;
+use crate::Rewrite::Contract::Placement::ContractPlacementRow as Placement;

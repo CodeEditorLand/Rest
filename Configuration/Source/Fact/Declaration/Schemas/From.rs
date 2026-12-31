@@ -18,7 +18,7 @@ pub(crate) fn Fn<'a>(
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Schema::Type> {
 	let mut Collector = Collector {
-		Lines:crate::Fact::Analysis::Match::Extract::Index::Struct::New(Text),
+		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
 
 		Out:Vec::new(),
 
@@ -32,4 +32,4 @@ pub(crate) fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::Collector::Struct as Collector;
+use super::Collector::SchemasCollectorRow as Collector;

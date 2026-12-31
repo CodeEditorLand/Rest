@@ -1,5 +1,5 @@
 /// The one contract this fixture tree selects.
-pub fn Fn() -> Vec<Substitute::Type::Substitution::Struct> {
+pub fn Fn() -> Vec<Substitute::Type::Substitution::TypeSubstitution> {
 	vec![Substitute::Contract::Service::ElectronIPCMainProcessService::Fn()]
 }
 

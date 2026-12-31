@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 use crate::Substitute::{
 	Contract,
 	Install::{
-		Contract::Report::Struct as Report,
+		Contract::Report::ContractReportRowType as Report,
 		Provider::Update_Text::Fn as Update_Text,
 		Write::{Put::Fn as Put, Record::Fn as Record, Replace::Fn as Replace},
 	},

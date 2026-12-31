@@ -5,7 +5,7 @@
 /// These are deployment facts, not compiler facts; one value keeps a layout
 /// change from being applied in only one rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractPlacementRow {
 	/// Where application resources are served from.
 	pub Application:&'static str,
 

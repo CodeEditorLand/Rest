@@ -20,7 +20,7 @@ use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Apply::Apply::Fn as Apply,
-	Contract::Effect::Enum as Effect,
+	Contract::Effect::ContractEffectEnumType as Effect,
 	Tests::Support::{
 		Element::Const as Element,
 		Element_Module::Const as Element_Module,

@@ -19,7 +19,7 @@ pub fn Fn(
 	GitRoot:&Path,
 
 	Path:&str,
-) -> Result<Vec<super::super::Contract::Revision::Struct>, String> {
+) -> Result<Vec<super::super::Contract::Revision::ContractRevision>, String> {
 	let Out = R!((Command::new("git")
 		.args(["log", "--format=%H|%aI", "--", Path])
 		.current_dir(GitRoot)
@@ -38,7 +38,7 @@ pub fn Fn(
 		.filter_map(|Line| {
 			let (Rev, Date) = Line.split_once('|')?;
 
-			Some(super::super::Contract::Revision::Struct {
+			Some(super::super::Contract::Revision::ContractRevision {
 				Rev:Rev.to_string(),
 				Date:Date.to_string(),
 			})

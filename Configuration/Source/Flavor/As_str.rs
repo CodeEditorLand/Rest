@@ -1,22 +1,22 @@
 //! # Flavor::As_str: the declared spelling of a flavour
 
-impl Enum {
+impl RestFlavor {
 	/// The spelling this flavour is declared with.
 	pub fn As_str(&self) -> &'static str {
 		match self {
-			Enum::Server => "Server",
+			RestFlavor::Server => "Server",
 
-			Enum::Static => "Static",
+			RestFlavor::Static => "Static",
 
-			Enum::ExtensionHost => "ExtensionHost",
+			RestFlavor::ExtensionHost => "ExtensionHost",
 
-			Enum::ExtensionHostWorker => "ExtensionHostWorker",
+			RestFlavor::ExtensionHostWorker => "ExtensionHostWorker",
 
-			Enum::Desktop => "Desktop",
+			RestFlavor::Desktop => "Desktop",
 
-			Enum::IPC => "IPC",
+			RestFlavor::IPC => "IPC",
 		}
 	}
 }
 
-use super::Enum;
+use super::RestFlavor;

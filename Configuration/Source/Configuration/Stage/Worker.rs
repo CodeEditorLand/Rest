@@ -28,7 +28,7 @@ pub mod ImplDefault;
 
 /// The worker options.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct StageWorker {
 	/// Enable worker compilation.
 	pub Enabled:bool,
 
@@ -39,7 +39,7 @@ pub struct Struct {
 	pub InlineDependencies:bool,
 
 	/// The kind of worker generated.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::WorkerKindEnum,
 
 	/// Scripts prepended to the worker bootstrap.
 	pub BootstrapScripts:Vec<String>,

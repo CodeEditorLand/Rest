@@ -16,6 +16,6 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
+	Outcome::ContractOutcomeEnumType as Outcome,
 	Witness::Fn as Witness,
 };

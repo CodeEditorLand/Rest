@@ -22,7 +22,7 @@ pub fn Fn() {
 			Rewrite::Shapes::Program::Marker::Checkpoint_Marker::Const,
 			Rewrite::Shapes::Program::Checkpoint::Checkpoint::Fn()
 		),
-		Rewrite::Shapes::Program::Contract::Outcome::Enum::Ambiguous(
+		Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType::Ambiguous(
 			"new FileService(...)".to_string(),
 			2
 		)

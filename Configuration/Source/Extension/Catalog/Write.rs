@@ -34,4 +34,4 @@ pub fn Fn(Store:&Path, Outcome:&Outcome) -> Result<usize, String> {
 
 use std::path::Path;
 
-use super::Outcome::Struct as Outcome;
+use super::Outcome::CatalogOutcomeRow as Outcome;

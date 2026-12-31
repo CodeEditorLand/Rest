@@ -66,5 +66,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
 	Parse::Parse_Program::Fn as Parse_Program,
-	Struct as Protocol,
+	SchemaProtocolRow as Protocol,
 };

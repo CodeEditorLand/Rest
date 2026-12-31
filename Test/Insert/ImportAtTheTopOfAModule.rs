@@ -8,7 +8,7 @@ pub fn Fn() {
 		"import { B } from './b.js';",
 		"/* __LAND_IMPORT__ */",
 	) {
-		Insert::Outcome::Enum::Inserted(Each) => {
+		Insert::Outcome::InsertOutcomeEnum::Inserted(Each) => {
 			assert!(Each.contains("import { B } from './b.js';"));
 
 			assert!(

@@ -13,7 +13,7 @@
 //! - A define value is passed through as written (shell quotes JSON strings).
 
 /// Run one bundle.
-pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
+pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
 	let Format = match Options.Format.to_ascii_lowercase().as_str() {
 		"esm" | "esmodule" => OutputFormat::Esm,
 
@@ -82,7 +82,7 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 		Alias.push((Key.to_string(), Value.to_string()));
 	}
 
-	Bundler::Run::Fn(Bundler::Options::Struct {
+	Bundler::Run::Fn(Bundler::Options::BundlerOptionsRow {
 		CWD:std::env::current_dir().ok(),
 
 		Entries:vec![std::path::PathBuf::from(&Options.Entry)],
@@ -137,4 +137,4 @@ pub fn Fn(Options:&Struct) -> anyhow::Result<()> {
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::Bundler;
-use super::Struct;
+use super::BuildBundle;

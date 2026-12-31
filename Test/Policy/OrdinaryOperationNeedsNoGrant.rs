@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Policy::Permit::Fn("Replace", &[]),
-		Policy::Decision::Enum::Allow
+		Policy::Decision::PolicyDecisionEnum::Allow
 	);
 }
 

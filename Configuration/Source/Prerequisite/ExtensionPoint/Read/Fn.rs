@@ -152,7 +152,7 @@ use Syntactic::TypeScript::{
 use rayon::prelude::*;
 
 use super::super::{
-	Contract::Found::Struct as Found,
+	Contract::Found::ContractFoundRow as Found,
 	Index::{Collect, Index},
-	Visit::Collector::Struct as Collector,
+	Visit::Collector::VisitCollectorRow as Collector,
 };

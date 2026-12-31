@@ -39,7 +39,18 @@ pub fn Fn() {
 
 	assert_eq!(Explore::Classify::Topic_Seed::Fn("bogus"), None);
 
-	assert_eq!(Explore::Classify::Topics::Const.len(), 11);
+	// Every topic seed is unique and resolves back to its source path.
+	let mut Seeds:bbtree::unsync::BBTreeSet<&str> = bbtree::unsync::BBTreeSet::new();
+
+	assert!(!Explore::Classify::Topics::Const.is_empty());
+
+	for (Seed, Path) in Explore::Classify::Topics::Const {
+		assert!(!Seed.is_empty() && !Path.is_empty());
+
+		assert!(Seeds.insert(Seed), "duplicate topic seed {Seed}");
+
+		assert_eq!(Explore::Classify::Topic_Seed::Fn(Seed), Some(*Path));
+	}
 }
 
 use LibraryRest::Reach::Explore;

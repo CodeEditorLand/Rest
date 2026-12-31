@@ -1,8 +1,8 @@
 //! # Plan::Set: a set of identities or resources
 
 /// A set of identities or resources.
-pub type Type = BBTreeSet<ID>;
+pub type PlanSet = BBTreeSet<ID>;
 
 use bbtree::unsync::BBTreeSet;
 
-use super::ID::Type as ID;
+use super::ID::PlanIDType as ID;

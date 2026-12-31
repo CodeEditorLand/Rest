@@ -12,6 +12,6 @@ pub mod ImplVisit;
 
 /// Collects the default message of every `localize` / `localize2` call in
 /// source order, including repeats.
-pub(crate) struct Struct {
+pub(crate) struct VisitMessages_Keys {
 	pub(crate) Entries:Vec<String>,
 }

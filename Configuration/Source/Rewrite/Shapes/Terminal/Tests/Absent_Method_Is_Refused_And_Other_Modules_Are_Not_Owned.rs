@@ -16,5 +16,5 @@ fn Absent_Method_Is_Refused_And_Other_Modules_Are_Not_Owned() {
 
 use crate::Rewrite::Shapes::Terminal::{
 	Apply::Fn as Apply,
-	Effect::Enum as Effect,
+	Effect::TerminalEffectEnum as Effect,
 };

@@ -232,7 +232,7 @@ pub fn Fn() {
 	// scan reclaims the freed pages.
 	let Database = Store::Cache::FactScan::Shard::Path::Fn(
 		&Enabled,
-		Store::Cache::FactScan::Shard::Enum::Other,
+		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	);
 
 	{
@@ -382,7 +382,7 @@ pub fn Fn() {
 
 	let Report = Cache::Store::Report::Fn(
 		&Legacy,
-		Store::Cache::FactScan::Shard::Enum::Other,
+		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	)
 		.expect("the scheduler evaluated the cache database");
 

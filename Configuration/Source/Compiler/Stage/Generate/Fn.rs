@@ -32,8 +32,8 @@ pub fn Fn(
 
 	Output:&std::path::Path,
 
-	Config:&Configuration::Stage::Generate::Struct,
-) -> Result<Struct, String> {
+	Config:&Configuration::Stage::Generate::StageGenerateRowType,
+) -> Result<StageGenerateRow, String> {
 	if Config.SourceMap
 		&& !Config.SourceMapName.is_empty()
 		&& (Config.SourceMapName.contains('/')
@@ -116,7 +116,7 @@ pub fn Fn(
 		false => code,
 	};
 
-	Ok(Struct { Code:code, Map:map.map(|Each| Each.to_json_string()) })
+	Ok(StageGenerateRow { Code:code, Map:map.map(|Each| Each.to_json_string()) })
 }
 
 use Syntactic::TypeScript::Oxc::{
@@ -127,4 +127,4 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::Configuration;
-use super::Struct;
+use super::StageGenerateRow;

@@ -91,8 +91,8 @@ use crate::Rewrite::Shapes::Program::{
 		Checkpoint_Workbench::Const as Checkpoint_Workbench,
 	},
 	Contract::{
-		Find::Enum as Find,
-		Place::Enum as Place,
-		Step::Struct as Step,
+		Find::ContractFind as Find,
+		Place::ContractPlace as Place,
+		Step::ContractStepRow as Step,
 	},
 };

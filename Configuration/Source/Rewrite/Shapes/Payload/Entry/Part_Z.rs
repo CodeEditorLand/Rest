@@ -5,7 +5,7 @@
 //! the `__LAND_PART_ZINDEX_CSS__` placeholder.
 //!
 //! The payload is currently disabled in
-//! `Policy::Schema::PayloadDisabledSchema` rows; removing
+//! `Policy::Schema::PayloadDisabledKind` rows; removing
 //! `"PartZIndex"` from that list re-enables it. The definition, program and
 //! stylesheet asset stay in place meanwhile.
 
@@ -44,5 +44,5 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::Macro::Payload,
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

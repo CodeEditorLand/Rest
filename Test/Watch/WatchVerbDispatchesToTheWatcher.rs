@@ -10,7 +10,7 @@ pub async fn Fn() {
 
 	let Output = Directory.path().join("out");
 
-	let Parsed = Root::Struct::try_parse_from([
+	let Parsed = Root::ParserRootRow::try_parse_from([
 		"Rest",
 		"Watch",
 		"--Input",

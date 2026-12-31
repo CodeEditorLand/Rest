@@ -17,8 +17,8 @@
 //! other's root.
 
 /// The layout Land's own Element TypeScript is compiled with.
-pub fn Fn() -> Struct {
-	Struct {
+pub fn Fn() -> RestLayoutRow {
+	RestLayoutRow {
 		Dependency:"../..",
 
 		Extension:"extensions",
@@ -31,4 +31,4 @@ pub fn Fn() -> Struct {
 	}
 }
 
-use super::Struct;
+use super::RestLayoutRow;

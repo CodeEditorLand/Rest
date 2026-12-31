@@ -11,18 +11,18 @@
 
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ModelOutcomeEnum {
 	/// The destination now holds the source bytes.
-	Published(Candidate::Struct),
+	Published(Candidate::ModelCandidateRow),
 
 	/// The destination already held the source bytes.
-	Unchanged(Candidate::Struct),
+	Unchanged(Candidate::ModelCandidateRow),
 
 	/// No candidate source existed.
 	Missing,
 
 	/// The destination differs and the candidate may not overwrite it.
-	Conflict(Candidate::Struct),
+	Conflict(Candidate::ModelCandidateRow),
 
 	/// The realisation failed.
 	Refused(String),

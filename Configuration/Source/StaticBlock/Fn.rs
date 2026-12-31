@@ -99,7 +99,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let mut Edits:Vec<Patch::Edit::Struct> = Vec::new();
+	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for (Start, End) in Found {
 		let Expected = match Text.get(Start..End) {
@@ -113,7 +113,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			},
 		};
 
-		Edits.push(Patch::Edit::Struct {
+		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
 			Expected,
@@ -145,6 +145,6 @@ use Syntactic::{
 
 use super::{
 	Marker::Const as Marker,
-	Outcome::Enum as Outcome,
-	Refs::Struct as Refs,
+	Outcome::StaticBlockOutcomeEnum as Outcome,
+	Refs::StaticBlockRefs as Refs,
 };

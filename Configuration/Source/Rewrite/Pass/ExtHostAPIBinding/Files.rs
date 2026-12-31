@@ -236,4 +236,4 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 
 use std::path::{Path, PathBuf};
 
-use super::{Marker::Const as Marker, Report::Struct as Report};
+use super::{Marker::Const as Marker, Report::ExtHostAPIBindingReportRow as Report};

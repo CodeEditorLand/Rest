@@ -43,5 +43,5 @@ use Syntactic::TypeScript::{
 
 use crate::Schema::{
 	Fixture::Feature::Ext_Host_With_Prelude::Fn as Ext_Host_With_Prelude,
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

@@ -23,7 +23,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	match Compiled.find(Text) {
 		Some(Found) => {
-			let Edit = match Syntactic::Text::Patch::Edit::Struct::New(
+			let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 				Text,
 				Found.start(),
 				Found.end(),
@@ -63,5 +63,5 @@ use crate::Rewrite::Shapes::Webview::{
 		Csp_Pattern::Const as Csp_Pattern,
 		Csp_Replacement::Const as Csp_Replacement,
 	},
-	ServiceWorker::Step::Enum as Step,
+	ServiceWorker::Step::ServiceWorkerStepEnum as Step,
 };

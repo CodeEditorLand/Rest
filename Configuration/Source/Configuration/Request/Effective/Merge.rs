@@ -40,4 +40,4 @@ pub(super) fn Fn(Settings:&mut Declared, Document:&serde_json::Value) {
 	Settings.JSX = Text::Fn(Options, "jsx").or(Settings.JSX.clone());
 }
 
-use super::{Flag, Model::Declared::Struct as Declared, Text};
+use super::{Flag, Model::Declared::ModelDeclaredRow as Declared, Text};

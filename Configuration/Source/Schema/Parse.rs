@@ -27,7 +27,7 @@ pub fn Fn(LanguageFeatures:&Path, ExtHost:&Path) -> Result<Model, String> {
 			Interfaces,
 			Methods,
 			API:Vec::new(),
-			Types:crate::Schema::Types::Struct::default(),
+			Types:crate::Schema::Types::SchemaTypes::default(),
 		}
 	})
 }
@@ -79,5 +79,5 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	Parse::{API::Fn as API, Parse_Pair::Fn as Parse_Pair, Types::Fn as Types},
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

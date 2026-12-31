@@ -42,4 +42,4 @@ pub(super) fn Fn(
 use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::Ast::ast::ObjectExpression;
 
-use super::{Command, Fields::Struct as Fields, Property, Text};
+use super::{Command, Fields::MenusFieldsRow as Fields, Property, Text};

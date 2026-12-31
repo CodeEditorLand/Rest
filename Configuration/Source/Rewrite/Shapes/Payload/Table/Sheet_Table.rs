@@ -29,7 +29,7 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::Sheet::Struct as Sheet,
+		Contract::Sheet::ContractSheet as Sheet,
 		Live::{
 			Editor_Owns::Fn as Editor_Owns,
 			Terminal_Owns::Fn as Terminal_Owns,
@@ -39,5 +39,5 @@ use crate::Rewrite::Shapes::{
 			Terminal_GPU::Const as Terminal_GPU,
 		},
 	},
-	Program::Contract::Effect::Enum as Effect,
+	Program::Contract::Effect::ContractEffectEnum as Effect,
 };

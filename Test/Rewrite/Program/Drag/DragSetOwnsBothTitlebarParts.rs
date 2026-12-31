@@ -10,7 +10,7 @@ pub fn Fn() {
 		match Rewrite::Shapes::Program::Apply::Apply::Fn(Path, Module, None)
 			.expect("the titlebar part is owned")
 		{
-			Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+			Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(
 				Each,
 			) => {
 				assert!(Each.contains("data-tauri-drag-region"));

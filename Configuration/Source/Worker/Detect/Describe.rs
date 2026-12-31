@@ -4,19 +4,19 @@
 pub(crate) fn Fn(
 	Path:&Path,
 
-	Config:&Configuration::Stage::Worker::Struct,
-) -> Info::Struct {
+	Config:&Configuration::Stage::Worker::StageWorker,
+) -> Info::WorkerInfo {
 	let Name = R!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
 
 	let Kind = match Shared {
-		true => crate::Worker::Kind::Enum::Classic,
+		true => crate::Worker::Kind::WorkerKindEnum::Classic,
 
 		false => Config.Kind,
 	};
 
-	let mut Info = Info::Struct::Fn(Path.to_string_lossy().as_ref(), Kind);
+	let mut Info = Info::WorkerInfo::Fn(Path.to_string_lossy().as_ref(), Kind);
 
 	Info.Name = Info.Name.replace(".worker", "").replace("-worker", "");
 

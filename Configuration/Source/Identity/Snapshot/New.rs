@@ -5,4 +5,4 @@ impl Snapshot {
 	pub fn New() -> Snapshot { Snapshot::default() }
 }
 
-use super::Struct as Snapshot;
+use super::IdentitySnapshotRow as Snapshot;

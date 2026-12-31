@@ -28,13 +28,13 @@ pub mod ForServices;
 
 /// Select the contract that owns `Module`, or report why none does.
 pub fn Fn<'a>(
-	Contracts:&'a [Type::Substitution::Struct],
+	Contracts:&'a [Type::Substitution::TypeSubstitution],
 
 	Module:&str,
-) -> Selection::Enum<'a> {
+) -> Selection::SelectSelectionEnum<'a> {
 	let Candidate = Normalise(Module);
 
-	let Matches:Vec<&Type::Substitution::Struct> = Contracts
+	let Matches:Vec<&Type::Substitution::TypeSubstitution> = Contracts
 		.iter()
 		.filter(|Each| {
 			let Original = Normalise(&Each.OriginalModule);
@@ -55,12 +55,12 @@ pub fn Fn<'a>(
 		.collect();
 
 	match Matches.len() {
-		0 => Selection::Enum::None,
+		0 => Selection::SelectSelectionEnum::None,
 
-		1 => Selection::Enum::One(Matches[0]),
+		1 => Selection::SelectSelectionEnum::One(Matches[0]),
 
 		_ => {
-			Selection::Enum::Ambiguous {
+			Selection::SelectSelectionEnum::Ambiguous {
 				Identities:Matches
 					.iter()
 					.map(|Each| Each.Identity.clone())

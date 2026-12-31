@@ -37,7 +37,7 @@ impl Runner {
 		};
 
 		let Task = Hosted::Execution::Spawn::Blocking(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			move || {
 				let Arguments = vec![
 					String::from("exec"),

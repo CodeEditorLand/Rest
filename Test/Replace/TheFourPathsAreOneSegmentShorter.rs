@@ -6,7 +6,7 @@ pub fn Fn() {
 		&Replace::Package::NodeModules::Fn(),
 		Some(Replace::Package::NodeModulesMarker::Const),
 	) {
-		Replace::Literal::Outcome::Enum::Changed { Text, Absent } => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text, Absent } => {
 			assert!(Absent.is_empty(), "every rule applied");
 
 			Text

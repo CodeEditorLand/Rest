@@ -59,7 +59,7 @@ fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
 }
 
 fn Write_File(
-	Session:&Store::Cache::FactScan::Shard::Session::Struct,
+	Session:&Store::Cache::FactScan::Shard::Session::ShardSessionRow,
 
 	Version:&str,
 
@@ -94,7 +94,7 @@ fn Write_File(
 	let Contribution_Key =
 		Cache::Key::Contribution::Fn(Version, Relative, Content, KINDS, ENUMS);
 
-	let mut Part = Partial::Struct::default();
+	let mut Part = Partial::ScanPartial::default();
 
 	Part.Scanned = 1;
 
@@ -146,7 +146,7 @@ fn Orphan(Version:&str, Key:&str, Relative:&str) -> Store::Cache::FactScan::Reco
 	}
 }
 
-fn Keys(Config:&Hosted::FactScan::Configuration::Struct) -> BBTreeSet<String> {
+fn Keys(Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow) -> BBTreeSet<String> {
 	Store::Cache::FactScan::Keys::Fn(Config)
 		.expect("list keys")
 		.into_iter()
@@ -174,7 +174,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		),
 	];
 
-	let Classified:Vec<(Store::Cache::FactScan::Shard::Enum, String, String, bool)> =
+	let Classified:Vec<(Store::Cache::FactScan::Shard::FactScanShard, String, String, bool)> =
 		Files
 			.iter()
 			.map(|(Relative, Content, Needs)| {
@@ -205,7 +205,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	let mut Group_Union:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Keep_By_Shard:bbtree::unsync::BBTreeMap<
-		Store::Cache::FactScan::Shard::Enum,
+		Store::Cache::FactScan::Shard::FactScanShard,
 		bbtree::unsync::BBTreeSet<String>,
 	> = bbtree::unsync::BBTreeMap::new();
 
@@ -271,24 +271,24 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		Manifest_Keys.insert(Manifest_Key.clone());
 
 		Shard_Keep.insert(
-			Store::Cache::FactScan::Shard::Enum::Other,
+			Store::Cache::FactScan::Shard::FactScanShard::Other,
 			Manifest_Keys,
 		);
 	}
 
 	let Base_Shard = Store::Cache::FactScan::Shard::Configuration::Fn(
 		&Base,
-		Store::Cache::FactScan::Shard::Enum::Base,
+		Store::Cache::FactScan::Shard::FactScanShard::Base,
 	);
 
 	let Editor_Shard = Store::Cache::FactScan::Shard::Configuration::Fn(
 		&Base,
-		Store::Cache::FactScan::Shard::Enum::Editor,
+		Store::Cache::FactScan::Shard::FactScanShard::Editor,
 	);
 
 	let Other_Shard = Store::Cache::FactScan::Shard::Configuration::Fn(
 		&Base,
-		Store::Cache::FactScan::Shard::Enum::Other,
+		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	);
 
 	assert_eq!(Store::Cache::FactScan::Count::Fn(&Base_Shard), Ok(4));
@@ -311,17 +311,17 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 	assert_eq!(Store::Cache::FactScan::Count::Fn(&Other_Shard), Ok(1));
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::Enum::Base)
+		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Base)
 			.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::Enum::Editor)
+		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Editor)
 			.is_some()
 	);
 
 	assert!(
-		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::Enum::Other)
+		Cache::Store::Report::Fn(&Base, Store::Cache::FactScan::Shard::FactScanShard::Other)
 			.is_none()
 	);
 
@@ -374,7 +374,7 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 				&Version, Relative, Content, KINDS, ENUMS,
 			);
 
-			let mut Part = Partial::Struct::default();
+			let mut Part = Partial::ScanPartial::default();
 
 			Part.Scanned = 1;
 
@@ -475,12 +475,12 @@ fn Per_Group_GC_Equivalence_And_Corrupt_Manifest_Isolation() {
 		.expect("grouped GC");
 
 		assert_eq!(
-			Removed.get(&Store::Cache::FactScan::Shard::Enum::Base).copied(),
+			Removed.get(&Store::Cache::FactScan::Shard::FactScanShard::Base).copied(),
 			Some(1)
 		);
 
 		assert_eq!(
-			Removed.get(&Store::Cache::FactScan::Shard::Enum::Editor).copied(),
+			Removed.get(&Store::Cache::FactScan::Shard::FactScanShard::Editor).copied(),
 			Some(0)
 		);
 	}

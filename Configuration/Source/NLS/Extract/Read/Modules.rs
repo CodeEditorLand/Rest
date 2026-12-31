@@ -68,6 +68,6 @@ pub fn Fn(Root:&Path) -> Vec<Module> {
 use std::path::Path;
 
 use super::super::{
-	Contract::Module::Struct as Module,
+	Contract::Module::ContractModuleRow as Module,
 	Helper::{Module_ID, Module_Of},
 };

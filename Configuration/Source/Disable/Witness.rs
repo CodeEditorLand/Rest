@@ -45,4 +45,4 @@ pub fn Fn() -> Vec<Selection> {
 
 use Common::Disable::Policy;
 
-use super::{Selection::Struct as Selection, Subject::Enum as Subject};
+use super::{Selection::DisableSelectionRow as Selection, Subject::DisableSubjectEnum as Subject};

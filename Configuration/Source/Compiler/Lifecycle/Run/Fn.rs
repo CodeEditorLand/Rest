@@ -18,7 +18,7 @@
 ///
 /// Returns an error when `Attempt` returns a diagnostic or pipeline failure.
 pub async fn Fn(
-	Options:Configuration::Request::Compile::Struct,
+	Options:Configuration::Request::Compile::RequestCompileRow,
 
 	Parallel:bool,
 ) -> anyhow::Result<()> {
@@ -29,11 +29,11 @@ pub async fn Fn(
 		// The run is still a failure: a build that emits nothing for a source
 		// file must not exit zero, or the caller publishes a target that does
 		// not contain what it claims.
-		Err(Failure::Enum::Diagnostic(All)) => {
+		Err(Failure::RunFailure::Diagnostic(All)) => {
 			Err(anyhow::anyhow!("{} file(s) failed to build", All.len()))
 		},
 
-		Err(Failure::Enum::Pipeline(Cause)) => Err(Cause),
+		Err(Failure::RunFailure::Pipeline(Cause)) => Err(Cause),
 	}
 }
 

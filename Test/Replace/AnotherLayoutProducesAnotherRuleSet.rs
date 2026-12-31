@@ -2,7 +2,7 @@
 #[test]
 pub fn Fn() {
 	let Rules =
-		Replace::Package::Rules::Fn(&Replace::Package::PackageRoot::Struct {
+		Replace::Package::Rules::Fn(&Replace::Package::PackageRoot::PackagePackageRoot {
 			Original:"vs/../../",
 			Selected:"vs/../../../",
 		});

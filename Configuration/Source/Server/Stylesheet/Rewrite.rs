@@ -32,6 +32,6 @@ use crate::{
 	Layout,
 	Server::{
 		File,
-		Stylesheet::{Prefix::Fn as Prefix, Prefixer::Struct as Prefixer},
+		Stylesheet::{Prefix::Fn as Prefix, Prefixer::StylesheetPrefixer as Prefixer},
 	},
 };

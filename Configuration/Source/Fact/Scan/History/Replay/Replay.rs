@@ -21,7 +21,7 @@ pub fn Fn(
 	Rev:&str,
 
 	Date:&str,
-) -> Result<super::super::Contract::Receipt::Struct, String> {
+) -> Result<super::super::Contract::Receipt::ContractReceipt, String> {
 	let (Text, Blob) = super::super::Git::Blob::Fn(GitRoot, Path, Rev)?;
 
 	Ok(super::ReplayText::Fn(Path, Rev, Date, &Text, &Blob))

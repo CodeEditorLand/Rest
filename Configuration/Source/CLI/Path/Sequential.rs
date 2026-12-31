@@ -19,7 +19,7 @@
 //!   form.
 
 /// Build every entry whose last component matches the pattern, in order.
-pub async fn Fn(Entry:Entry::Struct) {
+pub async fn Fn(Entry:Entry::PathEntryRow) {
 	let Separator = Entry.Separator.to_string();
 
 	let Pattern = Entry.Pattern;

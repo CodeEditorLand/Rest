@@ -1,6 +1,6 @@
 //! # Schema::Collect::Interface_Collector::ImplVisit: Visit for Struct
 
-impl<'a> Visit<'a> for Struct<'a> {
+impl<'a> Visit<'a> for CollectInterface_Collector<'a> {
 	fn visit_ts_interface_declaration(
 		&mut self,
 
@@ -95,9 +95,9 @@ use crate::Schema::{
 		Property_Field::Fn as Property_Field,
 	},
 	Shape::{
-		Field::Struct as Field,
-		Interface::Struct as Interface,
-		Method::Struct as Method,
+		Field::ShapeField as Field,
+		Interface::ShapeInterface as Interface,
+		Method::ShapeMethod as Method,
 	},
 };
-use super::Struct;
+use super::CollectInterface_Collector;

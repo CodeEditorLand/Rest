@@ -105,7 +105,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 			let Realised = crate::Realize::Fn::Fn(
 				&Module,
 				&Current,
-				&crate::Realize::Context::Struct {
+				&crate::Realize::Context::RealizeContextRow {
 					Bundled,
 
 					Configure,
@@ -132,7 +132,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 
 			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module)
 			{
-				Substitute::Select::Selection::Enum::One(Each) => {
+				Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
 					Some(Each.Identity.clone())
 				},
 
@@ -140,9 +140,9 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 			};
 
 			let Next = match Realised {
-				crate::Realize::Outcome::Enum::Realized(Each) => Each,
+				crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Each) => Each,
 
-				crate::Realize::Outcome::Enum::Unchanged => {
+				crate::Realize::Outcome::RealizeOutcomeEnum::Unchanged => {
 					return File_Result {
 						Matched:Matched_Here,
 
@@ -154,7 +154,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 					};
 				},
 
-				crate::Realize::Outcome::Enum::NotOwned => {
+				crate::Realize::Outcome::RealizeOutcomeEnum::NotOwned => {
 					return File_Result {
 						Matched:Matched_Here,
 
@@ -166,7 +166,7 @@ pub fn Fn(Root:&Path, Policy:&Policy) -> Report {
 					};
 				},
 
-				crate::Realize::Outcome::Enum::Refused(Reason) => {
+				crate::Realize::Outcome::RealizeOutcomeEnum::Refused(Reason) => {
 					return File_Result {
 						Matched:Matched_Here,
 
@@ -279,9 +279,9 @@ use std::path::{Path, PathBuf};
 use rayon::prelude::*;
 
 use super::{
-	Policy::Struct as Policy,
-	Refusal::Struct as Refusal,
-	Report::Struct as Report,
+	Policy::ApplyPolicy as Policy,
+	Refusal::ApplyRefusal as Refusal,
+	Report::ApplyReportRow as Report,
 	Source::Fn as Source,
 };
 use crate::Substitute;

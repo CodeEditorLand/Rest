@@ -36,13 +36,13 @@ pub fn Collect_Grouped(
 	Session:&super::Session,
 
 	Keep:&bbtree::unsync::BBTreeMap<
-		::Store::Cache::FactScan::Shard::Enum,
+		::Store::Cache::FactScan::Shard::FactScanShard,
 		bbtree::unsync::BBTreeSet<String>,
 	>,
 
 	Limit:usize,
 ) -> Result<
-	bbtree::unsync::BBTreeMap<::Store::Cache::FactScan::Shard::Enum, usize>,
+	bbtree::unsync::BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, usize>,
 	String,
 > {
 	Session.Collect_Garbage_By_Shard_Each(Keep, Limit)

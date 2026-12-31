@@ -5,7 +5,7 @@
 /// `Absent` is the refusal text for a missing anchor, or `None` when the
 /// caller treats absence as a silent no-op (the worker URL rewrite).
 pub(super) fn Fn(
-	Outcome:Rewrite::Contract::Outcome::Enum,
+	Outcome:Rewrite::Contract::Outcome::ContractOutcomeEnumType,
 
 	Absent:Option<&str>,
 
@@ -18,17 +18,17 @@ pub(super) fn Fn(
 	Refused:&mut Vec<String>,
 ) {
 	match Outcome {
-		Rewrite::Contract::Outcome::Enum::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
 			*Current = std::borrow::Cow::Owned(Each);
 
 			*Applied = true;
 		},
 
-		Rewrite::Contract::Outcome::Enum::AlreadyPresent => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent => {
 			*Satisfied = true;
 		},
 
-		Rewrite::Contract::Outcome::Enum::Absent => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent => {
 			if let Some(Text) = Absent {
 				Refused.push(Text.to_string());
 			}

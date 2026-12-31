@@ -43,4 +43,4 @@ use Syntactic::TypeScript::{
 	Traverse::Visit,
 };
 
-use super::Struct as Collector;
+use super::EnumsCollectorRow as Collector;

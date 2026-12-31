@@ -2,7 +2,7 @@
 
 /// What one run realised.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Struct {
+pub struct ApplyReportRow {
 	/// Modules whose bytes were replaced.
 	pub Written:Vec<PathBuf>,
 
@@ -15,4 +15,4 @@ pub struct Struct {
 
 use std::path::PathBuf;
 
-use super::Refusal::Struct as Refusal;
+use super::Refusal::ApplyRefusal as Refusal;

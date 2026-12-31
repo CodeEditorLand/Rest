@@ -9,7 +9,7 @@
 //!
 //! - It is not a real tree shaker: only comment and empty lines are removed.
 
-impl Struct {
+impl BundleBuilder {
 	/// Drop comments and empty lines from a concatenated bundle.
 	pub(in crate::Bundle::Builder) fn Shake(&self, Content:String) -> String {
 		let mut Result = String::new();
@@ -32,4 +32,4 @@ impl Struct {
 	}
 }
 
-use super::super::Struct;
+use super::super::BundleBuilder;

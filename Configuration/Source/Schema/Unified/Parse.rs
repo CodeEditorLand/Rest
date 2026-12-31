@@ -15,7 +15,7 @@ pub fn Fn(
 	VSCodeDts:&std::path::Path,
 
 	ProtocolPath:&std::path::Path,
-) -> Result<Struct, String> {
+) -> Result<SchemaUnified, String> {
 	let Model = crate::Schema::Parse::Fn_With_API::Fn(
 		LanguageFeatures,
 		ExtHost,
@@ -24,7 +24,7 @@ pub fn Fn(
 
 	let Text = R!((Hosted::File::Read::Fn(ProtocolPath)) |> Context(ProtocolPath.display()))?;
 
-	Ok(Struct {
+	Ok(SchemaUnified {
 		Model,
 		Protocol:crate::Schema::Protocol::Parse::Parse::Fn(
 			&Text,
@@ -35,4 +35,4 @@ pub fn Fn(
 
 use serde::{Deserialize, Serialize};
 
-use crate::Schema::Unified::Struct;
+use crate::Schema::Unified::SchemaUnified;

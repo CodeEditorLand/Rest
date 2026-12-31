@@ -60,5 +60,5 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::{
 	Operation::VSCode_Dts::Fn as VSCode_Dts,
 	Parse,
-	Shape::Model::Struct as Model,
+	Shape::Model::ShapeModelRow as Model,
 };

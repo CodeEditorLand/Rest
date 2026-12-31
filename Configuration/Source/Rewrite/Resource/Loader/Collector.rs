@@ -1,7 +1,7 @@
 //! # Rewrite::Resource::Loader::Collector
 
 /// Collects the span of the first matching `new URL` argument.
-pub(crate) struct Struct<'a> {
+pub(crate) struct LoaderCollectorRow<'a> {
 	pub(super) Text:&'a str,
 
 	pub(super) Found:Option<(usize, usize)>,
@@ -24,7 +24,7 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Contract::{
-	Outcome::Enum as Outcome,
-	Placement::Struct as Placement,
+	Outcome::ContractOutcomeEnumType as Outcome,
+	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };

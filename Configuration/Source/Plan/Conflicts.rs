@@ -19,4 +19,4 @@ pub fn Fn(A:&Pass, B:&Pass) -> Set {
 	Out
 }
 
-use super::{Pass::Struct as Pass, Set::Type as Set};
+use super::{Pass::PlanPassRow as Pass, Set::PlanSet as Set};

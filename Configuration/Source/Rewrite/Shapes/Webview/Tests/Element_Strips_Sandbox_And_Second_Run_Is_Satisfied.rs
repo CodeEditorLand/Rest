@@ -30,7 +30,7 @@ use regex::Regex;
 use crate::Rewrite::Shapes::Webview::{
 	Apply::Apply::Fn as Apply,
 	Contract::{
-		Effect::Enum as Effect,
+		Effect::ContractEffectEnumType as Effect,
 		Marker_Sandbox::Const as Marker_Sandbox,
 	},
 	Tests::Support::{

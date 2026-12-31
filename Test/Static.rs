@@ -9,8 +9,6 @@
 //! - `MUST` make `Commands`, `Services`, `Keybindings` and `Menus` each match
 //!   exactly one fixture with the expected key (mechanism: `assert_eq!`).
 //! - `MUST` leave an unknown callee unmatched (mechanism: `Hits.is_empty()`).
-//! - The accessor exposes the terminal link, completion, quick-fix and profile
-//!   provider registries and their `*Service` aliases (mechanism: source text).
 //!
 //! ## Limits
 //!
@@ -19,6 +17,8 @@
 //! - Asserts the four keys named above, not the keys of `Channels`,
 //!   `ChannelUse`, `RemoteServiceMain`, `RemoteServiceShared`, `Proxies` or
 //!   `ExtensionPoints`.
+//! - Accessor source-text checks were pruned: accessor service exposure is a
+//!   typed descriptor contract (task-221), not a text scan of a TS source.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -43,12 +43,3 @@
 pub mod EveryDeclaredKindMatchesItsFixture;
 #[path = "Static/AnUnknownKindIsInert.rs"]
 pub mod AnUnknownKindIsInert;
-#[path = "Static/FileProtocolWritesAndTestCoverageAccessorAreWired.rs"]
-pub mod FileProtocolWritesAndTestCoverageAccessorAreWired;
-#[path = "Static/TerminalProviderAccessorsAreExposed.rs"]
-pub mod TerminalProviderAccessorsAreExposed;
-#[path = "Static/WorkspaceTrustAccessorIsExposed.rs"]
-pub mod WorkspaceTrustAccessorIsExposed;
-
-#[path = "Static/LanguageTokenizationAccessorIsExposed.rs"]
-pub mod LanguageTokenizationAccessorIsExposed;

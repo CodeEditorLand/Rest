@@ -9,7 +9,7 @@ pub fn Fn() {
 			)
 			.expect("the module parses")
 			{
-				Rewrite::Contract::Outcome::Enum::Rewritten(Each) => Each,
+				Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
 
 				Other => {
 					Compositional::Panicked!(
@@ -21,7 +21,7 @@ pub fn Fn() {
 			Rewrite::Resource::Loader::Module::Const
 		)
 		.expect("the module parses"),
-		Rewrite::Contract::Outcome::Enum::AlreadyPresent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent
 	);
 }
 

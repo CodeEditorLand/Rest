@@ -27,4 +27,4 @@ pub fn Fn(Text:&str) -> Vec<Exclusion> {
 		.collect()
 }
 
-use super::{Exclusion::Struct as Exclusion, Family, Kind::Enum as Kind};
+use super::{Exclusion::ExcludeExclusion as Exclusion, Family, Kind::ExcludeKindEnum as Kind};

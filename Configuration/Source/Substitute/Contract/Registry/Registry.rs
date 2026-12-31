@@ -1,7 +1,7 @@
 //! # Substitute::Contract::Registry::Registry
 
 /// Every contract in this module, in the order they are listed.
-pub fn Fn() -> Vec<Type::Substitution::Struct> {
+pub fn Fn() -> Vec<Type::Substitution::TypeSubstitution> {
 	vec![
 		ElectronIPCMainProcessService(),
 		SharedProcessService(),

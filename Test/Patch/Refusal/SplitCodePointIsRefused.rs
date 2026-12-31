@@ -5,7 +5,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Patch::Fn::Fn(&"é", &[Replace(0, 1, "é", "e")]),
-		Err(Patch::Refusal::Enum::Boundary)
+		Err(Patch::Refusal::PatchRefusal::Boundary)
 	);
 }
 

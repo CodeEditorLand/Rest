@@ -3,7 +3,7 @@
 pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::OutputFolder::Fn(".then(function () {});\n"),
-		Rewrite::Contract::Outcome::Enum::Absent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent
 	);
 }
 

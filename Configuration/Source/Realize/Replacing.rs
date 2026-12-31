@@ -3,22 +3,22 @@
 /// The operations that replace the module rather than edit it.
 pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 	match Disable::Fn::Fn(Context.Disable, Module, Text) {
-		Disable::Outcome::Enum::Disabled(Each) => {
+		Disable::Outcome::DisableOutcomeEnum::Disabled(Each) => {
 			return Some(Outcome::Realized(Each));
 		},
 
-		Disable::Outcome::Enum::AlreadyDisabled => {
+		Disable::Outcome::DisableOutcomeEnum::AlreadyDisabled => {
 			return Some(Outcome::Unchanged);
 		},
 
-		Disable::Outcome::Enum::NotOwned => {},
+		Disable::Outcome::DisableOutcomeEnum::NotOwned => {},
 	}
 
 	let Owned_Chosen;
 
 	match Substitute::Select::Fn(
 		{
-			let Eliminated:&[Substitute::Type::Substitution::Struct] =
+			let Eliminated:&[Substitute::Type::Substitution::TypeSubstitution] =
 				if Context.Services.is_empty() {
 					Context.Contracts
 				} else {
@@ -34,26 +34,26 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 		},
 		Module,
 	) {
-		Substitute::Select::Selection::Enum::One(Each) => {
+		Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
 			return Some(match Substitute::Materialize::Fn(Each) {
-				Substitute::Type::Materialization::Enum::Ok {
+				Substitute::Type::Materialization::TypeMaterialization::Ok {
 					Source, ..
 				} => Outcome::Realized(Source),
 
-				Substitute::Type::Materialization::Enum::Refused { Reason } => {
+				Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
 					Outcome::Refused(Reason)
 				},
 			});
 		},
 
-		Substitute::Select::Selection::Enum::Ambiguous { Identities } => {
+		Substitute::Select::Selection::SelectSelectionEnum::Ambiguous { Identities } => {
 			return Some(Outcome::Refused(format!(
 				"more than one contract owns this module: {}",
 				Identities.join(", ")
 			)));
 		},
 
-		Substitute::Select::Selection::Enum::None => {},
+		Substitute::Select::Selection::SelectSelectionEnum::None => {},
 	}
 
 	match Sequential::Selected::Fn(
@@ -64,13 +64,13 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 	) {
 		Some(Result) => {
 			return Some(match Result {
-				Ok(Sequential::Outcome::Enum::Rewritten(Each)) => {
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Rewritten(Each)) => {
 					Outcome::Realized(Each)
 				},
 
-				Ok(Sequential::Outcome::Enum::Unchanged) => Outcome::Unchanged,
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Unchanged) => Outcome::Unchanged,
 
-				Ok(Sequential::Outcome::Enum::Refused(Reason)) => {
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Refused(Reason)) => {
 					Outcome::Refused(Reason)
 				},
 
@@ -84,13 +84,13 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 	match Rewrite::Resource::Loader::Owns::Fn(Module) {
 		true => {
 			let Loaded = match Rewrite::Resource::Loader::Fn(Text, Module) {
-				Ok(Rewrite::Contract::Outcome::Enum::Rewritten(Each)) => Each,
+				Ok(Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each)) => Each,
 
-				Ok(Rewrite::Contract::Outcome::Enum::AlreadyPresent) => {
+				Ok(Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent) => {
 					Text.to_string()
 				},
 
-				Ok(Rewrite::Contract::Outcome::Enum::Absent) => {
+				Ok(Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent) => {
 					return Some(Outcome::Refused(
 						"the loader base URL construction was not found"
 							.to_string(),
@@ -105,15 +105,15 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			let Booted = match Rewrite::Shapes::Program::Boot::Apply_Boot::Fn(
 				&Loaded,
 			) {
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(
+				Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(
 					Each,
 				) => Some(Each),
 
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied => {
+				Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Satisfied => {
 					None
 				},
 
-				Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(
+				Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Refused(
 					Reason,
 				) => {
 					return Some(Outcome::Refused(Reason));
@@ -132,11 +132,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 					Context.SkipUI,
 				) {
-					Some(Rewrite::Shapes::Program::Contract::Effect::Enum::Rewritten(Each)) => {
+					Some(Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Rewritten(Each)) => {
 						Outcome::Realized(Each)
 					},
 
-					Some(Rewrite::Shapes::Program::Contract::Effect::Enum::Satisfied) => {
+					Some(Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Satisfied) => {
 						match Booted {
 							Some(Each) => Outcome::Realized(Each),
 
@@ -144,7 +144,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 						}
 					},
 
-					Some(Rewrite::Shapes::Program::Contract::Effect::Enum::Refused(Reason)) => {
+					Some(Rewrite::Shapes::Program::Contract::Effect::ContractEffectEnum::Refused(Reason)) => {
 						Outcome::Refused(Reason)
 					},
 
@@ -166,4 +166,4 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 }
 
 use crate::{Disable, Rewrite, Sequential, Substitute};
-use super::{Context::Struct as Context, Outcome::Enum as Outcome};
+use super::{Context::RealizeContextRow as Context, Outcome::RealizeOutcomeEnum as Outcome};

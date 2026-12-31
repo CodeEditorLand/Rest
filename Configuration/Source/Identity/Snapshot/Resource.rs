@@ -7,5 +7,5 @@ impl Snapshot {
 	}
 }
 
-use super::Struct as Snapshot;
-use crate::Identity::ResourceID::Struct as ResourceID;
+use super::IdentitySnapshotRow as Snapshot;
+use crate::Identity::ResourceID::IdentityResourceID as ResourceID;

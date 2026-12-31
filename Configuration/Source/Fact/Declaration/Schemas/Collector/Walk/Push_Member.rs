@@ -9,7 +9,7 @@
 //!
 //! - An empty member text is skipped.
 
-impl<'a> Struct<'a> {
+impl<'a> SchemasCollectorRow<'a> {
 	/// Append one member from its span and extend holes with its type text.
 	pub(crate) fn Push_Member(
 		&mut self,
@@ -40,5 +40,5 @@ use Syntactic::TypeScript::Oxc::Span;
 
 use super::super::{
 	super::{MemberKind, MemberName},
-	Struct,
+	SchemasCollectorRow,
 };

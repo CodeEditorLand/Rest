@@ -6,7 +6,7 @@ pub fn Fn() {
 			"const a = 1;\n",
 			"vs/editor/common/model.js"
 		),
-		Rewrite::Contract::Outcome::Enum::Absent
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Absent
 	);
 }
 

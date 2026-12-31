@@ -10,9 +10,9 @@
  * - `send(<Channel>, ...<Args>)`: `vscode:hello` answers with Initialize (200); `vscode:message` parses an `ArrayBuffer` or view as binary IPC; `vscode:createSharedProcessChannelConnection` serves the shared-process port; `vscode:toggleDevTools`/`vscode:openDevTools`/`vscode:reloadWindow` forward to their real `nativeHost:*` handlers; any other `vscode:*` channel is dropped; a `prefix:method` channel is forwarded fire-and-forget to `MountainIPCInvoke`.
  * - `invoke(<Channel>, ...<Args>) -> Promise<T>`: `vscode:fetchShellEnv` resolves through the direct `process_get_shell_env` command; `vscode:notifyZoomLevel` forwards a finite numeric level to `window:setZoom` (an absent/non-numeric level is a no-op); any other `vscode:*` channel and any channel without `:` resolves `undefined`; a `prefix:method` channel calls `MountainIPCInvoke`.
  * - `sendSync(<Channel>, ...<Args>) -> undefined`: not synchronous; always returns `undefined`.
- * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls back to `StubChannels`, and with the stub table now empty (`StubRows = []`) an absent stub answers PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` (Wind's generated channel-event table, including the extension, VFS watcher and terminal property-changed rows) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
+ * - Binary IPC loopback: a `(channel, method)` pair is routed through `ResolveRoute` to `<prefix>:<method>` and invoked with positional params, answering PromiseSuccess (201) / PromiseError (202); a pair with no route falls through to the refusal sentinel in `getStubResponse`, answering PromiseError (202) naming the channel and method instead of a synthetic success; EventListen (102) subscribes to `ChannelEventBridge` (Wind's generated channel-event table, including the extension, VFS watcher and terminal property-changed rows) and emits EventFire (204); EventDispose (103) releases the subscription; PromiseCancel (101) marks the request id cancelled so the late PromiseSuccess/PromiseError frame is dropped instead of emitted.
  * - File-system channel adaptation: `localFilesystem`/`file` `watch` calls pass VS Code's `[sessionId, requestId, resource, options]` through to Mountain's `file:watch` (which returns a session-scoped `<sessionId>:<requestId>` handle for that shape), and the returned watcher handle is remembered per `requestId`; `unwatch([sessionId, requestId])` sends the remembered handle, and `unwatch([handle])` passes the handle through.
- * - `sharedProcessTunnel` (Electron shared-process tunnel service) has no registry prefix and no Mountain handler: Remote Tunnels and process tunnels are disabled, so the pair falls through to the stub response.
+ * - `sharedProcessTunnel` (Electron shared-process tunnel service) has no registry prefix and no Mountain handler: Remote Tunnels and process tunnels are disabled, so the pair falls through to the refusal sentinel.
  * - `localFilesystem.fileChange` payloads `{ handle, kind, path }` are reshaped to `IFileChange[]` (`{ resource: { scheme: "file", path }, type }`) and filtered by the `EventListen` argument (a sessionId or handle: payload `sessionId` must equal it, payload `handle` must equal it or start with `<token>:`); `localPty.onDidChangeProperty` payloads `{ id, property, value }` are reshaped to `{ id, property: { type, value } }`.
  * - Extension events are reshaped to the workbench's channel shapes: `extensions.onDidInstallExtensions`/`onInstallExtension` read `sky://extensions/installed` and answer `InstallExtensionResult[]`/`InstallExtensionEvent`, while `extensions.onDidUninstallExtension`/`onUninstallExtension` read `sky://extensions/uninstalled` and answer `DidUninstallExtensionEvent`/`UninstallExtensionEvent`.
  * - Refuses to route a channel with no prefix: returns `undefined` or a stub instead of calling an unknown Mountain command (mechanism: the `ResolveRoute` `null` result and the `channel.includes(":")` test).
@@ -42,8 +42,6 @@ import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
 
 import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
-
-import StubChannels from "@codeeditorland/wind/Target/IPC/ChannelStub.js";
 
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
 
@@ -453,11 +451,11 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 				if (!Decoded.Accept) {
 					return FailBoundary(
-						Decoded.Diagnostic.Path,
+						Decoded.Diagnostic.Body.Path,
 
-						Decoded.Diagnostic.Message,
+						Decoded.Diagnostic.Body.Message,
 
-						Decoded.Diagnostic.Code,
+						Decoded.Diagnostic.Body.Code,
 					);
 				}
 
@@ -485,8 +483,8 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 
 /**
  * Map a VS Code ChannelClient `(channel, method)` pair to a Mountain
- * Tauri command name. Returns `null` when the pair should fall through
- * to the sync stub table in `getStubResponse`.
+ * Tauri command name. Returns `null` when the pair has no Mountain route and
+ * falls through to the refusal sentinel in `getStubResponse`.
  *
  * The workbench reaches this code path when it invokes `getChannel(X)`
  * on its `MainProcessService` (bundled by VS Code, uses Electron-style
@@ -1316,13 +1314,11 @@ class IPCRendererImpl implements IPCRenderer {
 	}
 
 	/**
-	 * Get a stub response for a channel method call.
+	 * Refuse a channel method call that has no Mountain route.
 	 *
-	 * The table is `StubChannels` (Wind's `IPC/ChannelStub.ts`), the same
-	 * definition `TauriMainProcessService` reads. The stub table is empty after
-	 * the burn-down (`StubRows = []`), so a channel/method absent from the table
-	 * returns the `__IPC_ERROR__` sentinel; the caller answers PromiseError (202)
-	 * naming the channel and method rather than a synthetic success.
+	 * Every unhandled channel/method returns the `__IPC_ERROR__` sentinel; the
+	 * caller answers PromiseError (202) naming the channel and method rather than
+	 * a synthetic success. The inert stub table was removed after its burn-down.
 	 */
 	private getStubResponse(
 		Channel: string,
@@ -1331,20 +1327,6 @@ class IPCRendererImpl implements IPCRenderer {
 
 		_Args: unknown,
 	): unknown {
-		const Stubs = (
-			StubChannels as unknown as Record<
-				string,
-				Record<string, unknown> | undefined
-			>
-		)[Channel];
-
-		if (
-			Stubs !== undefined &&
-			Object.prototype.hasOwnProperty.call(Stubs, Method)
-		) {
-			return Stubs[Method];
-		}
-
 		return `__IPC_ERROR__No handler for IPC channel '${Channel}' method '${Method}'`;
 	}
 

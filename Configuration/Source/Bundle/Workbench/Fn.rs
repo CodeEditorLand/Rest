@@ -187,7 +187,7 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 			.map(|(Key, Value)| (Key.clone(), Input::Define_Value::Fn(Value)))
 			.collect();
 
-		crate::Bundler::Run::Fn(crate::Bundler::Options::Struct {
+		crate::Bundler::Run::Fn(crate::Bundler::Options::BundlerOptionsRow {
 			CWD:Some(Tree.clone()),
 
 			Entries:vec![Bundle_Entry.clone()],
@@ -360,17 +360,17 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, anyhow, bail};
 use rolldown::{OutputFormat, Platform};
 
-use Common::Bundle::Manifest::Model::File::Struct as File;
+use Common::Bundle::Manifest::Model::File::ModelFile as File;
 
 use super::{
 	super::Manifest::{
 		Constants::{Manifest_Schema, Request_Schema},
 		Model::{
-			Inputs::Struct as Inputs,
-			Manifest::Struct as Manifest,
-			Producer::Struct as Producer,
-			Request::Struct as Request,
-			Runtime::Struct as Runtime,
+			Inputs::ModelInputs as Inputs,
+			Manifest::ModelManifest as Manifest,
+			Producer::ModelProducer as Producer,
+			Request::ModelRequestRow as Request,
+			Runtime::ModelRuntime as Runtime,
 		},
 	},
 	Assets,

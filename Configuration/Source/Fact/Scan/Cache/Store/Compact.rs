@@ -23,9 +23,9 @@
 
 /// Compact the shards with removals or a bloated shard cache.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Removed:&bbtree::unsync::BBTreeSet<::Store::Cache::FactScan::Shard::Enum>,
+	Removed:&bbtree::unsync::BBTreeSet<::Store::Cache::FactScan::Shard::FactScanShard>,
 ) -> Result<usize, String> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(0);
@@ -36,9 +36,9 @@ pub fn Fn(
 
 /// Compact one shard database, reclaiming freed pages.
 pub fn One(
-	Config:&Hosted::FactScan::Configuration::Struct,
+	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Shard: ::Store::Cache::FactScan::Shard::Enum,
+	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Result<bool, String> {
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(false);

@@ -77,4 +77,4 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 use Syntactic::TypeScript::Oxc::{Allocator, Ast::ast::Statement, SourceType};
 
-use super::{Loader::Fn as Loader, Outcome::Enum as Outcome};
+use super::{Loader::Fn as Loader, Outcome::SequentialOutcomeEnum as Outcome};

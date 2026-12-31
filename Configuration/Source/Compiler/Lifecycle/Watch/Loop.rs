@@ -40,10 +40,10 @@
 /// Returns the pipeline cause when a rebuild fails with
 /// `Failure::Enum::Pipeline`; compile diagnostics are logged and do not end
 /// the loop.
-pub(crate) async fn Fn<Build:Rebuild::Trait>(
-	Scope:super::Scope::Struct,
+pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
+	Scope:super::Scope::WatchScopeRow,
 
-	Options:Configuration::Request::Compile::Struct,
+	Options:Configuration::Request::Compile::RequestCompileRow,
 
 	Builder:&Build,
 ) -> anyhow::Result<()> {
@@ -104,7 +104,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 				continue;
 			}
 
-			let Options = Configuration::Request::Compile::Struct {
+			let Options = Configuration::Request::Compile::RequestCompileRow {
 				Entry:vec![vec![R!(Event.Path |> Lossy)]],
 
 				..Options.clone()
@@ -113,7 +113,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 			match Builder.Fn(Options).await {
 				// The source did not compile: the user is waiting for this
 				// answer, so it is reported and the loop keeps listening.
-				Err(Failure::Enum::Diagnostic(All)) => {
+				Err(Failure::RunFailure::Diagnostic(All)) => {
 					for Each in All {
 						tracing::error!("Watch: {}", Each);
 					}
@@ -122,7 +122,7 @@ pub(crate) async fn Fn<Build:Rebuild::Trait>(
 				// The build itself cannot run. Every later write would fail
 				// the same way, so it is reported once and the loop ends
 				// instead of repeating it.
-				Err(Failure::Enum::Pipeline(Cause)) => {
+				Err(Failure::RunFailure::Pipeline(Cause)) => {
 					tracing::error!(
 						"Watch: rebuild could not run, stopping the \
 						 watcher: {Cause}"

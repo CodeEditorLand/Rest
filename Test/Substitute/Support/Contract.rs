@@ -3,9 +3,9 @@ pub fn Fn(
 	Original:&str,
 
 	Provider:&str,
-) -> Substitute::Type::Substitution::Struct {
-	Substitute::Type::Substitution::Struct {
-		Exports:vec![Substitute::Type::ExportBinding::Struct {
+) -> Substitute::Type::Substitution::TypeSubstitution {
+	Substitute::Type::Substitution::TypeSubstitution {
+		Exports:vec![Substitute::Type::ExportBinding::TypeExportBinding {
 			Original:"A".to_string(),
 
 			Replacement:"A".to_string(),
@@ -21,7 +21,7 @@ pub fn Fn(
 
 		Service:"testService",
 
-		Surface:Substitute::Type::Surface::Enum::Export,
+		Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 
