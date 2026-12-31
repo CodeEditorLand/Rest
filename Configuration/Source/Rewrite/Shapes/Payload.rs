@@ -29,7 +29,8 @@
 //!   before applying, so neither its program nor its `__LAND_PART_ZINDEX__`
 //!   marker reaches generated workbench output. Its definition, compiled
 //!   injector and `Program/Payload/PartZIndex.css` asset are preserved; remove
-//!   `"PartZIndex"` from that list to re-enable it.
+//!   the `PartZIndex` row from `Policy::Schema::PayloadDisabled_Instances()` to
+//!   re-enable it.
 //! - The lazy-paint, interactivity and macOS titlebar offset stylesheets are
 //!   real `.css` assets under `Rewrite/Style/` (`DisableLazyPaint.css`,
 //!   `WorkbenchInteractivity.css`, `MacTitlebarOffset.css`). `Files` emits them

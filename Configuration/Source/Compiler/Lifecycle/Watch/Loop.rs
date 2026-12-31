@@ -1,38 +1,39 @@
-//! # Compiler::Lifecycle::Watch::Loop: the rebuild loop
+//! # Compiler::Lifecycle::Watch::Loop: the rebuild loop over Hosted::Watch::Session
 //!
 //! ## Contract
 //!
-//! - `Fn(Build, Receive, Pending, Stop, Options, Builder) ->
-//!   anyhow::Result<()>`: selects on the stop signal, the bounded watcher
-//!   channel and the coalescing overflow slot, and rebuilds once per TypeScript
-//!   path of a create, data-modification or rename event, until `Stop` fires or
-//!   the channel closes.
+//! - `Fn(Scope, Options, Builder) -> anyhow::Result<()>`: owns one
+//!   `Hosted::Debounce::Timer`, waits for the shared `Hosted::Watch::Session`
+//!   wake signal, ticks the session with the armed generation, and rebuilds
+//!   once per ready TypeScript path the notify adapter says to rebuild.
+//! - `MUST` use the shared `Hosted::Watch::Session` for pending work,
+//!   per-path coalescing, bounded capacity (drop-newest, no eviction), the
+//!   shared skip predicate and generation-checked ticks, and
+//!   `Hosted::Debounce::Timer` for the tick timer; this module owns no second
+//!   queue, slot, channel or timer.
 //! - `MUST` keep listening after a compile error: `Failure::Enum::Diagnostic`
 //!   is logged per diagnostic and the loop continues (mechanism: `match`).
-//! - `MUST` end on a closed channel: `Receive.recv()` returning `None` drains a
-//!   coalesced overflow and then breaks the loop rather than parking on a queue
-//!   nobody reads (mechanism: `match`).
-//! - `MUST` drain the bounded queue before the overflow slot so a saturated
-//!   queue cannot starve the events already queued (mechanism: `biased` select
-//!   order).
+//! - `MUST` end when the shared session is disposed (`Is_Closed`/`Tick`
+//!   returning `Closed`), returning `Ok(())`; `Scope::Dispose` wakes the loop.
+//! - `MUST` drain every ready event in the session's ascending path order
+//!   before re-arming, and re-arm from `Session::Arm_After` after every
+//!   accepted tick or wake so pending paths are never left without a timer.
 //! - Refuses a build that cannot run: `Failure::Enum::Pipeline` is logged once
 //!   and returned as `Err` (mechanism: `match`/`Result`).
 //!
 //! ## Limits
 //!
-//! - A create, a `Modify(Data)` or a rename on a TypeScript path (`.ts`,
-//!   `.tsx`, `.mts`, `.cts`) triggers a rebuild; other event kinds and
-//!   extensions are ignored. A create or rename path is rebuilt only when it is
-//!   a file on disk, so the old name of a rename is not compiled; a remove does
-//!   not trigger, because the loop does not delete compiled output.
-//! - A watcher error (`Err` from the channel) is logged and does not end the
-//!   loop.
-//! - A coalesced overflow event carries the merged paths of the triggers that
-//!   arrived while the queue was full; rebuild order between those paths is the
-//!   merge order, not the write order.
+//! - A `Remove` or non-TypeScript event is drained and ignored; a create or
+//!   rename path is rebuilt only while it is a file on disk (mechanism:
+//!   `Adapter::Rebuilds`), so the old name of a rename is not compiled and a
+//!   remove does not delete compiled output.
+//! - A watcher error is logged by the notify adapter callback and does not
+//!   end the loop.
+//! - Rebuild order within one ready batch is the session's ascending path
+//!   order; rebuilds are sequential (`Builder.Fn(...).await`).
 
-/// The watch loop: one rebuild per write, until the consumer is gone or the
-/// build itself cannot run.
+/// The watch loop: one rebuild per ready path, until the session is disposed
+/// or the build itself cannot run.
 ///
 /// # Errors
 ///
@@ -40,97 +41,105 @@
 /// `Failure::Enum::Pipeline`; compile diagnostics are logged and do not end
 /// the loop.
 pub(crate) async fn Fn<Build:Rebuild::Trait>(
-	mut Receive:mpsc::Receiver<notify::Result<notify::Event>>,
-
-	Pending:Arc<Delivery::Pending::Struct>,
-
-	Stop:Arc<Notify>,
+	Scope:super::Scope::Struct,
 
 	Options:Configuration::Request::Compile::Struct,
 
 	Builder:&Build,
 ) -> anyhow::Result<()> {
+	let Wake = Scope.Wake();
+
+	let mut Timer = Hosted::Debounce::Timer::New();
+
 	loop {
-		let Maybe = tokio::select! {
-			biased;
+		let Arm = {
+			let Session = Scope.Lock();
 
-			// The consumer asked the loop to end.
-			_ = Stop.notified() => break,
+			if Session.Is_Closed() {
+				break;
+			}
 
-			// The bounded queue first: a full queue means the coalesced
-			// overflow waits until the queue has drained.
-			Maybe = Receive.recv() => Maybe,
-
-			// The queue is empty and the sender coalesced a trigger into
-			// `Pending` while it was full.
-			_ = Pending.Wait() => match Pending.Take() {
-				Some(Result) => Some(Result),
-
-				None => continue,
-			},
+			Session.Arm_After()
 		};
 
-		let Result = match Maybe {
-			Some(Result) => Result,
+		match Arm {
+			Some(Arm) => {
+				let Wake = Wake.clone();
 
-			// Channel closed: still deliver a coalesced overflow, if any,
-			// before ending.
+				Timer.Arm(Arm.Delay, Arm.Generation, move |_Generation| {
+					Wake.notify_one();
+				});
+			},
+
 			None => {
-				match Pending.Take() {
-					Some(Result) => Result,
-
-					None => break,
-				}
-			},
-		};
-
-		match Result {
-			Ok(Event) => {
-				for Path in Delivery::Trigger::Paths(&Event) {
-					let Options = Configuration::Request::Compile::Struct {
-						Entry:vec![vec![R!(Path |> Lossy)]],
-						..Options.clone()
-					};
-
-					match Builder.Fn(Options).await {
-						// The source did not compile: the user is waiting for
-						// this answer, so it is reported and the loop keeps
-						// listening.
-						Err(Failure::Enum::Diagnostic(All)) => {
-							for Each in All {
-								tracing::error!("Watch: {}", Each);
-							}
-						},
-
-						// The build itself cannot run. Every later write would
-						// fail the same way, so it is reported once and the
-						// loop ends instead of repeating it.
-						Err(Failure::Enum::Pipeline(Cause)) => {
-							tracing::error!(
-								"Watch: rebuild could not run, stopping the \
-								 watcher: {Cause}"
-							);
-
-							return Err(Cause);
-						},
-
-						Ok(()) => {},
-					}
-				}
-			},
-
-			Err(Cause) => {
-				tracing::error!("Watch error: {:?}", Cause);
+				Timer.Disarm();
 			},
 		}
+
+		Wake.notified().await;
+
+		let Events = {
+			let mut Session = Scope.Lock();
+
+			if Session.Is_Closed() {
+				break;
+			}
+
+			match Arm {
+				Some(Arm) => match Session.Tick(Arm.Generation) {
+					Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
+
+					Hosted::Watch::Tick_Outcome::Pending
+					| Hosted::Watch::Tick_Outcome::Stale => continue,
+
+					Hosted::Watch::Tick_Outcome::Closed => break,
+				},
+
+				None => continue,
+			}
+		};
+
+		for Event in Events {
+			if !Adapter::Rebuilds(&Event) {
+				continue;
+			}
+
+			let Options = Configuration::Request::Compile::Struct {
+				Entry:vec![vec![R!(Event.Path |> Lossy)]],
+
+				..Options.clone()
+			};
+
+			match Builder.Fn(Options).await {
+				// The source did not compile: the user is waiting for this
+				// answer, so it is reported and the loop keeps listening.
+				Err(Failure::Enum::Diagnostic(All)) => {
+					for Each in All {
+						tracing::error!("Watch: {}", Each);
+					}
+				},
+
+				// The build itself cannot run. Every later write would fail
+				// the same way, so it is reported once and the loop ends
+				// instead of repeating it.
+				Err(Failure::Enum::Pipeline(Cause)) => {
+					tracing::error!(
+						"Watch: rebuild could not run, stopping the \
+						 watcher: {Cause}"
+					);
+
+					return Err(Cause);
+				},
+
+				Ok(()) => {},
+			}
+		}
 	}
+
+	Timer.Dispose();
 
 	Ok(())
 }
 
-use std::sync::Arc;
-
-use tokio::sync::{Notify, mpsc};
-
 use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
-use super::{Delivery, Rebuild};
+use super::{Adapter, Rebuild};

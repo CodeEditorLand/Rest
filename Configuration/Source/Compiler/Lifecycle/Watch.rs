@@ -2,43 +2,70 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: creates a bounded event
-//!   channel with a coalescing overflow and a recursive `notify` watcher over
-//!   `Root`, then runs `Loop::Fn` with `Actual::Struct`.
+//! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: opens one shared `Scope`
+//!   over a `Hosted::Watch::Session` (`Hosted::Debounce::Options`: zero delay,
+//!   bounded pending paths), attaches a recursive `notify` watcher whose
+//!   callback maps each raw event through `Adapter::Events` and submits it to
+//!   the shared session, then runs `Loop::Fn` over that scope and
+//!   `Actual::Struct`.
 //! - `MUST` fall back to `Poll::Fn` (the dependency-free polling helper) when
 //!   the native watcher cannot be created: it snapshots the TypeScript files
-//!   under `Root` and feeds the same synthetic create/modify/remove events
-//!   through the same coalescing `Delivery` and `Loop` contract.
+//!   under `Root` and submits the same synthetic create/modify/remove events
+//!   to the shared `Hosted::Watch::Session` and `Loop` contract.
 //! - `MUST` rebuild on a create, a `Modify(Data)` or a rename whose path is a
-//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Loop` asks
-//!   `Delivery::Trigger::Paths` for the paths of each event).
+//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Adapter`
+//!   maps the raw event and `Loop` asks `Adapter::Rebuilds`).
+//! - `MUST` keep pending watch work, per-path coalescing, bounded capacity
+//!   (drop-newest, no eviction), the shared skip predicate
+//!   (`Hosted::Watch::Ignore::Default`) and generation-checked ticks in
+//!   `Hosted::Watch::Session`, and timer ticks in `Hosted::Debounce::Timer`
+//!   (mechanism: `Scope` + `Loop`); no bespoke queue, coalescing slot, channel
+//!   or timer remains in this module.
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
 //!   through `tracing::error!` and the watcher keeps listening (mechanism:
 //!   `Loop` keeps iterating).
 //! - Refuses a build that cannot run: a pipeline failure is reported once and
 //!   ends the watcher (mechanism: `Loop` returns `Err`).
-//! - Refuses a delivery into a channel nobody reads: a failed send is reported
-//!   once and the loop stops (mechanism: `Delivery` sets `Lost` and notifies
-//!   `Stop`).
+//! - `MUST` stop the polling task when the shared scope is disposed: a
+//!   disposed session makes `Submit` return `Closed` and wakes the loop
+//!   (mechanism: `Scope::Dispose` + `Loop`/`Poll` closed checks).
 //!
 //! ## Limits
 //!
 //! - A non-TypeScript change (`.ts`/`.tsx`/`.mts`/`.cts` accepted), a remove,
 //!   or a change event of another kind is ignored. A create or rename path that
 //!   is not a file on disk is not compiled (the old name of a rename).
+//! - The shared skip predicate ignores default build and metadata segments
+//!   (`target`, `node_modules`, `.git/objects`, `dist`, `.cache`, ...); a
+//!   TypeScript change under those segments is not rebuilt.
+//! - Pending work is bounded to `Pending_Capacity` distinct paths; a burst
+//!   beyond that drops the newest path (`Submit_Outcome::Full`) without
+//!   evicting pending paths. Duplicate writes to one pending path coalesce to
+//!   the latest kind.
 //! - Watcher creation and watch errors are returned directly (mechanism:
 //!   `anyhow::Result`), except that a watcher creation failure falls back to
 //!   polling.
 
 pub mod Actual;
 
-pub mod Delivery;
+pub mod Adapter;
 
 pub mod Loop;
 
 pub mod Poll;
 
 pub mod Rebuild;
+
+pub mod Scope;
+
+/// Maximum distinct changed paths pending in one watch burst.
+pub(crate) const Pending_Capacity:usize = 1024;
+
+/// Shared debounce options for the compiler watcher: zero delay (rebuild on
+/// the next tick) with bounded per-path coalescing.
+pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
+	Hosted::Debounce::Options::New(std::time::Duration::ZERO, Pending_Capacity)
+}
 
 /// The `watch` verb's work: recompile a single changed file whenever it is
 /// written.
@@ -53,22 +80,24 @@ pub async fn Fn(
 
 	Options:Configuration::Request::Compile::Struct,
 ) -> anyhow::Result<()> {
-	let (Send, Receive) = mpsc::channel(Delivery::Capacity::Const);
-
-	let Pending = Delivery::Pending::Struct::Fn();
-
-	let Stop = Arc::new(Notify::new());
-
-	let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
+	let Shared = Scope::Struct::New(Debounce_Options());
 
 	use notify::Watcher as _;
 
 	let Watcher = notify::RecommendedWatcher::new(
 		{
-			let Delivery = Delivery.clone();
+			let Shared = Shared.clone();
 
-			move |Result| {
-				Delivery.Deliver(Result);
+			move |Result| match Result {
+				Ok(Event) => {
+					for Each in Adapter::Events(&Event) {
+						let _ = Shared.Submit(Each);
+					}
+				},
+
+				Err(Cause) => {
+					tracing::error!("Watch error: {:?}", Cause);
+				},
 			}
 		},
 		notify::Config::default(),
@@ -78,7 +107,7 @@ pub async fn Fn(
 		Ok(mut Watcher) => {
 			Watcher.watch(Root.as_ref(), notify::RecursiveMode::Recursive)?;
 
-			Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await
+			Loop::Fn(Shared, Options, &Actual::Struct).await
 		},
 
 		Err(Cause) => {
@@ -94,23 +123,6 @@ pub async fn Fn(
 
 #[cfg(test)]
 mod Test {
-	/// A change event of no particular kind: the loop ignores it, so a probe
-	/// built on it measures delivery and nothing else.
-	fn Event() -> notify::Result<notify::Event> {
-		Ok(notify::Event::new(notify::EventKind::Any))
-	}
-
-	/// A write of one `.ts` file: the one event that triggers a rebuild.
-	fn Write(Path:&str) -> notify::Result<notify::Event> {
-		let mut Event = notify::Event::new(notify::EventKind::Modify(
-			notify::event::ModifyKind::Data(notify::event::DataChange::Any),
-		));
-
-		Event.paths = vec![PathBuf::from(Path)];
-
-		Ok(Event)
-	}
-
 	/// A place for the loop's reports to land, so a probe can read them.
 	#[derive(Clone)]
 	struct Capture(Arc<Mutex<Vec<u8>>>);
@@ -198,86 +210,73 @@ mod Test {
 		}
 	}
 
-	/// A consumer that goes away must be reported, and must end the loop:
-	/// continuing to watch a channel nobody reads is a hang that looks healthy.
+	/// A disposed scope must end the loop: continuing to watch a session nobody
+	/// reads is a hang that looks healthy.
 	#[tokio::test]
-	async fn watch_stops_when_consumer_is_gone() {
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+	async fn watch_stops_when_session_is_disposed() {
+		let Scope = Scope::Struct::New(Debounce_Options());
 
-		let Pending = Delivery::Pending::Struct::Fn();
-
-		let Stop = Arc::new(Notify::new());
-
-		let Delivery =
-			Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
-
-		// The consumer goes away while the watcher is still running.
-		drop(Receive);
-
-		// The next event cannot be delivered; that is reported, not swallowed.
-		Delivery.Deliver(Event());
-
-		assert!(
-			Delivery.Lost(),
-			"a delivery to a gone consumer was not reported"
-		);
-
-		// The loop must end on that report. Its channel stays open below, so
-		// only the stop signal can end it: a closed channel would end it for
-		// the wrong reason.
-		let (_Sender, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		Scope.Dispose();
 
 		assert!(
 			timeout(
 				Duration::from_secs(5),
 				Loop::Fn(
-					Receive,
-					Pending,
-					Stop.clone(),
+					Scope.clone(),
 					crate::Configuration::Request::Compile::Struct::default(),
 					&Actual::Struct,
 				),
 			)
 			.await
-			.expect("the watcher kept running after its consumer went away")
+			.expect("the watcher kept running after its session was disposed")
 			.is_ok(),
-			"a gone consumer was reported as a failed watcher"
+			"a disposed session was reported as a failed watcher"
+		);
+
+		assert_eq!(
+			Scope.Submit(Watch_Event {
+				Path:PathBuf::from("A.ts"),
+				Kind:Kind::Modify,
+			}),
+			Hosted::Watch::Submit_Outcome::Closed,
+			"a disposed session must refuse later events"
 		);
 	}
 
-	/// The same loop must stay parked while its consumer is present: the
-	/// probe above only means something if the loop does not always end.
+	/// The same loop must stay parked while its session is open: the probe
+	/// above only means something if the loop does not always end.
 	#[tokio::test]
-	async fn watch_keeps_running_while_consumer_is_present() {
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+	async fn watch_keeps_running_while_session_is_open() {
+		let Scope = Scope::Struct::New(Debounce_Options());
 
-		let Pending = Delivery::Pending::Struct::Fn();
+		let Running_Scope = Scope.clone();
 
-		let Stop = Arc::new(Notify::new());
-
-		let Delivery =
-			Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
-
-		// One event is delivered to a live consumer: not a failure.
-		Delivery.Deliver(Event());
-
-		assert!(!Delivery.Lost(), "a delivered event was reported as lost");
-
-		let Running = tokio::spawn(Loop::Fn(
-			Receive,
-			Pending,
-			Stop.clone(),
-			crate::Configuration::Request::Compile::Struct::default(),
-			&Actual::Struct,
-		));
-
-		timeout(Duration::from_millis(250), Running)
+		let Running = tokio::spawn(async move {
+			Loop::Fn(
+				Running_Scope,
+				crate::Configuration::Request::Compile::Struct::default(),
+				&Actual::Struct,
+			)
 			.await
-			.err()
-			.expect("the watcher stopped although its consumer is present");
+		});
+
+		tokio::time::sleep(Duration::from_millis(250)).await;
+
+		assert!(
+			!Running.is_finished(),
+			"the watcher stopped although its session is open"
+		);
+
+		Scope.Dispose();
+
+		assert!(
+			timeout(Duration::from_secs(5), Running)
+				.await
+				.expect("the watcher did not stop after its session was disposed")
+				.expect("the loop task panicked")
+				.is_ok(),
+			"a disposed session was reported as a failed watcher"
+		);
 	}
 
 	/// A rebuild that fails to compile must be reported and must not stop the
@@ -298,37 +297,65 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
-
-		let Pending = Delivery::Pending::Struct::Fn();
-
-		let Stop = Arc::new(Notify::new());
+		let Scope = Scope::Struct::New(Debounce_Options());
 
 		let Broken = Broken { Seen:Arc::new(Mutex::new(Vec::new())) };
 
 		let Seen = Broken.Seen.clone();
 
-		// Two writes, then the stop signal: the second write only happens if
-		// the first failure left the loop listening.
-		let Driver = async {
-			Send.send(Write("First.ts")).await.unwrap();
+		let Driver_Scope = Scope.clone();
 
-			tokio::time::sleep(Duration::from_millis(50)).await;
+		let Driver_Seen = Broken.Seen.clone();
 
-			Send.send(Write("Second.ts")).await.unwrap();
+		// Two writes, then dispose: the second write only happens if the first
+		// failure left the loop listening.
+		let Driver = async move {
+			Driver_Scope.Submit(Watch_Event {
+				Path:PathBuf::from("First.ts"),
+				Kind:Kind::Modify,
+			});
 
-			tokio::time::sleep(Duration::from_millis(50)).await;
+			let First = timeout(Duration::from_secs(5), async {
+				loop {
+					if !Driver_Seen.lock().unwrap().is_empty() {
+						break;
+					}
 
-			Stop.notify_one();
+					tokio::time::sleep(Duration::from_millis(5)).await;
+				}
+			})
+			.await;
+
+			assert!(First.is_ok(), "the first write was not rebuilt");
+
+			Driver_Scope.Submit(Watch_Event {
+				Path:PathBuf::from("Second.ts"),
+				Kind:Kind::Modify,
+			});
+
+			let Second = timeout(Duration::from_secs(5), async {
+				loop {
+					if Driver_Seen.lock().unwrap().len() >= 2 {
+						break;
+					}
+
+					tokio::time::sleep(Duration::from_millis(5)).await;
+				}
+			})
+			.await;
+
+			assert!(
+				Second.is_ok(),
+				"the watcher stopped listening after a failed rebuild"
+			);
+
+			Driver_Scope.Dispose();
 		};
 
 		let (Ended, ()) = timeout(Duration::from_secs(5), async {
 			tokio::join!(
 				Loop::Fn(
-					Receive,
-					Pending,
-					Stop.clone(),
+					Scope.clone(),
 					crate::Configuration::Request::Compile::Struct::default(),
 					&Broken,
 				),
@@ -336,7 +363,7 @@ mod Test {
 			)
 		})
 		.await
-		.expect("the watcher did not end after its stop signal");
+		.expect("the watcher did not end after its session was disposed");
 
 		assert!(
 			Ended.is_ok(),
@@ -376,23 +403,19 @@ mod Test {
 				.finish(),
 		);
 
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let Scope = Scope::Struct::New(Debounce_Options());
 
-		let Pending = Delivery::Pending::Struct::Fn();
-
-		let Stop = Arc::new(Notify::new());
-
-		// No stop signal is ever sent: only the loop itself can end it here.
-		Send.send(Write("First.ts")).await.unwrap();
+		// No dispose is ever sent: only the loop itself can end it here.
+		Scope.Submit(Watch_Event {
+			Path:PathBuf::from("First.ts"),
+			Kind:Kind::Modify,
+		});
 
 		assert!(
 			timeout(
 				Duration::from_secs(5),
 				Loop::Fn(
-					Receive,
-					Pending,
-					Stop.clone(),
+					Scope.clone(),
 					crate::Configuration::Request::Compile::Struct::default(),
 					&Unrunnable,
 				),
@@ -412,62 +435,59 @@ mod Test {
 		);
 	}
 
-	/// A burst larger than the bounded queue must not lose a rebuild: the
-	/// overflow coalesces into one trigger carrying every distinct `.ts` path.
+	/// A burst larger than the old event queue must not lose a rebuild while it
+	/// fits the shared session's bounded pending capacity: duplicate paths
+	/// coalesce and every distinct path is rebuilt once.
 	#[tokio::test]
 	async fn watch_coalesces_a_burst_without_losing_a_file() {
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
+		let Scope = Scope::Struct::New(Debounce_Options());
 
-		let Pending = Delivery::Pending::Struct::Fn();
+		let Count = 64usize;
 
-		let Stop = Arc::new(Notify::new());
-
-		let Delivery =
-			Delivery::Struct::Fn(Send.clone(), Pending.clone(), Stop.clone());
-
-		// Fill the bounded queue so the next triggers cannot be queued.
-		for Index in 0..Delivery::Capacity::Const {
-			Send.send(Write(&format!("Fill{Index}.ts"))).await.unwrap();
+		for Index in 0..Count {
+			assert_eq!(
+				Scope.Submit(Watch_Event {
+					Path:PathBuf::from(format!("Fill{Index}.ts")),
+					Kind:Kind::Modify,
+				}),
+				Hosted::Watch::Submit_Outcome::Accepted
+			);
 		}
 
-		// These arrive while the queue is full: they coalesce into Pending,
-		// and the repeated path merges into the same event.
-		Delivery.Deliver(Write("First.ts"));
+		Scope.Submit(Watch_Event {
+			Path:PathBuf::from("First.ts"),
+			Kind:Kind::Modify,
+		});
 
-		Delivery.Deliver(Write("Second.ts"));
+		Scope.Submit(Watch_Event {
+			Path:PathBuf::from("Second.ts"),
+			Kind:Kind::Modify,
+		});
 
-		Delivery.Deliver(Write("First.ts"));
-
-		assert!(
-			!Delivery.Lost(),
-			"an overflow was reported as a lost consumer"
-		);
+		Scope.Submit(Watch_Event {
+			Path:PathBuf::from("First.ts"),
+			Kind:Kind::Modify,
+		});
 
 		let Recorder =
 			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
 
 		let Seen = Recorder.Seen.clone();
 
-		// The task owns its builder and stop handle so the spawned future is
-		// `'static`.
 		let Builder = Recorder.clone();
 
-		let TaskStop = Stop.clone();
+		let Running_Scope = Scope.clone();
 
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
-				Receive,
-				Pending,
-				TaskStop,
+				Running_Scope,
 				crate::Configuration::Request::Compile::Struct::default(),
 				Builder.as_ref(),
 			)
 			.await
 		});
 
-		// Every queued and coalesced path must be rebuilt exactly once.
-		let Expected = Delivery::Capacity::Const + 2;
+		let Expected = Count + 2;
 
 		let Waited = timeout(Duration::from_secs(5), async {
 			loop {
@@ -480,7 +500,7 @@ mod Test {
 		})
 		.await;
 
-		Stop.notify_one();
+		Scope.Dispose();
 
 		assert!(
 			Waited.is_ok(),
@@ -506,51 +526,8 @@ mod Test {
 		assert!(Seen.contains(&"Second.ts".to_string()));
 	}
 
-	/// A newly created or renamed TypeScript file is a rebuild trigger; a
-	/// removed file and an untyped event are not.
-	#[test]
-	fn create_and_rename_are_triggers_for_typescript_only() {
-		let mut Create = notify::Event::new(notify::EventKind::Create(
-			notify::event::CreateKind::File,
-		));
-
-		Create.paths = vec![PathBuf::from("New.ts")];
-
-		assert!(
-			Delivery::Trigger::Fn(&Create),
-			"a created .ts file must trigger a rebuild"
-		);
-
-		let mut Rename = notify::Event::new(notify::EventKind::Modify(
-			notify::event::ModifyKind::Name(notify::event::RenameMode::Both),
-		));
-
-		Rename.paths = vec![PathBuf::from("Old.ts"), PathBuf::from("New.ts")];
-
-		assert!(
-			Delivery::Trigger::Fn(&Rename),
-			"a renamed .ts file must trigger a rebuild"
-		);
-
-		let mut Remove = notify::Event::new(notify::EventKind::Remove(
-			notify::event::RemoveKind::File,
-		));
-
-		Remove.paths = vec![PathBuf::from("Gone.ts")];
-
-		assert!(
-			!Delivery::Trigger::Fn(&Remove),
-			"a removed file must not trigger a rebuild"
-		);
-
-		assert!(
-			!Delivery::Trigger::Fn(&Event().expect("untyped event")),
-			"an untyped event must not trigger a rebuild"
-		);
-	}
-
-	/// A create event rebuilds the new file; the old path of a rename that no
-	/// longer exists is skipped instead of failing a rebuild.
+	/// A newly created file is rebuilt; the old path of a rename that no longer
+	/// exists is skipped instead of failing a rebuild.
 	#[tokio::test]
 	async fn watch_rebuilds_a_created_file_and_skips_a_vanished_rename_path() {
 		let Directory = tempfile::tempdir().expect("temp dir");
@@ -560,46 +537,38 @@ mod Test {
 		std::fs::write(&File, "export const Value = 1;\n")
 			.expect("write new file");
 
-		let (Send, Receive) =
-			tokio::sync::mpsc::channel(Delivery::Capacity::Const);
-
-		let Pending = Delivery::Pending::Struct::Fn();
-
-		let Stop = Arc::new(Notify::new());
+		let Scope = Scope::Struct::New(Debounce_Options());
 
 		let Recorder =
 			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
 
 		let Seen = Recorder.Seen.clone();
 
-		let mut Created = notify::Event::new(notify::EventKind::Create(
-			notify::event::CreateKind::File,
-		));
+		assert_eq!(
+			Scope.Submit(Watch_Event {
+				Path:File.clone(),
+				Kind:Kind::Create,
+			}),
+			Hosted::Watch::Submit_Outcome::Accepted
+		);
 
-		Created.paths = vec![File.clone()];
+		Scope.Submit(Watch_Event {
+			Path:Directory.path().join("Gone.ts"),
+			Kind:Kind::Rename,
+		});
 
-		Send.send(Ok(Created)).await.unwrap();
-
-		let mut Renamed = notify::Event::new(notify::EventKind::Modify(
-			notify::event::ModifyKind::Name(notify::event::RenameMode::Both),
-		));
-
-		Renamed.paths = vec![
-			Directory.path().join("Gone.ts"),
-			Directory.path().join("AlsoGone.ts"),
-		];
-
-		Send.send(Ok(Renamed)).await.unwrap();
+		Scope.Submit(Watch_Event {
+			Path:Directory.path().join("AlsoGone.ts"),
+			Kind:Kind::Rename,
+		});
 
 		let Builder = Recorder.clone();
 
-		let TaskStop = Stop.clone();
+		let Running_Scope = Scope.clone();
 
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
-				Receive,
-				Pending,
-				TaskStop,
+				Running_Scope,
 				crate::Configuration::Request::Compile::Struct::default(),
 				Builder.as_ref(),
 			)
@@ -617,10 +586,10 @@ mod Test {
 		})
 		.await;
 
-		// Give the loop a moment to drain the rename event as well.
+		// Give the loop a moment to drain the rename events as well.
 		tokio::time::sleep(Duration::from_millis(50)).await;
 
-		Stop.notify_one();
+		Scope.Dispose();
 
 		assert!(Waited.is_ok(), "the created file was not rebuilt");
 
@@ -643,20 +612,14 @@ mod Test {
 		time::Duration,
 	};
 
-	use tokio::{sync::Notify, time::timeout};
+	use tokio::time::timeout;
 
-	use super::{Actual, Delivery, Loop, Rebuild};
+	use Hosted::Watch::{Event as Watch_Event, Kind};
+
+	use super::{Actual, Debounce_Options, Loop, Rebuild, Scope};
 	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 }
 
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-};
-
-use tokio::sync::{Notify, mpsc};
+use std::path::PathBuf;
 
 use crate::Configuration;

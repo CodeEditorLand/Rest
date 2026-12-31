@@ -5,29 +5,32 @@
 //! - `Snapshot(Root) -> Result<BBTreeMap<PathBuf, Stamp>>`: the modification
 //!   time and byte length of every TypeScript file (`.ts`, `.tsx`, `.mts`,
 //!   `.cts`) under `Root`, sorted by path.
-//! - `Events(Previous, Next) -> Vec<notify::Event>`: one synthetic event per
-//!   created (`Create(File)`), removed (`Remove(File)`) or changed
-//!   (`Modify(Data)`) path between two snapshots, sorted by path.
-//! - `Fn(Root, Options, Interval) -> anyhow::Result<()>`: polls `Snapshot` at
-//!   `Interval`, feeds the events through the same `Delivery` coalescing slot
-//!   and `Loop` the native watcher uses, and returns the loop's result. A gone
-//!   consumer ends the polling task; a rebuild failure keeps the loop listening
-//!   or stops it exactly as in `Loop`.
-//! - Each poll wait uses `Hosted::Time::Sleep(Period, &Cancellation)`, the
-//!   shared cancellable sleep owner, so this helper adds no bespoke timer.
+//! - `Events(Previous, Next) -> Vec<Hosted::Watch::Event>`: one shared watch
+//!   event per created (`Kind::Create`), removed (`Kind::Remove`) or changed
+//!   (`Kind::Modify`) path between two snapshots, sorted by path.
+//! - `Fn(Root, Options, Interval) -> anyhow::Result<()>`: opens one shared
+//!   `Scope` over `Hosted::Watch::Session`, spawns a background task that
+//!   snapshots at `Interval` using `Hosted::Time::Sleep`, submits the events
+//!   to the shared session, and runs `Loop::Fn` over the same scope. The task
+//!   stops when the scope is disposed; a rebuild failure keeps the loop
+//!   listening or stops it exactly as in `Loop`.
 //! - Refuses a walk or metadata failure as `Err` (mechanism: `anyhow`).
 //!
 //! ## Limits
 //!
 //! - Polling observes only modification time and byte length: a same-length
 //!   rewrite that restores the original timestamp is not detected.
-//! - Removed files produce remove events, which the shared loop ignores (it
-//!   does not delete compiled output), matching the native watcher contract.
+//! - Removed files produce `Kind::Remove` events, which `Adapter::Rebuilds`
+//!   and `Loop` ignore (the watcher does not delete compiled output), matching
+//!   the native watcher contract.
 //! - It is a fallback, not a replacement: `Watch::Fn` uses the native `notify`
 //!   watcher whenever it can be created and falls back to this helper when it
 //!   cannot. Rolldown's watcher lives in the separate `rolldown_watcher` crate,
 //!   which Rest does not depend on; the vendored `rolldown` crate exposes no
 //!   watcher API and no watcher feature.
+//! - The polling interval is a shared `Hosted::Time::Sleep`, not a bespoke
+//!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session`
+//!   and `Hosted::Debounce::Timer`.
 
 /// How often the polling fallback snapshots the watched root.
 pub(crate) const Interval:std::time::Duration =
@@ -58,7 +61,7 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
 
 		let Path = Item.path();
 
-		if !Is_TypeScript(Path) {
+		if !super::Adapter::Is_TypeScript(Path) {
 			continue;
 		}
 
@@ -80,39 +83,26 @@ pub(crate) fn Events(
 	Previous:&BBTreeMap<PathBuf, Stamp>,
 
 	Next:&BBTreeMap<PathBuf, Stamp>,
-) -> Vec<notify::Event> {
+) -> Vec<Hosted::Watch::Event> {
 	let Paths:BBTreeSet<&PathBuf> =
 		Previous.keys().chain(Next.keys()).collect();
 
 	let mut Events = Vec::new();
 
 	for Path in Paths {
-		match (Previous.get(Path), Next.get(Path)) {
-			(None, Some(_)) => {
-				Events.push(Event_Of(
-					notify::EventKind::Create(notify::event::CreateKind::File),
-					Path,
-				));
-			},
+		let Kind = match (Previous.get(Path), Next.get(Path)) {
+			(None, Some(_)) => Hosted::Watch::Kind::Create,
 
-			(Some(_), None) => {
-				Events.push(Event_Of(
-					notify::EventKind::Remove(notify::event::RemoveKind::File),
-					Path,
-				));
-			},
+			(Some(_), None) => Hosted::Watch::Kind::Remove,
 
 			(Some(Before), Some(After)) if Before != After => {
-				Events.push(Event_Of(
-					notify::EventKind::Modify(notify::event::ModifyKind::Data(
-						notify::event::DataChange::Any,
-					)),
-					Path,
-				));
+				Hosted::Watch::Kind::Modify
 			},
 
-			_ => {},
-		}
+			_ => continue,
+		};
+
+		Events.push(Hosted::Watch::Event { Path:(*Path).clone(), Kind });
 	}
 
 	Events
@@ -130,19 +120,11 @@ pub(crate) async fn Fn(
 
 	Period:std::time::Duration,
 ) -> anyhow::Result<()> {
-	let (Send, Receive) = mpsc::channel(Delivery::Capacity::Const);
+	let Scope = super::Scope::Struct::New(super::Debounce_Options());
 
-	let Pending = Delivery::Pending::Struct::Fn();
-
-	let Stop = Arc::new(Notify::new());
-
-	let Delivery = Delivery::Struct::Fn(Send, Pending.clone(), Stop.clone());
-
-	let Task_Delivery = Delivery.clone();
+	let Task_Scope = Scope.clone();
 
 	let Task_Root = Root.clone();
-
-	let Task_Stop = Stop.clone();
 
 	let Task = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::Enum::Background,
@@ -153,6 +135,8 @@ pub(crate) async fn Fn(
 				Err(Cause) => {
 					tracing::error!("Watch poll: {Cause}");
 	
+					Task_Scope.Dispose();
+	
 					return;
 				},
 			};
@@ -160,13 +144,9 @@ pub(crate) async fn Fn(
 			let Sleep_Cancel = Hosted::Time::Cancellation::New();
 	
 			loop {
-				tokio::select! {
-					_ = Task_Stop.notified() => break,
+				Hosted::Time::Sleep(Period, &Sleep_Cancel).await;
 	
-					_ = Hosted::Time::Sleep(Period, &Sleep_Cancel) => {},
-				}
-	
-				if Task_Delivery.Lost() {
+				if Task_Scope.Is_Closed() {
 					break;
 				}
 	
@@ -181,11 +161,15 @@ pub(crate) async fn Fn(
 				};
 	
 				for Event in Events(&Previous, &Next) {
-					Task_Delivery.Deliver(Ok(Event));
+					let _ = Task_Scope.Submit(Event);
 	
-					if Task_Delivery.Lost() {
+					if Task_Scope.Is_Closed() {
 						break;
 					}
+				}
+	
+				if Task_Scope.Is_Closed() {
+					break;
 				}
 	
 				Previous = Next;
@@ -194,48 +178,31 @@ pub(crate) async fn Fn(
 	)
 	.expect("watch poll task requires a Tokio runtime");
 
-	let Outcome =
-		Loop::Fn(Receive, Pending, Stop, Options, &Actual::Struct).await;
+	let Outcome = Loop::Fn(Scope.clone(), Options, &Actual::Struct).await;
+
+	Scope.Dispose();
 
 	Task.abort();
 
 	Outcome
 }
 
-/// One synthetic event for one path.
-fn Event_Of(Kind:notify::EventKind, Path:&Path) -> notify::Event {
-	let mut Event = notify::Event::new(Kind);
-
-	Event.paths = vec![Path.to_path_buf()];
-
-	Event
-}
-
-/// Whether a path names a TypeScript source.
-fn Is_TypeScript(Path:&Path) -> bool {
-	Path.extension()
-		.and_then(|Each| Each.to_str())
-		.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
-}
-
 use std::{
 	path::{Path, PathBuf},
-	sync::Arc,
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use anyhow::{Result, anyhow};
-use tokio::sync::{Notify, mpsc};
 
 use crate::Configuration;
-use super::{Actual, Delivery, Loop};
+use super::{Actual, Loop};
 
 #[cfg(test)]
 mod Tests {
 	use std::path::Path;
 
 	use super::{Events, Snapshot};
-	use crate::Compiler::Lifecycle::Watch::Delivery::Trigger;
+	use crate::Compiler::Lifecycle::Watch::Adapter;
 
 	fn Write(Root:&Path, Relative:&str, Text:&str) {
 		let At = Root.join(Relative);
@@ -287,8 +254,8 @@ mod Tests {
 		);
 	}
 
-	/// Creates, modifications and removes become events the shared loop's
-	/// trigger understands; unchanged files produce nothing.
+	/// Creates, modifications and removes become shared watch events; unchanged
+	/// files produce nothing and a remove never asks for a rebuild.
 	#[test]
 	fn events_report_creates_modifies_and_removes() {
 		let Directory = tempfile::tempdir().expect("temp dir");
@@ -321,20 +288,19 @@ mod Tests {
 
 		let Rows:Vec<(String, bool, bool)> = Found
 			.iter()
-			.map(|Event:&notify::Event| -> (String, bool, bool) {
-				let Path = Event
-					.paths
-					.first()
-					.expect("event path")
-					.strip_prefix(Directory.path())
-					.expect("relative")
-					.to_string_lossy()
-					.replace('\\', "/");
+			.map(|Event:&Hosted::Watch::Event| -> (String, bool, bool) {
+				let Path = Hosted::Path::Slash::Fn(
+					&Event
+						.Path
+						.strip_prefix(Directory.path())
+						.expect("relative")
+						.to_string_lossy(),
+				);
 
 				(
 					Path,
-					Trigger::Fn(Event),
-					matches!(Event.kind, notify::EventKind::Remove(_)),
+					Adapter::Rebuilds(Event),
+					Event.Kind == Hosted::Watch::Kind::Remove,
 				)
 			})
 			.collect();
@@ -348,19 +314,11 @@ mod Tests {
 			]
 		);
 
-		assert_eq!(
-			Trigger::Paths(
-				Found
-					.iter()
-					.find(|Each| {
-						Each.paths
-							.first()
-							.is_some_and(|Path| Path.ends_with("created.ts"))
-					})
-					.expect("created event")
-			),
-			vec![Directory.path().join("created.ts")],
-			"a created file is rebuilt"
-		);
+		let Created = Found
+			.iter()
+			.find(|Each| Each.Path.ends_with("created.ts"))
+			.expect("created event");
+
+		assert_eq!(Created.Kind, Hosted::Watch::Kind::Create);
 	}
 }

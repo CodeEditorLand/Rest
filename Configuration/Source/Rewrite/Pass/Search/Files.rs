@@ -156,6 +156,28 @@ impl<'a> Visit<'a> for Finder {
 	}
 }
 
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn Owned_Derives_The_Two_Search_Service_Modules() {
+		let Modules = super::Owned();
+
+		assert_eq!(Modules.len(), 2);
+
+		assert!(
+			Modules
+				.iter()
+				.any(|Each| Each.as_str()
+					== "vs/workbench/services/search/electron-browser/searchService.js")
+		);
+
+		assert!(
+			Modules.iter().any(|Each| Each.as_str()
+				== "vs/workbench/services/search/browser/searchService.js")
+		);
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use Syntactic::TypeScript::{
