@@ -16,7 +16,17 @@
 //!   `--extensionTestsPath=out/test/unit`.
 //! - `Suites`: the eight upstream `scripts/test-web-integration` invocations:
 //!   the extension development path, compiled tests path, workspace fixture and
-//!   source root of each. `Manifest_Value` emits one row per suite.
+//!   source root of each. `Manifest_Value` emits one row per suite and, per
+//!   row, the complete launch contract derived from the same `Suite`
+//!   (`Resolve_Workspace_Kind`, `Resolve_Proposed_API_Grants`,
+//!   `Compose_Launch_Arguments`, `Compose_Web_Payload_Pairs`):
+//!   `launch.arguments` is the exact `Mountain Open` argv with every path
+//!   relative to `<Target>`, `launch.proposedApi` the
+//!   `--EnableProposedAPI` grants, `launch.workspaceKind` `folder` /
+//!   `workspace` / `temporary` (a temporary suite gets a fresh empty folder
+//!   from the launcher, matching upstream `mktemp -d`), and `launch.payload`
+//!   the upstream served-workbench `payload` pairs. A launcher reads these
+//!   rows instead of hand-building flags.
 //! - `Carries`: the verbatim `vscode-api-tests` extension manifest, workspace
 //!   fixtures and `.code-workspace` file the runner passes to the workbench.
 //! - `Runner`: the upstream CommonJS test runner closure (`test/package.json`,
@@ -51,9 +61,12 @@
 //!   rows with `module`, `suite`, `extension`, `source`, `output`, `provenance`
 //!   (`sourceSHA256`, `outputSHA256`, `map:false`), `runtime.available/reason`,
 //!   helper rows, generated helper rows, carried fixture rows, runner rows, the
-//!   `nodePath` runner expectation and summary counts. A missing runner package
-//!   marks every test row unavailable; a missing per-module test-only package
-//!   marks that module unavailable.
+//!   `nodePath` runner expectation and summary counts. Every suite row also
+//!   carries its `launch` contract (`arguments`, `payload`, `proposedApi`,
+//!   `workspaceKind`) so the packaged or served variant launches the suite with
+//!   the stock workbench test runner. A missing runner package marks every test
+//!   row unavailable; a missing per-module test-only package marks that module
+//!   unavailable.
 //! - `MUST` write only below `<Target>`: extension outputs, the test-only
 //!   `vscode-api-tests` tree, `<Target>/test/**`; product extension `out/`
 //!   modules and product `node_modules` are never touched.
@@ -64,8 +77,12 @@
 //! ## Limits
 //!
 //! - Compiles and stages only; execution belongs to the upstream
-//!   `test/integration/browser` launcher and the extension host. The runner
-//!   must expose `<Target>/test-runtime/node_modules` to Node's CommonJS
+//!   `test/integration/browser` payload and the extension host: the launcher
+//!   starts the packaged or served workbench with the suite's `launch`
+//!   arguments/payload, the stock workbench `_handleExtensionTests` calls
+//!   `$extensionTestsExecute` on the extension host and exits through
+//!   `nativeHost:exit` with the runner's exit code. The runner must expose
+//!   `<Target>/test-runtime/node_modules` to Node's CommonJS
 //!   resolution (`NODE_PATH`, recorded as `runner.nodePath`) because extension
 //!   test modules and `test/integration/electron/testrunner.js` do not sit
 //!   below a merged test fixture root.
@@ -364,6 +381,83 @@ pub const Suites:&[Suite] = &[
 		Workspace:None,
 	},
 ];
+
+/// The workspace a suite opens, derived from its upstream fixture: `folder`
+/// for a plain directory, `workspace` for a `.code-workspace` file and
+/// `temporary` when the upstream script opens a fresh `mktemp -d` folder.
+pub fn Resolve_Workspace_Kind(Suite:&Suite) -> &'static str {
+	match Suite.Workspace {
+		Some(Path) if Path.ends_with(".code-workspace") => "workspace",
+
+		Some(_) => "folder",
+
+		None => "temporary",
+	}
+}
+
+/// The proposed-API extension identifiers the upstream script grants to a
+/// suite: only the two `vscode-api-tests` invocations pass
+/// `--enable-proposed-api=vscode.vscode-api-tests`.
+pub fn Resolve_Proposed_API_Grants(Suite:&Suite) -> &'static [&'static str] {
+	if Suite.Extension == "vscode-api-tests" {
+		&["vscode.vscode-api-tests"]
+	} else {
+		&[]
+	}
+}
+
+/// The exact `Mountain Open` arguments for one suite. Every path is relative
+/// to `<Target>` (the staging root that owns `extensions/`), and a
+/// `temporary` workspace is left for the launcher to supply as `--Folder`.
+pub fn Compose_Launch_Arguments(Suite:&Suite) -> Vec<String> {
+	let mut Arguments = vec![String::from("Open")];
+
+	Arguments.push(String::from("--extensionDevelopmentPath"));
+
+	Arguments.push(Suite.Development_Path.to_string());
+
+	Arguments.push(String::from("--ExtensionTestsPath"));
+
+	Arguments.push(Suite.Tests_Path.to_string());
+
+	if let Some(Workspace) = Suite.Workspace {
+		Arguments.push(String::from(match Resolve_Workspace_Kind(Suite) {
+			"workspace" => "--Workspace",
+
+			_ => "--Folder",
+		}));
+
+		Arguments.push(Workspace.to_string());
+	}
+
+	for Grant in Resolve_Proposed_API_Grants(Suite) {
+		Arguments.push(String::from("--EnableProposedAPI"));
+
+		Arguments.push((*Grant).to_string());
+	}
+
+	Arguments
+}
+
+/// The upstream `test/integration/browser` `payload` pairs for one suite, in
+/// upstream order (paths relative to `<Target>`; the served-workbench launcher
+/// resolves them to resource URIs on the server authority).
+pub fn Compose_Web_Payload_Pairs(Suite:&Suite) -> Vec<Vec<String>> {
+	vec![
+		vec![
+			String::from("extensionDevelopmentPath"),
+
+			Suite.Development_Path.to_string(),
+		],
+		vec![
+			String::from("extensionTestsPath"),
+
+			Suite.Tests_Path.to_string(),
+		],
+		vec![String::from("enableProposedApi"), String::new()],
+		vec![String::from("skipWelcome"), String::from("true")],
+	]
+}
 
 /// One verbatim extension fixture copied from `<Dependency>` to `<Target>`.
 #[derive(Clone, Copy)]
@@ -1842,6 +1936,12 @@ pub fn Manifest_Value(
 				"extension": Each.Extension,
 				"helpers": Suite_Helpers.get(Each.ID).copied().unwrap_or(0),
 				"id": Each.ID,
+				"launch": {
+					"arguments": Compose_Launch_Arguments(Each),
+					"payload": Compose_Web_Payload_Pairs(Each),
+					"proposedApi": Resolve_Proposed_API_Grants(Each),
+					"workspaceKind": Resolve_Workspace_Kind(Each),
+				},
 				"modules": Suite_Modules.get(Each.ID).cloned().unwrap_or_default(),
 				"sourceRoot": Source_Root,
 				"tests": Suite_Tests.get(Each.ID).copied().unwrap_or(0),
