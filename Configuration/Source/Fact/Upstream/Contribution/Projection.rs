@@ -2189,7 +2189,7 @@ fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_
 		})
 		.collect();
 
-	TypeScript_Section::Declaration(TypeScript_Patch::New(TypeScript_PatchBody {
+	TypeScript_Section::Declaration(TypeScript_Patch_New(TypeScript_PatchBody {
 		Name:Name.to_string(),
 		Value:TypeScript_Value::Null,
 		Kind:TypeScript_DeclareKind::Interface,
@@ -3639,7 +3639,7 @@ use Syntactic::TypeScript::{
 	Model::{
 		Declare::{
 			Kind::DeclareKindEnum as TypeScript_DeclareKind,
-			Patch::{Body as TypeScript_PatchBody, DeclarePatch as TypeScript_Patch},
+			Patch::{Body as TypeScript_PatchBody, New as TypeScript_Patch_New},
 		},
 		Module::Section::ModuleSection as TypeScript_ModuleSection,
 		Type::TypeScriptModelEnum as TypeScript_Type,
