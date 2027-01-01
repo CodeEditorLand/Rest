@@ -71,18 +71,6 @@ impl RestFlavor {
 				&["vs/workbench/api/worker/extensionHostWorker.js"]
 			},
 
-			// The static web workbench plus the web-worker extension host: the
-			// `Static,ExtensionHostWorker` compile set of the browser/Tauri worker
-			// presets. The worker original is served from the same tree so the
-			// workbench can spawn it; no node server and no node extension host.
-			RestFlavor::WorkerBrowser => {
-				&[
-					"vs/workbench/workbench.web.main.js",
-					"vs/code/browser/workbench/workbench.js",
-					"vs/workbench/api/worker/extensionHostWorker.js",
-				]
-			},
-
 			// The Electron desktop workbench, kept for legacy measurement.
 			RestFlavor::Desktop => {
 				&[

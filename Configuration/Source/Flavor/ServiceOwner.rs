@@ -15,12 +15,10 @@
 //!   dimensions (`Common::Domain::Route::Environment::{Shell, Workbench}`). The
 //!   Node server (`Server`), every server-served route and the Browser/Node
 //!   shells are `StockUpstream`; the extension-host flavours are `NoWorkbench`;
-//!   the Tauri-rendered workbench (`Static`, `IPC`, `WorkerBrowser` and the
-//!   legacy `Desktop` compilation with Shell `Tauri`/`Electron`) is `LandHost`.
-//!   A missing route manifest falls back to the flavour default (`Desktop`
-//!   Electron, `IPC` Bundled, otherwise Tauri Static); a `WorkerBrowser` tree
-//!   with Shell `Browser` stays `StockUpstream` (the stock browser workbench
-//!   owns its own services).
+//!   the Tauri-rendered workbench (`Static`, `IPC` and the legacy `Desktop`
+//!   compilation with Shell `Tauri`/`Electron`) is `LandHost`. A missing route
+//!   manifest falls back to the flavour default (`Desktop` Electron, `IPC`
+//!   Bundled, otherwise Tauri Static).
 //! - `Of_Process() -> ServiceOwner`: the same classification from the running
 //!   build - the `Product` gate, `Server::Gate::Serve`, the route manifest
 //!   (`LandShell`, `LandWorkbench`) and the `TauriDev` live-watch gate (the live
@@ -72,10 +70,7 @@ pub fn Of(
 			ServiceOwner::NoWorkbench
 		},
 
-		RestFlavor::Static
-		| RestFlavor::IPC
-		| RestFlavor::WorkerBrowser
-		| RestFlavor::Desktop => {
+		RestFlavor::Static | RestFlavor::IPC | RestFlavor::Desktop => {
 			if Serve {
 				return ServiceOwner::StockUpstream;
 			}
@@ -169,7 +164,6 @@ mod Tests {
 			(super::RestFlavor::Static, false, "Browser", "Bundled"),
 			(super::RestFlavor::Static, false, "Node", "Server"),
 			(super::RestFlavor::Static, false, "Node", "None"),
-			(super::RestFlavor::WorkerBrowser, false, "Browser", "Bundled"),
 		] {
 			assert_ne!(
 				super::Of(Flavor, Serve, Shell, Workbench),
@@ -195,8 +189,6 @@ mod Tests {
 			(super::RestFlavor::Static, "Tauri", "Static"),
 			(super::RestFlavor::Static, "Tauri", "Bundled"),
 			(super::RestFlavor::Static, "Tauri", "Embedded"),
-			(super::RestFlavor::WorkerBrowser, "Tauri", "Static"),
-			(super::RestFlavor::WorkerBrowser, "Tauri", "Bundled"),
 			(super::RestFlavor::IPC, "Tauri", "Bundled"),
 			(super::RestFlavor::Desktop, "Electron", "Desktop"),
 		] {
