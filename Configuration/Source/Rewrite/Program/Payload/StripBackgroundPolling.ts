@@ -9,7 +9,7 @@
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
  *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_STRIP_BACKGROUND_POLLING__`.
- * - Wraps `setInterval` and long `setTimeout` (>= 30 s) to suppress timers whose stack names a dead-poll module (telemetry, sync, update, gallery, recommendations, tunnels).
+ * - Wraps `setInterval` and long `setTimeout` (>= 30 s) to suppress timers whose stack names a dead-poll module (telemetry, update, gallery, recommendations, tunnels). The stock user-data-sync modules (`userDataSyncService`, `userDataAutoSyncService`, `userDataSyncMachinesService`, `settingsSync`) are deliberately NOT denied: Settings Sync is a stock workbench flow and its timers must run unmodified once the sync-store backend is configured.
  * - Idempotent at runtime through its own window flag; the build-time marker
  *   guards a second injection.
  *
@@ -44,14 +44,6 @@
 			"oneDataSystemAppender",
 
 			"errorTelemetry",
-
-			"userDataSyncService",
-
-			"userDataAutoSyncService",
-
-			"userDataSyncMachinesService",
-
-			"settingsSync",
 
 			"updateService",
 

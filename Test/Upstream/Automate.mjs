@@ -126,6 +126,20 @@ export const DEFAULT_CONFORMANCE_SCENARIOS = Object.freeze([
 	"conformance-extension-host-log",
 ]);
 
+/**
+ * The scenario ids the conformance stage runs: the explicit
+ * `--conformance-scenario` ids, or the default packaged extension scenarios.
+ *
+ * @param {any} options
+ * @returns {string[]}
+ */
+export function conformanceScenarios(options) {
+	return Array.isArray(options.conformanceScenarios) &&
+		options.conformanceScenarios.length > 0
+		? [...options.conformanceScenarios]
+		: [...DEFAULT_CONFORMANCE_SCENARIOS];
+}
+
 /** Default compiled `out/vs` tree staged by Rest. */
 export const DEFAULT_OUTPUT_DIRECTORY = path.join(
 	REPOSITORY_ROOT,
@@ -216,7 +230,7 @@ export class UsageError extends Error {
 export const USAGE = `Usage:
   node Element/Rest/Test/Upstream/Automate.mjs <stage>... [options]
 
-Stages (explicit opt-in; at least one is required; --all selects all five):
+Stages (explicit opt-in; at least one is required; --all selects all six):
   --prepare              Stage upstream tests: Target/debug/Rest.exe Server from
                          Element/Rest with LandTestMode=1 and LandTestRoots=all.
                          Requires a TestStage Rest.exe and no active Rest/Maintain.
@@ -224,7 +238,9 @@ Stages (explicit opt-in; at least one is required; --all selects all five):
   --electron-oracle      Gated Electron oracle check -> stage -> run -> diff.
   --browser              Browser lane through Run.mjs --lane browser.
   --server-smoke         Packaged server HTTP smoke (requires --package <app dir>).
-  --all                  --prepare --node --electron-oracle --browser --server-smoke
+  --conformance          Packaged extension conformance scenarios through
+                         Maintain Test --Scenario (requires --package <app dir>).
+  --all                  --prepare --node --electron-oracle --browser --server-smoke --conformance
 
 Options:
   --variant <name>               Variant recorded in reports (default: Full).
@@ -259,6 +275,13 @@ Server smoke:
                                  node.exe and serve.js.
   --server-mode <auto|node|browser>  Default: auto.
   --server-startup-timeout <ms>  ServerSmoke startup timeout (default: 60000).
+
+Conformance:
+  --conformance-scenario <id>    Scenario id run through Maintain Test --Scenario
+                                 (repeatable; default:
+                                 conformance-extension-roundtrip,
+                                 conformance-extension-host-log).
+  --package <dir>                Packaged app directory (shared with server smoke).
 
   --help, -h                     Show this help.
 
@@ -431,6 +454,7 @@ export function parseArguments(argv) {
 	const options = {
 		browserExecutable: undefined,
 		browserMode: undefined,
+		conformanceScenarios: [],
 		dryRun: false,
 		grep: undefined,
 		help: false,
@@ -507,6 +531,14 @@ export function parseArguments(argv) {
 				throw new UsageError("--module requires a non-empty module id");
 			}
 			options.modules.push(String(value).trim());
+		} else if (key === "conformanceScenario") {
+			const scenario = String(value).trim();
+			if (scenario.length === 0) {
+				throw new UsageError(
+					"--conformance-scenario requires a non-empty scenario id",
+				);
+			}
+			options.conformanceScenarios.push(scenario);
 		} else {
 			options[key] = value;
 		}
@@ -519,7 +551,7 @@ export function parseArguments(argv) {
 	options.stages = STAGES.filter((stage) => selectedStages.has(stage));
 	if (options.stages.length === 0) {
 		throw new UsageError(
-			"select at least one stage: --prepare, --node, --electron-oracle, --browser, --server-smoke or --all",
+			"select at least one stage: --prepare, --node, --electron-oracle, --browser, --server-smoke, --conformance or --all",
 		);
 	}
 
