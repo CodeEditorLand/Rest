@@ -185,6 +185,7 @@ impl Kind {
 			Kind::Contribution => &[
 				"ContributionMeta",
 				"ContributionExtension",
+				"ContributionLanguage",
 				"ContributionConfigurationKey",
 				"ContributionView",
 				"ContributionViewContainer",

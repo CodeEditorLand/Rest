@@ -14,7 +14,9 @@
  *   `Rewrite::Pass::Search::Files` recognises that call from the OXC AST and
  *   also recognises the browser module's
  *   `registerSingleton(ISearchService, RemoteSearchService, ...)` call, then
- *   replaces either module with the one compiled `Search/Service.ts` shim.
+ *   replaces either module with the one compiled `Search/Service.ts` shim on a
+ *   `LandHost` build (`Flavor::ServiceOwner::Of_Process`); the Node server and
+ *   server-served routes (`StockUpstream`) keep the upstream registration.
  *
  * ## Limits
  *

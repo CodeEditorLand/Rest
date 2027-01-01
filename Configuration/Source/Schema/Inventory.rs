@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Dts`: counts exported namespaces, top-level declarations and namespace
-//!   members of `vscode.d.ts`, plus each exported namespace member's
-//!   `(Namespace, Name)` surface pair in source order.
+//! - `Dts`: counts top-level namespaces (including ambient declarations without
+//!   `export`), exported top-level declarations and namespace members of
+//!   `vscode.d.ts`, plus each namespace's exported member `(Namespace, Name)`
+//!   surface pair in source order.
 //! - `Dts` serializes with camelCase keys (`namespaces`, `declarations`,
 //!   `members`, `surface`) and deserializes back to the same inventory.
 //! - `Protocol`: counts exported `*Shape` interfaces, `$` methods, `$register*`
@@ -16,17 +17,22 @@
 //! - `Parse::Protocol(<Text>, <Path>) -> Result<Protocol, String>`: parses
 //!   `extHost.protocol.ts` with Rest/OXC and walks top-level declarations and
 //!   calls.
-//! - `MUST` preserve the syntactic semantics of the previous scanner: bare
-//!   top-level namespaces contribute members but no namespace or surface,
-//!   nested namespace declarations count as members without descending, and
-//!   only `const` top-level variables count as declarations.
+//! - `MUST` walk every top-level namespace declaration in `declare module
+//!   'vscode'`, exported or bare ambient: each counts as a namespace and
+//!   contributes its exported members to `Surface`; members are the immediately
+//!   exported declarations (nested namespace declarations count as members
+//!   without descending), and only `const` top-level variables count as
+//!   declarations.
 //! - Refuses unparsable source (mechanism: `Result` naming the file and every
 //!   diagnostic).
 //!
 //! ## Limits
 //!
 //! - Only the `declare module 'vscode'` block is inspected in `vscode.d.ts`.
-//! - Only exported declarations with recognized kinds are counted.
+//! - Only declarations with recognized kinds are counted: top-level namespace
+//!   declarations count with or without `export` (ambient module exports),
+//!   other top-level declarations and namespace members count only when
+//!   exported.
 //! - Shape interfaces counted in `Shapes`/`Shape_Names` are top-level exported
 //!   interfaces whose name ends with `Shape`; `Shape_Methods` additionally
 //!   retains `Shape` followed by ASCII digits (for example `Shape2`). Methods

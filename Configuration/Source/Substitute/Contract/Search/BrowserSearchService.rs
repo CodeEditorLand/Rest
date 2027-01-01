@@ -4,13 +4,17 @@
 ///
 /// `Rewrite::Pass::Search` rewrites the browser module
 /// (`vs/workbench/services/search/browser/searchService.js`) with the same
-/// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module,
-/// so the web workbench (Static, Server, IPC, Tauri and embedded flavours)
-/// registers the Mountain-backed provider instead of the upstream web-worker
-/// and File System Access provider. The compiled `OwnerGate` refuses the stock
-/// ext-host provider registration for `file` file/text search, so Mountain's
-/// Rust search host boundary is the single owner across all flavours. Rest ships no
-/// `CELSearchService.js`, so
+/// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module on a
+/// `LandHost` build (`Flavor::ServiceOwner::Of_Process`: the Tauri-rendered
+/// Static/IPC/embedded workbench), so that workbench registers the
+/// Mountain-backed provider instead of the upstream web-worker and File System
+/// Access provider. The Node server, the server-served `Remote` and `Headless`
+/// routes and the Browser/Node shells (`StockUpstream`) keep the upstream
+/// `RemoteSearchService`; the compiled shim is never placed there and a
+/// non-`LandHost` tree carrying its marker is refused. On the Land host the
+/// compiled `OwnerGate` refuses the stock ext-host provider registration for
+/// `file` file/text search, so Mountain's Rust search host boundary is the
+/// single owner there. Rest ships no `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
 	Type::Substitution::TypeSubstitution {

@@ -707,6 +707,10 @@ const ServedSharedProcessNonces: Set<string> = new Set();
 const SharedProcessResponseChannel =
 	"vscode:createSharedProcessChannelConnectionResult";
 
+/** Response channel of Electron's utility-process worker channel-connection handshake. */
+const UtilityProcessWorkerResponseChannel =
+	"vscode:createUtilityProcessWorkerMessageChannelResult";
+
 /** `vscode:*` control channels forwarded to real Mountain `nativeHost:*` handlers. */
 const VSCodeSendCommands: Record<string, string> = {
 	"vscode:openDevTools": "nativeHost:openDevTools",
@@ -990,6 +994,9 @@ class IPCRendererImpl implements IPCRenderer {
 	/** Binary-IPC request ids cancelled by PromiseCancel (101) before reply. */
 	cancelledRequests = new Set<number>();
 
+	/** Pending utilityProcessWorker `createWorker` request ids by window id. */
+	pendingWorkerCreates = new Map<number, number[]>();
+
 	/** Tauri event subscriptions registered by `on`: channel to listener to release. */
 	tauriSubscriptions = new Map<string, Map<unknown, () => void>>();
 
@@ -1066,6 +1073,43 @@ class IPCRendererImpl implements IPCRenderer {
 				const ChannelName = String(HeaderArr[2] ?? "");
 
 				const MethodName = String(HeaderArr[3] ?? "");
+
+				// Utility-process worker lifecycle: there is no child utility process
+				// in Tauri, so the port loopback serves the worker channel and the
+				// `createWorker` promise resolves to a normal termination only when
+				// the workbench disposes that worker. Resolving it immediately would
+				// make the stock consumer reset the worker before its first call.
+				if (
+					ChannelName === "utilityProcessWorker" &&
+					MethodName === "createWorker"
+				) {
+					const WindowID = Number(
+						(Body as { reply?: { windowId?: unknown } } | undefined)?.reply
+							?.windowId ?? 0,
+					);
+					const Pending = this.pendingWorkerCreates.get(WindowID) ?? [];
+					Pending.push(RequestID);
+					this.pendingWorkerCreates.set(WindowID, Pending);
+
+					return;
+				}
+
+				if (
+					ChannelName === "utilityProcessWorker" &&
+					MethodName === "disposeWorker"
+				) {
+					const WindowID = Number(
+						(Body as { reply?: { windowId?: unknown } } | undefined)?.reply
+							?.windowId ?? 0,
+					);
+					const Pending = this.pendingWorkerCreates.get(WindowID) ?? [];
+					this.pendingWorkerCreates.delete(WindowID);
+					for (const PendingID of Pending) {
+						this.emitMessage(
+							BuildIPCMessage([201, PendingID], { reason: { code: 0 } }),
+						);
+					}
+				}
 
 				const TauriCommand = MapChannelMethodToTauri(
 					ChannelName,
@@ -1230,6 +1274,21 @@ class IPCRendererImpl implements IPCRenderer {
 			// mark the request so a late response frame is not emitted.
 			else if (Type === 101) {
 				this.cancelledRequests.add(Number(HeaderArr[1] ?? 0));
+
+				const CancelledID = Number(HeaderArr[1] ?? 0);
+
+				for (const [WindowID, Pending] of this.pendingWorkerCreates) {
+					const At = Pending.indexOf(CancelledID);
+
+					if (At >= 0) {
+						Pending.splice(At, 1);
+
+						if (Pending.length === 0)
+							this.pendingWorkerCreates.delete(WindowID);
+
+						break;
+					}
+				}
 			}
 		} catch (Error) {}
 	}
@@ -1901,7 +1960,10 @@ export function installIPCRendererShim(): void {
 		const OriginalAcquire = MessagePortAPI.acquire.bind(MessagePortAPI);
 
 		MessagePortAPI.acquire = (ResponseChannel: string, Nonce: string) => {
-			if (ResponseChannel === SharedProcessResponseChannel) {
+			if (
+				ResponseChannel === SharedProcessResponseChannel ||
+				ResponseChannel === UtilityProcessWorkerResponseChannel
+			) {
 				ServedSharedProcessNonces.add(Nonce);
 
 				const { port1, port2 } = new MessageChannel();

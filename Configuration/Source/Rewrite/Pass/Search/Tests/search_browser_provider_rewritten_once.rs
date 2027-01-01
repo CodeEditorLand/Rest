@@ -1,8 +1,8 @@
 //! # Rewrite::Pass::Search::Tests::search_browser_provider_rewritten_once
 
-/// The browser search module (the web workbench registration surface) is
-/// rewritten by the same compiled shim as the electron-browser module, once,
-/// and both variants coexist in one tree.
+/// On the Land host the browser search module (the web workbench registration
+/// surface) is rewritten by the same compiled shim as the electron-browser
+/// module, once, and both variants coexist in one tree.
 #[test]
 fn search_browser_provider_rewritten_once() {
 	let Dir = std::env::temp_dir()
@@ -23,7 +23,7 @@ fn search_browser_provider_rewritten_once() {
 	std::fs::write(&Electron, Original()).expect("write");
 
 	assert_eq!(
-		Files(&Dir, false).Written.len(),
+		Apply(&Dir, ServiceOwner::LandHost).Written.len(),
 		2,
 		"both search registrations are rewritten from one compiled shim"
 	);
@@ -58,7 +58,7 @@ fn search_browser_provider_rewritten_once() {
 		);
 	}
 
-	let Second = Files(&Dir, false);
+	let Second = Apply(&Dir, ServiceOwner::LandHost);
 
 	assert_eq!(Second.Written.len(), 0, "second pass is a no-op");
 
@@ -93,7 +93,9 @@ fn BrowserOriginal() -> String {
 }
 
 use crate::Rewrite::Pass::Search::{
-	Files::Fn as Files,
+	Files::Apply,
 	Marker::Const as Marker,
 	Original::Fn as Original,
 };
+
+use crate::Flavor::ServiceOwner::ServiceOwner;

@@ -1,6 +1,6 @@
 //! # Rewrite::Pass::Search::Tests::search_provider_rewritten_once
 
-/// The pass rewrites once, then reports the module unchanged.
+/// On the Land host the pass rewrites once, then reports the module unchanged.
 #[test]
 fn search_provider_rewritten_once() {
 	let Dir = std::env::temp_dir()
@@ -14,7 +14,7 @@ fn search_provider_rewritten_once() {
 	std::fs::write(&Path, Original()).expect("write");
 
 	assert_eq!(
-		Files(&Dir, false).Written.len(),
+		Apply(&Dir, ServiceOwner::LandHost).Written.len(),
 		1,
 		"first pass writes the module"
 	);
@@ -44,7 +44,7 @@ fn search_provider_rewritten_once() {
 		"no parallel stock ext-host ownership fallback remains in the search service"
 	);
 
-	let Second = Files(&Dir, false);
+	let Second = Apply(&Dir, ServiceOwner::LandHost);
 
 	assert_eq!(Second.Written.len(), 0, "second pass is a no-op");
 
@@ -56,7 +56,9 @@ fn search_provider_rewritten_once() {
 use std::path::{Path, PathBuf};
 
 use crate::Rewrite::Pass::Search::{
-	Files::Fn as Files,
+	Files::Apply,
 	Marker::Const as Marker,
 	Original::Fn as Original,
 };
+
+use crate::Flavor::ServiceOwner::ServiceOwner;

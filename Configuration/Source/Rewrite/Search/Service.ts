@@ -8,18 +8,24 @@
  *
  * - Compiled by `Build.rs` `Rewrite()` into
  *   `OUT_DIR/Rewrite/Search/Service.js`; `Rewrite::Pass::Search::Files`
- *   replaces both upstream search registration modules
- *   (`electron-browser/searchService.js` and `browser/searchService.js`) with
+ *   replaces both upstream search registration modules on a `LandHost` build
+ *   (`Flavor::ServiceOwner::Of_Process`: the Tauri-rendered workbench) -
+ *   (`electron-browser/searchService.js` and `browser/searchService.js`) - with
  *   this one compiled module, or rewrites either module when an earlier
  *   replacement differs. The electron-browser and browser flavours therefore
- *   share the same Mountain-backed provider bytes.
+ *   share the same Mountain-backed provider bytes. The Node server, the
+ *   server-served `Remote` and `Headless` routes and the Browser/Node shells
+ *   (`StockUpstream`) keep the upstream `RemoteSearchService`; this shim is
+ *   never installed there and a stock tree carrying its marker is refused.
  * - Registers `ISearchService` as `MountainSearchService`, a `SearchService`
  *   subclass that always registers `LandSearchProvider` for `Schemas.file`
  *   file and text search calling Mountain's `search:findFiles` /
  *   `search:findInFiles` through `MountainIPCInvoke`. Mountain's Rust search
  *   host boundary (`SearchProvider` + `SearchRouter` `search:*` handlers) is
- *   the single owner of `file`-scheme file/text search in every workbench
- *   flavour and build variant; `TierSearch=Mountain` routes `search:*` to it.
+ *   the single owner of `file`-scheme file/text search in the Land-host
+ *   workbench; `TierSearch=Mountain` routes `search:*` to it. The Node server
+ *   keeps the stock upstream search service, so find-files/find-in-files use
+ *   the stock workbench and extension-host path there.
  * - OwnerGate: `MountainSearchService.registerSearchResultProvider` refuses
  *   any provider other than `LandSearchProvider` for `Schemas.file` file/text
  *   search. The stock ext host's built-in `NativeExtHostSearch` provider
@@ -70,6 +76,9 @@
  *   code units; non-BMP characters can shift highlight columns (approximation).
  * - `limitHit` is derived from the returned file count against `maxResults`;
  *   Mountain returns a bare array without limit/message metadata.
+ * - Installed only on the Land host; the shim calls `__LAND_HOST__` through
+ *   `MountainIPCInvoke`/`Listen` and reports `Mountain IPC unavailable` when the
+ *   Tauri/Sky host bridge is absent. Server variants never load it.
  */
 
 /*! LAND_SEARCH_PROVIDER */

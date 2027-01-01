@@ -7,13 +7,7 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
 			Statement::ExportDeclaration(Export) => {
 				match &Export.declaration {
 					Declaration::TSNamespaceDeclaration(Namespace) => {
-						let Name = Namespace.id.name.to_string();
-
-						if !Name.is_empty() {
-							Out.Namespaces += 1;
-
-							Namespace_Members(Namespace, &Name, true, Out);
-						}
+						Walk_Namespace(Namespace, Out);
 					},
 
 					Declaration::TSInterfaceDeclaration(_)
@@ -35,12 +29,28 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
 			},
 
 			Statement::TSNamespaceDeclaration(Namespace) => {
-				Namespace_Members(Namespace, "", false, Out);
+				Walk_Namespace(Namespace, Out);
 			},
 
 			_ => {},
 		}
 	}
+}
+
+/// Counts one top-level namespace and walks its exported members. A bare
+/// `namespace` inside `declare module 'vscode'` is an ambient export, so it
+/// contributes a namespace and `(Namespace, Name)` surface pairs like an
+/// `export namespace`.
+fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Out:&mut Dts) {
+	let Name = Namespace.id.name.to_string();
+
+	if Name.is_empty() {
+		return;
+	}
+
+	Out.Namespaces += 1;
+
+	Namespace_Members(Namespace, &Name, true, Out);
 }
 
 use std::path::Path;

@@ -9,3 +9,6 @@ pub mod DeclaredTypesCollectorMapsVSCodeDtsInventory;
 
 #[path = "Schema/DtsInventorySerializesWithCamelCaseKeysAndRoundTrips.rs"]
 pub mod DtsInventorySerializesWithCamelCaseKeysAndRoundTrips;
+
+#[path = "Schema/DtsInventoryWalksNonExportedAmbientNamespaces.rs"]
+pub mod DtsInventoryWalksNonExportedAmbientNamespaces;

@@ -45,7 +45,8 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Types) {
 			},
 
 			// A bare namespace contributes members but is not listed in
-			// `Namespaces` (matching the exported declaration inventory).
+			// `Namespaces`; only explicitly exported namespaces enter the
+			// schema type namespace list.
 			Statement::TSNamespaceDeclaration(Namespace) => {
 				Namespace_Body(&Namespace.body, Text, Out);
 			},

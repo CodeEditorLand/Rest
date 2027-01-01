@@ -1,7 +1,10 @@
 //! # Substitute::Contract::Service::AbstractUpdateService
 
 /// The browser workbench update service, replaced by the same Mountain-backed
-/// provider.
+/// provider on a `LandHost` build only (`Flavor::ServiceOwner::Of_Process`:
+/// the Tauri-rendered workbench); the Node server, the server-served `Remote`
+/// and `Headless` routes and the Browser/Node shells keep the upstream
+/// `BrowserUpdateService`.
 ///
 /// The name is kept from the older contract that targeted
 /// `vs/platform/update/common/abstractUpdateService.js`; that module is not in

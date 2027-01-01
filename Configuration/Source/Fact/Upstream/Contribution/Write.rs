@@ -6,7 +6,8 @@
 //!   `Land.VSCodeContributions/1` object into the typed
 //!   `Store::Upstream::Contribution*` rows and replaces those tables in
 //!   `Target/Knowledge.redb`; returns the number of rows published. No JSON
-//!   fact file is written.
+//!   fact file is written. Extension rows carry the typed `SectionEntries`
+//!   rows for every contributes section.
 //! - `MUST` parse every row before writing any table, so a malformed fact
 //!   leaves the previous tables untouched.
 //! - Refuses a non-object fact, a missing or non-array section or a row that
@@ -52,6 +53,32 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 	let Extensions:Vec<Store::Upstream::ContributionExtension::Type> =
 		Rows(Value, "Extensions")?;
 
+	let Languages:Vec<Store::Upstream::ContributionLanguage::Type> = Extensions
+		.iter()
+		.flat_map(|Each| {
+			Each.Languages.iter().map(move |Language| {
+				Store::Upstream::ContributionLanguage::Type {
+					ExtensionID:Each.ID.clone(),
+
+					Language:Language.ID.clone(),
+
+					Aliases:Language.Aliases.clone().unwrap_or_default(),
+
+					Extensions:Language.Extensions.clone().unwrap_or_default(),
+
+					Filenames:Language.Filenames.clone().unwrap_or_default(),
+
+					FilenamePatterns:Language
+						.FilenamePatterns
+						.clone()
+						.unwrap_or_default(),
+
+					Mimetypes:Language.Mimetypes.clone().unwrap_or_default(),
+				}
+			})
+		})
+		.collect();
+
 	let ConfigurationKeys:Vec<
 		Store::Upstream::ContributionConfigurationKey::Type,
 	> = Rows(Value, "ConfigurationKeys")?;
@@ -74,6 +101,7 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 
 	let Count = 1
 		+ Extensions.len()
+		+ Languages.len()
 		+ ConfigurationKeys.len()
 		+ Views.len()
 		+ ViewContainers.len()
@@ -90,6 +118,11 @@ pub fn Fn(Store_Path:&Path, Value:&serde_json::Value) -> Result<usize, String> {
 			Store::Upstream::ContributionExtension::Write(
 				Store_Path,
 				&Extensions,
+			)?;
+
+			Store::Upstream::ContributionLanguage::Write(
+				Store_Path,
+				&Languages,
 			)?;
 
 			Store::Upstream::ContributionConfigurationKey::Write(

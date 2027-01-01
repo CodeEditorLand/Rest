@@ -1,19 +1,28 @@
-//! # Rewrite::Pass::Search: one Mountain-backed search provider for every workbench flavour
+//! # Rewrite::Pass::Search: one Mountain-backed search provider for the Land-host workbench
 //!
 //! ## Contract
 //!
-//! - `Files(Root, Skip) -> Report`: rewrites both owned modules under `Root`
-//!   from the same compiled `Search/Service.ts` shim:
+//! - `Files(Root, Skip) -> Report`: on a `LandHost` build
+//!   (`Flavor::ServiceOwner::Of_Process`, the Tauri-rendered workbench) rewrites
+//!   both owned modules under `Root` from the same compiled `Search/Service.ts`
+//!   shim:
 //!   `vs/workbench/services/search/electron-browser/searchService.js` (the
 //!   desktop/Electron registration) and
 //!   `vs/workbench/services/search/browser/searchService.js` (the web workbench
-//!   registration, used by Static, Server, IPC, Tauri and embedded flavours).
-//!   Both register `ISearchService` as a `SearchService` subclass that
-//!   always registers `LandSearchProvider` for `file` and `text` search on
-//!   `Schemas.file` calling Mountain's `search:findFiles` /
+//!   registration, used by the Tauri Static, IPC and embedded workbenches).
+//!   `StockUpstream` builds (the Node server, the server-served `Remote` and
+//!   `Headless` routes and the Browser/Node shells) keep the upstream
+//!   `SearchService`/`RemoteSearchService` and are not rewritten; `NoWorkbench`
+//!   flavours serve nothing. A non-`LandHost` tree that still carries the Land
+//!   shim marker is refused so a stock server tree can never serve the Land
+//!   search relay. `Apply(Root, Owner)` is the same pass for one explicit typed
+//!   owner.
+//!   On `LandHost` both modules register `ISearchService` as a `SearchService`
+//!   subclass that always registers `LandSearchProvider` for `file` and `text`
+//!   search on `Schemas.file` calling Mountain's `search:findFiles` /
 //!   `search:findInFiles` through `MountainIPCInvoke`. Mountain's Rust search
 //!   host boundary is the single owner of `file`-scheme file/text search in
-//!   every workbench flavour and build variant; the subclass `OwnerGate`
+//!   the Land-host workbench; the subclass `OwnerGate`
 //!   ignores any other provider registered for `file` file/text (the stock
 //!   ext-host `NativeExtHostSearch` provider registered through
 //!   `MainThreadSearch` is a parallel owner and is refused), while extension
@@ -24,7 +33,8 @@
 //! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
 //!   the compiled `Search/Service.ts` carries; the bare marker text also
 //!   recognises the plain-comment marker an earlier build wrote) and
-//!   idempotent: a module that already carries the marker is rewritten only
+//!   idempotent on `LandHost`: a module that already carries the marker is
+//!   rewritten only
 //!   when it differs from the compiled replacement. An upstream module is
 //!   recognised by its `registerSingleton(ISearchService, SearchService, ...)`
 //!   or `registerSingleton(ISearchService, RemoteSearchService, ...)` call; a
@@ -45,7 +55,9 @@
 //!   envelope for that id so Mountain aborts the search task and flips the
 //!   ripgrep cancellation flag (`IPC::Cancellation::BindCurrent::Fn`).
 //! - Refuses a missing module or a skip by returning `Report::default()`; a
-//!   failed write is recorded in `Report.Refused` instead of being swallowed.
+//!   failed write is recorded in `Report.Refused` instead of being swallowed; a
+//!   non-`LandHost` tree carrying the marker is refused with the Clean-rebuild
+//!   instruction.
 //!
 //! ## Limits
 //!
@@ -53,6 +65,9 @@
 //!   at its next boundary; results already delivered through the progress
 //!   callback stay delivered.
 //! - Only the `file` scheme is served; other schemes have no provider.
+//! - Never restores upstream bytes in place: a non-`LandHost` build of a tree
+//!   already rewritten on a `LandHost` build is refused and the caller rebuilds
+//!   the tree Clean to restore the upstream modules.
 
 pub mod Report;
 

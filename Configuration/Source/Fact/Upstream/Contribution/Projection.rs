@@ -12,7 +12,13 @@
 //!   disable reason, enablement when-clauses, menu / keybinding / view
 //!   references, activation reference count, route owner provenance, source
 //!   owner), menu items, keybindings, unique when-clauses, configuration keys,
-//!   views and activation events. The dispatch class is derived only from the
+//!   views, activation events and one classified contributes section row per
+//!   upstream section key (name, delivery route, extension count, declared unit
+//!   count, typed entry count). Every extension section must classify through
+//!   `Hosted::ExtensionManifest::ContributionSection` and its typed entry rows
+//!   must equal its declared count, else an `Error` finding fails `Write` and
+//!   `Check`; unknown sections never become silent gaps. The dispatch class is
+//!   derived only from the
 //!   typed rows (route facts, `oxc:APICommand`/`oxc:APICommandTarget`
 //!   derivations, manifest owners, module paths, `_workbench.*` ids); no hand
 //!   command lists or prefixes are consulted. Configuration rows reuse
@@ -30,10 +36,13 @@
 //!   lookup accessors (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
 //!   `Contribution_Gateway_Routed`, `Contribution_Gateway_Relay_IDs`,
 //!   `Contribution_Gateway_Arguments`); the TypeScript artifact carries the
-//!   typed row array and `ContributionCommandOf`. Every full command, menu,
-//!   keybinding, when-clause, configuration, view and activation row is
-//!   published to `Target/Knowledge.redb` as `Derived::ContributionRegistry`
-//!   rows.
+//!   typed row array and `ContributionCommandOf`. Both artifacts also carry the
+//!   typed keybinding rows (`CONTRIBUTION_KEYBINDINGS`, the startup seed
+//!   source) and the classified contributes section rows
+//!   (`CONTRIBUTION_SECTIONS`). Every full command, menu,
+//!   keybinding, when-clause, configuration, view, activation and classified
+//!   contributes section row is published to `Target/Knowledge.redb` as
+//!   `Derived::ContributionRegistry` rows.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>` builds those typed rows,
 //!   keyed `<Table>/<Index>`.
 //! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`: reads the
@@ -53,8 +62,9 @@
 //!   decide how to execute commands and render menus. Full rows live in the
 //!   shared redb store under the dedicated
 //!   `Derived::Kind::ContributionRegistry` table; the compiled Rust keeps all
-//!   unique command dispatch rows and the in-memory `BBTreeMap` index is built
-//!   from those rows.
+//!   unique command dispatch rows, the keybinding rows (the startup seed
+//!   source) and the classified contributes section rows, and the in-memory
+//!   `BBTreeMap` index is built from those rows.
 //! - `Handler_Key` is the route handler name for a routed command, `Relay` for
 //!   workbench-internal `_workbench.*` commands owned by Sky, and empty when no
 //!   Mountain-side handler key exists (extension commands keep their existing
@@ -2122,8 +2132,9 @@ fn Render_TypeScript_Array<T:serde::Serialize>(
 	let _ = writeln!(Out, "];\n");
 }
 
-/// Render the folded TypeScript projection: the typed command dispatch rows
-/// plus the schema, digest, source and count constants.
+/// Render the folded TypeScript projection: the typed command dispatch rows,
+/// keybinding rows and classified contributes section rows plus the schema,
+/// digest, source and count constants.
 pub fn Render_TypeScript(Model:&Model) -> String {
 	let mut Out = String::new();
 
@@ -2306,9 +2317,10 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedC
 
 /// Build the typed `Derived::ContributionRegistry` rows for the shared store.
 ///
-/// Every command, menu, keybinding, when-clause, configuration, view and
-/// activation row is keyed by its table and index; the command rows carry the
-/// typed dispatch contract (source, owner, dispatch, reply, reason).
+/// Every command, menu, keybinding, when-clause, configuration, view, activation
+/// and classified contributes section row is keyed by its table and index; the
+/// command rows carry the typed dispatch contract (source, owner, dispatch,
+/// reply, reason).
 pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Model.Digest.as_str();
 

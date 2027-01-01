@@ -499,6 +499,7 @@ pub fn Families() -> &'static [Family] {
 				"Upstream.Contribution",
 				"Upstream.ContributionMeta",
 				"Upstream.ContributionExtension",
+				"Upstream.ContributionLanguage",
 				"Upstream.ContributionView",
 				"Upstream.ContributionViewContainer",
 				"Upstream.ContributionContextKey",

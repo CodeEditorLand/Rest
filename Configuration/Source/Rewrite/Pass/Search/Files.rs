@@ -5,9 +5,6 @@
 /// `searchService` contracts are the electron-browser module registering
 /// `SearchService` and the browser module registering `RemoteSearchService`
 /// (the web-worker + File System Access provider used by the web workbench).
-/// Both are replaced by the same compiled `Search/Service` shim, so desktop,
-/// web, server, IPC and embedded flavours share one Mountain-backed provider
-/// instead of each flavour keeping its own upstream provider path.
 fn Owned() -> Vec<String> {
 	crate::Substitute::Contract::Registry::ForService::Fn("searchService")
 		.into_iter()
@@ -15,30 +12,68 @@ fn Owned() -> Vec<String> {
 		.collect()
 }
 
-/// Rewrite every owned search service module under `Root` to register the
-/// Mountain provider as the single owner of `file`-scheme file/text search
-/// (the compiled shim always registers `LandSearchProvider` and its
-/// `OwnerGate` refuses the stock ext-host `NativeExtHostSearch` registration
-/// for the same scheme/type; other schemes and AI text search stay stock-owned).
+/// Rewrite the owned search service modules under `Root` to register the
+/// Mountain provider only on a `LandHost` build (the Tauri-rendered
+/// workbench). The Node server, the server-served `Remote` and `Headless`
+/// routes and the Browser/Node shells are `StockUpstream` and keep the
+/// upstream search service; the extension-host-only flavours are
+/// `NoWorkbench`. A non-`LandHost` tree that still carries the Land shim
+/// marker is refused, so the stock server can never serve the Land search
+/// relay.
 ///
-/// Each upstream module is parsed with OXC and recognised by its
-/// `registerSingleton(ISearchService, SearchService|RemoteSearchService, ...)`
-/// call, not by a literal compiled-text anchor. The replacement is a whole
-/// module, so once the call is found the compiled `Search/Service` module
-/// replaces the file. A module that is absent from the tree (for example the
+/// On `LandHost`, each upstream module is parsed with OXC and recognised by
+/// its `registerSingleton(ISearchService, SearchService|RemoteSearchService,
+/// ...)` call, not by a literal compiled-text anchor. The replacement is a
+/// whole module, so once the call is found the compiled `Search/Service`
+/// module replaces the file; the shim registers `LandSearchProvider` and its
+/// `OwnerGate` refuses the stock ext-host `NativeExtHostSearch` registration
+/// for the same scheme/type, while other schemes and AI text search stay
+/// stock-owned. A module that is absent from the tree (for example the
 /// browser module in an Electron-only tree) is skipped without a report row.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
 
+	Apply(Root, Active_Service_Owner())
+}
+
+/// Apply the search-provider rewrite for one explicit service owner.
+pub(crate) fn Apply(Root:&Path, Owner:ServiceOwner) -> Report {
 	let mut Result = Report::default();
+
+	if Owner != ServiceOwner::LandHost {
+		Refuse_Stale(Root, &mut Result);
+
+		return Result;
+	}
 
 	for Module in Owned() {
 		Rewrite(Root, &Module, &mut Result);
 	}
 
 	Result
+}
+
+/// Refuse a non-`LandHost` tree that still serves a Land search-shim module.
+fn Refuse_Stale(Root:&Path, Result:&mut Report) {
+	for Module in Owned() {
+		let Path = Root.join(&Module);
+
+		let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
+			continue;
+		};
+
+		if Text.contains(Marker) {
+			Result.Refused.push(format!(
+				"{}: the tree carries the Land search shim on a non-LandHost \
+				 variant (the Node server and server-served routes keep the \
+				 stock RemoteSearchService); rebuild the tree Clean to restore \
+				 the upstream module",
+				Path.display()
+			));
+		}
+	}
 }
 
 /// Rewrite one owned module when it exists under `Root`.
@@ -192,4 +227,9 @@ use crate::Rewrite::Pass::Search::{
 	Marker::Const as Marker,
 	Replacement::Fn as Replacement,
 	Report::SearchReportRow as Report,
+};
+
+use crate::Flavor::ServiceOwner::{
+	Of_Process as Active_Service_Owner,
+	ServiceOwner,
 };

@@ -4,7 +4,8 @@
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InventoryDts {
-	/// Exported top-level namespace declarations in `declare module 'vscode'`.
+	/// Top-level namespace declarations in `declare module 'vscode'`, including
+	/// ambient declarations without `export`.
 	pub Namespaces:usize,
 
 	/// Exported top-level non-namespace declarations.
@@ -13,8 +14,8 @@ pub struct InventoryDts {
 	/// Exported declarations directly inside any top-level namespace.
 	pub Members:usize,
 
-	/// `(Namespace, Name)` pairs for members of exported namespaces, in source
-	/// order.
+	/// `(Namespace, Name)` pairs for exported members of top-level namespaces,
+	/// including ambient namespaces declared without `export`, in source order.
 	pub Surface:Vec<(String, String)>,
 }
 

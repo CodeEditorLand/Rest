@@ -12,7 +12,12 @@
 //!   normalized activation-event projection (`ImplicitActivationEvents` and
 //!   `NormalizedActivationEvents`) and the typed `contributes` projections
 //!   (`Commands`, `Menus`, `Keybindings`, `Configurations`, `Views`,
-//!   `ViewContainers`, `Languages`, `Grammars`, `Themes`, `Sections`).
+//!   `ViewContainers`, `Languages`, `Grammars`, `Themes`, `Sections`)
+//!   and the typed `SectionEntries` rows covering every contributes section.
+//! - `MUST` classify every contributes section key through
+//!   `Hosted::ExtensionManifest::ContributionSection` and refuse an unknown
+//!   section or a per-section entry-count mismatch before returning rows
+//!   (mechanism: `Validate_Sections` over every row).
 //! - The parsing, activation-event derivation, contribution row projection and
 //!   inventory classification all live in `Hosted::ExtensionManifest`; this
 //!   module only owns the upstream directory walk and the fact row list.

@@ -2,17 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Skip>) -> Report`: writes the three Mountain-backed provider
-//!   modules into the compiled tree under `<Root>` and replaces their upstream
-//!   modules:
+//! - `Fn(<Root>, <Skip>) -> Report`: writes the Mountain-backed provider modules
+//!   into the compiled tree under `<Root>` and replaces their upstream modules
+//!   for the service owner `Flavor::ServiceOwner::Of_Process` classifies for this
+//!   build; `With_Owner(<Root>, <Skip>, <Owner>)` is the same pass for one
+//!   explicit typed owner:
 //!   - `vs/platform/telemetry/common/telemetryService.js` becomes a re-export
 //!     of `CELTelemetryService.js` (the `Rest.TelemetryService` contract),
 //!     after the upstream module is copied beside it as
 //!     `CELNativeTelemetryService.js` so the provider can extend it;
 //!   - `vs/workbench/services/update/electron-browser/updateService.js` and
 //!     `vs/workbench/services/update/browser/updateService.js` become the
-//!     `CELUpdateService.js` provider itself (the two update contracts are
-//!     registration surfaces, so the provider registers the singleton);
+//!     `CELUpdateService.js` provider itself on a `LandHost` build only (the two
+//!     update contracts are registration surfaces, so the provider registers the
+//!     singleton); the Node server, the server-served `Remote`/`Headless` routes
+//!     and the Browser/Node shells keep the upstream `BrowserUpdateService`, and
+//!     a non-`LandHost` tree that still carries the Land update marker is
+//!     refused;
 //!   - `vs/platform/extensionManagement/common/extensionGalleryService.js`
 //!     becomes a re-export of `CELGalleryService.js`, after the upstream module
 //!     is copied beside it as `CELNativeExtensionGalleryService.js` so the
@@ -73,6 +79,11 @@ mod Tests;
 
 /// Place the real providers and replace their upstream modules under `Root`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+	With_Owner(Root, Skip, Active_Service_Owner())
+}
+
+/// Place the providers for one explicit service owner.
+pub fn With_Owner(Root:&Path, Skip:bool, Owner:ServiceOwner) -> Report {
 	let mut Report = Report::default();
 
 	if Skip {
@@ -81,7 +92,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	Telemetry(Root, &mut Report);
 
-	Update(Root, &mut Report);
+	Update(Root, &mut Report, Owner);
 
 	Gallery(Root, &mut Report);
 
@@ -96,9 +107,14 @@ use crate::Substitute::{
 		Provider::{
 			Gallery::Fn as Gallery,
 			Telemetry::Fn as Telemetry,
-			Update::Fn as Update,
+			Update::With_Owner as Update,
 		},
 	},
 	Materialize,
 	Type,
+};
+
+use crate::Flavor::ServiceOwner::{
+	Of_Process as Active_Service_Owner,
+	ServiceOwner,
 };

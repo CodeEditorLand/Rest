@@ -9,9 +9,14 @@
  * - Compiled by `Configuration/Build.rs` `Scripts()` to
  *   `OUT_DIR/Substitute/Provider/UpdateService.js`; `Substitute::Install`
  *   writes it to `vs/workbench/services/update/common/CELUpdateService.js`
- *   and replaces both workbench update modules
+ *   and, on a `LandHost` build only (`Flavor::ServiceOwner::Of_Process`: the
+ *   Tauri-rendered workbench), replaces both workbench update modules
  *   (`vs/workbench/services/update/electron-browser/updateService.js` and
- *   `vs/workbench/services/update/browser/updateService.js`) with it.
+ *   `vs/workbench/services/update/browser/updateService.js`) with it. The Node
+ *   server, the server-served `Remote` and `Headless` routes and the
+ *   Browser/Node shells (`StockUpstream`) keep the upstream
+ *   `BrowserUpdateService`; this provider is never placed there, and a
+ *   non-`LandHost` tree that still carries its marker is refused.
  * - Exports `MountainUpdateService` (also as `UpdateService` and
  *   `BrowserUpdateService`) and registers it for `IUpdateService`.
  * - Wires `checkForUpdates` to `update:checkForUpdates`, `downloadUpdate` to
@@ -83,6 +88,11 @@
  *   cryptographic verification depends on an optional `.sha256` sidecar.
  * - `setInternalOrg` and `setEarlyStagingDefault` still reach Mountain's
  *   documented no-op acks.
+ * - Installed only on the Land host; the provider calls Mountain's `update:*`
+ *   handlers through the route bridge (`__LAND_HOST__`). The Node server serves
+ *   the stock workbench and stock extension host, so its browser workbench
+ *   keeps the upstream `BrowserUpdateService` registration and update checks
+ *   follow the stock workbench path.
  */
 
 /*! LAND_SUBSTITUTE_UPDATE */
