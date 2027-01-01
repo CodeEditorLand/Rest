@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `PayloadTableKind` implements `Common::Notice::Kind` with
-//!   `Body = Rewrite::Shapes::Payload::Contract::Entry::Struct` (the existing
+//!   `Body = Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow` (the existing
 //!   typed payload row; no parallel row type or table).
 //! - `PayloadTable_Containers()` wraps every payload row as a typed
 //!   `Common::Notice::Container<PayloadTableKind>` with a `Workbench` rule and

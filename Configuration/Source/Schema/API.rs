@@ -4,7 +4,7 @@
 //!
 //! - Declares the API parsing children (`Add`, `Module`, `Namespace`,
 //!   `Namespace_Body`, `Params`, `Parse`, `Pattern_Name`).
-//! - `Struct`: one exported VS Code API function with `Namespace`, `Name`,
+//! - `SchemaAPI`: one exported VS Code API function with `Namespace`, `Name`,
 //!   `Params` in source order (including a trailing rest parameter) and
 //!   `Returns` as the exact return type text from the AST.
 //!
@@ -13,7 +13,7 @@
 //! - Nothing at this level: declaration file; the children own the parse
 //!   refusals.
 //!
-//! Schema index: this file declares its children and owns `Struct`.
+//! Schema index: this file declares its children and owns `SchemaAPI`.
 
 /// Add one exported function declaration as an API entry.
 #[path = "API/Add.rs"]

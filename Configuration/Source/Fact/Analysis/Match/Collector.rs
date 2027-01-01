@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index, the fact kind rows, the
+//! - `MatchCollectorRow`: the full source text, its line index, the fact kind rows, the
 //!   hits collected so far, the constant table, the helper table, the enclosing
 //!   top-level function and the function nesting depth.
 //!

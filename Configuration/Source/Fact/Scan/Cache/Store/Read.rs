@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Session>, <Relative>, <Key>) -> Option<Record::Struct>`: reads the
+//! - `Fn(<Session>, <Relative>, <Key>) -> Option<Record::CacheRecordRow>`: reads the
 //!   content-addressed key from the shard selected by `Relative` in the held
 //!   typed redb cache session and decodes the shared envelope specialised to
 //!   `Record::Data`; a missing, corrupt, foreign or undecodable record is

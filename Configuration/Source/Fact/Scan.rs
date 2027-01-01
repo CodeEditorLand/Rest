@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Run::Fn(<Paths>) -> anyhow::Result<Outcome::Struct>`: derives every fact
+//! - `Run::Fn(<Paths>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every fact
 //!   from one walk of the upstream source with the default fact kinds.
-//! - `Run::With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: the same
+//! - `Run::With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: the same
 //!   walk with the given declared kinds plus any promoted from the store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
@@ -15,7 +15,7 @@
 //!   matches its metadata and whose cached records are valid is neither read,
 //!   hashed nor parsed.
 //! - Refuses a file that does not parse as a guess: it is counted in `Skipped`,
-//!   not scanned (mechanism: `Partial::Struct` flag).
+//!   not scanned (mechanism: `Partial::ScanPartial` flag).
 //! - `MUST` merge per-file results in walk order, so record lists keep the
 //!   order a sequential pass produced (mechanism: ordered `Vec` fold in
 //!   `Merge::Fn`).

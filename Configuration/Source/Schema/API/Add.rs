@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Namespace>, <Function>, <Text>, <Out>)`: pushes one `API::Struct`
+//! - `Fn(<Namespace>, <Function>, <Text>, <Out>)`: pushes one `API::SchemaAPI`
 //!   with the function name, parameters from `Params::Fn`, and return type text
 //!   sliced from `Text`; leaves `Returns` empty when there is no return
 //!   annotation.

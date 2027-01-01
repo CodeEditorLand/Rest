@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: compiles every built-in extension
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: compiles every built-in extension
 //!   whose manifest declares a per-file `out/` `main` or `browser` entry from
 //!   its `src/` tree, counting already-built, missing and bundled extensions,
 //!   then emits each per-file `out/` module tree as CommonJS, matching upstream

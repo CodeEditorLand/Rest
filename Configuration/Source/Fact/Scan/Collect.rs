@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Relative>, <Text>, <Kinds>, <Enums>) -> Partial::Struct`:
+//! - `Fn(<Path>, <Relative>, <Text>, <Kinds>, <Enums>) -> Partial::ScanPartial`:
 //!   receives one candidate file's already-read text (the caller reads once),
 //!   digests it once, parses it once with OXC and runs every collector over the
 //!   same AST.

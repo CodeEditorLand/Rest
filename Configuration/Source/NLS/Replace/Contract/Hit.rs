@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one replaced call span: its byte `Start` and `End` and the
+//! - `ContractHitRow`: one replaced call span: its byte `Start` and `End` and the
 //!   `Replacement` text.
 //!
 //! ## Limits

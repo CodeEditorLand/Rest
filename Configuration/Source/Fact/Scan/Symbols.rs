@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one file's extracted enum pairs and const pairs, plus how the
+//! - `ScanSymbols`: one file's extracted enum pairs and const pairs, plus how the
 //!   extraction was obtained (`Cached`, `Parsed`, `Wrote`, `Error`).
 //! - `Needs(<Text>) -> bool`: whether one file's text needs the symbol pre-pass
 //!   (`enum ` or a quoted `const `); the per-file index stores this flag so a

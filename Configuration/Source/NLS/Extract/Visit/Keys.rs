@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the key-to-default map collected so far.
+//! - `VisitKeys`: the key-to-default map collected so far.
 //!
 //! ## Limits
 //!

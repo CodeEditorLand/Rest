@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Receipt::Struct]) -> Vec<Change::Struct>`: per revision (oldest
+//! - `Fn(&[Receipt::ContractReceipt]) -> Vec<Change::ContractChangeRow>`: per revision (oldest
 //!   first) the ids added and removed relative to the previous revision; the
 //!   first revision lists every id as added.
 //! - `MUST` sort the receipts by `Date` before folding (mechanism: `sort_by`).

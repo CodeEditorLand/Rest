@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Text>, <Anchor>, <Payload>, <Marker>) -> Outcome::Enum`: finds
+//! - `Fn::Fn(<Text>, <Anchor>, <Payload>, <Marker>) -> Outcome::InsertOutcomeEnum`: finds
 //!   the single occurrence of the literal `<Anchor>` and inserts `<Payload>` on
 //!   its own line after it, under a marker stamped with the payload
 //!   fingerprint.
-//! - `Outcome::Enum::Inserted(<Text>)`: the rewritten module; `AlreadyPresent`
+//! - `Outcome::InsertOutcomeEnum::Inserted(<Text>)`: the rewritten module; `AlreadyPresent`
 //!   when the stamped marker is present; `Stale(<Head>)` when the marker head
 //!   is present with a different payload fingerprint; `Absent(<Anchor>)` when
 //!   the anchor is missing; `Ambiguous(<Count>)` when it occurs more than once.

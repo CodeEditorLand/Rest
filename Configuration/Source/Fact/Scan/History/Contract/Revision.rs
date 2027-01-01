@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one git revision: `Rev` (commit hash) and `Date` (author date
+//! - `ContractRevision`: one git revision: `Rev` (commit hash) and `Date` (author date
 //!   `%aI`).
 //! - `MUST` keep the commit hash and the author date as git printed them
 //!   (mechanism: `Revisions::Fn`).

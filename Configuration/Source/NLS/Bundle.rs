@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a language code, the digest of its entries and the entries.
+//! - `NLSBundleRow`: a language code, the digest of its entries and the entries.
 //! - `Struct::Fn(<Language>) -> Self`: a bundle for `<Language>` with no
 //!   entries and an empty digest.
 //! - `Add(&mut self, <Key>, <Value>)`: appends one entry with no comment.

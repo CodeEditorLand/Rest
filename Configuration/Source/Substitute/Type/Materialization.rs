@@ -1,4 +1,4 @@
-//! # Substitute::Type::Materialization::Enum
+//! # Substitute::Type::Materialization::TypeMaterialization
 
 /// The result of materialising one substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]

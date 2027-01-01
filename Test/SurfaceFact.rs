@@ -18,7 +18,7 @@
 //!   `publisher.demo:configuration:land.enabled`, all with `Owner ==
 //!   "publisher.demo"` and `Provider == "Upstream"`.
 //! - `Declared_API_Collector_Maps_Model_API_To_Surface_Rows`: the declared
-//!   `Schema::Shape::Model::Struct` API overloads collapse to one
+//!   `Schema::Shape::Model::ShapeModelRow` API overloads collapse to one
 //!   `RendererExtHost/vscode-api/workspace.openTextDocument` row with
 //!   derivation `oxc:vscode-declared`, status `Derived`, provider `Unknown` and
 //!   a signature from the first overload.
@@ -31,7 +31,7 @@
 //!   with kinds `interface`, `class`, `enum` and `type` and no members or
 //!   holes.
 //! - `Dts_Inventory_Serializes_With_CamelCase_Keys_And_Round_Trips`: the
-//!   `Schema::Inventory::Dts::Struct` inventory serializes as a top-level
+//!   `Schema::Inventory::Dts::InventoryDts` inventory serializes as a top-level
 //!   object with `namespaces`, `declarations`, `members` and typed `surface`
 //!   member rows (`namespace`, `name`, `kind`, `documentation`), and
 //!   deserializes back to the same value.

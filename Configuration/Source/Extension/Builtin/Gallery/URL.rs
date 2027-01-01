@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &Pin::Struct) -> Option<String>`: splits `name` at its first dot
+//! - `Fn(&str, &Pin::BuiltinPin) -> Option<String>`: splits `name` at its first dot
 //!   into publisher and extension name; a service URL ending in `/api` answers
 //!   the Open VSX native file URL, any other non-empty service URL answers the
 //!   marketplace `/publishers/<publisher>/vsextensions/<name>/

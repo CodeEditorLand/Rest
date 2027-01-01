@@ -5,11 +5,11 @@
 //! - `Enabled() -> bool`: opt-in gate read from `LAND_CONTRIBUTION_DCE` (`1`,
 //!   `true` or `on`, case-insensitive). Unset or any other value keeps the
 //!   legacy path unchanged: no selections and no log lines.
-//! - `Fn(Out, Existing) -> Vec<Selection::Struct>`: when enabled, evaluates the
+//! - `Fn(Out, Existing) -> Vec<Selection::DisableSelectionRow>`: when enabled, evaluates the
 //!   generated `ContributionLiveness` table
 //!   (`Configuration/Generated/ContributionLiveness.rs`, emitted by `Maintain
 //!   ContributionGraph Emit`, pinned in the graph certificate) and returns one
-//!   `Selection::Struct` per module that survives every guard.
+//!   `Selection::DisableSelectionRow` per module that survives every guard.
 //! - `Guard(Out, Rows, Existing) -> Vec<Verdict>`: deterministic compiled-tree
 //!   check, sorted by compiled module. A row is kept (never blanked) when the
 //!   graph disposition is not `Candidate`, the compiled file is missing

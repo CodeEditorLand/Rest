@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every record each collector produced from one parsed file, the
+//! - `ScanPartial`: every record each collector produced from one parsed file, the
 //!   service references, mined motif hits, matcher counts, module name and the
 //!   `Scanned`/`Skipped` flags.
 //! - `MUST` set `Module` to the root-relative path before any collector runs,

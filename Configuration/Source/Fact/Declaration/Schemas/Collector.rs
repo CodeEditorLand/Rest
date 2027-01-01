@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index and the declarations
+//! - `SchemasCollectorRow`: the full source text, its line index and the declarations
 //!   collected so far.
 //!
 //! ## Limits

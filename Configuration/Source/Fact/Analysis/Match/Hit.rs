@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
+//! - `MatchHit`: one matched fact: `ID` (fact kind), `Key`, `Line`, `Target`,
 //!   `Service`, `Interface`, `Props`, `Call_Line` and `Symbol`.
 //! - `MUST` carry the 1-based line of the key and of the call separately
 //!   (mechanism: `Line` and `Call_Line`).

@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Module: &str, Text: &str, Context: &Context::Struct) ->
-//!   Outcome::Enum`: runs the replacing operations first (`Disable`,
+//! - `Fn::Fn(Module: &str, Text: &str, Context: &Context::RealizeContextRow) ->
+//!   Outcome::RealizeOutcomeEnum`: runs the replacing operations first (`Disable`,
 //!   `Substitute`, `Sequential`, `Rewrite::Resource::Loader`) and otherwise
 //!   composes the additive operations in fixed order over one text.
-//! - `Context::Struct`: the product selections and facts the text does not
+//! - `Context::RealizeContextRow`: the product selections and facts the text does not
 //!   carry.
-//! - `Outcome::Enum`: `Realized(Text)`, `Unchanged`, `NotOwned` or
+//! - `Outcome::RealizeOutcomeEnum`: `Realized(Text)`, `Unchanged`, `NotOwned` or
 //!   `Refused(Reason)`.
 //! - Additive operations are non-fatal per operation: a refusing pass records
 //!   its reason and leaves the text from earlier passes in place (mechanism:
@@ -17,7 +17,7 @@
 //!   (with the joined reasons) only when none applied.
 //! - `MUST NOT` let two replacing operations both own a module: ambiguous
 //!   contract sets are refused rather than resolved by order (mechanism:
-//!   `Substitute::Select::Selection::Enum::Ambiguous` -> `Refused`).
+//!   `Substitute::Select::Selection::SelectSelectionEnum::Ambiguous` -> `Refused`).
 //! - Records a missing anchor in an owned additive rewrite as a refusal
 //!   (mechanism: `State::Fn` with a refusal text), reported as `Refused` only
 //!   when no other additive operation applied; the worker URL rewrite treats
@@ -26,7 +26,7 @@
 //!   `Expose::Patch::Owns::Fn` accepts (`vs/workbench/browser/web.main.js`,
 //!   `vs/workbench/browser/web.factory.js`,
 //!   `vs/workbench/electron-browser/desktop.main.js`) only when
-//!   `Context::Struct.Skip` is false; its `Rewritten`/`Unchanged` map to
+//!   `Context::RealizeContextRow.Skip` is false; its `Rewritten`/`Unchanged` map to
 //!   applied/satisfied like the other additive passes and it never refuses.
 //! - `MUST` distinguish `NotOwned` (no operation applies) from `Unchanged` (at
 //!   least one owned the module and the text is already correct).
@@ -60,5 +60,5 @@ pub mod Replacing;
 /// The additive operations, applied in one sequence over one text.
 pub mod Compose;
 
-/// Apply one `Rewrite::Contract::Outcome::Enum` to the compose state.
+/// Apply one `Rewrite::Contract::Outcome::RealizeOutcomeEnum` to the compose state.
 pub mod State;

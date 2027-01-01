@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the call-site visitor for the helper pre-pass - the source text,
+//! - `HelperSite_Collector`: the call-site visitor for the helper pre-pass - the source text,
 //!   its line index, the helper parameter table, the constant table and the
 //!   sites collected so far.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Selection::Struct) -> bool`: true when blanking the selected module
+//! - `Fn(&Selection::DisableSelectionRow) -> bool`: true when blanking the selected module
 //!   would remove service registrations that retained contributions inject.
 //! - `MUST` be the one predicate `Server::Product::Resolve` filters both the
 //!   declared witness and store `Disable` rows through.

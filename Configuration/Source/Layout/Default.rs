@@ -21,7 +21,7 @@
 //! - Does not perform the swap or cleanup the `Staging`/`Previous` comments
 //!   describe; those directories are named here for the caller that does.
 //!
-//! Because: `Layout::Struct` is a value, and this is the one Rest supplies for
+//! Because: `Layout::RestLayoutRow` is a value, and this is the one Rest supplies for
 //! its own product.
 
 pub mod Fn;

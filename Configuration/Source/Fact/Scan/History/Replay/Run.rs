@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<GitRoot>, <Path>, <Out>, <Cursor>) -> Result<Vec<Receipt::Struct>,
+//! - `Fn(<GitRoot>, <Path>, <Out>, <Cursor>) -> Result<Vec<Receipt::ContractReceipt>,
 //!   String>`: replays every revision of `<Path>` (resuming after the cursor's
 //!   last `Rev`), memoises by blob SHA-256 so an unchanged blob is not
 //!   re-collected, appends one JSON line per revision to `<Out>` and writes
 //!   `<Cursor>` after each revision.
 //! - `Out` is the external JSONL receipt report of the `Rest History` CLI verb
-//!   (default `Target/History/<slug>.jsonl`): one typed `Receipt::Struct` line
+//!   (default `Target/History/<slug>.jsonl`): one typed `Receipt::ContractReceipt` line
 //!   per revision, read back and validated by
 //!   `CLI::Run::Inspect::History::Read::Fn`; `Cursor` is the external resume
-//!   document (default `<Out>.cursor`) owned by `Contract::Cursor::Struct`.
+//!   document (default `<Out>.cursor`) owned by `Contract::Cursor::ContractCursor`.
 //! - `MUST` read a missing cursor as "start from the first revision" and refuse
 //!   an unreadable, malformed, empty-field or foreign-field cursor, or one
 //!   whose `Rev` is not in `<Path>`'s history, with `Err` (mechanism:

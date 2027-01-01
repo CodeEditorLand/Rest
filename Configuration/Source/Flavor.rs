@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of products Rest can build (`Server`, `Static`,
+//! - `RestFlavor`: the closed set of products Rest can build (`Server`, `Static`,
 //!   `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC`).
 //! - `Parse(<Value>) -> Enum`: maps the declared spellings and the aliases
 //!   `Web`, `Extension`, `Worker` and `Electron`; empty `<Value>` means

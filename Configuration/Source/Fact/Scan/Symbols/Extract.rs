@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Path>, <Relative>, <Text>, <SHA>, <Config>, <Session>) ->
-//!   Symbols::Struct`: returns the file's enum pairs and const pairs; the
+//!   Symbols::ScanSymbols`: returns the file's enum pairs and const pairs; the
 //!   shared typed redb cache session is `None` when the cache is off.
 //! - `Read_Indexed(<Relative>, <SHA>, <Config>, <Session>) ->
-//!   Option<Symbols::Struct>`: the no-text fast path for a file whose matching
+//!   Option<Symbols::ScanSymbols>`: the no-text fast path for a file whose matching
 //!   index entry says it needs the pre-pass: returns the cached pairs (`Cached`
 //!   true) when the symbol record for the content hash is valid, else `None` so
 //!   the caller reads the text once and calls `Fn`.

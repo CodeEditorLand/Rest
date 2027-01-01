@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Config>) -> Vec<Info::Struct>`: walks files below `<Root>`
+//! - `Fn(<Root>, <Config>) -> Vec<Info::WorkerInfo>`: walks files below `<Root>`
 //!   and describes each file whose name matches a worker convention or whose
 //!   text carries a worker marker.
 //! - `Named(<Path>) -> bool`: whether the file name ends with one of the worker

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Rev>, <Date>, <Text>, <Blob>) -> Receipt::Struct`: runs the
+//! - `Fn(<Path>, <Rev>, <Date>, <Text>, <Blob>) -> Receipt::ContractReceipt`: runs the
 //!   same `Scan::Collect::Fn` the current-tree pass uses (default kinds, empty
 //!   enum table) over `<Text>` and returns the receipt with the sorted
 //!   `kind|id` list and its SHA-256 digest.

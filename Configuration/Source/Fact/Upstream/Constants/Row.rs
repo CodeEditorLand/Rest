@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `{ Name, Value, Family, Origin }` where `Family` is the
+//! - `ConstantsRowRow`: `{ Name, Value, Family, Origin }` where `Family` is the
 //!   declaring file's root-relative path, `Value` is the resolved string
 //!   constant and `Origin` is the `<file>:<line>` of the declaring initializer.
 //! - `MUST` carry the origin of every row (mechanism: the `Origin` field).

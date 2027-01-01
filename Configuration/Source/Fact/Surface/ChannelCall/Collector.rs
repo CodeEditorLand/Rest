@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index, the relative module path,
+//! - `ChannelCallCollectorRow`: the full source text, its line index, the relative module path,
 //!   the enum table and the surfaces collected so far.
 //!
 //! ## Limits

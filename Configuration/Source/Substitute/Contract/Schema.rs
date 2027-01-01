@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `SubstitutionKind` implements `Common::Notice::Kind` with
-//!   `Body = Substitute::Type::Substitution::Struct` (the existing typed contract
+//!   `Body = Substitute::Type::Substitution::TypeSubstitution` (the existing typed contract
 //!   row; no parallel row type or table).
 //! - `Containers()` wraps every `Registry::Registry::Fn()` contract as a
 //!   `Common::Notice::Container<SubstitutionKind>` with a `Declared` rule and
@@ -192,4 +192,3 @@ mod Tests {
 }
 
 use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};
-

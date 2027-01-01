@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index, the relative module path
+//! - `VSCodeAPICollectorRow`: the full source text, its line index, the relative module path
 //!   and the surfaces collected so far.
 //!
 //! ## Limits

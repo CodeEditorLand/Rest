@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &Pin::Struct, &[u8]) -> Result<(), String>`: creates the cache
+//! - `Fn(&Path, &Pin::BuiltinPin, &[u8]) -> Result<(), String>`: creates the cache
 //!   directory and replaces `<name>-<version>.vsix` through the shared
 //!   `Hosted::File::Port::Local::Atomic_Replace` operation, which uses
 //!   `Hosted::File::WriteAtomicBytes` (unique hidden temporary sibling +

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Vec<(String, String)>`: reads the pinned
+//! - `Fn(&Layout::RestLayoutRow) -> Vec<(String, String)>`: reads the pinned
 //!   `package.json` `npm:` aliases as `(package, placed name)`, keeping only
 //!   the leaf of an alias chain, sorted (mechanism:
 //!   `Modules::Manifest::Read_At`, `Modules::Alias::Target_Name` and

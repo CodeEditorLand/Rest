@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the pinned `name`, `version`, lowercase `sha256` and optional
+//! - `BuiltinPin`: the pinned `name`, `version`, lowercase `sha256` and optional
 //!   gallery `metadata` of one `builtInExtensions` entry.
 //! - `Fn(&Value) -> Result<Vec<Struct>, String>`: reads the array from a
 //!   product document, returning an empty list when the key is absent and an

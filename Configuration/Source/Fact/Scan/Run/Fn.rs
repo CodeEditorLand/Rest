@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>) -> anyhow::Result<Outcome::Struct>`: derives every fact from
+//! - `Fn(<Paths>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every fact from
 //!   one walk of the upstream source with the declared fact kinds.
 //!
 //! ## Limits

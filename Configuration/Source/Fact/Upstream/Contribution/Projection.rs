@@ -43,7 +43,7 @@
 //!   keybinding, when-clause, configuration, view, activation and classified
 //!   contributes section row is published to `Target/Knowledge.redb` as
 //!   `Derived::ContributionRegistry` rows.
-//! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>` builds those typed rows,
+//! - `Rows(&Model) -> Vec<Store::Derived::Row::DerivedRowType>` builds those typed rows,
 //!   keyed `<Table>/<Index>`.
 //! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`: reads the
 //!   typed `Command`/`Menu`/`Keybinding` rows from the shared redb store at
@@ -2176,6 +2176,222 @@ pub fn Render_Rust(Model:&Model) -> String {
 }
 
 
+/// Build one readonly TypeScript interface section with raw member rows.
+fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_ModuleSection {
+	let Rows:Vec<String> = Members
+		.iter()
+		.map(|(Field, Kind, Optional)| {
+			let Suffix = match Optional {
+				true => "?",
+				false => "",
+			};
+			format!("readonly {Field}{Suffix}: {Kind};")
+		})
+		.collect();
+
+	TypeScript_Section::Declaration(TypeScript_Patch::New(TypeScript_PatchBody {
+		Name:Name.to_string(),
+		Value:TypeScript_Value::Null,
+		Kind:TypeScript_DeclareKind::Interface,
+		Export:true,
+		Doc:None,
+		Type:None,
+		Members:Rows,
+	}))
+}
+
+/// Convert one typed text value into one TypeScript string value.
+fn TypeScript_String(Value:&str) -> TypeScript_Value {
+	TypeScript_Value::String(Value.to_string())
+}
+
+/// Render the folded TypeScript projection: the typed command dispatch rows,
+/// keybinding rows and classified contributes section rows plus the schema,
+/// digest, source and count constants.
+pub fn Render_TypeScript(Model:&Model) -> String {
+	let Gateway_Count = Model
+		.Commands
+		.iter()
+		.filter(|Each| {
+			Each.Routed
+				|| Each.Handler_Key == "Relay"
+				|| !Each.Arguments.is_empty()
+		})
+		.count();
+
+	let Command_Rows:Vec<TypeScript_Value> = Model
+		.Commands
+		.iter()
+		.map(|Row| {
+			TypeScript_Value::Object(vec![
+				(String::from("ID"), TypeScript_String(&Row.ID)),
+				(String::from("Side"), TypeScript_String(&Row.Side)),
+				(String::from("Source"), TypeScript_String(&Row.Source)),
+				(String::from("Owner"), TypeScript_String(&Row.Owner)),
+				(String::from("Dispatch"), TypeScript_String(&Row.Dispatch)),
+				(String::from("Reply"), TypeScript_String(&Row.Reply)),
+				(String::from("Handler_Key"), TypeScript_String(&Row.Handler_Key)),
+				(String::from("Arguments"), TypeScript_String(&Row.Arguments)),
+				(String::from("Routed"), TypeScript_Value::Bool(Row.Routed)),
+				(String::from("Capability"), TypeScript_String(&Row.Capability)),
+				(String::from("State"), TypeScript_String(&Row.State)),
+				(String::from("Reason"), TypeScript_String(&Row.Reason)),
+			])
+		})
+		.collect();
+
+	let Section_Rows:Vec<TypeScript_Value> = Model
+		.Sections
+		.iter()
+		.map(|Row| {
+			TypeScript_Value::Object(vec![
+				(String::from("Name"), TypeScript_String(&Row.Name)),
+				(String::from("Route"), TypeScript_String(&Row.Route)),
+				(String::from("Extensions"), TypeScript_Value::Number(Row.Extensions as f64)),
+				(String::from("Count"), TypeScript_Value::Number(Row.Count as f64)),
+				(String::from("Entries"), TypeScript_Value::Number(Row.Entries as f64)),
+			])
+		})
+		.collect();
+
+	let Keybinding_Rows:Vec<TypeScript_Value> = Model
+		.Keybindings
+		.iter()
+		.map(|Row| {
+			TypeScript_Value::Object(vec![
+				(String::from("Command"), TypeScript_String(&Row.Command)),
+				(String::from("Key"), TypeScript_String(&Row.Key)),
+				(String::from("When"), TypeScript_String(&Row.When)),
+				(String::from("Platform"), TypeScript_String(&Row.Platform)),
+				(String::from("Owner"), TypeScript_String(&Row.Owner)),
+			])
+		})
+		.collect();
+
+	let Command_Of = TypeScript_Section::Const(
+		"ContributionCommandOf",
+		true,
+		None,
+		None,
+		TypeScript_Value::Raw("(ID: string): ContributionCommand | undefined => {\n\tlet Low = 0;\n\tlet High = CONTRIBUTION_COMMANDS.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >> 1;\n\t\tconst Each = CONTRIBUTION_COMMANDS[Middle]!;\n\t\tif (Each.ID === ID) return Each;\n\t\tif (Each.ID < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn undefined;\n}".to_string()),
+	);
+
+	let Sections = vec![
+		TypeScript_Section::Const("CONTRIBUTION_SCHEMA", true, None, None, TypeScript_String(&Model.Schema)),
+		TypeScript_Section::Const("CONTRIBUTION_DIGEST", true, None, None, TypeScript_String(&Model.Digest)),
+		TypeScript_Section::Const("CONTRIBUTION_SOURCE", true, None, None, TypeScript_String(Source_Path)),
+		TypeScript_Section::Const("CONTRIBUTION_COMMAND_COUNT", true, None, None, TypeScript_Value::Number(Model.Commands.len() as f64)),
+		TypeScript_Section::Const("CONTRIBUTION_GATEWAY_COUNT", true, None, None, TypeScript_Value::Number(Gateway_Count as f64)),
+		TypeScript_Section::Type_Alias(
+			"ContributionCommandSource",
+			true,
+			TypeScript_Type::Union(vec![
+				TypeScript_Type::Literal(String::from("Route")),
+				TypeScript_Type::Literal(String::from("Extension")),
+				TypeScript_Type::Literal(String::from("ExtHostAPI")),
+				TypeScript_Type::Literal(String::from("Workbench")),
+				TypeScript_Type::Literal(String::from("Reference")),
+			]),
+		),
+		TypeScript_Section::Type_Alias(
+			"ContributionCommandOwner",
+			true,
+			TypeScript_Type::Union(vec![
+				TypeScript_Type::Literal(String::from("StockRenderer")),
+				TypeScript_Type::Literal(String::from("Mountain")),
+				TypeScript_Type::Literal(String::from("ExtHost")),
+				TypeScript_Type::Literal(String::from("Disabled")),
+			]),
+		),
+		TypeScript_Section::Type_Alias(
+			"ContributionCommandDispatch",
+			true,
+			TypeScript_Type::Union(vec![
+				TypeScript_Type::Literal(String::from("Native")),
+				TypeScript_Type::Literal(String::from("Relay")),
+				TypeScript_Type::Literal(String::from("ForwardRenderer")),
+				TypeScript_Type::Literal(String::from("AwaitedRenderer")),
+				TypeScript_Type::Literal(String::from("ExtHostProxy")),
+				TypeScript_Type::Literal(String::from("Disabled")),
+				TypeScript_Type::Literal(String::from("Discard")),
+			]),
+		),
+		TypeScript_Section::Type_Alias(
+			"ContributionCommandReply",
+			true,
+			TypeScript_Type::Union(vec![
+				TypeScript_Type::Literal(String::from("None")),
+				TypeScript_Type::Literal(String::from("Reply")),
+			]),
+		),
+		TypeScript_Interface(
+			"ContributionCommand",
+			&[
+				("ID", "string", false),
+				("Side", "string", false),
+				("Source", "ContributionCommandSource", false),
+				("Owner", "ContributionCommandOwner", false),
+				("Dispatch", "ContributionCommandDispatch", false),
+				("Reply", "ContributionCommandReply", false),
+				("Handler_Key", "string", false),
+				("Arguments", "string", false),
+				("Routed", "boolean", false),
+				("Capability", "string", false),
+				("State", "string", false),
+				("Reason", "string", false),
+			],
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_COMMANDS",
+			true,
+			None,
+			Some("readonly ContributionCommand[]"),
+			TypeScript_Value::Array(Command_Rows),
+		),
+		Command_Of,
+		TypeScript_Interface(
+			"ContributionSection",
+			&[
+				("Name", "string", false),
+				("Route", r#""Typed" | "Stock" | "Unknown""#, false),
+				("Extensions", "number", false),
+				("Count", "number", false),
+				("Entries", "number", false),
+			],
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_SECTIONS",
+			true,
+			None,
+			Some("readonly ContributionSection[]"),
+			TypeScript_Value::Array(Section_Rows),
+		),
+		TypeScript_Interface(
+			"ContributionKeybinding",
+			&[
+				("Command", "string", false),
+				("Key", "string", false),
+				("When", "string", false),
+				("Platform", "string", false),
+				("Owner", "string", false),
+			],
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_KEYBINDINGS",
+			true,
+			None,
+			Some("readonly ContributionKeybinding[]"),
+			TypeScript_Value::Array(Keybinding_Rows),
+		),
+	];
+
+	let Body = TypeScript_Module::Fn(Sections)
+		.expect("contribution registry renders one TypeScript module");
+
+	format!("{}\n{}", Header("TypeScript", Model), Body)
+}
+
+
 fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
@@ -2929,7 +3145,7 @@ mod Tests {
 
 		assert!(TypeScript.contains("export type ContributionCommandDispatch"));
 
-		assert!(TypeScript.contains("export function ContributionCommandOf"));
+		assert!(TypeScript.contains("export const ContributionCommandOf"));
 
 		assert!(TypeScript.contains("CONTRIBUTION_COMMAND_COUNT"));
 
@@ -3418,6 +3634,18 @@ use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use quote::quote;
+use Syntactic::TypeScript::{
+	Emit::{Module as TypeScript_Module, Section as TypeScript_Section},
+	Model::{
+		Declare::{
+			Kind::DeclareKindEnum as TypeScript_DeclareKind,
+			Patch::{Body as TypeScript_PatchBody, DeclarePatch as TypeScript_Patch},
+		},
+		Module::Section::ModuleSection as TypeScript_ModuleSection,
+		Type::TypeScriptModelEnum as TypeScript_Type,
+		Value::ModelValueEnum as TypeScript_Value,
+	},
+};
 use serde_json::Value;
 
 use super::ConfigurationModel::Finding;

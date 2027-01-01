@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` carries the language-feature `Model` and the
+//! - `SchemaUnified` carries the language-feature `Model` and the
 //!   `extHost.protocol.ts` `Protocol` side by side.
 //! - `Parse::Fn(<LanguageFeatures>, <ExtHost>, <VSCodeDts>, <Protocol>) ->
 //!   Result<Struct, String>`: parses every VS Code schema source once and

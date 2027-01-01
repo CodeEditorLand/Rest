@@ -13,7 +13,7 @@
 //!   file below `Root`; `Ok("-")` when absent or empty and `Err` when a
 //!   directory, entry, metadata or file read fails. Each file is streamed in
 //!   bounded chunks through `Hosted::Digest::Stream::Read` and folded into one
-//!   `Hosted::Digest::Stream::Struct` without buffering the file or material.
+//!   `Hosted::Digest::Stream::DigestStream` without buffering the file or material.
 //! - `Safe_Relative(Relative) -> bool`: non-empty forward-slash relative path
 //!   with no root, `.`/`..` segment, backslash, drive colon or NUL.
 //!

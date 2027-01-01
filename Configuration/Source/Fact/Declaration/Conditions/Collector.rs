@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the source text and the condition rows collected so far.
+//! - `ConditionsCollectorRow`: the source text and the condition rows collected so far.
 //!
 //! ## Limits
 //!

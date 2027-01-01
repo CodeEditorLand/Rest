@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: reads the upstream product's
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: reads the upstream product's
 //!   `builtInExtensions`, selects the mode from `LandBuiltinExtensionMode`, and
 //!   stages every pin into `<Target>/<Extension>/<name>` before the manifest
 //!   scan runs.

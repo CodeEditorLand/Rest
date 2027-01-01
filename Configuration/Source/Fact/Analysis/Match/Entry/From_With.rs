@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, &Program, &[Store::Knowledge::FactKind::Type], &BBTreeMap) ->
-//!   Vec<Hit::Struct>`: runs every declared kind over one parsed program with
+//!   Vec<Hit::MatchHit>`: runs every declared kind over one parsed program with
 //!   an external key table (`Enum.Member -> value`) preloaded into the constant
 //!   map.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the referenced identifier names seen so far.
+//! - `ServicesNames_Collector`: the referenced identifier names seen so far.
 //!
 //! ## Limits
 //!

@@ -9,7 +9,7 @@
 //! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
 //!   re-exports each provider name under the original name, plus `default` when
 //!   `IncludeDefault` is set.
-//! - `Fn(<Type::Substitution::Struct>) -> Type::Materialization::Enum`:
+//! - `Fn(<Type::Substitution::TypeSubstitution>) -> Type::Materialization::TypeMaterialization`:
 //!   materialises one substitution or returns `Refused` with the reason.
 //! - Refuses a `Registration` surface, an empty original or provider module, no
 //!   exports and no default, an invalid module identity, the same module on

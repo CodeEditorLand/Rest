@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: same-file top-level helper functions: each parameter name list
+//! - `HelperHelpers`: same-file top-level helper functions: each parameter name list
 //!   and the call sites that pass a key into it.
 //!
 //! ## Limits

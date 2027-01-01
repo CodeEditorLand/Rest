@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Holes_Of(&self, <Text>) -> Vec<Store::Contract::Schema::Hole::Struct>`:
+//! - `Holes_Of(&self, <Text>) -> Vec<Store::Contract::Schema::Hole::SchemaHole>`:
 //!   one `Type` hole when the text contains `extends `, `infer `, `keyof `,
 //!   `typeof `, `: any` or ` any,`; otherwise none.
 //!

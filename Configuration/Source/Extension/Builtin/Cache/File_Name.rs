@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Pin::Struct) -> String`: `<name>-<version>.vsix`, for example
+//! - `Fn(&Pin::BuiltinPin) -> String`: `<name>-<version>.vsix`, for example
 //!   `ms-vscode.js-debug-1.151.0.vsix`.
 //!
 //! ## Limits

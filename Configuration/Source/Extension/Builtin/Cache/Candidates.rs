@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[PathBuf], &Pin::Struct) -> Vec<PathBuf>`: joins each directory with
+//! - `Fn(&[PathBuf], &Pin::BuiltinPin) -> Vec<PathBuf>`: joins each directory with
 //!   `Cache::File_Name::Fn(Pin)` in the order given.
 //!
 //! ## Limits

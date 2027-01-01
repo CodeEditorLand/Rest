@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the pairs collected so far from one parsed program.
+//! - `ConstsCollectorRow`: the pairs collected so far from one parsed program.
 //!
 //! ## Limits
 //!

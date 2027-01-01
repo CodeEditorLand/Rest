@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::Struct>`:
+//! - `Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`:
 //!   the last compaction scheduler outcome recorded for that shard database
 //!   path, naming why the shard was or was not compacted; `None` when the cache
 //!   is disabled, the directory is empty or the scheduler never evaluated the
 //!   shard.
-//! - `All(<Config>) -> Vec<(Enum, Outcome::Struct)>`: every shard path that has
+//! - `All(<Config>) -> Vec<(Enum, Outcome::ScanOutcomeRow)>`: every shard path that has
 //!   a recorded verdict, in `Shard::All::Fn` order.
 //!
 //! ## Limits

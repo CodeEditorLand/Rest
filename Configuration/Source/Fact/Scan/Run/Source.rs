@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one candidate file: its path, walk-relative name, the text read
+//! - `RunSourceRow`: one candidate file: its path, walk-relative name, the text read
 //!   once for both the symbol pre-pass and the per-file collector, the byte
 //!   length of that text, its SHA-256 computed once from the same text (the
 //!   cache key and every row's `SourceSHA256` use this one digest), the file

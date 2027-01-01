@@ -6,7 +6,7 @@
 //!   normalised `OriginalModule` equals the normalised `<Module>` or is a
 //!   segment-boundary suffix of it.
 //! - `ForServices::Fn(<Contracts>, <Services>) ->
-//!   Vec<Type::Substitution::Struct>`: an empty `<Services>` returns every
+//!   Vec<Type::Substitution::TypeSubstitution>`: an empty `<Services>` returns every
 //!   contract; a non-empty one filters by `Service` token.
 //! - `MUST` normalise backslashes and a leading `./` before comparison
 //!   (mechanism: `Normalise`).

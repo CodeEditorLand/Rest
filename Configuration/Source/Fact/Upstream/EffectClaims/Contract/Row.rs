@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `{ Domain, Method, Kind, Known }` where `Kind` is `Exact` (match
+//! - `ContractRowRow`: `{ Domain, Method, Kind, Known }` where `Kind` is `Exact` (match
 //!   arm or `==`), `Prefix` (`starts_with`), `Suffix` (`ends_with`) or `Gate`
 //!   (a domain whose predicate carries no literal), and `Known` is true when an
 //!   `Exact` method matches a channel wire.

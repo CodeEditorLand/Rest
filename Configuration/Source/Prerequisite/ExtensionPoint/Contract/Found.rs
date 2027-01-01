@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what one pass found - the names it read and the descriptors it
+//! - `ContractFoundRow`: what one pass found - the names it read and the descriptors it
 //!   saw but could not resolve.
 //!
 //! ## Limits

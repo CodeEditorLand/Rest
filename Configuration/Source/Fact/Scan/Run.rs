@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>) -> anyhow::Result<Outcome::Struct>`: derives every fact from
+//! - `Fn(<Paths>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every fact from
 //!   one walk of the upstream source with the default fact kinds.
-//! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: the same walk
+//! - `With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: the same walk
 //!   with the given declared kinds plus any promoted from the store.
 //! - `With::Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
 //!   explicit per-file cache configuration and typed `Stats` on the outcome.

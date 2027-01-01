@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(Entries: &BBTreeMap<String, String>, Language: &str) ->
-//!   Bundle::Struct`: creates a bundle for `<Language>`, adds every entry, and
-//!   seals its digest with `Bundle::Struct::Compute`.
+//!   Bundle::NLSBundleRow`: creates a bundle for `<Language>`, adds every entry, and
+//!   seals its digest with `Bundle::NLSBundleRow::Compute`.
 //! - `MUST` carry every entry of `<Entries>` into the bundle (mechanism: loop
 //!   over the map).
 //! - `MUST` seal the digest once, here (mechanism: one `Compute` call).
 //!
 //! ## Limits
 //!
-//! - Adds entries with no comment (`Bundle::Struct::Add` sets `Comment: None`).
+//! - Adds entries with no comment (`Bundle::NLSBundleRow::Add` sets `Comment: None`).
 //! - Does not infer `<Language>`; the caller must supply it.
 //! - Entry and digest order follow the map's iteration order.
 //!

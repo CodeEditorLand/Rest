@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index, the constant table and the
+//! - `MenusCollectorRow`: the full source text, its line index, the constant table and the
 //!   menu rows collected so far.
 //!
 //! ## Limits

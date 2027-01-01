@@ -13,7 +13,7 @@
 //! - `Of_Partial(<Stamp>, <Needs_Symbols>, <Partial>) -> Entry`: builds the
 //!   entry of one collected file.
 //! - `Entry::Is_Valid`: true only when exactly one of `Scanned` and `Skipped`
-//!   is set, the coverage invariant of `Partial::Struct`.
+//!   is set, the coverage invariant of `Partial::ScanPartial`.
 //! - `Entry::Trusted`: true only when the stored stamp is a trusted regular
 //!   file stamp (`Stamp.Is_File && Stamp.Trusted`).
 //! - `MUST` treat any stamp field mismatch or an untrusted stored/current stamp

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a key, its value in one language, and an optional translator
+//! - `NLSEntryRow`: a key, its value in one language, and an optional translator
 //!   comment.
 //! - `MUST` carry a non-optional `Key` and `Value`; the type has no language
 //!   field, so the language belongs to the owning bundle.

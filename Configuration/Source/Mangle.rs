@@ -12,7 +12,7 @@
 //!   and applied to every span).
 //! - `MUST` apply all edits through `Patch::Fn::Fn`, so a drifted span refuses
 //!   the whole rename instead of half-applying it (mechanism:
-//!   `Patch::Edit::Struct` with `Expected`).
+//!   `Patch::Edit::EditContextEdit` with `Expected`).
 //! - `MUST` skip a candidate short name that is a reserved word (mechanism:
 //!   `Reserved::Const` check in `Short::Fn`).
 //! - Refuses parse diagnostics and patch refusals as `Err`, never a half edit

@@ -6,10 +6,10 @@
 //!   usize)`: walks compiled modules from `<Roots>` under `<Base>` through
 //!   relative import/export specifiers and returns the reachable paths and the
 //!   count of relative specifiers that resolved nowhere.
-//! - `Query::Fn::Fn(Paths: &Layout::Struct, Entries: &[&str]) -> Result<()>`:
+//! - `Query::Fn::Fn(Paths: &Layout::RestLayoutRow, Entries: &[&str]) -> Result<()>`:
 //!   prints the reachable module and byte totals under
 //!   `Paths.Target/Paths.Out`.
-//! - `Query::Cost::Fn(Feature: &[&str], Paths: &Layout::Struct, Entries:
+//! - `Query::Cost::Fn(Feature: &[&str], Paths: &Layout::RestLayoutRow, Entries:
 //!   &[&str]) -> Result<()>`: prints the modules and MB lost when `<Feature>`
 //!   entries are removed from `<Entries>`.
 //! - `Specifiers::Fn(Text: &str, File: &Path) -> Vec<String>`: collects static

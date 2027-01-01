@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one revision's `Added` and `Removed` ids relative to the
+//! - `ContractChangeRow`: one revision's `Added` and `Removed` ids relative to the
 //!   previous (older) revision.
 //! - `MUST` list only ids that differ between the two revisions (mechanism:
 //!   `Changes::Fn`).

@@ -6,7 +6,7 @@
 //!   `serviceUrl` from `LandBuiltinExtensionGallery`, the staged product
 //!   document, or the authored runtime product document
 //!   (`Element/Sky/Public/product.json`).
-//! - `URL::Fn(&str, &Pin::Struct) -> Option<String>`: builds the exact-version
+//! - `URL::Fn(&str, &Pin::BuiltinPin) -> Option<String>`: builds the exact-version
 //!   VSIX URL for an Open VSX native API service URL (`.../api`) or a
 //!   marketplace-style gallery service URL (`.../gallery`), matching the two
 //!   URL shapes Land and upstream VS Code configure.

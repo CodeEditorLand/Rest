@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Classic` (loaded with `importScripts`) or `Module` (ES modules,
+//! - `WorkerKindEnum`: `Classic` (loaded with `importScripts`) or `Module` (ES modules,
 //!   the `#[default]`).
 //! - `As_str(&self) -> &'static str`: `"classic"` for `Classic`, `"module"` for
 //!   `Module`.
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Does not choose the kind for a worker; `Detect` chooses from the file name
-//!   and `Configuration::Stage::Worker::Struct`.
+//!   and `Configuration::Stage::Worker::StageWorker`.
 //! - `As_str` is the only serialisation; no parser is provided here.
 
 pub mod As_str;

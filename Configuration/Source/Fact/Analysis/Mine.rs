@@ -4,7 +4,7 @@
 //!
 //! - `Hit`: one motif occurrence in one module: `Motif` (callee name) and
 //!   `Line`.
-//! - `From(<Text>, &Program) -> Vec<Hit::Struct>`: every call expression whose
+//! - `From(<Text>, &Program) -> Vec<Hit::MineHitRow>`: every call expression whose
 //!   callee is an identifier or member property, whose name is not noise and
 //!   whose first argument is a string literal or object expression, with its
 //!   line.

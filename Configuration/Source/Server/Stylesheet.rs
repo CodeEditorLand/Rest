@@ -6,7 +6,7 @@
 //!   `<Target>/workbench.css` (a sibling of the compiled tree, never inside it,
 //!   so the browser unit-test renderer's `**/*.css` preload does not load the
 //!   generated bundle beside the individual module stylesheets).
-//! - `Fn(&Layout::Struct) -> anyhow::Result<usize>`: collects every `.css` file
+//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<usize>`: collects every `.css` file
 //!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
 //!   itself, a stale in-tree copy at the legacy path
 //!   `<Target>/<Out>/vs/code/browser/workbench/workbench.css` (removed so an

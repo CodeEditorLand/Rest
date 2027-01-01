@@ -6,9 +6,9 @@
 //!   boundary.
 //! - `Ordinary::Fn() -> Vec<&'static str>`: the operations Rest realises that
 //!   are not security interventions.
-//! - `Review::Fn(Operation: &str) -> Decision::Enum`: classifies one operation
+//! - `Review::Fn(Operation: &str) -> Decision::PolicyDecisionEnum`: classifies one operation
 //!   as `Allow`, `Refuse` or `Unknown`.
-//! - `Permit::Fn(Operation: &str, Grants: &[Grant::Struct]) -> Decision::Enum`:
+//! - `Permit::Fn(Operation: &str, Grants: &[Grant::PolicyGrant]) -> Decision::PolicyDecisionEnum`:
 //!   allows an ordinary operation; for a sensitive one requires a grant whose
 //!   `Operation` matches and whose `Target` and `Scope` are non-empty after
 //!   trimming; treats `Unknown` as `Refuse`.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Hit::Struct>`: every call expression whose
+//! - `Fn(<Text>, &Program) -> Vec<Hit::MineHitRow>`: every call expression whose
 //!   callee is an identifier or member property, whose name is not noise and
 //!   whose first argument is a string literal or object expression, with its
 //!   line.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one extension as the manifest records it - `ID`, `Path`,
+//! - `ManifestFound`: one extension as the manifest records it - `ID`, `Path`,
 //!   `Normalized` and `Builtin`.
 //!
 //! ## Limits

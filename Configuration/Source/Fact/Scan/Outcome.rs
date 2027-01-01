@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: every derived record family plus `Matched`, `Scanned` and
+//! - `ScanOutcomeRow`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
 //! - `MUST` keep each family's rows in the order the per-file collectors
 //!   produced them (mechanism: ordered `Vec` fold in `Merge::Fn`).

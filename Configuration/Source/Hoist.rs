@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Text>) -> Result<Outcome::Enum, Vec<String>>`: moves the module's
+//! - `Fn::Fn(<Text>) -> Result<Outcome::HoistOutcomeEnum, Vec<String>>`: moves the module's
 //!   top-level function declarations to the front, in their original order, and
 //!   prepends `Marker::Const`.
-//! - `Outcome::Enum::Hoisted(<Text>)`: the rewritten module; `AlreadyPresent`
+//! - `Outcome::HoistOutcomeEnum::Hoisted(<Text>)`: the rewritten module; `AlreadyPresent`
 //!   when `Marker::Const` is already in `<Text>`; `Absent` when there is no
 //!   top-level function declaration.
 //! - `MUST` preserve every declaration's bytes exactly (mechanism: `Patch`

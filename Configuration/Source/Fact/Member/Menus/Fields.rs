@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one menu item's `Command`, `Group` and `When` read from an
+//! - `MenusFieldsRow`: one menu item's `Command`, `Group` and `When` read from an
 //!   object that carries them directly.
 //!
 //! ## Limits

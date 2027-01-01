@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, its line index and the motifs collected so
+//! - `MineCollectorRow`: the full source text, its line index and the motifs collected so
 //!   far.
 //!
 //! ## Limits

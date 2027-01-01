@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Bundle: &Bundle::Struct) -> serde_json::Value`: renders one language
+//! - `Fn(Bundle: &Bundle::NLSBundleRow) -> serde_json::Value`: renders one language
 //!   bundle as a single object mapping each entry's key to `{ "value": ...,
 //!   "comment": ... }`.
 //! - `MUST` omit `comment` when the entry's `Comment` is `None` (mechanism:
 //!   `match` on `Comment`).
-//! - Refuses an entry without a value: `Entry::Struct::Value` is a `String`
+//! - Refuses an entry without a value: `Entry::NLSEntryRow::Value` is a `String`
 //!   (mechanism: type).
 //!
 //! ## Limits

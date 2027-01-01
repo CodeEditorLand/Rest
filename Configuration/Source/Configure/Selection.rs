@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one selected configuration property (`Subject`, `Property`) and
+//! - `ConfigureSelection`: one selected configuration property (`Subject`, `Property`) and
 //!   the module path that registers it (`Module`); `Property` and `Module` are
 //!   owned text so a store resolver can build them.
 //!

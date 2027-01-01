@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: how a family matches - `Path` (path glob), `Entry` (file name) or
+//! - `ExcludeKindEnum`: how a family matches - `Path` (path glob), `Entry` (file name) or
 //!   `Content` (text in the module).
 //!
 //! ## Limits

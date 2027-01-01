@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<GitRoot>, <Path>, <Rev>, <Date>) -> Result<Receipt::Struct, String>`:
+//! - `Fn(<GitRoot>, <Path>, <Rev>, <Date>) -> Result<Receipt::ContractReceipt, String>`:
 //!   reads the blob at `<Rev>` (`Blob::Fn`) and replays its text
 //!   (`ReplayText::Fn`).
 //! - Refuses a failed blob read with the git error (mechanism: `Result`/`?`).

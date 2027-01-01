@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one replacement of a boolean default - `Start`, `End` and the
+//! - `EditContextEdit`: one replacement of a boolean default - `Start`, `End` and the
 //!   `Expected` text.
 //!
 //! ## Limits

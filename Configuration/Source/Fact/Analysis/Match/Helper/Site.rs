@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one same-file call site of a helper function: its line and each
+//! - `HelperSite`: one same-file call site of a helper function: its line and each
 //!   argument resolved to a string key.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one `kind|id` key with its newest (`First_Rev`/`First_Date`) and
+//! - `ContractTimelineRow`: one `kind|id` key with its newest (`First_Rev`/`First_Date`) and
 //!   oldest (`Last_Rev`/`Last_Date`) carrying revision and date.
 //! - `MUST` keep `Kind` as the prefix before the first `|` of the key
 //!   (mechanism: `Timeline::Fn`).

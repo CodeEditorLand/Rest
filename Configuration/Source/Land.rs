@@ -4,7 +4,7 @@
 //!
 //! - `Fn() -> anyhow::Result<()>`: walks Land's own `Element/` tree, compiles
 //!   it into `Element/Rest/Target/Land` with
-//!   `Configuration::Request::Profile::Struct` options and applies the store's
+//!   `Configuration::Request::Profile::RequestProfile` options and applies the store's
 //!   `Freeze` defines to the emitted JavaScript.
 //! - `MUST` use `Layout::Land` for the paths and `Flag!("SourceMaps")` for the
 //!   source-map gate (mechanism: single call each).

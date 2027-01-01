@@ -12,7 +12,7 @@
 //!   source-group shard when the cache is enabled and the directory is
 //!   non-empty (per-shard writer when available, else that shard's read-only
 //!   advisory session); disabled or empty is `Ok(None)` and creates nothing.
-//! - `Read::Fn(<Session>, <Relative>, <Key>) -> Option<Record::Struct>`: reads
+//! - `Read::Fn(<Session>, <Relative>, <Key>) -> Option<Record::CacheRecordRow>`: reads
 //!   and decodes one record from the shard selected by `Relative`; a missing,
 //!   corrupt, foreign or undecodable record is `None`.
 //! - `Write::Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the
@@ -35,7 +35,7 @@
 //!   `fact-cache/<shard>`; reclaimable-bytes, free-page ratio and
 //!   write-amplification thresholds with no-op suppression); returns how many
 //!   shards made progress; disabled, empty or absent shards are skipped.
-//! - `Report::Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::Struct>`:
+//! - `Report::Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`:
 //!   the last scheduler verdict for one shard database path (why it was or was
 //!   not compacted); `All` returns every recorded shard verdict.
 //! - `Remove::Fn(<Session>, <Relative>, <Key>) -> Result<bool, String>`:

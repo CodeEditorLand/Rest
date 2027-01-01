@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Paths: &Layout::Struct, Out: &str) -> anyhow::Result<Vec<(String,
+//! - `Fn(Paths: &Layout::RestLayoutRow, Out: &str) -> anyhow::Result<Vec<(String,
 //!   String)>>`: reads `Paths.Dependency/package.json`, scans every `.js` file
 //!   under `<Out>/vs` via `Server::File::Fn`, and returns each referenced bare
 //!   package with its declared version range or an empty string when

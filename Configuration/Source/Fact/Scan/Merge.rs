@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Parts>, <Kinds>) -> Outcome::Struct`: folds per-file results into the
+//! - `Fn(<Parts>, <Kinds>) -> Outcome::ScanOutcomeRow`: folds per-file results into the
 //!   pass outcome in walk order, concatenates each family, sums coverage, keys
 //!   each family (`Operational::Reduce::By_Key::Fn`) and aggregates mined
 //!   motifs.

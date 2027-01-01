@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `main() -> ()`: registers Rest's reducer ids, brings up the shared
-//!   telemetry pipe for `Tier::Enum::Rest`, parses the verb surface with
-//!   `CLI::Parser::Root::Struct::parse` and dispatches through
+//!   telemetry pipe for `Tier::TelemetryTier::Rest`, parses the verb surface with
+//!   `CLI::Parser::Root::ParserRootRow::parse` and dispatches through
 //!   `CLI::Run::Fn::Fn` (which initializes the memory-aware global Rayon pool).
 //! - `MUST` print a dispatch error to standard error and exit with status 1
 //!   (mechanism: `match` + `process::exit`).

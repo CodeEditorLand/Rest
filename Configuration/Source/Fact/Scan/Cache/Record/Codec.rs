@@ -5,7 +5,7 @@
 //! - `Encode(<Data>) -> Result<Vec<u8>, String>` writes one explicit payload
 //!   tag byte (`0` contribution, `1` symbols, `2` per-file index entry, `3`
 //!   indexed-path manifest) followed by the postcard-encoded typed payload: the
-//!   collected `Partial::Struct` for a contribution, the `(Enums, Consts)` pair
+//!   collected `Partial::ScanPartial` for a contribution, the `(Enums, Consts)` pair
 //!   lists for symbols, the `Index::Entry` for a per-file index entry, or the
 //!   path list for the manifest. The tag byte is the initial element of the
 //!   one output `Vec` and `postcard::to_extend` appends the payload bytes

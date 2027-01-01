@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Patch::Outcome::Enum`: `Rewritten(String)` when a module was patched,
+//! - `Patch::Outcome::PatchOutcomeEnum`: `Rewritten(String)` when a module was patched,
 //!   `Unchanged` when it was already injected, unanchored or unparseable.
 //! - `Patch::Marker::Const`: the text marker the injection adds
 //!   (`CELExposeAccessor`), used to detect a module already patched.
@@ -11,17 +11,17 @@
 //!   `vs/workbench/browser/web.factory.js`,
 //!   `vs/workbench/electron-browser/desktop.main.js`); the
 //!   `vs/sessions/browser` copies are NOT owned.
-//! - `Patch::Fn::Fn(<Text>, <Path>) -> Patch::Outcome::Enum`: patches one of
+//! - `Patch::Fn::Fn(<Text>, <Path>) -> Patch::Outcome::PatchOutcomeEnum`: patches one of
 //!   the three workbench-creating modules by inserting the accessor import and
 //!   call after the anchor nodes. `web.main.js` and `desktop.main.js` import
 //!   and call `ExposeAccessor(instantiationService)`; `web.factory.js` imports
 //!   and calls `OnWorkbenchReady(workbench)`.
-//! - `Accessor::Files::Fn(<Root>, <Skip>) -> Accessor::Report::Struct`: writes
+//! - `Accessor::Files::Fn(<Root>, <Skip>) -> Accessor::Report::AccessorReportRow`: writes
 //!   the compiled `CELExposeAccessor` module
 //!   (`Rewrite::Shapes::Payload::Live::Accessor_Text::Fn`) to
 //!   `<Root>/vs/workbench/browser/CELExposeAccessor.js`, rewriting it when the
 //!   compiled text changed; `Skip` returns
-//!   `Accessor::Report::Struct::default()`.
+//!   `Accessor::Report::AccessorReportRow::default()`.
 //! - `MUST NOT` patch twice: a text containing `Patch::Marker::Const` is
 //!   `Unchanged` (mechanism: `Text.contains`).
 //! - `MUST NOT` guess an anchor: a module without the expected import or

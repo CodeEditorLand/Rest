@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: one localization key as it is written: a string literal (`Name`)
+//! - `ContractKeyEnum`: one localization key as it is written: a string literal (`Name`)
 //!   or an info object with an optional translator comment (`Info`).
 //!
 //! ## Limits

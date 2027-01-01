@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: collects the default argument of the named option registration -
+//! - `EditContextCollectorRow`: collects the default argument of the named option registration -
 //!   `Text`, `Property` and the `Found` edits.
 //!
 //! ## Limits

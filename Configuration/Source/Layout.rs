@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the five path facts a run rests on - `Dependency`, `Target`,
+//! - `RestLayoutRow`: the five path facts a run rests on - `Dependency`, `Target`,
 //!   `Source`, `Out`, `Extension`.
 //! - Declares `Default` (Rest's own product layout) and `Land` (the `land`
 //!   verb's layout); this file owns no layout value itself.
@@ -13,7 +13,7 @@
 //! - Does not derive or validate a path: the fields are the facts, not the
 //!   compositions, and every field is relative to the run's working directory.
 //!
-//! Schema index: `Layout` holds the `Struct` value and declares the `Default`
+//! Schema index: `Layout` holds the `RestLayoutRow` value and declares the `Default`
 //! and `Land` layouts.
 //!
 //! Because: a layout is one fact; a run that took the target tree from one

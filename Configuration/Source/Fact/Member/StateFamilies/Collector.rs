@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text and the state families collected so far.
+//! - `StateFamiliesCollectorRow`: the full source text and the state families collected so far.
 //!
 //! ## Limits
 //!

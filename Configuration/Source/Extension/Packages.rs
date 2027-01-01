@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> anyhow::Result<()>`: resolves the dependency
+//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<()>`: resolves the dependency
 //!   closure of the shipped built-ins from the store's `Extension` rows (or the
 //!   live `Extension::Catalog::Fn` derivation when the store is absent or
 //!   empty) and places it under `<Target>/<Extension>`: the hoisted packages in

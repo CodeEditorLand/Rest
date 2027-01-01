@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - Constructs `Partial::Struct` values directly; the scratch scan path is
+//! - Constructs `Partial::ScanPartial` values directly; the scratch scan path is
 //!   covered by the other FactScanCache modules.
 
 use LibraryRest::Fact::{

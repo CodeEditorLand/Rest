@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `{ Rev, Date, Blob, Digest, Scanned, Skipped, Services,
+//! - `ContractReceipt`: `{ Rev, Date, Blob, Digest, Scanned, Skipped, Services,
 //!   Channels, Commands, Schemas, IDs }`; `Digest` is the SHA-256 of the sorted
 //!   `kind|id` list.
 //! - `MUST` carry the blob digest and the id digest so two replays can be

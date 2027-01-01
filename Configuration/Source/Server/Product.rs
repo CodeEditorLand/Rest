@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the product policy one tree (or one live module) is transformed
+//! - `ServerProduct`: the product policy one tree (or one live module) is transformed
 //!   under - `Defines` (store fold rules for the active variant), `Drag`
 //!   (selectors extracted from the tree's CSS), `Disable` and `DisableUIFixes`
 //!   (the gates the caller read once), and the selections resolved from the
@@ -27,7 +27,7 @@
 //!   workbench-module candidates its compiled-tree guard proves unimported and
 //!   unreferenced; with the variable unset it returns nothing and prints
 //!   nothing, so `Disabled` is exactly the witness/store selection.
-//! - `Policy(&self) -> Apply::Policy::Struct<'_>`: the whole-tree policy
+//! - `Policy(&self) -> Apply::Policy::ApplyPolicy<'_>`: the whole-tree policy
 //!   `Apply::Configured::Fn` takes, carrying the resolved selections.
 //! - `Realize(&self, Module:&str, Text:&str) -> Realize::Outcome::Enum`: runs
 //!   `Realize::Fn::Fn` on one module with the same policy and resolved

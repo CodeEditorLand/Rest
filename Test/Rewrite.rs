@@ -10,7 +10,7 @@
 //!   rewritten output returns `AlreadyPresent`.
 //! - Refuses a construction whose last template chunk does not end in `/out/`
 //!   and a missing construction as `Absent`, and a parse error as `Err`
-//!   (mechanism: `Contract::Outcome::Enum`/`Result` assertions).
+//!   (mechanism: `Contract::Outcome::ContractOutcomeEnumType`/`Result` assertions).
 //! - `WorkerEntryBecomesAnAbsoluteURL`, `NonWorkerURLIsAbsent` and
 //!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Resource::Worker::Fn(<Text>,
 //!   <Module>)` rewrites a worker entry to `/Static/Application/<resolved>`,
@@ -30,7 +30,7 @@
 //!   joins, and returns `Absent` for an unowned module.
 //! - `ChainFollowsThePlacement` and `BaseURLFollowsThePlacement`:
 //!   `Resource::Icon::ChainFor::Fn` and `Resource::Loader::ReplacementFor::Fn`
-//!   follow the supplied `Contract::Placement::Struct`, and
+//!   follow the supplied `Contract::Placement::ContractPlacementRow`, and
 //!   `Contract::Witness::Fn()` equals `Resource::Icon::Chain::Fn()`.
 //! - `OutputFolderRejectionIsCaught` and its siblings:
 //!   `Rewrite::Resource::OutputFolder::Fn` appends `.catch(() => undefined)`

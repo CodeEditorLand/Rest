@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: owns only strings: the tree is walked file by file, and a
+//! - `VisitCollectorRow`: owns only strings: the tree is walked file by file, and a
 //!   registration in one file can only be resolved against declarations and
 //!   call sites in others.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the derived extension `Rows`, contribution `Surfaces`, `Scanned`
+//! - `CatalogOutcomeRow`: the derived extension `Rows`, contribution `Surfaces`, `Scanned`
 //!   directory count and `Skipped` manifest count.
 //!
 //! ## Limits

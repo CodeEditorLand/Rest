@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, the commands collected so far, the
+//! - `CommandsCollectorRow`: the full source text, the commands collected so far, the
 //!   file-local string constant table, the cross-file constant/enum table and
 //!   the action-class nesting depth.
 //!

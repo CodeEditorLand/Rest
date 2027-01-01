@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one module's localization keys and default messages: `ModuleID`
+//! - `ContractModuleRow`: one module's localization keys and default messages: `ModuleID`
 //!   (path relative to the walked root, `/` separators, script extension
 //!   removed), `Keys` and `Messages` in source order.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Product() -> crate::Flavor::Enum`: reads the `Product` environment gate
+//! - `Product() -> crate::Flavor::RestFlavor`: reads the `Product` environment gate
 //!   and parses it as a `Flavor`.
 //! - `Fn() -> anyhow::Result<()>`: recovers/clears staging, compiles the
 //!   dependency `src` tree into `out/`, then runs carry, transform, generate,
@@ -11,7 +11,7 @@
 //! - `MUST` refuse a failed compile before any placement (mechanism: `?` on
 //!   `Compiler::Lifecycle::Run::Fn::Fn`).
 //! - `MUST` write every phase to the staging root and touch the final target
-//!   only at the swap (mechanism: `Layout::Struct { Target: StagingRoot, .. }`
+//!   only at the swap (mechanism: `Layout::RestLayoutRow { Target: StagingRoot, .. }`
 //!   and `Staging::Swap::Fn`).
 //! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
 //! - The file-level passes write their one-file modules into the staged tree:

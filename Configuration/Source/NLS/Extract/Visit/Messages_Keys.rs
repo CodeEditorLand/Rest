@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the default messages collected so far, in source order.
+//! - `VisitMessages_Keys`: the default messages collected so far, in source order.
 //!
 //! ## Limits
 //!

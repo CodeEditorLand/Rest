@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one family with its `Identity`, `Kind` and `Patterns`.
+//! - `ExcludeExclusion`: one family with its `Identity`, `Kind` and `Patterns`.
 //!
 //! ## Limits
 //!

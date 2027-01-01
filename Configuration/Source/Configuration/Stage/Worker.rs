@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the worker options: `Enabled`, `OutputDir`,
+//! - `StageWorker`: the worker options: `Enabled`, `OutputDir`,
 //!   `InlineDependencies`, `Kind` and `BootstrapScripts`.
 //! - `Struct::default() -> Self`: `Enabled` is `false`, `OutputDir` is
 //!   `out/workers`, `InlineDependencies` is `true`, `Kind` is `Module` and

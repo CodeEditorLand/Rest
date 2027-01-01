@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the source path, output path, name, kind, named dependencies and
+//! - `WorkerInfo`: the source path, output path, name, kind, named dependencies and
 //!   shared flag of one detected worker.
 //! - `Struct::Fn(<SourcePath>, <Kind>) -> Struct`: derives `Name` from the
 //!   source file stem, falls back to `"worker"`, and starts with `OutputPath ==

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<GitRoot>, <Path>) -> Result<Vec<Revision::Struct>, String>`: runs
+//! - `Fn(<GitRoot>, <Path>) -> Result<Vec<Revision::ContractRevision>, String>`: runs
 //!   `git log --format=%H|%aI -- <Path>` in `<GitRoot>`, newest first, and
 //!   parses each non-empty line as `(Rev, Date)`.
 //! - Refuses a failed `git log` with the command's stderr (mechanism:

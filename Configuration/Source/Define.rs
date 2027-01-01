@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Rule::Struct`: one fold rule (`Source`, `Export`, `Member`, `Object`,
+//! - `Rule::DefineRuleRow`: one fold rule (`Source`, `Export`, `Member`, `Object`,
 //!   `Global`, `Literal`); an empty selector field means the rule does not
 //!   apply to that form.
-//! - `Fn::Fn(<Text>, <Path>, &[Rule::Struct]) -> Result<Option<String>,
+//! - `Fn::Fn(<Text>, <Path>, &[Rule::DefineRuleRow]) -> Result<Option<String>,
 //!   Vec<String>>`: substitutes matching import, member and global reads with
 //!   their literals, then folds constant-tested branches and expressions;
 //!   `Ok(None)` when the rule list is empty or no rule owns the module.
-//! - `Rules::Fn(&Path, Option<&str>) -> Result<Vec<Rule::Struct>, String>`:
+//! - `Rules::Fn(&Path, Option<&str>) -> Result<Vec<Rule::DefineRuleRow>, String>`:
 //!   builds fold rules from the store's `Freeze` rows (`Platform`, `Define`,
 //!   `Product`, `Folder`), scoped to one variant when given, normalised to the
 //!   import tail and sorted/deduplicated.
@@ -20,7 +20,7 @@
 //!   local of the same spelling stays as written.
 //! - `MUST` remove an import only when every specifier matched a rule and no
 //!   bound name is used where a literal cannot stand (export specifier or
-//!   assignment target) (mechanism: `Rewriting::Replacer::Struct.Unhandled`).
+//!   assignment target) (mechanism: `Rewriting::Replacer::RewritingReplacer.Unhandled`).
 //! - Refuses parse, semantic or patch failures as `Err` diagnostics, never a
 //!   half edit (mechanism: `Result`).
 //!

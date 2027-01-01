@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one motif occurrence in one module: `Motif` (callee name) and
+//! - `MineHitRow`: one motif occurrence in one module: `Motif` (callee name) and
 //!   `Line` (1-based line of the call).
 //! - `MUST` carry the line of the call itself (mechanism: `Line`).
 //!

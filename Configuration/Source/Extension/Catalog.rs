@@ -4,13 +4,13 @@
 //!
 //! - `Outcome`: the derived extension `Rows`, contribution `Surfaces`,
 //!   `Scanned` directory count and `Skipped` manifest count.
-//! - `Fn(&Layout::Struct) -> Outcome`: scans `extensions/*/package.json` under
+//! - `Fn(&Layout::RestLayoutRow) -> Outcome`: scans `extensions/*/package.json` under
 //!   the pinned dependency root and produces one extension row per manifest
 //!   plus its contribution surfaces; returns an empty `Outcome` when the root
 //!   cannot be read.
 //! - `Write(&Path, &Outcome) -> Result<usize, String>`: writes the rows into
 //!   the store's `extensions` projection with the scanned and skipped counts.
-//! - `Shared(&Layout::Struct) -> Vec<(String, String)>`: reads the pinned
+//! - `Shared(&Layout::RestLayoutRow) -> Vec<(String, String)>`: reads the pinned
 //!   `package.json` `npm:` aliases as `(package, placed name)`, keeping only
 //!   the leaf of an alias chain, sorted.
 //! - `Dependency_Names(&[Store::Interface::Extension::Type], &[String]) ->

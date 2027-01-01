@@ -1,6 +1,6 @@
-//! # Realize::State: apply one Rewrite::Contract::Outcome::Enum to the compose state
+//! # Realize::State: apply one Rewrite::Contract::Outcome::RealizeOutcomeEnum to the compose state
 
-/// Apply one `Rewrite::Contract::Outcome::Enum` to the compose state.
+/// Apply one `Rewrite::Contract::Outcome::RealizeOutcomeEnum` to the compose state.
 ///
 /// `Absent` is the refusal text for a missing anchor, or `None` when the
 /// caller treats absence as a silent no-op (the worker URL rewrite).

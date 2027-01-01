@@ -1,4 +1,4 @@
-/// `ModuleFormat::Enum::Parse` maps the pinned spellings and `As_str` renders
+/// `ModuleFormat::ConfigurationModuleFormat::Parse` maps the pinned spellings and `As_str` renders
 /// `EsModule` as `"esmodule"`.
 #[test]
 pub fn Fn() {

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Index::Struct, <Relative>, <Offset>) -> String`: the `<Relative>`
+//! - `Fn(&Index::ExtractIndexRow, <Relative>, <Offset>) -> String`: the `<Relative>`
 //!   path and the 1-based line of `<Offset>` joined by `:`.
 //! - Refuses nothing: an offset past the text length answers its last line
-//!   (mechanism: `Index::Struct::Line`).
+//!   (mechanism: `Index::ExtractIndexRow::Line`).
 //!
 //! ## Limits
 //!

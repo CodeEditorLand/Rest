@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::Struct>`: derives every
+//! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every
 //!   fact from one walk with the given declared kinds plus any promoted from
 //!   the store, using the cache settings resolved from the environment (the
 //!   per-file cache is on by default; a false `LAND_FACT_CACHE` disables it,

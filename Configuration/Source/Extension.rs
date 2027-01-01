@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: scans the built-in extension root and
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: scans the built-in extension root and
 //!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
@@ -12,7 +12,7 @@
 //! - `Roots(&Path, <Entry>) -> Option<(PathBuf, PathBuf)>`: maps an `out/...`
 //!   or `<Prefix>/out/...` entry to its `src/` and `out/` roots; any other
 //!   entry (such as a `dist/` bundle) answers `None`.
-//! - `Compile(&Layout::Struct) -> Result<()>`: compiles every built-in
+//! - `Compile(&Layout::RestLayoutRow) -> Result<()>`: compiles every built-in
 //!   extension whose manifest declares a per-file `out/` `main` or `browser`
 //!   entry from its `src/` tree, counting already-built, missing and bundled
 //!   extensions.
@@ -24,7 +24,7 @@
 //!   preview scripts the shipped built-ins declare from their TypeScript
 //!   sources (`renderer-out/`, `notebook-out/`, `media/index.js`) and stages
 //!   the simple-browser codicon assets beside its script.
-//! - `Builtin(&Layout::Struct) -> Result<()>`: stages the marketplace built-ins
+//! - `Builtin(&Layout::RestLayoutRow) -> Result<()>`: stages the marketplace built-ins
 //!   `product.json` pins (`builtInExtensions`) into the extensions root from a
 //!   SHA-256-verified cache archive or the configured gallery, before the
 //!   manifest scan runs.

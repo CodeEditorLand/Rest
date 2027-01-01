@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the source text, the bundle and the replaced call spans
+//! - `RewriteCollectorRow`: the source text, the bundle and the replaced call spans
 //!   collected so far.
 //!
 //! ## Limits

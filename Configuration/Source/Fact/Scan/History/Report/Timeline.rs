@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Receipt::Struct]) -> Vec<TimelineRow::Struct>`: per `kind|id` key,
+//! - `Fn(&[Receipt::ContractReceipt]) -> Vec<TimelineRow::ContractTimelineRow>`: per `kind|id` key,
 //!   the newest (`First_Rev`/`First_Date`) and oldest (`Last_Rev`/`Last_Date`)
 //!   revision that carried it, ordered oldest-first by date.
 //! - `MUST` sort the receipts by `Date` before folding (mechanism: `sort_by`).

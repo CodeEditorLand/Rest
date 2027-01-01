@@ -24,7 +24,7 @@
 //!   composed as `quote!` tokens over `Hosted::Code::{Literal,Pool}` pools and
 //!   columns and rendered through `Hosted::Code::Try_Pretty`; the provenance
 //!   line comes from `Hosted::Provenance::Line`, never manual string emission.
-//! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
+//! - `Rows(&Model) -> Vec<Store::Derived::Row::DerivedRowType>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
 //!   `Description`, `Owner`, `Enum`, `Source`, `Symbol`, `Module`, `Line`;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Outcome`: scans `extensions/*/package.json` under
+//! - `Fn(&Layout::RestLayoutRow) -> Outcome`: scans `extensions/*/package.json` under
 //!   the pinned dependency root and produces one extension row per manifest
 //!   plus its contribution surfaces; a row's dependencies also include those
 //!   declared by a nested `<extension>/server/package.json` when present.

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Hosted::FactScan::Record::Struct<Data>` - the shared envelope
+//! - `CacheRecordRow`: `Hosted::FactScan::Record::CacheRecordRow<Data>` - the shared envelope
 //!   (`Schema`, `Key`, `Version`, `Relative`, `Content_SHA256`, `Kinds_SHA256`,
 //!   `Enums_SHA256`, `Data`).
 //! - `Codec`: the compact binary payload codec for `Data` (postcard with an
 //!   explicit payload tag byte; no JSON intermediate).
-//! - `Data`: `Contribution(Partial::Struct)` for one file's collected rows,
+//! - `Data`: `Contribution(Partial::ScanPartial)` for one file's collected rows,
 //!   `Symbols { Enums, Consts }` for one file's enum/const pairs,
 //!   `Index(Index::Entry)` for one file's path-keyed scan index entry, or
 //!   `Index_Manifest(Vec<String>)` for the sorted indexed-path manifest.

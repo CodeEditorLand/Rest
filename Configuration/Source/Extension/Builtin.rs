@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::Struct) -> Result<()>`: reads `builtInExtensions` from the
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: reads `builtInExtensions` from the
 //!   pinned upstream `product.json`, resolves each pin from a verified local
 //!   cache archive or the configured gallery, verifies the archive SHA-256
 //!   against the pin, extracts `extension/**` into the staged extensions root

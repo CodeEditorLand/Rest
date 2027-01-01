@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the external `<Out>.cursor` JSON document `{ Blob, Date, Rev }`
+//! - `ContractCursor`: the external `<Out>.cursor` JSON document `{ Blob, Date, Rev }`
 //!   naming the last replayed revision's blob SHA-256, author date and commit
 //!   hash; `Run::Fn` reads it to resume after `Rev` and rewrites it after every
 //!   receipt line.

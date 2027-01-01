@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: finds the `default` literal inside the property whose id matches
+//! - `TerminalFinderRow`: finds the `default` literal inside the property whose id matches
 //!   - `Property`, `From`, `Inside` and `Hit`.
 //!
 //! ## Limits

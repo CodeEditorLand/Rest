@@ -2,25 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Subject::Enum`: what a selection is about: `Capability(<ID>)` or
+//! - `Subject::DisableSubjectEnum`: what a selection is about: `Capability(<ID>)` or
 //!   `Contribution(<ID>)`; the name is owned text so a store resolver can build
 //!   it.
-//! - `Selection::Struct`: one selected `Subject::Enum` and the owned `Module`
+//! - `Selection::DisableSelectionRow`: one selected `Subject::DisableSubjectEnum` and the owned `Module`
 //!   path that realises it.
 //! - `Marker::Const`: the text every disabled module contains.
 //! - `Body::Const`: the inert module body that replaces a disabled module.
-//! - `Witness::Fn() -> Vec<Selection::Struct>`: the declared disable-policy
+//! - `Witness::Fn() -> Vec<Selection::DisableSelectionRow>`: the declared disable-policy
 //!   witness rows (the retained issue contributions and the Electron-only
 //!   process explorer), kept as a differential witness rather than production
 //!   policy.
-//! - `Fn::Fn(&[Selection::Struct], <Module>, <Text>) -> Outcome::Enum`:
+//! - `Fn::Fn(&[Selection::DisableSelectionRow], <Module>, <Text>) -> Outcome::DisableOutcomeEnum`:
 //!   disables `<Module>` when a selection names it, and answers `NotOwned`
 //!   otherwise.
-//! - `Retained::Fn(&Selection::Struct) -> bool`: withholds a selection whose
+//! - `Retained::Fn(&Selection::DisableSelectionRow) -> bool`: withholds a selection whose
 //!   module still registers services that outside consumers inject (the
 //!   `DisabledImpact` rule); `Server::Product::Resolve` filters both the
 //!   witness and store `Disable` rows through it.
-//! - `Liveness::Fn(Out, Existing) -> Vec<Selection::Struct>`: the opt-in
+//! - `Liveness::Fn(Out, Existing) -> Vec<Selection::DisableSelectionRow>`: the opt-in
 //!   (`LAND_CONTRIBUTION_DCE`) build-time DCE pass. It reads the generated
 //!   `Configuration/Generated/ContributionLiveness.rs` table emitted by
 //!   `Maintain ContributionGraph Emit`, keeps every row that is not proven
@@ -39,7 +39,7 @@
 //!   selected here.
 //! - `Witness::Fn` is a differential witness, not the production selection
 //!   input.
-//! - `Subject::Enum` and `Module` are owned `String`s so a resolver can build
+//! - `Subject::DisableSubjectEnum` and `Module` are owned `String`s so a resolver can build
 //!   them; a `Disable` Freeze row resolves these selections from the store
 //!   through `Server::Product::Disable_Row::Fn` (`Target` is the module and
 //!   `Key`/`Value` carry the subject name and kind).

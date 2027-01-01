@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full source text, the events collected so far, the open
+//! - `EventsCollectorRow`: the full source text, the events collected so far, the open
 //!   service and the member nesting depth.
 //!
 //! ## Limits

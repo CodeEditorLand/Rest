@@ -19,7 +19,7 @@
 //!   returns the model with an empty `API`.
 //! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VSCodeDts>) ->
 //!   Result<Model, String>`: returns the model including `API`.
-//! - `Parse::API(<VSCodeDts>) -> Result<Vec<API::Struct>, String>`: returns the
+//! - `Parse::API(<VSCodeDts>) -> Result<Vec<API::SchemaAPI>, String>`: returns the
 //!   exported namespace functions sorted by `(Namespace, Name)` with overloads
 //!   in source order.
 //! - `Parse::Types(<VSCodeDts>) -> Result<Types, String>`: returns the
