@@ -657,7 +657,7 @@ Check(
 		}
 		assert.ok(
 			SyncRust.includes("\"userDataSync:manualSync/\""),
-			"manualSync/* is routed through ManualSync::Route::Fn",
+			"manualSync/* is routed through ManualSync::Dispatch::Fn",
 		);
 	},
 );
