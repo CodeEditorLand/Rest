@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Compiler(&self) -> Compiler::Struct`: the compiler options a bundled file
+//! - `Compiler(&self) -> Compiler::RequestCompilerRow`: the compiler options a bundled file
 //!   is compiled under, with `Module` and `ModuleFormat` derived from `Format`.
 //! - `MUST` fix `Comments: false`, `EmitDecoratorsMetadata: true`,
 //!   `ExperimentalDecorators: true` and `UseDefineForClassFields: false`

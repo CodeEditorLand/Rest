@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Build(&self, &Configuration::Stage::Bundle::Struct) ->
-//!   anyhow::Result<Outcome::Struct>`: maps the bundle configuration (entries,
+//!   anyhow::Result<Outcome::BundleOutcomeRow>`: maps the bundle configuration (entries,
 //!   output directory, file pattern, format, platform, minification, tree
 //!   shaking, source maps, target, externals, aliases, defines, banner,
 //!   keep-names and chunk splitting) to `Bundler::Options::Struct`, runs

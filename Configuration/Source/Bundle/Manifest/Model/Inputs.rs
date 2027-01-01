@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the input identities recorded by the manifest - source digest,
+//! - `ModelInputs`: the input identities recorded by the manifest - source digest,
 //!   cache key and logical entry.
 //!
 //! ## Limits

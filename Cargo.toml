@@ -94,6 +94,7 @@ globset = { workspace = true }
 notify = { workspace = true }
 pem = { workspace = true }
 postcard = { workspace = true }
+quote = { workspace = true }
 rayon = { workspace = true }
 rcgen = { workspace = true }
 regex = { workspace = true }

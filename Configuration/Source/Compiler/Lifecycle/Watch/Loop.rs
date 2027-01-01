@@ -11,14 +11,14 @@
 //!   shared skip predicate and generation-checked ticks, and
 //!   `Hosted::Debounce::Timer` for the tick timer; this module owns no second
 //!   queue, slot, channel or timer.
-//! - `MUST` keep listening after a compile error: `Failure::Enum::Diagnostic`
+//! - `MUST` keep listening after a compile error: `Failure::RunFailure::Diagnostic`
 //!   is logged per diagnostic and the loop continues (mechanism: `match`).
 //! - `MUST` end when the shared session is disposed (`Is_Closed`/`Tick`
 //!   returning `Closed`), returning `Ok(())`; `Scope::Dispose` wakes the loop.
 //! - `MUST` drain every ready event in the session's ascending path order
 //!   before re-arming, and re-arm from `Session::Arm_After` after every
 //!   accepted tick or wake so pending paths are never left without a timer.
-//! - Refuses a build that cannot run: `Failure::Enum::Pipeline` is logged once
+//! - Refuses a build that cannot run: `Failure::RunFailure::Pipeline` is logged once
 //!   and returned as `Err` (mechanism: `match`/`Result`).
 //!
 //! ## Limits
@@ -38,7 +38,7 @@
 /// # Errors
 ///
 /// Returns the pipeline cause when a rebuild fails with
-/// `Failure::Enum::Pipeline`; compile diagnostics are logged and do not end
+/// `Failure::RunFailure::Pipeline`; compile diagnostics are logged and do not end
 /// the loop.
 pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 	Scope:super::Scope::WatchScopeRow,

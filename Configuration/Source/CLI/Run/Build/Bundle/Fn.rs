@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
-//!   `Bundler::Options::Struct` and runs Rolldown; refuses an unknown format or
+//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown format or
 //!   platform, a malformed define, or a Rolldown failure (mechanism:
 //!   `anyhow::Result`).
 //!

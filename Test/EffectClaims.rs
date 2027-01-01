@@ -1,11 +1,14 @@
-//! # Test::EffectClaims: the Track/Effect claim table reflected from source
+//! # Test::EffectClaims: the Land effect-claim policy derivation, parity snapshot and negative controls
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` reflects
-//!   every domain's predicate into rows (a leaf directory's `Matches.rs` `Fn`
-//!   or a legacy flat module's `Matches`) and resolves exact claims against the
-//!   channel wire table.
+//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` delegates to
+//!   the canonical `Fact::Upstream::EffectClaimPolicy::Derive::Fn`: it derives
+//!   each domain's literal predicate forms and current `CreateEffect` literal
+//!   arms (including nested family constructors) and resolves exact claims
+//!   against the channel wire table. It never reads a previous
+//!   `Store::Upstream::EffectClaim` row or the generated
+//!   `Surface::Projection::EffectClaims` lookup.
 //! - `MUST` reflect leaf `<Domain>/Matches.rs` + `<Domain>/CreateEffect.rs`
 //!   domains by directory name, keep legacy flat `<Name>.rs` domains, skip
 //!   helper directories without `Matches.rs`, and not recurse into
@@ -26,24 +29,29 @@
 //!   `workspace` vs `workspaces`) from the channel wire vocabulary without a
 //!   hand alias table; unrelated prefixes and suffix mismatches stay `Known ==
 //!   false`.
-//! - `MUST` keep a delegated domain's claims (including `Grove`'s `Prefix`)
-//!   from the generated `Rows` table, prune every `Exact` row whose method is
-//!   absent from the current `CreateEffect` literal arms (including nested
-//!   family constructors), and pin the switched exact domains.
-//! - `MUST` append every current `CreateEffect` literal arm that is not already
-//!   an `Exact` claim as `Exact` through `Prune::Append`, so a warm store
-//!   (previous `Store::Upstream::EffectClaim` rows) gains newly added arms such
-//!   as the Webview custom-editor backup/outline/navigation arms while retired
-//!   exact claims are pruned and Prefix/Gate rows are kept.
-//! - `MUST` reflect the generated 413 claim rows, with 409 `Exact` rows and 46
-//!   `MainThread` rows (44 language-feature support arms plus
-//!   `cancelExtensionTestRun` and `startAISettingsSearch`).
+//! - `MUST` reflect the current Land policy rows (statically 423 rows: 419
+//!   `Exact` plus 4 pattern/Gate rows, with 46 `MainThread`-domain rows:
+//!   44 language-feature support arms plus `cancelExtensionTestRun` and
+//!   `startAISettingsSearch`); the parity target (for example 425 total,
+//!   421 Exact, 46 MainThread) is caller-supplied to
+//!   `Classify::Parity`/`Parity::Snapshot`, never hard-coded in the owner.
+//! - `MUST` publish the parity/provenance summary through
+//!   `Store::Upstream::EffectClaimSnapshot` with the committed upstream
+//!   `Version`/`Digest`, policy `SourceDigest`, row digest, counts and
+//!   classification findings; `Parity::Compare` reports missing, extra and
+//!   changed member findings and `Classify::Findings` reports unknown exact
+//!   claims.
+//! - `MUST` keep warm-store reflection pure: previous
+//!   `Store::Upstream::EffectClaim` rows are not read; new arms are reflected
+//!   from source and pattern claims come only from literal Matches predicate
+//!   forms.
 //!
 //! ## Limits
 //!
 //! - Reads the pinned Mountain domain directory and
 //!   `Common::Workbench::IPC::Channel` only; does not execute the generated
-//!   table.
+//!   table. Counts above are static evidence pending the authorized Rest fact
+//!   and test lanes.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -72,3 +80,6 @@ pub mod WarmStoreAppendsNewArmsAsExact;
 
 #[path = "EffectClaims/PrefixAliasesDeriveFromWires.rs"]
 pub mod PrefixAliasesDeriveFromWires;
+
+#[path = "EffectClaims/PolicySnapshotPublishesAndCompares.rs"]
+pub mod PolicySnapshotPublishesAndCompares;

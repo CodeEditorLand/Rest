@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one source for one destination (`From`, `To`, `Recursive`,
+//! - `ModelCandidateRow`: one source for one destination (`From`, `To`, `Recursive`,
 //!   `Force`, `Exclude`).
 //!
 //! ## Limits

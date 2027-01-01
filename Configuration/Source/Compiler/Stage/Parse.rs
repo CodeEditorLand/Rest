@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Compile(<Inputs>) -> Result<Generate::Struct, anyhow::Error>`: creates an
+//! - `Compile(<Inputs>) -> Result<Generate::StageGenerateRow, anyhow::Error>`: creates an
 //!   allocator, parses `Text` through the shared
 //!   `Syntactic::TypeScript::Parse::Fn::Fn` boundary with
 //!   `Classify::SourceType::Fn` (which delegates to the shared

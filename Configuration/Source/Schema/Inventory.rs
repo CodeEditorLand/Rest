@@ -4,8 +4,9 @@
 //!
 //! - `Dts`: counts top-level namespaces (including ambient declarations without
 //!   `export`), exported top-level declarations and namespace members of
-//!   `vscode.d.ts`, plus each namespace's exported member `(Namespace, Name)`
-//!   surface pair in source order.
+//!   `vscode.d.ts`, plus each namespace's exported member surface row
+//!   (`Namespace`, `Name`, declaration `Kind` and raw leading `Documentation`)
+//!   in source order.
 //! - `Dts` serializes with camelCase keys (`namespaces`, `declarations`,
 //!   `members`, `surface`) and deserializes back to the same inventory.
 //! - `Protocol`: counts exported `*Shape` interfaces, `$` methods, `$register*`

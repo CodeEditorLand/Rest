@@ -428,7 +428,7 @@ pub fn Families() -> &'static [Family] {
 		Family {
 			Name:"EffectClaim",
 
-			Sections:&["Upstream.EffectClaim"],
+			Sections:&["Upstream.EffectClaim", "Upstream.EffectClaimSnapshot"],
 
 			Outputs:&[],
 
@@ -436,6 +436,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:&[
 				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaims",
+				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaimPolicy",
 			],
 		},
 		Family {

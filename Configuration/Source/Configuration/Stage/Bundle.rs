@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the build mode, output directory and file pattern, source maps,
+//! - `StageBundleRow`: the build mode, output directory and file pattern, source maps,
 //!   minification, tree shaking, target, format, platform, declarations, watch,
 //!   externals, entries, chunk splitting, aliases, compile-time defines, banner
 //!   and name preservation.
 //! - `Struct::Requires(&self) -> bool`: whether the mode needs actual bundling;
 //!   forwards to `Bundle::Mode::Enum::Requires`.
-//! - `Struct::Compiler(&self) -> Compiler::Struct`: the compiler options a
+//! - `Struct::Compiler(&self) -> Compiler::RequestCompilerRow`: the compiler options a
 //!   bundled file is compiled under, with `Module` and `ModuleFormat` derived
 //!   from `Format`.
 //! - `MUST` treat `Entries` as the only entry list and `OutputFile` as the only

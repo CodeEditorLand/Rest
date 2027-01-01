@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::Diagnostic(Vec<Diagnostic::Struct>)`: files did not build; the run
+//! - `Enum::Diagnostic(Vec<Diagnostic::RunDiagnostic>)`: files did not build; the run
 //!   continued.
 //! - `Enum::Pipeline(anyhow::Error)`: the build could not run at all.
 //! - `Display` prints `{n} file(s) failed to build` or the pipeline cause.

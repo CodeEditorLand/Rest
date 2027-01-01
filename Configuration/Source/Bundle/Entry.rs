@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one bundle file (`Source`, `ModuleName`, `IsEntry`).
+//! - `BundleEntryRow`: one bundle file (`Source`, `ModuleName`, `IsEntry`).
 //! - `Struct::Fn(impl Into<String>) -> Self`: a dependency, with `IsEntry =
 //!   false`.
 //! - `Struct::Root(impl Into<String>) -> Self`: an entry point, with `IsEntry =

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Program) -> ModuleFormat::Enum`: returns `EsModule` when the
+//! - `Fn(&Program) -> ModuleFormat::ConfigurationModuleFormat`: returns `EsModule` when the
 //!   top-level statement list contains an import or export declaration,
 //!   otherwise `CommonJS`.
 //! - `MUST` decide from syntax only; `.js` names both systems.

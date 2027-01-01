@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the file declares it directly (`Declared`), only the declaration
+//! - `ModelOriginEnum`: the file declares it directly (`Declared`), only the declaration
 //!   states it (`Inherited`), or the product selected it (`Override`).
 //!
 //! ## Limits

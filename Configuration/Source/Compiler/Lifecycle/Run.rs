@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::Enum>`:
+//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::RunFailure>`:
 //!   walks the roots (`Walk`), compiles every file (`Driver`), prints the
 //!   summary (`Summary`) and returns the verdict.
 //! - `Fn(<Options>, <Parallel>) -> anyhow::Result<()>`: calls `Attempt` with a
 //!   stderr reporter and converts its failure to an `anyhow` error.
-//! - Refuses a build with no root: returns `Failure::Enum::Pipeline`
+//! - Refuses a build with no root: returns `Failure::RunFailure::Pipeline`
 //!   (mechanism: `Result`).
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
-//!   `Failure::Enum::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
+//!   `Failure::RunFailure::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
 //! - `MUST` report concurrent work in file order (mechanism: `Driver` sorts by
 //!   index).
 //! - Declares two category routers and re-exports each so `Run::<Child>` keeps

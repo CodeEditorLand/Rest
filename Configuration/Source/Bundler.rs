@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Options::Struct`: one bundle request - entries, output file or directory,
+//! - `Options::BundlerOptionsRow`: one bundle request - entries, output file or directory,
 //!   format, platform, minification, tree shaking, externals, source maps,
 //!   aliases, entry file names, defines, banner, keep-names and code splitting.
-//! - `Run::Fn(Options::Struct) -> Result<(), String>`: builds a
+//! - `Run::Fn(Options::BundlerOptionsRow) -> Result<(), String>`: builds a
 //!   `rolldown::Bundler` from the options and writes the bundle; an unchanged
 //!   bundle identity with a verified dependency closure and outputs is a cache
 //!   hit, a missing or altered output is restored from the verified archive,

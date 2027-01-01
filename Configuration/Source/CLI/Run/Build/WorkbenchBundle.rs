@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the parsed arguments of one bundle request - the request JSON
+//! - `BuildWorkbenchBundle`: the parsed arguments of one bundle request - the request JSON
 //!   path and the output directory.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: reads the request from `--Request`
 //!   (or `LAND_REST_BUNDLE_REQUEST`), resolves the output directory from

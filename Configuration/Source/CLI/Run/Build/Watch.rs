@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the parsed arguments of one `Watch` run - the single-root mode
+//! - `BuildWatch`: the parsed arguments of one `Watch` run - the single-root mode
 //!   (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
 //!   `UseDefineForClassFields`, `JSX`, `Minify`, `Mangle`, `StripComments`,
 //!   `Generated`) and the live workspace mode (`Live`, `Port`, `Variant`).

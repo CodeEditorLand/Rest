@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the bundler state (`Config`, `ModuleGraph`, `Processed`).
+//! - `BundleBuilder`: the bundler state (`Config`, `ModuleGraph`, `Processed`).
 //! - `Struct::Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a
 //!   builder with the given options.
-//! - `Struct::Add(&mut self, Entry::Struct)`: adds the entry's source when it
+//! - `Struct::Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source when it
 //!   is an entry point and not already listed.
-//! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates
+//! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: creates
 //!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
 //!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
 //! - `Struct::Graph(&self) -> &BBTreeMap<String, Vec<String>>`: the module

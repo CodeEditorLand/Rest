@@ -7,7 +7,7 @@
 //!   bounded pending paths), attaches a recursive `notify` watcher whose
 //!   callback maps each raw event through `Adapter::Events` and submits it to
 //!   the shared session, then runs `Loop::Fn` over that scope and
-//!   `Actual::Struct`.
+//!   `Actual::WatchActual`.
 //! - `MUST` fall back to `Poll::Fn` (the dependency-free polling helper) when
 //!   the native watcher cannot be created: it snapshots the TypeScript files
 //!   under `Root` and submits the same synthetic create/modify/remove events

@@ -6,7 +6,7 @@
 //!   to the module that owns it; `None` dispatches the declared default `Walk`
 //!   verb with `Verb::DefaultRoot`, `Verb::DefaultPattern`,
 //!   `Verb::DefaultExclude`, `Verb::DefaultOutput` and `Parallel` off.
-//! - `MUST` cover every `CLI::Parser::Verb::Enum` variant with a named arm
+//! - `MUST` cover every `CLI::Parser::Verb::ParserVerbEnum` variant with a named arm
 //!   (mechanism: exhaustive `match`).
 //! - `MUST` dispatch `Compile` and `Watch` through `Run::Options::Fn` so both
 //!   verbs honour the same compiler flags.

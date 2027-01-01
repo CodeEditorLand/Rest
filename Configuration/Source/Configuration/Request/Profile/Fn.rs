@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Root, SourceMaps, Minify, StripComments) -> Struct`: reads the pinned
 //!   tsconfig the tree carries (`Effective::Fn`), inherits its values
-//!   (`Compiler::Struct::From`, or `Compiler::Struct::default()` when none is
+//!   (`Compiler::RequestCompilerRow::From`, or `Compiler::RequestCompilerRow::default()` when none is
 //!   declared), and applies the explicit gates: `Config.SourceMap` to
 //!   `SourceMaps`, `Config.Minify` to `Minify`, and `Config.Comments` off when
 //!   `StripComments` is set.

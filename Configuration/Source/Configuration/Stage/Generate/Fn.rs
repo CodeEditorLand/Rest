@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Compiler::Struct) -> Self`: copies `Minify`, `SourceMap` and
+//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`, `SourceMap` and
 //!   `Comments` from the compiler options and leaves `SourceMapName` empty.
 //! - `MUST` copy the flags from the compiler options rather than fix them here
 //!   (mechanism: field assignment in `Fn`).

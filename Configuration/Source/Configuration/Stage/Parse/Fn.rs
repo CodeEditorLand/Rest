@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Compiler::Struct) -> Self`: copies `Target` and `JSX` (from
-//!   `Compiler::Struct::JSX`) from the compiler options and sets `Decorators`
+//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and `JSX` (from
+//!   `Compiler::RequestCompilerRow::JSX`) from the compiler options and sets `Decorators`
 //!   and `TypeScript` true.
 //! - `MUST` derive the options from the compiler options, never assemble them
 //!   by hand (mechanism: `Struct::Fn`).

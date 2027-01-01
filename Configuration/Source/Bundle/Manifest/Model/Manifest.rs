@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `land.rest.bundle.v1` document - build identity, the variant
+//! - `ModelManifest`: the `land.rest.bundle.v1` document - build identity, the variant
 //!   and entry, the declared files with their byte length and SHA-256, the
 //!   runtime roots, the input digests and the additive `assets` rows for
 //!   runtime assets copied from the compiled tree.

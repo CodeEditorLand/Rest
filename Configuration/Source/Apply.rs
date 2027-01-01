@@ -2,30 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(&Path, &[Substitute::Type::Substitution::Struct]) ->
-//!   Report::Struct`: applies every moved family under `Root` with `Bundled =
+//! - `Fn::Fn(&Path, &[Substitute::Type::Substitution::TypeSubstitution]) ->
+//!   Report::ApplyReportRow`: applies every moved family under `Root` with `Bundled =
 //!   false` and no product policy.
-//! - `Policy::Struct<'a>`: the product policy one run holds constant across
+//! - `Policy::ApplyPolicy<'a>`: the product policy one run holds constant across
 //!   every module (`Contracts`, `Bundled`, `Disable`, `Configure`, `Defines`,
 //!   `Sequential`, `Services`).
 //! - `Policy::New::Empty() -> Self`: the additive set only, no contracts.
-//! - `Configured::Fn(&Path, &Policy::Struct) -> Report::Struct`: walks `Root`,
+//! - `Configured::Fn(&Path, &Policy::ApplyPolicy) -> Report::ApplyReportRow`: walks `Root`,
 //!   selects source modules (`.js`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.jsx`),
 //!   realises each through `Realize::Fn::Fn` in parallel, and writes a module
 //!   only when its bytes differ.
 //! - `MUST` leave a module no contract owns (`NotOwned`) unwritten, and `MUST`
 //!   NOT rewrite a module whose materialised text equals its current bytes.
 //! - `MUST` record a selected contract that matched no module in
-//!   `Report::Struct.Refused` rather than reporting a quiet zero.
-//! - `Fold::Fn(&Path, &[Define::Rule::Struct]) -> Report::Struct`: applies the
+//!   `Report::ApplyReportRow.Refused` rather than reporting a quiet zero.
+//! - `Fold::Fn(&Path, &[Define::Rule::Struct]) -> Report::ApplyReportRow`: applies the
 //!   fold rules to every `.js` module under `Root`; returns an empty report
 //!   when `Defines` is empty.
-//! - `Defines::Fn(&Path) -> Report::Struct`: resolves the store's fold rules
+//! - `Defines::Fn(&Path) -> Report::ApplyReportRow`: resolves the store's fold rules
 //!   for the active variant and folds every module under `Root`.
 //! - Refuses a walk, read, write or define error, an ambiguous contract set,
 //!   and a contract that cannot materialise, with the reason in
-//!   `Report::Struct.Refused` (mechanism: `Realize::Outcome::Enum` match and
-//!   `Result` errors recorded as `Refusal::Struct`).
+//!   `Report::ApplyReportRow.Refused` (mechanism: `Realize::Outcome::Enum` match and
+//!   `Result` errors recorded as `Refusal::ApplyRefusal`).
 //!
 //! ## Limits
 //!

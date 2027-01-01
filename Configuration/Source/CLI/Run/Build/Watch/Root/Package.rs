@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one workspace package that declares a `prepublishOnly` script,
+//! - `RootPackageRow`: one workspace package that declares a `prepublishOnly` script,
 //!   carrying the `prepublishOnly` input globs read from `turbo.json`.
 //!
 //! ## Limits

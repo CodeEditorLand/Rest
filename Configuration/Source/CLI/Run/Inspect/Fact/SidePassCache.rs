@@ -162,7 +162,7 @@ impl Kind {
 		match self {
 			Kind::RouteShell => "1",
 			Kind::LifecyclePhase => "1",
-			Kind::EffectClaims => "1",
+			Kind::EffectClaims => "2",
 			Kind::TauriConfig => "1",
 			Kind::Contribution => "1",
 			Kind::ExtensionCatalog => "1",
@@ -296,15 +296,7 @@ impl Kind {
 			},
 
 			Kind::EffectClaims => {
-				Parts.push(Directory_Part(
-					Root,
-					"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
-				));
-
-				Parts.push(File_Part(
-					Root,
-					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-				));
+				return crate::Fact::Upstream::EffectClaimPolicy::Derive::Input_Digest(Root);
 			},
 
 			Kind::TauriConfig => {

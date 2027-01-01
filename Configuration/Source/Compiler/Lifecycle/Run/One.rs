@@ -12,7 +12,7 @@
 //!   its own root keeps its own name under `Output` (mechanism: empty-prefix
 //!   match).
 //! - Refuses a read failure reported as a compile failure: `Read` distinguishes
-//!   the two (mechanism: `Diagnostic::Struct` field).
+//!   the two (mechanism: `Diagnostic::RunDiagnostic` field).
 //!
 //! ## Limits
 //!

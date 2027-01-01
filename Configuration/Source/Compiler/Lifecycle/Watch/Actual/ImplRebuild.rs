@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Rebuild::Trait::Fn(&self, <Options>) -> Result<(), Failure::Enum>`: calls
+//! - `Rebuild::WatchRebuild::Fn(&self, <Options>) -> Result<(), Failure::RunFailure>`: calls
 //!   `Run::Attempt` with `Parallel: false` and a no-op reporter.
 //! - Refuses a swallowed compile error: per-file diagnostics come back in
-//!   `Failure::Enum::Diagnostic` (mechanism: `Result`).
+//!   `Failure::RunFailure::Diagnostic` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

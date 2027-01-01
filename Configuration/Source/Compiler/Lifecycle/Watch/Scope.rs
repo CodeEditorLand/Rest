@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the single watch scope shared between the event producer (the
+//! - `WatchScopeRow`: the single watch scope shared between the event producer (the
 //!   notify callback or the polling task) and `Loop`: one
 //!   `Hosted::Watch::Session` behind a poison-recovering mutex plus a
 //!   `tokio::sync::Notify` wake signal.

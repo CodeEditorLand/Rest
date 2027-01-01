@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the owner of a changed path - `VSCode(File)`, `Rewrite(File)`,
+//! - `PipelineKindEnum`: the owner of a changed path - `VSCode(File)`, `Rewrite(File)`,
 //!   `Rest(File)`, `Package(Name)` or `Rust`.
 //!
 //! ## Limits

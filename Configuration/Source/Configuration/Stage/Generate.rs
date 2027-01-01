@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what the OXC code generator is told: `Minify`, `SourceMap`,
+//! - `StageGenerateRowType`: what the OXC code generator is told: `Minify`, `SourceMap`,
 //!   `SourceMapName` and `Comments`.
-//! - `Struct::Fn(&Compiler::Struct) -> Self`: copies `Minify`, `SourceMap` and
+//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`, `SourceMap` and
 //!   `Comments` from the compiler options and leaves `SourceMapName` empty.
 //! - `MUST` copy the three flags from the compiler options rather than fix them
 //!   here (mechanism: field assignment in `Fn`).

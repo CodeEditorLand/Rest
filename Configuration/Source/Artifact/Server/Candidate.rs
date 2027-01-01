@@ -4,10 +4,10 @@
 //!
 //! - `Excluded::Fn() -> Vec<String>`: reads the `BuiltIn` family's patterns,
 //!   stripping a leading `/extensions/`.
-//! - `Mirror::Fn(&Layout::Struct, &str, bool, Vec<String>) -> Candidate`:
+//! - `Mirror::Fn(&Layout::RestLayoutRow, &str, bool, Vec<String>) -> Candidate`:
 //!   builds a placement whose destination mirrors its source under the target
 //!   tree, with `Force` fixed at true.
-//! - `Fn::Fn(&Layout::Struct) -> Vec<Candidate>`: the declared placements, in
+//! - `Fn::Fn(&Layout::RestLayoutRow) -> Vec<Candidate>`: the declared placements, in
 //!   order, with `serve.js` filtered out when the product does not serve (the
 //!   destination is compared with `/` separators).
 //! - `MUST` derive every destination from the one `Layout` and read the

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Configuration::Stage::Bundle::Struct) ->
-//!   anyhow::Result<Outcome::Struct>`: builds the configured bundle through
-//!   `Builder::Struct::Fn(Config).Build()`.
+//!   anyhow::Result<Outcome::BundleOutcomeRow>`: builds the configured bundle through
+//!   `Builder::BundleBuilder::Fn(Config).Build()`.
 //! - `MUST NOT` default to a Node build: the default mode is single-file
 //!   compilation, and Rolldown is `Mode::Enum::Rolldown`, selected by name.
 //! - Refuses a build error from the builder (mechanism: `anyhow::Result`).

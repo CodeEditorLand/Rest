@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fallback(&mut self) -> anyhow::Result<Outcome::Struct>`: builds through
+//! - `Fallback(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: builds through
 //!   the explicitly selected `Bundle::Rolldown` wrapper.
 //!
 //! ## Limits

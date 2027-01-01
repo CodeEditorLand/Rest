@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the runtime roots the manifest exposes - file root, worker base,
+//! - `ModelRuntime`: the runtime roots the manifest exposes - file root, worker base,
 //!   NLS script and product configuration.
 //!
 //! ## Limits

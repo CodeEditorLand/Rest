@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the typed options a build is compiled under: `Target`, `Module`,
+//! - `RequestCompilerRow`: the typed options a build is compiled under: `Target`, `Module`,
 //!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `JSX`, `Minify`, `ModuleFormat`, `SourceMap`
 //!   and `Comments`, plus `Generated` for a tracked generated tree whose
@@ -14,7 +14,7 @@
 //!   inherited `compilerOptions.jsx` option or the explicit `--JSX` flag.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
-//! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
+//! - Refuses a free-form module format: `ModuleFormat::ConfigurationModuleFormat` is the only
 //!   accepted type, and an unknown string parses to CommonJS (mechanism:
 //!   `match`).
 //!

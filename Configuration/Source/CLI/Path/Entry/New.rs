@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Options::Struct) -> Struct`: calls `Walk::Fn` once and copies
+//! - `Fn(&Options::PathOptionsRow) -> Struct`: calls `Walk::Fn` once and copies
 //!   `Parallel`, `Pattern`, `Output` and `Separator` from the options.
 //! - `MUST` own every path component (mechanism: `Vec<Vec<String>>`).
 //!

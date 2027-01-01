@@ -160,6 +160,18 @@ pub fn Fn() -> anyhow::Result<()> {
 			"facts committed: Target/Knowledge.redb (FactSnapshot/FactScan rows)"
 		);
 
+		// A whole-stage hit skips the fact body; refresh the effect-claim
+		// parity/provenance snapshot row from the committed facts so a missing
+		// or stale snapshot never survives a cached fact run.
+		Record::Plain::Fn(
+			"effect-claim-snapshot",
+			crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
+				std::path::Path::new(&Store),
+				&Land_Root,
+			)
+			.map(|_| 1usize),
+		);
+
 		return Ok(());
 	}
 
@@ -852,6 +864,18 @@ pub fn Fn() -> anyhow::Result<()> {
 	let Commit_Ms = Clock.Uptime().saturating_sub(Commit_Started).as_millis();
 
 	println!("publish\tpublish_ms={Publish_Ms} commit_ms={Commit_Ms}");
+
+	// The committed FactSnapshot now carries the fresh upstream Version/Digest;
+	// record the effect-claim parity/provenance row over the committed claim,
+	// protocol/API and channel facts.
+	Record::Plain::Fn(
+		"effect-claim-snapshot",
+		crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
+			std::path::Path::new(&Store),
+			&Land_Root,
+		)
+		.map(|_| 1usize),
+	);
 
 	let Stage_Recorded =
 		crate::CLI::Run::Inspect::Fact::Stage::Record(&Land_Root);

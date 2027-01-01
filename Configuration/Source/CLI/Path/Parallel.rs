@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entry: Entry::Struct) -> Result<(), String>`: matches entries whose
+//! - `Fn(Entry: Entry::PathEntryRow) -> Result<(), String>`: matches entries whose
 //!   joined path ends with `Pattern` when it is a plain suffix, or against the
 //!   glob it spells when it carries glob metacharacters (`*`, `?`, `[`, `{`),
 //!   builds each matched file concurrently with at most `Workers` in flight,

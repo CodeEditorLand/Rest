@@ -1533,12 +1533,6 @@ pub fn Derive(
 	Ok(Model)
 }
 
-fn Escape(Text:&str) -> String {
-	Text.replace('\\', "\\\\")
-		.replace('\t', "\\t")
-		.replace('\n', "\\n")
-		.replace('\r', "\\r")
-}
 
 fn Join_Indices(Items:&[usize]) -> String {
 	Items.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
@@ -1555,25 +1549,25 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"command\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}\\t{}",
-			Escape(&Row.ID),
-			Escape(&Row.Side),
-			Escape(&Row.Derivation),
-			Escape(&Row.Derivations.join(",")),
-			Escape(&Row.Handler_Key),
-			Escape(&Row.Arguments),
+			Hosted::Escape::Record::Fn(&Row.ID),
+			Hosted::Escape::Record::Fn(&Row.Side),
+			Hosted::Escape::Record::Fn(&Row.Derivation),
+			Hosted::Escape::Record::Fn(&Row.Derivations.join(",")),
+			Hosted::Escape::Record::Fn(&Row.Handler_Key),
+			Hosted::Escape::Record::Fn(&Row.Arguments),
 			Row.Routed,
-			Escape(&Row.Owner),
-			Escape(&Row.Capability),
-			Escape(&Row.State),
-			Escape(&Row.Dispatch),
-			Escape(&Row.Reply),
-			Escape(&Row.Source),
-			Escape(&Row.Reason),
-			Escape(&Row.Route_Owner),
-			Escape(&Row.Source_Owner),
-			Escape(&Row.Modules.join(",")),
-			Escape(&Row.Manifest_Owners.join(",")),
-			Escape(&Row.Enablement.join(",")),
+			Hosted::Escape::Record::Fn(&Row.Owner),
+			Hosted::Escape::Record::Fn(&Row.Capability),
+			Hosted::Escape::Record::Fn(&Row.State),
+			Hosted::Escape::Record::Fn(&Row.Dispatch),
+			Hosted::Escape::Record::Fn(&Row.Reply),
+			Hosted::Escape::Record::Fn(&Row.Source),
+			Hosted::Escape::Record::Fn(&Row.Reason),
+			Hosted::Escape::Record::Fn(&Row.Route_Owner),
+			Hosted::Escape::Record::Fn(&Row.Source_Owner),
+			Hosted::Escape::Record::Fn(&Row.Modules.join(",")),
+			Hosted::Escape::Record::Fn(&Row.Manifest_Owners.join(",")),
+			Hosted::Escape::Record::Fn(&Row.Enablement.join(",")),
 			Join_Indices(&Row.Menus),
 			Join_Indices(&Row.Keybindings),
 			Join_Indices(&Row.Views),
@@ -1587,12 +1581,12 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"menu\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-			Escape(&Row.Menu),
-			Escape(&Row.Command),
-			Escape(&Row.Group),
-			Escape(&Row.When),
-			Escape(&Row.Owner),
-			Escape(&Row.Module),
+			Hosted::Escape::Record::Fn(&Row.Menu),
+			Hosted::Escape::Record::Fn(&Row.Command),
+			Hosted::Escape::Record::Fn(&Row.Group),
+			Hosted::Escape::Record::Fn(&Row.When),
+			Hosted::Escape::Record::Fn(&Row.Owner),
+			Hosted::Escape::Record::Fn(&Row.Module),
 			Row.Line
 		);
 	}
@@ -1601,12 +1595,12 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"keybinding\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-			Escape(&Row.Command),
-			Escape(&Row.Key),
-			Escape(&Row.When),
-			Escape(&Row.Platform),
-			Escape(&Row.Owner),
-			Escape(&Row.Module),
+			Hosted::Escape::Record::Fn(&Row.Command),
+			Hosted::Escape::Record::Fn(&Row.Key),
+			Hosted::Escape::Record::Fn(&Row.When),
+			Hosted::Escape::Record::Fn(&Row.Platform),
+			Hosted::Escape::Record::Fn(&Row.Owner),
+			Hosted::Escape::Record::Fn(&Row.Module),
 			Row.Line
 		);
 	}
@@ -1615,10 +1609,10 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"when\t{}\t{}\t{}\t{}",
-			Escape(&Row.Expression),
-			Escape(&Row.Kind),
-			Escape(&Row.Subject),
-			Escape(&Row.Owner)
+			Hosted::Escape::Record::Fn(&Row.Expression),
+			Hosted::Escape::Record::Fn(&Row.Kind),
+			Hosted::Escape::Record::Fn(&Row.Subject),
+			Hosted::Escape::Record::Fn(&Row.Owner)
 		);
 	}
 
@@ -1626,11 +1620,11 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"configuration\t{}\t{}\t{}\t{}\t{}\t{}",
-			Escape(&Row.Key),
-			Escape(&Row.Type),
-			Escape(&Row.Scope),
-			Escape(&Row.Extension),
-			Escape(&Row.Source),
+			Hosted::Escape::Record::Fn(&Row.Key),
+			Hosted::Escape::Record::Fn(&Row.Type),
+			Hosted::Escape::Record::Fn(&Row.Scope),
+			Hosted::Escape::Record::Fn(&Row.Extension),
+			Hosted::Escape::Record::Fn(&Row.Source),
 			Row.Has_Default
 		);
 	}
@@ -1639,12 +1633,12 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"view\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-			Escape(&Row.ID),
-			Escape(&Row.Container),
-			Escape(&Row.Name),
-			Escape(&Row.When),
-			Escape(&Row.Owner),
-			Escape(&Row.Module),
+			Hosted::Escape::Record::Fn(&Row.ID),
+			Hosted::Escape::Record::Fn(&Row.Container),
+			Hosted::Escape::Record::Fn(&Row.Name),
+			Hosted::Escape::Record::Fn(&Row.When),
+			Hosted::Escape::Record::Fn(&Row.Owner),
+			Hosted::Escape::Record::Fn(&Row.Module),
 			Row.Line
 		);
 	}
@@ -1653,8 +1647,8 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"activation\t{}\t{}",
-			Escape(&Row.Event),
-			Escape(&Row.Owner)
+			Hosted::Escape::Record::Fn(&Row.Event),
+			Hosted::Escape::Record::Fn(&Row.Owner)
 		);
 	}
 
@@ -1662,8 +1656,8 @@ pub fn Canonical(Model:&Model) -> String {
 		let _ = writeln!(
 			Out,
 			"section\t{}\t{}\t{}\t{}\t{}",
-			Escape(&Row.Name),
-			Escape(&Row.Route),
+			Hosted::Escape::Record::Fn(&Row.Name),
+			Hosted::Escape::Record::Fn(&Row.Route),
 			Row.Extensions,
 			Row.Count,
 			Row.Entries
@@ -1673,154 +1667,53 @@ pub fn Canonical(Model:&Model) -> String {
 	Out
 }
 
-fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
-
-/// Intern one string into the shared runtime-gateway pool and return its u16 index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
-		return Index as u16;
-	}
-
-	Pool.push(Value);
-
-	(Pool.len() - 1) as u16
+/// Quote one Rust string literal through the canonical literal owner.
+fn Rust_Literal(Value:&str) -> syn::LitStr {
+	syn::parse_str::<syn::LitStr>(&Hosted::Code::Literal::Fn(Value))
+		.expect("Hosted::Code::Literal produces one Rust string literal")
 }
 
-/// Append one packed numeric column declaration, sixteen values per line.
-fn Push_Column<T:std::fmt::Display>(
-	Out:&mut String,
-
-	Name:&str,
-
-	Type:&str,
-
-	Doc:&str,
-
-	Values:&[T],
-) {
-	let _ = write!(Out, "/// {Doc}\nconst {Name}:&[{Type}] = &[\n");
-
-	for Chunk in Values.chunks(16) {
-		let _ = write!(Out, "\t");
-
-		for (Index, Each) in Chunk.iter().enumerate() {
-			if Index > 0 {
-				let _ = write!(Out, ", ");
-			}
-
-			let _ = write!(Out, "{}", Each);
-		}
-
-		let _ = write!(Out, ",\n");
-	}
-
-	Out.push_str("];\n\n");
+/// Parse one unsigned count into a Rust literal token.
+fn Unsigned_Literal(Value:usize) -> syn::LitInt {
+	syn::parse_str::<syn::LitInt>(&Value.to_string())
+		.expect("unsigned count parses as one Rust literal")
 }
 
-fn Rust_Slice(Items:&[String]) -> String {
-	let Joined =
-		Items.iter().map(|Each| Rust_Str(Each)).collect::<Vec<_>>().join(", ");
-
-	format!("&[{Joined}]")
-}
-
-fn Rust_Index_Slice(Items:&[usize]) -> String {
-	let Joined =
-		Items.iter().map(usize::to_string).collect::<Vec<_>>().join(", ");
-
-	format!("&[{Joined}]")
-}
-
-fn Render_Header(Out:&mut String, Language:&str, Model:&Model) {
-	let _ = writeln!(
-		Out,
-		"// Generated by Rest Fact from {} (Store::Upstream::Contribution* rows and command, menu, keybinding and route rows); do not edit.",
+/// Render the provenance and contract header comment lines.
+fn Header(Language:&str, Model:&Model) -> String {
+	let Producer = format!(
+		"Rest Fact from {} (Store::Upstream::Contribution* rows and command, menu, keybinding and route rows)",
 		Source_Path
 	);
 
-	let _ = writeln!(Out, "// Language: {Language}");
-
-	let _ = writeln!(Out, "// Schema: {}", Model.Schema);
-
-	let _ = writeln!(Out, "// Digest: {}", Model.Digest);
-
-	let _ = writeln!(Out, "// Generator: {Derived_Provenance}");
-
-	let _ =
-		writeln!(Out, "// Regenerate: cargo run -q -p Rest -- Inspect Fact");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(Out, "// ## Contract");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(
-		Out,
-		"// - One typed projection of commands, menus, keybindings, when-clauses, configuration, views and activation events."
-	);
-
-	let _ = writeln!(
-		Out,
-		"// - `DIGEST` hashes the canonical typed rows; a drift check compares rendered bytes with this file."
-	);
-
-	let _ = writeln!(Out, "// - `MUST NOT` be edited by hand.");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(Out, "// ## Limits");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(
-		Out,
-		"// - Findings: {} warnings, {} errors (not embedded as row data).",
-		Model.Findings.iter().filter(|Each| Each.Severity == "Warning").count(),
-		Model.Findings.iter().filter(|Each| Each.Severity == "Error").count()
-	);
-
-	let _ = writeln!(Out);
-}
-
-/// Append one typed enum-token column, eight values per line; values are the
-/// full enum paths emitted by the typed classification.
-fn Push_Token_Column(
-	Out:&mut String,
-
-	Name:&str,
-
-	Type:&str,
-
-	Doc:&str,
-
-	Values:&[String],
-) {
-	let _ = write!(Out, "/// {Doc}\nconst {Name}:&[{Type}] = &[\n");
-
-	for Chunk in Values.chunks(8) {
-		let _ = write!(Out, "\t");
-
-		for (Index, Each) in Chunk.iter().enumerate() {
-			if Index > 0 {
-				let _ = write!(Out, ", ");
-			}
-
-			let _ = write!(Out, "{}", Each);
-		}
-
-		let _ = write!(Out, ",\n");
-	}
-
-	Out.push_str("];\n\n");
+	[
+		Hosted::Provenance::Line::Fn(&Producer),
+		format!("// Language: {Language}"),
+		format!("// Schema: {}", Model.Schema),
+		format!("// Digest: {}", Model.Digest),
+		format!("// Generator: {Derived_Provenance}"),
+		String::from("// Regenerate: cargo run -q -p Rest -- Inspect Fact"),
+		String::from("//"),
+		String::from("// ## Contract"),
+		String::from("//"),
+		String::from("// - One typed projection of commands, menus, keybindings, when-clauses, configuration, views and activation events."),
+		String::from("// - `DIGEST` hashes the canonical typed rows; a drift check compares rendered bytes with this file."),
+		String::from("// - `MUST NOT` be edited by hand."),
+		String::from("//"),
+		String::from("// ## Limits"),
+		String::from("//"),
+		format!(
+			"// - Findings: {} warnings, {} errors (not embedded as row data).",
+			Model.Findings.iter().filter(|Each| Each.Severity == "Warning").count(),
+			Model.Findings.iter().filter(|Each| Each.Severity == "Error").count()
+		),
+		String::new(),
+	]
+	.join("\n")
 }
 
 /// Render the generated Rust contribution registry.
 pub fn Render_Rust(Model:&Model) -> String {
-	let mut Out = String::new();
-
-	Render_Header(&mut Out, "Rust", Model);
-
 	let Gateway_Count = Model
 		.Commands
 		.iter()
@@ -1831,121 +1724,103 @@ pub fn Render_Rust(Model:&Model) -> String {
 		})
 		.count();
 
-	let _ = writeln!(
-		Out,
-		"/// Schema tag of the generated contribution registry.\npub const CONTRIBUTION_SCHEMA:&str = {};",
-		Rust_Str(&Model.Schema)
-	);
+	let Schema_Literal = Rust_Literal(&Model.Schema);
 
-	let _ = writeln!(
-		Out,
-		"/// SHA-256 of the canonical typed contribution model.\npub const CONTRIBUTION_DIGEST:&str = {};",
-		Rust_Str(&Model.Digest)
-	);
+	let Digest_Literal = Rust_Literal(&Model.Digest);
 
-	let _ = writeln!(
-		Out,
-		"/// Repository-relative path of the shared knowledge store whose typed rows the projection folds.\npub const CONTRIBUTION_SOURCE:&str = {};",
-		Rust_Str(Source_Path)
-	);
+	let Source_Literal = Rust_Literal(Source_Path);
 
-	let _ = writeln!(
-		Out,
-		"/// Number of command dispatch rows in `CONTRIBUTION_COMMANDS`.\npub const CONTRIBUTION_COMMAND_COUNT:usize = {};",
-		Model.Commands.len()
-	);
+	let Command_Count = Unsigned_Literal(Model.Commands.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of route-backed, relay or argument-bearing gateway rows in `CONTRIBUTION_COMMANDS`.\npub const CONTRIBUTION_GATEWAY_COUNT:usize = {};",
-		Gateway_Count
-	);
+	let Gateway_Count_Literal = Unsigned_Literal(Gateway_Count);
 
-	let _ = writeln!(
-		Out,
-		"/// Number of menu items in `CONTRIBUTION_MENUS`.\npub const CONTRIBUTION_MENU_COUNT:usize = {};",
-		Model.Menus.len()
-	);
+	let Menu_Count = Unsigned_Literal(Model.Menus.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of keybindings in `CONTRIBUTION_KEYBINDINGS`.\npub const CONTRIBUTION_KEYBINDING_COUNT:usize = {};",
-		Model.Keybindings.len()
-	);
+	let Keybinding_Count = Unsigned_Literal(Model.Keybindings.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of unique when-clauses in `CONTRIBUTION_WHEN_CLAUSES`.\npub const CONTRIBUTION_WHEN_CLAUSE_COUNT:usize = {};",
-		Model.When_Clauses.len()
-	);
+	let When_Clause_Count = Unsigned_Literal(Model.When_Clauses.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of configuration keys in `CONTRIBUTION_CONFIGURATIONS`.\npub const CONTRIBUTION_CONFIGURATION_COUNT:usize = {};",
-		Model.Configurations.len()
-	);
+	let Configuration_Count = Unsigned_Literal(Model.Configurations.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of views in `CONTRIBUTION_VIEWS`.\npub const CONTRIBUTION_VIEW_COUNT:usize = {};",
-		Model.Views.len()
-	);
+	let View_Count = Unsigned_Literal(Model.Views.len());
 
-	let _ = writeln!(
-		Out,
-		"/// Number of activation events in `CONTRIBUTION_ACTIVATIONS`.\npub const CONTRIBUTION_ACTIVATION_COUNT:usize = {};",
-		Model.Activations.len()
-	);
+	let Activation_Count = Unsigned_Literal(Model.Activations.len());
 
-	for (Name, Doc, Variants) in [
-		(
-			"ContributionCommandSource",
-			"Source classification of one command dispatch row.",
-			&[
-				("Route", "A typed route row owns the command."),
-				("Extension", "An extension manifest contributes the command."),
-				("ExtHostAPI", "The extension host registers or serves the command."),
-				("Workbench", "Upstream workbench source registers the command."),
-				("Reference", "Only referenced; no registration fact exists."),
-			][..],
-		),
-	] {
-		let _ = writeln!(Out, "/// {Doc}\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum {Name} {{");
+	let Section_Count = Unsigned_Literal(Model.Sections.len());
 
-		for (Variant, _) in Variants {
-			let _ = writeln!(Out, "\t{Variant},");
-		}
+	let Source_Variants = ["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
 
-		let _ = writeln!(Out, "}}\n");
+	let Owner_Variants = ["StockRenderer", "Mountain", "ExtHost", "Disabled"];
 
-		let _ = writeln!(Out, "impl {Name} {{\n\t/// Stable string form of the value.");
+	let Dispatch_Variants = [
+		"Native",
+		"Relay",
+		"ForwardRenderer",
+		"AwaitedRenderer",
+		"ExtHostProxy",
+		"Disabled",
+		"Discard",
+	];
 
-		let _ = writeln!(Out, "\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{");
+	let Reply_Variants = ["None", "Reply"];
 
-		for (Variant, _) in Variants {
-			let _ = writeln!(Out, "\t\t\tSelf::{Variant} => \"{Variant}\",");
-		}
+	let Source_Items:Vec<_> = Source_Variants
+		.iter()
+		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
+		.collect();
 
-		let _ = writeln!(Out, "\t\t}}\n\t}}\n}}\n");
-	}
+	let Source_Arms:Vec<_> = Source_Variants
+		.iter()
+		.map(|Variant| {
+			let Ident = Hosted::Code::Ident::Fn(Variant);
+			let Literal = Rust_Literal(Variant);
+			quote! { Self::#Ident => #Literal, }
+		})
+		.collect();
 
-	// The owner, dispatch, reply and row shapes are typed enums emitted
-	// explicitly (their variant lists are part of the generated contract).
-	let _ = writeln!(Out, "/// Execution owner of one command dispatch row.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandOwner {{\n\tStockRenderer,\n\tMountain,\n\tExtHost,\n\tDisabled,\n}}\n");
+	let Owner_Items:Vec<_> = Owner_Variants
+		.iter()
+		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
+		.collect();
 
-	let _ = writeln!(Out, "impl ContributionCommandOwner {{\n\t/// Stable string form of the owner.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::StockRenderer => \"StockRenderer\",\n\t\t\tSelf::Mountain => \"Mountain\",\n\t\t\tSelf::ExtHost => \"ExtHost\",\n\t\t\tSelf::Disabled => \"Disabled\",\n\t\t}}\n\t}}\n}}\n");
+	let Owner_Arms:Vec<_> = Owner_Variants
+		.iter()
+		.map(|Variant| {
+			let Ident = Hosted::Code::Ident::Fn(Variant);
+			let Literal = Rust_Literal(Variant);
+			quote! { Self::#Ident => #Literal, }
+		})
+		.collect();
 
-	let _ = writeln!(Out, "/// Dispatch class of one command row.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandDispatch {{\n\tNative,\n\tRelay,\n\tForwardRenderer,\n\tAwaitedRenderer,\n\tExtHostProxy,\n\tDisabled,\n\tDiscard,\n}}\n");
+	let Dispatch_Items:Vec<_> = Dispatch_Variants
+		.iter()
+		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
+		.collect();
 
-	let _ = writeln!(Out, "impl ContributionCommandDispatch {{\n\t/// Stable string form of the dispatch class.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::Native => \"Native\",\n\t\t\tSelf::Relay => \"Relay\",\n\t\t\tSelf::ForwardRenderer => \"ForwardRenderer\",\n\t\t\tSelf::AwaitedRenderer => \"AwaitedRenderer\",\n\t\t\tSelf::ExtHostProxy => \"ExtHostProxy\",\n\t\t\tSelf::Disabled => \"Disabled\",\n\t\t\tSelf::Discard => \"Discard\",\n\t\t}}\n\t}}\n}}\n");
+	let Dispatch_Arms:Vec<_> = Dispatch_Variants
+		.iter()
+		.map(|Variant| {
+			let Ident = Hosted::Code::Ident::Fn(Variant);
+			let Literal = Rust_Literal(Variant);
+			quote! { Self::#Ident => #Literal, }
+		})
+		.collect();
 
-	let _ = writeln!(Out, "/// Whether the command returns a reply the caller awaits.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandReply {{\n\tNone,\n\tReply,\n}}\n");
+	let Reply_Items:Vec<_> = Reply_Variants
+		.iter()
+		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
+		.collect();
 
-	let _ = writeln!(Out, "impl ContributionCommandReply {{\n\t/// Stable string form of the reply shape.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::None => \"None\",\n\t\t\tSelf::Reply => \"Reply\",\n\t\t}}\n\t}}\n}}\n");
+	let Reply_Arms:Vec<_> = Reply_Variants
+		.iter()
+		.map(|Variant| {
+			let Ident = Hosted::Code::Ident::Fn(Variant);
+			let Literal = Rust_Literal(Variant);
+			quote! { Self::#Ident => #Literal, }
+		})
+		.collect();
 
-	let _ = writeln!(Out, "/// One command dispatch row: the typed contract Mountain's command registration, execution fallback and argument validation read.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Side:&'static str,\n\tpub Source:ContributionCommandSource,\n\tpub Owner:ContributionCommandOwner,\n\tpub Dispatch:ContributionCommandDispatch,\n\tpub Reply:ContributionCommandReply,\n\tpub Handler_Key:&'static str,\n\tpub Arguments:&'static str,\n\tpub Routed:bool,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n\tpub Reason:&'static str,\n}}\n");
-
-	let mut Pool:Vec<&str> = Vec::new();
+	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut ID_Column:Vec<u16> = Vec::new();
 
@@ -1963,318 +1838,343 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let mut Reason_Column:Vec<u16> = Vec::new();
 
-	let mut Source_Column:Vec<String> = Vec::new();
+	let mut Source_Column = Vec::new();
 
-	let mut Owner_Column:Vec<String> = Vec::new();
+	let mut Owner_Column = Vec::new();
 
-	let mut Dispatch_Column:Vec<String> = Vec::new();
+	let mut Dispatch_Column = Vec::new();
 
-	let mut Reply_Column:Vec<String> = Vec::new();
+	let mut Reply_Column = Vec::new();
 
 	for Row in &Model.Commands {
-		ID_Column.push(Intern(&mut Pool, &Row.ID));
+		ID_Column.push(Pool.Intern(&Row.ID));
 
-		Side_Column.push(Intern(&mut Pool, &Row.Side));
+		Side_Column.push(Pool.Intern(&Row.Side));
 
-		Handler_Key_Column.push(Intern(&mut Pool, &Row.Handler_Key));
+		Handler_Key_Column.push(Pool.Intern(&Row.Handler_Key));
 
-		Arguments_Column.push(Intern(&mut Pool, &Row.Arguments));
+		Arguments_Column.push(Pool.Intern(&Row.Arguments));
 
 		Routed_Column.push(if Row.Routed { 1 } else { 0 });
 
-		Capability_Column.push(Intern(&mut Pool, &Row.Capability));
+		Capability_Column.push(Pool.Intern(&Row.Capability));
 
-		State_Column.push(Intern(&mut Pool, &Row.State));
+		State_Column.push(Pool.Intern(&Row.State));
 
-		Reason_Column.push(Intern(&mut Pool, &Row.Reason));
+		Reason_Column.push(Pool.Intern(&Row.Reason));
 
-		Source_Column.push(format!("ContributionCommandSource::{}", Row.Source));
+		Source_Column.push(Hosted::Code::Ident::Fn(&Row.Source));
 
-		Owner_Column.push(format!("ContributionCommandOwner::{}", Row.Owner));
+		Owner_Column.push(Hosted::Code::Ident::Fn(&Row.Owner));
 
-		Dispatch_Column.push(format!("ContributionCommandDispatch::{}", Row.Dispatch));
+		Dispatch_Column.push(Hosted::Code::Ident::Fn(&Row.Dispatch));
 
-		Reply_Column.push(format!("ContributionCommandReply::{}", Row.Reply));
+		Reply_Column.push(Hosted::Code::Ident::Fn(&Row.Reply));
 	}
 
-	let _ = writeln!(
-		Out,
-		"/// Shared string pool for the command dispatch rows.\nconst STRINGS:&[&'static str] = &["
-	);
-
-	for Value in &Pool {
-		let _ = writeln!(Out, "\t{},", Rust_Str(Value));
-	}
-
-	let _ = writeln!(Out, "];\n");
-
-	Push_Column(&mut Out, "COMMAND_ID", "u16", "Packed command ID column.", &ID_Column);
-
-	Push_Column(&mut Out, "COMMAND_SIDE", "u16", "Packed merged side column.", &Side_Column);
-
-	Push_Column(&mut Out, "COMMAND_HANDLER_KEY", "u16", "Packed command handler-key column.", &Handler_Key_Column);
-
-	Push_Column(&mut Out, "COMMAND_ARGUMENTS", "u16", "Packed command argument-contract column.", &Arguments_Column);
-
-	Push_Column(&mut Out, "COMMAND_ROUTED", "u8", "Packed command routed column (1 = routed, 0 = not routed).", &Routed_Column);
-
-	Push_Column(&mut Out, "COMMAND_CAPABILITY", "u16", "Packed command capability column.", &Capability_Column);
-
-	Push_Column(&mut Out, "COMMAND_STATE", "u16", "Packed command state column.", &State_Column);
-
-	Push_Column(&mut Out, "COMMAND_REASON", "u16", "Packed disabled-reason column.", &Reason_Column);
-
-	Push_Token_Column(&mut Out, "COMMAND_SOURCE", "ContributionCommandSource", "Typed source column.", &Source_Column);
-
-	Push_Token_Column(&mut Out, "COMMAND_OWNER", "ContributionCommandOwner", "Typed owner column.", &Owner_Column);
-
-	Push_Token_Column(&mut Out, "COMMAND_DISPATCH", "ContributionCommandDispatch", "Typed dispatch column.", &Dispatch_Column);
-
-	Push_Token_Column(&mut Out, "COMMAND_REPLY", "ContributionCommandReply", "Typed reply column.", &Reply_Column);
-
-	let _ = writeln!(
-		Out,
-		"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n"
-	);
-
-	let Count = ID_Column.len();
-
-	let _ = writeln!(
-		Out,
-		"const fn Build_Commands() -> [ContributionCommand; {Count}] {{\n\tlet mut Out:[ContributionCommand; {Count}] = [ContributionCommand {{\n\t\tID:\"\",\n\t\tSide:\"unknown\",\n\t\tSource:ContributionCommandSource::Reference,\n\t\tOwner:ContributionCommandOwner::StockRenderer,\n\t\tDispatch:ContributionCommandDispatch::ForwardRenderer,\n\t\tReply:ContributionCommandReply::None,\n\t\tHandler_Key:\"\",\n\t\tArguments:\"\",\n\t\tRouted:false,\n\t\tCapability:\"\",\n\t\tState:\"\",\n\t\tReason:\"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tOut[Index] = ContributionCommand {{\n\t\t\tID:Text(STRINGS, COMMAND_ID, Index),\n\t\t\tSide:Text(STRINGS, COMMAND_SIDE, Index),\n\t\t\tSource:COMMAND_SOURCE[Index],\n\t\t\tOwner:COMMAND_OWNER[Index],\n\t\t\tDispatch:COMMAND_DISPATCH[Index],\n\t\t\tReply:COMMAND_REPLY[Index],\n\t\t\tHandler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),\n\t\t\tArguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),\n\t\t\tRouted:COMMAND_ROUTED[Index] != 0,\n\t\t\tCapability:Text(STRINGS, COMMAND_CAPABILITY, Index),\n\t\t\tState:Text(STRINGS, COMMAND_STATE, Index),\n\t\t\tReason:Text(STRINGS, COMMAND_REASON, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n"
-	);
-
-	let _ = writeln!(Out, "/// Every unique command dispatch row sorted by ID: route, extension, ext-host API, workbench and reference commands from the typed store rows.\npub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();\n");
-
-	let _ = writeln!(Out, "/// Find one command dispatch row by its ID (binary search over the sorted rows).\npub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])\n}}\n");
-
-	let _ = writeln!(Out, "/// In-memory BBTreeMap view of the command dispatch rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n");
-
-	let _ = writeln!(Out, "/// Route-backed gateway descriptors a composition may register (not `Refused`).\npub fn Contribution_Gateway_Routed() -> Vec<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Routed && Each.State != \"Refused\").collect()\n}}\n");
-
-	let _ = writeln!(Out, "/// Workbench-internal command IDs whose dispatch is Relay and whose handler key is `Relay`.\npub fn Contribution_Gateway_Relay_IDs() -> Vec<&'static str> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Dispatch == ContributionCommandDispatch::Relay && Each.Handler_Key == \"Relay\").map(|Each| Each.ID).collect()\n}}\n");
-
-	let _ = writeln!(Out, "/// Argument contract key validated before a native handler runs; empty when the command has no local contract.\npub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {{\n\tContribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or(\"\")\n}}\n");
-
-	let _ = writeln!(
-		Out,
-		"/// Number of classified contributes sections in `CONTRIBUTION_SECTIONS`.\npub const CONTRIBUTION_SECTION_COUNT:usize = {};",
-		Model.Sections.len()
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// One classified contributes section aggregate row: upstream key, delivery route and declared/typed counts.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionSection {{\n\tpub Name:&'static str,\n\tpub Route:&'static str,\n\tpub Extensions:usize,\n\tpub Count:usize,\n\tpub Entries:usize,\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Every classified contributes section aggregate row sorted by key.\npub const CONTRIBUTION_SECTIONS:&[ContributionSection] = &["
-	);
-
-	for Row in &Model.Sections {
-		let _ = writeln!(
-			Out,
-			"\tContributionSection {{ Name: {}, Route: {}, Extensions: {}, Count: {}, Entries: {} }},",
-			Rust_Str(&Row.Name),
-			Rust_Str(&Row.Route),
-			Row.Extensions,
-			Row.Count,
-			Row.Entries
-		);
-	}
-
-	let _ = writeln!(Out, "];\n");
-
-	let _ = writeln!(
-		Out,
-		"/// One derived keybinding row: built-in extension manifest and source keybindings.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionKeybinding {{\n\tpub Command:&'static str,\n\tpub Key:&'static str,\n\tpub When:&'static str,\n\tpub Platform:&'static str,\n\tpub Owner:&'static str,\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Every derived keybinding row sorted by command, key, when, platform and owner.\npub const CONTRIBUTION_KEYBINDINGS:&[ContributionKeybinding] = &["
-	);
-
-	for Row in &Model.Keybindings {
-		let _ = writeln!(
-			Out,
-			"\tContributionKeybinding {{ Command: {}, Key: {}, When: {}, Platform: {}, Owner: {} }},",
-			Rust_Str(&Row.Command),
-			Rust_Str(&Row.Key),
-			Rust_Str(&Row.When),
-			Rust_Str(&Row.Platform),
-			Rust_Str(&Row.Owner)
-		);
-	}
-
-	let _ = writeln!(Out, "];\n");
-
-	Out
-}
-
-fn JSON_Row<T:serde::Serialize>(Row:&T) -> String {
-	serde_json::to_string(Row).unwrap_or_else(|_| String::from("null"))
-}
-
-fn Render_TypeScript_Array<T:serde::Serialize>(
-	Out:&mut String,
-	Name:&str,
-	Row_Type:&str,
-	Rows:&[T],
-) {
-	let _ = writeln!(Out, "export const {Name}: readonly {Row_Type}[] = [");
-
-	for Row in Rows {
-		let _ = writeln!(Out, "\t{},", JSON_Row(Row));
-	}
-
-	let _ = writeln!(Out, "];\n");
-}
-
-/// Render the folded TypeScript projection: the typed command dispatch rows,
-/// keybinding rows and classified contributes section rows plus the schema,
-/// digest, source and count constants.
-pub fn Render_TypeScript(Model:&Model) -> String {
-	let mut Out = String::new();
-
-	Render_Header(&mut Out, "TypeScript", Model);
-
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_SCHEMA = {};",
-		JSON_Row(&Model.Schema)
-	);
-
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_DIGEST = {};",
-		JSON_Row(&Model.Digest)
-	);
-
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_SOURCE = {};",
-		JSON_Row(&Source_Path)
-	);
-
-	let Gateway_Count = Model
-		.Commands
+	let Command_Source:Vec<_> = Source_Column
 		.iter()
-		.filter(|Each| {
-			Each.Routed
-				|| Each.Handler_Key == "Relay"
-				|| !Each.Arguments.is_empty()
+		.map(|Ident| quote! { ContributionCommandSource::#Ident })
+		.collect();
+
+	let Command_Owner:Vec<_> = Owner_Column
+		.iter()
+		.map(|Ident| quote! { ContributionCommandOwner::#Ident })
+		.collect();
+
+	let Command_Dispatch:Vec<_> = Dispatch_Column
+		.iter()
+		.map(|Ident| quote! { ContributionCommandDispatch::#Ident })
+		.collect();
+
+	let Command_Reply:Vec<_> = Reply_Column
+		.iter()
+		.map(|Ident| quote! { ContributionCommandReply::#Ident })
+		.collect();
+
+	let Strings = Pool.Render_Strings("STRINGS");
+
+	let Command_ID = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_ID", &ID_Column);
+
+	let Command_Side = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_SIDE", &Side_Column);
+
+	let Command_Handler_Key = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_HANDLER_KEY", &Handler_Key_Column);
+
+	let Command_Arguments = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_ARGUMENTS", &Arguments_Column);
+
+	let Command_Routed = Hosted::Code::Pool::Pool::Render_Column_u8("COMMAND_ROUTED", &Routed_Column);
+
+	let Command_Capability = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_CAPABILITY", &Capability_Column);
+
+	let Command_State = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_STATE", &State_Column);
+
+	let Command_Reason = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_REASON", &Reason_Column);
+
+	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
+
+	let Section_Rows:Vec<_> = Model
+		.Sections
+		.iter()
+		.map(|Row| {
+			let Name = Rust_Literal(&Row.Name);
+			let Route = Rust_Literal(&Row.Route);
+			let Extensions = Unsigned_Literal(Row.Extensions);
+			let Count = Unsigned_Literal(Row.Count);
+			let Entries = Unsigned_Literal(Row.Entries);
+			quote! { ContributionSection { Name: #Name, Route: #Route, Extensions: #Extensions, Count: #Count, Entries: #Entries }, }
 		})
-		.count();
+		.collect();
 
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_COMMAND_COUNT = {};",
-		Model.Commands.len()
-	);
+	let Keybinding_Rows:Vec<_> = Model
+		.Keybindings
+		.iter()
+		.map(|Row| {
+			let Command = Rust_Literal(&Row.Command);
+			let Key = Rust_Literal(&Row.Key);
+			let When = Rust_Literal(&Row.When);
+			let Platform = Rust_Literal(&Row.Platform);
+			let Owner = Rust_Literal(&Row.Owner);
+			quote! { ContributionKeybinding { Command: #Command, Key: #Key, When: #When, Platform: #Platform, Owner: #Owner }, }
+		})
+		.collect();
 
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_GATEWAY_COUNT = {};",
-		Gateway_Count
-	);
+	let Tokens = quote! {
+		/// Schema tag of the generated contribution registry.
+		pub const CONTRIBUTION_SCHEMA:&str = #Schema_Literal;
 
-	let _ = writeln!(
-		Out,
-		"export type ContributionCommandSource = \"Route\" | \"Extension\" | \"ExtHostAPI\" | \"Workbench\" | \"Reference\";"
-	);
+		/// SHA-256 of the canonical typed contribution model.
+		pub const CONTRIBUTION_DIGEST:&str = #Digest_Literal;
 
-	let _ = writeln!(
-		Out,
-		"export type ContributionCommandOwner = \"StockRenderer\" | \"Mountain\" | \"ExtHost\" | \"Disabled\";"
-	);
+		/// Repository-relative path of the shared knowledge store whose typed rows the projection folds.
+		pub const CONTRIBUTION_SOURCE:&str = #Source_Literal;
 
-	let _ = writeln!(
-		Out,
-		"export type ContributionCommandDispatch = \"Native\" | \"Relay\" | \"ForwardRenderer\" | \"AwaitedRenderer\" | \"ExtHostProxy\" | \"Disabled\" | \"Discard\";"
-	);
+		/// Number of command dispatch rows in `CONTRIBUTION_COMMANDS`.
+		pub const CONTRIBUTION_COMMAND_COUNT:usize = #Command_Count;
 
-	let _ = writeln!(
-		Out,
-		"export type ContributionCommandReply = \"None\" | \"Reply\";"
-	);
+		/// Number of route-backed, relay or argument-bearing gateway rows in `CONTRIBUTION_COMMANDS`.
+		pub const CONTRIBUTION_GATEWAY_COUNT:usize = #Gateway_Count_Literal;
 
-	let _ = writeln!(
-		Out,
-		"export interface ContributionCommand {{\n\treadonly ID: string;\n\treadonly Side: string;\n\treadonly Source: ContributionCommandSource;\n\treadonly Owner: ContributionCommandOwner;\n\treadonly Dispatch: ContributionCommandDispatch;\n\treadonly Reply: ContributionCommandReply;\n\treadonly Handler_Key: string;\n\treadonly Arguments: string;\n\treadonly Routed: boolean;\n\treadonly Capability: string;\n\treadonly State: string;\n\treadonly Reason: string;\n}}\n"
-	);
+		/// Number of menu items in `CONTRIBUTION_MENUS`.
+		pub const CONTRIBUTION_MENU_COUNT:usize = #Menu_Count;
 
-	let _ = writeln!(Out, "export const CONTRIBUTION_COMMANDS: readonly ContributionCommand[] = [");
+		/// Number of keybindings in `CONTRIBUTION_KEYBINDINGS`.
+		pub const CONTRIBUTION_KEYBINDING_COUNT:usize = #Keybinding_Count;
 
-	for Row in &Model.Commands {
-		let Value = serde_json::json!({
-			"ID": Row.ID,
-			"Side": Row.Side,
-			"Source": Row.Source,
-			"Owner": Row.Owner,
-			"Dispatch": Row.Dispatch,
-			"Reply": Row.Reply,
-			"Handler_Key": Row.Handler_Key,
-			"Arguments": Row.Arguments,
-			"Routed": Row.Routed,
-			"Capability": Row.Capability,
-			"State": Row.State,
-			"Reason": Row.Reason,
-		});
+		/// Number of unique when-clauses in `CONTRIBUTION_WHEN_CLAUSES`.
+		pub const CONTRIBUTION_WHEN_CLAUSE_COUNT:usize = #When_Clause_Count;
 
-		let _ = writeln!(Out, "\t{},", JSON_Row(&Value));
-	}
+		/// Number of configuration keys in `CONTRIBUTION_CONFIGURATIONS`.
+		pub const CONTRIBUTION_CONFIGURATION_COUNT:usize = #Configuration_Count;
 
-	let _ = writeln!(Out, "];\n");
+		/// Number of views in `CONTRIBUTION_VIEWS`.
+		pub const CONTRIBUTION_VIEW_COUNT:usize = #View_Count;
 
-	let _ = writeln!(
-		Out,
-		"export function ContributionCommandOf(ID: string): ContributionCommand | undefined {{\n\tlet Low = 0;\n\tlet High = CONTRIBUTION_COMMANDS.length - 1;\n\twhile (Low <= High) {{\n\t\tconst Middle = (Low + High) >> 1;\n\t\tconst Each = CONTRIBUTION_COMMANDS[Middle]!;\n\t\tif (Each.ID === ID) return Each;\n\t\tif (Each.ID < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}}\n\treturn undefined;\n}}"
-	);
+		/// Number of activation events in `CONTRIBUTION_ACTIVATIONS`.
+		pub const CONTRIBUTION_ACTIVATION_COUNT:usize = #Activation_Count;
 
-	let _ = writeln!(
-		Out,
-		"export interface ContributionSection {{\n\treadonly Name: string;\n\treadonly Route: \"Typed\" | \"Stock\" | \"Unknown\";\n\treadonly Extensions: number;\n\treadonly Count: number;\n\treadonly Entries: number;\n}}\n"
-	);
+		/// Source classification of one command dispatch row.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum ContributionCommandSource {
+			#(#Source_Items),*
+		}
 
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_SECTIONS: readonly ContributionSection[] = ["
-	);
+		impl ContributionCommandSource {
+			/// Stable string form of the value.
+			pub fn As_Str(self) -> &'static str {
+				match self {
+					#(#Source_Arms)*
+				}
+			}
+		}
 
-	for Row in &Model.Sections {
-		let Value = serde_json::json!({
-			"Name": Row.Name,
-			"Route": Row.Route,
-			"Extensions": Row.Extensions,
-			"Count": Row.Count,
-			"Entries": Row.Entries,
-		});
+		/// Execution owner of one command dispatch row.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum ContributionCommandOwner {
+			#(#Owner_Items),*
+		}
 
-		let _ = writeln!(Out, "\t{},", JSON_Row(&Value));
-	}
+		impl ContributionCommandOwner {
+			/// Stable string form of the owner.
+			pub fn As_Str(self) -> &'static str {
+				match self {
+					#(#Owner_Arms)*
+				}
+			}
+		}
 
-	let _ = writeln!(Out, "];\n");
+		/// Dispatch class of one command row.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum ContributionCommandDispatch {
+			#(#Dispatch_Items),*
+		}
 
-	let _ = writeln!(
-		Out,
-		"export interface ContributionKeybinding {{\n\treadonly Command: string;\n\treadonly Key: string;\n\treadonly When: string;\n\treadonly Platform: string;\n\treadonly Owner: string;\n}}\n"
-	);
+		impl ContributionCommandDispatch {
+			/// Stable string form of the dispatch class.
+			pub fn As_Str(self) -> &'static str {
+				match self {
+					#(#Dispatch_Arms)*
+				}
+			}
+		}
 
-	let _ = writeln!(
-		Out,
-		"export const CONTRIBUTION_KEYBINDINGS: readonly ContributionKeybinding[] = ["
-	);
+		/// Whether the command returns a reply the caller awaits.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum ContributionCommandReply {
+			#(#Reply_Items),*
+		}
 
-	for Row in &Model.Keybindings {
-		let _ = writeln!(Out, "\t{},", JSON_Row(Row));
-	}
+		impl ContributionCommandReply {
+			/// Stable string form of the reply shape.
+			pub fn As_Str(self) -> &'static str {
+				match self {
+					#(#Reply_Arms)*
+				}
+			}
+		}
 
-	let _ = writeln!(Out, "];\n");
+		/// One command dispatch row: the typed contract Mountain's command registration, execution fallback and argument validation read.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub struct ContributionCommand {
+			pub ID:&'static str,
+			pub Side:&'static str,
+			pub Source:ContributionCommandSource,
+			pub Owner:ContributionCommandOwner,
+			pub Dispatch:ContributionCommandDispatch,
+			pub Reply:ContributionCommandReply,
+			pub Handler_Key:&'static str,
+			pub Arguments:&'static str,
+			pub Routed:bool,
+			pub Capability:&'static str,
+			pub State:&'static str,
+			pub Reason:&'static str,
+		}
 
-	Out
+		/// Shared string pool for the command dispatch rows.
+		#Strings
+
+		#Command_ID
+		#Command_Side
+		#Command_Handler_Key
+		#Command_Arguments
+		#Command_Routed
+		#Command_Capability
+		#Command_State
+		#Command_Reason
+
+		/// Typed source column.
+		const COMMAND_SOURCE:&[ContributionCommandSource] = &[ #(#Command_Source),* ];
+
+		/// Typed owner column.
+		const COMMAND_OWNER:&[ContributionCommandOwner] = &[ #(#Command_Owner),* ];
+
+		/// Typed dispatch column.
+		const COMMAND_DISPATCH:&[ContributionCommandDispatch] = &[ #(#Command_Dispatch),* ];
+
+		/// Typed reply column.
+		const COMMAND_REPLY:&[ContributionCommandReply] = &[ #(#Command_Reply),* ];
+
+		#Text_Fn
+
+		const fn Build_Commands() -> [ContributionCommand; #Command_Count] {
+			let mut Out:[ContributionCommand; #Command_Count] = [ContributionCommand {
+				ID:"",
+				Side:"unknown",
+				Source:ContributionCommandSource::Reference,
+				Owner:ContributionCommandOwner::StockRenderer,
+				Dispatch:ContributionCommandDispatch::ForwardRenderer,
+				Reply:ContributionCommandReply::None,
+				Handler_Key:"",
+				Arguments:"",
+				Routed:false,
+				Capability:"",
+				State:"",
+				Reason:"",
+			}; #Command_Count];
+			let mut Index = 0usize;
+			while Index < #Command_Count {
+				Out[Index] = ContributionCommand {
+					ID:Text(STRINGS, COMMAND_ID, Index),
+					Side:Text(STRINGS, COMMAND_SIDE, Index),
+					Source:COMMAND_SOURCE[Index],
+					Owner:COMMAND_OWNER[Index],
+					Dispatch:COMMAND_DISPATCH[Index],
+					Reply:COMMAND_REPLY[Index],
+					Handler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),
+					Arguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),
+					Routed:COMMAND_ROUTED[Index] != 0,
+					Capability:Text(STRINGS, COMMAND_CAPABILITY, Index),
+					State:Text(STRINGS, COMMAND_STATE, Index),
+					Reason:Text(STRINGS, COMMAND_REASON, Index),
+				};
+				Index += 1;
+			}
+			Out
+		}
+
+		/// Every unique command dispatch row sorted by ID: route, extension, ext-host API, workbench and reference commands from the typed store rows.
+		pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();
+
+		/// Find one command dispatch row by its ID (binary search over the sorted rows).
+		pub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {
+			CONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])
+		}
+
+		/// In-memory BBTreeMap view of the command dispatch rows keyed by command ID.
+		pub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {
+			CONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()
+		}
+
+		/// Route-backed gateway descriptors a composition may register (not `Refused`).
+		pub fn Contribution_Gateway_Routed() -> Vec<&'static ContributionCommand> {
+			CONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Routed && Each.State != "Refused").collect()
+		}
+
+		/// Workbench-internal command IDs whose dispatch is Relay and whose handler key is `Relay`.
+		pub fn Contribution_Gateway_Relay_IDs() -> Vec<&'static str> {
+			CONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Dispatch == ContributionCommandDispatch::Relay && Each.Handler_Key == "Relay").map(|Each| Each.ID).collect()
+		}
+
+		/// Argument contract key validated before a native handler runs; empty when the command has no local contract.
+		pub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {
+			Contribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or("")
+		}
+
+		/// Number of classified contributes sections in `CONTRIBUTION_SECTIONS`.
+		pub const CONTRIBUTION_SECTION_COUNT:usize = #Section_Count;
+
+		/// One classified contributes section aggregate row: upstream key, delivery route and declared/typed counts.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub struct ContributionSection {
+			pub Name:&'static str,
+			pub Route:&'static str,
+			pub Extensions:usize,
+			pub Count:usize,
+			pub Entries:usize,
+		}
+
+		/// Every classified contributes section aggregate row sorted by key.
+		pub const CONTRIBUTION_SECTIONS:&[ContributionSection] = &[ #(#Section_Rows),* ];
+
+		/// One derived keybinding row: built-in extension manifest and source keybindings.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub struct ContributionKeybinding {
+			pub Command:&'static str,
+			pub Key:&'static str,
+			pub When:&'static str,
+			pub Platform:&'static str,
+			pub Owner:&'static str,
+		}
+
+		/// Every derived keybinding row sorted by command, key, when, platform and owner.
+		pub const CONTRIBUTION_KEYBINDINGS:&[ContributionKeybinding] = &[ #(#Keybinding_Rows),* ];
+	};
+
+	let Body = Hosted::Code::Try_Pretty::Fn(Tokens)
+		.expect("contribution registry renders one Rust file");
+
+	format!("{}\n{}", Header("Rust", Model), Body)
 }
+
 
 fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -2985,9 +2885,9 @@ mod Tests {
 
 		assert!(Rust.contains("pub enum ContributionCommandSource"));
 
-		assert!(Rust.contains("pub Dispatch:ContributionCommandDispatch"));
+		assert!(Rust.contains("pub Dispatch: ContributionCommandDispatch"));
 
-		assert!(Rust.contains("const STRINGS:&[&'static str] = &["));
+		assert!(Rust.contains("const STRINGS: &[&'static str] = &["));
 
 		assert!(Rust.contains(
 			"pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();"
@@ -3517,6 +3417,7 @@ mod Tests {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use quote::quote;
 use serde_json::Value;
 
 use super::ConfigurationModel::Finding;

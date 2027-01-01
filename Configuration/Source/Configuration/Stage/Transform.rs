@@ -2,20 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the OXC transformer options: `Target`, `ModuleFormat`,
+//! - `StageTransform`: the OXC transformer options: `Target`, `ModuleFormat`,
 //!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `JSX` and `Minify`.
 //! - `Struct::default() -> Self`: `Target` is `esnext`, `ModuleFormat` is
 //!   `None`, `ExperimentalDecorators` is `true`, and the remaining fields are
 //!   `false`.
-//! - `Struct::Fn(&Compiler::Struct) -> Self`: derives every transformer option
-//!   from the compiler options; `JSX` comes from `Compiler::Struct::JSX()`.
+//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: derives every transformer option
+//!   from the compiler options; `JSX` comes from `Compiler::RequestCompilerRow::JSX()`.
 //! - `MUST` keep the class-field form as the compiler's value: `Struct::Fn`
 //!   copies `UseDefineForClassFields` verbatim (mechanism: field copy).
 //!
 //! ## Limits
 //!
-//! - `JSX` is copied from `Compiler::Struct::JSX()`, the compiler-wide gate;
+//! - `JSX` is copied from `Compiler::RequestCompilerRow::JSX()`, the compiler-wide gate;
 //!   `.tsx`/`.jsx` paths are JSX through the source type even when it is off.
 //! - `Target` is a free string and is not validated here;
 //!   `EnvironmentOptions::from_target` decides whether it resolves.

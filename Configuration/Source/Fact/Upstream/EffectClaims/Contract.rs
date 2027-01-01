@@ -8,11 +8,7 @@
 //!
 //! - Nothing at this level: declaration file.
 
-pub mod Generated;
-
 pub mod Normalise;
-
-pub mod Prune;
 
 pub mod Resolves;
 

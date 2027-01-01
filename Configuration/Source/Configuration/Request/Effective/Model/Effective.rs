@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one effective setting and its provenance - `Value`, `Origin` and
+//! - `ModelEffective`: one effective setting and its provenance - `Value`, `Origin` and
 //!   the upstream `Declared` value when the product overrode it.
 //!
 //! ## Limits

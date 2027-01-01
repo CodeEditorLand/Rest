@@ -4,7 +4,7 @@
 //!
 //! - `Struct { Count, Elapsed, Waiting, Error }`: the running totals one build
 //!   reports; `Count`, `Elapsed` and `Waiting` are updated by
-//!   `Compiler::Struct::Compile` for each successful compile, and `Error` for
+//!   `Compiler::RestCompiler::Compile` for each successful compile, and `Error` for
 //!   each failed one.
 //! - `MUST` keep `Waiting` separate from `Elapsed`: `Elapsed` is compile work
 //!   and `Waiting` is time waiting for the shared counter.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Rest verbs, one variant per command spelling
+//! - `ParserVerbEnum`: the closed set of Rest verbs, one variant per command spelling
 //!   (`Walk`, `Compile`, `Bundle`, `WorkbenchBundle`, `Watch`, `Land`, `Reach`,
 //!   `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`, `Provider`,
 //!   `Completions`).

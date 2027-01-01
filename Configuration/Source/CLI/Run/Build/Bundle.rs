@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the bundle request - entry, output file, format, platform,
+//! - `BuildBundle`: the bundle request - entry, output file, format, platform,
 //!   target, minify, source maps, externals, defines and define file, aliases,
 //!   banner and keep-names.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
-//!   `Bundler::Options::Struct` and runs Rolldown; refuses an unknown format or
+//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown format or
 //!   platform, a malformed define, or a Rolldown failure (mechanism:
 //!   `anyhow::Result`).
 //!

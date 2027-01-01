@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Whole(&mut self) -> anyhow::Result<Outcome::Struct>`: compiles every
+//! - `Whole(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles every
 //!   existing entry, optionally shakes it, concatenates the emitted text under
 //!   the configured output file name, combines the per-entry source maps into
 //!   one `<output>.map` when any entry produced a map, appends one

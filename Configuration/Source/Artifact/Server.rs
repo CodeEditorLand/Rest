@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(&Layout::Struct) -> Result<()>`: realises the declared server
+//! - `Fn::Fn(&Layout::RestLayoutRow) -> Result<()>`: realises the declared server
 //!   placements in order, prints each outcome, and returns an error when any
 //!   candidate did not realise.
-//! - `Candidate::Fn::Fn(&Layout::Struct) -> Vec<Candidate>`: the declared
+//! - `Candidate::Fn::Fn(&Layout::RestLayoutRow) -> Vec<Candidate>`: the declared
 //!   placements - built-in extensions, `product.json`, `package.json`,
 //!   `resources/server`, the codicon font, `xterm` under `node_modules.asar/`,
 //!   and `serve.js` - with `serve.js` filtered out when the product does not

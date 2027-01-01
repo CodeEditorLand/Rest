@@ -154,7 +154,7 @@ fn Matches_API(Claim:&str, Api:&Store::Upstream::VSCodeAPI::Type) -> bool {
 
 /// Classify every reflected claim row against upstream protocol/API facts and wires.
 pub fn Fn(
-	Rows:&[super::Row::Struct],
+	Rows:&[Row::Struct],
 
 	Protocol:&[Store::Upstream::VSCodeProtocolMethod::Type],
 
@@ -268,7 +268,7 @@ pub fn Parity(Report:&Report, Expected:&Expected) -> Vec<Finding> {
 #[cfg(test)]
 mod Test {
 	use super::{Findings, Fn, Origin};
-	use crate::Fact::Upstream::EffectClaims::Row;
+	use crate::Fact::Upstream::EffectClaims::Contract::Row;
 
 	fn Claim(Domain:&str, Method:&str, Kind:&str, Known:bool) -> Row::Struct {
 		Row::Struct {
@@ -349,3 +349,5 @@ mod Test {
 		assert_eq!(Findings(&Report).len(), 1);
 	}
 }
+
+use super::Contract::Row;

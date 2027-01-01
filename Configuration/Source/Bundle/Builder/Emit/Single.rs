@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Single(&mut self) -> anyhow::Result<Outcome::Struct>`: compiles each
+//! - `Single(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles each
 //!   existing entry to its own output file, records the first source map path
 //!   and returns the bundled file list and digest.
 //! - `MUST` list only files actually written in the returned outcome.

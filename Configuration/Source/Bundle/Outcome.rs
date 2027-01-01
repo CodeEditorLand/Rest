@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the bundle result (`OutputPath`, `SourceMapPath`,
+//! - `BundleOutcomeRow`: the bundle result (`OutputPath`, `SourceMapPath`,
 //!   `BundledFiles`, `Hash`).
 //! - `MUST` set `SourceMapPath` to `Some` only when the build produced a map.
 //! - `MUST` list files in `BundledFiles`, never a directory.

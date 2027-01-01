@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Root, Pattern, Exclude, Parallel, Output) -> anyhow::Result<()>`:
-//!   builds `CLI::Path::Options::Struct` and `CLI::Path::Entry::Struct`, then
+//!   builds `CLI::Path::Options::PathOptionsRow` and `CLI::Path::Entry::PathEntryRow`, then
 //!   runs `CLI::Path::Parallel::Fn::Fn` or `CLI::Path::Sequential::Fn`.
 //!
 //! ## Limits

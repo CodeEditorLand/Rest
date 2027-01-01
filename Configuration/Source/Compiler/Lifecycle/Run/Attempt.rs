@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::Enum>`:
+//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::RunFailure>`:
 //!   walks the roots (`Walk`), compiles every file (`Driver`), prints the
 //!   summary (`Summary`) and returns the verdict.
 //! - `With_Clock(<Options>, <Parallel>, <Clock>, <Report>)`: the same run over
 //!   an injected `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
-//! - Refuses a build with no root: returns `Failure::Enum::Pipeline`
+//! - Refuses a build with no root: returns `Failure::RunFailure::Pipeline`
 //!   (mechanism: `Result`).
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
-//!   `Failure::Enum::Diagnostic` (mechanism: `Result`).
+//!   `Failure::RunFailure::Diagnostic` (mechanism: `Result`).
 //! - `MUST` report concurrent work in file order (mechanism: `Driver` sorts by
 //!   index).
 //! - `MUST` initialize the process-wide Rayon pool once from
@@ -31,8 +31,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Failure::Enum::Pipeline` when no compilation root was selected, and
-/// `Failure::Enum::Diagnostic` with every failed file when any file failed.
+/// Returns `Failure::RunFailure::Pipeline` when no compilation root was selected, and
+/// `Failure::RunFailure::Diagnostic` with every failed file when any file failed.
 ///
 /// # Panics
 ///
@@ -57,8 +57,8 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 ///
 /// # Errors
 ///
-/// Returns `Failure::Enum::Pipeline` when no compilation root was selected, and
-/// `Failure::Enum::Diagnostic` with every failed file when any file failed.
+/// Returns `Failure::RunFailure::Pipeline` when no compilation root was selected, and
+/// `Failure::RunFailure::Diagnostic` with every failed file when any file failed.
 ///
 /// # Panics
 ///

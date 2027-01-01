@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the walk options: excluded fragments, parallel flag, suffix
+//! - `PathOptionsRow`: the walk options: excluded fragments, parallel flag, suffix
 //!   pattern, root directory, output directory and path separator.
 //! - `Struct::Fn(Root: &str, Pattern: &str, Exclude: &[String], Parallel: bool,
 //!   Output: &str) -> Struct`: copies the parsed `Walk` arguments and takes

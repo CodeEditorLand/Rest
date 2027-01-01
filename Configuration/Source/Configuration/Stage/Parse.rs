@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: what the parser is told before it reads a file: `Target`, `JSX`,
+//! - `StageParse`: what the parser is told before it reads a file: `Target`, `JSX`,
 //!   `Decorators` and `TypeScript`.
-//! - `Struct::Fn(&Compiler::Struct) -> Self`: copies `Target` and `JSX` (from
-//!   `Compiler::Struct::JSX`) from the compiler options and sets `Decorators`
+//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and `JSX` (from
+//!   `Compiler::RequestCompilerRow::JSX`) from the compiler options and sets `Decorators`
 //!   and `TypeScript` true.
 //! - `MUST` derive the options from the compiler options, never assemble them
 //!   by hand (mechanism: `Struct::Fn`).

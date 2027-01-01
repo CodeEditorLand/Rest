@@ -39,8 +39,7 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Dts) {
 
 /// Counts one top-level namespace and walks its exported members. A bare
 /// `namespace` inside `declare module 'vscode'` is an ambient export, so it
-/// contributes a namespace and `(Namespace, Name)` surface pairs like an
-/// `export namespace`.
+/// contributes a namespace and typed member rows like an `export namespace`.
 fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Text:&str, Out:&mut Dts) {
 	let Name = Namespace.id.name.to_string();
 

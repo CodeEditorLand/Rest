@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Options::Struct) -> Vec<Vec<String>>`: walks `Root` recursively
+//! - `Fn(&Options::PathOptionsRow) -> Vec<Vec<String>>`: walks `Root` recursively
 //!   following links, keeps only files, skips unreadable entries whose
 //!   slash-normalised path contains any non-empty `Exclude` fragment, and
 //!   splits each remaining path on `Separator` into owned components.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the parsed arguments of one `Compile` run: `Input`, `Output`,
+//! - `BuildCompileRow`: the parsed arguments of one `Compile` run: `Input`, `Output`,
 //!   `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`, `JSX`,
 //!   `Parallel`, `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`,
 //!   `Define` and `DefineFile`.

@@ -5,7 +5,7 @@
 //! - `Fn(<Options>, <Parallel>) -> anyhow::Result<()>`: calls `Attempt` with a
 //!   stderr reporter and converts its failure to an `anyhow` error.
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
-//!   `Failure::Enum::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
+//!   `Failure::RunFailure::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

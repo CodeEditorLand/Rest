@@ -20,7 +20,10 @@
 //!   header, schema tag, digest and `'static` tables (`PROPERTIES`, `DEFAULTS`)
 //!   decoded from direct key arrays, shared string pools and index columns by
 //!   const builders, plus `Find`/`Find_By_Symbol`/`Resolve_Setting`
-//!   helpers keyed by the derived key or upstream symbol.
+//!   helpers keyed by the derived key or upstream symbol. The artifact is
+//!   composed as `quote!` tokens over `Hosted::Code::{Literal,Pool}` pools and
+//!   columns and rendered through `Hosted::Code::Try_Pretty`; the provenance
+//!   line comes from `Hosted::Provenance::Line`, never manual string emission.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
@@ -643,7 +646,7 @@ pub fn Canonical(Model:&Model) -> String {
 			Row.Type,
 			Row.Default.as_deref().unwrap_or(""),
 			Row.Scope,
-			Row.Description.replace('\n', "\\n").replace('\t', "\\t"),
+			Hosted::Escape::Record::Fn(&Row.Description),
 			Row.Enum.join(","),
 			Row.Extension,
 			Row.Source,
@@ -663,242 +666,98 @@ pub fn Canonical(Model:&Model) -> String {
 	Out
 }
 
-fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
-
-fn Rust_Option(Value:&Option<String>) -> String {
-	match Value {
-		Some(Each) => format!("Some({})", Rust_Str(Each)),
-
-		None => String::from("None"),
-	}
+/// Quote one Rust string literal through the canonical literal owner.
+fn Rust_Literal(Value:&str) -> syn::LitStr {
+	syn::parse_str::<syn::LitStr>(&Hosted::Code::Literal::Fn(Value))
+		.expect("Hosted::Code::Literal produces one Rust string literal")
 }
 
-/// Intern one string into a pool and return its `u16` index.
-fn Intern(
-	Pool:&mut Vec<String>,
-
-	Seen:&mut BBTreeMap<String, u16>,
-
-	Value:&str,
-) -> u16 {
-	if let Some(Index) = Seen.get(Value) {
-		return *Index;
-	}
-
-	let Index = u16::try_from(Pool.len())
-		.expect("configuration model string pool exceeds u16::MAX entries");
-
-	Pool.push(Value.to_string());
-
-	Seen.insert(Value.to_string(), Index);
-
-	Index
+/// Parse one unsigned count into a Rust literal token.
+fn Unsigned_Literal(Value:usize) -> syn::LitInt {
+	syn::parse_str::<syn::LitInt>(&Value.to_string())
+		.expect("unsigned count parses as one Rust literal")
 }
 
-/// Intern one string into a small pool and return its `u8` index.
-fn Byte_Intern(Pool:&mut Vec<String>, Value:&str) -> u8 {
-	if let Some(Index) = Pool.iter().position(|Each| Each == Value) {
-		return u8::try_from(Index)
-			.expect("configuration model small pool exceeds u8::MAX entries");
-	}
+/// Intern one small-pool string and return its `u8` index.
+fn Byte_Index(Pool:&mut Hosted::Code::Pool::Pool, Value:&str) -> u8 {
+	let Index = Pool.Intern(Value);
 
-	Pool.push(Value.to_string());
-
-	u8::try_from(Pool.len() - 1)
+	u8::try_from(Index)
 		.expect("configuration model small pool exceeds u8::MAX entries")
 }
 
-/// Append one string array declaration.
-fn Push_Strings(Out:&mut String, Name:&str, Values:&[String]) {
-	let _ = writeln!(
-		Out,
-		"/// Packed configuration column {Name}.\nconst {}:&[&'static str] = &[",
-		Name
+/// Render the provenance and contract header comment lines.
+fn Header(Model:&Model) -> String {
+	let Producer = format!(
+		"Rest Fact from {} (Store::Upstream::Contribution* rows)",
+		Contribution_Path
 	);
 
-	for Value in Values {
-		let _ = writeln!(Out, "\t{},", Rust_Str(Value));
-	}
-
-	let _ = writeln!(Out, "];\n");
-}
-
-/// Append one `u16` column declaration, sixteen values per line.
-fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-	let _ = writeln!(
-		Out,
-		"/// Packed configuration column {Name}.\nconst {Name}:&[u16] = &["
-	);
-
-	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> =
-			Chunk.iter().map(|Each| Each.to_string()).collect();
-
-		let _ = writeln!(Out, "\t{},", Line.join(", "));
-	}
-
-	let _ = writeln!(Out, "];\n");
-}
-
-/// Append one `u8` column declaration, sixteen values per line.
-fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-	let _ = writeln!(
-		Out,
-		"/// Packed configuration column {Name}.\nconst {Name}:&[u8] = &["
-	);
-
-	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> =
-			Chunk.iter().map(|Each| Each.to_string()).collect();
-
-		let _ = writeln!(Out, "\t{},", Line.join(", "));
-	}
-
-	let _ = writeln!(Out, "];\n");
+	[
+		Hosted::Provenance::Line::Fn(&Producer),
+		format!("// Schema: {}", Model.Schema),
+		format!(
+			"// Source: {} (Store::Upstream::Contribution* rows; Land.VSCodeContributions/1)",
+			Contribution_Path
+		),
+		String::from("// Regenerate: cargo run -q -p Rest -- Inspect Fact"),
+		String::from("//"),
+		String::from("// ## Contract"),
+		String::from("//"),
+		String::from("// - `PROPERTIES`: one row per configuration key declared by a built-in extension manifest or by TypeScript source, sorted by key."),
+		String::from("// - `DEFAULTS`: one row per `contributes.configurationDefaults` entry, sorted by key then extension."),
+		String::from("// - `DIGEST`: SHA-256 of the canonical model text (`Canonical` in the generator)."),
+		String::from("// - `MUST NOT` be edited by hand."),
+		String::new(),
+	]
+	.join("\n")
 }
 
 /// Render the generated Rust configuration model.
 pub fn Render(Model:&Model) -> String {
-	let mut Out = String::new();
+	let Property_Count = Unsigned_Literal(Model.Properties.len());
 
-	let _ = writeln!(
-		Out,
-		"// Generated by Rest Fact from {} (Store::Upstream::Contribution* rows); do not edit.",
-		Contribution_Path
-	);
+	let Default_Count = Unsigned_Literal(Model.Defaults.len());
 
-	let _ = writeln!(Out, "// Schema: {}", Model.Schema);
-
-	let _ = writeln!(
-		Out,
-		"// Source: {} (Store::Upstream::Contribution* rows; Land.VSCodeContributions/1)",
-		Contribution_Path
-	);
-
-	let _ =
-		writeln!(Out, "// Regenerate: cargo run -q -p Rest -- Inspect Fact");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(Out, "// ## Contract");
-
-	let _ = writeln!(Out, "//");
-
-	let _ = writeln!(
-		Out,
-		"// - `PROPERTIES`: one row per configuration key declared by a built-in extension manifest or by TypeScript source, sorted by key."
-	);
-
-	let _ = writeln!(
-		Out,
-		"// - `DEFAULTS`: one row per `contributes.configurationDefaults` entry, sorted by key then extension."
-	);
-
-	let _ = writeln!(
-		Out,
-		"// - `DIGEST`: SHA-256 of the canonical model text (`Canonical` in the generator)."
-	);
-
-	let _ = writeln!(Out, "// - `MUST NOT` be edited by hand.");
-
-	let _ = writeln!(Out);
-
-	let _ = writeln!(
-		Out,
-		"/// Schema tag of the generated configuration model.\npub const SCHEMA:&str = {};",
-		Rust_Str(&Model.Schema)
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// SHA-256 of the canonical typed configuration model.\npub const DIGEST:&str = {};",
-		Rust_Str(&Model.Digest)
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Repository-relative path of the shared knowledge store holding the contribution rows.\npub const SOURCE:&str = {};",
-		Rust_Str(Contribution_Path)
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Number of configuration keys in `PROPERTIES`.\npub const PROPERTY_COUNT:usize = {};",
-		Model.Properties.len()
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Number of `configurationDefaults` rows in `DEFAULTS`.\npub const DEFAULT_COUNT:usize = {};",
-		Model.Defaults.len()
-	);
-
-	let _ = writeln!(
-		Out,
-		"\n/// One configuration key in the typed model.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Property {{\n\tpub Key:&'static str,\n\tpub Type:&'static str,\n\tpub Default:Option<&'static str>,\n\tpub Scope:&'static str,\n\tpub Description:&'static str,\n\tpub Enum:&'static [&'static str],\n\tpub Extension:&'static str,\n\tpub Source:&'static str,\n\tpub Symbol:&'static str,\n}}\n"
-	);
-
-	// Pack the model rows into direct key/description arrays plus small pools
-	// and index columns; const builders decode the exported tables.
-	let mut Keys = String::new();
-
-	for Row in &Model.Properties {
-		let _ = writeln!(Keys, "\t{},", Rust_Str(&Row.Key));
-	}
-
-	let mut Description_Strings:Vec<String> = Vec::new();
-
-	let mut Description_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Description_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Description_Column:Vec<u16> = Vec::new();
 
-	let mut Default_Strings:Vec<String> = vec![String::new()];
-
-	let mut Default_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Default_Pool = Hosted::Code::Pool::Pool::New();
 
 	let mut Default_Column:Vec<u16> = Vec::new();
 
-	let mut Enum_Strings:Vec<String> = Vec::new();
-
-	let mut Enum_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Enum_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Enum_Item_Column:Vec<u16> = Vec::new();
 
 	let mut Enum_Start:Vec<u16> = Vec::new();
 
-	let mut Type_Strings:Vec<String> = Vec::new();
+	let mut Type_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Type_Column:Vec<u8> = Vec::new();
 
-	let mut Scope_Strings:Vec<String> = Vec::new();
+	let mut Scope_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Scope_Column:Vec<u8> = Vec::new();
 
-	let mut Extension_Strings:Vec<String> = Vec::new();
+	let mut Extension_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Extension_Column:Vec<u8> = Vec::new();
 
-	let mut Source_Strings:Vec<String> = Vec::new();
+	let mut Source_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Source_Column:Vec<u8> = Vec::new();
 
-	let mut Symbol_Strings:Vec<String> = Vec::new();
-
-	let mut Symbol_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Symbol_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Symbol_Column:Vec<u16> = Vec::new();
 
 	for Row in &Model.Properties {
-		Description_Column.push(Intern(
-			&mut Description_Strings,
-			&mut Description_Seen,
-			&Row.Description,
-		));
+		Description_Column.push(Description_Pool.Intern(&Row.Description));
 
 		Default_Column.push(match &Row.Default {
-			Some(Value) => {
-				Intern(&mut Default_Strings, &mut Default_Seen, Value)
-			},
+			Some(Value) => Default_Pool.Intern(Value),
 
 			None => 0,
 		});
@@ -906,198 +765,302 @@ pub fn Render(Model:&Model) -> String {
 		Enum_Start.push(Enum_Item_Column.len() as u16);
 
 		for Value in &Row.Enum {
-			Enum_Item_Column.push(Intern(
-				&mut Enum_Strings,
-				&mut Enum_Seen,
-				Value,
-			));
+			Enum_Item_Column.push(Enum_Pool.Intern(Value));
 		}
 
-		Type_Column.push(Byte_Intern(&mut Type_Strings, &Row.Type));
+		Type_Column.push(Byte_Index(&mut Type_Pool, &Row.Type));
 
-		Scope_Column.push(Byte_Intern(&mut Scope_Strings, &Row.Scope));
+		Scope_Column.push(Byte_Index(&mut Scope_Pool, &Row.Scope));
 
-		Extension_Column
-			.push(Byte_Intern(&mut Extension_Strings, &Row.Extension));
+		Extension_Column.push(Byte_Index(&mut Extension_Pool, &Row.Extension));
 
-		Source_Column.push(Byte_Intern(&mut Source_Strings, &Row.Source));
+		Source_Column.push(Byte_Index(&mut Source_Pool, &Row.Source));
 
-		Symbol_Column.push(Intern(
-			&mut Symbol_Strings,
-			&mut Symbol_Seen,
-			&Row.Symbol,
-		));
+		Symbol_Column.push(Symbol_Pool.Intern(&Row.Symbol));
 	}
 
 	Enum_Start.push(Enum_Item_Column.len() as u16);
 
-	let _ = writeln!(
-		Out,
-		"/// Packed configuration column PROPERTY_KEYS.\nconst PROPERTY_KEYS:&[&'static str] = &["
-	);
-
-	Out.push_str(&Keys);
-
-	let _ = writeln!(Out, "];\n");
-
-	Push_Strings(
-		&mut Out,
-		"PROPERTY_DESCRIPTION_STRINGS",
-		&Description_Strings,
-	);
-
-	Push_Column_U16(&mut Out, "PROPERTY_DESCRIPTION", &Description_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_DEFAULT_STRINGS", &Default_Strings);
-
-	Push_Column_U16(&mut Out, "PROPERTY_DEFAULT", &Default_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_ENUM_STRINGS", &Enum_Strings);
-
-	Push_Column_U16(&mut Out, "PROPERTY_ENUM_ITEM", &Enum_Item_Column);
-
-	Push_Column_U16(&mut Out, "PROPERTY_ENUM_START", &Enum_Start);
-
-	Push_Strings(&mut Out, "PROPERTY_TYPE_STRINGS", &Type_Strings);
-
-	Push_Column_U8(&mut Out, "PROPERTY_TYPE", &Type_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_SCOPE_STRINGS", &Scope_Strings);
-
-	Push_Column_U8(&mut Out, "PROPERTY_SCOPE", &Scope_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_EXTENSION_STRINGS", &Extension_Strings);
-
-	Push_Column_U8(&mut Out, "PROPERTY_EXTENSION", &Extension_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_SOURCE_STRINGS", &Source_Strings);
-
-	Push_Column_U8(&mut Out, "PROPERTY_SOURCE", &Source_Column);
-
-	Push_Strings(&mut Out, "PROPERTY_SYMBOL_STRINGS", &Symbol_Strings);
-
-	Push_Column_U16(&mut Out, "PROPERTY_SYMBOL", &Symbol_Column);
-
-	let Property_Count = Model.Properties.len();
-
-	let Enum_Item_Count = Enum_Item_Column.len();
-
-	let _ = writeln!(
-		Out,
-		"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {{\n\tPool[Column[Index] as usize]\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {{\n\tif Column[Index] == 0 {{\n\t\tNone\n\t}} else {{\n\t\tSome(Pool[Column[Index] as usize])\n\t}}\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"const fn Build_Enum_Items() -> [&'static str; {}] {{\n\tlet mut Out:[&'static str; {}] = [\"\"; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = PROPERTY_ENUM_STRINGS[PROPERTY_ENUM_ITEM[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n",
-		Enum_Item_Count, Enum_Item_Count, Enum_Item_Count, Enum_Item_Count
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Packed configuration column PROPERTY_ENUM_ITEMS.\nconst PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"const fn Enum_Slice(Index:usize) -> &'static [&'static str] {{\n\tlet Start = PROPERTY_ENUM_START[Index] as usize;\n\n\tlet End = PROPERTY_ENUM_START[Index + 1] as usize;\n\n\tPROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"const fn Build_Properties() -> [Property; {}] {{\n\tlet mut Rows:[Property; {}] = [Property {{\n\t\tKey:\"\",\n\t\tType:\"\",\n\t\tDefault:None,\n\t\tScope:\"\",\n\t\tDescription:\"\",\n\t\tEnum:&[],\n\t\tExtension:\"\",\n\t\tSource:\"\",\n\t\tSymbol:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Property {{\n\t\t\tKey:PROPERTY_KEYS[Index],\n\t\t\tType:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],\n\t\t\tDefault:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),\n\t\t\tScope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],\n\t\t\tDescription:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),\n\t\t\tEnum:Enum_Slice(Index),\n\t\t\tExtension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],\n\t\t\tSource:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],\n\t\t\tSymbol:Text(PROPERTY_SYMBOL_STRINGS, PROPERTY_SYMBOL, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
-		Property_Count, Property_Count, Property_Count, Property_Count
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Configuration keys sorted by key.\npub const PROPERTIES:&[Property] = &Build_Properties();\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// Finds one configuration property row by exact key.\npub fn Find(Key:&str) -> Option<&'static Property> {{\n\tPROPERTIES.binary_search_by(|Row| Row.Key.cmp(Key)).ok().map(|Index| &PROPERTIES[Index])\n}}\n\n/// Finds one configuration property row by resolved upstream symbol.\npub fn Find_By_Symbol(Symbol:&str) -> Option<&'static Property> {{\n\tif Symbol.is_empty() {{\n\t\treturn None;\n\t}}\n\n\tlet mut Found:Option<&'static Property> = None;\n\n\tlet mut Index = 0usize;\n\n\twhile Index < PROPERTIES.len() {{\n\t\tlet Row = &PROPERTIES[Index];\n\n\t\tif Row.Symbol == Symbol {{\n\t\t\tmatch Found {{\n\t\t\t\tSome(Existing) if Existing.Key != Row.Key => return None,\n\n\t\t\t\t_ => Found = Some(Row),\n\t\t\t}}\n\t\t}}\n\n\t\tIndex += 1;\n\t}}\n\n\tFound\n}}\n\n/// Typed projection of `Fact::Upstream::Compatibility::Decision` for an upstream setting symbol.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Setting_Decision {{\n\t/// The selected upstream version declares the setting; value is the derived key.\n\tSupported(&'static str),\n\n\t/// The selected upstream version lacks or renames the symbol; callers skip injection.\n\tUnsupported(&'static str),\n}}\n\n/// Resolves an upstream configuration-setting symbol against this generated model.\npub fn Resolve_Setting(Symbol:&str) -> Setting_Decision {{\n\tmatch Find_By_Symbol(Symbol) {{\n\t\tSome(Row) => Setting_Decision::Supported(Row.Key),\n\n\t\tNone => Setting_Decision::Unsupported(\"configuration setting symbol is absent or renamed in this upstream version\"),\n\t}}\n}}\n"
-	);
-
-	let _ = writeln!(
-		Out,
-		"/// One `contributes.configurationDefaults` entry.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct DefaultRow {{\n\tpub Key:&'static str,\n\tpub Value:&'static str,\n\tpub Extension:&'static str,\n}}\n"
-	);
-
-	let mut Default_Key_Strings:Vec<String> = Vec::new();
-
-	let mut Default_Key_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Default_Key_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Default_Key_Column:Vec<u16> = Vec::new();
 
-	let mut Default_Value_Strings:Vec<String> = Vec::new();
-
-	let mut Default_Value_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Default_Value_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Default_Value_Column:Vec<u16> = Vec::new();
 
-	let mut Default_Extension_Strings:Vec<String> = Vec::new();
-
-	let mut Default_Extension_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+	let mut Default_Extension_Pool = Hosted::Code::Pool::Pool::Empty();
 
 	let mut Default_Extension_Column:Vec<u16> = Vec::new();
 
 	for Row in &Model.Defaults {
-		Default_Key_Column.push(Intern(
-			&mut Default_Key_Strings,
-			&mut Default_Key_Seen,
-			&Row.Key,
-		));
+		Default_Key_Column.push(Default_Key_Pool.Intern(&Row.Key));
 
-		Default_Value_Column.push(Intern(
-			&mut Default_Value_Strings,
-			&mut Default_Value_Seen,
-			&Row.Value,
-		));
+		Default_Value_Column.push(Default_Value_Pool.Intern(&Row.Value));
 
-		Default_Extension_Column.push(Intern(
-			&mut Default_Extension_Strings,
-			&mut Default_Extension_Seen,
-			&Row.Extension,
-		));
+		Default_Extension_Column.push(Default_Extension_Pool.Intern(&Row.Extension));
 	}
 
-	Push_Strings(&mut Out, "DEFAULT_KEY_STRINGS", &Default_Key_Strings);
+	let Enum_Item_Count = Unsigned_Literal(Enum_Item_Column.len());
 
-	Push_Column_U16(&mut Out, "DEFAULT_KEY", &Default_Key_Column);
+	let Schema_Literal = Rust_Literal(&Model.Schema);
 
-	Push_Strings(&mut Out, "DEFAULT_VALUE_STRINGS", &Default_Value_Strings);
+	let Digest_Literal = Rust_Literal(&Model.Digest);
 
-	Push_Column_U16(&mut Out, "DEFAULT_VALUE", &Default_Value_Column);
+	let Source_Literal = Rust_Literal(Contribution_Path);
 
-	Push_Strings(
-		&mut Out,
-		"DEFAULT_EXTENSION_STRINGS",
-		&Default_Extension_Strings,
-	);
+	let Keys:Vec<syn::LitStr> = Model
+		.Properties
+		.iter()
+		.map(|Row| Rust_Literal(&Row.Key))
+		.collect();
 
-	Push_Column_U16(&mut Out, "DEFAULT_EXTENSION", &Default_Extension_Column);
+	let Property_Description_Strings = Description_Pool.Render_Strings("PROPERTY_DESCRIPTION_STRINGS");
 
-	let Default_Count = Model.Defaults.len();
+	let Property_Description = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_DESCRIPTION", &Description_Column);
 
-	let _ = writeln!(
-		Out,
-		"const fn Build_Defaults() -> [DefaultRow; {}] {{\n\tlet mut Rows:[DefaultRow; {}] = [DefaultRow {{\n\t\tKey:\"\",\n\t\tValue:\"\",\n\t\tExtension:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = DefaultRow {{\n\t\t\tKey:Text(DEFAULT_KEY_STRINGS, DEFAULT_KEY, Index),\n\t\t\tValue:Text(DEFAULT_VALUE_STRINGS, DEFAULT_VALUE, Index),\n\t\t\tExtension:Text(DEFAULT_EXTENSION_STRINGS, DEFAULT_EXTENSION, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n",
-		Default_Count, Default_Count, Default_Count, Default_Count
-	);
+	let Property_Default_Strings = Default_Pool.Render_Strings("PROPERTY_DEFAULT_STRINGS");
 
-	let _ = writeln!(
-		Out,
-		"/// `configurationDefaults` rows sorted by key then extension.\npub const DEFAULTS:&[DefaultRow] = &Build_Defaults();"
-	);
+	let Property_Default = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_DEFAULT", &Default_Column);
 
-	Out
+	let Property_Enum_Strings = Enum_Pool.Render_Strings("PROPERTY_ENUM_STRINGS");
+
+	let Property_Enum_Item = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_ENUM_ITEM", &Enum_Item_Column);
+
+	let Property_Enum_Start = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_ENUM_START", &Enum_Start);
+
+	let Property_Type_Strings = Type_Pool.Render_Strings("PROPERTY_TYPE_STRINGS");
+
+	let Property_Type = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_TYPE", &Type_Column);
+
+	let Property_Scope_Strings = Scope_Pool.Render_Strings("PROPERTY_SCOPE_STRINGS");
+
+	let Property_Scope = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_SCOPE", &Scope_Column);
+
+	let Property_Extension_Strings = Extension_Pool.Render_Strings("PROPERTY_EXTENSION_STRINGS");
+
+	let Property_Extension = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_EXTENSION", &Extension_Column);
+
+	let Property_Source_Strings = Source_Pool.Render_Strings("PROPERTY_SOURCE_STRINGS");
+
+	let Property_Source = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_SOURCE", &Source_Column);
+
+	let Property_Symbol_Strings = Symbol_Pool.Render_Strings("PROPERTY_SYMBOL_STRINGS");
+
+	let Property_Symbol = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_SYMBOL", &Symbol_Column);
+
+	let Default_Key_Strings = Default_Key_Pool.Render_Strings("DEFAULT_KEY_STRINGS");
+
+	let Default_Key = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_KEY", &Default_Key_Column);
+
+	let Default_Value_Strings = Default_Value_Pool.Render_Strings("DEFAULT_VALUE_STRINGS");
+
+	let Default_Value = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_VALUE", &Default_Value_Column);
+
+	let Default_Extension_Strings = Default_Extension_Pool.Render_Strings("DEFAULT_EXTENSION_STRINGS");
+
+	let Default_Extension = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_EXTENSION", &Default_Extension_Column);
+
+	let Tokens = quote! {
+		/// Schema tag of the generated configuration model.
+		pub const SCHEMA:&str = #Schema_Literal;
+
+		/// SHA-256 of the canonical typed configuration model.
+		pub const DIGEST:&str = #Digest_Literal;
+
+		/// Repository-relative path of the shared knowledge store holding the contribution rows.
+		pub const SOURCE:&str = #Source_Literal;
+
+		/// Number of configuration keys in `PROPERTIES`.
+		pub const PROPERTY_COUNT:usize = #Property_Count;
+
+		/// Number of `configurationDefaults` rows in `DEFAULTS`.
+		pub const DEFAULT_COUNT:usize = #Default_Count;
+
+		/// One configuration key in the typed model.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub struct Property {
+			pub Key:&'static str,
+			pub Type:&'static str,
+			pub Default:Option<&'static str>,
+			pub Scope:&'static str,
+			pub Description:&'static str,
+			pub Enum:&'static [&'static str],
+			pub Extension:&'static str,
+			pub Source:&'static str,
+			pub Symbol:&'static str,
+		}
+
+		/// Packed configuration column PROPERTY_KEYS.
+		const PROPERTY_KEYS:&[&'static str] = &[ #(#Keys),* ];
+
+		#Property_Description_Strings
+		#Property_Description
+		#Property_Default_Strings
+		#Property_Default
+		#Property_Enum_Strings
+		#Property_Enum_Item
+		#Property_Enum_Start
+		#Property_Type_Strings
+		#Property_Type
+		#Property_Scope_Strings
+		#Property_Scope
+		#Property_Extension_Strings
+		#Property_Extension
+		#Property_Source_Strings
+		#Property_Source
+		#Property_Symbol_Strings
+		#Property_Symbol
+
+		const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+			Pool[Column[Index] as usize]
+		}
+
+		const fn Option_Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> Option<&'static str> {
+			if Column[Index] == 0 {
+				None
+			} else {
+				Some(Pool[Column[Index] as usize])
+			}
+		}
+
+		const fn Build_Enum_Items() -> [&'static str; #Enum_Item_Count] {
+			let mut Out:[&'static str; #Enum_Item_Count] = [""; #Enum_Item_Count];
+			let mut Index = 0usize;
+			while Index < #Enum_Item_Count {
+				Out[Index] = PROPERTY_ENUM_STRINGS[PROPERTY_ENUM_ITEM[Index] as usize];
+				Index += 1;
+			}
+			Out
+		}
+
+		/// Packed configuration column PROPERTY_ENUM_ITEMS.
+		const PROPERTY_ENUM_ITEMS:&[&'static str] = &Build_Enum_Items();
+
+		const fn Enum_Slice(Index:usize) -> &'static [&'static str] {
+			let Start = PROPERTY_ENUM_START[Index] as usize;
+			let End = PROPERTY_ENUM_START[Index + 1] as usize;
+			PROPERTY_ENUM_ITEMS.split_at(Start).1.split_at(End - Start).0
+		}
+
+		const fn Build_Properties() -> [Property; #Property_Count] {
+			let mut Rows:[Property; #Property_Count] = [Property {
+				Key:"",
+				Type:"",
+				Default:None,
+				Scope:"",
+				Description:"",
+				Enum:&[],
+				Extension:"",
+				Source:"",
+				Symbol:"",
+			}; #Property_Count];
+			let mut Index = 0usize;
+			while Index < #Property_Count {
+				Rows[Index] = Property {
+					Key:PROPERTY_KEYS[Index],
+					Type:PROPERTY_TYPE_STRINGS[PROPERTY_TYPE[Index] as usize],
+					Default:Option_Text(PROPERTY_DEFAULT_STRINGS, PROPERTY_DEFAULT, Index),
+					Scope:PROPERTY_SCOPE_STRINGS[PROPERTY_SCOPE[Index] as usize],
+					Description:Text(PROPERTY_DESCRIPTION_STRINGS, PROPERTY_DESCRIPTION, Index),
+					Enum:Enum_Slice(Index),
+					Extension:PROPERTY_EXTENSION_STRINGS[PROPERTY_EXTENSION[Index] as usize],
+					Source:PROPERTY_SOURCE_STRINGS[PROPERTY_SOURCE[Index] as usize],
+					Symbol:Text(PROPERTY_SYMBOL_STRINGS, PROPERTY_SYMBOL, Index),
+				};
+				Index += 1;
+			}
+			Rows
+		}
+
+		/// Configuration keys sorted by key.
+		pub const PROPERTIES:&[Property] = &Build_Properties();
+
+		/// Finds one configuration property row by exact key.
+		pub fn Find(Key:&str) -> Option<&'static Property> {
+			PROPERTIES.binary_search_by(|Row| Row.Key.cmp(Key)).ok().map(|Index| &PROPERTIES[Index])
+		}
+
+		/// Finds one configuration property row by resolved upstream symbol.
+		pub fn Find_By_Symbol(Symbol:&str) -> Option<&'static Property> {
+			if Symbol.is_empty() {
+				return None;
+			}
+			let mut Found:Option<&'static Property> = None;
+			let mut Index = 0usize;
+			while Index < PROPERTIES.len() {
+				let Row = &PROPERTIES[Index];
+				if Row.Symbol == Symbol {
+					match Found {
+						Some(Existing) if Existing.Key != Row.Key => return None,
+						_ => Found = Some(Row),
+					}
+				}
+				Index += 1;
+			}
+			Found
+		}
+
+		/// Typed projection of `Fact::Upstream::Compatibility::Decision` for an upstream setting symbol.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub enum Setting_Decision {
+			/// The selected upstream version declares the setting; value is the derived key.
+			Supported(&'static str),
+			/// The selected upstream version lacks or renames the symbol; callers skip injection.
+			Unsupported(&'static str),
+		}
+
+		/// Resolves an upstream configuration-setting symbol against this generated model.
+		pub fn Resolve_Setting(Symbol:&str) -> Setting_Decision {
+			match Find_By_Symbol(Symbol) {
+				Some(Row) => Setting_Decision::Supported(Row.Key),
+				None => Setting_Decision::Unsupported("configuration setting symbol is absent or renamed in this upstream version"),
+			}
+		}
+
+		/// One `contributes.configurationDefaults` entry.
+		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+		pub struct DefaultRow {
+			pub Key:&'static str,
+			pub Value:&'static str,
+			pub Extension:&'static str,
+		}
+
+		#Default_Key_Strings
+		#Default_Key
+		#Default_Value_Strings
+		#Default_Value
+		#Default_Extension_Strings
+		#Default_Extension
+
+		const fn Build_Defaults() -> [DefaultRow; #Default_Count] {
+			let mut Rows:[DefaultRow; #Default_Count] = [DefaultRow {
+				Key:"",
+				Value:"",
+				Extension:"",
+			}; #Default_Count];
+			let mut Index = 0usize;
+			while Index < #Default_Count {
+				Rows[Index] = DefaultRow {
+					Key:Text(DEFAULT_KEY_STRINGS, DEFAULT_KEY, Index),
+					Value:Text(DEFAULT_VALUE_STRINGS, DEFAULT_VALUE, Index),
+					Extension:Text(DEFAULT_EXTENSION_STRINGS, DEFAULT_EXTENSION, Index),
+				};
+				Index += 1;
+			}
+			Rows
+		}
+
+		/// `configurationDefaults` rows sorted by key then extension.
+		pub const DEFAULTS:&[DefaultRow] = &Build_Defaults();
+	};
+
+	let Body = Hosted::Code::Try_Pretty::Fn(Tokens)
+		.expect("configuration model renders one Rust file");
+
+	format!("{}\n{}", Header(Model), Body)
 }
+
 
 /// One typed column for a derived ConfigurationModel row.
 fn Column(
@@ -1401,7 +1364,7 @@ mod Tests {
 
 			let Rendered = Render(&Model);
 
-			assert!(Rendered.contains("pub Symbol:&'static str"));
+			assert!(Rendered.contains("pub Symbol: &'static str"));
 
 			assert!(Rendered.contains("pub fn Find_By_Symbol("));
 
@@ -1476,4 +1439,5 @@ mod Tests {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use quote::quote;
 use serde_json::Value;

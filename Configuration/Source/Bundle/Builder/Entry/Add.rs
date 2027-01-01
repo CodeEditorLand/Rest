@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Add(&mut self, Entry::Struct)`: adds the entry's source when it is an
+//! - `Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source when it is an
 //!   entry point and not already listed.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entry: Entry::Struct)`: selects entries whose whole last component
+//! - `Fn(Entry: Entry::PathEntryRow)`: selects entries whose whole last component
 //!   ends with `Pattern`, awaits one `Build::Fn` future per entry through
 //!   `join_all`, and passes successful results to `Summary::Fn`.
 //! - Refuses an entry that matches only by a non-suffix comparison: the test is

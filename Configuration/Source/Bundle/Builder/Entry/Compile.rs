@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Compile(&self, &Path) -> anyhow::Result<Compiler::Output::Emit::Struct>`:
+//! - `Compile(&self, &Path) -> anyhow::Result<Compiler::Output::Emit::OutputEmit>`:
 //!   compiles one entry through `Compiler` with the bundle's options.
 //!
 //! ## Limits

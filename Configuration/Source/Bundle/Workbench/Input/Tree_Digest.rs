@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Each file is streamed into the incremental `Hosted::Digest::Stream::Struct`
+//! - Each file is streamed into the incremental `Hosted::Digest::Stream::DigestStream`
 //!   through `Hosted::Digest::Stream::Read_Into` in bounded chunks, so no file is
 //!   read whole; this file owns only the tree framing (relative path, NUL,
 //!   bytes, NUL).

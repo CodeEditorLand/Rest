@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the producer identity recorded in the manifest.
+//! - `ModelProducer`: the producer identity recorded in the manifest.
 //!
 //! ## Limits
 //!

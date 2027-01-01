@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the walked entries, the parallel flag, the suffix pattern and
+//! - `PathEntryRow`: the walked entries, the parallel flag, the suffix pattern and
 //!   the output directory and path separator.
-//! - `Struct::Fn(&Options::Struct) -> Struct`: calls `Walk::Fn` once and copies
+//! - `Struct::Fn(&Options::PathOptionsRow) -> Struct`: calls `Walk::Fn` once and copies
 //!   `Parallel`, `Pattern`, `Output` and `Separator` from the options.
 //! - `MUST` own every path component (mechanism: `Vec<Vec<String>>`).
 //!

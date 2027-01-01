@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the bound loopback endpoint - `Port` (the bound port), `Sender`,
+//! - `SessionServer`: the bound loopback endpoint - `Port` (the bound port), `Sender`,
 //!   `Mounts`, `State` and `TLS` (whether it speaks HTTPS).
 //!
 //! ## Limits

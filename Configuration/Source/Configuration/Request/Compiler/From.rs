@@ -7,7 +7,7 @@
 //!   does not state.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
-//! - Refuses a free-form module format: `ModuleFormat::Enum` is the only
+//! - Refuses a free-form module format: `ModuleFormat::ConfigurationModuleFormat` is the only
 //!   accepted type, and an unknown string parses to CommonJS (mechanism:
 //!   `match`).
 //!

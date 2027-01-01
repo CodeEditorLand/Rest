@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Build(&mut self) -> anyhow::Result<Outcome::Struct>`: creates `OutputDir`
+//! - `Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: creates `OutputDir`
 //!   and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
 //!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
 //! - Refuses a missing `OutputDir` by creating it (mechanism:

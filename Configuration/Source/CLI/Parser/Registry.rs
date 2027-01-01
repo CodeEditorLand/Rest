@@ -8,7 +8,7 @@
 //!   default and whether the flag is required.
 //! - `Verb`: one command spelling with its description, flags and positional
 //!   argument names.
-//! - `Verbs()`: every `CLI::Parser::Verb::Enum` spelling in help order.
+//! - `Verbs()`: every `CLI::Parser::Verb::ParserVerbEnum` spelling in help order.
 //! - `Find(Name)`, `Flags_Of(Name)`, `Flag_Of(Verb, Name)`: typed lookups.
 //! - `Complete(Verb, Prefix)` and `Flag::Complete(Prefix)`: completion
 //!   candidates derived from `Values`/`Suggestions`;
@@ -20,7 +20,7 @@
 //!
 //! ## Limits
 //!
-//! - `CLI::Parser::Verb::Enum` and its clap attributes remain the Rust
+//! - `CLI::Parser::Verb::ParserVerbEnum` and its clap attributes remain the Rust
 //!   declaration; the tests compare the clap command tree (verbs, flags,
 //!   shorts, aliases, defaults, possible values, positionals) against these
 //!   rows so a hand edit that diverges fails.

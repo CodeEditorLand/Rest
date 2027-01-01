@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `land.rest.bundle.request.v1` document - build id, profile,
+//! - `ModelRequestRow`: the `land.rest.bundle.request.v1` document - build id, profile,
 //!   route, variant, mode, logical entry, base URL, shims, overlays and the
 //!   optional bundler inputs.
 //!

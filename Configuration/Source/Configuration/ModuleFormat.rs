@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of module formats the generator can emit -
+//! - `ConfigurationModuleFormat`: the closed set of module formats the generator can emit -
 //!   `CommonJS` (default), `EsModule`, `Amd`, `Umd` and `None`.
 //! - `Enum::Parse(&str) -> Self`: reads a format from its spelling,
 //!   case-insensitively; `esm`, `esnext`, `es`, `nodenext` and

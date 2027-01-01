@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the source language, the output directory, whether translations
+//! - `StageNLS`: the source language, the output directory, whether translations
 //!   are inlined, the key pattern and the languages to generate.
 //! - `Struct::Fn() -> Self`: the default options - `SourceLang` and `Languages`
 //!   are `en`, `OutputDir` is `out/nls`, `KeyPattern` is `*.nls.*`, `Inline` is

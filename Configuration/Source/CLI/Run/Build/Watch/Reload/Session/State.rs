@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the shared dev-session record (`Root`, `Payload`, `Packages`,
+//! - `SessionStateRow`: the shared dev-session record (`Root`, `Payload`, `Packages`,
 //!   `Last`, `Error`, `Reloads`) served at `/_dev/state`.
 //!
 //! ## Limits

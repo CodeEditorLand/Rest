@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Mounts(&self) -> &[Mount::Struct]`: the mounted table, for diagnostics.
+//! - `Mounts(&self) -> &[Mount::WatchMount]`: the mounted table, for diagnostics.
 //!
 //! ## Limits
 //!

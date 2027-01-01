@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Published`, `Unchanged`, `Conflict` or `Refused`.
+//! - `CopyStepEnum`: `Published`, `Unchanged`, `Conflict` or `Refused`.
 //!
 //! ## Limits
 //!

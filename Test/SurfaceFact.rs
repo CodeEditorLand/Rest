@@ -32,12 +32,14 @@
 //!   holes.
 //! - `Dts_Inventory_Serializes_With_CamelCase_Keys_And_Round_Trips`: the
 //!   `Schema::Inventory::Dts::Struct` inventory serializes as a top-level
-//!   object with `namespaces`, `declarations`, `members` and `surface` pairs,
-//!   and deserializes back to the same value.
+//!   object with `namespaces`, `declarations`, `members` and typed `surface`
+//!   member rows (`namespace`, `name`, `kind`, `documentation`), and
+//!   deserializes back to the same value.
 //! - `Dts_Inventory_Walks_Non_Exported_Ambient_Namespaces`: a bare `namespace`
 //!   inside `declare module 'vscode'` contributes a namespace and its exported
-//!   member surface pairs; non-exported namespace members are skipped and
-//!   nested namespace declarations count as one member without descending.
+//!   typed surface member rows (declared kind plus raw leading JSDoc block);
+//!   non-exported namespace members are skipped and nested namespace
+//!   declarations count as one member without descending.
 //! - `MUST` compare each collector's id exactly, so a missed call or an
 //!   invented row fails (mechanism: exact `==` assertions).
 //! - Refuses a parse diagnostic in the fixture: the parse must be clean

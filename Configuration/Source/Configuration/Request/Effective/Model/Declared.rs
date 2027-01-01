@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the upstream settings this module reads: `Target`, `Module`,
+//! - `ModelDeclaredRow`: the upstream settings this module reads: `Target`, `Module`,
 //!   `ModuleResolution`, `ExperimentalDecorators`, `UseDefineForClassFields`,
 //!   `SourceMap`, `RemoveComments`, `JSX` and `ExtendsResolved`.
 //! - `MUST NOT` guess a setting the document does not declare: each option is

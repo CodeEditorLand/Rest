@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the counts, phase durations, wall duration, parallel flag and
+//! - `RunSummaryRow`: the counts, phase durations, wall duration, parallel flag and
 //!   `Console`-only telemetry fields one build reports.
 //! - `Fn(Each: &Struct)`: prints total processed, successful, failed, elapsed,
 //!   walk, compile, per-file sum, lock wait and wall times; under `Console` it

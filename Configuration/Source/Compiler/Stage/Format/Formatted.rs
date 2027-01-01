@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Emit::Struct, &Path) -> anyhow::Result<Emit::Struct>`: formats one
+//! - `Fn(Emit::OutputEmit, &Path) -> anyhow::Result<Emit::OutputEmit>`: formats one
 //!   generated module and stamps its provenance.
 //! - Refuses a generated module that also requested a source map: the inserted
 //!   blank lines and banner shift every mapping, so that pair is refused rather

@@ -1,5 +1,7 @@
-/// Warm-store reflection prunes retired exact claims and appends newly added
-/// CreateEffect arms (including nested family constructors) as Exact.
+/// Pure policy reflection: warm Store rows are never read, current CreateEffect
+/// arms (including nested family constructors) are reflected fresh, a retired
+/// Store exact claim never appears, and pattern claims come only from literal
+/// Matches predicate forms.
 #[test]
 pub fn Fn() {
 	let Base = Scratch::Dir::Fn("effect-claims", "warm-store");
@@ -12,7 +14,11 @@ pub fn Fn() {
 
 	let Nested = Webview.join("Nested");
 
+	let PolicyProbe = Domains.join("PolicyProbe");
+
 	std::fs::create_dir_all(&Nested).expect("fixture dirs");
+
+	std::fs::create_dir_all(&PolicyProbe).expect("fixture policy probe dir");
 
 	std::fs::write(
 		Webview.join("Matches.rs"),
@@ -47,11 +53,32 @@ pub fn Fn() {
 	)
 	.expect("fixture nested create effect");
 
+	std::fs::write(
+		PolicyProbe.join("Matches.rs"),
+		r#"pub fn Fn(MethodName:&str) -> bool {
+	MethodName.starts_with("policy.")
+}
+"#,
+	)
+	.expect("fixture policy probe matches");
+
+	std::fs::write(
+		PolicyProbe.join("CreateEffect.rs"),
+		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
+	match MethodName {
+		"PolicyProbe.Read" => Some(1),
+		_ => None,
+	}
+}
+"#,
+	)
+	.expect("fixture policy probe create effect");
+
 	let Channel = Base.join("Channel.rs");
 
 	std::fs::write(
 		&Channel,
-		"DefineChannels! {\n\tWebviewCreate => \"webview:customEditor:create\",\n\tWebviewBackup => \"webview:customEditor:backup\",\n\tWebviewResolveOutline => \"webview:customEditor:resolveOutline\",\n\tWebviewResolveNavigation => \"webview:customEditor:resolveNavigation\",\n\tWebviewRevealSymbol => \"webview:customEditor:revealSymbol\",\n}\n",
+		"DefineChannels! {\n\tWebviewCreate => \"webview:customEditor:create\",\n\tWebviewBackup => \"webview:customEditor:backup\",\n\tWebviewResolveOutline => \"webview:customEditor:resolveOutline\",\n\tWebviewResolveNavigation => \"webview:customEditor:resolveNavigation\",\n\tWebviewRevealSymbol => \"webview:customEditor:revealSymbol\",\n\tPolicyProbeRead => \"policy:read\",\n}\n",
 	)
 	.expect("fixture channel");
 
@@ -62,6 +89,8 @@ pub fn Fn() {
 		std::fs::create_dir_all(Parent).expect("store dir");
 	}
 
+	// A previous store generation holds a retired exact claim and pattern rows;
+	// the canonical policy owner must not read them.
 	Store::Upstream::EffectClaim::Write(
 		&Store_Path,
 		&[
@@ -118,7 +147,7 @@ pub fn Fn() {
 		!WebviewRows
 			.iter()
 			.any(|(Method, ..)| *Method == "webview.customEditor.retired"),
-		"retired exact claim must be pruned: {WebviewRows:?}"
+		"a warm-store retired exact claim must never be read: {WebviewRows:?}"
 	);
 
 	for New_Arm in [
@@ -131,7 +160,7 @@ pub fn Fn() {
 			WebviewRows.iter().any(|(Method, Kind, Known)| {
 				*Method == New_Arm && *Kind == "Exact" && *Known
 			}),
-			"warm store must append {New_Arm} as a known Exact claim: {WebviewRows:?}"
+			"current policy must reflect {New_Arm} as a known Exact claim: {WebviewRows:?}"
 		);
 	}
 
@@ -143,21 +172,43 @@ pub fn Fn() {
 			})
 			.count(),
 		1,
-		"existing exact claim must not be duplicated: {WebviewRows:?}"
+		"current exact claim must not be duplicated: {WebviewRows:?}"
 	);
 
 	assert!(
-		WebviewRows.iter().any(|(Method, Kind, _)| {
-			*Method == "webview." && *Kind == "Prefix"
-		}),
-		"prefix claim must be kept: {WebviewRows:?}"
+		!WebviewRows
+			.iter()
+			.any(|(Method, Kind, _)| *Method == "webview." && *Kind == "Prefix"),
+		"a previous-store prefix must not leak into the pure policy: {WebviewRows:?}"
 	);
 
 	assert!(
-		WebviewRows
+		!WebviewRows
 			.iter()
 			.any(|(Method, Kind, _)| *Method == "*" && *Kind == "Gate"),
-		"gate claim must be kept: {WebviewRows:?}"
+		"a previous-store gate must not leak into the pure policy: {WebviewRows:?}"
+	);
+
+	let PolicyRows: Vec<(&str, &str, bool)> = Rows
+		.iter()
+		.filter(|Each| Each.Domain == "PolicyProbe")
+		.map(|Each| (Each.Method.as_str(), Each.Kind.as_str(), Each.Known))
+		.collect();
+
+	assert!(
+		PolicyRows
+			.iter()
+			.any(|(Method, Kind, Known)| {
+				*Method == "policy." && *Kind == "Prefix" && !*Known
+			}),
+		"literal predicate forms are the policy pattern-claim source: {PolicyRows:?}"
+	);
+
+	assert!(
+		PolicyRows.iter().any(|(Method, Kind, Known)| {
+			*Method == "PolicyProbe.Read" && *Kind == "Exact" && *Known
+		}),
+		"constructor arms resolve against the channel wires: {PolicyRows:?}"
 	);
 
 	Scratch::Clean::Fn(&Base);
