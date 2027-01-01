@@ -4,8 +4,8 @@
 //!
 //! - `Kind`: the closed set of Rest Fact side-pass derivations (RouteShell,
 //!   LifecyclePhase, EffectClaims, TauriConfig, Contribution, ExtensionCatalog,
-//!   Require, VSCodeSchema, VSCodeProcessModel). Each kind owns its semantic
-//!   input digest (exact
+//!   Require, VSCodeSchema, VSCodeProcessModel, FeatureArea). Each kind owns its
+//!   semantic input digest (exact
 //!   upstream files/trees it reads, missing inputs contribute a `missing`
 //!   marker), output family list (Store family tables it publishes), optional
 //!   generated file outputs (VSCodeSchema), semantic generator version and
@@ -115,11 +115,13 @@ pub enum Kind {
 	VSCodeSchema,
 
 	VSCodeProcessModel,
+
+	FeatureArea,
 }
 
 impl Kind {
 	/// Every side-pass kind in stable publish order.
-	pub fn All() -> [Kind; 9] {
+	pub fn All() -> [Kind; 10] {
 		[
 			Kind::RouteShell,
 			Kind::LifecyclePhase,
@@ -131,6 +133,8 @@ impl Kind {
 			Kind::VSCodeSchema,
 
 			Kind::VSCodeProcessModel,
+
+			Kind::FeatureArea,
 		]
 	}
 
@@ -147,6 +151,8 @@ impl Kind {
 			Kind::VSCodeSchema => "vscodeSchema",
 
 			Kind::VSCodeProcessModel => "vscodeProcessModel",
+
+			Kind::FeatureArea => "featureArea",
 		}
 	}
 
@@ -164,6 +170,8 @@ impl Kind {
 			Kind::VSCodeSchema => "1",
 
 			Kind::VSCodeProcessModel => "1",
+
+			Kind::FeatureArea => "1",
 		}
 	}
 
@@ -206,6 +214,8 @@ impl Kind {
 			],
 
 			Kind::VSCodeProcessModel => &["VSCodeProcessModel"],
+
+			Kind::FeatureArea => &["FeatureArea"],
 		}
 	}
 
@@ -332,6 +342,24 @@ impl Kind {
 
 			Kind::VSCodeProcessModel => {
 				return crate::Fact::Upstream::VSCodeProcessModel::Input_Digest(Root);
+			},
+
+			Kind::FeatureArea => {
+				Parts.push(Editor_File_Part(&Editor, "product.json"));
+
+				Parts.push(Editor_File_Part(
+					&Editor,
+					"src/vscode-dts/vscode.d.ts",
+				));
+
+				Parts.push(Extension_Manifests_Part(&Editor, false));
+
+				Parts.push(Directory_Part(
+					&Editor,
+					"src/vs/workbench/contrib",
+				));
+
+				Parts.push(Source_Tree_Part(&Editor));
 			},
 		}
 

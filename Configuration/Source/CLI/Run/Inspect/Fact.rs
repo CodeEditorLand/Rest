@@ -294,6 +294,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	let VSCodeSchema_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeSchema);
 
 	let VSCodeProcessModel_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeProcessModel);
+
+	let FeatureArea_Hit = SidePass_Hit(SidePassCache::Kind::FeatureArea);
 	// Required generated-fact failures are collected so every pass still runs
 	// and reports, then the verb returns an error naming each failed pass.
 	let mut Failures:Vec<String> = Vec::new();
@@ -580,6 +582,15 @@ pub fn Fn() -> anyhow::Result<()> {
 		}));
 	}
 
+	// FeatureArea joins the contribution rows (extension manifests and the
+	// workbench module graph) and the dts surface rows published earlier in this
+	// same batched transaction, so its pass runs after them.
+	if !FeatureArea_Hit {
+		Passes.push(SidePass::Pass::New("featureArea", || {
+			crate::Fact::Upstream::FeatureArea::Write::Publish(Path, &Land_Root)
+		}));
+	}
+
 	let Batch = SidePass::Publish(Path, &Shards, &mut Passes);
 
 	drop(Passes);
@@ -693,7 +704,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	.iter()
 	.filter(|Derived| **Derived)
 	.count() as u64
-		+ if VSCodeProcessModel_Hit { 0 } else { 1 };
+		+ if VSCodeProcessModel_Hit { 0 } else { 1 }
+		+ if FeatureArea_Hit { 0 } else { 1 };
 
 	let SidePass_Summary = SidePassCache::Summary {
 		Hits:SidePass_Hits,

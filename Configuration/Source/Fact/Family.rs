@@ -542,6 +542,24 @@ pub fn Families() -> &'static [Family] {
 
 			Code:&["Substrate/Store/Source/Runtime/Require.rs"],
 		},
+		Family {
+			Name:"FeatureArea",
+
+			Sections:&["Upstream.FeatureArea"],
+
+			Outputs:&[],
+
+			Sources:&[
+				Extension_Manifests,
+				VSCode_DTS,
+				Product_Configuration,
+				Workbench_Contributions,
+			],
+
+			Code:&[
+				"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
+			],
+		},
 	];
 
 	ROWS
