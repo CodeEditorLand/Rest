@@ -4,16 +4,14 @@ use super::*;
 
 /// One isolated cache/output pair in a temporary directory.
 struct Fixture {
+	_Dir: tempfile::TempDir,
 
-	_Dir:tempfile::TempDir,
+	Out: PathBuf,
 
-	Out:PathBuf,
-
-	Context:Rest_Cache::Context,
+	Context: Rest_Cache::Context,
 }
 
 fn Fixture() -> Fixture {
-
 	let Root = tempfile::tempdir().expect("tempdir");
 
 	let Cache = Root.path().join("cache");
@@ -26,26 +24,23 @@ fn Fixture() -> Fixture {
 
 	let Context = Rest_Cache::Context::Explicit(&Cache, &Target);
 
-	Fixture { _Dir:Root, Out, Context }
+	Fixture { _Dir: Root, Out, Context }
 }
 
 #[test]
 fn Archive_Round_Trips_And_Rejects_Corruption() {
-
-	let Files:Vec<(String, Vec<u8>)> = vec![
+	let Files: Vec<(String, Vec<u8>)> = vec![
 		(String::from("Main.js"), b"const A = 1;".to_vec()),
-
 		(String::from("Main.js.map"), b"{\"version\":3}".to_vec()),
 	];
 
-	let Outputs:Vec<(String, String)> = Files
+	let Outputs: Vec<(String, String)> = Files
 		.iter()
 		.map(|(Relative, Bytes)| (Relative.clone(), Rest_Cache::Digest(Bytes)))
 		.collect();
 
 	let Dependencies = vec![(
 		String::from("/work/src/Main.ts"),
-
 		Rest_Cache::Digest(b"source"),
 	)];
 
@@ -85,7 +80,6 @@ fn Archive_Round_Trips_And_Rejects_Corruption() {
 
 #[test]
 fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
-
 	let Entry = PathBuf::from("/work/src/Main.ts");
 
 	let Out = PathBuf::from("/work/Target/Main.js");
@@ -124,7 +118,6 @@ fn Identity_Changes_With_Entry_Options_Defines_And_Output_Layout() {
 /// it, so rebuilding or bumping the package version alone keeps warm bundles.
 #[test]
 fn Rolldown_Identity_Is_Semantic_Not_Package_Version() {
-
 	let First = Rolldown_Identity().expect("rolldown identity");
 
 	assert_eq!(Some(First), Rolldown_Identity());
@@ -144,7 +137,6 @@ fn Rolldown_Identity_Is_Semantic_Not_Package_Version() {
 
 #[test]
 fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
-
 	let F = Fixture();
 
 	let Identity = "a".repeat(64);
@@ -157,11 +149,10 @@ fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
 
 	let Dependencies = vec![(
 		Source.to_string_lossy().to_string(),
-
 		Rest_Cache::Digest(Source_Text.as_bytes()),
 	)];
 
-	let Files:Vec<(String, Vec<u8>)> =
+	let Files: Vec<(String, Vec<u8>)> =
 		vec![(String::from("Main.js"), b"const A = 1;".to_vec())];
 
 	let Session_One = Session::With(F.Context.clone(), &Identity, &F.Out);
@@ -192,7 +183,6 @@ fn Session_Hits_Restores_And_Rebuilds_On_Source_Change() {
 
 	assert_eq!(
 		std::fs::read(F.Out.join("Main.js")).expect("output"),
-
 		b"const A = 1;"
 	);
 

@@ -4,7 +4,8 @@
 //!
 //! - `Emoji`: `⛱️`, the emoji the index card leads with.
 //! - `Template(<Model>) -> impl View + use<'_>`: renders the card `"<Emoji>
-//!   [**<Name>**](<URL>)"` from the model `TemplateCore::Model::TemplateCoreModelRow`.
+//!   [**<Name>**](<URL>)"` from the model
+//!   `TemplateCore::Model::TemplateCoreModelRow`.
 //! - `MUST` take the name and link from `<Model>`, not from literals
 //!   (mechanism: interpolated `Model.Name` and `Model.URL`).
 //!
@@ -20,7 +21,6 @@ pub const Emoji: &str = "⛱️";
 
 /// Render this Element's index card.
 pub fn Template(Model: &Model) -> impl View + use<'_> {
-
 	let cx = Cx::new();
 
 	view! {
@@ -32,5 +32,4 @@ use topcoat::{
 	context::Cx,
 	view::{View, view},
 };
-
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;
