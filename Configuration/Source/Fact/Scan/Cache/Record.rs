@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Hosted::FactScan::Record::Struct<Data>` — the shared envelope
+//! - `Struct`: `Hosted::FactScan::Record::Struct<Data>` - the shared envelope
 //!   (`Schema`, `Key`, `Version`, `Relative`, `Content_SHA256`, `Kinds_SHA256`,
 //!   `Enums_SHA256`, `Data`).
 //! - `Codec`: the compact binary payload codec for `Data` (postcard with an

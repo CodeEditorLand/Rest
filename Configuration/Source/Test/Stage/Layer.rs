@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Module>) -> &'static str`: the segment after the first `test` segment
-//!   of a module id — `common`, `browser`, `node`, `electron` (any `electron*`
+//!   of a module id - `common`, `browser`, `node`, `electron` (any `electron*`
 //!   segment) or `unknown`.
 //!
 //! ## Limits

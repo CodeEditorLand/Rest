@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Kinds>) -> Option<String>`: delegates to
-//!   `Hosted::FactScan::Digest::JSON::Fn` — SHA-256 of the JSON serialization
+//!   `Hosted::FactScan::Digest::JSON::Fn` - SHA-256 of the JSON serialization
 //!   of the declared fact kinds (the default rows plus any promoted from the
 //!   store), or `None` when serialization fails.
 //! - A `None` makes the caller run the scan without the contribution cache, so

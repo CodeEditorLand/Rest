@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Table>) -> String`: delegates to
-//!   `Hosted::FactScan::Digest::Pairs::Fn` — SHA-256 of every `(key, value)`
+//!   `Hosted::FactScan::Digest::Pairs::Fn` - SHA-256 of every `(key, value)`
 //!   pair in the map's key order, each written as `<key length>:<key><value
 //!   length>:<value>`.
 //!

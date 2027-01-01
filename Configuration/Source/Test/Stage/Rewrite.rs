@@ -10,11 +10,11 @@
 //!   configure selections or drag selectors, and the caller's `Defines` (the
 //!   active product fold rules from `Define::Rules::Fn`, scoped to
 //!   `ProductFlavor`). That applies the same syntax/module-format transforms
-//!   the product tree receives — side-effect `.css` import rewriting
+//!   the product tree receives - side-effect `.css` import rewriting
 //!   (`Strip::CSS`), `static { ... }` class self-reference rewriting
 //!   (`StaticBlock`), the worker URL rewrite (`Rewrite::Resource::Worker`), the
 //!   `node_modules` literal replacement, compile-time defines/folding and the
-//!   dangling source-map guard — while injecting no product-only payload,
+//!   dangling source-map guard - while injecting no product-only payload,
 //!   program, webview, terminal or expose patch (`Skip: true` and empty product
 //!   selections).
 //! - `Fn(<Out>, <Compiled>) -> anyhow::Result<usize>`: compatibility form over

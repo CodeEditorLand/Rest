@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the default root, `vs/base/test/common` — the DOM-free
+//! - `Const`: the default root, `vs/base/test/common` - the DOM-free
 //!   base/common batch of the original VS Code suite.
 //! - `All` / `Unit`: the canonical full-suite selector spellings. Setting
 //!   `LandTestRoots=all` (or `unit`, trimmed and case-insensitive) expands to

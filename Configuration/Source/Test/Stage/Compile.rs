@@ -16,7 +16,7 @@
 //!   maps, artifact, certificate) lives in `Test::Build::*`; this leaf adds no
 //!   second compile path.
 //! - `Clean(<Out>, <Roots>, <Full>)`: delegates to
-//!   `Test::Build::Compile::Clean` — stale test directories below `<Out>` are
+//!   `Test::Build::Compile::Clean` - stale test directories below `<Out>` are
 //!   removed; product modules and the build cache are kept.
 //! - Refuses any compile failure as `Err` naming each failing source (from
 //!   `Test::Build::Compile::Fn`).

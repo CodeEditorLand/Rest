@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Element/Rest/Test/Upstream/ServerSmoke.mjs — HTTP smoke test for a packaged
+// Element/Rest/Test/Upstream/ServerSmoke.mjs - HTTP smoke test for a packaged
 // Land Node/Browser server variant (Rest's server artifact; owner-local script).
 //
 // Starts <package>\node.exe serve.js with the exact R1/R2 flag set from
@@ -67,7 +67,7 @@ const EXPECTED_BY_MODE = {
 	},
 };
 
-const USAGE = `ServerSmoke.mjs ${VERSION} — packaged Land Node/Browser server HTTP smoke
+const USAGE = `ServerSmoke.mjs ${VERSION} - packaged Land Node/Browser server HTTP smoke
 
 Usage:
   node Element/Rest/Test/Upstream/ServerSmoke.mjs --package <app dir> [options]
@@ -1226,7 +1226,7 @@ async function finish(result, args, child, dataDir) {
 		process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 	} else {
 		console.log(
-			`Land server smoke — ${result.mode}${result.expected ? ` (${result.expected.profiles.join(" | ")})` : ""}`,
+			`Land server smoke - ${result.mode}${result.expected ? ` (${result.expected.profiles.join(" | ")})` : ""}`,
 		);
 		console.log(`Package: ${result.appDir}`);
 		console.log(
@@ -1234,12 +1234,12 @@ async function finish(result, args, child, dataDir) {
 		);
 		for (const check of result.checks) {
 			console.log(
-				`[${check.ok ? "PASS" : check.required ? "FAIL" : "WARN"}] ${check.id} — ${check.detail}`,
+				`[${check.ok ? "PASS" : check.required ? "FAIL" : "WARN"}] ${check.id} - ${check.detail}`,
 			);
 		}
 		for (const warning of result.warnings) console.log(`[WARN] ${warning}`);
 		console.log(
-			`Result: ${result.ok ? "PASS" : "FAIL"} — ${result.summary.checks} checks, ${result.summary.requiredFailed} required failed, ${result.summary.warnings} warnings, ${result.durationMs} ms`,
+			`Result: ${result.ok ? "PASS" : "FAIL"} - ${result.summary.checks} checks, ${result.summary.requiredFailed} required failed, ${result.summary.warnings} warnings, ${result.durationMs} ms`,
 		);
 		if (!result.ok && result.server?.logTail) {
 			console.log("--- server log tail ---");

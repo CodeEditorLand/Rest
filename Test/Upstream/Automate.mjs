@@ -2725,7 +2725,7 @@ export function finalizeSummary(summary, options = {}) {
 export function renderMarkdownSummary(summary) {
 	const lines = [];
 	const result = summary.summary;
-	lines.push(`# Land upstream test automation — ${summary.runID}`);
+	lines.push(`# Land upstream test automation - ${summary.runID}`);
 	lines.push("");
 	lines.push(
 		`- Outcome: **${result?.outcome ?? "running"}**${result ? ` (exit ${result.exitCode})` : ""}`,
@@ -2770,7 +2770,7 @@ export function renderMarkdownSummary(summary) {
 		lines.push("");
 		for (const blocker of blockers) {
 			lines.push(
-				`- **${blocker.stage}** \`${blocker.code}\`: ${blocker.message}${blocker.remedy ? ` — remedy: ${blocker.remedy}` : ""}`,
+				`- **${blocker.stage}** \`${blocker.code}\`: ${blocker.message}${blocker.remedy ? ` - remedy: ${blocker.remedy}` : ""}`,
 			);
 		}
 	}
@@ -2781,7 +2781,7 @@ export function renderMarkdownSummary(summary) {
 		lines.push("");
 		for (const failure of failures) {
 			lines.push(
-				`- **${failure.stage}** \`${failure.classification}\`: ${failure.detail}${failure.reportPath ? ` — report: \`${failure.reportPath}\`` : ""}`,
+				`- **${failure.stage}** \`${failure.classification}\`: ${failure.detail}${failure.reportPath ? ` - report: \`${failure.reportPath}\`` : ""}`,
 			);
 		}
 	}
@@ -2818,7 +2818,7 @@ export function renderMarkdownSummary(summary) {
 				.map(([name, value]) => `${name}=${value}`)
 				.join(" ");
 			lines.push(
-				`- **${stage}**/${command.name}: \`${environment ? `${environment} ` : ""}${command.displayCommand}\` — executed=${command.executed} exit=${command.exitCode ?? "-"}${command.timedOut ? " (timed out)" : ""}`,
+				`- **${stage}**/${command.name}: \`${environment ? `${environment} ` : ""}${command.displayCommand}\` - executed=${command.executed} exit=${command.exitCode ?? "-"}${command.timedOut ? " (timed out)" : ""}`,
 			);
 		}
 	}

@@ -24,9 +24,9 @@
  *
  * ## Defaults (overridable by later arguments; `--opt=value` is accepted)
  *
- * - `--out`: `<repo>/Element/Rest/Target/Microsoft/VSCode/out/vs` — Rest's
+ * - `--out`: `<repo>/Element/Rest/Target/Microsoft/VSCode/out/vs` - Rest's
  *   staged tree (`out/vs/land-test/manifest.json`).
- * - `--applicability-profile`: `Test/Upstream/Applicability/land.json` — the
+ * - `--applicability-profile`: `Test/Upstream/Applicability/land.json` - the
  *   Rest-owned audited overlay. `--no-applicability` disables it.
  * - `--lane`: the shared runner's default (`node`); pass `--lane browser` or
  *   `--lane electron` to select another shared lane.

@@ -4,7 +4,7 @@
 //!
 //! - `Gate::Enabled::Fn()`: true only when `LandTestMode` is `1`, `on`, `true`
 //!   or `yes` (trimmed, case-insensitive).
-//! - `Gate::Roots::Fn()`: the upstream test roots to stage — `LandTestRoots`
+//! - `Gate::Roots::Fn()`: the upstream test roots to stage - `LandTestRoots`
 //!   (comma-separated explicit directories) or `vs/base/test/common` by
 //!   default. The full-suite selector `LandTestRoots=all` (or `unit`) expands
 //!   to every `test`/`tests` directory under `<Dependency>/<Source>/vs` that

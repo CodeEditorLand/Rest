@@ -9,10 +9,10 @@
  * - Inserted before `setupNLS(configuration);` in `vs/code/electron-browser/workbench/workbench.js`, where the resolved `configuration` binding is in scope (mechanism: `Program.rs` `Boot_Steps` `Find::Call_Statement("setupNLS")`, `Place::Before`).
  * - `Fix(Profile)`: fills a missing `location` (`/User/profiles/<id or "default">`), `promptsHome` (`/User/prompts`), `extensionsResource` (`/User/extensions.json`), and `mcpResource` (`/User/mcp.json`), each with scheme `vscode-userdata`.
  * - When `configuration.product` exists without an `extensionsGallery`, installs
- *   `__LandGallery` — the gallery object Rest's build emits as a `const`
+ *   `__LandGallery` - the gallery object Rest's build emits as a `const`
  *   declaration from the single authored `Element/Sky/Public/product.json`
  *   (`extensionsGallery`, via `Rewrite::Shapes::Product::Gallery_Program` and
- *   `Build::Emit_Gallery_Program`) — so the workbench's
+ *   `Build::Emit_Gallery_Program`) - so the workbench's
  *   `ExtensionGalleryManifestService` reports the gallery as available
  *   (`extensions.hasGallery`) and the Mountain-backed gallery substitute is
  *   enabled. An existing `extensionsGallery` is left untouched. The resolved

@@ -20,8 +20,8 @@
 //!   cache never fails the scan and never writes the committed fact tree.
 //! - Per-file index: alongside the content-addressed contribution and symbol
 //!   records the same cache database holds one path-keyed index record per file
-//!   (`Cache::Index::Entry`: trusted metadata `Stamp` — size, mtime, change/
-//!   ctime, creation, file id, volume, attributes, trust — needs-symbols flag
+//!   (`Cache::Index::Entry`: trusted metadata `Stamp` - size, mtime, change/
+//!   ctime, creation, file id, volume, attributes, trust - needs-symbols flag
 //!   and coverage summary; the content SHA-256 is the envelope field and the
 //!   parsed fact rows are the content-addressed contribution record that hash
 //!   addresses) plus one compact manifest record listing the indexed paths. A

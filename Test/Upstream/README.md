@@ -23,7 +23,7 @@ harness under `Script/Test/` and are never copied here.
 Rest's own Rust tests remain in `Element/Rest/Test/*.rs` with their `[[test]]`
 targets in `Element/Rest/Cargo.toml` (run with `cargo test -p Rest`).
 
-## Gates — everything default-off
+## Gates - everything default-off
 
 - **Compile time:** `TestStage` Cargo feature on `Rest` (and `Maintain` for the
   build axis). Default binaries contain no test stage and refuse an ambient

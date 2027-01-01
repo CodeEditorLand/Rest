@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Files`: the harness files staged into `<Out>/vs/land-test/` —
+//! - `Files`: the harness files staged into `<Out>/vs/land-test/` -
 //!   `harness.html`, `runner.js`, `bridge.js`, `assert.js` and the minimal
 //!   browser vendor assets (Mocha, Sinon, Sinon-test, xterm, iconv-lite and
 //!   jschardet). The browser runner imports these through the harness import
 //!   map; none is a product asset.
-//! - `Source() -> PathBuf`: the harness source directory — `LandTestHarness`
+//! - `Source() -> PathBuf`: the harness source directory - `LandTestHarness`
 //!   when set and non-blank, otherwise
 //!   `<CARGO_MANIFEST_DIR>/../Sky/Source/Workbench/TestHarness`.
 //! - `Fn(<Out>) -> anyhow::Result<usize>`: copies every `Files` entry from the
