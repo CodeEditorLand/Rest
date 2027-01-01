@@ -1648,6 +1648,18 @@ pub fn Canonical(Model:&Model) -> String {
 		);
 	}
 
+	for Row in &Model.Sections {
+		let _ = writeln!(
+			Out,
+			"section\t{}\t{}\t{}\t{}\t{}",
+			Escape(&Row.Name),
+			Escape(&Row.Route),
+			Row.Extensions,
+			Row.Count,
+			Row.Entries
+		);
+	}
+
 	Out
 }
 
@@ -2034,6 +2046,60 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(Out, "/// Argument contract key validated before a native handler runs; empty when the command has no local contract.\npub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {{\n\tContribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or(\"\")\n}}\n");
 
+	let _ = writeln!(
+		Out,
+		"/// Number of classified contributes sections in `CONTRIBUTION_SECTIONS`.\npub const CONTRIBUTION_SECTION_COUNT:usize = {};",
+		Model.Sections.len()
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// One classified contributes section aggregate row: upstream key, delivery route and declared/typed counts.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionSection {{\n\tpub Name:&'static str,\n\tpub Route:&'static str,\n\tpub Extensions:usize,\n\tpub Count:usize,\n\tpub Entries:usize,\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Every classified contributes section aggregate row sorted by key.\npub const CONTRIBUTION_SECTIONS:&[ContributionSection] = &["
+	);
+
+	for Row in &Model.Sections {
+		let _ = writeln!(
+			Out,
+			"\tContributionSection {{ Name: {}, Route: {}, Extensions: {}, Count: {}, Entries: {} }},",
+			Rust_Str(&Row.Name),
+			Rust_Str(&Row.Route),
+			Row.Extensions,
+			Row.Count,
+			Row.Entries
+		);
+	}
+
+	let _ = writeln!(Out, "];\n");
+
+	let _ = writeln!(
+		Out,
+		"/// One derived keybinding row: built-in extension manifest and source keybindings.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionKeybinding {{\n\tpub Command:&'static str,\n\tpub Key:&'static str,\n\tpub When:&'static str,\n\tpub Platform:&'static str,\n\tpub Owner:&'static str,\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Every derived keybinding row sorted by command, key, when, platform and owner.\npub const CONTRIBUTION_KEYBINDINGS:&[ContributionKeybinding] = &["
+	);
+
+	for Row in &Model.Keybindings {
+		let _ = writeln!(
+			Out,
+			"\tContributionKeybinding {{ Command: {}, Key: {}, When: {}, Platform: {}, Owner: {} }},",
+			Rust_Str(&Row.Command),
+			Rust_Str(&Row.Key),
+			Rust_Str(&Row.When),
+			Rust_Str(&Row.Platform),
+			Rust_Str(&Row.Owner)
+		);
+	}
+
+	let _ = writeln!(Out, "];\n");
+
 	Out
 }
 
@@ -2155,6 +2221,46 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		Out,
 		"export function ContributionCommandOf(ID: string): ContributionCommand | undefined {{\n\tlet Low = 0;\n\tlet High = CONTRIBUTION_COMMANDS.length - 1;\n\twhile (Low <= High) {{\n\t\tconst Middle = (Low + High) >> 1;\n\t\tconst Each = CONTRIBUTION_COMMANDS[Middle]!;\n\t\tif (Each.ID === ID) return Each;\n\t\tif (Each.ID < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}}\n\treturn undefined;\n}}"
 	);
+
+	let _ = writeln!(
+		Out,
+		"export interface ContributionSection {{\n\treadonly Name: string;\n\treadonly Route: \"Typed\" | \"Stock\" | \"Unknown\";\n\treadonly Extensions: number;\n\treadonly Count: number;\n\treadonly Entries: number;\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const CONTRIBUTION_SECTIONS: readonly ContributionSection[] = ["
+	);
+
+	for Row in &Model.Sections {
+		let Value = serde_json::json!({
+			"Name": Row.Name,
+			"Route": Row.Route,
+			"Extensions": Row.Extensions,
+			"Count": Row.Count,
+			"Entries": Row.Entries,
+		});
+
+		let _ = writeln!(Out, "\t{},", JSON_Row(&Value));
+	}
+
+	let _ = writeln!(Out, "];\n");
+
+	let _ = writeln!(
+		Out,
+		"export interface ContributionKeybinding {{\n\treadonly Command: string;\n\treadonly Key: string;\n\treadonly When: string;\n\treadonly Platform: string;\n\treadonly Owner: string;\n}}\n"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const CONTRIBUTION_KEYBINDINGS: readonly ContributionKeybinding[] = ["
+	);
+
+	for Row in &Model.Keybindings {
+		let _ = writeln!(Out, "\t{},", JSON_Row(Row));
+	}
+
+	let _ = writeln!(Out, "];\n");
 
 	Out
 }
@@ -2328,6 +2434,19 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 			vec![
 				Column_Text("Event", &Each.Event),
 				Column_Text("Owner", &Each.Owner),
+			],
+		));
+	}
+
+	for (Index, Each) in Model.Sections.iter().enumerate() {
+		Out.push(Row(
+			format!("Section/{Index:05}"),
+			vec![
+				Column_Text("Name", &Each.Name),
+				Column_Text("Route", &Each.Route),
+				Column_Unsigned("Extensions", Each.Extensions),
+				Column_Unsigned("Count", Each.Count),
+				Column_Unsigned("Entries", Each.Entries),
 			],
 		));
 	}
