@@ -123,7 +123,7 @@ pub struct Command {
 	/// (sorted, unique): `oxc:registerCommand`, `oxc:APICommand` (public
 	/// ext-host API command), `oxc:APICommandTarget` (the renderer target the
 	/// API command awaits), action and keybinding derivations.
-	pub Derivations: Vec<String>,
+	pub Derivations:&'static [&'static str],
 
 	/// Handler key that serves the command: the route handler name, `Relay`
 	/// for workbench-internal `_workbench.*` commands owned by Sky, or empty
@@ -169,24 +169,24 @@ pub struct Command {
 	/// `source` for source-scanned commands.
 	pub Source_Owner: String,
 
-	pub Modules: Vec<String>,
+	pub Modules:&'static [&'static str],
 
-	pub Manifest_Owners: Vec<String>,
+	pub Manifest_Owners:&'static [&'static str],
 
 	/// Unique sorted when-clause expressions attached by menus and
 	/// keybindings referencing the command.
-	pub Enablement: Vec<String>,
+	pub Enablement:&'static [&'static str],
 
 	/// Indices into `CONTRIBUTION_MENUS` for menus referencing the command.
-	pub Menus: Vec<usize>,
+	pub Menus:&'static [usize],
 
 	/// Indices into `CONTRIBUTION_KEYBINDINGS` for keybindings referencing the
 	/// command.
-	pub Keybindings: Vec<usize>,
+	pub Keybindings:&'static [usize],
 
 	/// Indices into `CONTRIBUTION_VIEWS` for views contributed by the
 	/// command's manifest owners.
-	pub Views: Vec<usize>,
+	pub Views:&'static [usize],
 
 	pub Menu_Count: usize,
 
@@ -1822,6 +1822,26 @@ pub fn Render_Rust(Model: &Model) -> String {
 
 	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
+	let mut Derivations_Column: Vec<Vec<String>> = Vec::new();
+
+	let mut Modules_Column: Vec<Vec<String>> = Vec::new();
+
+	let mut Manifest_Owners_Column: Vec<Vec<String>> = Vec::new();
+
+	let mut Enablement_Column: Vec<Vec<String>> = Vec::new();
+
+	let mut Menus_Column: Vec<Vec<usize>> = Vec::new();
+
+	let mut Keybindings_Column: Vec<Vec<usize>> = Vec::new();
+
+	let mut Views_Column: Vec<Vec<usize>> = Vec::new();
+
+	let mut Menu_Count_Column: Vec<usize> = Vec::new();
+
+	let mut Keybinding_Count_Column: Vec<usize> = Vec::new();
+
+	let mut Activation_Count_Column: Vec<usize> = Vec::new();
+
 	let mut ID_Column: Vec<u16> = Vec::new();
 
 	let mut Side_Column: Vec<u16> = Vec::new();
@@ -1847,6 +1867,26 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let mut Reply_Column = Vec::new();
 
 	for Row in &Model.Commands {
+		Derivations_Column.push(Row.Derivations.clone());
+
+		Modules_Column.push(Row.Modules.clone());
+
+		Manifest_Owners_Column.push(Row.Manifest_Owners.clone());
+
+		Enablement_Column.push(Row.Enablement.clone());
+
+		Menus_Column.push(Row.Menus.clone());
+
+		Keybindings_Column.push(Row.Keybindings.clone());
+
+		Views_Column.push(Row.Views.clone());
+
+		Menu_Count_Column.push(Row.Menu_Count);
+
+		Keybinding_Count_Column.push(Row.Keybinding_Count);
+
+		Activation_Count_Column.push(Row.Activation_Count);
+
 		ID_Column.push(Pool.Intern(&Row.ID));
 
 		Side_Column.push(Pool.Intern(&Row.Side));
@@ -1890,6 +1930,77 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let Command_Reply: Vec<_> = Reply_Column
 		.iter()
 		.map(|Ident| quote! { ContributionCommandReply::#Ident })
+		.collect();
+
+	let Command_Derivations: Vec<_> = Derivations_Column
+		.iter()
+		.map(|derivations| {
+			let items: Vec<_> = derivations.iter().map(|d| quote! { #d }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Modules: Vec<_> = Modules_Column
+		.iter()
+		.map(|modules| {
+			let items: Vec<_> = modules.iter().map(|m| quote! { #m }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Manifest_Owners: Vec<_> = Manifest_Owners_Column
+		.iter()
+		.map(|owners| {
+			let items: Vec<_> = owners.iter().map(|o| quote! { #o }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Enablement: Vec<_> = Enablement_Column
+		.iter()
+		.map(|enablement| {
+			let items: Vec<_> = enablement.iter().map(|e| quote! { #e }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Menus: Vec<_> = Menus_Column
+		.iter()
+		.map(|menus| {
+			let items: Vec<_> = menus.iter().map(|m| quote! { #m }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Keybindings: Vec<_> = Keybindings_Column
+		.iter()
+		.map(|keybindings| {
+			let items: Vec<_> = keybindings.iter().map(|k| quote! { #k }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Views: Vec<_> = Views_Column
+		.iter()
+		.map(|views| {
+			let items: Vec<_> = views.iter().map(|v| quote! { #v }).collect();
+			quote! { &[ #(#items),* ] }
+		})
+		.collect();
+
+	let Command_Menu_Count: Vec<_> = Menu_Count_Column
+		.iter()
+		.map(|count| quote! { #count })
+		.collect();
+
+	let Command_Keybinding_Count: Vec<_> = Keybinding_Count_Column
+		.iter()
+		.map(|count| quote! { #count })
+		.collect();
+
+	let Command_Activation_Count: Vec<_> = Activation_Count_Column
+		.iter()
+		.map(|count| quote! { #count })
 		.collect();
 
 	let Strings = Pool.Render_Strings("STRINGS");
@@ -2090,6 +2201,26 @@ pub fn Render_Rust(Model: &Model) -> String {
 			pub State:&'static str,
 
 			pub Reason:&'static str,
+
+			pub Derivations:&'static [&'static str],
+
+			pub Modules:&'static [&'static str],
+
+			pub Manifest_Owners:&'static [&'static str],
+
+			pub Enablement:&'static [&'static str],
+
+			pub Menus:&'static [usize],
+
+			pub Keybindings:&'static [usize],
+
+			pub Views:&'static [usize],
+
+			pub Menu_Count:usize,
+
+			pub Keybinding_Count:usize,
+
+			pub Activation_Count:usize,
 		}
 
 		/// Shared string pool for the command dispatch rows.
@@ -2115,6 +2246,36 @@ pub fn Render_Rust(Model: &Model) -> String {
 
 		/// Typed reply column.
 		const COMMAND_REPLY:&[ContributionCommandReply] = &[ #(#Command_Reply),* ];
+
+		/// Typed derivations column.
+		const COMMAND_DERIVATIONS:&[&[&'static str]] = &[ #(#Command_Derivations),* ];
+
+		/// Typed modules column.
+		const COMMAND_MODULES:&[&[&'static str]] = &[ #(#Command_Modules),* ];
+
+		/// Typed manifest owners column.
+		const COMMAND_MANIFEST_OWNERS:&[&[&'static str]] = &[ #(#Command_Manifest_Owners),* ];
+
+		/// Typed enablement column.
+		const COMMAND_ENABLEMENT:&[&[&'static str]] = &[ #(#Command_Enablement),* ];
+
+		/// Typed menus column.
+		const COMMAND_MENUS:&[&[usize]] = &[ #(#Command_Menus),* ];
+
+		/// Typed keybindings column.
+		const COMMAND_KEYBINDINGS:&[&[usize]] = &[ #(#Command_Keybindings),* ];
+
+		/// Typed views column.
+		const COMMAND_VIEWS:&[&[usize]] = &[ #(#Command_Views),* ];
+
+		/// Typed menu count column.
+		const COMMAND_MENU_COUNT:&[usize] = &[ #(#Command_Menu_Count),* ];
+
+		/// Typed keybinding count column.
+		const COMMAND_KEYBINDING_COUNT:&[usize] = &[ #(#Command_Keybinding_Count),* ];
+
+		/// Typed activation count column.
+		const COMMAND_ACTIVATION_COUNT:&[usize] = &[ #(#Command_Activation_Count),* ];
 
 		#Text_Fn
 
@@ -2143,6 +2304,26 @@ pub fn Render_Rust(Model: &Model) -> String {
 				State:"",
 
 				Reason:"",
+
+				Derivations:&[],
+
+				Modules:&[],
+
+				Manifest_Owners:&[],
+
+				Enablement:&[],
+
+				Menus:&[],
+
+				Keybindings:&[],
+
+				Views:&[],
+
+				Menu_Count:0,
+
+				Keybinding_Count:0,
+
+				Activation_Count:0,
 			}; #Command_Count];
 
 			let mut Index = 0usize;
@@ -2172,6 +2353,26 @@ pub fn Render_Rust(Model: &Model) -> String {
 					State:Text(STRINGS, COMMAND_STATE, Index),
 
 					Reason:Text(STRINGS, COMMAND_REASON, Index),
+
+					Derivations:COMMAND_DERIVATIONS[Index],
+
+					Modules:COMMAND_MODULES[Index],
+
+					Manifest_Owners:COMMAND_MANIFEST_OWNERS[Index],
+
+					Enablement:COMMAND_ENABLEMENT[Index],
+
+					Menus:COMMAND_MENUS[Index],
+
+					Keybindings:COMMAND_KEYBINDINGS[Index],
+
+					Views:COMMAND_VIEWS[Index],
+
+					Menu_Count:COMMAND_MENU_COUNT[Index],
+
+					Keybinding_Count:COMMAND_KEYBINDING_COUNT[Index],
+
+					Activation_Count:COMMAND_ACTIVATION_COUNT[Index],
 				};
 
 				Index += 1;
