@@ -8,6 +8,8 @@ pub(crate) fn Fn(
 
 	Surface:bool,
 
+	Text:&str,
+
 	Out:&mut Dts,
 ) {
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = &Namespace.body
@@ -27,7 +29,15 @@ pub(crate) fn Fn(
 		Out.Members += 1;
 
 		if Surface {
-			Out.Surface.push((Current.to_string(), Name));
+			Out.Surface.push(SurfaceMember {
+				Namespace:Current.to_string(),
+
+				Name,
+
+				Kind:super::Decl_Kind::Fn(&Export.declaration).to_string(),
+
+				Documentation:super::Leading_Doc::Fn(Text, Export.span.start as usize),
+			});
 		}
 	}
 }
@@ -57,5 +67,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
 	Collect::Key_Name::Fn as Key_Name,
-	Inventory::{Dts::InventoryDts as Dts, Parse::Decl_Name::Fn as Decl_Name},
+	Inventory::{
+		Dts::{InventoryDts as Dts, SurfaceMember},
+		Parse::Decl_Name::Fn as Decl_Name,
+	},
 };

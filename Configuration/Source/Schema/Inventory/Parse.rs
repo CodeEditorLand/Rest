@@ -12,6 +12,12 @@ pub mod Namespace_Members;
 #[path = "Parse/Decl_Name.rs"]
 pub mod Decl_Name;
 
+#[path = "Parse/Decl_Kind.rs"]
+pub mod Decl_Kind;
+
+#[path = "Parse/Leading_Doc.rs"]
+pub mod Leading_Doc;
+
 #[path = "Parse/Proxy_Collector.rs"]
 pub mod Proxy_Collector;
 
@@ -44,7 +50,7 @@ pub fn Fn(
 			}
 
 			if let Some(Body) = &Module.body {
-				Dts_Body(Body, &mut Out);
+				Dts_Body(Body, Text, &mut Out);
 			}
 		}
 	}

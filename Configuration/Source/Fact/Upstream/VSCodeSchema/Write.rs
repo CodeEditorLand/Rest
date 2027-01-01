@@ -580,13 +580,17 @@ fn Publish_Rows(
 		.Surface
 		.iter()
 		.enumerate()
-		.map(|(Index, (Namespace, Name))| {
+		.map(|(Index, Member)| {
 			Store::Upstream::VSCodeDTSSurface::Type {
 				Index:Index as u32,
 
-				Namespace:Namespace.clone(),
+				Namespace:Member.Namespace.clone(),
 
-				Name:Name.clone(),
+				Name:Member.Name.clone(),
+
+				Kind:Member.Kind.clone(),
+
+				Documentation:Member.Documentation.clone(),
 			}
 		})
 		.collect();
@@ -902,10 +906,10 @@ pub const Members:usize = {};\n\n",
 
 	let mut Name_Column:Vec<u16> = Vec::new();
 
-	for (Namespace, Name) in &Dts.Surface {
-		Namespace_Column.push(Intern(&mut Pool, Namespace));
+	for Member in &Dts.Surface {
+		Namespace_Column.push(Intern(&mut Pool, &Member.Namespace));
 
-		Name_Column.push(Intern(&mut Pool, Name));
+		Name_Column.push(Intern(&mut Pool, &Member.Name));
 	}
 
 	Push_Strings(&mut Out, "STRINGS", &Pool);

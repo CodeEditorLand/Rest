@@ -1,13 +1,13 @@
 //! # Schema::Inventory::Parse::Dts_Body
 
 /// Walks the statements of `declare module 'vscode'`.
-pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
+pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Dts) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
 				match &Export.declaration {
 					Declaration::TSNamespaceDeclaration(Namespace) => {
-						Walk_Namespace(Namespace, Out);
+						Walk_Namespace(Namespace, Text, Out);
 					},
 
 					Declaration::TSInterfaceDeclaration(_)
@@ -29,7 +29,7 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
 			},
 
 			Statement::TSNamespaceDeclaration(Namespace) => {
-				Walk_Namespace(Namespace, Out);
+				Walk_Namespace(Namespace, Text, Out);
 			},
 
 			_ => {},
@@ -41,7 +41,7 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Out:&mut Dts) {
 /// `namespace` inside `declare module 'vscode'` is an ambient export, so it
 /// contributes a namespace and `(Namespace, Name)` surface pairs like an
 /// `export namespace`.
-fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Out:&mut Dts) {
+fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Text:&str, Out:&mut Dts) {
 	let Name = Namespace.id.name.to_string();
 
 	if Name.is_empty() {
@@ -50,7 +50,7 @@ fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Out:&mut Dts) {
 
 	Out.Namespaces += 1;
 
-	Namespace_Members(Namespace, &Name, true, Out);
+	Namespace_Members(Namespace, &Name, true, Text, Out);
 }
 
 use std::path::Path;
