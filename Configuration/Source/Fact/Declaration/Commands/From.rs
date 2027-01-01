@@ -7,7 +7,8 @@
 //! - `With(<Text>, &Program, &BBTreeMap) ->
 //!   Vec<Store::Contract::Command::Type>`: collects ids from
 //!   `registerCommand`/`registerCommandAlias` (bare, member or object form),
-//!   `new APICommand`, `registerAction2`/`toAction`/`super({id})` action
+//!   `new APICommand` (public id `oxc:APICommand`, internal target
+//!   `oxc:APICommandTarget`), `registerAction2`/`toAction`/`super({id})` action
 //!   classes and static `ID`s, and
 //!   `registerCommandAndKeybindingRule`/`registerKeybindingRule` objects, each
 //!   with the line of the call or declaration.

@@ -8,7 +8,11 @@
 //!   (`Action2`, `EditorAction`, `...Action`).
 //! - `Visit::visit_property_definition`: records a static `ID` on an action
 //!   class.
-//! - `Visit::visit_new_expression`: records `new APICommand(<id>, <internal>)`.
+//! - `Visit::visit_new_expression`: records `new APICommand(<id>, <internal>)`;
+//!   the public API command (`<id>`, the ext-host registry entry) carries
+//!   `oxc:APICommand` and the internal renderer target (`<internal>`) carries
+//!   `oxc:APICommandTarget`, so the command dispatch projection can tell an
+//!   ext-host API command from the workbench command it awaits.
 //! - `Visit::visit_call_expression`: records `registerCommand` and
 //!   `registerCommandAlias` (bare, member, or object form),
 //!   `registerCommandAndKeybindingRule` and `registerKeybindingRule` objects,
@@ -129,9 +133,14 @@ impl<'a, 'e> Visit<'a> for Collector<'a, 'e> {
 
 	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
 		if super::Callee_Name::Fn(&It.callee).as_deref() == Some("ApiCommand") {
-			for Arg in It.arguments.iter().take(2) {
+			for (Index, Arg) in It.arguments.iter().take(2).enumerate() {
 				if let Some(ID) = self.Resolve_Argument(Arg) {
-					self.Push_With(&ID, It.span.start, "oxc:APICommand");
+					let Derivation = match Index {
+						0 => "oxc:APICommand",
+						_ => "oxc:APICommandTarget",
+					};
+
+					self.Push_With(&ID, It.span.start, Derivation);
 				}
 			}
 		}

@@ -94,21 +94,35 @@
  *   single identifier and only the primary version per row for multiple
  *   identifiers; `version` is forwarded only when a single identifier is
  *   requested. `queryAllVersions` is realised by querying each identifier
- *   separately; `source` and `includeBlockedVersions` are forwarded but
- *   Mountain's handler does not read them yet.
+ *   separately; `source` is forwarded and Mountain logs it as the request
+ *   source, while `includeBlockedVersions` is forwarded but Mountain does not
+ *   read it (Open VSX publishes no blocked-version metadata).
  * - `query` forwards text, page size, offset, `sortBy`/`sortOrder`/`category`/
  *   `targetPlatform` and the `productVersion`/`compatible`/`preRelease`
- *   options; `exclude` and `source` are forwarded in the options object but
- *   Mountain's `extensions:search` does not read them yet, and `tag:`/
- *   `featured` terms are not extracted. `sortBy` aliases are
- *   normalised to VS Code `SortBy` spellings (`InstallCount`,
+ *   options; Mountain's `extensions:search` applies `exclude` client-side
+ *   (identifiers removed from the returned page), logs `source`, and parses
+ *   `tag:`/`featured` terms out of the text: a `tag:<value>` term filters the
+ *   page by the extension's detail tags (one detail read per surviving entry),
+ *   and a `featured` term is refused because Open VSX has no featured set (this
+ *   provider surfaces that refusal as its empty-page fallback). `sortBy`
+ *   aliases are normalised to VS Code `SortBy` spellings (`InstallCount`,
  *   `AverageRating`, `WeightedRating`, `PublisherName`, `Title`,
  *   `LastUpdatedDate`, `PublishedDate`, `NoneOrRelevance`) and `sortOrder` to
  *   `Ascending`/`Descending`; a `category:<value>` term is extracted from the
- *   text and also sent as `category`.
+ *   text and also sent as `category`. Client-side `exclude`/tag filtering keeps
+ *   the registry's `total`, so a filtered page can hold fewer rows than
+ *   requested.
  * - Signature and translation assets exist only when the registry row names
- *   them; Mountain does not verify a VSIX signature, so `isSigned` reflects the
- *   registry's published asset rather than a local verification.
+ *   them; `isSigned` reflects the registry's published signature asset rather
+ *   than a local verification. Mountain's gallery download now fetches and
+ *   verifies a registry-published `.signature.zip` against the downloaded VSIX
+ *   (`Gallery::API::Download::Download_With_Options`) before caching it, unless
+ *   the caller's options carry `donotVerifySignature: true` or
+ *   `verifySignature: false`; a failed archive fetch/check fails the download
+ *   and removes the staged VSIX, and a package with no published archive is
+ *   accepted (logged). This provider's `download` forwards `[id, version,
+ *   targetPlatform]` and, when no version is pinned, its options object
+ *   (`compatible`, `preRelease`, `productVersion`), so verification stays on.
  *   `reportStatistic` is a best-effort no-op; Mountain's
  *   `extensionGallery:reportStatistic` route is a matching no-op and
  *   `extensionGallery:getStatistics` refuses explicitly because Open VSX has
@@ -124,8 +138,10 @@
  *   by `download` too.
  * - Local VSIX signature verification and trust anchors are Mountain's
  *   `extensions:install` policy (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or
- *   product.json `extensionsGallery.trustedSignerSHA256` pins); this provider
- *   only reports the registry-published `isSigned`/signature asset.
+ *   product.json `extensionsGallery.trustedSignerSHA256` pins); the gallery
+ *   download verification is integrity-only (CMS signature + manifest digests,
+ *   no certificate chain/revocation/timestamp), and this provider only reports
+ *   the registry-published `isSigned`/signature asset.
  * - In a process without the Land host invoke (browser unit tests and the Node
  *   CLI/server consumers of `ExtensionGalleryServiceWithNoStorageService`),
  *   the whole service is the upstream network-backed implementation: `isEnabled`

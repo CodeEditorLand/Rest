@@ -93,9 +93,18 @@ pub const Derived_Provenance:&str =
 pub struct Command {
 	pub ID:String,
 
+	/// Merged runtime side of every registration row: `both` when a common
+	/// row or both a browser and a node row exists, else `browser`/`node`/
+	/// `unknown`.
 	pub Side:String,
 
 	pub Derivation:String,
+
+	/// Every derivation that produced a registration row for this command
+	/// (sorted, unique): `oxc:registerCommand`, `oxc:APICommand` (public
+	/// ext-host API command), `oxc:APICommandTarget` (the renderer target the
+	/// API command awaits), action and keybinding derivations.
+	pub Derivations:Vec<String>,
 
 	/// Handler key that serves the command: the route handler name, `Relay`
 	/// for workbench-internal `_workbench.*` commands owned by Sky, or empty
@@ -109,11 +118,33 @@ pub struct Command {
 	/// Whether a `Store::Contract::Route` row backs the command.
 	pub Routed:bool,
 
+	/// Execution owner derived from the typed facts: `StockRenderer`,
+	/// `Mountain`, `ExtHost` or `Disabled` (the route owner stays in
+	/// `Route_Owner`).
 	pub Owner:String,
 
 	pub Capability:String,
 
 	pub State:String,
+
+	/// Dispatch class derived from the route / API role / manifest / module
+	/// facts: `Native`, `Relay`, `ForwardRenderer`, `AwaitedRenderer`,
+	/// `ExtHostProxy`, `Disabled` or `Discard`.
+	pub Dispatch:String,
+
+	/// Whether the command returns a reply the caller awaits: `Reply` or
+	/// `None`.
+	pub Reply:String,
+
+	/// Source classification: `Route`, `Extension`, `ExtHostAPI`, `Workbench`
+	/// or `Reference`.
+	pub Source:String,
+
+	/// Typed reason for a `Disabled` dispatch; empty otherwise.
+	pub Reason:String,
+
+	/// Route owner provenance (`Mountain`/`Sky`); empty when not routed.
+	pub Route_Owner:String,
 
 	/// Primary source owner: first manifest owner, else route owner, else
 	/// `source` for source-scanned commands.
@@ -315,6 +346,44 @@ fn Push(
 	});
 }
 
+/// Merges two side facts into one runtime side: `both` when a common row or
+/// both a browser and a node row exists, else the known side, else `unknown`.
+fn Merge_Side(Left:&str, Right:&str) -> String {
+	let mut Browser = false;
+
+	let mut Node = false;
+
+	let mut Both = false;
+
+	let mut Unknown = false;
+
+	for Side in [Left, Right] {
+		match Side {
+			"browser" => Browser = true,
+
+			"node" => Node = true,
+
+			"both" => Both = true,
+
+			"" => {},
+
+			_ => Unknown = true,
+		}
+	}
+
+	if Both || (Browser && Node) {
+		String::from("both")
+	} else if Browser {
+		String::from("browser")
+	} else if Node {
+		String::from("node")
+	} else if Unknown {
+		String::from("unknown")
+	} else {
+		String::new()
+	}
+}
+
 fn Command_Entry<'A>(
 	Commands:&'A mut BBTreeMap<String, Command>,
 
@@ -323,6 +392,343 @@ fn Command_Entry<'A>(
 	Commands
 		.entry(ID.to_string())
 		.or_insert_with(|| Command { ID:ID.to_string(), ..Command::default() })
+}
+
+/// Sets the derived execution owner, dispatch class, reply shape and source on
+/// one command row.
+fn Set_Dispatch(
+	Row:&mut Command,
+
+	Source:&str,
+
+	Owner:&str,
+
+	Dispatch:&str,
+
+	Reply:&str,
+
+	Reason:&str,
+) {
+	Row.Source = Source.to_string();
+
+	Row.Owner = Owner.to_string();
+
+	Row.Dispatch = Dispatch.to_string();
+
+	Row.Reply = Reply.to_string();
+
+	Row.Reason = Reason.to_string();
+}
+
+/// Classifies one command row from the typed facts already folded onto it: a
+/// route row owns native/relay execution; a `_workbench.*` id is the Sky
+/// relay; an ext-host API command (`oxc:APICommand`) is proxied to the
+/// extension host; an API target (`oxc:APICommandTarget`) awaits the stock
+/// renderer; a manifest-contributed command is proxied to the extension host;
+/// other workbench source commands are forwarded to the stock renderer; and
+/// anything left is forwarded to the stock renderer by default. No command id
+/// lists or prefixes are consulted.
+fn Classify(Row:&mut Command) {
+	let Api_Command =
+		Row.Derivations.iter().any(|Each| Each == "oxc:APICommand");
+
+	let Api_Target =
+		Row.Derivations.iter().any(|Each| Each == "oxc:APICommandTarget");
+
+	let Ext_Host_Module =
+		Row.Modules.iter().any(|Each| Each.contains("/workbench/api/"));
+
+	if Row.Routed {
+		if Row.State == "Refused" {
+			Set_Dispatch(
+				Row,
+				"Route",
+				"Disabled",
+				"Disabled",
+				"None",
+				"route-state-refused",
+			);
+
+			return;
+		}
+
+		let Relay_Route = Row.Capability == "CommandRelay"
+			|| Row.Route_Owner == "Sky"
+			|| Row.Handler_Key == "Relay";
+
+		let Owner =
+			if Row.Route_Owner == "Mountain" { "Mountain" } else { "StockRenderer" };
+
+		let Dispatch = if Relay_Route { "Relay" } else { "Native" };
+
+		Set_Dispatch(Row, "Route", Owner, Dispatch, "Reply", "");
+
+		return;
+	}
+
+	if Row.ID.starts_with("_workbench.") {
+		Set_Dispatch(Row, "Workbench", "StockRenderer", "Relay", "Reply", "");
+	} else if Api_Command {
+		Set_Dispatch(Row, "ExtHostAPI", "ExtHost", "ExtHostProxy", "Reply", "");
+	} else if Api_Target {
+		Set_Dispatch(
+			Row,
+			"Workbench",
+			"StockRenderer",
+			"AwaitedRenderer",
+			"Reply",
+			"",
+		);
+	} else if !Row.Manifest_Owners.is_empty() {
+		Set_Dispatch(Row, "Extension", "ExtHost", "ExtHostProxy", "Reply", "");
+	} else if Ext_Host_Module {
+		Set_Dispatch(Row, "ExtHostAPI", "ExtHost", "ExtHostProxy", "Reply", "");
+	} else if !Row.Modules.is_empty() {
+		Set_Dispatch(
+			Row,
+			"Workbench",
+			"StockRenderer",
+			"ForwardRenderer",
+			"None",
+			"",
+		);
+	} else {
+		Set_Dispatch(
+			Row,
+			"Reference",
+			"StockRenderer",
+			"ForwardRenderer",
+			"None",
+			"",
+		);
+	}
+}
+
+/// Validates the derived dispatch rows: closed classification values, handler
+/// keys, reply/owner/state consistency, unique ids and completeness against
+/// the typed catalog ids. Every failure is an `Error` finding, so `Write` and
+/// `Check` refuse an incomplete or unclassified projection instead of emitting
+/// an unknown cell.
+fn Validate_Dispatch(
+	Commands:&[Command],
+
+	Catalog_IDs:&BBTreeSet<String>,
+
+	Findings:&mut Vec<Finding>,
+) {
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+
+	for Row in Commands {
+		if !Seen.insert(Row.ID.as_str()) {
+			Push(
+				Findings,
+				"Error",
+				"DuplicateCommandDispatch",
+				format!(
+					"command `{}` has more than one dispatch row",
+					Row.ID
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if !matches!(
+			Row.Side.as_str(),
+			"browser" | "node" | "both" | "unknown"
+		) {
+			Push(
+				Findings,
+				"Error",
+				"UnknownCommandSide",
+				format!(
+					"command `{}` has unknown side `{}`",
+					Row.ID, Row.Side
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if !matches!(
+			Row.Source.as_str(),
+			"Route" | "Extension" | "ExtHostAPI" | "Workbench" | "Reference"
+		) {
+			Push(
+				Findings,
+				"Error",
+				"UnknownCommandSource",
+				format!(
+					"command `{}` has unknown source `{}`",
+					Row.ID, Row.Source
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if !matches!(
+			Row.Owner.as_str(),
+			"StockRenderer" | "Mountain" | "ExtHost" | "Disabled"
+		) {
+			Push(
+				Findings,
+				"Error",
+				"UnknownCommandOwner",
+				format!(
+					"command `{}` has unknown owner `{}`",
+					Row.ID, Row.Owner
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if !matches!(
+			Row.Dispatch.as_str(),
+			"Native"
+				| "Relay"
+				| "ForwardRenderer"
+				| "AwaitedRenderer"
+				| "ExtHostProxy"
+				| "Disabled"
+				| "Discard"
+		) {
+			Push(
+				Findings,
+				"Error",
+				"UnknownCommandDispatch",
+				format!(
+					"command `{}` has unknown dispatch `{}`",
+					Row.ID, Row.Dispatch
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if !matches!(Row.Reply.as_str(), "Reply" | "None") {
+			Push(
+				Findings,
+				"Error",
+				"UnknownCommandReply",
+				format!(
+					"command `{}` has unknown reply `{}`",
+					Row.ID, Row.Reply
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if Row.Dispatch == "Native" {
+			if !Row.Routed {
+				Push(
+					Findings,
+					"Error",
+					"NativeCommandWithoutRoute",
+					format!(
+						"command `{}` is native without a route row",
+						Row.ID
+					),
+					Some(Row.ID.clone()),
+				);
+			}
+
+			if Row.Handler_Key.is_empty() {
+				Push(
+					Findings,
+					"Error",
+					"NativeCommandWithoutHandler",
+					format!(
+						"native command `{}` has no handler key",
+						Row.ID
+					),
+					Some(Row.ID.clone()),
+				);
+			}
+		}
+
+		if Row.Dispatch == "Relay" && Row.Handler_Key.is_empty() {
+			Push(
+				Findings,
+				"Error",
+				"RelayCommandWithoutHandler",
+				format!(
+					"relay command `{}` has no handler key",
+					Row.ID
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if Row.Routed
+			&& !matches!(Row.Dispatch.as_str(), "Native" | "Relay" | "Disabled")
+		{
+			Push(
+				Findings,
+				"Error",
+				"RoutedCommandNotNativeOrRelay",
+				format!(
+					"routed command `{}` has dispatch `{}`",
+					Row.ID, Row.Dispatch
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		if Row.Dispatch == "Disabled" {
+			if Row.Owner != "Disabled" || Row.Reason.is_empty() {
+				Push(
+					Findings,
+					"Error",
+					"DisabledCommandWithoutReason",
+					format!(
+						"disabled command `{}` needs owner Disabled and a reason",
+						Row.ID
+					),
+					Some(Row.ID.clone()),
+				);
+			}
+		} else if Row.Owner == "Disabled" {
+			Push(
+				Findings,
+				"Error",
+				"DisabledOwnerWithoutDisabledDispatch",
+				format!(
+					"command `{}` has owner Disabled without dispatch Disabled",
+					Row.ID
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+
+		let Reply_Expected = matches!(
+			Row.Dispatch.as_str(),
+			"Native" | "Relay" | "AwaitedRenderer" | "ExtHostProxy"
+		);
+
+		if (Row.Reply == "Reply") != Reply_Expected {
+			Push(
+				Findings,
+				"Error",
+				"ReplyDispatchMismatch",
+				format!(
+					"command `{}` dispatch `{}` with reply `{}`",
+					Row.ID, Row.Dispatch, Row.Reply
+				),
+				Some(Row.ID.clone()),
+			);
+		}
+	}
+
+	let Known:BBTreeSet<&str> = Commands.iter().map(|Each| Each.ID.as_str()).collect();
+
+	for ID in Catalog_IDs {
+		if !Known.contains(ID.as_str()) {
+			Push(
+				Findings,
+				"Error",
+				"MissingCatalogCommand",
+				format!("catalog command `{ID}` has no dispatch row"),
+				Some(ID.clone()),
+			);
+		}
+	}
 }
 
 /// Fold the contribution fact, scanned fact tables and route rows into one
@@ -350,12 +756,16 @@ pub fn Derive(
 
 	let mut Command_Map:BBTreeMap<String, Command> = BBTreeMap::new();
 
+	let mut Catalog_IDs:BBTreeSet<String> = BBTreeSet::new();
+
 	for Row in Commands_Fact.as_array().map(Vec::as_slice).unwrap_or(&[]) {
 		let ID = Text(Row, "ID");
 
 		if ID.is_empty() {
 			continue;
 		}
+
+		Catalog_IDs.insert(ID.clone());
 
 		let Entry = Command_Entry(&mut Command_Map, &ID);
 
@@ -367,14 +777,18 @@ pub fn Derive(
 
 		let Side = Text(Row, "Side");
 
-		if !Side.is_empty() && Entry.Side.is_empty() {
-			Entry.Side = Side;
-		}
+		Entry.Side = Merge_Side(&Entry.Side, &Side);
 
 		let Derivation = Text(Row, "Derivation");
 
-		if !Derivation.is_empty() && Entry.Derivation.is_empty() {
-			Entry.Derivation = Derivation;
+		if !Derivation.is_empty() {
+			if Entry.Derivation.is_empty() {
+				Entry.Derivation = Derivation.clone();
+			}
+
+			if !Entry.Derivations.contains(&Derivation) {
+				Entry.Derivations.push(Derivation);
+			}
 		}
 	}
 
@@ -656,7 +1070,7 @@ pub fn Derive(
 
 		Entry.Routed = true;
 
-		Entry.Owner = Route.Owner.clone();
+		Entry.Route_Owner = Route.Owner.clone();
 
 		Entry.Capability = Route.Capability.clone();
 
@@ -734,6 +1148,14 @@ pub fn Derive(
 
 		Row.Manifest_Owners.dedup();
 
+		Row.Derivations.sort();
+
+		Row.Derivations.dedup();
+
+		if Row.Side.is_empty() {
+			Row.Side = String::from("unknown");
+		}
+
 		Row.Menu_Count = Menu_Counts.get(&Row.ID).copied().unwrap_or(0);
 
 		Row.Keybinding_Count =
@@ -752,11 +1174,13 @@ pub fn Derive(
 
 		if let Some(Owner) = Row.Manifest_Owners.first() {
 			Row.Source_Owner = Owner.clone();
-		} else if !Row.Owner.is_empty() {
-			Row.Source_Owner = Row.Owner.clone();
+		} else if !Row.Route_Owner.is_empty() {
+			Row.Source_Owner = Row.Route_Owner.clone();
 		} else if !Row.Modules.is_empty() {
 			Row.Source_Owner = String::from("source");
 		}
+
+		Classify(Row);
 
 		Row.Enablement = Enablement
 			.get(&Row.ID)
@@ -780,6 +1204,8 @@ pub fn Derive(
 	}
 
 	Commands.sort();
+
+	Validate_Dispatch(&Commands, &Catalog_IDs, &mut Findings);
 
 	let Configuration_Model = super::ConfigurationModel::Derive(Contributions)?;
 
