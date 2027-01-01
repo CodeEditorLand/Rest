@@ -10,8 +10,8 @@
 //!   (`Kind::Modify`) path between two snapshots, sorted by path.
 //! - `Fn(Root, Options, Interval) -> anyhow::Result<()>`: opens one shared
 //!   `Scope` over `Hosted::Watch::Session`, spawns a background task that
-//!   snapshots at `Interval` using `Hosted::Time::Sleep`, submits the events
-//!   to the shared session, and runs `Loop::Fn` over the same scope. The task
+//!   snapshots at `Interval` using `Hosted::Time::Sleep`, submits the events to
+//!   the shared session, and runs `Loop::Fn` over the same scope. The task
 //!   stops when the scope is disposed; a rebuild failure keeps the loop
 //!   listening or stops it exactly as in `Loop`.
 //! - Refuses a walk or metadata failure as `Err` (mechanism: `anyhow`).
@@ -20,9 +20,9 @@
 //!
 //! - Polling observes only modification time and byte length: a same-length
 //!   rewrite that restores the original timestamp is not detected.
-//! - Removed files produce `Kind::Remove` events, which `Adapter::Rebuilds`
-//!   and `Loop` ignore (the watcher does not delete compiled output), matching
-//!   the native watcher contract.
+//! - Removed files produce `Kind::Remove` events, which `Adapter::Rebuilds` and
+//!   `Loop` ignore (the watcher does not delete compiled output), matching the
+//!   native watcher contract.
 //! - It is a fallback, not a replacement: `Watch::Fn` uses the native `notify`
 //!   watcher whenever it can be created and falls back to this helper when it
 //!   cannot. Rolldown's watcher lives in the separate `rolldown_watcher` crate,
@@ -35,24 +35,22 @@
 //!   instead of parking with no event producer.
 
 /// How often the polling fallback snapshots the watched root.
-pub(crate) const Interval:std::time::Duration =
+pub(crate) const Interval: std::time::Duration =
 	std::time::Duration::from_millis(250);
 
 /// The observable stamp of one watched file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Stamp {
-
 	/// The file's last modification time, when the platform reports one.
-	pub(crate) Modified:Option<std::time::SystemTime>,
+	pub(crate) Modified: Option<std::time::SystemTime>,
 
 	/// The file's byte length.
-	pub(crate) Bytes:u64,
+	pub(crate) Bytes: u64,
 }
 
 /// Snapshot every TypeScript file under `Root`, sorted by path.
-pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
-
-	let mut Files:BBTreeMap<PathBuf, Stamp> = BBTreeMap::new();
+pub(crate) fn Snapshot(Root: &Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
+	let mut Files: BBTreeMap<PathBuf, Stamp> = BBTreeMap::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Item = Each.map_err(|Cause| {
@@ -75,8 +73,7 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
 
 		Files.insert(
 			Path.to_path_buf(),
-
-			Stamp { Modified:Metadata.modified().ok(), Bytes:Metadata.len() },
+			Stamp { Modified: Metadata.modified().ok(), Bytes: Metadata.len() },
 		);
 	}
 
@@ -85,12 +82,11 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
 
 /// The events that turn `Previous` into `Next`, sorted by path.
 pub(crate) fn Events(
-	Previous:&BBTreeMap<PathBuf, Stamp>,
+	Previous: &BBTreeMap<PathBuf, Stamp>,
 
-	Next:&BBTreeMap<PathBuf, Stamp>,
+	Next: &BBTreeMap<PathBuf, Stamp>,
 ) -> Vec<Hosted::Watch::Event> {
-
-	let Paths:BBTreeSet<&PathBuf> =
+	let Paths: BBTreeSet<&PathBuf> =
 		Previous.keys().chain(Next.keys()).collect();
 
 	let mut Events = Vec::new();
@@ -108,7 +104,7 @@ pub(crate) fn Events(
 			_ => continue,
 		};
 
-		Events.push(Hosted::Watch::Event { Path:(*Path).clone(), Kind });
+		Events.push(Hosted::Watch::Event { Path: (*Path).clone(), Kind });
 	}
 
 	Events
@@ -120,13 +116,12 @@ pub(crate) fn Events(
 ///
 /// Returns the pipeline cause when the loop ends on a rebuild that cannot run.
 pub(crate) async fn Fn(
-	Root:PathBuf,
+	Root: PathBuf,
 
-	Options:Configuration::Request::Compile::RequestCompileRow,
+	Options: Configuration::Request::Compile::RequestCompileRow,
 
-	Period:std::time::Duration,
+	Period: std::time::Duration,
 ) -> anyhow::Result<()> {
-
 	let Scope = super::Scope::WatchScopeRow::New(super::Debounce_Options());
 
 	let Task_Scope = Scope.clone();
@@ -135,7 +130,6 @@ pub(crate) async fn Fn(
 
 	let Task = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		async move {
 			let mut Previous = match Snapshot(&Task_Root) {
 				Ok(Each) => Each,
@@ -182,7 +176,7 @@ pub(crate) async fn Fn(
 
 				Previous = Next;
 			}
-	},
+		},
 	)
 	.expect("watch poll task requires a Tokio runtime");
 
@@ -198,11 +192,9 @@ pub(crate) async fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use anyhow::{Result, anyhow};
 
 use crate::Configuration;
-
 use super::{Actual, Loop};
 
 #[cfg(test)]
@@ -210,10 +202,9 @@ mod Tests {
 	use std::path::Path;
 
 	use super::{Events, Snapshot};
-
 	use crate::Compiler::Lifecycle::Watch::Adapter;
 
-	fn Write(Root:&Path, Relative:&str, Text:&str) {
+	fn Write(Root: &Path, Relative: &str, Text: &str) {
 		let At = Root.join(Relative);
 
 		if let Some(Parent) = At.parent() {
@@ -240,7 +231,7 @@ mod Tests {
 
 		let Snapshot = Snapshot(Directory.path()).expect("snapshot");
 
-		let Names:Vec<String> = Snapshot
+		let Names: Vec<String> = Snapshot
 			.keys()
 			.map(|Each| {
 				Hosted::Path::Slash::Fn(
@@ -254,14 +245,10 @@ mod Tests {
 
 		assert_eq!(
 			Names,
-
 			vec![
 				"a.ts".to_string(),
-
 				"nested/legacy.cts".to_string(),
-
 				"nested/mod.mts".to_string(),
-
 				"view.tsx".to_string(),
 			]
 		);
@@ -283,7 +270,6 @@ mod Tests {
 
 		assert!(
 			Events(&Before, &Before).is_empty(),
-
 			"unchanged snapshots produce no events"
 		);
 
@@ -300,9 +286,9 @@ mod Tests {
 
 		assert_eq!(Found.len(), 3, "one event per changed path");
 
-		let Rows:Vec<(String, bool, bool)> = Found
+		let Rows: Vec<(String, bool, bool)> = Found
 			.iter()
-			.map(|Event:&Hosted::Watch::Event| -> (String, bool, bool) {
+			.map(|Event: &Hosted::Watch::Event| -> (String, bool, bool) {
 				let Path = Hosted::Path::Slash::Fn(
 					&Event
 						.Path
@@ -313,9 +299,7 @@ mod Tests {
 
 				(
 					Path,
-
 					Adapter::Rebuilds(Event),
-
 					Event.Kind == Hosted::Watch::Kind::Remove,
 				)
 			})
@@ -323,12 +307,9 @@ mod Tests {
 
 		assert_eq!(
 			Rows,
-
 			vec![
 				("changed.ts".to_string(), true, false),
-
 				("created.ts".to_string(), true, false),
-
 				("removed.ts".to_string(), false, true),
 			]
 		);

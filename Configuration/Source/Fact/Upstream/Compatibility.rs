@@ -6,19 +6,19 @@
 //!   compares: API declaration, channel, command, context key, contribution,
 //!   protocol method, provider and service.
 //! - `Member { Category, Key, Digest }`: one fact-derived member from an
-//!   upstream snapshot; `Digest` is the member's content digest when known (empty
-//!   for key-only rows).
-//! - `Diff(Old, New, Renames) -> Vec<ChangeRow>`: deterministic typed diff of two
-//!   fact-derived member sets: `Added`, `Removed`, `Renamed` (through an explicit
-//!   rename pair in the same category), `Changed` (same key, different
+//!   upstream snapshot; `Digest` is the member's content digest when known
+//!   (empty for key-only rows).
+//! - `Diff(Old, New, Renames) -> Vec<ChangeRow>`: deterministic typed diff of
+//!   two fact-derived member sets: `Added`, `Removed`, `Renamed` (through an
+//!   explicit rename pair in the same category), `Changed` (same key, different
 //!   non-empty digest) or `Unchanged`.
 //! - `Evaluate(Change, Fallbacks) -> Decision`: typed compatibility gate:
 //!   `Unchanged`/`Added`/`Renamed` are `Supported`; `Removed`/`Changed` are
 //!   `Fallback { Fallback }` when the fallback map names the member, otherwise
 //!   `Unsupported { Reason }`.
 //! - `Compare(Old, New, Renames, Fallbacks) -> Overlay`: both snapshots carry
-//!   their upstream version/digest and the overlay carries every change with its
-//!   decision, so older upstream versions are compared against the current
+//!   their upstream version/digest and the overlay carries every change with
+//!   its decision, so older upstream versions are compared against the current
 //!   facts without any version table.
 //! - `MUST NOT` author member rows: callers project members from
 //!   `Store::Upstream` facts; this module only classifies and decides.
@@ -28,12 +28,12 @@
 //! - Renames are not guessed: only explicit `Renames` pairs are classified
 //!   `Renamed`; anything else is `Removed` + `Added`.
 //! - Pure in-memory classification; publishing overlay rows to redb or folding
-//!   them into `SurfaceDescriptor` rows belongs to the Surface derivation owner.
+//!   them into `SurfaceDescriptor` rows belongs to the Surface derivation
+//!   owner.
 
 /// One VS Code surface family an overlay compares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Category {
-
 	APIDeclaration,
 
 	Channel,
@@ -52,7 +52,6 @@ pub enum Category {
 }
 
 impl Category {
-
 	/// Stable kebab-case key of one category.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -78,7 +77,6 @@ impl Category {
 /// The change class of one compared member.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Change {
-
 	Added,
 
 	Changed,
@@ -91,7 +89,6 @@ pub enum Change {
 }
 
 impl Change {
-
 	/// Stable kebab-case key of one change class.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -111,121 +108,113 @@ impl Change {
 /// One fact-derived member of an upstream snapshot.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Member {
+	pub Category: Category,
 
-	pub Category:Category,
-
-	pub Key:String,
+	pub Key: String,
 
 	/// Content digest of the member when known; empty for key-only rows.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// One compared member change.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ChangeRow {
-
-	pub Category:Category,
+	pub Category: Category,
 
 	/// Stable address of the member in the newer snapshot (or old key when
 	/// removed).
-	pub Key:String,
+	pub Key: String,
 
-	pub Change:Change,
+	pub Change: Change,
 
-	/// Old key for `Renamed`/`Changed`/`Unchanged`/`Removed`; empty for `Added`.
-	pub OldKey:String,
+	/// Old key for `Renamed`/`Changed`/`Unchanged`/`Removed`; empty for
+	/// `Added`.
+	pub OldKey: String,
 
-	/// New key for `Renamed`/`Changed`/`Unchanged`/`Added`; empty for `Removed`.
-	pub NewKey:String,
+	/// New key for `Renamed`/`Changed`/`Unchanged`/`Added`; empty for
+	/// `Removed`.
+	pub NewKey: String,
 }
 
 /// Typed compatibility decision for one change.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Decision {
-
 	Supported,
 
-	Fallback { Fallback:String },
+	Fallback { Fallback: String },
 
-	Unsupported { Reason:String },
+	Unsupported { Reason: String },
 }
 
 /// One change with its typed compatibility decision.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OverlayRow {
+	pub Change: ChangeRow,
 
-	pub Change:ChangeRow,
-
-	pub Decision:Decision,
+	pub Decision: Decision,
 }
 
 /// One fact-derived upstream snapshot identity and member set.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Snapshot {
+	pub Root: String,
 
-	pub Root:String,
+	pub Version: String,
 
-	pub Version:String,
+	pub Commit: String,
 
-	pub Commit:String,
+	pub Digest: String,
 
-	pub Digest:String,
-
-	pub Members:Vec<Member>,
+	pub Members: Vec<Member>,
 }
 
 /// Typed compatibility overlay between two upstream snapshots.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Overlay {
+	pub OldVersion: String,
 
-	pub OldVersion:String,
+	pub NewVersion: String,
 
-	pub NewVersion:String,
+	pub OldDigest: String,
 
-	pub OldDigest:String,
+	pub NewDigest: String,
 
-	pub NewDigest:String,
-
-	pub Rows:Vec<OverlayRow>,
+	pub Rows: Vec<OverlayRow>,
 }
 
-fn Member_Key(Category:Category, Key:&str) -> String {
-
+fn Member_Key(Category: Category, Key: &str) -> String {
 	format!("{}|{}", Category.Key(), Key)
 }
 
 /// Diff two fact-derived member sets; `Renames` maps `(Category key, old key,
 /// new key)`.
 pub fn Diff(
-	Old:&[Member],
+	Old: &[Member],
 
-	New:&[Member],
+	New: &[Member],
 
-	Renames:&[(&str, &str, &str)],
+	Renames: &[(&str, &str, &str)],
 ) -> Vec<ChangeRow> {
-
-	let mut Old_Map:BBTreeMap<String, &Member> = BBTreeMap::new();
+	let mut Old_Map: BBTreeMap<String, &Member> = BBTreeMap::new();
 
 	for Each in Old {
 		Old_Map.insert(Member_Key(Each.Category, &Each.Key), Each);
 	}
 
-	let mut New_Map:BBTreeMap<String, &Member> = BBTreeMap::new();
+	let mut New_Map: BBTreeMap<String, &Member> = BBTreeMap::new();
 
 	for Each in New {
 		New_Map.insert(Member_Key(Each.Category, &Each.Key), Each);
 	}
 
-	let mut Rows:Vec<ChangeRow> = Vec::new();
+	let mut Rows: Vec<ChangeRow> = Vec::new();
 
-	let mut Consumed:BBTreeSet<String> = BBTreeSet::new();
+	let mut Consumed: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Map_Key, Old_Member) in &Old_Map {
 		if let Some(New_Member) = New_Map.get(Map_Key) {
 			let Change = if !Old_Member.Digest.is_empty()
-
 				&& !New_Member.Digest.is_empty()
-
 				&& Old_Member.Digest != New_Member.Digest
 			{
 				Change::Changed
@@ -234,15 +223,15 @@ pub fn Diff(
 			};
 
 			Rows.push(ChangeRow {
-				Category:Old_Member.Category,
+				Category: Old_Member.Category,
 
-				Key:Old_Member.Key.clone(),
+				Key: Old_Member.Key.clone(),
 
 				Change,
 
-				OldKey:Old_Member.Key.clone(),
+				OldKey: Old_Member.Key.clone(),
 
-				NewKey:New_Member.Key.clone(),
+				NewKey: New_Member.Key.clone(),
 			});
 
 			continue;
@@ -260,15 +249,15 @@ pub fn Diff(
 				Consumed.insert(New_Key);
 
 				Rows.push(ChangeRow {
-					Category:Old_Member.Category,
+					Category: Old_Member.Category,
 
-					Key:(*To).to_string(),
+					Key: (*To).to_string(),
 
-					Change:Change::Renamed,
+					Change: Change::Renamed,
 
-					OldKey:Old_Member.Key.clone(),
+					OldKey: Old_Member.Key.clone(),
 
-					NewKey:(*To).to_string(),
+					NewKey: (*To).to_string(),
 				});
 
 				continue;
@@ -276,15 +265,15 @@ pub fn Diff(
 		}
 
 		Rows.push(ChangeRow {
-			Category:Old_Member.Category,
+			Category: Old_Member.Category,
 
-			Key:Old_Member.Key.clone(),
+			Key: Old_Member.Key.clone(),
 
-			Change:Change::Removed,
+			Change: Change::Removed,
 
-			OldKey:Old_Member.Key.clone(),
+			OldKey: Old_Member.Key.clone(),
 
-			NewKey:String::new(),
+			NewKey: String::new(),
 		});
 	}
 
@@ -294,15 +283,15 @@ pub fn Diff(
 		}
 
 		Rows.push(ChangeRow {
-			Category:New_Member.Category,
+			Category: New_Member.Category,
 
-			Key:New_Member.Key.clone(),
+			Key: New_Member.Key.clone(),
 
-			Change:Change::Added,
+			Change: Change::Added,
 
-			OldKey:String::new(),
+			OldKey: String::new(),
 
-			NewKey:New_Member.Key.clone(),
+			NewKey: New_Member.Key.clone(),
 		});
 	}
 
@@ -314,13 +303,14 @@ pub fn Diff(
 /// Evaluate one change against the fallback map `(Category key, member key,
 /// fallback)`.
 pub fn Evaluate(
-	Change:&ChangeRow,
+	Change: &ChangeRow,
 
-	Fallbacks:&[(&str, &str, &str)],
+	Fallbacks: &[(&str, &str, &str)],
 ) -> Decision {
-
 	match Change.Change {
-		Change::Unchanged | Change::Added | Change::Renamed => Decision::Supported,
+		Change::Unchanged | Change::Added | Change::Renamed => {
+			Decision::Supported
+		},
 
 		Change::Removed | Change::Changed => {
 			let Found = Fallbacks.iter().find(|(Category, Key, _)| {
@@ -331,19 +321,18 @@ pub fn Evaluate(
 
 			match Found {
 				Some((_, _, Fallback)) if !Fallback.trim().is_empty() => {
-					Decision::Fallback { Fallback:(*Fallback).to_string() }
+					Decision::Fallback { Fallback: (*Fallback).to_string() }
 				},
 
-				_ => Decision::Unsupported {
-					Reason:format!(
-						"{} {} changed ({}) with no compatibility fallback",
-
-						Change.Category.Key(),
-
-						Change.Key,
-
-						Change.Change.Key()
-					),
+				_ => {
+					Decision::Unsupported {
+						Reason: format!(
+							"{} {} changed ({}) with no compatibility fallback",
+							Change.Category.Key(),
+							Change.Key,
+							Change.Change.Key()
+						),
+					}
 				},
 			}
 		},
@@ -352,32 +341,32 @@ pub fn Evaluate(
 
 /// Evaluate one fact-derived configuration setting symbol against the active
 /// model: a present key is `Supported`; an absent key is classified as a
-/// removed `contribution` member so declared fallbacks apply and an unfallbacked
-/// absence is `Unsupported` instead of failing the fact or artifact stage.
+/// removed `contribution` member so declared fallbacks apply and an
+/// unfallbacked absence is `Unsupported` instead of failing the fact or
+/// artifact stage.
 pub fn Evaluate_Setting(
-	Symbol:&str,
+	Symbol: &str,
 
-	Present_Key:Option<&str>,
+	Present_Key: Option<&str>,
 
-	Renames:&[(&str, &str, &str)],
+	Renames: &[(&str, &str, &str)],
 
-	Fallbacks:&[(&str, &str, &str)],
+	Fallbacks: &[(&str, &str, &str)],
 ) -> Decision {
-
 	if Present_Key.is_some() {
 		return Decision::Supported;
 	}
 
 	let Change = ChangeRow {
-		Category:Category::Contribution,
+		Category: Category::Contribution,
 
-		Key:Symbol.to_string(),
+		Key: Symbol.to_string(),
 
-		Change:Change::Removed,
+		Change: Change::Removed,
 
-		OldKey:Symbol.to_string(),
+		OldKey: Symbol.to_string(),
 
-		NewKey:String::new(),
+		NewKey: String::new(),
 	};
 
 	let Renamed_To = Renames.iter().find(|(Kind, From, _)| {
@@ -387,15 +376,15 @@ pub fn Evaluate_Setting(
 	match Renamed_To {
 		Some((_, _, To)) => {
 			let Renamed = ChangeRow {
-				Category:Category::Contribution,
+				Category: Category::Contribution,
 
-				Key:(*To).to_string(),
+				Key: (*To).to_string(),
 
-				Change:Change::Renamed,
+				Change: Change::Renamed,
 
-				OldKey:Symbol.to_string(),
+				OldKey: Symbol.to_string(),
 
-				NewKey:(*To).to_string(),
+				NewKey: (*To).to_string(),
 			};
 
 			Evaluate(&Renamed, Fallbacks)
@@ -407,16 +396,15 @@ pub fn Evaluate_Setting(
 
 /// Compare two fact-derived snapshots and gate every change.
 pub fn Compare(
-	Old:&Snapshot,
+	Old: &Snapshot,
 
-	New:&Snapshot,
+	New: &Snapshot,
 
-	Renames:&[(&str, &str, &str)],
+	Renames: &[(&str, &str, &str)],
 
-	Fallbacks:&[(&str, &str, &str)],
+	Fallbacks: &[(&str, &str, &str)],
 ) -> Overlay {
-
-	let Rows:Vec<OverlayRow> = Diff(&Old.Members, &New.Members, Renames)
+	let Rows: Vec<OverlayRow> = Diff(&Old.Members, &New.Members, Renames)
 		.into_iter()
 		.map(|Change| {
 			let Decision = Evaluate(&Change, Fallbacks);
@@ -426,13 +414,13 @@ pub fn Compare(
 		.collect();
 
 	Overlay {
-		OldVersion:Old.Version.clone(),
+		OldVersion: Old.Version.clone(),
 
-		NewVersion:New.Version.clone(),
+		NewVersion: New.Version.clone(),
 
-		OldDigest:Old.Digest.clone(),
+		OldDigest: Old.Digest.clone(),
 
-		NewDigest:New.Digest.clone(),
+		NewDigest: New.Digest.clone(),
 
 		Rows,
 	}
@@ -441,18 +429,17 @@ pub fn Compare(
 /// One typed upstream contract row body: identity or compatibility change.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UpstreamFact {
-
 	Identity(super::Identity::Upstream),
 
 	Change(OverlayRow),
 }
 
-/// The canonical Kind subject for upstream identity/compatibility Container rows.
+/// The canonical Kind subject for upstream identity/compatibility Container
+/// rows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct UpstreamFactKind;
 
 impl Kind for UpstreamFactKind {
-
 	type Body = UpstreamFact;
 
 	type Status = NoticeStatus::Enum;
@@ -485,17 +472,19 @@ impl Kind for UpstreamFactKind {
 
 	type Facets = Facets;
 
-	const Name:&'static str = "UpstreamCompatibility";
+	const Name: &'static str = "UpstreamCompatibility";
 
 	fn Columns() -> &'static [&'static str] {
 		&["Category", "Key", "Change", "OldKey", "NewKey", "Decision"]
 	}
 
-	fn Validate(Row:&Self::Body) -> Result<(), String> {
+	fn Validate(Row: &Self::Body) -> Result<(), String> {
 		match Row {
 			UpstreamFact::Identity(Identity) => {
 				if Identity.Root.trim().is_empty() {
-					Err(String::from("upstream identity node has an empty root"))
+					Err(String::from(
+						"upstream identity node has an empty root",
+					))
 				} else {
 					Ok(())
 				}
@@ -515,22 +504,20 @@ impl Kind for UpstreamFactKind {
 /// One typed upstream identity/compatibility Container row.
 pub type UpstreamRow = Container<UpstreamFactKind>;
 
-fn Compatibility_Facet(ID:&str, Value:&str, Source:&str) -> Facet {
-
+fn Compatibility_Facet(ID: &str, Value: &str, Source: &str) -> Facet {
 	let Facet_ID = format!("{ID}/Compatibility");
 
 	Facet::From_Body(
 		Facet_ID.clone(),
-
 		FacetRow::Struct {
-			ID:Facet_ID,
-			Facet:NoticeFacet::Enum::Compatibility,
-			Subject:ID.to_string(),
-			Name:String::from("Compatibility"),
-			Value:Value.to_string(),
-			Source:Source.to_string(),
-			Provenance:String::from("Rest.Fact.Upstream.Compatibility"),
-			Weight:1,
+			ID: Facet_ID,
+			Facet: NoticeFacet::Enum::Compatibility,
+			Subject: ID.to_string(),
+			Name: String::from("Compatibility"),
+			Value: Value.to_string(),
+			Source: Source.to_string(),
+			Provenance: String::from("Rest.Fact.Upstream.Compatibility"),
+			Weight: 1,
 		},
 	)
 }
@@ -538,8 +525,7 @@ fn Compatibility_Facet(ID:&str, Value:&str, Source:&str) -> Facet {
 /// Stable node identity of one snapshot identity node.
 #[inline]
 #[must_use]
-pub fn Identity_ID(Snapshot:&Snapshot, Label:&str) -> String {
-
+pub fn Identity_ID(Snapshot: &Snapshot, Label: &str) -> String {
 	let Anchor = if Snapshot.Version.trim().is_empty() {
 		Snapshot.Digest.as_str()
 	} else {
@@ -551,30 +537,24 @@ pub fn Identity_ID(Snapshot:&Snapshot, Label:&str) -> String {
 
 /// One identity Container row carrying the resolved upstream identity.
 #[must_use]
-pub fn Identity_Row(Snapshot:&Snapshot, Label:&str) -> UpstreamRow {
-
+pub fn Identity_Row(Snapshot: &Snapshot, Label: &str) -> UpstreamRow {
 	let ID = Identity_ID(Snapshot, Label);
 
 	let Origin = Origin_Of_Upstream(
 		"Rest.Fact.Upstream.Compatibility",
-
 		&Snapshot.Version,
-
 		&Snapshot.Digest,
 	);
 
-	let mut Row:UpstreamRow = Wrap(
+	let mut Row: UpstreamRow = Wrap(
 		ID.clone(),
-
 		UpstreamFact::Identity(super::Identity::Upstream {
-			Root:Snapshot.Root.clone(),
-			Version:Snapshot.Version.clone(),
-			Commit:Snapshot.Commit.clone(),
-			Digest:Snapshot.Digest.clone(),
+			Root: Snapshot.Root.clone(),
+			Version: Snapshot.Version.clone(),
+			Commit: Snapshot.Commit.clone(),
+			Digest: Snapshot.Digest.clone(),
 		}),
-
 		RuleFields::default(),
-
 		Origin,
 	);
 
@@ -586,38 +566,34 @@ pub fn Identity_Row(Snapshot:&Snapshot, Label:&str) -> UpstreamRow {
 /// Stable node identity of one overlay change row.
 #[inline]
 #[must_use]
-pub fn Change_ID(Change:&ChangeRow) -> String {
-
+pub fn Change_ID(Change: &ChangeRow) -> String {
 	format!(
 		"UpstreamChange/{}:{}:{}",
-
 		Change.Category.Key(),
-
 		Change.Key,
-
 		Change.Change.Key()
 	)
 }
 
 /// One change Container row carrying its typed overlay row and decision.
 #[must_use]
-pub fn Change_Row(Row:&OverlayRow) -> UpstreamRow {
-
+pub fn Change_Row(Row: &OverlayRow) -> UpstreamRow {
 	let ID = Change_ID(&Row.Change);
 
 	let Origin = Origin_Of_Upstream("Rest.Fact.Upstream.Compatibility", "", "");
 
-	let mut Container:UpstreamRow = Wrap(
+	let mut Container: UpstreamRow = Wrap(
 		ID.clone(),
-
 		UpstreamFact::Change(Row.clone()),
-
 		RuleFields::default(),
-
 		Origin,
 	);
 
-	Container.Facets.Insert(Compatibility_Facet(&ID, &Decision_Label(&Row.Decision), "Rest.Fact.Upstream.Compatibility"));
+	Container.Facets.Insert(Compatibility_Facet(
+		&ID,
+		&Decision_Label(&Row.Decision),
+		"Rest.Fact.Upstream.Compatibility",
+	));
 
 	Container
 }
@@ -625,8 +601,7 @@ pub fn Change_Row(Row:&OverlayRow) -> UpstreamRow {
 /// Decision label used on guard links.
 #[inline]
 #[must_use]
-pub fn Decision_Label(Decision:&Decision) -> String {
-
+pub fn Decision_Label(Decision: &Decision) -> String {
 	match Decision {
 		Decision::Supported => String::from("Supported"),
 
@@ -636,17 +611,17 @@ pub fn Decision_Label(Decision:&Decision) -> String {
 	}
 }
 
-/// Wrap the old/new identities and every overlay row as `Container<UpstreamFactKind>` rows.
+/// Wrap the old/new identities and every overlay row as
+/// `Container<UpstreamFactKind>` rows.
 #[must_use]
 pub fn Upstream_Rows(
-	Old:&Snapshot,
+	Old: &Snapshot,
 
-	New:&Snapshot,
+	New: &Snapshot,
 
-	Overlay:&Overlay,
+	Overlay: &Overlay,
 ) -> Vec<UpstreamRow> {
-
-	let mut Out:Vec<UpstreamRow> = Vec::with_capacity(2 + Overlay.Rows.len());
+	let mut Out: Vec<UpstreamRow> = Vec::with_capacity(2 + Overlay.Rows.len());
 
 	Out.push(Identity_Row(Old, "old"));
 
@@ -659,66 +634,54 @@ pub fn Upstream_Rows(
 	Out
 }
 
-/// Identity graph: old and new upstream version Container rows with one `Versions` Link.
+/// Identity graph: old and new upstream version Container rows with one
+/// `Versions` Link.
 #[must_use]
-pub fn Identity_Graph(
-	Old:&Snapshot,
-
-	New:&Snapshot,
-) -> ContainerGraph {
-
+pub fn Identity_Graph(Old: &Snapshot, New: &Snapshot) -> ContainerGraph {
 	let Old_ID = Identity_ID(Old, "old");
 
 	let New_ID = Identity_ID(New, "new");
 
 	let Link = Link::<Versions>::New(
 		Old_ID.clone(),
-
 		New_ID.clone(),
-
 		format!("{} -> {}", Old.Version, New.Version),
 	);
 
 	ContainerGraph {
-		Containers:vec![
+		Containers: vec![
 			ContainerRef::Resolved(Old_ID, UpstreamFactKind::Name.to_string()),
-
 			ContainerRef::Resolved(New_ID, UpstreamFactKind::Name.to_string()),
 		],
 
-		Links:vec![Link.Body],
+		Links: vec![Link.Body],
 	}
 }
 
-/// Overlay graph: the new upstream identity Container row plus one change Container
-/// row per overlay row, each guarded by a `Guards` Link labelled with its typed decision.
+/// Overlay graph: the new upstream identity Container row plus one change
+/// Container row per overlay row, each guarded by a `Guards` Link labelled with
+/// its typed decision.
 #[must_use]
-pub fn Overlay_Graph(
-	New:&Snapshot,
-
-	Overlay:&Overlay,
-) -> ContainerGraph {
-
+pub fn Overlay_Graph(New: &Snapshot, Overlay: &Overlay) -> ContainerGraph {
 	let Identity = Identity_ID(New, "new");
 
-	let mut Containers:Vec<ContainerRef> = Vec::with_capacity(1 + Overlay.Rows.len());
+	let mut Containers: Vec<ContainerRef> =
+		Vec::with_capacity(1 + Overlay.Rows.len());
 
 	Containers.push(ContainerRef::Resolved(
 		Identity.clone(),
-
 		UpstreamFactKind::Name.to_string(),
 	));
 
-	let mut Links:Vec<RelationRow::Struct> = Vec::with_capacity(Overlay.Rows.len());
+	let mut Links: Vec<RelationRow::Struct> =
+		Vec::with_capacity(Overlay.Rows.len());
 
 	for Row in &Overlay.Rows {
 		let Change = Change_ID(&Row.Change);
 
 		let Edge = Link::<Guards>::New(
 			Change.clone(),
-
 			Identity.clone(),
-
 			Decision_Label(&Row.Decision),
 		);
 
@@ -726,7 +689,6 @@ pub fn Overlay_Graph(
 
 		Containers.push(ContainerRef::Resolved(
 			Change,
-
 			UpstreamFactKind::Name.to_string(),
 		));
 	}
@@ -734,26 +696,27 @@ pub fn Overlay_Graph(
 	ContainerGraph { Containers, Links }
 }
 
-/// Validate the overlay Container rows and Links through the canonical ContainerGraph.
+/// Validate the overlay Container rows and Links through the canonical
+/// ContainerGraph.
 pub fn Evaluate_Overlay(
-	New:&Snapshot,
+	New: &Snapshot,
 
-	Overlay:&Overlay,
+	Overlay: &Overlay,
 ) -> Result<ContainerGraph, String> {
-
 	Identity_Row(New, "new").Validate()?;
 
 	let Identity = Identity_ID(New, "new");
 
-	let mut Containers:Vec<ContainerRef> = Vec::with_capacity(1 + Overlay.Rows.len());
+	let mut Containers: Vec<ContainerRef> =
+		Vec::with_capacity(1 + Overlay.Rows.len());
 
 	Containers.push(ContainerRef::Resolved(
 		Identity.clone(),
-
 		UpstreamFactKind::Name.to_string(),
 	));
 
-	let mut Links:Vec<RelationRow::Struct> = Vec::with_capacity(Overlay.Rows.len());
+	let mut Links: Vec<RelationRow::Struct> =
+		Vec::with_capacity(Overlay.Rows.len());
 
 	for Row in &Overlay.Rows {
 		Change_Row(Row).Validate()?;
@@ -762,9 +725,7 @@ pub fn Evaluate_Overlay(
 
 		let Edge = Link::<Guards>::New(
 			Change.clone(),
-
 			Identity.clone(),
-
 			Decision_Label(&Row.Decision),
 		);
 
@@ -772,7 +733,6 @@ pub fn Evaluate_Overlay(
 
 		Containers.push(ContainerRef::Resolved(
 			Change,
-
 			UpstreamFactKind::Name.to_string(),
 		));
 	}
@@ -786,19 +746,18 @@ pub fn Evaluate_Overlay(
 
 /// Build a member snapshot from one stored fact snapshot manifest identity.
 pub fn Snapshot_From_Manifest(
-	Manifest:&Hosted::FactSnapshot::Manifest,
+	Manifest: &Hosted::FactSnapshot::Manifest,
 
-	Members:Vec<Member>,
+	Members: Vec<Member>,
 ) -> Snapshot {
-
 	Snapshot {
-		Root:Manifest.Upstream.Root.clone(),
+		Root: Manifest.Upstream.Root.clone(),
 
-		Version:Manifest.Upstream.Version.clone(),
+		Version: Manifest.Upstream.Version.clone(),
 
-		Commit:Manifest.Upstream.Commit.clone(),
+		Commit: Manifest.Upstream.Commit.clone(),
 
-		Digest:Manifest.Upstream.Digest.clone(),
+		Digest: Manifest.Upstream.Digest.clone(),
 
 		Members,
 	}
@@ -807,32 +766,30 @@ pub fn Snapshot_From_Manifest(
 /// Compare two stored fact snapshot manifests (active vs archived version) with
 /// their fact-derived members.
 pub fn Compare_Manifests(
-	Old:&Hosted::FactSnapshot::Manifest,
+	Old: &Hosted::FactSnapshot::Manifest,
 
-	Old_Members:Vec<Member>,
+	Old_Members: Vec<Member>,
 
-	New:&Hosted::FactSnapshot::Manifest,
+	New: &Hosted::FactSnapshot::Manifest,
 
-	New_Members:Vec<Member>,
+	New_Members: Vec<Member>,
 
-	Renames:&[(&str, &str, &str)],
+	Renames: &[(&str, &str, &str)],
 
-	Fallbacks:&[(&str, &str, &str)],
+	Fallbacks: &[(&str, &str, &str)],
 ) -> Overlay {
-
 	Compare(
 		&Snapshot_From_Manifest(Old, Old_Members),
-
 		&Snapshot_From_Manifest(New, New_Members),
-
 		Renames,
-
 		Fallbacks,
 	)
 }
 
 #[cfg(test)]
 mod Test {
+	use Common::Notice::RelationKind;
+
 	use super::{
 		Category,
 		Change,
@@ -847,59 +804,72 @@ mod Test {
 		Snapshot,
 	};
 
-	use Common::Notice::RelationKind;
-
-	fn Member_Of(Category:Category, Key:&str, Digest:&str) -> Member {
-		Member { Category, Key:Key.to_string(), Digest:Digest.to_string() }
+	fn Member_Of(Category: Category, Key: &str, Digest: &str) -> Member {
+		Member { Category, Key: Key.to_string(), Digest: Digest.to_string() }
 	}
 
 	#[test]
 	fn diff_classifies_added_removed_renamed_changed_and_unchanged() {
 		let Old = vec![
 			Member_Of(Category::ProtocolMethod, "mainThreadKeep", "a"),
-
 			Member_Of(Category::ProtocolMethod, "mainThreadRenameMe", "b"),
-
 			Member_Of(Category::ProtocolMethod, "mainThreadDropMe", "c"),
-
 			Member_Of(Category::Service, "changedService", "d"),
 		];
 
 		let New = vec![
 			Member_Of(Category::ProtocolMethod, "mainThreadKeep", "a"),
-
 			Member_Of(Category::ProtocolMethod, "mainThreadRenamed", "b"),
-
 			Member_Of(Category::Service, "changedService", "e"),
-
 			Member_Of(Category::Channel, "newChannel", "f"),
 		];
 
 		let Rows = Diff(
 			&Old,
-
 			&New,
-
 			&[("protocol-method", "mainThreadRenameMe", "mainThreadRenamed")],
 		);
 
-		let Find = |Category:Category, Key:&str| {
+		let Find = |Category: Category, Key: &str| {
 			Rows.iter()
 				.find(|Each| Each.Category == Category && Each.Key == Key)
 				.map(|Each| Each.Change)
 		};
 
-		assert_eq!(Find(Category::ProtocolMethod, "mainThreadKeep"), Some(Change::Unchanged));
+		assert_eq!(
+			Find(Category::ProtocolMethod, "mainThreadKeep"),
+			Some(Change::Unchanged)
+		);
 
-		assert_eq!(Find(Category::ProtocolMethod, "mainThreadRenamed"), Some(Change::Renamed));
+		assert_eq!(
+			Find(Category::ProtocolMethod, "mainThreadRenamed"),
+			Some(Change::Renamed)
+		);
 
-		assert_eq!(Find(Category::ProtocolMethod, "mainThreadDropMe"), Some(Change::Removed));
+		assert_eq!(
+			Find(Category::ProtocolMethod, "mainThreadDropMe"),
+			Some(Change::Removed)
+		);
 
-		assert_eq!(Find(Category::Service, "changedService"), Some(Change::Changed));
+		assert_eq!(
+			Find(Category::Service, "changedService"),
+			Some(Change::Changed)
+		);
 
 		assert_eq!(Find(Category::Channel, "newChannel"), Some(Change::Added));
 
-		assert_eq!(Diff(&Old, &New, &[("protocol-method", "mainThreadRenameMe", "mainThreadRenamed")]), Rows);
+		assert_eq!(
+			Diff(
+				&Old,
+				&New,
+				&[(
+					"protocol-method",
+					"mainThreadRenameMe",
+					"mainThreadRenamed"
+				)]
+			),
+			Rows
+		);
 	}
 
 	#[test]
@@ -910,39 +880,44 @@ mod Test {
 
 		let Rows = Diff(&Old, &New, &[]);
 
-		let Removed = Rows.iter().find(|Each| Each.Change == Change::Removed).expect("removed row");
+		let Removed = Rows
+			.iter()
+			.find(|Each| Each.Change == Change::Removed)
+			.expect("removed row");
 
-		let Added = Rows.iter().find(|Each| Each.Change == Change::Added).expect("added row");
+		let Added = Rows
+			.iter()
+			.find(|Each| Each.Change == Change::Added)
+			.expect("added row");
 
 		assert_eq!(Evaluate(Added, &[]), Decision::Supported);
 
 		assert!(matches!(Evaluate(Removed, &[]), Decision::Unsupported { .. }));
 
 		assert_eq!(
-			Evaluate(Removed, &[("service", "removedService", "stockFallback")]),
-
-			Decision::Fallback { Fallback:String::from("stockFallback") }
+			Evaluate(
+				Removed,
+				&[("service", "removedService", "stockFallback")]
+			),
+			Decision::Fallback { Fallback: String::from("stockFallback") }
 		);
 
 		let Overlay = Compare(
 			&Snapshot {
-				Root:String::from("Upstream"),
-				Version:String::from("1.80.0"),
-				Commit:String::new(),
-				Digest:String::from("old"),
-				Members:Old,
+				Root: String::from("Upstream"),
+				Version: String::from("1.80.0"),
+				Commit: String::new(),
+				Digest: String::from("old"),
+				Members: Old,
 			},
-
 			&Snapshot {
-				Root:String::from("Upstream"),
-				Version:String::from("1.152.0"),
-				Commit:String::new(),
-				Digest:String::from("new"),
-				Members:New,
+				Root: String::from("Upstream"),
+				Version: String::from("1.152.0"),
+				Commit: String::new(),
+				Digest: String::from("new"),
+				Members: New,
 			},
-
 			&[],
-
 			&[("service", "removedService", "stockFallback")],
 		);
 
@@ -956,36 +931,33 @@ mod Test {
 	#[test]
 	fn overlay_projects_into_canonical_container_graph() {
 		let Old = Snapshot {
-			Root:String::from("Upstream"),
+			Root: String::from("Upstream"),
 
-			Version:String::from("1.80.0"),
+			Version: String::from("1.80.0"),
 
-			Commit:String::new(),
+			Commit: String::new(),
 
-			Digest:String::from("old"),
+			Digest: String::from("old"),
 
-			Members:vec![Member_Of(Category::Service, "removedService", "a")],
+			Members: vec![Member_Of(Category::Service, "removedService", "a")],
 		};
 
 		let New = Snapshot {
-			Root:String::from("Upstream"),
+			Root: String::from("Upstream"),
 
-			Version:String::from("1.152.0"),
+			Version: String::from("1.152.0"),
 
-			Commit:String::new(),
+			Commit: String::new(),
 
-			Digest:String::from("new"),
+			Digest: String::from("new"),
 
-			Members:vec![Member_Of(Category::Channel, "addedChannel", "b")],
+			Members: vec![Member_Of(Category::Channel, "addedChannel", "b")],
 		};
 
 		let Overlay = Compare(
 			&Old,
-
 			&New,
-
 			&[],
-
 			&[("service", "removedService", "stockFallback")],
 		);
 
@@ -997,13 +969,24 @@ mod Test {
 
 		assert!(Identities.Containers.len() >= 2);
 
-		assert!(Identities.Links.iter().all(|Link| Link.Relation == RelationKind::Enum::Versions));
+		assert!(
+			Identities
+				.Links
+				.iter()
+				.all(|Link| Link.Relation == RelationKind::Enum::Versions)
+		);
 
-		let Graph = Evaluate_Overlay(&New, &Overlay).expect("overlay graph evaluates");
+		let Graph =
+			Evaluate_Overlay(&New, &Overlay).expect("overlay graph evaluates");
 
 		assert!(Graph.Validate().is_ok());
 
-		assert!(Graph.Links.iter().all(|Link| Link.Relation == RelationKind::Enum::Guards));
+		assert!(
+			Graph
+				.Links
+				.iter()
+				.all(|Link| Link.Relation == RelationKind::Enum::Guards)
+		);
 
 		assert!(Graph.Containers.len() > 1);
 
@@ -1016,12 +999,21 @@ mod Test {
 
 	fn Overlay_With_Empty_Key() -> super::Overlay {
 		let mut Overlay = Compare(
-			&Snapshot { Root:String::from("Upstream"), Version:String::from("1"), Commit:String::new(), Digest:String::from("old"), Members:vec![] },
-
-			&Snapshot { Root:String::from("Upstream"), Version:String::from("2"), Commit:String::new(), Digest:String::from("new"), Members:vec![Member_Of(Category::Service, "x", "a")] },
-
+			&Snapshot {
+				Root: String::from("Upstream"),
+				Version: String::from("1"),
+				Commit: String::new(),
+				Digest: String::from("old"),
+				Members: vec![],
+			},
+			&Snapshot {
+				Root: String::from("Upstream"),
+				Version: String::from("2"),
+				Commit: String::new(),
+				Digest: String::from("new"),
+				Members: vec![Member_Of(Category::Service, "x", "a")],
+			},
 			&[],
-
 			&[],
 		);
 
@@ -1033,67 +1025,107 @@ mod Test {
 	}
 
 	fn Sample_Upstream_Rows() -> Vec<super::UpstreamRow> {
-		let Old = Snapshot { Root:String::from("Upstream"), Version:String::from("1.0.0"), Commit:String::new(), Digest:String::from("old"), Members:vec![Member_Of(Category::Service, "removedService", "a")] };
+		let Old = Snapshot {
+			Root: String::from("Upstream"),
+			Version: String::from("1.0.0"),
+			Commit: String::new(),
+			Digest: String::from("old"),
+			Members: vec![Member_Of(Category::Service, "removedService", "a")],
+		};
 
-		let New = Snapshot { Root:String::from("Upstream"), Version:String::from("2.0.0"), Commit:String::new(), Digest:String::from("new"), Members:vec![Member_Of(Category::Channel, "addedChannel", "b")] };
+		let New = Snapshot {
+			Root: String::from("Upstream"),
+			Version: String::from("2.0.0"),
+			Commit: String::new(),
+			Digest: String::from("new"),
+			Members: vec![Member_Of(Category::Channel, "addedChannel", "b")],
+		};
 
-		let Overlay = Compare(&Old, &New, &[], &[("service", "removedService", "stockFallback")]);
+		let Overlay = Compare(
+			&Old,
+			&New,
+			&[],
+			&[("service", "removedService", "stockFallback")],
+		);
 
 		super::Upstream_Rows(&Old, &New, &Overlay)
 	}
 
-	crate::Define_Rest_Law_Test!(Law_Upstream_Compatibility_Rows, Sample_Upstream_Rows, super::UpstreamFactKind);
+	crate::Define_Rest_Law_Test!(
+		Law_Upstream_Compatibility_Rows,
+		Sample_Upstream_Rows,
+		super::UpstreamFactKind
+	);
 
 	#[test]
 	fn setting_symbol_presence_uses_typed_compatibility_decisions() {
 		assert_eq!(
-			Evaluate_Setting("ChatAIDisabledSettingId", Some("chat.disableAIFeatures"), &[], &[]),
-
+			Evaluate_Setting(
+				"ChatAIDisabledSettingId",
+				Some("chat.disableAIFeatures"),
+				&[],
+				&[]
+			),
 			Decision::Supported
 		);
 
 		assert!(matches!(
 			Evaluate_Setting("ChatAIDisabledSettingId", None, &[], &[]),
-
 			Decision::Unsupported { .. }
 		));
 
 		assert_eq!(
 			Evaluate_Setting(
 				"ChatAIDisabledSettingId",
-
 				None,
-
 				&[("contribution", "ChatAIDisabledSettingId", "chat.renamed")],
-
 				&[]
 			),
-
 			Decision::Supported
 		);
 
 		assert_eq!(
 			Evaluate_Setting(
 				"ChatAIDisabledSettingId",
-
 				None,
-
 				&[],
-
 				&[("contribution", "ChatAIDisabledSettingId", "skip")]
 			),
-
-			Decision::Fallback { Fallback:String::from("skip") }
+			Decision::Fallback { Fallback: String::from("skip") }
 		);
 	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use Common::NoticeSupport::{Origin_Of_Upstream, Wrap};
-
-use Common::Notice::{
-	AbilityFields, Channel, Container, ContainerGraph, ContainerRef, ContextFields, Facet, FacetRow, Facets,
-	Guards, Kind, LayoutFields, Link, LinkFields, ContainerMeasure, NoFacets, NoticeFacet, NoticeStatus,
-	OriginFields, RelationKind, RelationRow, RuleFields, ShapeFields, StoreFields, Versions, ViewFields, WireFields,
+use Common::{
+	Notice::{
+		AbilityFields,
+		Channel,
+		Container,
+		ContainerGraph,
+		ContainerMeasure,
+		ContainerRef,
+		ContextFields,
+		Facet,
+		FacetRow,
+		Facets,
+		Guards,
+		Kind,
+		LayoutFields,
+		Link,
+		LinkFields,
+		NoFacets,
+		NoticeFacet,
+		NoticeStatus,
+		OriginFields,
+		RelationKind,
+		RelationRow,
+		RuleFields,
+		ShapeFields,
+		StoreFields,
+		Versions,
+		ViewFields,
+		WireFields,
+	},
+	NoticeSupport::{Origin_Of_Upstream, Wrap},
 };

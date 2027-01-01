@@ -16,15 +16,14 @@
 
 /// Adds one exported function declaration as an `API` entry.
 pub fn Fn(
-	Namespace:&str,
+	Namespace: &str,
 
-	Function:&Function<'_>,
+	Function: &Function<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Vec<SchemaAPI>,
+	Out: &mut Vec<SchemaAPI>,
 ) {
-
 	let Some(Name) = &Function.id else {
 		return;
 	};
@@ -32,19 +31,18 @@ pub fn Fn(
 	let Params = crate::Schema::API::Params::Fn(Function, Text);
 
 	Out.push(SchemaAPI {
-		Namespace:Namespace.to_string(),
+		Namespace: Namespace.to_string(),
 
-		Name:Name.name.to_string(),
+		Name: Name.name.to_string(),
 
 		Params,
 
-		Returns:Function
+		Returns: Function
 			.return_type
 			.as_deref()
 			.map(|Annotation| {
 				crate::Schema::Collect::Slice::Fn(
 					Text,
-
 					Annotation.type_annotation.span(),
 				)
 			})

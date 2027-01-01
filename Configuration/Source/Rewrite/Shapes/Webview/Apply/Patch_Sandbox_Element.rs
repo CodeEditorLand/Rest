@@ -13,8 +13,7 @@
 /// in the OXC AST (a call whose callee is `element.sandbox.add` and whose
 /// arguments include `"allow-scripts"`) and the statement span is replaced
 /// through `Patch`.
-pub(crate) fn Fn(Text:&str) -> Step {
-
+pub(crate) fn Fn(Text: &str) -> Step {
 	if Text.contains(Marker_Sandbox) {
 		return Step::Skipped;
 	}
@@ -23,9 +22,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"webviewElement.js",
 	);
 
@@ -36,7 +33,7 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		);
 	}
 
-	let mut Finder = Finder { Found:None };
+	let mut Finder = Finder { Found: None };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
@@ -57,19 +54,16 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Replacement = format!(
 		"{}\nif (!(globalThis.__TAURI_INTERNALS__ || globalThis.__TAURI__)) {{ {} }}",
-
 		Sandbox_Comment(),
-
 		Expected
 	);
 
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::PatchEdit {
 			End,
 
-			Expected:Expected.to_string(),
+			Expected: Expected.to_string(),
 
 			Replacement,
 
@@ -88,21 +82,18 @@ pub(crate) fn Fn(Text:&str) -> Step {
 }
 
 struct Finder {
-
-	Found:Option<(usize, usize)>,
+	Found: Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Finder {
-
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {
 			if let Expression::CallExpression(Call) = &It.expression {
 				if Is_Sandbox_Add(&Call.callee)
-
 					&& Call.arguments.iter().any(|Each| {
 						matches!(
 							Each,
@@ -121,8 +112,7 @@ impl<'a> Visit<'a> for Finder {
 	}
 }
 
-fn Is_Sandbox_Add(Callee:&Expression) -> bool {
-
+fn Is_Sandbox_Add(Callee: &Expression) -> bool {
 	let Expression::StaticMemberExpression(Add) = Callee else {
 		return false;
 	};

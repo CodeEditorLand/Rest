@@ -10,9 +10,8 @@
 //! - An inverted range collapses to an empty string.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Slice `Start..End` clamped to the source and collapse whitespace.
-	pub(crate) fn Slice(&self, Start:u32, End:u32) -> String {
+	pub(crate) fn Slice(&self, Start: u32, End: u32) -> String {
 		let From = (Start as usize).min(self.Text.len());
 
 		let To = (End as usize).min(self.Text.len());

@@ -13,8 +13,7 @@
 //! - Does not distinguish an empty string from a failed serialisation.
 
 /// The scalar text or compact JSON text of one config value.
-pub fn Fn(Value:&Value) -> String {
-
+pub fn Fn(Value: &Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 

@@ -90,158 +90,140 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Schema version of `<Target>/test-runtime.json`.
-pub const Schema:u32 = 1;
+pub const Schema: u32 = 1;
 
 /// Generator recorded in `<Target>/test-runtime.json`.
-pub const Generator:&str = "Rest Test::Stage";
+pub const Generator: &str = "Rest Test::Stage";
 
 /// Staging layout/selection version mixed into the runtime digest; bump when
 /// the staged tree layout or the selection semantics change.
-const Layout_Version:&str = "land-test-runtime/1";
+const Layout_Version: &str = "land-test-runtime/1";
 
 /// Sibling directory holding the staged `src/` fixture overlay.
-pub const Fixtures_Dir:&str = "src";
+pub const Fixtures_Dir: &str = "src";
 
 /// Sibling directory holding test-only package modules.
-pub const Modules_Dir:&str = "test-runtime/node_modules";
+pub const Modules_Dir: &str = "test-runtime/node_modules";
 
 /// Sibling JSON describing the runtime companion.
-pub const Manifest_File:&str = "test-runtime.json";
+pub const Manifest_File: &str = "test-runtime.json";
 
 /// One curated read-only upstream source fixture.
 #[derive(Clone, Copy)]
 pub struct Fixture {
-
 	/// Path relative to the upstream `src/` root and to `<Target>/src`.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// Copy the whole directory recursively when true, else the single file.
-	pub Directory:bool,
+	pub Directory: bool,
 }
 
 /// The upstream source fixtures the Node lane's tests read.
-pub const Fixtures:&[Fixture] = &[
-	Fixture { Directory:false, Path:"vs/code/browser/workbench/callback.html" },
-
-	Fixture { Directory:true, Path:"vs/editor/test/node/diffing/fixtures" },
-
+pub const Fixtures: &[Fixture] = &[
 	Fixture {
-
-		Directory:true,
-
-		Path:"vs/platform/agentHost/test/node/test-cases",
+		Directory: false,
+		Path: "vs/code/browser/workbench/callback.html",
 	},
-
+	Fixture { Directory: true, Path: "vs/editor/test/node/diffing/fixtures" },
 	Fixture {
+		Directory: true,
 
-		Directory:true,
-
-		Path:"vs/workbench/contrib/editTelemetry/test/node/data",
+		Path: "vs/platform/agentHost/test/node/test-cases",
 	},
-
 	Fixture {
+		Directory: true,
 
-		Directory:false,
-
-		Path:"vs/workbench/contrib/webview/browser/pre/index.html",
+		Path: "vs/workbench/contrib/editTelemetry/test/node/data",
 	},
-
 	Fixture {
+		Directory: false,
 
-		Directory:false,
+		Path: "vs/workbench/contrib/webview/browser/pre/index.html",
+	},
+	Fixture {
+		Directory: false,
 
-		Path:"vs/workbench/contrib/webview/browser/pre/service-worker.js",
+		Path: "vs/workbench/contrib/webview/browser/pre/service-worker.js",
 	},
 ];
 
 /// One upstream test-only package and the modules that need it.
 #[derive(Clone, Copy)]
 pub struct Package {
-
 	/// Upstream package name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// Upstream requested version/range, for reporting drift.
-	pub Requested:&'static str,
+	pub Requested: &'static str,
 
 	/// Manifest modules that cannot load without this package.
-	pub Modules:&'static [&'static str],
+	pub Modules: &'static [&'static str],
 
 	/// Whether a store version outside `Requested` may be staged with a drift
 	/// note. Strict pins (`false`) report the affected modules unavailable
 	/// instead of substituting a different version.
-	pub Allow_Drift:bool,
+	pub Allow_Drift: bool,
 }
 
 /// The upstream test-only packages considered by the stage.
-pub const Packages:&[Package] = &[
+pub const Packages: &[Package] = &[
 	Package {
-
-		Modules:&[
+		Modules: &[
 			"vs/editor/test/common/services/editorWebWorker.test",
-
 			"vs/editor/test/node/diffing/fixtures.test",
 		],
 
-		Name:"@vscode/diff",
+		Name: "@vscode/diff",
 
-		Requested:"0.0.2-184",
+		Requested: "0.0.2-184",
 
 		// Upstream pins a prerelease; an older store copy is staged with a
 		// drift note rather than hiding the dependency from the Node lane.
-		Allow_Drift:true,
+		Allow_Drift: true,
 	},
-
 	Package {
-
-		Modules:&[
+		Modules: &[
 			"vs/platform/agentHost/test/node/tunnelAgentHostService.test",
 		],
 
-		Name:"@microsoft/dev-tunnels-ssh",
+		Name: "@microsoft/dev-tunnels-ssh",
 
-		Requested:"^3.12.22",
+		Requested: "^3.12.22",
 
-		Allow_Drift:false,
+		Allow_Drift: false,
 	},
-
 	Package {
+		Modules: &["vs/code/test/node/bootstrapESM.test"],
 
-		Modules:&["vs/code/test/node/bootstrapESM.test"],
+		Name: "asar",
 
-		Name:"asar",
+		Requested: "^3.0.3",
 
-		Requested:"^3.0.3",
-
-		Allow_Drift:false,
+		Allow_Drift: false,
 	},
-
 	Package {
-
-		Modules:&[
+		Modules: &[
 			"vs/platform/agentHost/test/node/claudeServerToolMcpServer.test",
 		],
 
-		Name:"@anthropic-ai/claude-agent-sdk",
+		Name: "@anthropic-ai/claude-agent-sdk",
 
-		Requested:"0.3.341",
+		Requested: "0.3.341",
 
-		Allow_Drift:false,
+		Allow_Drift: false,
 	},
-
 	Package {
-
-		Modules:&[
+		Modules: &[
 			"vs/workbench/services/textfile/test/node/encoding/encoding.test",
 		],
 
-		Name:"jschardet",
+		Name: "jschardet",
 
 		// The product tree carries 4.1.0; the encoding tests need the
 		// upstream 3.1.4 pin, so this package never drifts.
-		Requested:"3.1.4",
+		Requested: "3.1.4",
 
-		Allow_Drift:false,
+		Allow_Drift: false,
 	},
 ];
 
@@ -255,196 +237,169 @@ pub const Packages:&[Package] = &[
 /// `node-forge`, `straightforward` and the host-provided
 /// `@vscode/internal-github`. `extension-runner` is the manifest-wide pseudo
 /// module whose unavailability disables every extension test row.
-pub const Extension_Packages:&[Package] = &[
+pub const Extension_Packages: &[Package] = &[
 	Package {
+		Allow_Drift: false,
 
-		Allow_Drift:false,
+		Modules: &["extension-runner"],
 
-		Modules:&["extension-runner"],
+		Name: "mocha",
 
-		Name:"mocha",
-
-		Requested:"^10.8.2",
+		Requested: "^10.8.2",
 	},
-
 	Package {
-
 		// Upstream declares `glob ^5.0.15`; the workspace store carries the
 		// callback-compatible 8.1.0, which is staged with a drift note.
-		Allow_Drift:true,
+		Allow_Drift: true,
 
-		Modules:&["extension-runner"],
+		Modules: &["extension-runner"],
 
-		Name:"glob",
+		Name: "glob",
 
-		Requested:"^5.0.15",
+		Requested: "^5.0.15",
 	},
-
 	Package {
+		Allow_Drift: false,
 
-		Allow_Drift:false,
+		Modules: &["extension-runner"],
 
-		Modules:&["extension-runner"],
+		Name: "source-map-support",
 
-		Name:"source-map-support",
-
-		Requested:"^0.5.21",
+		Requested: "^0.5.21",
 	},
-
 	Package {
+		Allow_Drift: false,
 
-		Allow_Drift:false,
-
-		Modules:&[
+		Modules: &[
 			"extensions/typescript-language-features/out/test/unit/notificationSecurity.test",
-
 			"extensions/typescript-language-features/out/test/unit/suggestNativePreview.test",
-
 			"extensions/git/out/test/cloneManager.test",
-
 			"extensions/git/out/test/decorationProvider.test",
-
 			"extensions/git/out/test/deleteWorktree.test",
-
 			"extensions/git/out/test/model.test",
-
 			"extensions/git/out/test/modelConfiguration.test",
-
 			"extensions/git/out/test/smoke.test",
-
 			"extensions/ipynb/out/test/clearOutputs.test",
-
 			"extensions/ipynb/out/test/notebookModelStoreSync.test",
-
 			"extensions/ipynb/out/test/serializers.test",
 		],
 
-		Name:"sinon",
+		Name: "sinon",
 
-		Requested:"^12.0.1",
+		Requested: "^12.0.1",
 	},
-
 	Package {
+		Allow_Drift: false,
 
-		Allow_Drift:false,
-
-		Modules:&[
+		Modules: &[
 			"extensions/vscode-api-tests/out/singlefolder-tests/proxy.test",
 		],
 
-		Name:"node-forge",
+		Name: "node-forge",
 
-		Requested:"^1.4.4",
+		Requested: "^1.4.4",
 	},
-
 	Package {
+		Allow_Drift: false,
 
-		Allow_Drift:false,
-
-		Modules:&[
+		Modules: &[
 			"extensions/vscode-api-tests/out/singlefolder-tests/proxy.test",
 		],
 
-		Name:"straightforward",
+		Name: "straightforward",
 
-		Requested:"^4.2.2",
+		Requested: "^4.2.2",
 	},
-
 	Package {
+		Allow_Drift: true,
 
-		Allow_Drift:true,
-
-		Modules:&[
+		Modules: &[
 			"extensions/configuration-editing/out/test/importExportProfiles.test",
 		],
 
-		Name:"@vscode/internal-github",
+		Name: "@vscode/internal-github",
 
-		Requested:"^0.0.1",
+		Requested: "^0.0.1",
 	},
 ];
 
 /// One package's staging outcome.
 #[derive(Clone, Debug)]
 pub struct Package_Status {
-
 	/// Upstream package name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Upstream requested version/range.
-	pub Requested:&'static str,
+	pub Requested: &'static str,
 
 	/// Staged version, when available.
-	pub Version:Option<String>,
+	pub Version: Option<String>,
 
 	/// Whether the package was staged from the pnpm store.
-	pub Available:bool,
+	pub Available: bool,
 
 	/// Whether the staged version differs from the exact upstream pin or does
 	/// not satisfy the requested range.
-	pub Drift:bool,
+	pub Drift: bool,
 
 	/// Human-readable reason/note for drift or unavailability.
-	pub Note:Option<String>,
+	pub Note: Option<String>,
 
 	/// Content identity digest of the staged package (`name@version`).
-	pub Digest:Option<String>,
+	pub Digest: Option<String>,
 }
 
 /// What one runtime staging pass produced.
 pub struct Report {
-
 	/// Every staged fixture file, relative to `<Target>/src`, sorted.
-	pub Fixtures:Vec<String>,
+	pub Fixtures: Vec<String>,
 
 	/// SHA-256 digest of every staged fixture file, keyed by relative path.
-	pub Fixture_Digests:BBTreeMap<String, String>,
+	pub Fixture_Digests: BBTreeMap<String, String>,
 
 	/// Every staged package name (direct and transitive), sorted.
-	pub Modules:Vec<String>,
+	pub Modules: Vec<String>,
 
 	/// Staging outcome for each considered package, in `Packages` order.
-	pub Packages:Vec<Package_Status>,
+	pub Packages: Vec<Package_Status>,
 
 	/// Manifest module id -> reason it cannot load without an unavailable
 	/// test-only package.
-	pub Unavailable:BBTreeMap<String, String>,
+	pub Unavailable: BBTreeMap<String, String>,
 
 	/// Extension test module id (or `extension-runner`) -> reason it cannot
 	/// load without an unavailable extension test-only package.
-	pub Extension_Unavailable:BBTreeMap<String, String>,
+	pub Extension_Unavailable: BBTreeMap<String, String>,
 
 	/// Content-addressed digest of the staging plan (fixture bytes, selected
 	/// package versions and closure).
-	pub Digest:String,
+	pub Digest: String,
 
 	/// True when a previous pass with the same digest was verified and reused.
-	pub Reused:bool,
+	pub Reused: bool,
 }
 
 /// One package selected for staging.
 struct Planned_Package {
-
 	/// Package name from its manifest.
-	Name:String,
+	Name: String,
 
 	/// Package version from its manifest.
-	Version:String,
+	Version: String,
 
 	/// Canonical package directory in the pnpm virtual store.
-	Directory:PathBuf,
+	Directory: PathBuf,
 }
 
 /// Resolve the default pnpm virtual store from the upstream Editor root.
 ///
 /// `Dependency` is `<repo>/Dependency/Microsoft/Dependency/Editor`, so four
 /// parent steps reach the repository root. `LandTestPnpmStore` overrides it.
-pub fn Store(Dependency:&str) -> String {
-
-	if let Some(Override) = Hosted::Environment::Read::String("LandTestPnpmStore")
-		.ok()
-		.filter(|Each| !Each.trim().is_empty())
-
+pub fn Store(Dependency: &str) -> String {
+	if let Some(Override) =
+		Hosted::Environment::Read::String("LandTestPnpmStore")
+			.ok()
+			.filter(|Each| !Each.trim().is_empty())
 	{
 		return Override;
 	}
@@ -458,15 +413,14 @@ pub fn Store(Dependency:&str) -> String {
 
 /// Stage the runtime companion only when the test-mode gate is enabled.
 pub fn Maybe_Fn(
-	Enabled:bool,
+	Enabled: bool,
 
-	Target:&str,
+	Target: &str,
 
-	Upstream:&str,
+	Upstream: &str,
 
-	Store:&str,
+	Store: &str,
 ) -> anyhow::Result<Option<Report>> {
-
 	if !Enabled {
 		return Ok(None);
 	}
@@ -475,8 +429,7 @@ pub fn Maybe_Fn(
 }
 
 /// Stage fixtures and test-only modules and write `<Target>/test-runtime.json`.
-pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
-
+pub fn Fn(Target: &str, Upstream: &str, Store: &str) -> anyhow::Result<Report> {
 	let (Outcome, Measured) =
 		Hosted::Stage::Measure(|| Fn_Inner(Target, Upstream, Store));
 
@@ -486,7 +439,6 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				true => {
 					(
 						Hosted::Stage::Cache_Status::Hit,
-
 						Hosted::Stage::Why_Rebuilt::Current,
 					)
 				},
@@ -494,7 +446,6 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				false => {
 					(
 						Hosted::Stage::Cache_Status::Miss,
-
 						Hosted::Stage::Why_Rebuilt::Cold,
 					)
 				},
@@ -508,7 +459,6 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false)
@@ -517,19 +467,19 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Runtime",
-
 		"Element/Rest/Configuration/Source/Test/Stage/Runtime.rs",
-
 		Measured,
-
 		Detail,
 	));
 
 	Outcome
 }
 
-fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
-
+fn Fn_Inner(
+	Target: &str,
+	Upstream: &str,
+	Store: &str,
+) -> anyhow::Result<Report> {
 	let Target_Path = Path::new(Target);
 
 	if Target.trim().is_empty() {
@@ -541,7 +491,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	// ------------------------------------------------------------------
 	// Plan the curated fixtures with their content digests.
 	// ------------------------------------------------------------------
-	let mut Fixture_Plan:BBTreeMap<String, (PathBuf, String)> =
+	let mut Fixture_Plan: BBTreeMap<String, (PathBuf, String)> =
 		BBTreeMap::new();
 
 	for Each in Fixtures {
@@ -554,7 +504,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				if !From.is_dir() {
 					return Err(anyhow::anyhow!(
 						"test runtime: curated fixture directory missing at {}",
-
 						From.display()
 					));
 				}
@@ -563,7 +512,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					let Entry = Entry.map_err(|Cause| {
 						anyhow::anyhow!(
 							"test runtime: cannot walk {}: {Cause}",
-
 							From.display()
 						)
 					})?;
@@ -589,7 +537,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 						.map_err(|Cause| {
 							anyhow::anyhow!(
 								"test runtime: cannot digest fixture {}: {Cause}",
-
 								Entry.path().display()
 							)
 						})?;
@@ -603,7 +550,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				if !From.is_file() {
 					return Err(anyhow::anyhow!(
 						"test runtime: curated fixture file missing at {}",
-
 						From.display()
 					));
 				}
@@ -612,7 +558,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					Hosted::Digest::File::Fn(&From).map_err(|Cause| {
 						anyhow::anyhow!(
 							"test runtime: cannot digest fixture {}: {Cause}",
-
 							From.display()
 						)
 					})?;
@@ -622,33 +567,33 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		}
 	}
 
-	let Fixture_Digests:BBTreeMap<String, String> = Fixture_Plan
+	let Fixture_Digests: BBTreeMap<String, String> = Fixture_Plan
 		.iter()
 		.map(|(Relative, (_, Digest))| (Relative.clone(), Digest.clone()))
 		.collect();
 
-	let Staged_Fixtures:Vec<String> = Fixture_Digests.keys().cloned().collect();
+	let Staged_Fixtures: Vec<String> =
+		Fixture_Digests.keys().cloned().collect();
 
 	// ------------------------------------------------------------------
 	// Plan the test-only packages and their dependency closure.
 	// ------------------------------------------------------------------
 	let Store_Path = Path::new(Store);
 
-	let mut Planned:Vec<Planned_Package> = Vec::new();
+	let mut Planned: Vec<Planned_Package> = Vec::new();
 
-	let mut By_Name:BBTreeMap<String, PathBuf> = BBTreeMap::new();
+	let mut By_Name: BBTreeMap<String, PathBuf> = BBTreeMap::new();
 
-	let mut Packages_Status:Vec<Package_Status> = Vec::new();
+	let mut Packages_Status: Vec<Package_Status> = Vec::new();
 
-	let mut Unavailable:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Unavailable: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Extension_Unavailable:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Extension_Unavailable: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Extension, Each) in Packages
 		.iter()
 		.map(|Each| (false, Each))
 		.chain(Extension_Packages.iter().map(|Each| (true, Each)))
-
 	{
 		Validate_Package_Name(Each.Name)?;
 
@@ -670,30 +615,24 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 		match Chosen {
 			Some((Version, Real)) => {
-				let mut Visited:BBTreeSet<PathBuf> = BBTreeSet::new();
+				let mut Visited: BBTreeSet<PathBuf> = BBTreeSet::new();
 
 				Plan_Closure(
 					Store_Path,
-
 					&Real,
-
 					&mut Planned,
-
 					&mut Visited,
-
 					&mut By_Name,
 				)?;
 
 				let Drift = (Exact_Pin(Each.Requested)
 					&& Each.Requested != Version.as_str())
-
 					|| !Satisfies(&Version, Each.Requested);
 
 				let Note = match Drift {
 					true => {
 						Some(format!(
 							"staged {Version} differs from requested {}",
-
 							Each.Requested
 						))
 					},
@@ -702,35 +641,32 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				};
 
 				Packages_Status.push(Package_Status {
-					Available:true,
+					Available: true,
 
-					Digest:Some(Package_Digest(Each.Name, &Version)),
+					Digest: Some(Package_Digest(Each.Name, &Version)),
 
 					Drift,
 
-					Name:Each.Name.to_string(),
+					Name: Each.Name.to_string(),
 
 					Note,
 
-					Requested:Each.Requested,
+					Requested: Each.Requested,
 
-					Version:Some(Version),
+					Version: Some(Version),
 				});
 			},
 
 			None => {
 				let Why = format!(
 					"no version satisfying {} found in pnpm store {}",
-
 					Each.Requested,
-
 					Store_Path.display()
 				);
 
 				for Module in Each.Modules {
 					let Reason = format!(
 						"test-only package `{}` ({}) is not staged: {Why}",
-
 						Each.Name, Each.Requested
 					);
 
@@ -743,25 +679,25 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				}
 
 				Packages_Status.push(Package_Status {
-					Available:false,
+					Available: false,
 
-					Digest:None,
+					Digest: None,
 
-					Drift:false,
+					Drift: false,
 
-					Name:Each.Name.to_string(),
+					Name: Each.Name.to_string(),
 
-					Note:Some(Why),
+					Note: Some(Why),
 
-					Requested:Each.Requested,
+					Requested: Each.Requested,
 
-					Version:None,
+					Version: None,
 				});
 			},
 		}
 	}
 
-	let mut Staged_Modules:BBTreeSet<String> = BBTreeSet::new();
+	let mut Staged_Modules: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Planned {
 		Staged_Modules.insert(Each.Name.clone());
@@ -770,7 +706,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	// ------------------------------------------------------------------
 	// Content-addressed plan digest.
 	// ------------------------------------------------------------------
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(Layout_Version.as_bytes());
 
@@ -796,7 +732,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		Material.push(b'\n');
 	}
 
-	let mut Ordered_Planned:Vec<&Planned_Package> = Planned.iter().collect();
+	let mut Ordered_Planned: Vec<&Planned_Package> = Planned.iter().collect();
 
 	Ordered_Planned.sort_by(|A, B| {
 		A.Name.cmp(&B.Name).then_with(|| A.Version.cmp(&B.Version))
@@ -843,19 +779,19 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 	let Digest = Hosted::Digest::Bytes::Fn(&Material);
 
 	let mut Report = Report {
-		Digest:Digest.clone(),
+		Digest: Digest.clone(),
 
 		Extension_Unavailable,
 
 		Fixture_Digests,
 
-		Fixtures:Staged_Fixtures,
+		Fixtures: Staged_Fixtures,
 
-		Modules:Staged_Modules.into_iter().collect(),
+		Modules: Staged_Modules.into_iter().collect(),
 
-		Packages:Packages_Status,
+		Packages: Packages_Status,
 
-		Reused:false,
+		Reused: false,
 
 		Unavailable,
 	};
@@ -941,7 +877,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 			std::fs::remove_dir_all(&Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot remove stale {}: {Cause}",
-
 					Path.display()
 				)
 			})?;
@@ -952,7 +887,6 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		std::fs::remove_file(&Manifest_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test runtime: cannot remove stale {}: {Cause}",
-
 				Manifest_Path.display()
 			)
 		})?;
@@ -977,24 +911,18 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 /// Refuse a relative fixture path that could escape `<Target>/src` or name a
 /// drive/device path.
-pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
-
+pub(super) fn Validate_Relative(Relative: &str) -> anyhow::Result<()> {
 	if !Relative.starts_with("vs/")
-
 		|| Relative.contains('\\')
-
 		|| Relative.contains(':')
-
 		|| Relative.contains('\0')
-
 		|| {
-			let Eliminated:Vec<&str> = Relative.split('/').collect();
+			let Eliminated: Vec<&str> = Relative.split('/').collect();
 
 			Eliminated
 		}
 		.iter()
 		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-
 	{
 		return Err(anyhow::anyhow!(
 			"test runtime: refused unsafe relative path `{Relative}`"
@@ -1005,27 +933,19 @@ pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
 }
 
 /// Refuse a package name that could escape the modules directory.
-pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
-
-	let Segments:Vec<&str> = Name.split('/').collect();
+pub(super) fn Validate_Package_Name(Name: &str) -> anyhow::Result<()> {
+	let Segments: Vec<&str> = Name.split('/').collect();
 
 	let Scoped = Name.starts_with('@');
 
 	if Name.is_empty()
-
 		|| Name.contains('\\')
-
 		|| Name.contains(':')
-
 		|| Name.contains('\0')
-
 		|| (Scoped && Segments.len() != 2)
-
 		|| (!Scoped && Segments.len() != 1)
-
 		|| Segments.iter().any(|Each| {
 			Each.is_empty()
-
 				|| *Each == "."
 				|| *Each == ".."
 				|| (Scoped && Segments[0].len() < 2)
@@ -1040,12 +960,11 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 
 /// The digest recorded in an existing `<Target>/test-runtime.json`, when that
 /// file is valid JSON carrying a string `digest`.
-fn Previous_Digest(At:&Path) -> Option<String> {
-
+fn Previous_Digest(At: &Path) -> Option<String> {
 	{
 		let File = std::fs::File::open(At).ok()?;
 
-		let Eliminated:serde_json::Value =
+		let Eliminated: serde_json::Value =
 			serde_json::from_reader(std::io::BufReader::new(File)).ok()?;
 
 		Eliminated
@@ -1057,30 +976,23 @@ fn Previous_Digest(At:&Path) -> Option<String> {
 
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
 /// not churn the file.
-fn Write_Manifest(At:&Path, Text:&str) -> anyhow::Result<()> {
-
-	Hosted::File::WriteChanged::Fn(At, Text)
-		.map(|_| ())
-		.map_err(|Cause| {
-			anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
-		})
+fn Write_Manifest(At: &Path, Text: &str) -> anyhow::Result<()> {
+	Hosted::File::WriteChanged::Fn(At, Text).map(|_| ()).map_err(|Cause| {
+		anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
+	})
 }
 
 /// Content identity digest of one staged package (`name@version`).
-fn Package_Digest(Name:&str, Version:&str) -> String {
-
+fn Package_Digest(Name: &str, Version: &str) -> String {
 	Hosted::Digest::Bytes::Fn(format!("{Name}@{Version}\n").as_bytes())
 }
 
 /// Copy one file, creating its parent directories.
-fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
-
+fn Copy_File(From: &Path, To: &Path) -> anyhow::Result<()> {
 	Hosted::File::Copy::Fn(From, To).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot copy {} -> {}: {Cause}",
-
 			From.display(),
-
 			To.display()
 		)
 	})
@@ -1091,13 +1003,11 @@ fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
 /// hard-linked when the store and target share a volume; that avoids physically
 /// duplicating large optional platform binaries while keeping the test-runtime
 /// tree self-contained. Falls back to a byte copy across volumes.
-fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
-
+fn Copy_Dir(From: &Path, To: &Path) -> anyhow::Result<()> {
 	for Entry in walkdir::WalkDir::new(From).sort_by_file_name() {
 		let Entry = Entry.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test runtime: cannot walk package {}: {Cause}",
-
 				From.display()
 			)
 		})?;
@@ -1108,7 +1018,6 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 			.map_err(|Cause| anyhow::anyhow!("test runtime: {Cause}"))?;
 
 		if Relative.components().any(|Each| Each.as_os_str() == "node_modules")
-
 		{
 			continue;
 		}
@@ -1119,7 +1028,6 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 			std::fs::create_dir_all(&Destination).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot create {}: {Cause}",
-
 					Destination.display()
 				)
 			})?;
@@ -1128,7 +1036,6 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 				std::fs::create_dir_all(Parent).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test runtime: cannot create {}: {Cause}",
-
 						Parent.display()
 					)
 				})?;
@@ -1150,17 +1057,16 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 /// manifest dependencies are visited in sorted order, and the first planned
 /// version of a package name wins.
 fn Plan_Closure(
-	Store:&Path,
+	Store: &Path,
 
-	Real:&Path,
+	Real: &Path,
 
-	Planned:&mut Vec<Planned_Package>,
+	Planned: &mut Vec<Planned_Package>,
 
-	Visited:&mut BBTreeSet<PathBuf>,
+	Visited: &mut BBTreeSet<PathBuf>,
 
-	By_Name:&mut BBTreeMap<String, PathBuf>,
+	By_Name: &mut BBTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
-
 	let Canonical = Hosted::File::Canonical::Fn(Real);
 
 	if !Visited.insert(Canonical.clone()) {
@@ -1175,7 +1081,7 @@ fn Plan_Closure(
 		By_Name.insert(Name.clone(), Canonical.clone());
 
 		Planned.push(Planned_Package {
-			Directory:Canonical.clone(),
+			Directory: Canonical.clone(),
 
 			Name,
 
@@ -1183,14 +1089,13 @@ fn Plan_Closure(
 		});
 	}
 
-	let mut Dependencies_Dirs:Vec<PathBuf> = Vec::new();
+	let mut Dependencies_Dirs: Vec<PathBuf> = Vec::new();
 
 	if let Some(Virtual) = Virtual_Node_Modules(&Canonical) {
-		let mut Entries:Vec<PathBuf> = std::fs::read_dir(&Virtual)
+		let mut Entries: Vec<PathBuf> = std::fs::read_dir(&Virtual)
 			.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot read {}: {Cause}",
-
 					Virtual.display()
 				)
 			})?
@@ -1204,7 +1109,6 @@ fn Plan_Closure(
 			let Some(File_Name) = Entry
 				.file_name()
 				.map(|Each| Each.to_string_lossy().into_owned())
-
 			else {
 				continue;
 			};
@@ -1214,7 +1118,7 @@ fn Plan_Closure(
 			}
 
 			if File_Name.starts_with('@') {
-				let mut Children:Vec<PathBuf> = std::fs::read_dir(&Entry)
+				let mut Children: Vec<PathBuf> = std::fs::read_dir(&Entry)
 					.map(|It| It.flatten().map(|Each| Each.path()).collect())
 					.unwrap_or_default();
 
@@ -1223,9 +1127,7 @@ fn Plan_Closure(
 				for Child in Children {
 					Push_Package_Dir(
 						&Child,
-
 						&Canonical,
-
 						&mut Dependencies_Dirs,
 					);
 				}
@@ -1247,7 +1149,6 @@ fn Plan_Closure(
 		}
 
 		if let Some((_Version, Found)) = Find_Package(Store, &Dep_Name, &Range)
-
 		{
 			if let Ok(Real) = Hosted::File::Canonical::Resolve(&Found) {
 				if !Dependencies_Dirs.iter().any(|Each| Each == &Real) {
@@ -1268,14 +1169,12 @@ fn Plan_Closure(
 
 /// Push a resolved package directory if it is a package and not the current
 /// one.
-fn Push_Package_Dir(Candidate:&Path, Current:&Path, Into:&mut Vec<PathBuf>) {
-
+fn Push_Package_Dir(Candidate: &Path, Current: &Path, Into: &mut Vec<PathBuf>) {
 	let Ok(Real) = Hosted::File::Canonical::Resolve(Candidate) else {
 		return;
 	};
 
 	if Real == Current || !Real.is_dir() || !Real.join("package.json").is_file()
-
 	{
 		return;
 	}
@@ -1287,8 +1186,7 @@ fn Push_Package_Dir(Candidate:&Path, Current:&Path, Into:&mut Vec<PathBuf>) {
 
 /// The nearest ancestor of a real package directory that is named
 /// `node_modules`.
-fn Virtual_Node_Modules(Real:&Path) -> Option<PathBuf> {
-
+fn Virtual_Node_Modules(Real: &Path) -> Option<PathBuf> {
 	let mut Current = Real.parent()?;
 
 	loop {
@@ -1302,26 +1200,23 @@ fn Virtual_Node_Modules(Real:&Path) -> Option<PathBuf> {
 
 /// Read a package's name, version and dependency ranges (sorted by name).
 fn Read_Package(
-	Directory:&Path,
+	Directory: &Path,
 ) -> anyhow::Result<(String, String, Vec<(String, String)>)> {
-
 	let Path = Directory.join("package.json");
 
 	let File = std::fs::File::open(&Path).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot read package manifest {}: {Cause}",
-
 			Path.display()
 		)
 	})?;
 
-	let JSON:serde_json::Value = serde_json::from_reader(
+	let JSON: serde_json::Value = serde_json::from_reader(
 		std::io::BufReader::new(File),
 	)
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: invalid package manifest {}: {Cause}",
-
 			Path.display()
 		)
 	})?;
@@ -1331,7 +1226,6 @@ fn Read_Package(
 		.ok_or_else(|| {
 			anyhow::anyhow!(
 				"test runtime: package manifest has no name: {}",
-
 				Path.display()
 			)
 		})?
@@ -1339,7 +1233,7 @@ fn Read_Package(
 
 	let Version = JSON["version"].as_str().unwrap_or("").to_string();
 
-	let mut Dependencies:Vec<(String, String)> = JSON["dependencies"]
+	let mut Dependencies: Vec<(String, String)> = JSON["dependencies"]
 		.as_object()
 		.map(|Map| {
 			Map.iter()
@@ -1365,18 +1259,17 @@ fn Read_Package(
 /// enumerated in sorted path order and equal versions keep the first path, so
 /// the answer never depends on filesystem enumeration order.
 pub(super) fn Find_Package(
-	Store:&Path,
+	Store: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Range:&str,
+	Range: &str,
 ) -> Option<(String, PathBuf)> {
-
 	if !Store.is_dir() {
 		return None;
 	}
 
-	let mut Candidates:Vec<PathBuf> = std::fs::read_dir(Store)
+	let mut Candidates: Vec<PathBuf> = std::fs::read_dir(Store)
 		.ok()?
 		.flatten()
 		.map(|Each| Each.path())
@@ -1384,7 +1277,7 @@ pub(super) fn Find_Package(
 
 	Candidates.sort();
 
-	let mut Best:Option<(String, PathBuf)> = None;
+	let mut Best: Option<(String, PathBuf)> = None;
 
 	for Each in Candidates {
 		let Candidate = Each.join("node_modules").join(Name);
@@ -1430,18 +1323,14 @@ pub(super) fn Find_Package(
 }
 
 /// Whether an exact upstream pin (not a range) was requested.
-fn Exact_Pin(Requested:&str) -> bool {
-
+fn Exact_Pin(Requested: &str) -> bool {
 	matches!(Requested.trim().chars().next(), Some(Char) if Char.is_ascii_digit())
-
 		&& !Requested.contains('*')
-
 		&& !Requested.contains(' ')
 }
 
 /// Split a semver into numeric core parts and an optional prerelease.
-fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
-
+fn Version_Parts(Version: &str) -> (Vec<u64>, Option<String>) {
 	let Version = Version.trim().trim_start_matches('v');
 
 	let (Core, Pre) = match Version.split_once('-') {
@@ -1462,14 +1351,12 @@ fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
 				})
 			})
 			.collect(),
-
 		Pre,
 	)
 }
 
 /// Semver ordering with a release above its prereleases.
-fn Compare_Version(A:&str, B:&str) -> std::cmp::Ordering {
-
+fn Compare_Version(A: &str, B: &str) -> std::cmp::Ordering {
 	let (Parts_A, Pre_A) = Version_Parts(A);
 
 	let (Parts_B, Pre_B) = Version_Parts(B);
@@ -1499,13 +1386,11 @@ fn Compare_Version(A:&str, B:&str) -> std::cmp::Ordering {
 
 /// Whether `Version` satisfies the simple npm ranges the test-only packages
 /// use (`^`, `~`, comparison operators, exact and `*`).
-fn Satisfies(Version:&str, Range:&str) -> bool {
-
+fn Satisfies(Version: &str, Range: &str) -> bool {
 	Range.split("||").any(|Alternative| {
 		let Alternative = Alternative.trim();
 
 		if Alternative.is_empty()
-
 			|| Alternative == "*"
 			|| Alternative == "latest"
 		{
@@ -1516,25 +1401,18 @@ fn Satisfies(Version:&str, Range:&str) -> bool {
 	})
 }
 
-fn Satisfies_Part(Version:&str, Part:&str) -> bool {
-
+fn Satisfies_Part(Version: &str, Part: &str) -> bool {
 	if Part.is_empty() || Part == "*" || Part == "latest" {
 		return true;
 	}
 
 	for (Operator, Prefix) in [
 		(">=", ">="),
-
 		("<=", "<="),
-
 		(">", ">"),
-
 		("<", "<"),
-
 		("^", "^"),
-
 		("~", "~"),
-
 		("=", "="),
 	] {
 		if let Some(Target) = Part.strip_prefix(Prefix) {
@@ -1545,8 +1423,7 @@ fn Satisfies_Part(Version:&str, Part:&str) -> bool {
 	Compare(Version, Part, "=")
 }
 
-fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
-
+fn Compare(Version: &str, Target: &str, Operator: &str) -> bool {
 	let Order = Compare_Version(Version, Target);
 
 	match Operator {
@@ -1582,7 +1459,6 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 				Version_Parts.first().copied().unwrap_or(0) == 0
 					&& Version_Parts.get(1).copied().unwrap_or(0) == 0
 					&& Version_Parts.get(2).copied().unwrap_or(0)
-
 						== Target_Parts.get(2).copied().unwrap_or(0)
 			}
 		},
@@ -1597,11 +1473,8 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 			let (Version_Parts, _) = Version_Parts(Version);
 
 			Version_Parts.first().copied().unwrap_or(0)
-
 				== Target_Parts.first().copied().unwrap_or(0)
-
 				&& Version_Parts.get(1).copied().unwrap_or(0)
-
 					== Target_Parts.get(1).copied().unwrap_or(0)
 		},
 

@@ -53,8 +53,7 @@ pub mod Resolve;
 ///
 /// Returns the parse diagnostics, a message when a construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -68,7 +67,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -80,13 +79,13 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 
 	let mut Workers = Workers::WorkerWorkers {
-		File:FilePath,
+		File: FilePath,
 
-		Found:Vec::new(),
+		Found: Vec::new(),
 
 		Text,
 
-		Consts:Default::default(),
+		Consts: Default::default(),
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Workers);
@@ -99,27 +98,26 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for (Start, End, Replaced) in &Workers.Found {
 		Edits.push(Patch::Edit::PatchEdit {
-			End:*End,
+			End: *End,
 
-			Expected:match Text.get(*Start..*End) {
+			Expected: match Text.get(*Start..*End) {
 				Some(Each) => Each.to_string(),
 
 				None => {
 					return Err(vec![format!(
 						"{}: a construction span is outside the source",
-
 						FilePath
 					)]);
 				},
 			},
 
-			Replacement:Replaced.clone(),
+			Replacement: Replaced.clone(),
 
-			Start:*Start,
+			Start: *Start,
 		});
 	}
 
@@ -143,6 +141,9 @@ use Syntactic::{
 };
 
 use crate::Rewrite::{
-	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Witness::Fn as Witness},
+	Contract::{
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Witness::Fn as Witness,
+	},
 	Resource::Worker::Marker::Const as Marker,
 };

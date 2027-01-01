@@ -35,13 +35,12 @@
 use crate::Configuration;
 
 /// Version of the test compile policy; mixed into `Fingerprint`.
-pub const Policy_Version:&str = "land-test-compile-policy/1";
+pub const Policy_Version: &str = "land-test-compile-policy/1";
 
 /// Derive the test compile configuration from the product compiler config.
 pub fn Fn(
-	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
 ) -> Configuration::Request::Compiler::RequestCompilerRow {
-
 	let mut Out = Config.clone();
 
 	// Upstream tests are never minified or mangled: assertion messages, stack
@@ -61,8 +60,9 @@ pub fn Fn(
 }
 
 /// Content digest of every emitted-bytes option of a test compile config.
-pub fn Fingerprint(Config:&Configuration::Request::Compiler::RequestCompilerRow) -> String {
-
+pub fn Fingerprint(
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
+) -> String {
 	let Canonical = format!(
 		"{Policy_Version}\n\
 		 target={}\n\
@@ -79,27 +79,16 @@ pub fn Fingerprint(Config:&Configuration::Request::Compiler::RequestCompilerRow)
 		 generated={}\n\
 		 typeStrip=true\n",
 		Config.Target,
-
 		Config.Module,
-
 		Config.ModuleFormat.As_str(),
-
 		Config.JSX,
-
 		Config.EmitDecoratorsMetadata,
-
 		Config.ExperimentalDecorators,
-
 		Config.UseDefineForClassFields,
-
 		Config.SourceMap,
-
 		Config.Minify,
-
 		Config.Mangle,
-
 		Config.Comments,
-
 		Config.Generated,
 	);
 
@@ -108,15 +97,20 @@ pub fn Fingerprint(Config:&Configuration::Request::Compiler::RequestCompilerRow)
 
 /// The emitted module kind recorded per compiled module.
 pub fn Module_Format(
-	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
 ) -> &'static str {
-
 	match Config.ModuleFormat {
-		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => "esm",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => {
+			"esm"
+		},
 
-		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => "cjs",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => {
+			"cjs"
+		},
 
-		Configuration::ModuleFormat::ConfigurationModuleFormat::None => "preserve",
+		Configuration::ModuleFormat::ConfigurationModuleFormat::None => {
+			"preserve"
+		},
 
 		Configuration::ModuleFormat::ConfigurationModuleFormat::Amd => "amd",
 

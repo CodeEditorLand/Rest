@@ -1,6 +1,5 @@
 /// Assert that an outcome is a conflict.
-pub fn Fn(Each:Artifact::Model::Outcome::ModelOutcomeEnum) {
-
+pub fn Fn(Each: Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {
 		Artifact::Model::Outcome::ModelOutcomeEnum::Conflict(_) => {},
 

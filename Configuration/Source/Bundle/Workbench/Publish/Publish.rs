@@ -12,8 +12,10 @@
 
 /// Publish the staging directory as `Out`, replacing an existing tree only
 /// after the new one is complete.
-pub(in crate::Bundle::Workbench) fn Fn(Staging:&Path, Out:&Path) -> Result<()> {
-
+pub(in crate::Bundle::Workbench) fn Fn(
+	Staging: &Path,
+	Out: &Path,
+) -> Result<()> {
 	let Parent = Out
 		.parent()
 		.map(Path::to_path_buf)
@@ -40,7 +42,6 @@ pub(in crate::Bundle::Workbench) fn Fn(Staging:&Path, Out:&Path) -> Result<()> {
 				if let Err(Cause) = Remove_Path::Fn(&Previous) {
 					Hosted::BestEffort_Stderr!(
 						"warn: previous bundle {} not removed: {Cause}\n",
-
 						Previous.display(),
 					);
 				}
@@ -55,7 +56,6 @@ pub(in crate::Bundle::Workbench) fn Fn(Staging:&Path, Out:&Path) -> Result<()> {
 							"publish {}: {Cause}; restoring previous {} failed: \
 						 {Rollback}",
 							Out.display(),
-
 							Previous.display()
 						)
 					},

@@ -10,16 +10,15 @@
 //! - Only 200, 404 and 405 have named reasons; any other status uses `OK`.
 
 /// Write one HTTP response.
-pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
-	Stream:&mut S,
+pub(super) async fn Fn<S: AsyncRead + AsyncWrite + Unpin>(
+	Stream: &mut S,
 
-	Status:u16,
+	Status: u16,
 
-	Content_Type:&str,
+	Content_Type: &str,
 
-	Body:&[u8],
+	Body: &[u8],
 ) -> std::io::Result<()> {
-
 	let Reason = match Status {
 		200 => "OK",
 

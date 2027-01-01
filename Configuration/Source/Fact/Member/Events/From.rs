@@ -14,13 +14,12 @@
 
 /// Collect the `onDid*` events from one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Lifecycle::Event::Type> {
-
 	let mut Collector =
-		Collector { Out:Vec::new(), Service:String::new(), Text, Depth:0 };
+		Collector { Out: Vec::new(), Service: String::new(), Text, Depth: 0 };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 

@@ -1,7 +1,7 @@
 //! # Substitute::Install::Contract::GalleryMarker
 
 /// The marker the gallery provider and its re-export carry.
-pub const Const:&str = "LAND_SUBSTITUTE_GALLERY";
+pub const Const: &str = "LAND_SUBSTITUTE_GALLERY";
 
 use std::path::{Path, PathBuf};
 

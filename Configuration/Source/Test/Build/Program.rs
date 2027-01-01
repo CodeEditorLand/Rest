@@ -29,73 +29,71 @@
 //!   `Test` is feature-gated at the crate root.
 
 /// Stable program id recorded in the artifact, certificate and declaration.
-pub const ID:&str = "land.test.build.rest";
+pub const ID: &str = "land.test.build.rest";
 
 /// Artifact schema version (`test-build.json`).
-pub const Schema:u32 = 1;
+pub const Schema: u32 = 1;
 
 /// Certificate domain version.
-pub const Version:&str = "test-build/1";
+pub const Version: &str = "test-build/1";
 
 /// Producer recorded in the artifact and certificate.
-pub const Generator:&str = "Rest Test::Build";
+pub const Generator: &str = "Rest Test::Build";
 
 /// Certificate domain id.
-pub const Domain:&str = "Rest.TestBuild";
+pub const Domain: &str = "Rest.TestBuild";
 
 /// Declaration schema id shared with the element-local JSON files.
-pub const Declaration_Schema:&str = "land.test.program.v1";
+pub const Declaration_Schema: &str = "land.test.program.v1";
 
 /// Directory below `<Out>` that holds the harness, manifest and build artifact.
-pub const Dir_Under_Out:&str = "vs/land-test";
+pub const Dir_Under_Out: &str = "vs/land-test";
 
 /// Artifact file name inside `Dir_Under_Out`.
-pub const Artifact_Name:&str = "test-build.json";
+pub const Artifact_Name: &str = "test-build.json";
 
 /// Certificate file name inside `Dir_Under_Out`.
-pub const Certificate_Name:&str = "test-build.certificate.json";
+pub const Certificate_Name: &str = "test-build.certificate.json";
 
 /// Manifest file name inside `Dir_Under_Out`.
-pub const Manifest_Name:&str = "manifest.json";
+pub const Manifest_Name: &str = "manifest.json";
 
 /// Artifact path relative to `<Out>`.
-pub const Artifact_Relative_Out:&str = "vs/land-test/test-build.json";
+pub const Artifact_Relative_Out: &str = "vs/land-test/test-build.json";
 
 /// Certificate path relative to `<Out>`.
-pub const Certificate_Relative_Out:&str =
+pub const Certificate_Relative_Out: &str =
 	"vs/land-test/test-build.certificate.json";
 
 /// Manifest path relative to `<Out>`.
-pub const Manifest_Relative_Out:&str = "vs/land-test/manifest.json";
+pub const Manifest_Relative_Out: &str = "vs/land-test/manifest.json";
 
 /// Artifact path relative to the staging `<Target>` (the certificate root).
-pub const Artifact_Relative_Target:&str = "out/vs/land-test/test-build.json";
+pub const Artifact_Relative_Target: &str = "out/vs/land-test/test-build.json";
 
 /// Certificate path relative to the staging `<Target>` (the certificate root).
-pub const Certificate_Relative_Target:&str =
+pub const Certificate_Relative_Target: &str =
 	"out/vs/land-test/test-build.certificate.json";
 
 /// Runtime companion manifest path relative to `<Target>`.
-pub const Runtime_Relative_Target:&str = "test-runtime.json";
+pub const Runtime_Relative_Target: &str = "test-runtime.json";
 
 /// The exact regeneration command recorded on the certificate.
-pub const Regen:&str = "cargo build -p Rest --features TestStage; \
+pub const Regen: &str = "cargo build -p Rest --features TestStage; \
 	$env:LandTestMode='1'; $env:LandTestRoots='all'; cargo run -p Rest \
 	--features TestStage -- Server";
 
 /// The embedded element-local declaration.
-pub const Declaration:&str = include_str!("../../../Test/Program.json");
+pub const Declaration: &str = include_str!("../../../Test/Program.json");
 
 /// Parse the embedded declaration.
 pub fn JSON() -> Result<serde_json::Value, String> {
-
 	serde_json::from_str(Declaration)
 		.map_err(|Why| format!("test program declaration: {Why}"))
 }
 
 /// Validate the declaration against the program constants.
 pub fn Validate() -> Result<(), String> {
-
 	let Value = JSON()?;
 
 	if Value["schema"].as_str() != Some(Declaration_Schema) {
@@ -116,7 +114,6 @@ pub fn Validate() -> Result<(), String> {
 
 	let Some(Program) =
 		Programs.iter().find(|Each| Each["id"].as_str() == Some(ID))
-
 	else {
 		return Err(format!(
 			"test program declaration: program `{ID}` is missing"
@@ -125,13 +122,9 @@ pub fn Validate() -> Result<(), String> {
 
 	for (Field, Expected) in [
 		("kind", "build"),
-
 		("owner", "Rest"),
-
 		("feature", "TestStage"),
-
 		("gate", "LandTestMode=1"),
-
 		("status", "owned"),
 	] {
 		if Program[Field].as_str() != Some(Expected) {
@@ -154,11 +147,8 @@ pub fn Validate() -> Result<(), String> {
 
 	for Expected in [
 		Artifact_Relative_Target,
-
 		Certificate_Relative_Target,
-
 		"out/vs/land-test/manifest.json",
-
 		Runtime_Relative_Target,
 	] {
 		if !Outputs.iter().any(|Each| Each.as_str() == Some(Expected)) {

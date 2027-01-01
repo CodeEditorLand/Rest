@@ -8,9 +8,10 @@
 //! - `Resolve_Expression(Index, Module, Expr) -> Option<String>`: resolves one
 //!   computed property-key expression through local declarations, relative
 //!   imports, re-exports, `export *`, aliases and member access.
-//! - `Resolve_Object_Entries(Index, Module, Expr) -> Option<Vec<Resolved_Entry>>`:
-//!   resolves an object literal declaration (local or imported) into its
-//!   property entries, including computed keys and spreads.
+//! - `Resolve_Object_Entries(Index, Module, Expr) ->
+//!   Option<Vec<Resolved_Entry>>`: resolves an object literal declaration
+//!   (local or imported) into its property entries, including computed keys and
+//!   spreads.
 //! - `Extract_Properties(Index, Module, Text, Open) -> Vec<Resolved_Entry>`:
 //!   resolves the top-level property entries of a `properties: { ... }` object
 //!   literal, inlining spread objects from the same or imported modules.
@@ -30,49 +31,45 @@ use super::Text as TextScan;
 /// One resolved configuration property entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Resolved_Entry {
+	pub Key: String,
 
-	pub Key:String,
+	pub Type: String,
 
-	pub Type:String,
+	pub Symbol: String,
 
-	pub Symbol:String,
-
-	pub Index:usize,
+	pub Index: usize,
 }
 
 #[derive(Clone, Debug, Default)]
 struct Module {
+	Values: BBTreeMap<String, String>,
 
-	Values:BBTreeMap<String, String>,
+	Containers: BBTreeMap<String, BBTreeMap<String, String>>,
 
-	Containers:BBTreeMap<String, BBTreeMap<String, String>>,
+	Aliases: BBTreeMap<String, String>,
 
-	Aliases:BBTreeMap<String, String>,
+	Imports: BBTreeMap<String, Import_Binding>,
 
-	Imports:BBTreeMap<String, Import_Binding>,
+	Exported_Local: BBTreeMap<String, String>,
 
-	Exported_Local:BBTreeMap<String, String>,
+	ReExports: BBTreeMap<String, (String, String)>,
 
-	ReExports:BBTreeMap<String, (String, String)>,
+	Star: Vec<String>,
 
-	Star:Vec<String>,
-
-	Objects:BBTreeMap<String, Vec<Object_Entry>>,
+	Objects: BBTreeMap<String, Vec<Object_Entry>>,
 }
 
 #[derive(Clone, Debug)]
 struct Import_Binding {
+	Target: String,
 
-	Target:String,
+	Imported: Option<String>,
 
-	Imported:Option<String>,
-
-	Namespace:bool,
+	Namespace: bool,
 }
 
 #[derive(Clone, Debug)]
 enum Object_Key {
-
 	Literal(String),
 
 	Computed(String),
@@ -82,31 +79,27 @@ enum Object_Key {
 
 #[derive(Clone, Debug)]
 struct Object_Entry {
+	Key: Object_Key,
 
-	Key:Object_Key,
+	Value_String: Option<String>,
 
-	Value_String:Option<String>,
+	Type: String,
 
-	Type:String,
-
-	Index:usize,
+	Index: usize,
 }
 
 /// The symbol index over every candidate source module.
 #[derive(Clone, Debug, Default)]
 pub struct Index {
-
-	Modules:BBTreeMap<String, Module>,
+	Modules: BBTreeMap<String, Module>,
 }
 
-fn Re(Pattern:&str) -> Option<std::sync::Arc<regex::Regex>> {
-
+fn Re(Pattern: &str) -> Option<std::sync::Arc<regex::Regex>> {
 	Hosted::Regex::Cache::Fn(Pattern).ok()
 }
 
 /// Replace comments with spaces while preserving byte offsets and newlines.
-pub fn Strip_Comments(Text:&str) -> String {
-
+pub fn Strip_Comments(Text: &str) -> String {
 	let Bytes = Text.as_bytes();
 
 	let mut Out = Bytes.to_vec();
@@ -172,8 +165,7 @@ pub fn Strip_Comments(Text:&str) -> String {
 	String::from_utf8(Out).unwrap_or_default()
 }
 
-fn Read_Ident(Text:&str, At:usize) -> Option<(String, usize)> {
-
+fn Read_Ident(Text: &str, At: usize) -> Option<(String, usize)> {
 	let Bytes = Text.as_bytes();
 
 	let First = *Bytes.get(At)?;
@@ -197,16 +189,13 @@ fn Read_Ident(Text:&str, At:usize) -> Option<(String, usize)> {
 	Some((Text[At..End].to_string(), End))
 }
 
-fn Skip_Trivia(Text:&str, At:usize) -> usize {
-
+fn Skip_Trivia(Text: &str, At: usize) -> usize {
 	let Bytes = Text.as_bytes();
 
 	let mut Index = At;
 
 	while Index < Bytes.len()
-
 		&& (Bytes[Index].is_ascii_whitespace() || Bytes[Index] == b',')
-
 	{
 		Index += 1;
 	}
@@ -214,8 +203,7 @@ fn Skip_Trivia(Text:&str, At:usize) -> usize {
 	Index
 }
 
-fn Matching_Bracket(Text:&str, Open:usize) -> Option<usize> {
-
+fn Matching_Bracket(Text: &str, Open: usize) -> Option<usize> {
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0isize;
@@ -249,8 +237,7 @@ fn Matching_Bracket(Text:&str, Open:usize) -> Option<usize> {
 	None
 }
 
-fn Value_End(Text:&str, At:usize, Close:usize) -> usize {
-
+fn Value_End(Text: &str, At: usize, Close: usize) -> usize {
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0isize;
@@ -284,8 +271,7 @@ fn Value_End(Text:&str, At:usize, Close:usize) -> usize {
 	Close
 }
 
-fn Value_Type(Raw:&str) -> String {
-
+fn Value_Type(Raw: &str) -> String {
 	if !Raw.starts_with('{') {
 		return String::new();
 	}
@@ -303,15 +289,14 @@ fn Value_Type(Raw:&str) -> String {
 		.unwrap_or_default()
 }
 
-fn Parse_Object(Text:&str, Open:usize) -> Vec<Object_Entry> {
-
+fn Parse_Object(Text: &str, Open: usize) -> Vec<Object_Entry> {
 	let Some(Close) = TextScan::Matching(Text, Open) else {
 		return Vec::new();
 	};
 
 	let Bytes = Text.as_bytes();
 
-	let mut Out:Vec<Object_Entry> = Vec::new();
+	let mut Out: Vec<Object_Entry> = Vec::new();
 
 	let mut At = Open + 1;
 
@@ -333,13 +318,13 @@ fn Parse_Object(Text:&str, Open:usize) -> Vec<Object_Entry> {
 
 			if !Expr.is_empty() {
 				Out.push(Object_Entry {
-					Key:Object_Key::Spread(Expr),
+					Key: Object_Key::Spread(Expr),
 
-					Value_String:None,
+					Value_String: None,
 
-					Type:String::new(),
+					Type: String::new(),
 
-					Index:Start,
+					Index: Start,
 				});
 			}
 
@@ -403,9 +388,9 @@ fn Parse_Object(Text:&str, Open:usize) -> Vec<Object_Entry> {
 
 			Value_String,
 
-			Type:Value_Type(Raw),
+			Type: Value_Type(Raw),
 
-			Index:Key_Start,
+			Index: Key_Start,
 		});
 
 		At = End + 1;
@@ -414,9 +399,8 @@ fn Parse_Object(Text:&str, Open:usize) -> Vec<Object_Entry> {
 	Out
 }
 
-fn Parse_Named_List(List:&str) -> Vec<(String, String)> {
-
-	let mut Out:Vec<(String, String)> = Vec::new();
+fn Parse_Named_List(List: &str) -> Vec<(String, String)> {
+	let mut Out: Vec<(String, String)> = Vec::new();
 
 	for Part in List.split(',') {
 		let Trimmed = Part.trim();
@@ -429,7 +413,7 @@ fn Parse_Named_List(List:&str) -> Vec<(String, String)> {
 
 		let Mut = Clean.split(" as ");
 
-		let Mut_Items:Vec<&str> = Mut.collect();
+		let Mut_Items: Vec<&str> = Mut.collect();
 
 		match Mut_Items.as_slice() {
 			[One] => {
@@ -439,10 +423,10 @@ fn Parse_Named_List(List:&str) -> Vec<(String, String)> {
 			},
 
 			[Imported, Local] => {
-				if let (Some((From, _)), Some((To, _))) =
-					(Read_Ident(Imported.trim(), 0), Read_Ident(Local.trim(), 0))
-
-				{
+				if let (Some((From, _)), Some((To, _))) = (
+					Read_Ident(Imported.trim(), 0),
+					Read_Ident(Local.trim(), 0),
+				) {
 					Out.push((From, To));
 				}
 			},
@@ -454,8 +438,11 @@ fn Parse_Named_List(List:&str) -> Vec<(String, String)> {
 	Out
 }
 
-fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Module {
-
+fn Parse_Module(
+	Relative: &str,
+	Text: &str,
+	Known: &BBTreeMap<String, usize>,
+) -> Module {
 	let Stripped = Strip_Comments(Text);
 
 	let mut Module = Module::default();
@@ -474,7 +461,6 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 
 			let Some(Target) =
 				super::Source::Resolve(Relative, Spec.as_str(), Known)
-
 			else {
 				continue;
 			};
@@ -496,13 +482,12 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 					for (Imported, Local) in Parse_Named_List(Named) {
 						Module.Imports.insert(
 							Local,
-
 							Import_Binding {
-								Target:Target.clone(),
+								Target: Target.clone(),
 
-								Imported:Some(Imported),
+								Imported: Some(Imported),
 
-								Namespace:false,
+								Namespace: false,
 							},
 						);
 					}
@@ -520,26 +505,24 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 					if let Some((Name, _)) = Read_Ident(Rest.trim(), 0) {
 						Module.Imports.insert(
 							Name,
-
 							Import_Binding {
-								Target:Target.clone(),
+								Target: Target.clone(),
 
-								Imported:None,
+								Imported: None,
 
-								Namespace:true,
+								Namespace: true,
 							},
 						);
 					}
 				} else if let Some((Name, _)) = Read_Ident(Trimmed, 0) {
 					Module.Imports.insert(
 						Name,
-
 						Import_Binding {
-							Target:Target.clone(),
+							Target: Target.clone(),
 
-							Imported:Some(String::from("default")),
+							Imported: Some(String::from("default")),
 
-							Namespace:false,
+							Namespace: false,
 						},
 					);
 				}
@@ -549,38 +532,32 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 
 	if let Some(ReExport) =
 		Re(r#"(?ms)^[ \t]*export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]"#)
-
 	{
 		for Captures in ReExport.captures_iter(&Stripped) {
 			let (Some(Names), Some(Spec)) = (Captures.get(1), Captures.get(2))
-
 			else {
 				continue;
 			};
 
 			let Some(Target) =
 				super::Source::Resolve(Relative, Spec.as_str(), Known)
-
 			else {
 				continue;
 			};
 
 			for (Imported, Exported) in Parse_Named_List(Names.as_str()) {
-				Module.ReExports
-					.insert(Exported, (Target.clone(), Imported));
+				Module.ReExports.insert(Exported, (Target.clone(), Imported));
 			}
 		}
 	}
 
 	if let Some(Star) =
 		Re(r#"(?ms)^[ \t]*export\s*\*\s*from\s*['"]([^'"]+)['"]"#)
-
 	{
 		for Captures in Star.captures_iter(&Stripped) {
 			if let Some(Spec) = Captures.get(1) {
 				if let Some(Target) =
 					super::Source::Resolve(Relative, Spec.as_str(), Known)
-
 				{
 					if !Module.Star.contains(&Target) {
 						Module.Star.push(Target);
@@ -592,7 +569,6 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 
 	if let Some(Local_Export) =
 		Re(r#"(?m)^[ \t]*export\s*\{([^}]*)\}\s*;?[ \t]*$"#)
-
 	{
 		for Captures in Local_Export.captures_iter(&Stripped) {
 			if let Some(Names) = Captures.get(1) {
@@ -622,12 +598,10 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 				.get(3)
 				.or_else(|| Captures.get(4))
 				.map(|Each| Each.as_str().to_string())
-
 			{
 				Module.Values.insert(Name.clone(), Value);
 			} else if let Some(Alias) = Captures.get(5) {
-				Module.Aliases
-					.insert(Name.clone(), Alias.as_str().to_string());
+				Module.Aliases.insert(Name.clone(), Alias.as_str().to_string());
 			}
 
 			if Exported {
@@ -668,15 +642,17 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 						.get(2)
 						.or_else(|| Part.get(3))
 						.map(|Each| Each.as_str().to_string())
-
 					else {
 						continue;
 					};
 
-					Module.Values
-						.insert(format!("{Name}.{}", Key.as_str()), Value.clone());
+					Module.Values.insert(
+						format!("{Name}.{}", Key.as_str()),
+						Value.clone(),
+					);
 
-					Module.Containers
+					Module
+						.Containers
 						.entry(Name.clone())
 						.or_default()
 						.insert(Key.as_str().to_string(), Value);
@@ -691,7 +667,6 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 
 	if let Some(Namespace) =
 		Re(r#"(?m)^(export\s+)?namespace\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\{"#)
-
 	{
 		for Captures in Namespace.captures_iter(&Stripped) {
 			let Some(Name) = Captures.get(2) else {
@@ -720,15 +695,17 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 						.get(2)
 						.or_else(|| Part.get(3))
 						.map(|Each| Each.as_str().to_string())
-
 					else {
 						continue;
 					};
 
-					Module.Values
-						.insert(format!("{Name}.{}", Key.as_str()), Value.clone());
+					Module.Values.insert(
+						format!("{Name}.{}", Key.as_str()),
+						Value.clone(),
+					);
 
-					Module.Containers
+					Module
+						.Containers
 						.entry(Name.clone())
 						.or_default()
 						.insert(Key.as_str().to_string(), Value);
@@ -761,12 +738,13 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 				for Entry in Parsed {
 					if let (Object_Key::Literal(Key), Some(Value)) =
 						(&Entry.Key, &Entry.Value_String)
-
 					{
-						Module.Values
+						Module
+							.Values
 							.insert(format!("{Name}.{Key}"), Value.clone());
 
-						Module.Containers
+						Module
+							.Containers
 							.entry(Name.clone())
 							.or_default()
 							.insert(Key.clone(), Value.clone());
@@ -784,13 +762,16 @@ fn Parse_Module(Relative:&str, Text:&str, Known:&BBTreeMap<String, usize>) -> Mo
 }
 
 /// Build the symbol index over all candidate source files.
-pub fn Build(Files:&[(String, String)], Known:&BBTreeMap<String, usize>) -> Index {
+pub fn Build(
+	Files: &[(String, String)],
+	Known: &BBTreeMap<String, usize>,
+) -> Index {
+	let Modules: Vec<(String, Module)> =
+		super::Parallel_Map(Files, |(Relative, Text)| {
+			(Relative.clone(), Parse_Module(Relative, Text, Known))
+		});
 
-	let Modules:Vec<(String, Module)> = super::Parallel_Map(Files, |(Relative, Text)| {
-		(Relative.clone(), Parse_Module(Relative, Text, Known))
-	});
-
-	let mut Out:Index = Index::default();
+	let mut Out: Index = Index::default();
 
 	for (Relative, Module) in Modules {
 		Out.Modules.insert(Relative, Module);
@@ -799,13 +780,12 @@ pub fn Build(Files:&[(String, String)], Known:&BBTreeMap<String, usize>) -> Inde
 	Out
 }
 
-fn Path_Segments(Expr:&str) -> Option<(String, Vec<String>)> {
-
+fn Path_Segments(Expr: &str) -> Option<(String, Vec<String>)> {
 	let Text = Expr.trim();
 
 	let (Base, mut At) = Read_Ident(Text, 0)?;
 
-	let mut Segments:Vec<String> = Vec::new();
+	let mut Segments: Vec<String> = Vec::new();
 
 	let Bytes = Text.as_bytes();
 
@@ -845,13 +825,12 @@ fn Path_Segments(Expr:&str) -> Option<(String, Vec<String>)> {
 }
 
 fn Resolve_Local(
-	Module:&Module,
+	Module: &Module,
 
-	Base:&str,
+	Base: &str,
 
-	Segments:&[String],
+	Segments: &[String],
 ) -> Option<String> {
-
 	if Segments.is_empty() {
 		return Module.Values.get(Base).cloned();
 	}
@@ -874,19 +853,18 @@ fn Resolve_Local(
 }
 
 fn Resolve_Local_Binding(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Module:&Module,
+	Module: &Module,
 
-	Local:&str,
+	Local: &str,
 
-	Segments:&[String],
+	Segments: &[String],
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Option<String> {
-
 	if let Some(Value) = Resolve_Local(Module, Local, Segments) {
 		return Some(Value);
 	}
@@ -899,15 +877,8 @@ fn Resolve_Local_Binding(
 				return None;
 			}
 
-			let Out = Resolve_Expression_Visited(
-				Index,
-
-				Module_Key,
-
-				Alias,
-
-				Visited,
-			);
+			let Out =
+				Resolve_Expression_Visited(Index, Module_Key, Alias, Visited);
 
 			Visited.remove(&Guard);
 
@@ -923,26 +894,18 @@ fn Resolve_Local_Binding(
 
 			return Resolve_Export_Visited(
 				Index,
-
 				&Binding.Target,
-
 				First,
-
 				Rest,
-
 				Visited,
 			);
 		}
 
 		return Resolve_Export_Visited(
 			Index,
-
 			&Binding.Target,
-
 			Binding.Imported.as_deref().unwrap_or("default"),
-
 			Segments,
-
 			Visited,
 		);
 	}
@@ -951,17 +914,16 @@ fn Resolve_Local_Binding(
 }
 
 fn Resolve_Export_Visited(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Segments:&[String],
+	Segments: &[String],
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Option<String> {
-
 	let Guard = format!("{Module_Key}#export:{Name}");
 
 	if !Visited.insert(Guard.clone()) {
@@ -973,27 +935,16 @@ fn Resolve_Export_Visited(
 
 		if let Some(Local) = Module.Exported_Local.get(Name) {
 			if let Some(Value) = Resolve_Local_Binding(
-				Index,
-
-				Module_Key,
-
-				Module,
-
-				Local,
-
-				Segments,
-
-				Visited,
+				Index, Module_Key, Module, Local, Segments, Visited,
 			) {
 				return Some(Value);
 			}
 		}
 
 		if let Some((Target, Imported)) = Module.ReExports.get(Name) {
-			if let Some(Value) =
-				Resolve_Export_Visited(Index, Target, Imported, Segments, Visited)
-
-			{
+			if let Some(Value) = Resolve_Export_Visited(
+				Index, Target, Imported, Segments, Visited,
+			) {
 				return Some(Value);
 			}
 		}
@@ -1001,7 +952,6 @@ fn Resolve_Export_Visited(
 		for Target in &Module.Star {
 			if let Some(Value) =
 				Resolve_Export_Visited(Index, Target, Name, Segments, Visited)
-
 			{
 				return Some(Value);
 			}
@@ -1016,15 +966,14 @@ fn Resolve_Export_Visited(
 }
 
 fn Resolve_Expression_Visited(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Expr:&str,
+	Expr: &str,
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Option<String> {
-
 	let Expr = Expr.trim();
 
 	if Expr.starts_with('\'') || Expr.starts_with('"') {
@@ -1043,7 +992,8 @@ fn Resolve_Expression_Visited(
 				return None;
 			}
 
-			let Out = Resolve_Expression_Visited(Index, Module_Key, Alias, Visited);
+			let Out =
+				Resolve_Expression_Visited(Index, Module_Key, Alias, Visited);
 
 			Visited.remove(&Guard);
 
@@ -1051,43 +1001,29 @@ fn Resolve_Expression_Visited(
 		}
 	}
 
-	Resolve_Local_Binding(
-		Index,
-
-		Module_Key,
-
-		Module,
-
-		&Base,
-
-		&Segments,
-
-		Visited,
-	)
+	Resolve_Local_Binding(Index, Module_Key, Module, &Base, &Segments, Visited)
 }
 
 /// Resolve one computed property-key expression in `Module`.
 pub fn Resolve_Expression(
-	Index:&Index,
+	Index: &Index,
 
-	Module:&str,
+	Module: &str,
 
-	Expr:&str,
+	Expr: &str,
 ) -> Option<String> {
-
 	Resolve_Expression_Visited(Index, Module, Expr, &mut BBTreeSet::new())
 }
 
 fn Resolve_Object_Target(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Expr:&str,
+	Expr: &str,
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Option<(String, String)> {
-
 	let Expr = Expr.trim();
 
 	if Expr.starts_with('\'') || Expr.starts_with('"') {
@@ -1104,9 +1040,9 @@ fn Resolve_Object_Target(
 
 	if Segments.is_empty() {
 		if let Some(Local) = Module.Exported_Local.get(&Base) {
-		if Module.Objects.contains_key(Local) {
-			return Some((Module_Key.to_string(), Local.clone()));
-		}
+			if Module.Objects.contains_key(Local) {
+				return Some((Module_Key.to_string(), Local.clone()));
+			}
 		}
 	}
 
@@ -1120,11 +1056,8 @@ fn Resolve_Object_Target(
 
 			return Resolve_Exported_Object(
 				Index,
-
 				&Binding.Target,
-
 				First,
-
 				Visited,
 			);
 		}
@@ -1135,11 +1068,8 @@ fn Resolve_Object_Target(
 
 		return Resolve_Exported_Object(
 			Index,
-
 			&Binding.Target,
-
 			Binding.Imported.as_deref().unwrap_or("default"),
-
 			Visited,
 		);
 	}
@@ -1148,15 +1078,14 @@ fn Resolve_Object_Target(
 }
 
 fn Resolve_Exported_Object(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Option<(String, String)> {
-
 	let Guard = format!("{Module_Key}#object:{Name}");
 
 	if !Visited.insert(Guard.clone()) {
@@ -1180,11 +1109,8 @@ fn Resolve_Exported_Object(
 
 				return Resolve_Exported_Object(
 					Index,
-
 					&Binding.Target,
-
 					Binding.Imported.as_deref().unwrap_or("default"),
-
 					Visited,
 				);
 			}
@@ -1193,7 +1119,6 @@ fn Resolve_Exported_Object(
 		if let Some((Target, Imported)) = Module.ReExports.get(Name) {
 			if let Some(Found) =
 				Resolve_Exported_Object(Index, Target, Imported, Visited)
-
 			{
 				return Some(Found);
 			}
@@ -1202,7 +1127,6 @@ fn Resolve_Exported_Object(
 		for Target in &Module.Star {
 			if let Some(Found) =
 				Resolve_Exported_Object(Index, Target, Name, Visited)
-
 			{
 				return Some(Found);
 			}
@@ -1217,49 +1141,42 @@ fn Resolve_Exported_Object(
 }
 
 fn Resolve_Object_Entries_At(
-	Index:&Index,
+	Index: &Index,
 
-	Module_Key:&str,
+	Module_Key: &str,
 
-	Entries:&[Object_Entry],
+	Entries: &[Object_Entry],
 
-	Visited:&mut BBTreeSet<String>,
+	Visited: &mut BBTreeSet<String>,
 ) -> Vec<Resolved_Entry> {
-
-	let mut Out:Vec<Resolved_Entry> = Vec::new();
+	let mut Out: Vec<Resolved_Entry> = Vec::new();
 
 	for Entry in Entries {
 		match &Entry.Key {
 			Object_Key::Literal(Key) => {
 				Out.push(Resolved_Entry {
-					Key:Key.clone(),
+					Key: Key.clone(),
 
-					Type:Entry.Type.clone(),
+					Type: Entry.Type.clone(),
 
-					Symbol:String::new(),
+					Symbol: String::new(),
 
-					Index:Entry.Index,
+					Index: Entry.Index,
 				});
 			},
 
 			Object_Key::Computed(Expr) => {
-				if let Some(Key) = Resolve_Expression_Visited(
-					Index,
-
-					Module_Key,
-
-					Expr,
-
-					Visited,
-				) {
+				if let Some(Key) =
+					Resolve_Expression_Visited(Index, Module_Key, Expr, Visited)
+				{
 					Out.push(Resolved_Entry {
 						Key,
 
-						Type:Entry.Type.clone(),
+						Type: Entry.Type.clone(),
 
-						Symbol:Expr.trim().to_string(),
+						Symbol: Expr.trim().to_string(),
 
-						Index:Entry.Index,
+						Index: Entry.Index,
 					});
 				}
 			},
@@ -1267,10 +1184,10 @@ fn Resolve_Object_Entries_At(
 			Object_Key::Spread(Expr) => {
 				if let Some((Target_Module, Target_Object)) =
 					Resolve_Object_Target(Index, Module_Key, Expr, Visited)
-
 				{
 					if let Some(Target) = Index.Modules.get(&Target_Module) {
-						if let Some(Inner) = Target.Objects.get(&Target_Object) {
+						if let Some(Inner) = Target.Objects.get(&Target_Object)
+						{
 							let Guard = format!(
 								"{Target_Module}#object-entry:{Target_Object}"
 							);
@@ -1278,11 +1195,8 @@ fn Resolve_Object_Entries_At(
 							if Visited.insert(Guard.clone()) {
 								let Nested = Resolve_Object_Entries_At(
 									Index,
-
 									&Target_Module,
-
 									Inner,
-
 									Visited,
 								);
 
@@ -1311,13 +1225,12 @@ fn Resolve_Object_Entries_At(
 
 /// Resolve an object literal declaration (local or imported) into its entries.
 pub fn Resolve_Object_Entries(
-	Index:&Index,
+	Index: &Index,
 
-	Module:&str,
+	Module: &str,
 
-	Expr:&str,
+	Expr: &str,
 ) -> Option<Vec<Resolved_Entry>> {
-
 	let (Target_Module, Target_Object) =
 		Resolve_Object_Target(Index, Module, Expr, &mut BBTreeSet::new())?;
 
@@ -1327,26 +1240,22 @@ pub fn Resolve_Object_Entries(
 
 	Some(Resolve_Object_Entries_At(
 		Index,
-
 		&Target_Module,
-
 		Entries,
-
 		&mut BBTreeSet::new(),
 	))
 }
 
 /// Resolve the top-level entries of a `properties: { ... }` object literal.
 pub fn Extract_Properties(
-	Index:&Index,
+	Index: &Index,
 
-	Module:&str,
+	Module: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Open:usize,
+	Open: usize,
 ) -> Vec<Resolved_Entry> {
-
 	let Stripped = Strip_Comments(Text);
 
 	let Entries = Parse_Object(&Stripped, Open);
@@ -1356,16 +1265,16 @@ pub fn Extract_Properties(
 
 /// Resolve a `properties: SomeObject` reference into its entries.
 pub fn Extract_Properties_Reference(
-	Index:&Index,
+	Index: &Index,
 
-	Module:&str,
+	Module: &str,
 
-	Expr:&str,
+	Expr: &str,
 
-	Index_At:usize,
+	Index_At: usize,
 ) -> Vec<Resolved_Entry> {
-
-	let mut Out = Resolve_Object_Entries(Index, Module, Expr).unwrap_or_default();
+	let mut Out =
+		Resolve_Object_Entries(Index, Module, Expr).unwrap_or_default();
 
 	for Each in &mut Out {
 		Each.Index = Index_At;
@@ -1378,13 +1287,15 @@ pub fn Extract_Properties_Reference(
 mod Tests {
 	use super::*;
 
-	fn Files(Entries:&[(&str, &str)]) -> (Vec<(String, String)>, BBTreeMap<String, usize>) {
-		let Files:Vec<(String, String)> = Entries
+	fn Files(
+		Entries: &[(&str, &str)],
+	) -> (Vec<(String, String)>, BBTreeMap<String, usize>) {
+		let Files: Vec<(String, String)> = Entries
 			.iter()
 			.map(|(Path, Text)| ((*Path).to_string(), (*Text).to_string()))
 			.collect();
 
-		let Known:BBTreeMap<String, usize> = Files
+		let Known: BBTreeMap<String, usize> = Files
 			.iter()
 			.enumerate()
 			.map(|(Index, (Path, _))| (Path.clone(), Index))
@@ -1398,66 +1309,61 @@ mod Tests {
 		let (Files, Known) = Files(&[
 			(
 				"vs/platform/chat/common/chatSettings.ts",
-
 				"export const ChatAIDisabledSettingId = 'chat.disableAIFeatures';\n",
 			),
-
 			(
 				"vs/workbench/contrib/chat/common/constants.ts",
-
 				"export { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';\nexport const enum ChatConfiguration {\n\tSimple = 'chat.simple',\n}\n",
 			),
-
 			(
 				"vs/platform/other/constants.ts",
-
 				"export const OtherSetting = 'other.setting';\nexport const map = { alpha: 'map.alpha', beta: 'map.beta' };\n",
 			),
-
 			(
 				"vs/workbench/contrib/chat/browser/chat.shared.contribution.ts",
-
 				"import { ChatAIDisabledSettingId, ChatConfiguration } from '../common/constants.js';\nimport { OtherSetting as Renamed, map } from '../../../../platform/other/constants.js';\nconst props = {\n\t[ChatAIDisabledSettingId]: { type: 'boolean' },\n\t[ChatConfiguration.Simple]: { type: 'string' },\n\t[Renamed]: { type: 'string' },\n\t[map.alpha]: { type: 'string' },\n};\nregisterConfiguration({ properties: { ...props } });\n",
 			),
 		]);
 
 		let Index = Build(&Files, &Known);
 
-		let Module = "vs/workbench/contrib/chat/browser/chat.shared.contribution.ts";
+		let Module =
+			"vs/workbench/contrib/chat/browser/chat.shared.contribution.ts";
 
 		assert_eq!(
 			Resolve_Expression(&Index, Module, "ChatAIDisabledSettingId"),
-
 			Some(String::from("chat.disableAIFeatures"))
 		);
 
 		assert_eq!(
 			Resolve_Expression(&Index, Module, "ChatConfiguration.Simple"),
-
 			Some(String::from("chat.simple"))
 		);
 
 		assert_eq!(
 			Resolve_Expression(&Index, Module, "Renamed"),
-
 			Some(String::from("other.setting"))
 		);
 
 		assert_eq!(
 			Resolve_Expression(&Index, Module, "map.alpha"),
-
 			Some(String::from("map.alpha"))
 		);
 
 		let Entries = Resolve_Object_Entries(&Index, Module, "props")
 			.expect("props entries");
 
-		let Keys:Vec<&str> = Entries.iter().map(|Each| Each.Key.as_str()).collect();
+		let Keys: Vec<&str> =
+			Entries.iter().map(|Each| Each.Key.as_str()).collect();
 
 		assert_eq!(
 			Keys,
-
-			vec!["chat.disableAIFeatures", "chat.simple", "other.setting", "map.alpha"]
+			vec![
+				"chat.disableAIFeatures",
+				"chat.simple",
+				"other.setting",
+				"map.alpha"
+			]
 		);
 
 		let Chat = Entries
@@ -1472,7 +1378,6 @@ mod Tests {
 	fn unresolved_computed_keys_are_skipped() {
 		let (Files, Known) = Files(&[(
 			"vs/workbench/contrib/x/browser/x.ts",
-
 			"registerConfiguration({ properties: { [MissingSymbol]: { type: 'string' } } });\n",
 		)]);
 
@@ -1482,9 +1387,7 @@ mod Tests {
 
 		let Text = Strip_Comments(&Files[0].1);
 
-		let Open = Text
-			.find("{ [MissingSymbol]")
-			.expect("properties open");
+		let Open = Text.find("{ [MissingSymbol]").expect("properties open");
 
 		let Entries = Extract_Properties(&Index, Module, &Text, Open);
 

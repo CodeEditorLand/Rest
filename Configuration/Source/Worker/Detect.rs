@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>, <Config>) -> Vec<Info::WorkerInfo>`: walks files below `<Root>`
-//!   and describes each file whose name matches a worker convention or whose
-//!   text carries a worker marker.
+//! - `Fn(<Root>, <Config>) -> Vec<Info::WorkerInfo>`: walks files below
+//!   `<Root>` and describes each file whose name matches a worker convention or
+//!   whose text carries a worker marker.
 //! - `Named(<Path>) -> bool`: whether the file name ends with one of the worker
 //!   conventions.
 //! - `Marker(<Path>) -> bool`: whether the file text contains one of the worker
@@ -36,11 +36,10 @@ pub mod Imports;
 
 /// Every worker below the root, with the facts a compile needs.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Config:&Configuration::Stage::Worker::StageWorker,
+	Config: &Configuration::Stage::Worker::StageWorker,
 ) -> Vec<Info::WorkerInfo> {
-
 	match Config.Enabled {
 		false => {
 			return Vec::new();
@@ -54,7 +53,7 @@ pub fn Fn(
 	// answer keeps the walk order.
 
 	{
-		let Eliminated:Vec<PathBuf> = WalkDir::new(Root)
+		let Eliminated: Vec<PathBuf> = WalkDir::new(Root)
 			.follow_links(true)
 			.into_iter()
 			.filter_map(|Each| Each.ok())
@@ -65,7 +64,7 @@ pub fn Fn(
 		Eliminated
 	}
 	.par_iter()
-	.filter_map(|Path:&PathBuf| {
+	.filter_map(|Path: &PathBuf| {
 		match Named(Path) || Marker(Path) {
 			true => Some(Describe(Path, Config)),
 
@@ -78,7 +77,6 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 use crate::{

@@ -3,15 +3,14 @@
 /// Type-checks one generated fixture through the shared tsrs gate, prefixing
 /// the minimal ambient prelude for external type names.
 pub(crate) fn Fn(
-	Label:&str,
+	Label: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Prelude:&str,
+	Prelude: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) -> Result<(), String> {
-
 	let Overlay = match Prelude.is_empty() {
 		true => Source.to_string(),
 

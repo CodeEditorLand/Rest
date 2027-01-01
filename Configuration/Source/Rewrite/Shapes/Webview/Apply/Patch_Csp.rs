@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Csp
 
 /// Loosen the shell CSP so the inline bootstrap and blob assets run.
-pub(crate) fn Fn(Text:&str) -> Step {
-
+pub(crate) fn Fn(Text: &str) -> Step {
 	match Text.contains(Marker_Csp) {
 		true => {
 			return Step::Skipped;
@@ -17,7 +16,6 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		Err(Cause) => {
 			return Step::Refused(format!(
 				"webview CSP rewrite: pattern did not compile: {}",
-
 				Cause
 			));
 		},
@@ -27,11 +25,8 @@ pub(crate) fn Fn(Text:&str) -> Step {
 		Some(Found) => {
 			let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 				Text,
-
 				Found.start(),
-
 				Found.end(),
-
 				Csp_Replacement,
 			) {
 				Ok(Each) => Each,

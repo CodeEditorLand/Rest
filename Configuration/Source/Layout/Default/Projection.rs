@@ -13,4 +13,4 @@
 /// Inside would put a derivation into the product's digest, so the tree would
 /// change every time the mechanism changed - and the tree's identity would stop
 /// meaning "the bytes a consumer runs".
-pub const Const:&str = "../Rest/Target/Store";
+pub const Const: &str = "../Rest/Target/Store";

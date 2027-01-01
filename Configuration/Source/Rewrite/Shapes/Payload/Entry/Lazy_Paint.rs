@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Lazy_Paint
 
-pub(crate) const Const:&str = Payload!("DisableLazyPaint");
+pub(crate) const Const: &str = Payload!("DisableLazyPaint");
 
 use std::{
 	borrow::Cow,

@@ -3,7 +3,6 @@
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SelectSelectionEnum<'a> {
-
 	/// One contract owns the module.
 	One(&'a Type::Substitution::TypeSubstitution),
 
@@ -13,7 +12,7 @@ pub enum SelectSelectionEnum<'a> {
 	/// More than one contract names the module.
 	Ambiguous {
 		/// The identities that matched, in registry order.
-		Identities:Vec<String>,
+		Identities: Vec<String>,
 	},
 }
 

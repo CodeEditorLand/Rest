@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: scans the built-in extension root and
-//!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: scans the built-in extension
+//!   root and the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
 //!   by id and paths slash-normalised, with a printed count. Every row carries
@@ -32,9 +32,8 @@
 /// # Errors
 ///
 /// Returns an error when the manifest cannot be serialised or written.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
-
-	let mut Roots:Vec<std::path::PathBuf> =
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> Result<()> {
+	let mut Roots: Vec<std::path::PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
 	// User roots follow the built-in root: a built-in id wins over a
@@ -43,7 +42,6 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 	// instead, so both roots are read before the user roots are skipped.
 	match Hosted::Environment::Read::OS("HOME")
 		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
-
 	{
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {
@@ -54,9 +52,9 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 		None => {},
 	}
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut All:Vec<Found> = Vec::new();
+	let mut All: Vec<Found> = Vec::new();
 
 	let Excluded = crate::Artifact::Server::Candidate::Excluded::Fn();
 
@@ -116,7 +114,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 	// of the tree.
 	All.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	let Extensions:Vec<Value> = All
+	let Extensions: Vec<Value> = All
 		.iter()
 		.map(|Each| {
 			// A built-in's location is recorded relative to the app root the
@@ -157,9 +155,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
-
 		All.len(),
-
 		Destination.display()
 	);
 
@@ -169,11 +165,8 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use anyhow::Result;
-
 use serde_json::{Value, json};
 
 use crate::Layout;
-
 use super::{Found::ManifestFound as Found, Scan};

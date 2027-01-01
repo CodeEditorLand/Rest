@@ -13,15 +13,14 @@
 
 /// Walks a namespace body and adds each exported function.
 pub fn Fn(
-	Namespace:&str,
+	Namespace: &str,
 
-	Body:&TSNamespaceDeclarationBody<'_>,
+	Body: &TSNamespaceDeclarationBody<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Vec<SchemaAPI>,
+	Out: &mut Vec<SchemaAPI>,
 ) {
-
 	match Body {
 		TSNamespaceDeclarationBody::TSModuleBlock(Block) => {
 			for Statement in &Block.body {
@@ -40,11 +39,8 @@ pub fn Fn(
 		TSNamespaceDeclarationBody::TSNamespaceDeclaration(Nested) => {
 			crate::Schema::API::Namespace_Body::Fn(
 				&format!("{Namespace}.{}", Nested.id.name),
-
 				&Nested.body,
-
 				Text,
-
 				Out,
 			);
 		},

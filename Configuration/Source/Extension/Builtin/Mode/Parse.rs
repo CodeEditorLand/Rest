@@ -11,8 +11,7 @@
 //! - Never fails: an unknown spelling is treated as the safe default `Auto`.
 
 /// Parse one mode spelling.
-pub fn Fn(Value:&str) -> BuiltinModeEnum {
-
+pub fn Fn(Value: &str) -> BuiltinModeEnum {
 	match Value.trim().to_ascii_lowercase().as_str() {
 		"off" | "0" | "false" | "no" => BuiltinModeEnum::Off,
 

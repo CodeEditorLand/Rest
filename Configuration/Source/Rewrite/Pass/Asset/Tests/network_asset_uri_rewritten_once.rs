@@ -3,7 +3,6 @@
 /// The pass rewrites once, then reports the module unchanged.
 #[test]
 fn network_asset_uri_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-asset-rewrite-{}", std::process::id()));
 
@@ -15,10 +14,8 @@ fn network_asset_uri_rewritten_once() {
 
 	std::fs::write(
 		&Path,
-
 		format!(
 			"{Original}platform.isNative) {{\n\t\t\treturn uri;\n\t\t}}\n",
-
 			Original = Original,
 		),
 	)
@@ -26,9 +23,7 @@ fn network_asset_uri_rewritten_once() {
 
 	assert_eq!(
 		Files(&Dir, false).Written.len(),
-
 		1,
-
 		"first pass writes the module"
 	);
 
@@ -40,13 +35,11 @@ fn network_asset_uri_rewritten_once() {
 
 	assert!(
 		Text.contains("Schemas.vscodeFileResource"),
-
 		"custom-scheme assets are remapped as well as file URIs"
 	);
 
 	assert!(
 		Text.contains("/^https?:$/"),
-
 		"HTTP localhost origins are covered, not only HTTPS"
 	);
 

@@ -18,31 +18,28 @@
 ///
 /// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Rows:&[super::Row::ContractRowRow],
+	Rows: &[super::Row::ContractRowRow],
 ) -> Result<usize, String> {
-
-	let Typed:Vec<Store::Upstream::EffectClaim::Type> = Rows
+	let Typed: Vec<Store::Upstream::EffectClaim::Type> = Rows
 		.iter()
 		.map(|Each| {
 			Store::Upstream::EffectClaim::Type {
-				Domain:Each.Domain.clone(),
+				Domain: Each.Domain.clone(),
 
-				Method:Each.Method.clone(),
+				Method: Each.Method.clone(),
 
-				Kind:Each.Kind.clone(),
+				Kind: Each.Kind.clone(),
 
-				Known:Each.Known,
+				Known: Each.Known,
 			}
 		})
 		.collect();
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
 		|| Store::Upstream::EffectClaim::Write(Store_Path, &Typed),
 	)?;
 

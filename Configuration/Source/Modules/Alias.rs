@@ -27,15 +27,13 @@ use super::Installed::{Candidate, Candidate_At};
 
 /// The target of an `npm:<name>[@range]` specifier, or `None` for every other
 /// specifier.
-pub(crate) fn Npm_Target(Spec:&str) -> Option<&str> {
-
+pub(crate) fn Npm_Target(Spec: &str) -> Option<&str> {
 	Spec.strip_prefix("npm:")
 }
 
 /// The package name an `npm:` alias installs (`npm:@scope/name@^1.2.3` ->
 /// `@scope/name`).
-pub(crate) fn Target_Name(Spec:&str) -> Option<String> {
-
+pub(crate) fn Target_Name(Spec: &str) -> Option<String> {
 	let Alias = Npm_Target(Spec)?;
 
 	Some(match Alias.rsplit_once('@') {
@@ -47,9 +45,8 @@ pub(crate) fn Target_Name(Spec:&str) -> Option<String> {
 
 /// Keep only the leaf of an alias chain: the placed name an extension
 /// resolves at run time is the one no other alias installs over.
-pub(crate) fn Leaves(Aliases:&[(String, String)]) -> Vec<(String, String)> {
-
-	let mut Out:Vec<(String, String)> = Aliases
+pub(crate) fn Leaves(Aliases: &[(String, String)]) -> Vec<(String, String)> {
+	let mut Out: Vec<(String, String)> = Aliases
 		.iter()
 		.filter(|(Package, Placed)| {
 			!Aliases.iter().any(|(Other, Each)| {
@@ -66,8 +63,7 @@ pub(crate) fn Leaves(Aliases:&[(String, String)]) -> Vec<(String, String)> {
 
 /// The destination name for one hoisted package, applying an
 /// `(package, placed name)` alias.
-pub(crate) fn Placed_Name(Aliases:&[(String, String)], Name:&str) -> String {
-
+pub(crate) fn Placed_Name(Aliases: &[(String, String)], Name: &str) -> String {
 	Aliases
 		.iter()
 		.find(|(Package, _)| Package == Name)
@@ -83,8 +79,7 @@ pub(crate) fn Placed_Name(Aliases:&[(String, String)], Name:&str) -> String {
 /// files and manifest should be placed under the facade's (aliased) name.
 /// Returns `None` for every other package and when the dependency cannot be
 /// resolved, so the caller keeps the original candidate.
-pub(crate) fn Unwrap(Candidate:&Candidate) -> Option<Candidate> {
-
+pub(crate) fn Unwrap(Candidate: &Candidate) -> Option<Candidate> {
 	let Parsed = Candidate.Manifest.as_ref()?;
 
 	let Main = super::Manifest::Main(Parsed)?;
@@ -115,16 +110,13 @@ pub(crate) fn Unwrap(Candidate:&Candidate) -> Option<Candidate> {
 	let Text = Text.trim();
 
 	if Text != format!("module.exports = require(\"{Name}\");")
-
 		&& Text != format!("module.exports = require('{Name}');")
-
 	{
 		return None;
 	}
 
 	let Real = Candidate_At(
 		super::ResolveFrom::Fn(&Candidate.RealDirectory, Name)?,
-
 		false,
 	)?;
 
@@ -143,13 +135,11 @@ mod Tests {
 	fn npm_alias_target_keeps_scoped_names_whole() {
 		assert_eq!(
 			Target_Name("npm:@typescript/typescript6@^6.0.2"),
-
 			Some(String::from("@typescript/typescript6"))
 		);
 
 		assert_eq!(
 			Target_Name("npm:typescript@^6"),
-
 			Some(String::from("typescript"))
 		);
 
@@ -161,19 +151,15 @@ mod Tests {
 		let Aliases = vec![
 			(
 				String::from("@typescript/typescript6"),
-
 				String::from("typescript"),
 			),
-
 			(String::from("typescript"), String::from("@typescript/native")),
 		];
 
 		assert_eq!(
 			Leaves(&Aliases),
-
 			vec![(
 				String::from("@typescript/typescript6"),
-
 				String::from("typescript")
 			)]
 		);

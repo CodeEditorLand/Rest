@@ -14,12 +14,10 @@
 
 #[test]
 pub fn Fn() {
-
 	// The runtime gate parser: only explicit truthy values enable staging.
 	for On in ["1", "on", "true", "yes", " TRUE "] {
 		assert!(
 			LibraryRest::Test::Gate::Enabled::Parse(On),
-
 			"`{On}` enables test staging"
 		);
 	}
@@ -27,7 +25,6 @@ pub fn Fn() {
 	for Off in ["", "0", "off", "false", "no", "enabled"] {
 		assert!(
 			!LibraryRest::Test::Gate::Enabled::Parse(Off),
-
 			"`{Off}` keeps test staging off"
 		);
 	}

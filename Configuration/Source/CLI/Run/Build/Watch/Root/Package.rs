@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RootPackageRow`: one workspace package that declares a `prepublishOnly` script,
-//!   carrying the `prepublishOnly` input globs read from `turbo.json`.
+//! - `RootPackageRow`: one workspace package that declares a `prepublishOnly`
+//!   script, carrying the `prepublishOnly` input globs read from `turbo.json`.
 //!
 //! ## Limits
 //!
@@ -11,15 +11,14 @@
 
 /// One workspace package that turbo's `prepublishOnly` task owns.
 pub struct RootPackageRow {
-
 	/// The package name from `package.json` (`@codeeditorland/sky`).
-	pub Name:String,
+	pub Name: String,
 
 	/// The package directory.
-	pub Dir:PathBuf,
+	pub Dir: PathBuf,
 
 	/// The `tasks.prepublishOnly.inputs` globs from `turbo.json`.
-	pub Inputs:Vec<String>,
+	pub Inputs: Vec<String>,
 }
 
 use std::path::PathBuf;

@@ -2,25 +2,24 @@
 
 /// One greedy stepwise typed-hole exploration from the initial covered set.
 pub(in crate::Reach::Explore) fn Fn(
-	Graph:&Graph,
+	Graph: &Graph,
 
-	Initial:&[bool],
+	Initial: &[bool],
 
-	Limit:usize,
+	Limit: usize,
 ) -> (usize, Vec<String>) {
-
 	let Count = Graph.Files.len();
 
 	let mut Covered = Initial.to_vec();
 
-	let mut Lines:Vec<String> = Vec::new();
+	let mut Lines: Vec<String> = Vec::new();
 
 	let mut Steps = 0usize;
 
-	let mut Cache:BBTreeMap<usize, Vec<bool>> = BBTreeMap::new();
+	let mut Cache: BBTreeMap<usize, Vec<bool>> = BBTreeMap::new();
 
 	loop {
-		let Remaining:Vec<usize> =
+		let Remaining: Vec<usize> =
 			(0..Count).filter(|Each| !Covered[*Each]).collect();
 
 		if Remaining.is_empty() {
@@ -68,17 +67,17 @@ pub(in crate::Reach::Explore) fn Fn(
 		if Lines.len() < Limit {
 			let Total = Count_Seen(&Covered);
 
-			let Inside:usize = (0..Count)
+			let Inside: usize = (0..Count)
 				.filter(|Each| Covered[*Each])
 				.map(|Each| Graph.Holes[Each][0])
 				.sum();
 
-			let Node:usize = (0..Count)
+			let Node: usize = (0..Count)
 				.filter(|Each| Covered[*Each])
 				.map(|Each| Graph.Holes[Each][1])
 				.sum();
 
-			let Pkg:usize = (0..Count)
+			let Pkg: usize = (0..Count)
 				.filter(|Each| Covered[*Each])
 				.map(|Each| Graph.Holes[Each][2])
 				.sum();

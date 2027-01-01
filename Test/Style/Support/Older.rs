@@ -4,16 +4,14 @@
 /// the crate's `browserslist` feature and states the requirement directly: this
 /// output must not contain nesting.
 pub fn Fn() -> Targets {
-
 	Targets {
-		browsers:None,
+		browsers: None,
 
-		exclude:Features::empty(),
+		exclude: Features::empty(),
 
-		include:Features::Nesting,
+		include: Features::Nesting,
 	}
 }
 
 use lightningcss::targets::{Features, Targets};
-
 use LibraryRest::Style::Compile;

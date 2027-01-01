@@ -1,34 +1,32 @@
 /// A folded object shorthand becomes an explicit keyed property.
 #[test]
 pub fn Fn() {
-
 	let Rules = [
 		Define::Rule::DefineRuleRow {
-			Export:"isWeb".to_string(),
+			Export: "isWeb".to_string(),
 
-			Global:String::new(),
+			Global: String::new(),
 
-			Literal:"false".to_string(),
+			Literal: "false".to_string(),
 
-			Member:String::new(),
+			Member: String::new(),
 
-			Object:String::new(),
+			Object: String::new(),
 
-			Source:"./platform.js".to_string(),
+			Source: "./platform.js".to_string(),
 		},
-
 		Define::Rule::DefineRuleRow {
-			Export:"isMobile".to_string(),
+			Export: "isMobile".to_string(),
 
-			Global:String::new(),
+			Global: String::new(),
 
-			Literal:"false".to_string(),
+			Literal: "false".to_string(),
 
-			Member:String::new(),
+			Member: String::new(),
 
-			Object:String::new(),
+			Object: String::new(),
 
-			Source:"./platform.js".to_string(),
+			Source: "./platform.js".to_string(),
 		},
 	];
 
@@ -36,7 +34,6 @@ pub fn Fn() {
 		"import { isWeb, isMobile } from \"./platform.js\";\nconst Flags = { \
 		 isWeb, isMobile };\n",
 		"vs/sessions/browser/workbenchFactory.js",
-
 		&Rules,
 	)
 	.expect("parses")

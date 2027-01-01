@@ -15,17 +15,16 @@
 
 /// The layout Rest's own product is built with.
 pub fn Fn() -> RestLayoutRow {
-
 	RestLayoutRow {
-		Dependency:"../../Dependency/Microsoft/Dependency/Editor",
+		Dependency: "../../Dependency/Microsoft/Dependency/Editor",
 
-		Extension:"extensions",
+		Extension: "extensions",
 
-		Out:"out",
+		Out: "out",
 
-		Source:"src",
+		Source: "src",
 
-		Target:"../Rest/Target/Microsoft/VSCode",
+		Target: "../Rest/Target/Microsoft/VSCode",
 	}
 }
 

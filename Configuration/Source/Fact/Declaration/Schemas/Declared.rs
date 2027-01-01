@@ -14,18 +14,14 @@
 
 /// Collect the declared `vscode.d.ts` types from the parsed inventory.
 pub fn Fn(
-	Types:&crate::Schema::Types::SchemaTypes,
+	Types: &crate::Schema::Types::SchemaTypes,
 ) -> Vec<Store::Contract::Schema::Type> {
-
-	let mut Out:Vec<Store::Contract::Schema::Type> = Vec::new();
+	let mut Out: Vec<Store::Contract::Schema::Type> = Vec::new();
 
 	for (Kind, Names) in [
 		("interface", &Types.Interfaces),
-
 		("class", &Types.Classes),
-
 		("enum", &Types.Enums),
-
 		("type", &Types.Aliases),
 	] {
 		for Name in Names {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Index::ExtractIndexRow, <Relative>, <Offset>) -> String`: the `<Relative>`
-//!   path and the 1-based line of `<Offset>` joined by `:`.
+//! - `Fn(&Index::ExtractIndexRow, <Relative>, <Offset>) -> String`: the
+//!   `<Relative>` path and the 1-based line of `<Offset>` joined by `:`.
 //! - Refuses nothing: an offset past the text length answers its last line
 //!   (mechanism: `Index::ExtractIndexRow::Line`).
 //!
@@ -14,7 +14,10 @@
 //! - Does not read the file or resolve the path.
 
 /// The `<file>:<line>` origin of one byte offset.
-pub fn Fn(Lines:&super::Index::ExtractIndexRow, Relative:&str, Offset:u32) -> String {
-
+pub fn Fn(
+	Lines: &super::Index::ExtractIndexRow,
+	Relative: &str,
+	Offset: u32,
+) -> String {
 	format!("{Relative}:{}", Lines.Line(Offset))
 }

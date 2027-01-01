@@ -12,8 +12,7 @@
 /// The tree-relative modules the `Drag` program set owns: both titlebar
 /// parts carry the extracted drag/no-drag selector lists
 /// (`Rewrite::Shapes::Program` `Sets`).
-pub(crate) const Const:[&str; 2] = [
+pub(crate) const Const: [&str; 2] = [
 	"vs/workbench/browser/parts/titlebar/titlebarPart.js",
-
 	"vs/sessions/browser/parts/titlebarPart.js",
 ];

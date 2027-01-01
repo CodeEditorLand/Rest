@@ -10,9 +10,8 @@
 //! - Build-owned asset directories are skipped; unreadable files are ignored.
 
 /// Patch every HTML file under `Target`; returns the number changed.
-pub fn Fn(Target:&Path, Port:u16) -> usize {
-
-	let mut Files:Vec<PathBuf> = Vec::new();
+pub fn Fn(Target: &Path, Port: u16) -> usize {
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	Collect::Fn(Target, &mut Files);
 

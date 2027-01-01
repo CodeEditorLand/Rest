@@ -15,11 +15,9 @@
 //! - `MUST` use temporary directories only; no repository store is touched.
 
 use LibraryRest::CLI::Run::Inspect::Fact::SidePass;
-
 use Store::Shard::Enum::StoreShardEnum as Shard;
 
 fn Constant(Name: &str) -> Store::Upstream::Constant::Type {
-
 	Store::Upstream::Constant::Type {
 		Name: Name.to_string(),
 
@@ -32,7 +30,6 @@ fn Constant(Name: &str) -> Store::Upstream::Constant::Type {
 }
 
 fn Extension_Point(ID: &str) -> Store::Interface::ExtensionPoint::Type {
-
 	Store::Interface::ExtensionPoint::Type {
 		ID: ID.to_string(),
 
@@ -45,7 +42,6 @@ fn Extension_Point(ID: &str) -> Store::Interface::ExtensionPoint::Type {
 }
 
 fn Require(Name: &str) -> Store::Runtime::Require::Type {
-
 	Store::Runtime::Require::Type {
 		Kind: String::from("Binary"),
 
@@ -63,7 +59,6 @@ fn Require(Name: &str) -> Store::Runtime::Require::Type {
 
 #[test]
 fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
-
 	let Dir = TestSupport::Scratch::Dir::Fn("rest-sidepass", "batch");
 
 	let Batched = Dir.join("Batched.redb");
@@ -77,22 +72,18 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 			Store::Shard::Publish::Fn(&Batched, Shard::Upstream, || {
 				Store::Upstream::Constant::Write(
 					&Batched,
-
 					&[Constant("A"), Constant("B")],
 				)
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Shard::Publish::Fn(&Batched, Shard::Interface, || {
 				Store::Interface::ExtensionPoint::Write(
 					&Batched,
-
 					&[Extension_Point("ep.a")],
 				)
 			})
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Batched, &[Require("git")])
 		}),
@@ -123,7 +114,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 			Store::Shard::Manifest::Read::Fn(&Batched, Each)
 				.expect("read shard manifest")
 				.is_some(),
-
 			"touched shard {Each:?} is sealed in the batch commit"
 		);
 	}
@@ -138,14 +128,12 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	// Seal::All.
 	Store::Upstream::Constant::Write(
 		&Sequential,
-
 		&[Constant("A"), Constant("B")],
 	)
 	.expect("sequential constants");
 
 	Store::Interface::ExtensionPoint::Write(
 		&Sequential,
-
 		&[Extension_Point("ep.a")],
 	)
 	.expect("sequential extension point");
@@ -160,17 +148,14 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	for Each in Store::Shard::All::Fn() {
 		assert_eq!(
 			Store::Shard::Digest::Fn(&Batched, Each).expect("batch digest"),
-
 			Store::Shard::Digest::Fn(&Sequential, Each)
 				.expect("sequential digest"),
-
 			"shard {Each:?} digest equals the sequential publish"
 		);
 	}
 
 	assert!(
 		Store::Shard::Verify::Fn(&Batched).expect("verify batch").is_empty(),
-
 		"the batched store verifies clean"
 	);
 
@@ -178,14 +163,12 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 		Store::Shard::Verify::Fn(&Sequential)
 			.expect("verify sequential")
 			.is_empty(),
-
 		"the sequential store verifies clean"
 	);
 
 	assert_eq!(
 		Store::Upstream::Constant::Read(&Batched)
 			.expect("read batch constants"),
-
 		Store::Upstream::Constant::Read(&Sequential)
 			.expect("read sequential constants")
 	);
@@ -193,14 +176,12 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	assert_eq!(
 		Store::Interface::ExtensionPoint::Read(&Batched)
 			.expect("read batch extension points"),
-
 		Store::Interface::ExtensionPoint::Read(&Sequential)
 			.expect("read sequential extension points")
 	);
 
 	assert_eq!(
 		Store::Runtime::Require::Read(&Batched).expect("read batch require"),
-
 		Store::Runtime::Require::Read(&Sequential)
 			.expect("read sequential require")
 	);
@@ -217,22 +198,18 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 			Store::Shard::Publish::Fn(&Batched, Shard::Upstream, || {
 				Store::Upstream::Constant::Write(
 					&Batched,
-
 					&[Constant("A"), Constant("B")],
 				)
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Shard::Publish::Fn(&Batched, Shard::Interface, || {
 				Store::Interface::ExtensionPoint::Write(
 					&Batched,
-
 					&[Extension_Point("ep.a")],
 				)
 			})
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Batched, &[Require("git")])
 		}),
@@ -245,9 +222,7 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 	for (_, Result) in &Repeated.Results {
 		assert_eq!(
 			Result,
-
 			&Ok::<usize, String>(0),
-
 			"an identical pass writes no row"
 		);
 	}
@@ -268,7 +243,6 @@ fn Batched_Publish_Equals_Sequential_And_Is_Idempotent() {
 
 #[test]
 fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
-
 	let Dir = TestSupport::Scratch::Dir::Fn("rest-sidepass", "rollback");
 
 	let Store = Dir.join("Rollback.redb");
@@ -282,15 +256,12 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 				Store::Upstream::Constant::Write(&Store, &[Constant("A")])
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Interface::ExtensionPoint::Write(
 				&Store,
-
 				&[Extension_Point("ep.a")],
 			)
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Store, &[Require("git")])
 		}),
@@ -324,17 +295,14 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 				Store::Upstream::Constant::Write(&Store, &[Constant("C")])
 			})
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Interface::ExtensionPoint::Write(
 				&Store,
-
 				&[Extension_Point("ep.b")],
 			)?;
 
 			Err(String::from("boom"))
 		}),
-
 		SidePass::Pass::New("runtime", || {
 			Store::Runtime::Require::Write(&Store, &[Require("git2")])
 		}),
@@ -357,34 +325,27 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 			.Error
 			.as_deref()
 			.is_some_and(|Why| Why.contains("interface: boom")),
-
 		"the group error names the failed pass"
 	);
 
 	assert_eq!(
 		Store::Upstream::Constant::Read(&Store)
 			.expect("read constants after rollback"),
-
 		Constants_Before,
-
 		"the upstream pass rolled back"
 	);
 
 	assert_eq!(
 		Store::Interface::ExtensionPoint::Read(&Store)
 			.expect("read points after rollback"),
-
 		Points_Before,
-
 		"the failing interface pass rolled back"
 	);
 
 	assert_eq!(
 		Store::Runtime::Require::Read(&Store)
 			.expect("read requires after rollback"),
-
 		Requires_Before,
-
 		"the later runtime pass rolled back"
 	);
 
@@ -399,7 +360,6 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 
 	assert!(
 		Store::Shard::Verify::Fn(&Store).expect("verify baseline").is_empty(),
-
 		"the rolled-back store still verifies clean"
 	);
 
@@ -410,11 +370,9 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 		SidePass::Pass::New("upstream", || {
 			Store::Upstream::Constant::Write(&Fresh, &[Constant("A")])
 		}),
-
 		SidePass::Pass::New("interface", || {
 			Store::Interface::ExtensionPoint::Write(
 				&Fresh,
-
 				&[Extension_Point("ep.a")],
 			)?;
 
@@ -424,9 +382,7 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 
 	let Failed = SidePass::Publish(
 		&Fresh,
-
 		&[Shard::Upstream, Shard::Interface],
-
 		&mut Fresh_Failing,
 	);
 
@@ -434,14 +390,12 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 
 	assert_eq!(
 		Store::Upstream::Constant::Read(&Fresh).expect("read fresh constants"),
-
 		Vec::new()
 	);
 
 	assert_eq!(
 		Store::Interface::ExtensionPoint::Read(&Fresh)
 			.expect("read fresh points"),
-
 		Vec::new()
 	);
 
@@ -450,7 +404,6 @@ fn Batched_Publish_Rolls_Back_All_Passes_On_Failure() {
 			Store::Shard::Manifest::Read::Fn(&Fresh, Each)
 				.expect("read fresh manifest")
 				.is_none(),
-
 			"a failed fresh batch leaves no manifest for {Each:?}"
 		);
 	}

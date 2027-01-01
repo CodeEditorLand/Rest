@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Product() -> crate::Flavor::RestFlavor`: reads the `Product` environment gate
-//!   and parses it as a `Flavor`.
+//! - `Product() -> crate::Flavor::RestFlavor`: reads the `Product` environment
+//!   gate and parses it as a `Flavor`.
 //! - `Fn() -> anyhow::Result<()>`: recovers/clears staging, compiles the
 //!   dependency `src` tree into `out/`, then runs carry, transform, generate,
 //!   place, manifest and extension phases in order and swaps the staged tree
@@ -11,8 +11,8 @@
 //! - `MUST` refuse a failed compile before any placement (mechanism: `?` on
 //!   `Compiler::Lifecycle::Run::Fn::Fn`).
 //! - `MUST` write every phase to the staging root and touch the final target
-//!   only at the swap (mechanism: `Layout::RestLayoutRow { Target: StagingRoot, .. }`
-//!   and `Staging::Swap::Fn`).
+//!   only at the swap (mechanism: `Layout::RestLayoutRow { Target: StagingRoot,
+//!   .. }` and `Staging::Swap::Fn`).
 //! - Refuses an I/O or phase error as `Err` (mechanism: `anyhow::Result`).
 //! - The file-level passes write their one-file modules into the staged tree:
 //!   `Rewrite::Shapes::Payload::Apply::Files::Fn` (stylesheet payloads and the
@@ -85,5 +85,4 @@ pub mod Build;
 pub mod Tree;
 
 pub use Build::*;
-
 pub use Tree::*;

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `BundleVariantKind` implements `Common::Notice::Kind` with
-//!   `Body = (&'static str, &'static str)`: the bundle variant name and its
-//!   working boot entry, projected from `Bundle::Manifest::Schema::Variants`
-//!   and the `Common::Bundle::Workbench::Entries` constants.
+//! - `BundleVariantKind` implements `Common::Notice::Kind` with `Body =
+//!   (&'static str, &'static str)`: the bundle variant name and its working
+//!   boot entry, projected from `Bundle::Manifest::Schema::Variants` and the
+//!   `Common::Bundle::Workbench::Entries` constants.
 //! - `Entry_Of(Variant) -> Option<&'static str>` is the single variant to boot
 //!   entry lookup used by `Bundle::Workbench::Fn`; an unknown variant yields
 //!   `None` so the caller keeps its existing error message.
@@ -24,8 +24,7 @@
 //!   request schema, mode, logical entry and compiled tree.
 
 /// Map one known bundle variant name to its working boot entry.
-fn Entry_For(Variant:&str) -> Option<&'static str> {
-
+fn Entry_For(Variant: &str) -> Option<&'static str> {
 	match Variant {
 		"electron" => Some(Common::Bundle::Workbench::Entries::Electron::Const),
 
@@ -41,8 +40,7 @@ fn Entry_For(Variant:&str) -> Option<&'static str> {
 
 /// The working boot entry for one bundle variant, or `None` when the variant is
 /// not in the closed manifest vocabulary.
-pub fn Entry_Of(Variant:&str) -> Option<&'static str> {
-
+pub fn Entry_Of(Variant: &str) -> Option<&'static str> {
 	if !crate::Bundle::Manifest::Schema::Variants.contains(&Variant) {
 		return None;
 	}
@@ -55,7 +53,6 @@ pub fn Entry_Of(Variant:&str) -> Option<&'static str> {
 pub struct BundleVariantKind;
 
 impl Kind for BundleVariantKind {
-
 	type Body = (&'static str, &'static str);
 
 	type Status = NoticeStatus::Enum;
@@ -88,13 +85,11 @@ impl Kind for BundleVariantKind {
 
 	type Facets = NoFacets;
 
-	const Name:&'static str = "RestBundleVariant";
+	const Name: &'static str = "RestBundleVariant";
 
-	fn Columns() -> &'static [&'static str] {
-		&["Variant", "Entry"]
-	}
+	fn Columns() -> &'static [&'static str] { &["Variant", "Entry"] }
 
-	fn Validate(Row:&Self::Body) -> Result<(), String> {
+	fn Validate(Row: &Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty() || Row.1.trim().is_empty() {
 			return Err(String::from(
 				"bundle variant row needs a variant and boot entry",
@@ -104,7 +99,6 @@ impl Kind for BundleVariantKind {
 		if Row.1.starts_with('/') || Row.1.contains('\\') {
 			return Err(format!(
 				"bundle variant `{}`: entry `{}` must be a relative forward-slash module path",
-
 				Row.0, Row.1
 			));
 		}
@@ -115,7 +109,6 @@ impl Kind for BundleVariantKind {
 
 /// Every manifest variant paired with its working boot entry.
 pub fn Rows() -> Vec<(&'static str, &'static str)> {
-
 	crate::Bundle::Manifest::Schema::Variants
 		.iter()
 		.filter_map(|Variant| Entry_For(Variant).map(|Entry| (*Variant, Entry)))
@@ -124,14 +117,23 @@ pub fn Rows() -> Vec<(&'static str, &'static str)> {
 
 /// Wrap every declared bundle variant as an `Container<BundleVariantKind>`.
 pub fn Containers() -> Vec<Container<BundleVariantKind>> {
-
 	Rows()
 		.into_iter()
-		.map(|Row| Common::NoticeSupport::Wrap_Preset::<BundleVariantKind, ContainersPreset>(format!("BundleVariant@{}", Row.0), Row))
+		.map(|Row| {
+			Common::NoticeSupport::Wrap_Preset::<
+				BundleVariantKind,
+				ContainersPreset,
+			>(format!("BundleVariant@{}", Row.0), Row)
+		})
 		.collect()
 }
 
-crate::Define_Rest_Preset!(ContainersPreset, "Bundle.Workbench", "All", "Rest.Bundle.Workbench.Variant");
+crate::Define_Rest_Preset!(
+	ContainersPreset,
+	"Bundle.Workbench",
+	"All",
+	"Rest.Bundle.Workbench.Variant"
+);
 
 #[cfg(test)]
 mod Tests {
@@ -148,32 +150,27 @@ mod Tests {
 		for Variant in Variants {
 			assert!(
 				super::Entry_Of(Variant).is_some(),
-
 				"manifest variant `{Variant}` must map to a boot entry"
 			);
 		}
 
 		assert_eq!(
 			super::Entry_Of("electron"),
-
 			Some(Common::Bundle::Workbench::Entries::Electron::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("browser"),
-
 			Some(Common::Bundle::Workbench::Entries::Browser::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("workbench"),
-
 			Some(Common::Bundle::Workbench::Entries::Browser::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("sessions"),
-
 			Some(Common::Bundle::Workbench::Entries::Sessions::Const)
 		);
 
@@ -203,8 +200,28 @@ mod Tests {
 		);
 	}
 
-	crate::Define_Rest_Law_Test!(Law_BundleVariant, super::Containers, super::BundleVariantKind);
-
+	crate::Define_Rest_Law_Test!(
+		Law_BundleVariant,
+		super::Containers,
+		super::BundleVariantKind
+	);
 }
 
-use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};
+use Common::Notice::{
+	AbilityFields,
+	Channel,
+	Container,
+	ContainerMeasure,
+	ContextFields,
+	Kind,
+	LayoutFields,
+	LinkFields,
+	NoFacets,
+	NoticeStatus,
+	OriginFields,
+	RuleFields,
+	ShapeFields,
+	StoreFields,
+	ViewFields,
+	WireFields,
+};

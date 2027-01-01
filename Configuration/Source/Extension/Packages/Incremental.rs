@@ -76,17 +76,17 @@ use crate::{
 };
 
 /// Archive magic and format version. Bump it when the encoding changes.
-const MAGIC:&[u8] = b"land-rest-extension-packages/1\0";
+const MAGIC: &[u8] = b"land-rest-extension-packages/1\0";
 
 /// Generator format tag included in every fingerprint. Version 5 keys the
 /// range-aware, nested and scoped placement layout plus facade unwrapping,
 /// runtime TypeScript `*.d.ts` retention, per-extension copies of packages
 /// that load the extension API (`vscode`), and the resolved-closure metadata
 /// (destination, placed name, real package and version) in the input digest.
-const PACKAGES_FORMAT:&str = "land-rest-extension-packages/6";
+const PACKAGES_FORMAT: &str = "land-rest-extension-packages/6";
 
 /// Manifest key namespace for placed package trees.
-const NAMESPACE:&str = "extension-packages";
+const NAMESPACE: &str = "extension-packages";
 
 /// Generator format tag already carries the semantic placement version; bump
 /// it (not the Rest package version) when placement semantics change.
@@ -94,43 +94,38 @@ const NAMESPACE:&str = "extension-packages";
 /// One placement's key, expected placed files and input fingerprint.
 #[derive(Clone)]
 pub(super) struct Plan {
-
 	/// The extensions root the placed files are relative to (`Root`, the
 	/// directory containing `node_modules` and each scoped extension).
-	pub(super) Destination:PathBuf,
+	pub(super) Destination: PathBuf,
 
 	/// Expected placed files relative to `Destination` (sorted, forward
 	/// slashes) mapped to the SHA-256 of the source file they are copied from.
-	pub(super) Files:BBTreeMap<String, String>,
+	pub(super) Files: BBTreeMap<String, String>,
 
 	/// Number of resolved packages the closure places.
-	pub(super) Packages:usize,
+	pub(super) Packages: usize,
 
 	/// Digest of the closure, sources, aliases, exclusions and generator.
-	pub(super) Input:String,
+	pub(super) Input: String,
 }
 
 impl Plan {
-
 	/// Fingerprint one placement and return the resolved closure it was built
 	/// from, so a cache miss publishes that same closure instead of resolving
 	/// it a second time. `None` in the first slot means the placement cannot
 	/// be cached safely and the caller publishes the returned closure through
 	/// the ordinary path.
 	pub(super) fn Of(
-		Requirements:&[crate::Modules::Place::Requirement],
+		Requirements: &[crate::Modules::Place::Requirement],
 
-		Root:&Path,
+		Root: &Path,
 
-		Aliases:&[(String, String)],
+		Aliases: &[(String, String)],
 	) -> (Option<Self>, crate::Modules::Place::Resolved) {
 		let Resolved = crate::Modules::Place::Plan(
 			Requirements,
-
 			&Root.join("node_modules"),
-
 			Some(Root),
-
 			Aliases,
 		);
 
@@ -142,26 +137,24 @@ impl Plan {
 	/// Build the key and expected file map from one resolved closure; `None`
 	/// when it cannot be cached safely.
 	fn Build(
-		Resolved:&crate::Modules::Place::Resolved,
+		Resolved: &crate::Modules::Place::Resolved,
 
-		Root:&Path,
+		Root: &Path,
 
-		Requirements:&[crate::Modules::Place::Requirement],
+		Requirements: &[crate::Modules::Place::Requirement],
 
-		Aliases:&[(String, String)],
+		Aliases: &[(String, String)],
 	) -> Option<Self> {
 		if Resolved.Ambiguous
 			|| !Resolved.Missing.is_empty()
-
 			|| Resolved.Packages.is_empty()
-
 		{
 			return None;
 		}
 
-		let mut Files:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Files: BBTreeMap<String, String> = BBTreeMap::new();
 
-		let mut Patterns:BBTreeSet<String> = BBTreeSet::new();
+		let mut Patterns: BBTreeSet<String> = BBTreeSet::new();
 
 		for Placement in &Resolved.Packages {
 			// Exclusions are per placed package: a TypeScript compiler
@@ -178,7 +171,7 @@ impl Plan {
 				return None;
 			}
 
-			let mut Collected:Vec<(String, String)> = Vec::new();
+			let mut Collected: Vec<(String, String)> = Vec::new();
 
 			// Mirror `Artifact::Copy::Tree`: the root names the tree (and a
 			// pnpm symlink root is followed), exclusions prune entries by their
@@ -208,16 +201,13 @@ impl Plan {
 					Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 				if Relative.is_empty()
-
 					|| !Tree_Archive::Safe_Relative(&Relative)
-
 				{
 					return None;
 				}
 
 				Collected.push((
 					Relative,
-
 					Hosted::Digest::Stream::Read(Entry.path()).ok()?.0,
 				));
 			}
@@ -241,9 +231,9 @@ impl Plan {
 			return None;
 		}
 
-		let Patterns:Vec<String> = Patterns.into_iter().collect();
+		let Patterns: Vec<String> = Patterns.into_iter().collect();
 
-		let Closure:Vec<(String, String, String, String)> = Resolved
+		let Closure: Vec<(String, String, String, String)> = Resolved
 			.Packages
 			.iter()
 			.map(|Placement| {
@@ -255,11 +245,8 @@ impl Plan {
 							Hosted::Path::Slash::Fn(&Target.to_string_lossy())
 						})
 						.unwrap_or_default(),
-
 					Placement.Name.clone(),
-
 					Placement.Package.clone(),
-
 					Placement.Version.clone().unwrap_or_default(),
 				)
 			})
@@ -269,11 +256,11 @@ impl Plan {
 			Fingerprint(Requirements, Aliases, &Patterns, &Files, &Closure)?;
 
 		Some(Self {
-			Destination:Root.to_path_buf(),
+			Destination: Root.to_path_buf(),
 
 			Files,
 
-			Packages:Resolved.Packages.len(),
+			Packages: Resolved.Packages.len(),
 
 			Input,
 		})
@@ -284,15 +271,12 @@ impl Plan {
 	pub(super) fn Session(
 		&self,
 
-		Context:&Rest_Cache::Context,
+		Context: &Rest_Cache::Context,
 	) -> Option<Rest_Cache::Tree_Session> {
 		Rest_Cache::Tree_Session::Of(
 			Context,
-
 			NAMESPACE,
-
 			&self.Destination,
-
 			&self.Input,
 		)
 	}
@@ -307,17 +291,15 @@ impl Plan {
 	/// Restore only the expected placed paths from a verified archive; an
 	/// invalid or mismatched archive answers `Ok(false)` so the caller places
 	/// again.
-	pub(super) fn Restore(&self, Archive:&[u8]) -> std::io::Result<bool> {
+	pub(super) fn Restore(&self, Archive: &[u8]) -> std::io::Result<bool> {
 		let Some(Decoded) = Tree_Archive::Decode(MAGIC, Archive) else {
 			return Ok(false);
 		};
 
-		let Placed:BBTreeMap<String, Vec<u8>> = Decoded.into_iter().collect();
+		let Placed: BBTreeMap<String, Vec<u8>> = Decoded.into_iter().collect();
 
 		if Placed.len() != self.Files.len()
-
 			|| !self.Files.keys().all(|Key| Placed.contains_key(Key))
-
 		{
 			return Ok(false);
 		}
@@ -335,9 +317,9 @@ impl Plan {
 	pub(super) fn Record(
 		&self,
 
-		Session:&Rest_Cache::Tree_Session,
+		Session: &Rest_Cache::Tree_Session,
 
-		Context:&Rest_Cache::Context,
+		Context: &Rest_Cache::Context,
 	) {
 		match Archive_Of(&self.Destination, &self.Files) {
 			Some(Archive) => {
@@ -345,10 +327,8 @@ impl Plan {
 
 				Rest_Cache::Trace(
 					Context,
-
 					&format!(
 						"extension-packages recorded: {}",
-
 						self.Destination.display()
 					),
 				);
@@ -357,7 +337,6 @@ impl Plan {
 			None => {
 				Rest_Cache::Trace(
 					Context,
-
 					&format!(
 						"extension-packages not recorded (output incomplete \
 						 or stale): {}",
@@ -372,15 +351,14 @@ impl Plan {
 /// Place the closure through the content-addressed cache when it can be keyed,
 /// otherwise run the existing placement unchanged.
 pub(super) fn Place(
-	Requirements:&[crate::Modules::Place::Requirement],
+	Requirements: &[crate::Modules::Place::Requirement],
 
-	Root:&Path,
+	Root: &Path,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 
-	Context:&Rest_Cache::Context,
+	Context: &Rest_Cache::Context,
 ) -> anyhow::Result<()> {
-
 	let (Planned, Resolved) = Plan::Of(Requirements, Root, Aliases);
 
 	let Session = Planned.as_ref().and_then(|Plan| Plan.Session(Context));
@@ -396,9 +374,7 @@ pub(super) fn Place(
 	let Summary = || {
 		println!(
 			"modules\t{} package(s) placed at {}, 0 missing, 0 failed",
-
 			Plan.Packages,
-
 			Destination.display()
 		);
 	};
@@ -415,10 +391,8 @@ pub(super) fn Place(
 				Ok(true) => {
 					Rest_Cache::Trace(
 						Context,
-
 						&format!(
 							"extension-packages restored: {}",
-
 							Destination.display()
 						),
 					);
@@ -431,10 +405,8 @@ pub(super) fn Place(
 				Ok(false) => {
 					Rest_Cache::Trace(
 						Context,
-
 						&format!(
 							"extension-packages archive mismatch; placing: {}",
-
 							Destination.display()
 						),
 					);
@@ -457,11 +429,10 @@ pub(super) fn Place(
 /// The canonical archive of the expected placed files under `Destination`, or
 /// `None` when any is missing, unreadable or differs from its source digest.
 fn Archive_Of(
-	Destination:&Path,
+	Destination: &Path,
 
-	Files:&BBTreeMap<String, String>,
+	Files: &BBTreeMap<String, String>,
 ) -> Option<Vec<u8>> {
-
 	let mut Placed = Vec::with_capacity(Files.len());
 
 	for (Relative, Expected) in Files {
@@ -485,24 +456,20 @@ fn Archive_Of(
 /// version), the output file list and source digests, the requirements (name,
 /// range and scope), aliases, exclusion patterns, host and generator identity.
 fn Fingerprint(
-	Requirements:&[crate::Modules::Place::Requirement],
+	Requirements: &[crate::Modules::Place::Requirement],
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 
-	Patterns:&[String],
+	Patterns: &[String],
 
-	Files:&BBTreeMap<String, String>,
+	Files: &BBTreeMap<String, String>,
 
-	Closure:&[(String, String, String, String)],
+	Closure: &[(String, String, String, String)],
 ) -> Option<String> {
-
 	let Host = format!(
 		"{}/{}/{}",
-
 		crate::Modules::Host_Platform::OS(),
-
 		crate::Modules::Host_Platform::Architecture(),
-
 		crate::Modules::Host_Platform::Libc(),
 	);
 
@@ -529,9 +496,7 @@ fn Fingerprint(
 	for Requirement in Requirements {
 		for Text in [
 			Some(Requirement.Name.as_str()),
-
 			Some(Requirement.Range.as_str()),
-
 			Requirement.Scope.as_deref(),
 		] {
 			match Text {
@@ -596,8 +561,7 @@ fn Fingerprint(
 
 /// Generator identity for runtime package placement.
 pub(super) fn Generator_Tag() -> Option<&'static str> {
-
-	static CACHED:OnceLock<Option<String>> = OnceLock::new();
+	static CACHED: OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -613,7 +577,7 @@ pub(super) fn Generator_Tag() -> Option<&'static str> {
 				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_else(|| String::from("-"));
 
-			let Part = |Relative:&str| -> Option<String> {
+			let Part = |Relative: &str| -> Option<String> {
 				match Workspace.as_deref() {
 					Some(Root) => Tree_Archive::Tag(&Root.join(Relative)).ok(),
 

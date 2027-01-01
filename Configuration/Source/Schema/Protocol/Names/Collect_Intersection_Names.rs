@@ -2,18 +2,16 @@
 
 /// Collects names from every member of an intersection type.
 pub(crate) fn Fn(
-	Intersection:&TSIntersectionType<'_>,
+	Intersection: &TSIntersectionType<'_>,
 
-	Out:&mut BBTreeSet<String>,
+	Out: &mut BBTreeSet<String>,
 ) {
-
 	for Each in &Intersection.types {
 		Collect_Type_Names(Each, Out);
 	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -45,7 +43,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

@@ -1,7 +1,6 @@
 /// A missing boot anchor is reported as `Absent` with its shape.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			"result.main(configuration);\n",

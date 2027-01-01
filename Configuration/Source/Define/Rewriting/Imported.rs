@@ -1,8 +1,7 @@
 //! # Define::Rewriting::Imported: the imported name of a module-export name
 
 /// The imported name of a module-export name.
-pub(in crate::Define) fn Fn(It:&ModuleExportName) -> String {
-
+pub(in crate::Define) fn Fn(It: &ModuleExportName) -> String {
 	match It {
 		ModuleExportName::IdentifierName(Each) => {
 			Each.name.as_str().to_string()

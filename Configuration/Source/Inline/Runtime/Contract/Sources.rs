@@ -15,16 +15,12 @@
 /// script, so what is carried here is JavaScript rather than source with
 /// annotations. The build writes them under `OUT_DIR/Inline/Runtime`, which is
 /// the module's own address.
-pub(crate) const Const:[&str; 4] = [
+pub(crate) const Const: [&str; 4] = [
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorate.js")),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/decorateParam.js")),
-
 	include_str!(concat!(
 		env!("OUT_DIR"),
-
 		"/Inline/Runtime/decorateMetadata.js"
 	)),
-
 	include_str!(concat!(env!("OUT_DIR"), "/Inline/Runtime/usingCtx.js")),
 ];

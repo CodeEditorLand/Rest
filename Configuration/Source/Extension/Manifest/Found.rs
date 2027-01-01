@@ -11,21 +11,20 @@
 
 /// One extension as the manifest records it.
 pub(super) struct ManifestFound {
-
 	/// The extension id (`<publisher>.<name>`).
-	pub(super) ID:String,
+	pub(super) ID: String,
 
 	/// The extension directory path.
-	pub(super) Path:String,
+	pub(super) Path: String,
 
 	/// The shared `Hosted::ExtensionManifest::Normalized` projection
 	/// (`Land.ExtensionManifest/1`: identity, entries, metadata, activation
 	/// events and contribution rows) for Cocoon and Mountain.
-	pub(super) Normalized:Value,
+	pub(super) Normalized: Value,
 
 	/// True when the extension came from the built-in tree (the placed
 	/// product tree) rather than a user root.
-	pub(super) Builtin:bool,
+	pub(super) Builtin: bool,
 }
 
 use serde_json::Value;

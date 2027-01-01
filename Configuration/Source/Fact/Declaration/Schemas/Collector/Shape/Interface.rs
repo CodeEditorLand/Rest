@@ -10,9 +10,8 @@
 //! - Heritage names are source slices of the type names only.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Collect an interface declaration and its members.
-	pub(crate) fn Interface(&mut self, It:&TSInterfaceDeclaration<'a>) {
+	pub(crate) fn Interface(&mut self, It: &TSInterfaceDeclaration<'a>) {
 		let mut One = self.Base("interface", It.id.name.to_string(), It.span());
 
 		One.Extends = It
@@ -21,7 +20,6 @@ impl<'a> SchemasCollectorRow<'a> {
 			.map(|Each| {
 				self.Slice(
 					Each.type_name.span().start,
-
 					Each.type_name.span().end,
 				)
 			})

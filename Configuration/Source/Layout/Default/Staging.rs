@@ -14,4 +14,4 @@
 /// A sibling of `Target`, so the final rename stays on one filesystem and is
 /// therefore atomic. A killed build leaves this directory half-written and the
 /// previous tree untouched.
-pub const Const:&str = "../Rest/Target/Microsoft/VSCode.staging";
+pub const Const: &str = "../Rest/Target/Microsoft/VSCode.staging";

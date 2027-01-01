@@ -17,14 +17,14 @@
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program with the caller's declared fact kinds.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
-
-	let mut Names = Names_Collector::ServicesNames_Collector { Names:BBTreeSet::new() };
+	let mut Names =
+		Names_Collector::ServicesNames_Collector { Names: BBTreeSet::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Names);
 
@@ -34,45 +34,43 @@ pub fn Fn<'a>(
 			.filter(|Hit| Hit.ID == "Services")
 			.map(|Hit| {
 				Store::Contract::Service::Type {
-					Dependents:0,
+					Dependents: 0,
 
-					Derivation:String::from("oxc:createDecorator"),
+					Derivation: String::from("oxc:createDecorator"),
 
-					ID:Hit.Key,
+					ID: Hit.Key,
 
-					Line:Some(Hit.Line),
+					Line: Some(Hit.Line),
 
-					Module:String::new(),
+					Module: String::new(),
 
-					Resolution:Store::Contract::Service::Resolution {
-						Evidence:String::from("createDecorator('...')"),
+					Resolution: Store::Contract::Service::Resolution {
+						Evidence: String::from("createDecorator('...')"),
 
-						Key:String::from("ID"),
+						Key: String::from("ID"),
 
-						Mechanism:String::from("createDecorator"),
+						Mechanism: String::from("createDecorator"),
 
-						Module:String::from(
+						Module: String::from(
 							"vs/platform/instantiation/common/instantiation.ts",
 						),
 					},
 
-					Side:String::new(),
+					Side: String::new(),
 
-					SourceSHA256:None,
+					SourceSHA256: None,
 
-					Symbol:Hit.Symbol,
+					Symbol: Hit.Symbol,
 
-					Type:Hit.Interface,
+					Type: Hit.Interface,
 				}
 			})
 			.collect(),
-
 		Names.Names,
 	)
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Names_Collector;

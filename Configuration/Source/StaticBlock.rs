@@ -4,11 +4,12 @@
 //!
 //! - `Marker::Const: &str`: the comment `/* __LAND_STATIC_BLOCK_SELF_REF__ */`
 //!   prepended to a rewritten module.
-//! - `Outcome::StaticBlockOutcomeEnum`: what one rewrite did - `Rewritten(<Text>)`,
-//!   `AlreadyPresent` or `Absent`.
-//! - `Fn::Fn(<Text>) -> Result<Outcome::StaticBlockOutcomeEnum, Vec<String>>`: parses `<Text>`
-//!   with OXC, resolves each identifier inside a class's static block to the
-//!   class's own symbol, and replaces a reference to the class with `this`.
+//! - `Outcome::StaticBlockOutcomeEnum`: what one rewrite did -
+//!   `Rewritten(<Text>)`, `AlreadyPresent` or `Absent`.
+//! - `Fn::Fn(<Text>) -> Result<Outcome::StaticBlockOutcomeEnum, Vec<String>>`:
+//!   parses `<Text>` with OXC, resolves each identifier inside a class's static
+//!   block to the class's own symbol, and replaces a reference to the class
+//!   with `this`.
 //! - `MUST NOT` rewrite a reference inside a nested non-arrow function: there
 //!   `this` is that function's receiver (mechanism: `Refs::ImplVisit` does not
 //!   descend).
@@ -29,11 +30,12 @@
 //!   `this`.
 //!
 //! Cohesive mechanism: `Marker`, `Outcome` and `Fn` are one rewrite - the
-//! marker is the idempotence evidence `Fn::Fn` tests, and `Outcome::StaticBlockOutcomeEnum` is
-//! its result.
+//! marker is the idempotence evidence `Fn::Fn` tests, and
+//! `Outcome::StaticBlockOutcomeEnum` is its result.
 //!
-//! Implementation detail: `Refs::StaticBlockRefs` collects the reference spans, and
-//! `Shadowed::Fn` is a lexical shadowing check that `Fn::Fn` does not consult.
+//! Implementation detail: `Refs::StaticBlockRefs` collects the reference spans,
+//! and `Shadowed::Fn` is a lexical shadowing check that `Fn::Fn` does not
+//! consult.
 
 /// The marker the rewritten module carries at its head.
 pub mod Marker;

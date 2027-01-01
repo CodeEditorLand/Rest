@@ -10,8 +10,8 @@
 //!   `Stage::Transform`, `Stage::Generate`, `Stage::Bundle`, `Stage::NLS`,
 //!   `Stage::Worker`), plus `ModuleFormat`.
 //! - `MUST` keep one shape per question and one spelling of a module format:
-//!   `ModuleFormat::ConfigurationModuleFormat` is the only module-format type the compiler accepts
-//!   (mechanism: type).
+//!   `ModuleFormat::ConfigurationModuleFormat` is the only module-format type
+//!   the compiler accepts (mechanism: type).
 //! - `MUST` keep a shape's defaults in the `Default` impl beside the struct
 //!   that owns the field, and derive stage options from the compiler's options
 //!   (`Parse::Fn`, `Transform::Fn`, `Generate::Fn`).

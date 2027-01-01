@@ -1,16 +1,15 @@
 //! # Realize::Compose: the additive operations, applied in one sequence over one text
 
 /// The additive operations, applied in one sequence over one text.
-pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
-
-	let mut Current:std::borrow::Cow<'_, str> =
+pub(super) fn Fn(Module: &str, Text: &str, Context: &Context) -> Outcome {
+	let mut Current: std::borrow::Cow<'_, str> =
 		std::borrow::Cow::Borrowed(Text);
 
 	let mut Applied = false;
 
 	let mut Satisfied = false;
 
-	let mut Refused:Vec<String> = Vec::new();
+	let mut Refused: Vec<String> = Vec::new();
 
 	match Configure::Selected::Fn(Context.Configure, Module, &Current) {
 		Ok(Some(Each)) => {
@@ -52,21 +51,14 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Module.ends_with("iconsStyleSheet.js")
-
 		|| Module.ends_with("fileIconThemeData.js")
-
 	{
 		State(
 			Rewrite::Resource::Icon::Fn(&Current, Module),
-
 			Some("the stylesheet join expression was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
@@ -74,34 +66,26 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if Module.ends_with("workbench/contrib/output/browser/outputServices.js") {
 		State(
 			Rewrite::Resource::OutputFolder::Fn(&Current),
-
 			Some("the output folder promise shape was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
 
 	if Module.ends_with("code/browser/workbench/workbench.js") {
 		match Rewrite::Resource::SecretStorage::Fn(&Current, Module) {
-			Ok(Outcome) => State(
-				Outcome,
-
-				None,
-
-				&mut Current,
-
-				&mut Applied,
-
-				&mut Satisfied,
-
-				&mut Refused,
-			),
+			Ok(Outcome) => {
+				State(
+					Outcome,
+					None,
+					&mut Current,
+					&mut Applied,
+					&mut Satisfied,
+					&mut Refused,
+				)
+			},
 
 			Err(Errors) => Refused.push(Errors.join("; ")),
 		}
@@ -112,24 +96,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	) {
 		State(
 			Rewrite::Resource::TextAreaFocus::Fn(&Current),
-
 			Some("the textarea isFocused method was not found"),
-
 			&mut Current,
-
 			&mut Applied,
-
 			&mut Satisfied,
-
 			&mut Refused,
 		);
 	}
 
 	if let Some(Effect) = Rewrite::Shapes::Program::Apply::Apply::Fn(
 		Module,
-
 		&Current,
-
 		Context.Drag,
 	) {
 		match Effect {
@@ -155,11 +132,8 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	if let Some(Effect) = Rewrite::Shapes::Payload::Apply::Apply::Fn(
 		Module,
-
 		&Current,
-
 		Context.Skip,
-
 		Context.SkipUI,
 	) {
 		match Effect {
@@ -186,7 +160,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	if !Context.Skip {
 		if let Some(Effect) =
 			Rewrite::Shapes::Webview::Apply::Apply::Fn(Module, &Current)
-
 		{
 			match Effect {
 				Rewrite::Shapes::Webview::Contract::Effect::ContractEffectEnumType::Rewritten(
@@ -217,7 +190,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		if let Some(Effect) =
 			Rewrite::Shapes::Terminal::Apply::Fn(Module, &Current)
-
 		{
 			match Effect {
 				Rewrite::Shapes::Terminal::Effect::TerminalEffectEnum::Rewritten(Each) => {
@@ -262,10 +234,8 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 		match Strip::CSSInline::Fn(
 			&Current,
-
 			Module,
-
-			&(|Source:&str| -> Option<String> {
+			&(|Source: &str| -> Option<String> {
 				Hosted::Scan::File::Text(&BaseDir.join(Source))
 					.ok()
 					.map(|Text| Text.to_string())
@@ -311,12 +281,13 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	match Replace::Literal::Fn::Fn(
 		&Current,
-
 		&Replace::Package::NodeModules::Fn(),
-
 		Some(Replace::Package::NodeModulesMarker::Const),
 	) {
-		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed { Text: Each, .. } => {
+		Replace::Literal::Outcome::LiteralOutcomeEnum::Changed {
+			Text: Each,
+			..
+		} => {
 			Current = std::borrow::Cow::Owned(Each);
 
 			Applied = true;
@@ -331,13 +302,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 
 	if Current.contains("static {") {
 		match StaticBlock::Fn::Fn(&Current) {
-			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(Each)) => {
+			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::Rewritten(
+				Each,
+			)) => {
 				Current = std::borrow::Cow::Owned(Each);
 
 				Applied = true;
 			},
 
-			Ok(StaticBlock::Outcome::StaticBlockOutcomeEnum::AlreadyPresent) => {
+			Ok(
+				StaticBlock::Outcome::StaticBlockOutcomeEnum::AlreadyPresent,
+			) => {
 				Satisfied = true;
 			},
 
@@ -350,25 +325,17 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 	}
 
 	if Current.contains("WorkerMain")
-
 		|| Current.contains("workerMain")
-
 		|| Current.contains("Iframe.html")
-
 	{
 		match Rewrite::Resource::Worker::Fn(&Current, Module) {
 			Ok(Outcome) => {
 				State(
 					Outcome,
-
 					None,
-
 					&mut Current,
-
 					&mut Applied,
-
 					&mut Satisfied,
-
 					&mut Refused,
 				);
 			},
@@ -401,7 +368,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
 }
 
 use crate::{Configure, Define, Expose, Replace, Rewrite, StaticBlock, Strip};
-
 use super::{
 	Context::RealizeContextRow as Context,
 	Outcome::RealizeOutcomeEnum as Outcome,

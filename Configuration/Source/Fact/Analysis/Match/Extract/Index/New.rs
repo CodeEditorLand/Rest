@@ -12,10 +12,9 @@
 //! - Line breaks are `\n` only; a lone `\r` is not a line start.
 
 impl ExtractIndexRow {
-
 	/// Build the line index for `Text`.
-	pub fn New(Text:&str) -> Self {
-		let mut Starts:Vec<u32> = Vec::with_capacity(Text.len() / 32 + 1);
+	pub fn New(Text: &str) -> Self {
+		let mut Starts: Vec<u32> = Vec::with_capacity(Text.len() / 32 + 1);
 
 		Starts.push(0);
 

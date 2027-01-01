@@ -2,14 +2,13 @@
 /// and three registration contracts refuse.
 #[test]
 pub fn Fn() {
-
-	let First:Vec<Substitute::Type::Materialization::TypeMaterialization> =
+	let First: Vec<Substitute::Type::Materialization::TypeMaterialization> =
 		Substitute::Contract::Registry::Registry::Fn()
 			.iter()
 			.map(Substitute::Materialize::Fn)
 			.collect();
 
-	let Second:Vec<Substitute::Type::Materialization::TypeMaterialization> =
+	let Second: Vec<Substitute::Type::Materialization::TypeMaterialization> =
 		Substitute::Contract::Registry::Registry::Fn()
 			.iter()
 			.map(Substitute::Materialize::Fn)

@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The default path fragments the walk skips.
-pub const Const:&str = "node_modules";
+pub const Const: &str = "node_modules";

@@ -15,16 +15,15 @@
 /// One upstream constant reflected with its declaring family and origin.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ConstantsRowRow {
-
 	/// The constant name (e.g. `FOLDER_SETTINGS_PATH`).
-	pub Name:String,
+	pub Name: String,
 
 	/// The resolved string value.
-	pub Value:String,
+	pub Value: String,
 
 	/// The declaring file's root-relative path.
-	pub Family:String,
+	pub Family: String,
 
 	/// The upstream origin: `<Relative>:<line>`.
-	pub Origin:String,
+	pub Origin: String,
 }

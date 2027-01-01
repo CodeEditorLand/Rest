@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - A bare `namespace` inside `declare module 'vscode'` is an ambient export:
-//!   it counts as a namespace and its exported members contribute typed
-//!   surface member rows, just like an `export namespace`.
+//!   it counts as a namespace and its exported members contribute typed surface
+//!   member rows, just like an `export namespace`.
 //! - Only exported namespace members add member counts and surface rows;
 //!   non-exported members are skipped.
 //! - Each surface member row records the declared member kind (`function`,
@@ -22,7 +22,6 @@
 
 #[test]
 pub fn Fn() {
-
 	let Text = r#"
 declare module 'vscode' {
 	export namespace workspace {
@@ -63,7 +62,6 @@ declare module 'vscode' {
 
 	let Dts = LibraryRest::Schema::Inventory::Parse::Fn(
 		Text,
-
 		std::path::Path::new("vscode-fixture.d.ts"),
 	)
 	.expect("valid ambient vscode module parses");
@@ -74,34 +72,53 @@ declare module 'vscode' {
 
 	assert_eq!(Dts.Members, 7);
 
-	let Member = |Namespace:&str, Name:&str, Kind:&str, Documentation:&str| {
-		LibraryRest::Schema::Inventory::Dts::SurfaceMember {
-			Namespace:String::from(Namespace),
+	let Member =
+		|Namespace: &str, Name: &str, Kind: &str, Documentation: &str| {
+			LibraryRest::Schema::Inventory::Dts::SurfaceMember {
+				Namespace: String::from(Namespace),
 
-			Name:String::from(Name),
+				Name: String::from(Name),
 
-			Kind:String::from(Kind),
+				Kind: String::from(Kind),
 
-			Documentation:String::from(Documentation),
-		}
-	};
+				Documentation: String::from(Documentation),
+			}
+		};
 
 	assert_eq!(
 		Dts.Surface,
-
 		vec![
-			Member("workspace", "openTextDocument", "function", "/** Opens a document. */"),
-
-			Member("workspace", "onDidChangeTextDocument", "event", "/** Fires when documents change. */"),
-
-			Member("workspace", "name", "property", "/** The workspace name. */"),
-
-			Member("workspace", "activeEditor", "variable", "/** The active editor. */"),
-
-			Member("comments", "createCommentController", "function", "/** Creates a comment controller. */"),
-
+			Member(
+				"workspace",
+				"openTextDocument",
+				"function",
+				"/** Opens a document. */"
+			),
+			Member(
+				"workspace",
+				"onDidChangeTextDocument",
+				"event",
+				"/** Fires when documents change. */"
+			),
+			Member(
+				"workspace",
+				"name",
+				"property",
+				"/** The workspace name. */"
+			),
+			Member(
+				"workspace",
+				"activeEditor",
+				"variable",
+				"/** The active editor. */"
+			),
+			Member(
+				"comments",
+				"createCommentController",
+				"function",
+				"/** Creates a comment controller. */"
+			),
 			Member("window", "showInformationMessage", "function", ""),
-
 			Member("nested", "inner", "namespace", ""),
 		]
 	);

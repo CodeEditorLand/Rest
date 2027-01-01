@@ -1,8 +1,7 @@
 //! # Reach::Support::Collector::ImplVisit: collect import specifiers
 
 impl<'a> Visit<'a> for Collector {
-
-	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
 		match It.source.value.as_str() {
 			Some(Each) => {
 				self.Out.push(Each.to_string());
@@ -14,7 +13,7 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_import_declaration(self, It);
 	}
 
-	fn visit_export_all_declaration(&mut self, It:&ExportAllDeclaration<'a>) {
+	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
 		match It.source.value.as_str() {
 			Some(Each) => {
 				self.Out.push(Each.to_string());
@@ -26,7 +25,10 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_export_all_declaration(self, It);
 	}
 
-	fn visit_export_from_declaration(&mut self, It:&ExportFromDeclaration<'a>) {
+	fn visit_export_from_declaration(
+		&mut self,
+		It: &ExportFromDeclaration<'a>,
+	) {
 		match It.source.value.as_str() {
 			Some(Each) => {
 				self.Out.push(Each.to_string());
@@ -38,7 +40,7 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_export_from_declaration(self, It);
 	}
 
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		match match &It.callee {
 			Expression::Identifier(Each) => Some(Each.name.as_str()),
 
@@ -69,7 +71,7 @@ impl<'a> Visit<'a> for Collector {
 		walk::walk_call_expression(self, It);
 	}
 
-	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
+	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
 		match &It.source {
 			Expression::StringLiteral(Each) => {
 				match Each.value.as_str() {

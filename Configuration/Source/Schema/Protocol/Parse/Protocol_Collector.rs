@@ -2,12 +2,11 @@
 
 /// Collects shape interfaces and `MainContext` entries.
 pub(crate) struct ParseProtocol_Collector<'a> {
+	pub(crate) Text: &'a str,
 
-	pub(crate) Text:&'a str,
+	pub(crate) Shapes: BBTreeMap<String, Shape>,
 
-	pub(crate) Shapes:BBTreeMap<String, Shape>,
-
-	pub(crate) Entries:Vec<(String, String, String)>,
+	pub(crate) Entries: Vec<(String, String, String)>,
 }
 
 #[path = "Protocol_Collector/ImplVisit.rs"]
@@ -17,7 +16,6 @@ pub mod ImplVisit;
 pub mod Main_Context;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -49,7 +47,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::Shape::ShapeShapeRow as Shape;

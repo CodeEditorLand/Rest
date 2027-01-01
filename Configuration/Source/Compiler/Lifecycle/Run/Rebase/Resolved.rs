@@ -13,9 +13,8 @@
 
 /// Resolve a relative specifier against a directory, refusing to climb above
 /// the workspace root.
-pub(super) fn Fn(Directory:&str, Specifier:&str) -> Option<String> {
-
-	let mut Parts:Vec<&str> = Directory
+pub(super) fn Fn(Directory: &str, Specifier: &str) -> Option<String> {
+	let mut Parts: Vec<&str> = Directory
 		.split('/')
 		.filter(|Each| !Each.is_empty() && *Each != ".")
 		.collect();

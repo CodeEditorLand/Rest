@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Declares the leaves: `Fn` (projects `Common::Domain::RouteShell::Table::Const`
-//!   into `Common::RouteShell::Row::Row`) and `Write` (publishes the rows into
+//! - Declares the leaves: `Fn` (projects
+//!   `Common::Domain::RouteShell::Table::Const` into
+//!   `Common::RouteShell::Row::Row`) and `Write` (publishes the rows into
 //!   `Target/Knowledge.redb`).
-//! - `Fn() -> Result<Vec<Row>, String>`: projects every canonical shell row with
-//!   `Variant`, `Page`, `RouteID`, `Routes`, `Boot`, `PackName`, `Desktop` (the
-//!   embedder derived from the route's `Shape.Shell`: `desktop` for
+//! - `Fn() -> Result<Vec<Row>, String>`: projects every canonical shell row
+//!   with `Variant`, `Page`, `RouteID`, `Routes`, `Boot`, `PackName`, `Desktop`
+//!   (the embedder derived from the route's `Shape.Shell`: `desktop` for
 //!   `Electron`/`Tauri`, else `browser`) and `Origin`
 //!   (`Common::Domain::RouteShell::Table::Const#<Variant>`).
 //! - `MUST` project from the one canonical Common owner; no first-party
-//!   TypeScript is parsed or mirrored (mechanism: the Common tables are the only
-//!   input).
+//!   TypeScript is parsed or mirrored (mechanism: the Common tables are the
+//!   only input).
 //! - `MUST` keep declaration order (mechanism: iterate `Table::Const`).
 //!
 //! ## Limits

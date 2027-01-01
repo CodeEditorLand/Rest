@@ -2,7 +2,6 @@
 /// cursor and a corrupted receipt file.
 #[test]
 pub fn Fn() {
-
 	let Root = Editor();
 
 	let Binary = env!("CARGO_BIN_EXE_Rest");
@@ -18,19 +17,12 @@ pub fn Fn() {
 		let Output = std::process::Command::new(Binary)
 			.args([
 				"History",
-
 				"src/vs/code/electron-main/app.ts",
-
 				"--Out",
-
 				Out.to_str().expect("the out path is utf-8"),
-
 				"--Cursor",
-
 				Cursor.to_str().expect("the cursor path is utf-8"),
-
 				"--GitRoot",
-
 				Root.to_str().expect("the git root is utf-8"),
 			])
 			.args(Extra)
@@ -44,9 +36,7 @@ pub fn Fn() {
 
 	assert!(
 		First.status.success(),
-
 		"the first run succeeds: {}",
-
 		String::from_utf8_lossy(&First.stderr)
 	);
 
@@ -68,9 +58,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Object.len(),
-
 		3,
-
 		"the cursor carries exactly Blob, Date and Rev"
 	);
 
@@ -80,7 +68,6 @@ pub fn Fn() {
 				.get(Key)
 				.and_then(serde_json::Value::as_str)
 				.is_some_and(|Value| !Value.is_empty()),
-
 			"the cursor carries a non-empty {Key}"
 		);
 	}
@@ -90,9 +77,7 @@ pub fn Fn() {
 
 		assert!(
 			String::from_utf8_lossy(&Output.stderr).contains(Needle),
-
 			"the refusal names {Needle}: {}",
-
 			String::from_utf8_lossy(&Output.stderr)
 		);
 	};
@@ -114,7 +99,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Cursor,
-
 		r#"{"Blob":"b","Date":"d","Rev":"0000000000000000000000000000000000000000"}"#,
 	)
 	.expect("an unknown-revision cursor is written");
@@ -126,9 +110,7 @@ pub fn Fn() {
 			.expect("the receipt file is read")
 			.lines()
 			.count(),
-
 		Lines,
-
 		"a refused cursor appends no receipt line"
 	);
 
@@ -149,10 +131,8 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Out,
-
 		format!(
 			"{}\n",
-
 			serde_json::to_string(&Receipt_Value)
 				.expect("the mutated receipt serializes")
 		),

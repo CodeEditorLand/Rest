@@ -18,8 +18,7 @@
 /// the full `node_modules`), and map `Static/extensions.manifest.json` to the
 /// root `extensions.manifest.json` (the builtin scanner fetches
 /// `vs/../../extensions.manifest.json`).
-pub(super) fn Fn(Relative:&str) -> String {
-
+pub(super) fn Fn(Relative: &str) -> String {
 	let mut Text = match Relative.strip_prefix("Static/Application/out/") {
 		Some(Rest) => format!("Static/Application/{Rest}"),
 

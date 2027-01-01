@@ -3,13 +3,12 @@
 /// Walks one namespace's exported declarations for variables and
 /// functions.
 pub(crate) fn Fn(
-	Body:&TSNamespaceDeclarationBody<'_>,
+	Body: &TSNamespaceDeclarationBody<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Types,
+	Out: &mut Types,
 ) {
-
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = Body else {
 		return;
 	};
@@ -49,7 +48,6 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{

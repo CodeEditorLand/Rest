@@ -24,25 +24,24 @@
 //! records what ran, on which revision, with every output digest.
 
 /// The receipt for one Rest model run.
-pub fn Fn(Revision:&str, Output:&str) -> Store::Workflow::Receipt::Type {
-
+pub fn Fn(Revision: &str, Output: &str) -> Store::Workflow::Receipt::Type {
 	let Digest = Projective::File::Digest_Of::Fn(Output);
 
-	let Short:String = Digest.chars().take(12).collect();
+	let Short: String = Digest.chars().take(12).collect();
 
 	Store::Workflow::Receipt::Type {
-		Element:String::from("Rest"),
+		Element: String::from("Rest"),
 
-		Gate:String::from("Rest/Test/Model"),
+		Gate: String::from("Rest/Test/Model"),
 
-		ID:format!("{Revision}:{Short}"),
+		ID: format!("{Revision}:{Short}"),
 
-		Output:Digest,
+		Output: Digest,
 
-		Revision:Revision.to_string(),
+		Revision: Revision.to_string(),
 
-		Rule:String::from("rest:model:emit"),
+		Rule: String::from("rest:model:emit"),
 
-		Verdict:String::from("projected"),
+		Verdict: String::from("projected"),
 	}
 }

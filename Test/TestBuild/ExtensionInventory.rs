@@ -7,15 +7,12 @@ use LibraryRest::Test::Build::Extension;
 
 #[test]
 pub fn Fn() {
-
 	let Upstream = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor");
 
 	assert!(
 		Upstream.join("extensions").is_dir(),
-
 		"pinned upstream Editor missing at {}",
-
 		Upstream.display()
 	);
 
@@ -65,7 +62,6 @@ pub fn Fn() {
 				.and_then(|Each| Each.to_str())
 				.unwrap_or("")
 				.ends_with(".test.ts")
-
 			{
 				continue;
 			}
@@ -132,7 +128,6 @@ pub fn Fn() {
 				.and_then(|Each| Each.to_str())
 				.unwrap_or("")
 				.ends_with(".test.ts")
-
 			{
 				Compiled_Tests += 1;
 			} else {
@@ -153,14 +148,11 @@ pub fn Fn() {
 	// outside it.
 	for Relative in [
 		"extensions/typescript-language-features/src/test/testUtils.ts",
-
 		"extensions/typescript-language-features/src/test/suggestTestHelpers.ts",
-
 		"extensions/typescript-language-features/src/test/index.ts",
 	] {
 		assert!(
 			Upstream.join(Relative).is_file(),
-
 			"missing TypeScript test helper source {Relative}"
 		);
 	}
@@ -172,13 +164,11 @@ pub fn Fn() {
 
 	assert_eq!(
 		Typescript_Root.Source,
-
 		"extensions/typescript-language-features/src/test"
 	);
 
 	assert_eq!(
 		Typescript_Root.Output,
-
 		"extensions/typescript-language-features/out/test"
 	);
 
@@ -220,7 +210,6 @@ pub fn Fn() {
 
 	Collect_All(
 		&Upstream.join("extensions/vscode-api-tests/testWorkspace"),
-
 		&mut Workspace_Files,
 	);
 
@@ -230,7 +219,6 @@ pub fn Fn() {
 
 	Collect_All(
 		&Upstream.join("extensions/vscode-api-tests/testWorkspace2"),
-
 		&mut Workspace2_Files,
 	);
 
@@ -249,16 +237,12 @@ pub fn Fn() {
 
 	for Relative in [
 		"extensions/typescript-language-features/out/test/testUtils.js",
-
 		"extensions/typescript-language-features/out/test/suggestTestHelpers.js",
-
 		"extensions/typescript-language-features/out/test/index.js",
-
 		"extensions/typescript-language-features/out/test/unit/index.js",
 	] {
 		assert!(
 			Target.join(Relative).is_file(),
-
 			"missing staged TypeScript test helper {Relative}"
 		);
 	}
@@ -276,7 +260,6 @@ pub fn Fn() {
 				.and_then(|Each| Each.to_str())
 				.unwrap_or("")
 				.ends_with(".test.js")
-
 			{
 				continue;
 			}
@@ -288,17 +271,13 @@ pub fn Fn() {
 
 			assert!(
 				!Extension::Has_Esm_Syntax(&Text),
-
 				"staged extension test {} still contains static ESM syntax",
-
 				File.display()
 			);
 
 			assert!(
 				Extension::Has_Strict_Directive(&Text),
-
 				"staged extension test {} does not begin with a use strict directive",
-
 				File.display()
 			);
 		}
@@ -321,7 +300,6 @@ pub fn Fn() {
 				.and_then(|Each| Each.to_str())
 				.unwrap_or("")
 				.ends_with(".test.js")
-
 			{
 				continue;
 			}
@@ -331,17 +309,13 @@ pub fn Fn() {
 
 			assert!(
 				!Extension::Has_Esm_Syntax(&Text),
-
 				"staged extension helper {} still contains static ESM syntax",
-
 				File.display()
 			);
 
 			assert!(
 				Extension::Has_Strict_Directive(&Text),
-
 				"staged extension helper {} does not begin with a use strict directive",
-
 				File.display()
 			);
 
@@ -351,9 +325,7 @@ pub fn Fn() {
 				.unwrap_or_default();
 
 			if Relative.starts_with("_virtual/")
-
 				|| Relative.contains("/_virtual/")
-
 			{
 				continue;
 			}
@@ -364,14 +336,12 @@ pub fn Fn() {
 
 	assert!(
 		Staged_Helpers > 0,
-
 		"every compiled extension helper is staged (generated runtime helpers are extra)"
 	);
 }
 
 /// Collect non-declaration `.ts` files below `Root`, skipping `node_modules`.
 fn Collect_Ts(Root: &Path, Files: &mut Vec<PathBuf>) {
-
 	if !Root.is_dir() {
 		return;
 	}
@@ -381,9 +351,7 @@ fn Collect_Ts(Root: &Path, Files: &mut Vec<PathBuf>) {
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
-
 				== Some("node_modules")
-
 			{
 				continue;
 			}
@@ -391,16 +359,11 @@ fn Collect_Ts(Root: &Path, Files: &mut Vec<PathBuf>) {
 			Collect_Ts(&Path, Files);
 		} else if let Some(Name) =
 			Path.file_name().and_then(|Each| Each.to_str())
-
 		{
 			if Name.ends_with(".ts")
-
 				&& !Name.ends_with(".d.ts")
-
 				&& !Name.ends_with(".d.mts")
-
 				&& !Name.ends_with(".d.cts")
-
 			{
 				Files.push(Path);
 			}
@@ -410,7 +373,6 @@ fn Collect_Ts(Root: &Path, Files: &mut Vec<PathBuf>) {
 
 /// Collect every `.js` file below `Root`, skipping `node_modules`.
 fn Collect_Js(Root: &Path, Files: &mut Vec<PathBuf>) {
-
 	if !Root.is_dir() {
 		return;
 	}
@@ -420,16 +382,13 @@ fn Collect_Js(Root: &Path, Files: &mut Vec<PathBuf>) {
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
-
 				== Some("node_modules")
-
 			{
 				continue;
 			}
 
 			Collect_Js(&Path, Files);
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
-
 		{
 			Files.push(Path);
 		}
@@ -438,7 +397,6 @@ fn Collect_Js(Root: &Path, Files: &mut Vec<PathBuf>) {
 
 /// Collect every file below `Root`.
 fn Collect_All(Root: &Path, Files: &mut Vec<PathBuf>) {
-
 	if !Root.is_dir() {
 		return;
 	}
@@ -456,7 +414,6 @@ fn Collect_All(Root: &Path, Files: &mut Vec<PathBuf>) {
 
 /// Count static `name(` / `name.only|skip|todo(` definitions at line starts.
 fn Count_Definitions(Text: &str, Names: &[&str]) -> usize {
-
 	let mut Count = 0usize;
 
 	for Line in Text.lines() {
@@ -464,13 +421,9 @@ fn Count_Definitions(Text: &str, Names: &[&str]) -> usize {
 
 		for Name in Names {
 			if Line.starts_with(&format!("{Name}("))
-
 				|| Line.starts_with(&format!("{Name}.only("))
-
 				|| Line.starts_with(&format!("{Name}.skip("))
-
 				|| Line.starts_with(&format!("{Name}.todo("))
-
 			{
 				Count += 1;
 			}

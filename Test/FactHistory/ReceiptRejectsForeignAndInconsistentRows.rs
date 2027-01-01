@@ -2,7 +2,6 @@
 /// inconsistent rows.
 #[test]
 pub fn Fn() {
-
 	let IDs = vec!["command|c".to_string(), "service|s".to_string()];
 
 	let Digest = Projective::File::Digest_Of::Fn(&IDs.join("\n"));
@@ -44,7 +43,6 @@ pub fn Fn() {
 
 	assert!(
 		serde_json::from_str::<Receipt>(&Foreign).is_err(),
-
 		"an unknown field is refused"
 	);
 

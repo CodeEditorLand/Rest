@@ -16,10 +16,9 @@
 //! - Does not sort entries before hashing; insertion order affects `Hash`.
 
 impl NLSBundleRow {
-
 	/// Seal the digest of the current entries.
 	pub fn Compute(&mut self) {
-		let mut Material:Vec<u8> = Vec::new();
+		let mut Material: Vec<u8> = Vec::new();
 
 		for Each in &self.Entries {
 			Material.extend_from_slice(&(Each.Key.len() as u64).to_be_bytes());

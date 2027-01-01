@@ -1,16 +1,14 @@
 /// A same-name export is re-exported bare and the default is forwarded.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Substitute::Materialize::Fn(&Shared()),
-
 		Substitute::Type::Materialization::TypeMaterialization::Ok {
-			Specifier:"../../../../platform/ipc/electron-browser/\
+			Specifier: "../../../../platform/ipc/electron-browser/\
 			           CELSharedProcessService.js"
 				.to_string(),
 
-			Source:concat!(
+			Source: concat!(
 				"export { SharedProcessService } from \
 				 \"../../../../platform/ipc/electron-browser/\
 				 CELSharedProcessService.js\";\n",

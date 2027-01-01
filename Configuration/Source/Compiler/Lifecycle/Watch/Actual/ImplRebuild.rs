@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Rebuild::WatchRebuild::Fn(&self, <Options>) -> Result<(), Failure::RunFailure>`: calls
-//!   `Run::Attempt` with `Parallel: false` and a no-op reporter.
+//! - `Rebuild::WatchRebuild::Fn(&self, <Options>) -> Result<(),
+//!   Failure::RunFailure>`: calls `Run::Attempt` with `Parallel: false` and a
+//!   no-op reporter.
 //! - Refuses a swallowed compile error: per-file diagnostics come back in
 //!   `Failure::RunFailure::Diagnostic` (mechanism: `Result`).
 //!
@@ -13,11 +14,10 @@
 //!   are reported.
 
 impl Rebuild::WatchRebuild for WatchActual {
-
 	async fn Fn(
 		&self,
 
-		Options:Configuration::Request::Compile::RequestCompileRow,
+		Options: Configuration::Request::Compile::RequestCompileRow,
 	) -> Result<(), Failure::RunFailure> {
 		// The per-file diagnostics come back in the failure, so the loop is
 		// the one place that decides how they are reported.
@@ -29,5 +29,4 @@ use crate::{
 	Compiler::Lifecycle::Run::{self, Failure},
 	Configuration,
 };
-
 use super::{super::Rebuild, WatchActual};

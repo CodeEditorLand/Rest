@@ -10,7 +10,6 @@
 //! - A non-boolean value yields `None`.
 
 /// One boolean option.
-pub(super) fn Fn(Options:&serde_json::Value, Key:&str) -> Option<bool> {
-
+pub(super) fn Fn(Options: &serde_json::Value, Key: &str) -> Option<bool> {
 	R!(Options |> Key(Key) |> Flagged)
 }

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entry: Entry::PathEntryRow)`: selects entries whose whole last component
-//!   ends with `Pattern`, awaits one `Build::Fn` future per entry through
-//!   `join_all`, and passes successful results to `Summary::Fn`.
+//! - `Fn(Entry: Entry::PathEntryRow)`: selects entries whose whole last
+//!   component ends with `Pattern`, awaits one `Build::Fn` future per entry
+//!   through `join_all`, and passes successful results to `Summary::Fn`.
 //! - Refuses an entry that matches only by a non-suffix comparison: the test is
 //!   `Last.ends_with(Pattern)` on the whole last component.
 //! - Refuses a silent build failure: a failure is printed to standard error and
@@ -19,8 +19,7 @@
 //!   form.
 
 /// Build every entry whose last component matches the pattern, in order.
-pub async fn Fn(Entry:Entry::PathEntryRow) {
-
+pub async fn Fn(Entry: Entry::PathEntryRow) {
 	let Separator = Entry.Separator.to_string();
 
 	let Pattern = Entry.Pattern;
@@ -55,7 +54,6 @@ pub async fn Fn(Entry:Entry::PathEntryRow) {
 									true => {
 										Err(format!(
 											"Nothing built for {}",
-
 											Each
 										))
 									},
@@ -67,7 +65,6 @@ pub async fn Fn(Entry:Entry::PathEntryRow) {
 							Err(Cause) => {
 								Err(format!(
 									"Error generating summary for {}: {}",
-
 									Each, Cause
 								))
 							},

@@ -54,10 +54,8 @@ const SYMBOL_FILES: usize = 3;
 const RECORDS: usize = FILES + FILES + SYMBOL_FILES + 1;
 
 fn Populate(Scratch: &Scratch) {
-
 	Scratch.Write(
 		"vs/base/common/a.ts",
-
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
@@ -66,7 +64,6 @@ fn Populate(Scratch: &Scratch) {
 
 	Scratch.Write(
 		"vs/editor/common/b.ts",
-
 		"import { ChannelIDs } from './a';\n\nexport const LOG_CHANNEL = \
 		 ChannelIDs.Log;\n\nexport function use():string {\n\treturn \
 		 LOG_CHANNEL;\n}\n",
@@ -74,20 +71,17 @@ fn Populate(Scratch: &Scratch) {
 
 	Scratch.Write(
 		"vs/platform/common/c.ts",
-
 		"export function plain():number {\n\treturn 1;\n}\n",
 	);
 
 	Scratch.Write(
 		"vs/workbench/common/d.ts",
-
 		"export const enum State {\n\tReady = 'ready',\n\tBusy = 'busy',\n}\n\n\
 		 export const READY_STATE = 'ready';\n",
 	);
 
 	Scratch.Write(
 		"extensions/x/e.ts",
-
 		"export function plain():number {\n\treturn 1;\n}\n",
 	);
 
@@ -95,7 +89,6 @@ fn Populate(Scratch: &Scratch) {
 }
 
 fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
-
 	Hosted::Derivation::Incremental::Stamp {
 		Size: 1,
 
@@ -138,7 +131,6 @@ fn Store_Envelope(
 
 	Payload: Vec<u8>,
 ) -> Store::Cache::FactScan::Record::Envelope {
-
 	Store::Cache::FactScan::Record::Envelope {
 		Schema: Hosted::FactScan::Schema.to_string(),
 
@@ -173,7 +165,6 @@ fn Rest_Envelope(
 
 	Data: Cache::Record::Data,
 ) -> Store::Cache::FactScan::Record::Envelope {
-
 	let Payload = Cache::Record::Codec::Encode(&Data).expect("encode payload");
 
 	Store_Envelope(Key, Version, Relative, Content, Kinds, Enums, Payload)
@@ -194,7 +185,6 @@ fn Write_File_To_Legacy(
 
 	Enums: &str,
 ) {
-
 	let Index_Key = Cache::Key::Index::Fn(Version, Relative);
 
 	let Entry = Cache::Index::Entry {
@@ -210,20 +200,13 @@ fn Write_File_To_Legacy(
 	assert_eq!(
 		Session.Write(&Rest_Envelope(
 			&Index_Key,
-
 			Version,
-
 			Relative,
-
 			Content,
-
 			"",
-
 			"",
-
 			Cache::Record::Data::Index(Entry),
 		)),
-
 		Ok(true)
 	);
 
@@ -237,20 +220,13 @@ fn Write_File_To_Legacy(
 	assert_eq!(
 		Session.Write(&Rest_Envelope(
 			&Contribution_Key,
-
 			Version,
-
 			Relative,
-
 			Content,
-
 			Kinds,
-
 			Enums,
-
 			Cache::Record::Data::Contribution(Part),
 		)),
-
 		Ok(true)
 	);
 
@@ -260,24 +236,17 @@ fn Write_File_To_Legacy(
 		assert_eq!(
 			Session.Write(&Rest_Envelope(
 				&Symbols_Key,
-
 				Version,
-
 				Relative,
-
 				Content,
-
 				"",
-
 				"",
-
 				Cache::Record::Data::Symbols {
 					Enums: Vec::new(),
 
 					Consts: Vec::new(),
 				},
 			)),
-
 			Ok(true)
 		);
 	}
@@ -285,7 +254,6 @@ fn Write_File_To_Legacy(
 
 #[test]
 fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
-
 	let Scratch = Scratch::New("shard-migration");
 
 	Populate(&Scratch);
@@ -329,60 +297,48 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Base
 		),
-
 		3
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Editor
 		),
-
 		3
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Platform
 		),
-
 		2
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Workbench
 		),
-
 		3
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Extensions
 		),
-
 		2
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Other
 		),
-
 		3
 	);
 
@@ -427,7 +383,6 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 	let mut Shard_Counts: Vec<(
 		Store::Cache::FactScan::Shard::FactScanShard,
-
 		usize,
 	)> = Vec::new();
 
@@ -437,14 +392,12 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 		Shard_Counts.push((
 			Shard,
-
 			Store::Cache::FactScan::Count::Fn(&Shard_Config)
 				.expect("count shard"),
 		));
 
 		for Key in
 			Store::Cache::FactScan::Keys::Fn(&Shard_Config).expect("shard keys")
-
 		{
 			let Envelope =
 				Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
@@ -563,7 +516,6 @@ fn Sharded_Cold_Warm_And_Legacy_Adoption_Equivalence() {
 
 #[test]
 fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
-
 	let Scratch = Scratch::New("shard-migration-repair");
 
 	let Config = Scratch.Config(true);
@@ -582,33 +534,21 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 
 		Write_File_To_Legacy(
 			&Session,
-
 			&Version,
-
 			"vs/base/common/a.ts",
-
 			"hash-a",
-
 			true,
-
 			Kinds,
-
 			Enums,
 		);
 
 		Write_File_To_Legacy(
 			&Session,
-
 			&Version,
-
 			"vs/editor/common/b.ts",
-
 			"hash-b",
-
 			false,
-
 			Kinds,
-
 			Enums,
 		);
 
@@ -619,26 +559,18 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 		assert_eq!(
 			Session.Write(&Store_Envelope(
 				&Bad_Key,
-
 				&Version,
-
 				Bad_Relative,
-
 				"hash-bad",
-
 				"",
-
 				"",
-
 				b"corrupt".to_vec(),
 			)),
-
 			Ok(true)
 		);
 
 		assert_eq!(
 			Session.Write_Raw(&Manifest_Key, b"corrupt manifest"),
-
 			Ok(true)
 		);
 
@@ -663,40 +595,32 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Base
 		),
-
 		3
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Editor
 		),
-
 		2
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Platform
 		),
-
 		0
 	);
 
 	assert_eq!(
 		Shard_Count(
 			&Scratch,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Other
 		),
-
 		1
 	);
 
@@ -711,19 +635,15 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 
 	let Paths = Cache::Record::Into_Index_Manifest(
 		Manifest_Record,
-
 		&Manifest_Key,
-
 		&Version,
 	)
 	.expect("valid manifest");
 
 	assert_eq!(
 		Paths,
-
 		vec![
 			String::from("vs/base/common/a.ts"),
-
 			String::from("vs/editor/common/b.ts"),
 		]
 	);
@@ -733,9 +653,7 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 	assert!(
 		Cache::Store::Read::Fn(
 			&Session,
-
 			"vs/base/common/a.ts",
-
 			&Base_Index_Key
 		)
 		.is_some()
@@ -751,7 +669,6 @@ fn Migration_Repairs_Corrupt_Manifest_And_Index_From_Legacy() {
 
 #[test]
 fn Verify_Repairs_Corrupt_Shard_Manifest_And_Index_Then_Scan_Heals() {
-
 	let Scratch = Scratch::New("shard-migration-verify");
 
 	Populate(&Scratch);
@@ -773,19 +690,15 @@ fn Verify_Repairs_Corrupt_Shard_Manifest_And_Index_Then_Scan_Heals() {
 
 		assert_eq!(
 			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
-
 			Ok(true)
 		);
 
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/platform/common/c.ts",
-
 				&Index_Key(&Scratch, "vs/platform/common/c.ts"),
-
 				b"corrupt index",
 			),
-
 			Ok(true)
 		);
 	}
@@ -839,7 +752,6 @@ fn Verify_Repairs_Corrupt_Shard_Manifest_And_Index_Then_Scan_Heals() {
 
 #[test]
 fn Per_Shard_GC_Prune_Budget_And_Reports() {
-
 	let Scratch = Scratch::New("shard-migration-gc");
 
 	Populate(&Scratch);
@@ -860,13 +772,11 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 
 	Scratch.Write(
 		"vs/platform/common/c.ts",
-
 		"export function plain():number {\n\treturn 2;\n}\n",
 	);
 
 	Scratch.Write(
 		"extensions/x/e.ts",
-
 		"export function plain():number {\n\treturn 3;\n}\n",
 	);
 
@@ -887,7 +797,6 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert!(
 		Cache::Store::Report::Fn(
 			&Gc,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Platform
 		)
 		.is_some()
@@ -896,7 +805,6 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert!(
 		Cache::Store::Report::Fn(
 			&Gc,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Extensions
 		)
 		.is_some()
@@ -905,7 +813,6 @@ fn Per_Shard_GC_Prune_Budget_And_Reports() {
 	assert!(
 		Cache::Store::Report::Fn(
 			&Gc,
-
 			Store::Cache::FactScan::Shard::FactScanShard::Base
 		)
 		.is_none()

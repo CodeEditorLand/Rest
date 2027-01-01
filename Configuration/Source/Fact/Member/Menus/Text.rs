@@ -13,8 +13,7 @@
 //! - A string literal with an invalid escape answers its source text.
 
 /// A string literal's value, else the expression's trimmed source text.
-pub fn Fn(Text:&str, Expr:&Expression<'_>) -> String {
-
+pub fn Fn(Text: &str, Expr: &Expression<'_>) -> String {
 	match Expr {
 		Expression::StringLiteral(Lit) => {
 			Lit.value

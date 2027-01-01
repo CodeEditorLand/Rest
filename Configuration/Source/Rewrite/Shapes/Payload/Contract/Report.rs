@@ -3,15 +3,14 @@
 /// What the stylesheet payload pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ContractReportRowType {
-
 	/// The sheets whose bytes were changed.
-	pub Written:Vec<PathBuf>,
+	pub Written: Vec<PathBuf>,
 
 	/// The sheets that already carried their marker.
-	pub Unchanged:usize,
+	pub Unchanged: usize,
 
 	/// The files whose shell rewrite refused, with the reason.
-	pub Refused:Vec<Refusal>,
+	pub Refused: Vec<Refusal>,
 }
 
 use std::{

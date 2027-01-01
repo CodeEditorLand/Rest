@@ -17,17 +17,14 @@
 /// parses only text that mentions `const ` and a quoted string, and merges
 /// every `NAME -> value` pair (a later file wins on the same key).
 pub fn Fn(
-	Sources:&[(&std::path::Path, &str)],
+	Sources: &[(&std::path::Path, &str)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
-
-	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
+	let mut Out: bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for &(Path, Text) in Sources {
 		if !Text.contains("const ")
-
 			|| (!Text.contains("'") && !Text.contains("\""))
-
 		{
 			continue;
 		}
@@ -36,9 +33,7 @@ pub fn Fn(
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
-
 			Text,
-
 			&Path.to_string_lossy(),
 		);
 

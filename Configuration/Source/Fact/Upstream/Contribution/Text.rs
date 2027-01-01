@@ -18,8 +18,7 @@
 //!   `Contribution::Symbols`, not by these small scanners.
 
 /// Skip one string, template literal or comment starting at `Index`.
-pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
-
+pub fn Skip(Text: &str, Index: usize) -> Option<usize> {
 	let Bytes = Text.as_bytes();
 
 	let Byte = *Bytes.get(Index)?;
@@ -94,8 +93,7 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 }
 
 /// The index of the `}` matching the `{` at `Open`.
-pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
-
+pub fn Matching(Text: &str, Open: usize) -> Option<usize> {
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0isize;
@@ -130,18 +128,15 @@ pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
 }
 
 /// The 1-based line of `Index`.
-pub fn Line(Text:&str, Index:usize) -> u64 {
-
+pub fn Line(Text: &str, Index: usize) -> u64 {
 	Text[..Index.min(Text.len())].bytes().filter(|Each| *Each == b'\n').count()
-
 		as u64
 		+ 1
 }
 
 /// Same-file simple `const NAME = '...'` string literals.
-pub fn Consts(Text:&str) -> BBTreeMap<String, String> {
-
-	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+pub fn Consts(Text: &str) -> BBTreeMap<String, String> {
+	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
 		r#"(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::[^=]+)?=\s*['"]([^'"]+)['"]"#,
@@ -158,8 +153,7 @@ pub fn Consts(Text:&str) -> BBTreeMap<String, String> {
 	Out
 }
 
-fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
-
+fn Read_String(Text: &str, At: usize) -> Option<(String, usize)> {
 	let Bytes = Text.as_bytes();
 
 	let Quote = *Bytes.get(At)?;
@@ -187,8 +181,7 @@ fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
 	None
 }
 
-fn Skip_Whitespace(Text:&str, At:usize) -> usize {
-
+fn Skip_Whitespace(Text: &str, At: usize) -> usize {
 	let Bytes = Text.as_bytes();
 
 	let mut Index = At;
@@ -201,12 +194,11 @@ fn Skip_Whitespace(Text:&str, At:usize) -> usize {
 }
 
 /// Read one string literal at `At`, for callers that need the value only.
-pub fn String_At(Text:&str, At:usize) -> Option<(String, usize)> {
-
+pub fn String_At(Text: &str, At: usize) -> Option<(String, usize)> {
 	Read_String(Text, At)
 }
 
 /// Skip whitespace from `At`.
-pub fn Whitespace(Text:&str, At:usize) -> usize { Skip_Whitespace(Text, At) }
+pub fn Whitespace(Text: &str, At: usize) -> usize { Skip_Whitespace(Text, At) }
 
 use bbtree::unsync::BBTreeMap;

@@ -6,9 +6,8 @@
 ///
 /// Returns `Refusal` for a duplicate identity, a missing predecessor, a cycle
 /// or an unordered write conflict.
-pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
-
-	let mut ByID:BBTreeMap<ID, &Pass> = BBTreeMap::new();
+pub fn Fn(Passes: &[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
+	let mut ByID: BBTreeMap<ID, &Pass> = BBTreeMap::new();
 
 	for Each in Passes {
 		match ByID.insert(Each.Identity.clone(), Each) {
@@ -27,23 +26,23 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 				false => {
 					return Err(Refusal::MissingPredecessor {
-						Pass:Each.Identity.clone(),
+						Pass: Each.Identity.clone(),
 
-						Predecessor:Before.clone(),
+						Predecessor: Before.clone(),
 					});
 				},
 			}
 		}
 	}
 
-	let mut Remaining:Set = ByID.keys().cloned().collect();
+	let mut Remaining: Set = ByID.keys().cloned().collect();
 
-	let mut Done:Set = Set::new();
+	let mut Done: Set = Set::new();
 
-	let mut Waves:Vec<Vec<ID>> = Vec::new();
+	let mut Waves: Vec<Vec<ID>> = Vec::new();
 
 	while !Remaining.is_empty() {
-		let Wave:Vec<ID> = Remaining
+		let Wave: Vec<ID> = Remaining
 			.iter()
 			.filter(|Each| {
 				ByID[*Each].After.iter().all(|Item| Done.contains(Item))
@@ -70,10 +69,10 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 	// Transitive predecessors, computed in wave order, so an edge that
 	// already orders a pair is not reported as a conflict.
-	let mut Ancestors:BBTreeMap<ID, Set> = BBTreeMap::new();
+	let mut Ancestors: BBTreeMap<ID, Set> = BBTreeMap::new();
 
 	for Each in Waves.iter().flatten() {
-		let mut All:Set = Set::new();
+		let mut All: Set = Set::new();
 
 		for Parent in &ByID[Each].After {
 			All.insert(Parent.clone());
@@ -84,14 +83,12 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 		Ancestors.insert(Each.clone(), All);
 	}
 
-	let Values:Vec<&Pass> = ByID.values().copied().collect();
+	let Values: Vec<&Pass> = ByID.values().copied().collect();
 
 	for (Index, Left) in Values.iter().enumerate() {
 		for Right in &Values[Index + 1..] {
 			match Ancestors[&Left.Identity].contains(&Right.Identity)
-
 				|| Ancestors[&Right.Identity].contains(&Left.Identity)
-
 			{
 				true => {
 					continue;
@@ -107,11 +104,11 @@ pub fn Fn(Passes:&[Pass]) -> Result<Vec<Vec<ID>>, Refusal> {
 
 				false => {
 					return Err(Refusal::UnorderedConflict {
-						Left:Left.Identity.clone(),
+						Left: Left.Identity.clone(),
 
 						Resources,
 
-						Right:Right.Identity.clone(),
+						Right: Right.Identity.clone(),
 					});
 				},
 			}

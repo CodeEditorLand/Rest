@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Mac_Titlebar_Offset
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	include_str!("../../../Style/MacTitlebarOffset.css");
 
 use std::{

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and `JSX` (from
-//!   `Compiler::RequestCompilerRow::JSX`) from the compiler options and sets `Decorators`
-//!   and `TypeScript` true.
+//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and `JSX`
+//!   (from `Compiler::RequestCompilerRow::JSX`) from the compiler options and
+//!   sets `Decorators` and `TypeScript` true.
 //! - `MUST` derive the options from the compiler options, never assemble them
 //!   by hand (mechanism: `Struct::Fn`).
 //!
@@ -13,21 +13,19 @@
 //! - `JSX` is the compiler-wide gate; `.tsx`/`.jsx` paths are JSX regardless.
 
 impl StageParse {
-
 	/// Derive the parser options from the compiler options.
-	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
+	pub fn Fn(Config: &Compiler::RequestCompilerRow) -> Self {
 		Self {
-			Decorators:true,
+			Decorators: true,
 
-			JSX:Config.JSX(),
+			JSX: Config.JSX(),
 
-			Target:Config.Target.clone(),
+			Target: Config.Target.clone(),
 
-			TypeScript:true,
+			TypeScript: true,
 		}
 	}
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::StageParse;

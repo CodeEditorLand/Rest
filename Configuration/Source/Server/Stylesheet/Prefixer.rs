@@ -2,9 +2,8 @@
 
 /// Prefixes every relative `url()` with the bundle-relative path.
 pub(crate) struct StylesheetPrefixer {
-
 	/// The bundle-relative prefix for the sheet being rewritten.
-	pub(crate) Prefix:String,
+	pub(crate) Prefix: String,
 }
 
 #[path = "Prefixer/ImplVisitor.rs"]

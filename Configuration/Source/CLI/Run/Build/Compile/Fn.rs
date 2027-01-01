@@ -21,42 +21,32 @@
 //! - Fold refusals do not change the returned `Ok`.
 
 /// Run `Compile`: one build over the selected root.
-pub async fn Fn(Compile:&BuildCompileRow) -> anyhow::Result<()> {
-
+pub async fn Fn(Compile: &BuildCompileRow) -> anyhow::Result<()> {
 	Compiler::Lifecycle::Run::Fn::Fn(
 		Configuration::Request::Compile::RequestCompileRow {
-			Config:Options::Fn(
+			Config: Options::Fn(
 				&Compile.Target,
-
 				&Compile.Module,
-
 				Compile.SourceMaps,
-
 				Compile.UseDefineForClassFields,
-
 				Compile.JSX,
-
 				Compile.Minify,
-
 				Compile.Mangle,
-
 				Compile.StripComments,
-
 				Compile.Generated,
 			),
 
-			Entry:vec![vec![Compile.Input.clone()]],
+			Entry: vec![vec![Compile.Input.clone()]],
 
-			Exclude:Compile.Exclude.clone(),
+			Exclude: Compile.Exclude.clone(),
 
-			Output:Compile.Output.clone(),
+			Output: Compile.Output.clone(),
 
 			// The separator and the suffix are not flags: the default
 			// carries both, so a caller cannot set them to a value the
 			// walker would not match.
 			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
-
 		Compile.Parallel,
 	)
 	.await?;
@@ -108,7 +98,6 @@ pub async fn Fn(Compile:&BuildCompileRow) -> anyhow::Result<()> {
 	if !Extra.is_empty() {
 		let Folded = crate::Apply::Fold::Fn(
 			std::path::Path::new(&Compile.Output),
-
 			&Extra,
 		);
 
@@ -123,7 +112,6 @@ pub async fn Fn(Compile:&BuildCompileRow) -> anyhow::Result<()> {
 }
 
 use crate::{Compiler, Configuration};
-
 use super::{
 	super::{super::Options, Compile::Defines},
 	BuildCompileRow,

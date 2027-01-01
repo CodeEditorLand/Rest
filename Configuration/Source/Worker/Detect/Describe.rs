@@ -2,11 +2,10 @@
 
 /// The facts one worker file carries.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Config:&Configuration::Stage::Worker::StageWorker,
+	Config: &Configuration::Stage::Worker::StageWorker,
 ) -> Info::WorkerInfo {
-
 	let Name = R!(Path |> Name |> Or(""));
 
 	let Shared = Name.contains("SharedWorker") || Name.contains("shared");
@@ -35,7 +34,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 use crate::{

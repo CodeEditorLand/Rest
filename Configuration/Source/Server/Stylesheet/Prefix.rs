@@ -1,11 +1,10 @@
 //! # Server::Stylesheet::Prefix
 
 /// The relative path from one directory to another, with a trailing slash.
-pub(crate) fn Fn(From:&std::path::Path, To:&std::path::Path) -> String {
+pub(crate) fn Fn(From: &std::path::Path, To: &std::path::Path) -> String {
+	let A: Vec<_> = From.components().collect();
 
-	let A:Vec<_> = From.components().collect();
-
-	let B:Vec<_> = To.components().collect();
+	let B: Vec<_> = To.components().collect();
 
 	let Shared = A.iter().zip(B.iter()).take_while(|(X, Y)| X == Y).count();
 

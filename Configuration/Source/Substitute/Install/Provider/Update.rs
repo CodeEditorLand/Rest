@@ -10,13 +10,12 @@
 /// non-`LandHost` tree that still carries the Land update marker is refused
 /// instead of served.
 pub(crate) fn With_Owner(
-	Root:&Path,
+	Root: &Path,
 
-	Report:&mut Report,
+	Report: &mut Report,
 
-	Owner:ServiceOwner,
+	Owner: ServiceOwner,
 ) {
-
 	let Desktop = Contract::Service::UpdateService::Fn();
 
 	let Browser = Contract::Service::AbstractUpdateService::Fn();
@@ -46,7 +45,7 @@ pub(crate) fn With_Owner(
 		return;
 	}
 
-	let Present:Vec<&str> = Modules
+	let Present: Vec<&str> = Modules
 		.iter()
 		.copied()
 		.filter(|Each| Root.join(*Each).is_file())
@@ -69,18 +68,23 @@ pub(crate) fn With_Owner(
 
 use std::path::{Path, PathBuf};
 
-use crate::Substitute::{
-	Contract,
-	Install::{
-		Contract::{
-			Report::ContractReportRowType as Report,
-			UpdateMarker::Const as UpdateMarker,
+use crate::{
+	Flavor::ServiceOwner::ServiceOwner,
+	Substitute::{
+		Contract,
+		Install::{
+			Contract::{
+				Report::ContractReportRowType as Report,
+				UpdateMarker::Const as UpdateMarker,
+			},
+			Provider::Update_Text::Fn as Update_Text,
+			Write::{
+				Put::Fn as Put,
+				Record::Fn as Record,
+				Replace::Fn as Replace,
+			},
 		},
-		Provider::Update_Text::Fn as Update_Text,
-		Write::{Put::Fn as Put, Record::Fn as Record, Replace::Fn as Replace},
+		Materialize,
+		Type,
 	},
-	Materialize,
-	Type,
 };
-
-use crate::Flavor::ServiceOwner::ServiceOwner;

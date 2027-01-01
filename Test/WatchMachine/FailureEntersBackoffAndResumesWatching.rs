@@ -1,6 +1,5 @@
 #[test]
 pub fn Fn() {
-
 	for From in ["Compiling", "Realizing", "Applying"] {
 		Step(From, "Fail", "Failed");
 	}

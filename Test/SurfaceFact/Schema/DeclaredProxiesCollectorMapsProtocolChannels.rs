@@ -10,12 +10,11 @@
 
 #[test]
 pub fn Fn() {
-
-	let mut Protocol = LibraryRest::Schema::Protocol::SchemaProtocolRow::default();
+	let mut Protocol =
+		LibraryRest::Schema::Protocol::SchemaProtocolRow::default();
 
 	Protocol.Channels.insert(
 		String::from("MainThreadCommands"),
-
 		LibraryRest::Schema::Protocol::Shape::Channel::ShapeChannelRow {
 			Name: String::from("MainThreadCommands"),
 			Context_Key: String::from("MainThreadCommands"),
@@ -42,7 +41,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

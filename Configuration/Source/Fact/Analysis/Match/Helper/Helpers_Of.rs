@@ -16,16 +16,15 @@
 /// the same-file call sites per helper callee, each argument resolved through
 /// `Extract::Argument::Value::Fn`.
 pub(crate) fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Program<'a>,
+	Program: &Program<'a>,
 
-	Consts:&bbtree::unsync::BBTreeMap<String, String>,
+	Consts: &bbtree::unsync::BBTreeMap<String, String>,
 
-	Lines:&'a super::super::Extract::Index::ExtractIndexRow,
+	Lines: &'a super::super::Extract::Index::ExtractIndexRow,
 ) -> Helpers {
-
-	let mut Params:bbtree::unsync::BBTreeMap<String, Vec<String>> =
+	let mut Params: bbtree::unsync::BBTreeMap<String, Vec<String>> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for One in &Program.body {
@@ -38,7 +37,7 @@ pub(crate) fn Fn<'a>(
 		};
 
 		Params.insert(ID.name.to_string(), {
-			let Eliminated:Vec<String> = Fn_Decl
+			let Eliminated: Vec<String> = Fn_Decl
 				.params
 				.items
 				.iter()
@@ -57,16 +56,16 @@ pub(crate) fn Fn<'a>(
 		});
 	}
 
-	let mut Sites:Vec<(String, Site)> = Vec::new();
+	let mut Sites: Vec<(String, Site)> = Vec::new();
 
 	let mut Collector = Site_Collector {
 		Consts,
 
 		Lines,
 
-		Params:&Params,
+		Params: &Params,
 
-		Sites:&mut Sites,
+		Sites: &mut Sites,
 
 		Text,
 	};

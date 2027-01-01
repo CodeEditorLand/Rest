@@ -14,13 +14,12 @@
 /// Read `command`, `group` and `when` from an item object; `None` when the
 /// command is missing or empty.
 pub(super) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Object:&ObjectExpression<'_>,
+	Object: &ObjectExpression<'_>,
 
-	Consts:&BBTreeMap<String, String>,
+	Consts: &BBTreeMap<String, String>,
 ) -> Option<Fields> {
-
 	let Command = Command::Fn(Text, Property::Fn(Object, "command")?, Consts);
 
 	if Command.is_empty() {
@@ -34,14 +33,13 @@ pub(super) fn Fn(
 	Some(Fields {
 		Command,
 		Group,
-		When:Property::Fn(Object, "when")
+		When: Property::Fn(Object, "when")
 			.map(|Each| Text::Fn(Text, Each))
 			.unwrap_or_default(),
 	})
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::Ast::ast::ObjectExpression;
 
 use super::{Command, Fields::MenusFieldsRow as Fields, Property, Text};

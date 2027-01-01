@@ -10,9 +10,9 @@
 //!   modification time.
 //! - `Input_Digest(Root)`: semantic digest of every Rest Fact input: the scan
 //!   cache version, the manifest generator/version, the content digest of the
-//!   active upstream source tree (`<Root>/<active root>/src`, root/version/digest
-//!   from `Fact::Upstream::Identity`), the content digest of every declared
-//!   side-pass input file and input directory, and the
+//!   active upstream source tree (`<Root>/<active root>/src`,
+//!   root/version/digest from `Fact::Upstream::Identity`), the content digest
+//!   of every declared side-pass input file and input directory, and the
 //!   serialized `Store::Knowledge::FactKind` rows. Missing inputs contribute
 //!   their path and a `missing` marker so creating one changes the digest.
 //! - `State_Digest(Root)`: semantic digest of the committed fact state: the
@@ -59,46 +59,37 @@
 //! re-runs the existing owner.
 
 /// Schema tag of one Rest Fact stage identity.
-pub const Schema:&str = "land.fact-stage/1";
+pub const Schema: &str = "land.fact-stage/1";
 
 /// Stage-cache namespace of the Rest Fact publish stage.
-pub const Stage_Namespace:&str = "rest-fact";
+pub const Stage_Namespace: &str = "rest-fact";
 
 /// Stage-cache slot name of the Rest Fact publish stage.
-pub const Stage_Name:&str = "publish";
+pub const Stage_Name: &str = "publish";
 
 /// Virtual identity row recorded for the committed fact state.
-pub const Output_At:&str = "fact:Rest.Fact#Output";
+pub const Output_At: &str = "fact:Rest.Fact#Output";
 
 /// Generator identity of the Rest Fact publish stage.
 pub fn Stage_Generator() -> String {
-
 	format!(
 		"Rest.Fact@{}:{}:{}",
-
 		crate::Fact::Scan::Cache::Version::Fn(),
-
 		crate::Fact::Manifest::Version,
-
 		Schema
 	)
 }
 
-fn Store_Path(Root:&std::path::Path) -> std::path::PathBuf {
-
+fn Store_Path(Root: &std::path::Path) -> std::path::PathBuf {
 	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
 /// Semantic input digest of the Rest Fact publish stage on `Root`.
-pub fn Input_Digest(Root:&std::path::Path) -> String {
-
-	let mut Parts:Vec<String> = vec![
+pub fn Input_Digest(Root: &std::path::Path) -> String {
+	let mut Parts: Vec<String> = vec![
 		format!("version={}", crate::Fact::Scan::Cache::Version::Fn()),
-
 		format!("generator={}", crate::Fact::Manifest::Generator),
-
 		format!("manifest={}", crate::Fact::Manifest::Version),
-
 		format!("schema={Schema}"),
 	];
 
@@ -121,7 +112,6 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 	for Relative in crate::Fact::Manifest::Inputs {
 		let Active = crate::Fact::Upstream::Identity::Input_Relative(
 			Relative,
-
 			&Upstream.Root,
 		);
 
@@ -158,14 +148,13 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 
 	Parts.push(format!("kinds={Kinds_Digest}"));
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
 
 /// Semantic digest of the committed fact state on `Root`.
-pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
-
+pub fn State_Digest(Root: &std::path::Path) -> Option<String> {
 	let Store = Store_Path(Root);
 
 	let Manifest = Store::Upstream::FactSnapshot::Read_Manifest(&Store).ok()?;
@@ -175,7 +164,6 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 
 	let Sealed = Store::Foundation::Family::Read_Metadata::Fn(
 		&Store,
-
 		"Metadata/Rest.Fact/StoreTables",
 	)
 	.ok()??;
@@ -189,11 +177,10 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 	let Store_Snapshot =
 		Store::Foundation::Family::Snapshot::Fn(&Store).ok()?;
 
-	let mut Family_Parts:Vec<String> = Vec::new();
+	let mut Family_Parts: Vec<String> = Vec::new();
 
 	for Family in
 		crate::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables()
-
 	{
 		let Digest = Store_Snapshot.Digest(Family).ok()?;
 
@@ -202,38 +189,29 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 
 	drop(Store_Snapshot);
 
-	let Family_Refs:Vec<&str> =
+	let Family_Refs: Vec<&str> =
 		Family_Parts.iter().map(String::as_str).collect();
 
 	let Family_Digest = Hosted::Stage::Digest_Parts(&Family_Refs);
 
 	Some(Hosted::Stage::Digest_Parts(&[
 		Manifest_Digest.as_str(),
-
 		Scan_Digest.as_str(),
-
 		Sealed_Digest.as_str(),
-
 		Family_Digest.as_str(),
 	]))
 }
 
 /// Configuration digest of the Rest Fact publish stage.
 pub fn Configuration_Digest() -> String {
-
 	let Version = crate::Fact::Scan::Cache::Version::Fn();
 
-	let Parts:Vec<&str> = vec![
+	let Parts: Vec<&str> = vec![
 		"stage=rest-fact",
-
 		"schema=land.fact-stage/1",
-
 		Hosted::FactSnapshot::Schema,
-
 		crate::Fact::Manifest::Generator,
-
 		crate::Fact::Manifest::Version,
-
 		&Version,
 	];
 
@@ -241,13 +219,10 @@ pub fn Configuration_Digest() -> String {
 }
 
 /// Stage identity of the Rest Fact publish stage.
-pub fn Identity(Root:&std::path::Path) -> Hosted::Stage::Cache::Identity {
-
+pub fn Identity(Root: &std::path::Path) -> Hosted::Stage::Cache::Identity {
 	Hosted::Stage::Cache::Identity::New(
 		Stage_Namespace,
-
 		Stage_Name,
-
 		&Stage_Generator(),
 	)
 	.With_Input(&Input_Digest(Root))
@@ -256,22 +231,20 @@ pub fn Identity(Root:&std::path::Path) -> Hosted::Stage::Cache::Identity {
 
 /// Result of one Rest Fact stage probe.
 pub enum Decision {
-
 	/// The committed fact state matches the recorded virtual identity row.
-	Hit { Input_Digest:String, Output_Digest:String },
+	Hit { Input_Digest: String, Output_Digest: String },
 
 	/// The scan and publish body must run.
 	Miss {
-		Input_Digest:String,
+		Input_Digest: String,
 
-		Cache:Hosted::Stage::Cache_Status,
+		Cache: Hosted::Stage::Cache_Status,
 
-		Why:Hosted::Stage::Why_Rebuilt,
+		Why: Hosted::Stage::Why_Rebuilt,
 	},
 }
 
 impl Decision {
-
 	/// Cache outcome of this probe.
 	pub fn Cache(&self) -> Hosted::Stage::Cache_Status {
 		match self {
@@ -305,11 +278,10 @@ impl Decision {
 
 /// Whether the recorded outputs are current for the committed fact state.
 pub fn Outputs_Current(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Outputs:&[Hosted::Stage::Cache::Output],
+	Outputs: &[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Outputs.len() != 1 {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -332,8 +304,7 @@ pub fn Outputs_Current(
 }
 
 /// Probe the shared stage cache for the Rest Fact publish stage.
-pub fn Probe(Root:&std::path::Path) -> Decision {
-
+pub fn Probe(Root: &std::path::Path) -> Decision {
 	let Identity = Identity(Root);
 
 	let Input = Identity.Input_Digest.clone();
@@ -347,49 +318,44 @@ pub fn Probe(Root:&std::path::Path) -> Decision {
 	match Probed {
 		Hosted::Stage::Cache::Probe::Hit(Marker) => {
 			Decision::Hit {
-				Input_Digest:Input,
+				Input_Digest: Input,
 
-				Output_Digest:Marker.Output_Digest,
+				Output_Digest: Marker.Output_Digest,
 			}
 		},
 
 		Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
-			Decision::Miss { Input_Digest:Input, Cache, Why }
+			Decision::Miss { Input_Digest: Input, Cache, Why }
 		},
 	}
 }
 
 /// Record the current committed fact state in the shared stage cache.
-pub fn Record(Root:&std::path::Path) -> bool {
-
+pub fn Record(Root: &std::path::Path) -> bool {
 	let Some(Digest) = State_Digest(Root) else {
 		return false;
 	};
 
 	let Identity = Identity(Root);
 
-	let Outputs =
-		vec![Hosted::Stage::Cache::Output { At:Output_At.to_string(), Digest }];
+	let Outputs = vec![Hosted::Stage::Cache::Output {
+		At: Output_At.to_string(),
+		Digest,
+	}];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Rest.Fact",
-
 		&Identity,
-
 		&Output_Digest,
-
 		Outputs,
 	);
 
 	Hosted::Stage::Cache::Record(
 		&Hosted::Stage::Cache::Manager_Of(Root),
-
 		Root,
-
 		&Identity,
-
 		&Marker,
 	)
 }

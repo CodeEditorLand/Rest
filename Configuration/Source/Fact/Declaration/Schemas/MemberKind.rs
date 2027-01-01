@@ -14,8 +14,7 @@
 //! - Does not parse the signature.
 
 /// The member kind from its signature text.
-pub fn Fn(Text:&str) -> &'static str {
-
+pub fn Fn(Text: &str) -> &'static str {
 	match (Text.find('('), Text.find(':')) {
 		(Some(P), Some(C)) if P < C => "method",
 

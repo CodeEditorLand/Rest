@@ -16,11 +16,10 @@
 //!   non-match body is read from its last statement only.
 
 /// The `(method, kind)` pairs one `Matches` body claims, in source order.
-pub fn Fn(Statements:&[Stmt]) -> Vec<(String, &'static str)> {
-
+pub fn Fn(Statements: &[Stmt]) -> Vec<(String, &'static str)> {
 	match super::super::Predicate::Find::Fn(Statements) {
 		Some(Value) => {
-			let mut Out:Vec<(String, &'static str)> = Vec::new();
+			let mut Out: Vec<(String, &'static str)> = Vec::new();
 
 			for Arm in &Value.arms {
 				let Expr::Lit(Literal) = &*Arm.body else {

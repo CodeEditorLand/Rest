@@ -6,8 +6,7 @@
 /// AST; the target method's full `MethodDefinition` span is replaced with the
 /// compiled method text through `Patch`. This handles braces, strings and
 /// comments inside the method body without a manual brace scan.
-pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
-
+pub fn Fn(Module: &str, Text: &str) -> Option<Effect> {
 	if !Hosted::Path::Slash::Fn(Module).ends_with(Module_Suffix) {
 		return None;
 	}
@@ -20,9 +19,7 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::mjs(),
 	);
 
@@ -34,7 +31,6 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 
 	let Some((Start, End)) = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
-
 		"_connectToDirectProxy",
 	) else {
 		return Some(Effect::Refused(format!(
@@ -57,13 +53,12 @@ pub fn Fn(Module:&str, Text:&str) -> Option<Effect> {
 
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::PatchEdit {
 			End,
 
-			Expected:Expected.to_string(),
+			Expected: Expected.to_string(),
 
-			Replacement:Body.trim_end().to_string(),
+			Replacement: Body.trim_end().to_string(),
 
 			Start,
 		}],

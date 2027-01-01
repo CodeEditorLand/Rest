@@ -8,19 +8,16 @@
 /// text for `import(` would also match the same characters inside a string or
 /// a comment. Also records the first string argument of `require` and
 /// `importAMDNodeModule` calls, which name packages placed beside the tree.
-pub(crate) fn Fn(Text:&str, File:&Path) -> Vec<String> {
-
+pub(crate) fn Fn(Text: &str, File: &Path) -> Vec<String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&File.to_string_lossy(),
 	);
 
-	let mut Collector = Collector { Out:Vec::new() };
+	let mut Collector = Collector { Out: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 

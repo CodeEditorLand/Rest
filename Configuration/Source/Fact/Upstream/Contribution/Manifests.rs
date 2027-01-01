@@ -13,8 +13,8 @@
 //!   `NormalizedActivationEvents`) and the typed `contributes` projections
 //!   (`Commands`, `Menus`, `Keybindings`, `Configurations`, `Views`,
 //!   `ViewContainers`, `Languages` with their `Mimetypes`, `Grammars`,
-//!   `Themes`, `Sections`)
-//!   and the typed `SectionEntries` rows covering every contributes section.
+//!   `Themes`, `Sections`) and the typed `SectionEntries` rows covering every
+//!   contributes section.
 //! - `MUST` classify every contributes section key through
 //!   `Hosted::ExtensionManifest::ContributionSection` and refuse an unknown
 //!   section or a per-section entry-count mismatch before returning rows
@@ -54,16 +54,15 @@
 
 /// Read every built-in extension manifest once.
 pub fn Fn(
-	Editor:&Path,
+	Editor: &Path,
 ) -> Result<(Vec<Value>, usize, usize, Vec<String>), String> {
-
 	let Root = Editor.join("extensions");
 
 	let Entries = std::fs::read_dir(&Root).map_err(|Why| {
 		format!("contribution manifests {}: {Why}", Root.display())
 	})?;
 
-	let mut Directories:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Directories: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Entry in Entries.flatten() {
 		let Directory = Entry.path();
@@ -76,7 +75,6 @@ pub fn Fn(
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -93,37 +91,38 @@ pub fn Fn(
 	// Each extension manifest is independent; read and parse them concurrently
 	// on the shared Hosted Rayon pool and fold in sorted directory order so
 	// skipped-directory notes keep the sequential order.
-	let Outcomes:Vec<Option<Value>> =
+	let Outcomes: Vec<Option<Value>> =
 		super::Parallel_Map(&Directories, |(Name, Directory)| {
 			Hosted::Scan::File::Parsed::<Result<Value, String>>(
 				"contribution-manifest-json",
-
 				&Directory.join("package.json"),
-
 				|Text| {
 					serde_json::from_str::<Value>(Text)
 						.map_err(|Cause| Cause.to_string())
 				},
 			)
 			.ok()
-			.and_then(|Scanned| match Scanned.as_ref() {
-				Ok(Manifest) => Some(Hosted::ExtensionManifest::ToFactRow(
-					&Hosted::ExtensionManifest::Parse(Name, Manifest),
+			.and_then(|Scanned| {
+				match Scanned.as_ref() {
+					Ok(Manifest) => {
+						Some(Hosted::ExtensionManifest::ToFactRow(
+							&Hosted::ExtensionManifest::Parse(Name, Manifest),
+							Name,
+						))
+					},
 
-					Name,
-				)),
-
-				Err(_) => None,
+					Err(_) => None,
+				}
 			})
 		});
 
 	let Scanned = Directories.len();
 
-	let mut Rows:Vec<Value> = Vec::new();
+	let mut Rows: Vec<Value> = Vec::new();
 
 	let mut Skipped = 0usize;
 
-	let mut Skipped_Directories:Vec<String> = Vec::new();
+	let mut Skipped_Directories: Vec<String> = Vec::new();
 
 	for ((Name, _), Outcome) in Directories.into_iter().zip(Outcomes) {
 		match Outcome {
@@ -148,12 +147,12 @@ pub fn Fn(
 	for Row in &Rows {
 		let ID = Row["ID"].as_str().unwrap_or_default();
 
-		let Sections:Vec<Hosted::ExtensionManifest::SectionRow> =
+		let Sections: Vec<Hosted::ExtensionManifest::SectionRow> =
 			serde_json::from_value(Row["Sections"].clone()).map_err(|Why| {
 				format!("contribution manifest {ID} sections: {Why}")
 			})?;
 
-		let Entries:Vec<Hosted::ExtensionManifest::SectionEntryRow> =
+		let Entries: Vec<Hosted::ExtensionManifest::SectionEntryRow> =
 			serde_json::from_value(Row["SectionEntries"].clone()).map_err(
 				|Why| {
 					format!("contribution manifest {ID} section entries: {Why}")
@@ -169,7 +168,6 @@ pub fn Fn(
 #[cfg(test)]
 mod Test {
 	use bbtree::unsync::BBTreeSet;
-
 	use Hosted::ExtensionManifest::{
 		Generator_Sections,
 		Implicit_Activation_Events,
@@ -221,55 +219,34 @@ mod Test {
 
 		for Event in [
 			"onAuthenticationRequest:auth.a",
-
 			"onChatContextProvider:chat.context",
-
 			"onChatOutputRenderer:chat.output",
-
 			"onChatParticipant:chat.participant",
-
 			"onChatSession:chat.session",
-
 			"onCommand:test.cmd",
-
 			"onCustomEditor:editor.custom",
-
 			"onDebugVisualizer:debug.visualizer",
-
 			"onLanguageModelChatProvider:vendor.a",
-
 			"onLanguageModelTool:tool.a",
-
 			"onLanguage:lang.configured",
-
 			"onLinkPresentation:link.a",
-
 			"onMcpCollection:mcp.a",
-
 			"onRenderer:renderer.a",
-
 			"onNotebookSerializer:notebook.a",
-
 			"onTaskType:task.a",
-
 			"onTerminalProfile:extension.js-debug.debugTerminal",
-
 			"onTerminalQuickFixRequest:quickfix.a",
-
 			"onView:view.a",
-
 			"onWalkthrough:walkthrough.a",
 		] {
 			assert!(
 				Implicit.iter().any(|Each| Each == Event),
-
 				"missing implicit event {Event}"
 			);
 		}
 
 		assert!(
 			!Implicit.iter().any(|Each| Each == "onLanguage:lang.bare"),
-
 			"a language without `configuration` has no implicit activation event"
 		);
 
@@ -302,9 +279,7 @@ mod Test {
 		assert!(
 			Normalized_Activation_Events(
 				"test.declarative",
-
 				&Manifest,
-
 				&Implicit_Activation_Events(&Manifest)
 			)
 			.is_empty()
@@ -320,7 +295,7 @@ mod Test {
 	fn generator_sections_cover_every_upstream_activation_events_generator() {
 		let mut Pending = vec![Editor().join("src/vs")];
 
-		let mut Found:BBTreeSet<String> = BBTreeSet::new();
+		let mut Found: BBTreeSet<String> = BBTreeSet::new();
 
 		while let Some(Directory) = Pending.pop() {
 			let Ok(Entries) = std::fs::read_dir(&Directory) else {
@@ -333,15 +308,13 @@ mod Test {
 				if Path.is_dir() {
 					Pending.push(Path);
 				} else if Path.extension().and_then(|Each| Each.to_str())
-
 					== Some("ts")
-
 				{
 					let Ok(Text) = std::fs::read_to_string(&Path) else {
 						continue;
 					};
 
-					let Lines:Vec<&str> = Text.lines().collect();
+					let Lines: Vec<&str> = Text.lines().collect();
 
 					for (Index, Line) in Lines.iter().enumerate() {
 						if !Line.contains("activationEventsGenerator:") {
@@ -351,7 +324,6 @@ mod Test {
 						for Previous in Lines[..Index].iter().rev() {
 							if let Some(Rest) =
 								Previous.split("extensionPoint:").nth(1)
-
 							{
 								let Trimmed = Rest.trim_start();
 
@@ -376,12 +348,11 @@ mod Test {
 			}
 		}
 
-		let Declared:BBTreeSet<String> =
+		let Declared: BBTreeSet<String> =
 			Generator_Sections.iter().map(|Each| Each.to_string()).collect();
 
 		assert_eq!(
 			Found, Declared,
-
 			"Rest must cover every upstream implicit activation-event generator"
 		);
 	}
@@ -395,7 +366,7 @@ mod Test {
 		let (Rows, Scanned, Skipped, Skipped_Directories) =
 			Fn(&Editor).expect("scan built-in extension manifests");
 
-		let mut Directories:Vec<String> = std::fs::read_dir(&Root)
+		let mut Directories: Vec<String> = std::fs::read_dir(&Root)
 			.expect("extensions root")
 			.flatten()
 			.filter(|Entry| Entry.path().is_dir())
@@ -425,7 +396,6 @@ mod Test {
 		for Name in &Directories {
 			let Ok(Text) =
 				std::fs::read_to_string(Root.join(Name).join("package.json"))
-
 			else {
 				continue;
 			};
@@ -437,7 +407,6 @@ mod Test {
 			let Some(Profiles) = Manifest
 				.pointer("/contributes/terminal/profiles")
 				.and_then(Value::as_array)
-
 			else {
 				continue;
 			};
@@ -455,7 +424,6 @@ mod Test {
 				let Some(ID) = Profile
 					.as_str()
 					.or_else(|| Profile.get("id").and_then(Value::as_str))
-
 				else {
 					continue;
 				};
@@ -468,9 +436,7 @@ mod Test {
 					Events
 						.iter()
 						.any(|Each| Each.as_str() == Some(Event.as_str())),
-
 					"{} must derive {Event} from its manifest",
-
 					Name
 				);
 			}
@@ -478,7 +444,6 @@ mod Test {
 
 		assert!(
 			Terminal_Profiles > 0,
-
 			"the pinned editor contributes at least one terminal profile"
 		);
 	}
@@ -499,22 +464,19 @@ mod Test {
 			Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const;
 
 		// Build-time fact rows filtered by the one shipped-builtin predicate.
-		let Shipped:Vec<&Value> = Rows
+		let Shipped: Vec<&Value> = Rows
 			.iter()
 			.filter(|Each| {
 				Hosted::ExtensionManifest::IsShippedBuiltin(
 					Each["Directory"].as_str().unwrap_or_default(),
-
 					&Excluded,
-
 					Deny,
-
 					TestOnly,
 				)
 			})
 			.collect();
 
-		let mut Shipped_IDs:Vec<String> = Shipped
+		let mut Shipped_IDs: Vec<String> = Shipped
 			.iter()
 			.map(|Each| Each["ID"].as_str().unwrap_or_default().to_string())
 			.collect();
@@ -523,11 +485,10 @@ mod Test {
 
 		// Runtime scan policy (Test disabled): the same deny, test-only and
 		// exclusion rules over the same upstream tree.
-		let mut Runtime_IDs:Vec<String> = Vec::new();
+		let mut Runtime_IDs: Vec<String> = Vec::new();
 
 		for Entry in
 			std::fs::read_dir(&Root).expect("extensions root").flatten()
-
 		{
 			if !Entry.path().is_dir() {
 				continue;
@@ -545,7 +506,6 @@ mod Test {
 
 			let Ok(Text) =
 				std::fs::read_to_string(Entry.path().join("package.json"))
-
 			else {
 				continue;
 			};
@@ -562,7 +522,7 @@ mod Test {
 
 		assert_eq!(Shipped_IDs, Runtime_IDs);
 
-		let mut Row_IDs:Vec<String> = Rows
+		let mut Row_IDs: Vec<String> = Rows
 			.iter()
 			.map(|Each| Each["ID"].as_str().unwrap_or_default().to_string())
 			.collect();
@@ -575,14 +535,12 @@ mod Test {
 
 		assert!(
 			Shipped_IDs.iter().all(|ID| Row_IDs.contains(ID)),
-
 			"every shipped built-in comes from the fact scan"
 		);
 
 		for Excluded_Name in &Excluded {
 			assert!(
 				!Shipped_IDs.iter().any(|ID| ID == Excluded_Name),
-
 				"excluded built-in {Excluded_Name} must not ship"
 			);
 		}
@@ -590,18 +548,17 @@ mod Test {
 		for Test_Name in TestOnly {
 			assert!(
 				!Shipped_IDs.iter().any(|ID| ID == Test_Name),
-
 				"test-only extension {Test_Name} must not ship with Test disabled"
 			);
 		}
 
-		let Product:Value = serde_json::from_str(
+		let Product: Value = serde_json::from_str(
 			&std::fs::read_to_string(Editor.join("product.json"))
 				.expect("product.json"),
 		)
 		.expect("parse product.json");
 
-		let Pinned:Vec<String> = Product["builtInExtensions"]
+		let Pinned: Vec<String> = Product["builtInExtensions"]
 			.as_array()
 			.map(|Items| {
 				Items
@@ -615,33 +572,27 @@ mod Test {
 
 		assert!(
 			!Pinned.is_empty(),
-
 			"product.json pins at least one built-in extension"
 		);
 
 		for Name in &Pinned {
 			assert!(
 				Root.join(Name).join("package.json").is_file(),
-
 				"pinned built-in {Name} resolves under the upstream extensions tree"
 			);
 
 			assert!(
 				!Shipped_IDs.contains(Name),
-
 				"pinned built-in {Name} is distinct from the scanned extension tree"
 			);
 		}
 
 		for Name in TestOnly {
 			if Root.join(Name).join("package.json").is_file()
-
 				&& !Excluded.iter().any(|Each| Each == Name)
-
 			{
 				assert!(
 					!Shipped_IDs.contains(&Name.to_string()),
-
 					"admitted test-only extension {Name} must not ship with Test disabled"
 				);
 			}
@@ -652,15 +603,16 @@ mod Test {
 
 		assert_eq!(
 			TestOnly,
-
 			Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		);
 	}
 
 	#[test]
 	fn parallel_manifest_scan_matches_repeated_and_concurrent_results() {
-		let Editor = std::env::temp_dir()
-			.join(format!("land-contribution-manifests-{}", std::process::id()));
+		let Editor = std::env::temp_dir().join(format!(
+			"land-contribution-manifests-{}",
+			std::process::id()
+		));
 
 		let _ = std::fs::remove_dir_all(&Editor);
 
@@ -686,22 +638,22 @@ mod Test {
 
 		assert_eq!(Sequential.1, 3, "three extension directories scanned");
 
-		assert_eq!(Sequential.2, 2, "invalid and missing manifests are skipped");
+		assert_eq!(
+			Sequential.2, 2,
+			"invalid and missing manifests are skipped"
+		);
 
 		assert_eq!(
 			Sequential.3,
-
 			vec![String::from("ExtB"), String::from("ExtC")],
-
 			"skipped directories keep sorted directory order"
 		);
 
 		assert_eq!(Sequential.0.len(), 1, "one valid manifest row");
 
-		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
-			let Handles:Vec<_> = (0..4)
-				.map(|_| Scope.spawn(|| super::Fn(&Editor)))
-				.collect();
+		let Concurrent: Vec<_> = std::thread::scope(|Scope| {
+			let Handles: Vec<_> =
+				(0..4).map(|_| Scope.spawn(|| super::Fn(&Editor))).collect();
 
 			Handles
 				.into_iter()
@@ -712,9 +664,7 @@ mod Test {
 		for Each in Concurrent {
 			assert_eq!(
 				Each.expect("concurrent manifests"),
-
 				Sequential,
-
 				"concurrent manifest scan equals the sequential pass"
 			);
 		}
@@ -723,17 +673,18 @@ mod Test {
 	}
 
 	#[test]
-	fn theme_contributions_carry_manifest_identity_localized_label_and_ui_theme() {
-		let (Rows, _, _, _) = Fn(&Editor()).expect("scan built-in extension manifests");
+	fn theme_contributions_carry_manifest_identity_localized_label_and_ui_theme()
+	 {
+		let (Rows, ..) =
+			Fn(&Editor()).expect("scan built-in extension manifests");
 
 		let Defaults = Rows
 			.iter()
 			.find(|Each| Each["Directory"].as_str() == Some("theme-defaults"))
 			.expect("theme-defaults manifest row");
 
-		let Themes = Defaults["Themes"]
-			.as_array()
-			.expect("theme-defaults Themes array");
+		let Themes =
+			Defaults["Themes"].as_array().expect("theme-defaults Themes array");
 
 		let Dark = Themes
 			.iter()
@@ -746,11 +697,7 @@ mod Test {
 
 		assert_eq!(Dark["UITheme"].as_str(), Some("vs-dark"));
 
-		assert_eq!(
-			Dark["Path"].as_str(),
-
-			Some("./themes/2026-dark.json")
-		);
+		assert_eq!(Dark["Path"].as_str(), Some("./themes/2026-dark.json"));
 
 		// Non-default built-in themes are part of the same fact; the Mountain
 		// themes:list handler reads every Kind == "theme" row from it.
@@ -759,13 +706,12 @@ mod Test {
 			.find(|Each| Each["Directory"].as_str() == Some("theme-abyss"))
 			.expect("theme-abyss manifest row");
 
-		let Themes = Abyss["Themes"].as_array().expect("theme-abyss Themes array");
+		let Themes =
+			Abyss["Themes"].as_array().expect("theme-abyss Themes array");
 
 		assert!(Themes.iter().any(|Each| {
 			Each["ID"].as_str() == Some("Abyss")
-
 				&& Each["Kind"].as_str() == Some("theme")
-
 				&& Each["UITheme"].as_str() == Some("vs-dark")
 		}));
 	}

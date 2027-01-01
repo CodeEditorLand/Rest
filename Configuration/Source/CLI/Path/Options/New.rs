@@ -12,21 +12,20 @@
 //! - It reads only the values it is given; it never parses process arguments.
 
 impl PathOptionsRow {
-
 	/// Build the walk options from the parsed `Walk` arguments.
 	pub fn Fn(
-		Root:&str,
+		Root: &str,
 
-		Pattern:&str,
+		Pattern: &str,
 
-		Exclude:&[String],
+		Exclude: &[String],
 
-		Parallel:bool,
+		Parallel: bool,
 
-		Output:&str,
+		Output: &str,
 	) -> Self {
 		Self {
-			Exclude:Exclude
+			Exclude: Exclude
 				.iter()
 				.map(|Each| Each.trim().to_string())
 				.filter(|Each| !Each.is_empty())
@@ -34,13 +33,13 @@ impl PathOptionsRow {
 
 			Parallel,
 
-			Pattern:Pattern.to_string(),
+			Pattern: Pattern.to_string(),
 
-			Output:Output.to_string(),
+			Output: Output.to_string(),
 
-			Root:Root.to_string(),
+			Root: Root.to_string(),
 
-			Separator:std::path::MAIN_SEPARATOR,
+			Separator: std::path::MAIN_SEPARATOR,
 		}
 	}
 }

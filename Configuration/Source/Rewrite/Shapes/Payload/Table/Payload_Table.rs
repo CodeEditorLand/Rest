@@ -4,17 +4,17 @@
 //!
 //! - `Const`: the payload table, in the order the programs prepend, projected
 //!   from the `Schema::PayloadTable_Rows()` owner (every payload row is a
-//!   `Common::Notice::Container<PayloadTableKind>`). It is a
-//!   `LazyLock` because `PartZIndex` assembles its program from the compiled
-//!   injector and the sibling stylesheet asset at first use, and only when that
-//!   payload is enabled; a disabled payload carries no program so the first
-//!   rewrite never pays for assembling code that cannot be emitted.
+//!   `Common::Notice::Container<PayloadTableKind>`). It is a `LazyLock` because
+//!   `PartZIndex` assembles its program from the compiled injector and the
+//!   sibling stylesheet asset at first use, and only when that payload is
+//!   enabled; a disabled payload carries no program so the first rewrite never
+//!   pays for assembling code that cannot be emitted.
 //! - Disabled payloads are projected as `Policy::Schema::PayloadDisabledKind`
 //!   rows (`PayloadDisabled_Containers`), temporarily switched off without
-//!   deleting their definitions from the schema table. `Live::Entries()` filters
-//!   these names out, so a disabled payload contributes neither its program nor
-//!   its marker to generated workbench output and cannot be re-introduced
-//!   through a live payload directory.
+//!   deleting their definitions from the schema table. `Live::Entries()`
+//!   filters these names out, so a disabled payload contributes neither its
+//!   program nor its marker to generated workbench output and cannot be
+//!   re-introduced through a live payload directory.
 //! - `Enabled(Name)`: whether a payload name is not in the schema's disabled
 //!   payload rows.
 //! - The lazy-paint, interactivity and macOS titlebar offset stylesheets live
@@ -33,9 +33,9 @@
 
 mod Schema;
 
-/// Whether the named payload is enabled (not listed in the disabled payload schema rows).
-pub(crate) fn Enabled(Name:&str) -> bool {
-
+/// Whether the named payload is enabled (not listed in the disabled payload
+/// schema rows).
+pub(crate) fn Enabled(Name: &str) -> bool {
 	!crate::Policy::Schema::PayloadDisabled_Names()
 		.iter()
 		.any(|Each| *Each == Name)
@@ -43,7 +43,7 @@ pub(crate) fn Enabled(Name:&str) -> bool {
 
 /// The payload table, in the order the programs prepend, projected from the
 /// `Schema::PayloadTable_Rows()` owner.
-pub(crate) static Const:std::sync::LazyLock<[Entry; 15]> =
+pub(crate) static Const: std::sync::LazyLock<[Entry; 15]> =
 	std::sync::LazyLock::new(|| {
 		let Rows = Schema::PayloadTable_Rows();
 

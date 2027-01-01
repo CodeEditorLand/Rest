@@ -13,9 +13,8 @@
 
 /// Collect the all-caps string constants of one parsed program as
 /// `(NAME, value)` pairs, in declaration order.
-pub fn Fn<'a>(Program:&Program<'a>) -> Vec<(String, String)> {
-
-	let mut Collector = Collector { Out:Vec::new() };
+pub fn Fn<'a>(Program: &Program<'a>) -> Vec<(String, String)> {
+	let mut Collector = Collector { Out: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 

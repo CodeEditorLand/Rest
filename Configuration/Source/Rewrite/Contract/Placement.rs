@@ -6,16 +6,15 @@
 /// change from being applied in only one rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContractPlacementRow {
-
 	/// Where application resources are served from.
-	pub Application:&'static str,
+	pub Application: &'static str,
 
 	/// Where extension resources are served from.
-	pub Extension:&'static str,
+	pub Extension: &'static str,
 
 	/// The scheme upstream uses for its own resources.
-	pub Scheme:&'static str,
+	pub Scheme: &'static str,
 
 	/// The host file-URI representation.
-	pub FileScheme:&'static str,
+	pub FileScheme: &'static str,
 }

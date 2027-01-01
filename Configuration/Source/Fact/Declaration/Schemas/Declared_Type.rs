@@ -11,29 +11,28 @@
 //! - It carries names only: no line, members, heritage or holes.
 
 /// Build one declared `vscode.d.ts` schema row.
-pub(super) fn Fn(Kind:&str, Name:&str) -> Store::Contract::Schema::Type {
-
+pub(super) fn Fn(Kind: &str, Name: &str) -> Store::Contract::Schema::Type {
 	Store::Contract::Schema::Type {
-		Derivation:String::from("oxc:vscode-types-declared"),
+		Derivation: String::from("oxc:vscode-types-declared"),
 
-		Extends:Vec::new(),
+		Extends: Vec::new(),
 
-		Holes:Vec::new(),
+		Holes: Vec::new(),
 
-		ID:format!("vscode.d.ts#{Name}"),
+		ID: format!("vscode.d.ts#{Name}"),
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
-		Line:None,
+		Line: None,
 
-		Members:Vec::new(),
+		Members: Vec::new(),
 
-		Module:String::from("vscode.d.ts"),
+		Module: String::from("vscode.d.ts"),
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Side:String::from("unknown"),
+		Side: String::from("unknown"),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 	}
 }

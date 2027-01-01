@@ -18,12 +18,11 @@
 /// trailing `*` segment matches a whole subtree; the pattern may start at any
 /// segment of the path. `Exclude::Path` reports families and never deletes, so
 /// a match is evidence rather than an action.
-pub fn Fn(Module:&str, Pattern:&str) -> bool {
-
-	let Segments:Vec<&str> =
+pub fn Fn(Module: &str, Pattern: &str) -> bool {
+	let Segments: Vec<&str> =
 		Module.split('/').filter(|Each| !Each.is_empty()).collect();
 
-	let Wanted:Vec<&str> =
+	let Wanted: Vec<&str> =
 		Pattern.split('/').filter(|Each| !Each.is_empty()).collect();
 
 	Anchored::Fn(&Segments, &Wanted)

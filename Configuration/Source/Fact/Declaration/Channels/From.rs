@@ -12,18 +12,14 @@
 
 /// Collect the registered channels from one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Channel::Type> {
-
 	From_With::Fn(
 		Text,
-
 		Program,
-
 		crate::Fact::Analysis::Kinds::Static::Fn(),
-
 		&bbtree::unsync::BBTreeMap::new(),
 	)
 }

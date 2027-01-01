@@ -2,7 +2,6 @@
 /// rusts only a compiled module nothing imports or mentions.
 #[test]
 pub fn Fn() {
-
 	let Root = Scratch::Dir::Fn("land-disable-liveness", "guard");
 
 	let Dir = Root.join("vs").join("fixture");
@@ -11,7 +10,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Dir.join("importer.js"),
-
 		"import { x } from \"./target.js\";\nexport const y = x;\n",
 	)
 	.expect("importer");
@@ -24,7 +22,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Dir.join("mentioner.js"),
-
 		"export const name = \"vs/fixture/mentioned.js\";\n",
 	)
 	.expect("mentioner");
@@ -34,7 +31,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Dir.join("self.js"),
-
 		"export { self } from \"./self.js\";\n",
 	)
 	.expect("self");
@@ -54,17 +50,11 @@ pub fn Fn() {
 
 	let Rows = vec![
 		Candidate("vs/fixture/target.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/mentioned.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/dead.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/self.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/missing.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/entry.js", "Candidate", "graph-unreachable"),
-
 		Candidate("vs/fixture/kept.js", "Kept", "required-entry"),
 	];
 
@@ -91,7 +81,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict("vs/fixture/target.js").Reason,
-
 		"imported-by:vs/fixture/importer.js"
 	);
 
@@ -99,7 +88,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict("vs/fixture/mentioned.js").Reason,
-
 		"referenced-by:vs/fixture/mentioner.js"
 	);
 
@@ -107,7 +95,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Verdict("vs/fixture/dead.js").Reason,
-
 		"graph-unreachable-no-importer"
 	);
 
@@ -121,9 +108,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Liveness::Guard(&Root, &Rows, &Existing),
-
 		Verdicts,
-
 		"the guard is deterministic"
 	);
 
@@ -142,14 +127,12 @@ pub fn Fn() {
 /// The generated table compiled into Rest is structurally sound and sorted.
 #[test]
 pub fn Table_Is_Well_Formed() {
-
 	assert_eq!(Liveness::Table::SCHEMA, "Land.ContributionDCE/1");
 
 	assert_eq!(Liveness::Table::POLICY, "contribution-dce/1");
 
 	assert_eq!(
 		Liveness::Table::ROWS.len(),
-
 		Liveness::Table::CANDIDATES + Liveness::Table::KEPT
 	);
 
@@ -179,5 +162,4 @@ pub fn Table_Is_Well_Formed() {
 }
 
 use LibraryRest::{Disable, Disable::Liveness};
-
 use TestSupport::Scratch;

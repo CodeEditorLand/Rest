@@ -148,7 +148,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 2. **Own the Compiled Tree** - Compile the `VS Code` tree into
    `Target/Microsoft/VSCode`, swap it in atomically, and carry the extensions,
    product metadata, stylesheets and generated artefacts beside `out/` for
-   [Cocoon][Cocoon] 🦋's vanilla extension host and [`Sky`][Sky] 🌌's workbench.
+   [`Cocoon`][Cocoon] 🦋's vanilla extension host and [`Sky`][Sky] 🌌's workbench.
 3. **Keep Options Typed** - Every configuration and CLI-argument type lives in
    `Configuration/Source/Configuration/` and `Configuration/Source/CLI/`, so
    malformed input is rejected before it reaches build logic.

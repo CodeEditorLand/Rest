@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Receipt::ContractReceipt]) -> Vec<TimelineRow::ContractTimelineRow>`: per `kind|id` key,
-//!   the newest (`First_Rev`/`First_Date`) and oldest (`Last_Rev`/`Last_Date`)
-//!   revision that carried it, ordered oldest-first by date.
+//! - `Fn(&[Receipt::ContractReceipt]) ->
+//!   Vec<TimelineRow::ContractTimelineRow>`: per `kind|id` key, the newest
+//!   (`First_Rev`/`First_Date`) and oldest (`Last_Rev`/`Last_Date`) revision
+//!   that carried it, ordered oldest-first by date.
 //! - `MUST` sort the receipts by `Date` before folding (mechanism: `sort_by`).
 //!
 //! ## Limits
@@ -14,19 +15,16 @@
 
 /// Per `kind|id` first/last seen revision and date, oldest-first.
 pub fn Fn(
-	Receipts:&[super::super::Contract::Receipt::ContractReceipt],
+	Receipts: &[super::super::Contract::Receipt::ContractReceipt],
 ) -> Vec<super::super::Contract::TimelineRow::ContractTimelineRow> {
-
-	let mut Order:Vec<&super::super::Contract::Receipt::ContractReceipt> =
+	let mut Order: Vec<&super::super::Contract::Receipt::ContractReceipt> =
 		Receipts.iter().collect();
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));
 
-	let mut Seen:BBTreeMap<
+	let mut Seen: BBTreeMap<
 		String,
-
 		super::super::Contract::TimelineRow::ContractTimelineRow,
-
 	> = BBTreeMap::new();
 
 	for Each in &Order {
@@ -43,15 +41,15 @@ pub fn Fn(
 					super::super::Contract::TimelineRow::ContractTimelineRow {
 						Kind,
 
-						ID:ID.clone(),
+						ID: ID.clone(),
 
-						First_Rev:Each.Rev.clone(),
+						First_Rev: Each.Rev.clone(),
 
-						First_Date:Each.Date.clone(),
+						First_Date: Each.Date.clone(),
 
-						Last_Rev:Each.Rev.clone(),
+						Last_Rev: Each.Rev.clone(),
 
-						Last_Date:Each.Date.clone(),
+						Last_Date: Each.Date.clone(),
 					}
 				});
 		}

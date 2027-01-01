@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> Outcome`: scans `extensions/*/package.json` under
-//!   the pinned dependency root and produces one extension row per manifest
-//!   plus its contribution surfaces; a row's dependencies also include those
-//!   declared by a nested `<extension>/server/package.json` when present.
+//! - `Fn(&Layout::RestLayoutRow) -> Outcome`: scans `extensions/*/package.json`
+//!   under the pinned dependency root and produces one extension row per
+//!   manifest plus its contribution surfaces; a row's dependencies also include
+//!   those declared by a nested `<extension>/server/package.json` when present.
 //!   Returns an empty `Outcome` when the root cannot be read.
 //! - Refuses a directory without a readable or parseable `package.json` by
 //!   counting it as skipped, never guessing (mechanism: `Option`/`Skipped`).
@@ -17,19 +17,18 @@
 //! - `Fn` skips hidden directories and `node_modules`.
 
 /// Derive the extension rows from the pinned upstream tree.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
-
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> Outcome {
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
 
-	let mut Rows:Vec<Store::Interface::Extension::Type> = Vec::new();
+	let mut Rows: Vec<Store::Interface::Extension::Type> = Vec::new();
 
-	let mut Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
+	let mut Surfaces: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let mut Scanned = 0usize;
 
 	let mut Skipped = 0usize;
 
-	let mut Directories:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Directories: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Directory in Hosted::Walk::Entries::Fn(&Root) {
 		if !Directory.is_dir() {
@@ -40,7 +39,6 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
@@ -55,12 +53,11 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	// Each extension directory is independent; read and derive its row and
 	// surfaces concurrently on the shared Hosted Rayon pool (wasm sequential)
 	// and fold below; rows and surfaces are sorted by ID afterwards.
-	let Scan_One = |Name:&str,
+	let Scan_One = |Name: &str,
 
-	                Directory:&Path|
+	                Directory: &Path|
 	 -> Option<(
 		Store::Interface::Extension::Type,
-
 		Vec<Store::Inventory::Surface::Type>,
 	)> {
 		let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
@@ -77,7 +74,6 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 
 		if let Some(Server) =
 			crate::Modules::Manifest::Read_At(&Directory.join("server"))
-
 		{
 			for Dependency in Dependencies_Of::Fn(&Server) {
 				if !Dependencies.contains(&Dependency) {
@@ -92,26 +88,24 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 
 		let File_Surfaces = crate::Fact::Surface::Contribution::From(
 			&Parsed,
-
 			&ID,
-
 			&format!("extensions/{Name}/package.json"),
 		);
 
 		let Row = Store::Interface::Extension::Type {
-			Browser:Manifest.Browser.clone(),
+			Browser: Manifest.Browser.clone(),
 
 			Dependencies,
 
-			Derivation:"rest:extension-catalog".to_string(),
+			Derivation: "rest:extension-catalog".to_string(),
 
-			Directory:Name.to_string(),
+			Directory: Name.to_string(),
 
-			ID:ID.clone(),
+			ID: ID.clone(),
 
-			Main:Manifest.Main.clone(),
+			Main: Manifest.Main.clone(),
 
-			Name:ExtensionName,
+			Name: ExtensionName,
 
 			Publisher,
 
@@ -122,20 +116,22 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	};
 
 	#[cfg(not(target_family = "wasm"))]
-	let Outcomes:Vec<Option<(
-		Store::Interface::Extension::Type,
-
-		Vec<Store::Inventory::Surface::Type>,
-	)>> = Hosted::Execution::Rayon::Map(&Directories, |(Name, Directory)| {
+	let Outcomes: Vec<
+		Option<(
+			Store::Interface::Extension::Type,
+			Vec<Store::Inventory::Surface::Type>,
+		)>,
+	> = Hosted::Execution::Rayon::Map(&Directories, |(Name, Directory)| {
 		Scan_One(Name, Directory)
 	});
 
 	#[cfg(target_family = "wasm")]
-	let Outcomes:Vec<Option<(
-		Store::Interface::Extension::Type,
-
-		Vec<Store::Inventory::Surface::Type>,
-	)>> = Directories
+	let Outcomes: Vec<
+		Option<(
+			Store::Interface::Extension::Type,
+			Vec<Store::Inventory::Surface::Type>,
+		)>,
+	> = Directories
 		.iter()
 		.map(|(Name, Directory)| Scan_One(Name, Directory))
 		.collect();
@@ -168,19 +164,16 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 use std::path::Path;
 
 use crate::Layout;
-
 use super::{Dependencies_Of, Outcome::CatalogOutcomeRow as Outcome};
 
 #[cfg(test)]
 mod Test {
 	use super::Fn;
-
 	use crate::Layout;
 
-	fn Scratch(Name:&str) -> (std::path::PathBuf, Layout::RestLayoutRow) {
+	fn Scratch(Name: &str) -> (std::path::PathBuf, Layout::RestLayoutRow) {
 		let Root = std::env::temp_dir().join(format!(
 			"land-extension-catalog-{Name}-{}",
-
 			std::process::id()
 		));
 
@@ -202,19 +195,19 @@ mod Test {
 		std::fs::write(Extensions.join("ExtB/package.json"), "{ not json")
 			.expect("write ExtB manifest");
 
-		let Dependency:&'static str =
+		let Dependency: &'static str =
 			Box::leak(Root.to_string_lossy().into_owned().into_boxed_str());
 
 		let Paths = Layout::RestLayoutRow {
 			Dependency,
 
-			Target:"Target",
+			Target: "Target",
 
-			Source:"src",
+			Source: "src",
 
-			Out:"out",
+			Out: "out",
 
-			Extension:"extensions",
+			Extension: "extensions",
 		};
 
 		(Root, Paths)
@@ -234,17 +227,11 @@ mod Test {
 
 		assert_eq!(Sequential.Rows.len(), 1);
 
-		let Row_Ids:Vec<String> = Sequential
-			.Rows
-			.iter()
-			.map(|Each| Each.ID.clone())
-			.collect();
+		let Row_Ids: Vec<String> =
+			Sequential.Rows.iter().map(|Each| Each.ID.clone()).collect();
 
-		let Surface_Ids:Vec<String> = Sequential
-			.Surfaces
-			.iter()
-			.map(|Each| Each.ID.clone())
-			.collect();
+		let Surface_Ids: Vec<String> =
+			Sequential.Surfaces.iter().map(|Each| Each.ID.clone()).collect();
 
 		assert_eq!(Again.Scanned, Sequential.Scanned);
 
@@ -252,7 +239,6 @@ mod Test {
 
 		assert_eq!(
 			Again.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
-
 			Row_Ids
 		);
 
@@ -262,12 +248,11 @@ mod Test {
 				.iter()
 				.map(|Each| Each.ID.clone())
 				.collect::<Vec<_>>(),
-
 			Surface_Ids
 		);
 
-		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
-			let Handles:Vec<_> =
+		let Concurrent: Vec<_> = std::thread::scope(|Scope| {
+			let Handles: Vec<_> =
 				(0..4).map(|_| Scope.spawn(|| Fn(&Paths))).collect();
 
 			Handles
@@ -282,8 +267,10 @@ mod Test {
 			assert_eq!(Each.Skipped, Sequential.Skipped);
 
 			assert_eq!(
-				Each.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
-
+				Each.Rows
+					.iter()
+					.map(|Each| Each.ID.clone())
+					.collect::<Vec<_>>(),
 				Row_Ids
 			);
 
@@ -292,7 +279,6 @@ mod Test {
 					.iter()
 					.map(|Each| Each.ID.clone())
 					.collect::<Vec<_>>(),
-
 				Surface_Ids
 			);
 		}

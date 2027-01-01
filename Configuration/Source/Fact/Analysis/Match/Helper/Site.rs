@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `HelperSite`: one same-file call site of a helper function: its line and each
-//!   argument resolved to a string key.
+//! - `HelperSite`: one same-file call site of a helper function: its line and
+//!   each argument resolved to a string key.
 //!
 //! ## Limits
 //!
@@ -12,8 +12,7 @@
 /// One same-file call site of a helper function: its line and each argument
 /// resolved to a string key.
 pub(crate) struct HelperSite {
+	pub(crate) Line: u32,
 
-	pub(crate) Line:u32,
-
-	pub(crate) Args:Vec<Option<String>>,
+	pub(crate) Args: Vec<Option<String>>,
 }

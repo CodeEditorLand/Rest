@@ -3,10 +3,8 @@
 /// A non-entry module is not owned.
 #[test]
 fn Other_Modules_Are_Not_Owned() {
-
 	assert_eq!(
 		Apply("vs/workbench/workbench.desktop.main.js", "x", false, false),
-
 		None
 	);
 }

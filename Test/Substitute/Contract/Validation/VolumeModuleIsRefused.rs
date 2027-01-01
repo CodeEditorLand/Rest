@@ -1,14 +1,11 @@
 /// A module identity naming a filesystem volume is refused.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Reason(&Contract(
 			"C:\\vs\\platform\\service.js",
-
 			"vs/platform/Other.js"
 		)),
-
 		"a module identity must not name a filesystem volume"
 	);
 }

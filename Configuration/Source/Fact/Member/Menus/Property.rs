@@ -15,11 +15,10 @@
 
 /// The value expression of one static identifier property on an object.
 pub fn Fn<'b, 'a>(
-	Object:&'b ObjectExpression<'a>,
+	Object: &'b ObjectExpression<'a>,
 
-	Wanted:&str,
+	Wanted: &str,
 ) -> Option<&'b Expression<'a>> {
-
 	for One in &Object.properties {
 		let ObjectPropertyKind::ObjectProperty(Prop_One) = One else {
 			continue;

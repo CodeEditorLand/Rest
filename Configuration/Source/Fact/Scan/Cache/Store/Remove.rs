@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Session>, <Relative>, <Key>) -> Result<bool, String>`: buffers a
-//!   removal of one cache record in the shard selected by `Relative` on the held
-//!   scan session; `Ok(true)` when a buffered or stored record was removed,
-//!   `Ok(false)` when the key was absent or that shard is a read-only advisory
-//!   fallback.
+//!   removal of one cache record in the shard selected by `Relative` on the
+//!   held scan session; `Ok(true)` when a buffered or stored record was
+//!   removed, `Ok(false)` when the key was absent or that shard is a read-only
+//!   advisory fallback.
 //! - `MUST` go through the same bounded pending batch as writes: the removal
 //!   commits with the next batch or `Session::Flush`, and a session read sees
 //!   the removal immediately.
@@ -22,12 +22,11 @@
 
 /// Remove one cache record through the held sharded scan session.
 pub fn Fn(
-	Session:&super::Session,
+	Session: &super::Session,
 
-	Relative:&str,
+	Relative: &str,
 
-	Key:&str,
+	Key: &str,
 ) -> Result<bool, String> {
-
 	Session.Remove(Relative, Key)
 }

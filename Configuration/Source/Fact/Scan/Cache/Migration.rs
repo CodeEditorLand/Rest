@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Report`: counts of migrated legacy rows, repaired and removed index
-//!   records, whether the manifest was rewritten and the number of valid indexed
-//!   paths after verification.
+//!   records, whether the manifest was rewritten and the number of valid
+//!   indexed paths after verification.
 //! - `Migrate(<Config>) -> Result<Report, String>`: reads the valid
 //!   current-version index records from the legacy `<Directory>/records.redb`
-//!   (before adoption), runs `Store::Cache::FactScan::Shard::Migrate::Fn`
-//!   (copy by Relative with rollback of newly created shards on failure, legacy
+//!   (before adoption), runs `Store::Cache::FactScan::Shard::Migrate::Fn` (copy
+//!   by Relative with rollback of newly created shards on failure, legacy
 //!   removed only after every shard flushes), then verifies and repairs the
 //!   sharded cache with the legacy expectations: a missing or corrupt index
 //!   record with a valid legacy index record is rewritten from the legacy
@@ -41,37 +41,35 @@
 /// Counts of one migration/verification pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
-
 	/// Legacy rows copied into shards by the Store migration leaf.
-	pub Migrated:usize,
+	pub Migrated: usize,
 
 	/// Valid legacy index records rewritten into their shards.
-	pub Index_Repaired:usize,
+	pub Index_Repaired: usize,
 
 	/// Corrupt current-version index records removed from their shards.
-	pub Index_Removed:usize,
+	pub Index_Removed: usize,
 
 	/// Whether the manifest record was rewritten from the valid index paths.
-	pub Manifest_Repaired:bool,
+	pub Manifest_Repaired: bool,
 
 	/// Number of valid indexed paths after the pass.
-	pub Paths:usize,
+	pub Paths: usize,
 }
 
 /// Valid current-version index records and manifest expectations read from the
 /// legacy single-database cache.
 #[derive(Default)]
 struct Expected {
-
-	/// `Relative -> (index key, raw record bytes without the write timestamp)`.
-	Index:BBTreeMap<String, (String, Vec<u8>)>,
+	/// `Relative -> (index key, raw record bytes without the write
+	/// timestamp)`.
+	Index: BBTreeMap<String, (String, Vec<u8>)>,
 }
 
 /// Migrate a legacy cache (when present), then verify and repair shards.
 pub fn Migrate(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
 	}
@@ -89,9 +87,8 @@ pub fn Migrate(
 
 /// Verify and repair an existing sharded cache without legacy expectations.
 pub fn Verify(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
 	}
@@ -101,9 +98,8 @@ pub fn Verify(
 
 /// Read valid current-version index records from the legacy single database.
 fn Read_Legacy(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Expected, String> {
-
 	let mut Expected = Expected::default();
 
 	if !::Store::Cache::FactScan::Path::Fn(Config).is_file() {
@@ -114,14 +110,12 @@ fn Read_Legacy(
 
 	for Key in Keys {
 		let Some(Bytes) = ::Store::Cache::FactScan::Read_Raw::Fn(Config, &Key)
-
 		else {
 			continue;
 		};
 
 		let Some(Envelope) =
 			::Store::Cache::FactScan::Record::Decode(&Bytes, &Key)
-
 		else {
 			continue;
 		};
@@ -147,43 +141,43 @@ fn Read_Legacy(
 
 /// Whether a Store envelope decodes as a valid Rest index record for its key.
 fn Valid_Index(
-	Envelope:&::Store::Cache::FactScan::Record::Envelope,
+	Envelope: &::Store::Cache::FactScan::Record::Envelope,
 
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 ) -> bool {
-
 	let Some(Data) = super::Record::Codec::Decode(&Envelope.Payload) else {
 		return false;
 	};
 
 	let Record = Rest_Record(Envelope, Data);
 
-	super::Record::Into_Index(Record, Key, Version, &Envelope.Relative).is_some()
+	super::Record::Into_Index(Record, Key, Version, &Envelope.Relative)
+		.is_some()
 }
 
-/// Build the Hosted record envelope view over a Store envelope and Rest payload.
+/// Build the Hosted record envelope view over a Store envelope and Rest
+/// payload.
 fn Rest_Record(
-	Envelope:&::Store::Cache::FactScan::Record::Envelope,
+	Envelope: &::Store::Cache::FactScan::Record::Envelope,
 
-	Data:super::Record::Data,
+	Data: super::Record::Data,
 ) -> super::Record::CacheRecordRow {
-
 	Hosted::FactScan::Record::FactScanRecordRow {
-		Schema:Envelope.Schema.clone(),
+		Schema: Envelope.Schema.clone(),
 
-		Key:Envelope.Key.clone(),
+		Key: Envelope.Key.clone(),
 
-		Version:Envelope.Version.clone(),
+		Version: Envelope.Version.clone(),
 
-		Relative:Envelope.Relative.clone(),
+		Relative: Envelope.Relative.clone(),
 
-		Content_SHA256:Envelope.Content_SHA256.clone(),
+		Content_SHA256: Envelope.Content_SHA256.clone(),
 
-		Kinds_SHA256:Envelope.Kinds_SHA256.clone(),
+		Kinds_SHA256: Envelope.Kinds_SHA256.clone(),
 
-		Enums_SHA256:Envelope.Enums_SHA256.clone(),
+		Enums_SHA256: Envelope.Enums_SHA256.clone(),
 
 		Data,
 	}
@@ -191,19 +185,16 @@ fn Rest_Record(
 
 /// Verify and repair per-shard index records and the manifest.
 fn Repair(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Expected:&Expected,
+	Expected: &Expected,
 
-	Migrated:usize,
+	Migrated: usize,
 ) -> Result<Report, String> {
-
 	let mut Report = Report { Migrated, ..Report::default() };
 
 	if !::Store::Cache::FactScan::Shard::Present::Fn(Config)
-
 		&& !::Store::Cache::FactScan::Path::Fn(Config).is_file()
-
 	{
 		return Ok(Report);
 	}
@@ -217,9 +208,9 @@ fn Repair(
 
 	let Manifest_Key = super::Key::Index_Manifest::Fn(&Config.Version);
 
-	let mut Valid:BBTreeSet<String> = BBTreeSet::new();
+	let mut Valid: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Corrupt:BBTreeSet<String> = BBTreeSet::new();
+	let mut Corrupt: BBTreeSet<String> = BBTreeSet::new();
 
 	for Shard in ::Store::Cache::FactScan::Shard::All::Fn() {
 		let Shard_Config =
@@ -237,7 +228,9 @@ fn Repair(
 				continue;
 			};
 
-			if Envelope.Version != Config.Version || Envelope.Relative.is_empty() {
+			if Envelope.Version != Config.Version
+				|| Envelope.Relative.is_empty()
+			{
 				continue;
 			}
 
@@ -270,8 +263,7 @@ fn Repair(
 
 		Report.Index_Repaired += 1;
 
-		let Shard =
-			::Store::Cache::FactScan::Shard::Of::Relative(Relative);
+		let Shard = ::Store::Cache::FactScan::Shard::Of::Relative(Relative);
 
 		::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
 			Shard, 1, 0, 0,
@@ -289,8 +281,7 @@ fn Repair(
 		if Session.Remove(Relative, &Key)? {
 			Report.Index_Removed += 1;
 
-			let Shard =
-				::Store::Cache::FactScan::Shard::Of::Relative(Relative);
+			let Shard = ::Store::Cache::FactScan::Shard::Of::Relative(Relative);
 
 			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
 				Shard, 0, 1, 0,
@@ -300,36 +291,33 @@ fn Repair(
 		Valid.remove(Relative);
 	}
 
-	let Paths:Vec<String> = Valid.iter().cloned().collect();
+	let Paths: Vec<String> = Valid.iter().cloned().collect();
 
-	let Existing = super::Store::Read::Fn(&Session, "", &Manifest_Key).and_then(
-		|Record| {
+	let Existing = super::Store::Read::Fn(&Session, "", &Manifest_Key)
+		.and_then(|Record| {
 			super::Record::Into_Index_Manifest(
 				Record,
-
 				&Manifest_Key,
-
 				&Config.Version,
 			)
-		},
-	);
+		});
 
 	let Matches = Existing.as_ref().is_some_and(|Each| *Each == Paths);
 
 	if !Matches {
-		let Record =
-			super::Record::Index_Manifest(&Manifest_Key, &Config.Version, Paths.clone());
+		let Record = super::Record::Index_Manifest(
+			&Manifest_Key,
+			&Config.Version,
+			Paths.clone(),
+		);
 
 		if super::Store::Write::Fn(&Session, &Record)? {
 			Report.Manifest_Repaired = true;
 
 			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
 				::Store::Cache::FactScan::Shard::FactScanShard::Other,
-
 				0,
-
 				0,
-
 				1,
 			);
 		}

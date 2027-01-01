@@ -16,11 +16,10 @@
 /// Resolve a template literal: each quasi's cooked text plus each
 /// substitution resolved through the constant table.
 pub fn Fn(
-	Template:&TemplateLiteral<'_>,
+	Template: &TemplateLiteral<'_>,
 
-	Constants:&BBTreeMap<String, String>,
+	Constants: &BBTreeMap<String, String>,
 ) -> Option<String> {
-
 	let mut Out = String::new();
 
 	for (Index, Quasi) in Template.quasis.iter().enumerate() {
@@ -35,5 +34,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral;

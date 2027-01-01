@@ -14,4 +14,4 @@
 
 /// The self-contained formatter for one `localize` call with a non-literal
 /// trailing argument, embedded from `Format_One.js`.
-pub(crate) const Const:&str = include_str!("Format_One.js");
+pub(crate) const Const: &str = include_str!("Format_One.js");

@@ -23,12 +23,15 @@
 
 /// Whether this tree is served by the Node server entry (`serve.js`).
 pub fn Fn() -> bool {
-
 	if crate::Server::Gate::Product::Fn().Serves() {
 		return true;
 	}
 
-	for Key in ["LandPreset", "LandBundleRoute", Common::Domain::Route::Environment::Route] {
+	for Key in [
+		"LandPreset",
+		"LandBundleRoute",
+		Common::Domain::Route::Environment::Route,
+	] {
 		let Value = Hosted::Environment::Read::String(Key).unwrap_or_default();
 
 		match Value.trim() {

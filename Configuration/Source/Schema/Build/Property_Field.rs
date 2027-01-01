@@ -2,13 +2,12 @@
 
 /// Adds one `readonly <field>: LanguageFeatureRegistry<T>` field.
 pub(crate) fn Fn(
-	Property:&TSPropertySignature<'_>,
+	Property: &TSPropertySignature<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Vec<Field>,
+	Out: &mut Vec<Field>,
 ) {
-
 	let Some(Name) = Key_Name(&Property.key) else {
 		return;
 	};
@@ -24,16 +23,15 @@ pub(crate) fn Fn(
 	Out.push(Field {
 		Name,
 
-		Type:Slice(Text, Annotation.type_annotation.span()),
+		Type: Slice(Text, Annotation.type_annotation.span()),
 
-		Readonly:Property.readonly,
+		Readonly: Property.readonly,
 	});
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -74,7 +72,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

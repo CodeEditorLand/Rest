@@ -10,13 +10,12 @@
 //! - A call with no replacement is left alone.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if let Some(Replacement) = self.Replacement(It) {
 			self.Hits.push(Hit {
-				Start:It.span.start as usize,
+				Start: It.span.start as usize,
 
-				End:It.span.end as usize,
+				End: It.span.end as usize,
 
 				Replacement,
 			});
@@ -31,4 +30,7 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::{super::super::Contract::Hit::ContractHitRow as Hit, RewriteCollectorRow as Collector};
+use super::{
+	super::super::Contract::Hit::ContractHitRow as Hit,
+	RewriteCollectorRow as Collector,
+};

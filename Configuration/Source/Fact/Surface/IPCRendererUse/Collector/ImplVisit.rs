@@ -11,15 +11,13 @@
 //!   recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if (match &Member.object {
 				Expression::Identifier(One) => Some(One.name.as_str()),
 
 				_ => None,
 			}) == Some("ipcRenderer")
-
 			{
 				let Method = Member.property.name.as_str();
 
@@ -36,9 +34,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 							let Line = self.Lines.Line(Start);
 
 							self.Out.push(Store::Inventory::Surface::Type {
-								Derivation:String::from("oxc:ipcRenderer"),
+								Derivation: String::from("oxc:ipcRenderer"),
 
-								ID:Store::Inventory::Surface::ID_Of::Fn(
+								ID: Store::Inventory::Surface::ID_Of::Fn(
 									&Plane, &Mechanism, &Key, Method,
 								),
 
@@ -46,19 +44,19 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								Mechanism,
 
-								Method:String::from(Method),
+								Method: String::from(Method),
 
-								Owner:String::new(),
+								Owner: String::new(),
 
 								Plane,
 
-								Provider:String::from("Unknown"),
+								Provider: String::from("Unknown"),
 
-								Signature:String::new(),
+								Signature: String::new(),
 
-								Source:format!("{}:{Line}", self.Relative),
+								Source: format!("{}:{Line}", self.Relative),
 
-								Status:String::from("Derived"),
+								Status: String::from("Derived"),
 							});
 						}
 					}

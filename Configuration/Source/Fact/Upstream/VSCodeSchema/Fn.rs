@@ -20,7 +20,8 @@
 //!   projection file as `Err` naming the cause.
 //! - `Prepared::Surface_Rows()` wraps parsed API rows as typed
 //!   `Container<InventoryKind>` rows and `Prepared::Surface_Descriptors()`
-//!   projects them to typed `SurfaceDescriptor` (`Container<SurfaceKind>`) rows.
+//!   projects them to typed `SurfaceDescriptor` (`Container<SurfaceKind>`)
+//!   rows.
 //!
 //! ## Limits
 //!
@@ -28,20 +29,19 @@
 
 /// Pure prepared inputs of the VS Code schema side pass.
 pub struct Prepared {
+	Model: crate::Schema::Shape::Model::ShapeModelRow,
 
-	Model:crate::Schema::Shape::Model::ShapeModelRow,
+	Protocol: crate::Schema::Protocol::SchemaProtocolRow,
 
-	Protocol:crate::Schema::Protocol::SchemaProtocolRow,
+	Inventory: crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Inventory:crate::Schema::Inventory::Protocol::InventoryProtocol,
+	Dts: crate::Schema::Inventory::Dts::InventoryDts,
 
-	Dts:crate::Schema::Inventory::Dts::InventoryDts,
+	API: Vec<Store::Inventory::Surface::Type>,
 
-	API:Vec<Store::Inventory::Surface::Type>,
+	Types: Vec<Store::Contract::Schema::Type>,
 
-	Types:Vec<Store::Contract::Schema::Type>,
-
-	Proxies:Vec<Store::Contract::Proxy::Type>,
+	Proxies: Vec<Store::Contract::Proxy::Type>,
 }
 
 /// Derive the VS Code schema inputs without touching the store or files.
@@ -50,7 +50,6 @@ pub struct Prepared {
 ///
 /// Returns a message when the upstream source cannot be parsed.
 pub fn Derive() -> Result<Prepared, String> {
-
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(
 		&crate::Fact::Manifest::Land_Root(),
 	);
@@ -101,20 +100,37 @@ pub fn Derive() -> Result<Prepared, String> {
 }
 
 impl Prepared {
-
-	/// Wraps the parsed VS Code API surface rows as typed `Container<InventoryKind>` rows.
-	pub fn Surface_Rows(&self) -> Vec<Common::Surface::Inventory::InventoryRow> {
-		Common::Surface::Inventory::Rows(&crate::Fact::Surface::Schema::Convert(&self.API))
+	/// Wraps the parsed VS Code API surface rows as typed
+	/// `Container<InventoryKind>` rows.
+	pub fn Surface_Rows(
+		&self,
+	) -> Vec<Common::Surface::Inventory::InventoryRow> {
+		Common::Surface::Inventory::Rows(
+			&crate::Fact::Surface::Schema::Convert(&self.API),
+		)
 	}
 
-	/// Projects the parsed VS Code API surface rows to typed SurfaceDescriptor containers.
-	pub fn Surface_Descriptors(&self) -> Vec<Common::Notice::SurfaceDescriptor> {
-		Common::Surface::Inventory::Descriptors(&crate::Fact::Surface::Schema::Convert(&self.API))
+	/// Projects the parsed VS Code API surface rows to typed SurfaceDescriptor
+	/// containers.
+	pub fn Surface_Descriptors(
+		&self,
+	) -> Vec<Common::Notice::SurfaceDescriptor> {
+		Common::Surface::Inventory::Descriptors(
+			&crate::Fact::Surface::Schema::Convert(&self.API),
+		)
 	}
 
-	/// Projects the parsed VS Code API surface rows to typed inventory Containers and SurfaceDescriptor Containers in one fused pass.
-	pub fn Surface_Projection(&self) -> (Vec<Common::Surface::Inventory::InventoryRow>, Vec<Common::Notice::SurfaceDescriptor>) {
-		Common::Surface::Inventory::Rows_And_Descriptors(&crate::Fact::Surface::Schema::Convert(&self.API))
+	/// Projects the parsed VS Code API surface rows to typed inventory
+	/// Containers and SurfaceDescriptor Containers in one fused pass.
+	pub fn Surface_Projection(
+		&self,
+	) -> (
+		Vec<Common::Surface::Inventory::InventoryRow>,
+		Vec<Common::Notice::SurfaceDescriptor>,
+	) {
+		Common::Surface::Inventory::Rows_And_Descriptors(
+			&crate::Fact::Surface::Schema::Convert(&self.API),
+		)
 	}
 
 	/// Counts the parsed schema model outputs `(types, proxies, api_surfaces)`.
@@ -129,23 +145,18 @@ impl Prepared {
 ///
 /// Returns a message when a row key repeats, the store cannot be written or a
 /// projection file cannot be written.
-pub fn Publish(Store_Path:&Path, Prepared:&Prepared) -> Result<usize, String> {
-
+pub fn Publish(
+	Store_Path: &Path,
+	Prepared: &Prepared,
+) -> Result<usize, String> {
 	Write::Publish(
 		Store_Path,
-
 		&Prepared.Model,
-
 		&Prepared.Protocol,
-
 		&Prepared.Inventory,
-
 		&Prepared.Dts,
-
 		&Prepared.API,
-
 		&Prepared.Types,
-
 		&Prepared.Proxies,
 	)
 }
@@ -156,8 +167,7 @@ pub fn Publish(Store_Path:&Path, Prepared:&Prepared) -> Result<usize, String> {
 ///
 /// Returns a message when the upstream source cannot be parsed, a row key
 /// repeats, or the store or projection file cannot be written.
-pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
-
+pub fn Fn(Store_Path: &Path) -> Result<usize, String> {
 	let Prepared = Derive()?;
 
 	Publish(Store_Path, &Prepared)

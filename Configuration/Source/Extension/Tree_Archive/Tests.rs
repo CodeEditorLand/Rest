@@ -2,7 +2,6 @@ use super::*;
 
 #[test]
 fn Tag_Is_Absent_Or_Empty_Dash_And_Refuses_An_Unreadable_Tree() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Absent = Temp.path().join("absent");
@@ -21,7 +20,6 @@ fn Tag_Is_Absent_Or_Empty_Dash_And_Refuses_An_Unreadable_Tree() {
 
 	assert!(
 		Tag(&File).is_err(),
-
 		"a present non-directory tree must refuse the tag"
 	);
 
@@ -49,14 +47,13 @@ fn Tag_Is_Absent_Or_Empty_Dash_And_Refuses_An_Unreadable_Tree() {
 
 #[test]
 fn Tag_Streams_Large_Multi_Chunk_Source_Equivalently() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Tree = Temp.path().join("tree");
 
 	std::fs::create_dir_all(&Tree).expect("tree");
 
-	let Bytes:Vec<u8> =
+	let Bytes: Vec<u8> =
 		(0..(3 * 64 * 1024 + 123)).map(|Index| (Index % 251) as u8).collect();
 
 	std::fs::write(Tree.join("Large.rs"), &Bytes).expect("large source");
@@ -81,7 +78,6 @@ fn Tag_Streams_Large_Multi_Chunk_Source_Equivalently() {
 		Hosted::Digest::Stream::Read(&Tree.join("Large.rs"))
 			.expect("stream read")
 			.0,
-
 		Hosted::Digest::Bytes::Fn(&Bytes)
 	);
 }

@@ -12,8 +12,7 @@
 //!   found. The first match wins.
 
 /// The outer `match MethodName` of one block.
-pub fn Fn<'a>(Statements:&'a [Stmt]) -> Option<&'a syn::ExprMatch> {
-
+pub fn Fn<'a>(Statements: &'a [Stmt]) -> Option<&'a syn::ExprMatch> {
 	for Each in Statements {
 		if let Stmt::Expr(Expr::Match(Value), _) = Each {
 			if super::IsMethod::Fn(&Value.expr, "MethodName") {

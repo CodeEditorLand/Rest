@@ -26,7 +26,6 @@ use Hosted::Remap::{
 	GroupByKey,
 	KeepKey::KeepKey,
 };
-
 use LibraryRest::Fact::Analysis::Kinds::Defaults;
 
 use super::Support::Scratch;
@@ -34,7 +33,6 @@ use super::Support::Scratch;
 struct NeverCombine;
 
 impl Combine for NeverCombine {
-
 	type Value = String;
 
 	fn Combine(&self, _Left: String, _Right: String) -> String {
@@ -44,26 +42,22 @@ impl Combine for NeverCombine {
 
 #[test]
 pub fn Two_Files_Later_File_Wins_For_Enum_And_Const_Keys() {
-
 	let Scratch = Scratch::New("precedence");
 
 	Scratch.Write(
 		"vs/product/a.ts",
-
 		"export const enum SharedEnum {\n\tValue = 'enum-first',\n}\n\n\
 		 export const SHARED_COMMAND = 'const-first';\n",
 	);
 
 	Scratch.Write(
 		"vs/product/b.ts",
-
 		"export const enum SharedEnum {\n\tValue = 'enum-second',\n}\n\n\
 		 export const SHARED_COMMAND = 'const-second';\n",
 	);
 
 	Scratch.Write(
 		"vs/product/consumer.ts",
-
 		"export function activate():void {\n\tregisterCommand(SharedEnum.Value, \
 		 () => {});\n\tregisterCommand(SHARED_COMMAND, () => {});\n}\n",
 	);
@@ -77,61 +71,47 @@ pub fn Two_Files_Later_File_Wins_For_Enum_And_Const_Keys() {
 
 	assert!(
 		IDs.contains(&String::from("enum-second")),
-
 		"the later file wins for the enum key; got {IDs:?}"
 	);
 
 	assert!(
 		!IDs.contains(&String::from("enum-first")),
-
 		"the earlier enum value is replaced; got {IDs:?}"
 	);
 
 	assert!(
 		IDs.contains(&String::from("const-second")),
-
 		"the later file wins for the const key; got {IDs:?}"
 	);
 
 	assert!(
 		!IDs.contains(&String::from("const-first")),
-
 		"the earlier const value is replaced; got {IDs:?}"
 	);
 }
 
 #[test]
 pub fn LastWinsSequential_Pins_Enum_Then_Const_Order() {
-
 	// The same order `Fact::Scan::Run::With` feeds: every file's enum pairs
 	// first in walk order, then every file's const pairs in walk order.
 	let Entries = vec![
 		Entry::New(String::from("Shared.Value"), String::from("enum-first")),
-
 		Entry::New(String::from("Shared.Override"), String::from("enum-value")),
-
 		Entry::New(String::from("Shared.Value"), String::from("enum-second")),
-
 		Entry::New(String::from("SHARED_COMMAND"), String::from("const-first")),
-
 		Entry::New(
 			String::from("Shared.Override"),
-
 			String::from("const-value"),
 		),
-
 		Entry::New(
 			String::from("SHARED_COMMAND"),
-
 			String::from("const-second"),
 		),
 	];
 
 	let Table = GroupByKey::Fn(
 		Entries,
-
 		&KeepKey::<String>::New(),
-
 		CollisionPolicy::<NeverCombine>::LastWinsSequential,
 	)
 	.expect("last wins");
@@ -140,19 +120,16 @@ pub fn LastWinsSequential_Pins_Enum_Then_Const_Order() {
 
 	assert_eq!(
 		Table.get("Shared.Value").map(|Value| Value.as_str()),
-
 		Some("enum-second")
 	);
 
 	assert_eq!(
 		Table.get("SHARED_COMMAND").map(|Value| Value.as_str()),
-
 		Some("const-second")
 	);
 
 	assert_eq!(
 		Table.get("Shared.Override").map(|Value| Value.as_str()),
-
 		Some("const-value")
 	);
 }

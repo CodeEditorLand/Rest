@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP3
 
-pub(crate) const Const:&str = Program!("Checkpoint/SharedProcessService");
+pub(crate) const Const: &str = Program!("Checkpoint/SharedProcessService");
 
 use Syntactic::{
 	Text::Patch,

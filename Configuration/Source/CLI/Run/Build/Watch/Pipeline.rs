@@ -95,22 +95,21 @@ pub mod Run;
 
 /// The live action set for one workspace.
 pub struct Runner {
-
 	/// The Land root.
-	pub Land:PathBuf,
+	pub Land: PathBuf,
 
 	/// The live payload directory (`RestPayloadDir`).
-	pub Dev:PathBuf,
+	pub Dev: PathBuf,
 
 	/// The live-reload port.
-	pub Port:u16,
+	pub Port: u16,
 
 	/// The product policy (`Defines`, `Drag`, `Disable`, `DisableUIFixes`),
 	/// behind a lock so a stylesheet change can refresh `Drag`.
-	pub Product:std::sync::RwLock<crate::Server::Product::ServerProduct>,
+	pub Product: std::sync::RwLock<crate::Server::Product::ServerProduct>,
 
 	/// The Sky shell variant the turbo `prepublishOnly` env carries.
-	pub Variant:Option<String>,
+	pub Variant: Option<String>,
 }
 
 use std::path::PathBuf;

@@ -13,17 +13,16 @@
 
 /// The key of a localization call: a string literal, or an object literal with
 /// a string-literal `key` property (`{ key, comment }`).
-pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
-
+pub(crate) fn Fn(Argument: &Argument) -> Option<Key> {
 	match Argument {
 		Argument::StringLiteral(Each) => {
 			Each.value.as_str().map(|Each| Key::Name(Each.to_string()))
 		},
 
 		Argument::ObjectExpression(Object) => {
-			let mut Key_Text:Option<String> = None;
+			let mut Key_Text: Option<String> = None;
 
-			let mut Comment:Option<Vec<String>> = None;
+			let mut Comment: Option<Vec<String>> = None;
 
 			for One in &Object.properties {
 				let ObjectPropertyKind::ObjectProperty(Prop) = One else {
@@ -50,7 +49,7 @@ pub(crate) fn Fn(Argument:&Argument) -> Option<Key> {
 							if let Expression::ArrayExpression(Array) =
 								&Prop.value
 							{
-								let mut Items:Vec<String> = Vec::new();
+								let mut Items: Vec<String> = Vec::new();
 
 								let mut Valid = true;
 

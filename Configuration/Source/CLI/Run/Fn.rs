@@ -6,8 +6,8 @@
 //!   to the module that owns it; `None` dispatches the declared default `Walk`
 //!   verb with `Verb::DefaultRoot`, `Verb::DefaultPattern`,
 //!   `Verb::DefaultExclude`, `Verb::DefaultOutput` and `Parallel` off.
-//! - `MUST` cover every `CLI::Parser::Verb::ParserVerbEnum` variant with a named arm
-//!   (mechanism: exhaustive `match`).
+//! - `MUST` cover every `CLI::Parser::Verb::ParserVerbEnum` variant with a
+//!   named arm (mechanism: exhaustive `match`).
 //! - `MUST` dispatch `Compile` and `Watch` through `Run::Options::Fn` so both
 //!   verbs honour the same compiler flags.
 //! - Refuses a verb error by returning it; the default walk's `Parallel` error
@@ -27,8 +27,7 @@
 ///
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
-pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
-
+pub async fn Fn(Verb: Option<ParserVerbEnum>) -> anyhow::Result<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -36,9 +35,13 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 	}
 
 	match Verb {
-		Some(ParserVerbEnum::Walk { Root, Pattern, Exclude, Parallel, Output }) => {
-			Walk::Fn(&Root, &Pattern, &Exclude, Parallel, &Output).await
-		},
+		Some(ParserVerbEnum::Walk {
+			Root,
+			Pattern,
+			Exclude,
+			Parallel,
+			Output,
+		}) => Walk::Fn(&Root, &Pattern, &Exclude, Parallel, &Output).await,
 
 		Some(ParserVerbEnum::Compile {
 			Input,
@@ -110,7 +113,10 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 		},
 
 		Some(ParserVerbEnum::WorkbenchBundle { Request, Out }) => {
-			WorkbenchBundle::Fn::Fn(&WorkbenchBundle::BuildWorkbenchBundle { Request, Out })
+			WorkbenchBundle::Fn::Fn(&WorkbenchBundle::BuildWorkbenchBundle {
+				Request,
+				Out,
+			})
 		},
 
 		Some(ParserVerbEnum::Watch {
@@ -161,20 +167,18 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 		Some(ParserVerbEnum::History { Path, Out, Cursor, GitRoot, JSON }) => {
 			History::Fn::Fn(
 				&Path,
-
 				Out.as_deref(),
-
 				Cursor.as_deref(),
-
 				GitRoot.as_deref(),
-
 				JSON,
 			)
 		},
 
 		Some(ParserVerbEnum::Server) => Server::Fn().await,
 
-		Some(ParserVerbEnum::Artifact { Config }) => Artifact::Fn(Config.as_deref()),
+		Some(ParserVerbEnum::Artifact { Config }) => {
+			Artifact::Fn(Config.as_deref())
+		},
 
 		Some(ParserVerbEnum::Provider) => Provider::Fn::Fn(),
 
@@ -183,15 +187,11 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 		None => {
 			Walk::Fn(
 				crate::CLI::Parser::Verb::DefaultRoot::Const,
-
 				crate::CLI::Parser::Verb::DefaultPattern::Const,
-
 				&[String::from(
 					crate::CLI::Parser::Verb::DefaultExclude::Const,
 				)],
-
 				false,
-
 				crate::CLI::Parser::Verb::DefaultOutput::Const,
 			)
 			.await
@@ -200,7 +200,6 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 }
 
 use crate::CLI::Parser::Verb::ParserVerbEnum;
-
 use super::{
 	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
 	Completions,

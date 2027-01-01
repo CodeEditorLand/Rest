@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &Pin::BuiltinPin, &[u8]) -> Result<(), String>`: creates the cache
-//!   directory and replaces `<name>-<version>.vsix` through the shared
+//! - `Fn(&Path, &Pin::BuiltinPin, &[u8]) -> Result<(), String>`: creates the
+//!   cache directory and replaces `<name>-<version>.vsix` through the shared
 //!   `Hosted::File::Port::Local::Atomic_Replace` operation, which uses
 //!   `Hosted::File::WriteAtomicBytes` (unique hidden temporary sibling +
 //!   rename).
@@ -19,13 +19,12 @@
 
 /// Store verified archive bytes in `Directory` without leaving a partial file.
 pub fn Fn(
-	Directory:&Path,
+	Directory: &Path,
 
-	Pin:&Pin::BuiltinPin,
+	Pin: &Pin::BuiltinPin,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 ) -> Result<(), String> {
-
 	let FileName = super::File_Name::Fn(Pin);
 
 	let Target = Directory.join(&FileName);

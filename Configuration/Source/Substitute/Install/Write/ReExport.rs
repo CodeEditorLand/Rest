@@ -2,17 +2,18 @@
 
 /// The re-export text for a contract, with its marker comment.
 pub(crate) fn Fn(
-	Contract:&Type::Substitution::TypeSubstitution,
+	Contract: &Type::Substitution::TypeSubstitution,
 
-	Marker:&str,
+	Marker: &str,
 ) -> Result<String, String> {
-
 	match Materialize::Fn(Contract) {
 		Type::Materialization::TypeMaterialization::Ok { Source, .. } => {
 			Ok(format!("/*! {Marker} */\n{Source}"))
 		},
 
-		Type::Materialization::TypeMaterialization::Refused { Reason } => Err(Reason),
+		Type::Materialization::TypeMaterialization::Refused { Reason } => {
+			Err(Reason)
+		},
 	}
 }
 

@@ -24,11 +24,9 @@
 
 /// Scan the layout's source once, forget the retired `Services` projection,
 /// and publish the typed product and mined fact tables into the store.
-pub fn Fn(Store:&str) {
-
+pub fn Fn(Store: &str) {
 	let Outcome =
 		match crate::Fact::Scan::Run::Fn::Fn(&crate::Layout::Default::Fn::Fn())
-
 		{
 			Ok(Outcome) => Outcome,
 
@@ -48,11 +46,8 @@ pub fn Fn(Store:&str) {
 
 	let Sides = [
 		("Server", "server-main.js"),
-
 		("Webview", "vs/code/browser/workbench/workbench.js"),
-
 		("Desktop", "vs/code/electron-browser/workbench/workbench.js"),
-
 		("ExtHost", "vs/workbench/api/node/extensionHostProcess.js"),
 	];
 
@@ -65,17 +60,17 @@ pub fn Fn(Store:&str) {
 		crate::Server::Dependency::Fn(&Paths, &Base.to_string_lossy())
 			.unwrap_or_default();
 
-	let mut Rows:Vec<Store::Upstream::PackageReach::Type> = Packages
+	let mut Rows: Vec<Store::Upstream::PackageReach::Type> = Packages
 		.iter()
 		.map(|(Name, Set)| {
 			Store::Upstream::PackageReach::Type {
-				Package:Name.clone(),
+				Package: Name.clone(),
 
-				Dynamic:false,
+				Dynamic: false,
 
-				Reachable:true,
+				Reachable: true,
 
-				Sides:Set.iter().cloned().collect::<Vec<_>>(),
+				Sides: Set.iter().cloned().collect::<Vec<_>>(),
 			}
 		})
 		.collect();
@@ -86,13 +81,13 @@ pub fn Fn(Store:&str) {
 		}
 
 		Rows.push(Store::Upstream::PackageReach::Type {
-			Package:Each.Name.clone(),
+			Package: Each.Name.clone(),
 
-			Dynamic:true,
+			Dynamic: true,
 
-			Reachable:false,
+			Reachable: false,
 
-			Sides:Each.Sides.iter().cloned().collect::<Vec<_>>(),
+			Sides: Each.Sides.iter().cloned().collect::<Vec<_>>(),
 		});
 	}
 
@@ -100,13 +95,11 @@ pub fn Fn(Store:&str) {
 
 	match Store::Upstream::PackageReach::Write(
 		std::path::Path::new(Store),
-
 		&Rows,
 	) {
 		Ok(_) => {
 			println!(
 				"facts	packages	{} package(s) with sides -> Target/Knowledge.redb (PackageReach)",
-
 				Rows.len()
 			)
 		},
@@ -118,9 +111,7 @@ pub fn Fn(Store:&str) {
 	// the artefact so `Poll` does not verify a vanished path.
 	match Store::Runtime::Publish::Forget::Fn(
 		std::path::Path::new(Store),
-
 		"Rest",
-
 		"Services",
 	) {
 		Ok(true) => {

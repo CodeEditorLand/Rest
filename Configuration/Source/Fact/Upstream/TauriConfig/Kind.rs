@@ -13,8 +13,7 @@
 //!   object's keys.
 
 /// The kind name of one config value.
-pub fn Fn(Value:&Value) -> String {
-
+pub fn Fn(Value: &Value) -> String {
 	match Value {
 		Value::String(_) => "string",
 

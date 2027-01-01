@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: scans the built-in extension root and
-//!   the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: scans the built-in extension
+//!   root and the user roots (`~/.land`, `~/.fiddee`, `~/.vscode`), resolves
 //!   `package.nls.json` placeholders, keeps the first extension for each id,
 //!   and writes `<Target>/extensions.manifest.json` with the extensions sorted
 //!   by id and paths slash-normalised, with a printed count. Each row carries
@@ -24,10 +24,10 @@
 //!   preview scripts the shipped built-ins declare from their TypeScript
 //!   sources (`renderer-out/`, `notebook-out/`, `media/index.js`) and stages
 //!   the simple-browser codicon assets beside its script.
-//! - `Builtin(&Layout::RestLayoutRow) -> Result<()>`: stages the marketplace built-ins
-//!   `product.json` pins (`builtInExtensions`) into the extensions root from a
-//!   SHA-256-verified cache archive or the configured gallery, before the
-//!   manifest scan runs.
+//! - `Builtin(&Layout::RestLayoutRow) -> Result<()>`: stages the marketplace
+//!   built-ins `product.json` pins (`builtInExtensions`) into the extensions
+//!   root from a SHA-256-verified cache archive or the configured gallery,
+//!   before the manifest scan runs.
 //! - `MUST` keep the first root's id: a later root cannot displace an id
 //!   already seen (mechanism: `BBTreeSet::insert`).
 //! - Refuses read, JSON or compile failures with an error (mechanism:

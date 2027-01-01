@@ -2,19 +2,15 @@
 
 /// The module-worker bootstrap for one entry and script list (from
 /// `Worker/ModuleBootstrap.ts`).
-pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
-
+pub fn Fn(Entry: &str, Scripts: &[String]) -> String {
 	let Lines = Script_Lines(
 		&Live("Worker/ModuleImport", Program!("Worker/ModuleImport")),
-
 		Entry,
-
 		Scripts,
 	);
 
 	Fill_Scripts(
 		&Live("Worker/ModuleBootstrap", Program!("Worker/ModuleBootstrap")),
-
 		&Lines,
 	)
 }

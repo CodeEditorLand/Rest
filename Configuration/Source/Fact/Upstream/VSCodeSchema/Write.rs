@@ -25,11 +25,11 @@
 //!   document.
 
 /// Relative path of the generated Mountain API projection.
-pub(super) const Mountain_API_Path:&str =
+pub(super) const Mountain_API_Path: &str =
 	"../Mountain/Configuration/Generated/Fact/VSCodeAPI.rs";
 
 /// Relative path of the generated Mountain d.ts projection.
-pub(super) const Mountain_Dts_Path:&str =
+pub(super) const Mountain_Dts_Path: &str =
 	"../Mountain/Configuration/Generated/Fact/VSCodeDts.rs";
 
 /// Publish every derived VS Code fact as typed store rows.
@@ -39,66 +39,67 @@ pub(super) const Mountain_Dts_Path:&str =
 /// Returns a message when a row key repeats or a typed table cannot be
 /// written.
 pub(super) fn Publish(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Model:&crate::Schema::Shape::Model::ShapeModelRow,
+	Model: &crate::Schema::Shape::Model::ShapeModelRow,
 
-	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
+	Protocol: &crate::Schema::Protocol::SchemaProtocolRow,
 
-	Inventory:&crate::Schema::Inventory::Protocol::InventoryProtocol,
+	Inventory: &crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
+	Dts: &crate::Schema::Inventory::Dts::InventoryDts,
 
-	API:&[Store::Inventory::Surface::Type],
+	API: &[Store::Inventory::Surface::Type],
 
-	Types:&[Store::Contract::Schema::Type],
+	Types: &[Store::Contract::Schema::Type],
 
-	Proxies:&[Store::Contract::Proxy::Type],
+	Proxies: &[Store::Contract::Proxy::Type],
 ) -> Result<usize, String> {
-
 	Store::Shard::Publish::Fn(
 		Store_Path,
-
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
-		|| Publish_Rows(Store_Path, Model, Protocol, Inventory, Dts, API, Types, Proxies),
+		|| {
+			Publish_Rows(
+				Store_Path, Model, Protocol, Inventory, Dts, API, Types,
+				Proxies,
+			)
+		},
 	)
 }
 
 /// Publish the prepared rows inside the active Upstream shard transaction.
 fn Publish_Rows(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Model:&crate::Schema::Shape::Model::ShapeModelRow,
+	Model: &crate::Schema::Shape::Model::ShapeModelRow,
 
-	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
+	Protocol: &crate::Schema::Protocol::SchemaProtocolRow,
 
-	Inventory:&crate::Schema::Inventory::Protocol::InventoryProtocol,
+	Inventory: &crate::Schema::Inventory::Protocol::InventoryProtocol,
 
-	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
+	Dts: &crate::Schema::Inventory::Dts::InventoryDts,
 
-	API:&[Store::Inventory::Surface::Type],
+	API: &[Store::Inventory::Surface::Type],
 
-	Types:&[Store::Contract::Schema::Type],
+	Types: &[Store::Contract::Schema::Type],
 
-	Proxies:&[Store::Contract::Proxy::Type],
+	Proxies: &[Store::Contract::Proxy::Type],
 ) -> Result<usize, String> {
-
 	let mut Count = 0usize;
 
 	// --- protocol --------------------------------------------------------
-	let Channels:Vec<Store::Upstream::VSCodeProtocolChannel::Type> = Protocol
+	let Channels: Vec<Store::Upstream::VSCodeProtocolChannel::Type> = Protocol
 		.Channels
 		.iter()
 		.map(|(Name, Channel)| {
 			Store::Upstream::VSCodeProtocolChannel::Type {
-				Name:Name.clone(),
+				Name: Name.clone(),
 
-				ContextKey:Channel.Context_Key.clone(),
+				ContextKey: Channel.Context_Key.clone(),
 
-				Shape:Channel.Shape.clone(),
+				Shape: Channel.Shape.clone(),
 
-				Methods:Channel
+				Methods: Channel
 					.Methods
 					.iter()
 					.map(|(Method, _)| Method.clone())
@@ -111,7 +112,7 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeProtocolChannel::Write(Store_Path, &Channels)?;
 
-	let Shapes:Vec<Store::Upstream::VSCodeProtocolShape::Type> = Protocol
+	let Shapes: Vec<Store::Upstream::VSCodeProtocolShape::Type> = Protocol
 		.Shapes
 		.iter()
 		.map(|(Name, Shape)| {
@@ -128,9 +129,9 @@ fn Publish_Rows(
 			};
 
 			Store::Upstream::VSCodeProtocolShape::Type {
-				Name:Name.clone(),
+				Name: Name.clone(),
 
-				Extends:Shape.Extends.clone(),
+				Extends: Shape.Extends.clone(),
 
 				Methods,
 			}
@@ -141,25 +142,23 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeProtocolShape::Write(Store_Path, &Shapes)?;
 
-	let mut Methods:BBTreeMap<
+	let mut Methods: BBTreeMap<
 		String,
-
 		Store::Upstream::VSCodeProtocolMethod::Type,
-
 	> = BBTreeMap::new();
 
 	for (Shape_Name, Shape) in Protocol.Shapes.iter() {
 		for (Method_Name, Signature) in Shape.Methods.iter() {
 			let Row = Store::Upstream::VSCodeProtocolMethod::Type {
-				Owner:Shape_Name.clone(),
+				Owner: Shape_Name.clone(),
 
-				OwnerKind:String::from("Shape"),
+				OwnerKind: String::from("Shape"),
 
-				Method:Method_Name.clone(),
+				Method: Method_Name.clone(),
 
-				Channel:Signature.Channel.clone(),
+				Channel: Signature.Channel.clone(),
 
-				Params:Signature
+				Params: Signature
 					.Params
 					.iter()
 					.map(|Param| {
@@ -175,21 +174,21 @@ fn Publish_Rows(
 					})
 					.collect(),
 
-				ParamTypes:Signature.Param_Types.iter().cloned().collect(),
+				ParamTypes: Signature.Param_Types.iter().cloned().collect(),
 
-				Return:Signature.Return.clone(),
+				Return: Signature.Return.clone(),
 
-				ReturnNames:Signature.Return_Names.iter().cloned().collect(),
+				ReturnNames: Signature.Return_Names.iter().cloned().collect(),
 
-				ReturnOptionalThenable:Signature.Return_Optional_Thenable,
+				ReturnOptionalThenable: Signature.Return_Optional_Thenable,
 
-				ReturnVoid:Signature.Return_Void,
+				ReturnVoid: Signature.Return_Void,
 
-				TypeParams:Signature.Type_Params.clone(),
+				TypeParams: Signature.Type_Params.clone(),
 
-				Event:Signature.Event,
+				Event: Signature.Event,
 
-				Register:Signature.Register,
+				Register: Signature.Register,
 			};
 
 			let Key = format!("Shape@{Shape_Name}@{Method_Name}");
@@ -202,21 +201,21 @@ fn Publish_Rows(
 		}
 	}
 
-	let Methods:Vec<Store::Upstream::VSCodeProtocolMethod::Type> =
+	let Methods: Vec<Store::Upstream::VSCodeProtocolMethod::Type> =
 		Methods.into_values().collect();
 
 	Count += Methods.len();
 
 	Store::Upstream::VSCodeProtocolMethod::Write(Store_Path, &Methods)?;
 
-	let Aliases:Vec<Store::Upstream::VSCodeProtocolAlias::Type> = Protocol
+	let Aliases: Vec<Store::Upstream::VSCodeProtocolAlias::Type> = Protocol
 		.Aliases
 		.iter()
 		.map(|(Key, Value)| {
 			Store::Upstream::VSCodeProtocolAlias::Type {
-				Key:Key.clone(),
+				Key: Key.clone(),
 
-				Value:Value.clone(),
+				Value: Value.clone(),
 			}
 		})
 		.collect();
@@ -225,16 +224,16 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeProtocolAlias::Write(Store_Path, &Aliases)?;
 
-	let Proxy_Order:Vec<Store::Upstream::VSCodeProtocolProxyOrder::Type> =
+	let Proxy_Order: Vec<Store::Upstream::VSCodeProtocolProxyOrder::Type> =
 		Protocol
 			.Proxy_Order
 			.iter()
 			.enumerate()
 			.map(|(Index, Name)| {
 				Store::Upstream::VSCodeProtocolProxyOrder::Type {
-					Index:Index as u32,
+					Index: Index as u32,
 
-					Name:Name.clone(),
+					Name: Name.clone(),
 				}
 			})
 			.collect();
@@ -243,23 +242,23 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeProtocolProxyOrder::Write(Store_Path, &Proxy_Order)?;
 
-	let Proxy_Rows:Vec<Store::Upstream::VSCodeProtocolProxy::Type> = Proxies
+	let Proxy_Rows: Vec<Store::Upstream::VSCodeProtocolProxy::Type> = Proxies
 		.iter()
 		.map(|Each| {
 			Store::Upstream::VSCodeProtocolProxy::Type {
-				ID:Each.ID.clone(),
+				ID: Each.ID.clone(),
 
-				Interface:Each.Interface.clone(),
+				Interface: Each.Interface.clone(),
 
-				Module:Each.Module.clone(),
+				Module: Each.Module.clone(),
 
-				Line:Each.Line,
+				Line: Each.Line,
 
-				SourceSHA256:Each.SourceSHA256.clone(),
+				SourceSHA256: Each.SourceSHA256.clone(),
 
-				Side:Each.Side.clone(),
+				Side: Each.Side.clone(),
 
-				Derivation:Each.Derivation.clone(),
+				Derivation: Each.Derivation.clone(),
 			}
 		})
 		.collect();
@@ -269,42 +268,41 @@ fn Publish_Rows(
 	Store::Upstream::VSCodeProtocolProxy::Write(Store_Path, &Proxy_Rows)?;
 
 	let Inventory_Row = Store::Upstream::VSCodeProtocolInventory::Type {
-		Key:String::from("protocol"),
+		Key: String::from("protocol"),
 
-		Shapes:Inventory.Shapes,
+		Shapes: Inventory.Shapes,
 
-		ShapeNames:Inventory.Shape_Names.clone(),
+		ShapeNames: Inventory.Shape_Names.clone(),
 
-		ShapeMethods:Inventory
+		ShapeMethods: Inventory
 			.Shape_Methods
 			.iter()
 			.map(|(Name, Methods)| (Name.clone(), Methods.clone()))
 			.collect(),
 
-		DollarMethods:Inventory.Dollar_Methods,
+		DollarMethods: Inventory.Dollar_Methods,
 
-		RegisterMethods:Inventory.Register_Methods,
+		RegisterMethods: Inventory.Register_Methods,
 
-		ProxyIdentifiers:Inventory.Proxy_Identifiers,
+		ProxyIdentifiers: Inventory.Proxy_Identifiers,
 	};
 
 	Count += 1;
 
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		Store_Path,
-
 		&[Inventory_Row],
 	)?;
 
 	// --- language-feature schema ----------------------------------------
-	let Interfaces:Vec<Store::Upstream::VSCodeSchemaInterface::Type> = Model
+	let Interfaces: Vec<Store::Upstream::VSCodeSchemaInterface::Type> = Model
 		.Interfaces
 		.iter()
 		.map(|Interface| {
 			Store::Upstream::VSCodeSchemaInterface::Type {
-				Name:Interface.Name.clone(),
+				Name: Interface.Name.clone(),
 
-				Fields:Interface
+				Fields: Interface
 					.Fields
 					.iter()
 					.map(|Field| {
@@ -318,7 +316,7 @@ fn Publish_Rows(
 					})
 					.collect(),
 
-				Methods:Interface
+				Methods: Interface
 					.Methods
 					.iter()
 					.map(|Method| Method.Name.clone())
@@ -331,38 +329,34 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeSchemaInterface::Write(Store_Path, &Interfaces)?;
 
-	let mut Schema_Methods:BBTreeMap<
+	let mut Schema_Methods: BBTreeMap<
 		String,
-
 		Store::Upstream::VSCodeSchemaMethod::Type,
-
 	> = BBTreeMap::new();
 
-	let mut Push_Method = |Method:&crate::Schema::Shape::Method::ShapeMethod,
+	let mut Push_Method =
+		|Method: &crate::Schema::Shape::Method::ShapeMethod,
 
-	                       Schema_Methods:&mut BBTreeMap<
-		String,
+		 Schema_Methods: &mut BBTreeMap<
+			String,
+			Store::Upstream::VSCodeSchemaMethod::Type,
+		>|
+		 -> Result<(), String> {
+			let Key = format!("{}@{}", Method.Namespace, Method.Name);
 
-		Store::Upstream::VSCodeSchemaMethod::Type,
+			if Schema_Methods
+				.insert(
+					Key.clone(),
+					Store::Upstream::VSCodeSchemaMethod::Type {
+						Owner: Method.Namespace.clone(),
 
-	>|
-	 -> Result<(), String> {
-		let Key = format!("{}@{}", Method.Namespace, Method.Name);
+						Name: Method.Name.clone(),
 
-		if Schema_Methods
-			.insert(
-				Key.clone(),
-
-				Store::Upstream::VSCodeSchemaMethod::Type {
-					Owner:Method.Namespace.clone(),
-
-					Name:Method.Name.clone(),
-
-					Params:Method
-						.Params
-						.iter()
-						.map(|Param| {
-							Store::Upstream::VSCodeSchemaMethod::VSCodeSchemaParam {
+						Params: Method
+							.Params
+							.iter()
+							.map(|Param| {
+								Store::Upstream::VSCodeSchemaMethod::VSCodeSchemaParam {
 						Name:Param.Name.clone(),
 
 						Type:Param.Type.clone(),
@@ -371,24 +365,23 @@ fn Publish_Rows(
 
 						Rest:Param.Rest,
 					}
-						})
-						.collect(),
+							})
+							.collect(),
 
-					Return:Method.Return.clone(),
+						Return: Method.Return.clone(),
 
-					Signature:Method.Signature.clone(),
+						Signature: Method.Signature.clone(),
 
-					Targets:Method.Target.clone(),
-				},
-			)
-			.is_some()
+						Targets: Method.Target.clone(),
+					},
+				)
+				.is_some()
+			{
+				return Err(format!("vscode schema method key {Key} repeats"));
+			}
 
-		{
-			return Err(format!("vscode schema method key {Key} repeats"));
-		}
-
-		Ok(())
-	};
+			Ok(())
+		};
 
 	for Method in &Model.Methods {
 		Push_Method(Method, &mut Schema_Methods)?;
@@ -400,40 +393,40 @@ fn Publish_Rows(
 		}
 	}
 
-	let Schema_Methods:Vec<Store::Upstream::VSCodeSchemaMethod::Type> =
+	let Schema_Methods: Vec<Store::Upstream::VSCodeSchemaMethod::Type> =
 		Schema_Methods.into_values().collect();
 
 	Count += Schema_Methods.len();
 
 	Store::Upstream::VSCodeSchemaMethod::Write(Store_Path, &Schema_Methods)?;
 
-	let API_Rows:Vec<Store::Upstream::VSCodeSchemaAPI::Type> = Model
+	let API_Rows: Vec<Store::Upstream::VSCodeSchemaAPI::Type> = Model
 		.API
 		.iter()
 		.enumerate()
 		.map(|(Index, Entry)| {
 			Store::Upstream::VSCodeSchemaAPI::Type {
-				Index:Index as u32,
+				Index: Index as u32,
 
-				Namespace:Entry.Namespace.clone(),
+				Namespace: Entry.Namespace.clone(),
 
-				Name:Entry.Name.clone(),
+				Name: Entry.Name.clone(),
 
-				Params:Entry
+				Params: Entry
 					.Params
 					.iter()
 					.map(|Param| {
 						Store::Upstream::VSCodeSchemaAPI::VSCodeSchemaAPIParam {
-							Name:Param.Name.clone(),
+							Name: Param.Name.clone(),
 
-							Type:Param.Type.clone(),
+							Type: Param.Type.clone(),
 
-							Optional:Param.Optional,
+							Optional: Param.Optional,
 						}
 					})
 					.collect(),
 
-				Returns:Entry.Returns.clone(),
+				Returns: Entry.Returns.clone(),
 			}
 		})
 		.collect();
@@ -442,33 +435,26 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeSchemaAPI::Write(Store_Path, &API_Rows)?;
 
-	let mut Schema_Types:Vec<Store::Upstream::VSCodeSchemaType::Type> =
+	let mut Schema_Types: Vec<Store::Upstream::VSCodeSchemaType::Type> =
 		Vec::new();
 
 	for (Kind, Names) in [
 		("interfaces", &Model.Types.Interfaces),
-
 		("classes", &Model.Types.Classes),
-
 		("enums", &Model.Types.Enums),
-
 		("aliases", &Model.Types.Aliases),
-
 		("events", &Model.Types.Events),
-
 		("namespaces", &Model.Types.Namespaces),
-
 		("variables", &Model.Types.Variables),
-
 		("functions", &Model.Types.Functions),
 	] {
 		for Name in Names {
 			Schema_Types.push(Store::Upstream::VSCodeSchemaType::Type {
-				Index:Schema_Types.len() as u32,
+				Index: Schema_Types.len() as u32,
 
-				Kind:Kind.to_string(),
+				Kind: Kind.to_string(),
 
-				Name:Name.clone(),
+				Name: Name.clone(),
 			});
 		}
 	}
@@ -478,15 +464,15 @@ fn Publish_Rows(
 	Store::Upstream::VSCodeSchemaType::Write(Store_Path, &Schema_Types)?;
 
 	let Schema_Meta = Store::Upstream::VSCodeSchemaMeta::Type {
-		Key:String::from("schema"),
+		Key: String::from("schema"),
 
-		Interfaces:Model.Interfaces.len(),
+		Interfaces: Model.Interfaces.len(),
 
-		Methods:Schema_Methods.len(),
+		Methods: Schema_Methods.len(),
 
-		API:Model.API.len(),
+		API: Model.API.len(),
 
-		Types:Schema_Types.len(),
+		Types: Schema_Types.len(),
 	};
 
 	Count += 1;
@@ -494,53 +480,53 @@ fn Publish_Rows(
 	Store::Upstream::VSCodeSchemaMeta::Write(Store_Path, &[Schema_Meta])?;
 
 	// --- declared types, API signature rows and d.ts inventory -----------
-	let Type_Rows:Vec<Store::Upstream::VSCodeType::Type> = Types
+	let Type_Rows: Vec<Store::Upstream::VSCodeType::Type> = Types
 		.iter()
 		.map(|Each| {
 			Store::Upstream::VSCodeType::Type {
-				ID:Each.ID.clone(),
+				ID: Each.ID.clone(),
 
-				Kind:Each.Kind.clone(),
+				Kind: Each.Kind.clone(),
 
-				Name:Each.Name.clone(),
+				Name: Each.Name.clone(),
 
-				Module:Each.Module.clone(),
+				Module: Each.Module.clone(),
 
-				Line:Each.Line,
+				Line: Each.Line,
 
-				SourceSHA256:Each.SourceSHA256.clone(),
+				SourceSHA256: Each.SourceSHA256.clone(),
 
-				Side:Each.Side.clone(),
+				Side: Each.Side.clone(),
 
-				Extends:Each.Extends.clone(),
+				Extends: Each.Extends.clone(),
 
-				Members:Each
+				Members: Each
 					.Members
 					.iter()
 					.map(|Member| {
 						Store::Upstream::VSCodeType::VSCodeTypeMember {
-							Name:Member.Name.clone(),
+							Name: Member.Name.clone(),
 
-							Kind:Member.Kind.clone(),
+							Kind: Member.Kind.clone(),
 
-							Signature:Member.Signature.clone(),
+							Signature: Member.Signature.clone(),
 						}
 					})
 					.collect(),
 
-				Holes:Each
+				Holes: Each
 					.Holes
 					.iter()
 					.map(|Hole| {
 						Store::Upstream::VSCodeType::VSCodeTypeHole {
-							Expected:Hole.Expected.clone(),
+							Expected: Hole.Expected.clone(),
 
-							Text:Hole.Text.clone(),
+							Text: Hole.Text.clone(),
 						}
 					})
 					.collect(),
 
-				Derivation:Each.Derivation.clone(),
+				Derivation: Each.Derivation.clone(),
 			}
 		})
 		.collect();
@@ -549,31 +535,31 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeType::Write(Store_Path, &Type_Rows)?;
 
-	let Signature_Rows:Vec<Store::Upstream::VSCodeAPI::Type> = API
+	let Signature_Rows: Vec<Store::Upstream::VSCodeAPI::Type> = API
 		.iter()
 		.map(|Each| {
 			Store::Upstream::VSCodeAPI::Type {
-				ID:Each.ID.clone(),
+				ID: Each.ID.clone(),
 
-				Plane:Each.Plane.clone(),
+				Plane: Each.Plane.clone(),
 
-				Mechanism:Each.Mechanism.clone(),
+				Mechanism: Each.Mechanism.clone(),
 
-				Key:Each.Key.clone(),
+				Key: Each.Key.clone(),
 
-				Method:Each.Method.clone(),
+				Method: Each.Method.clone(),
 
-				Signature:Each.Signature.clone(),
+				Signature: Each.Signature.clone(),
 
-				Owner:Each.Owner.clone(),
+				Owner: Each.Owner.clone(),
 
-				Provider:Each.Provider.clone(),
+				Provider: Each.Provider.clone(),
 
-				Source:Each.Source.clone(),
+				Source: Each.Source.clone(),
 
-				Status:Each.Status.clone(),
+				Status: Each.Status.clone(),
 
-				Derivation:Each.Derivation.clone(),
+				Derivation: Each.Derivation.clone(),
 			}
 		})
 		.collect();
@@ -583,34 +569,34 @@ fn Publish_Rows(
 	Store::Upstream::VSCodeAPI::Write(Store_Path, &Signature_Rows)?;
 
 	let Dts_Row = Store::Upstream::VSCodeDTS::Type {
-		Key:String::from("vscode-dts"),
+		Key: String::from("vscode-dts"),
 
-		Namespaces:Dts.Namespaces,
+		Namespaces: Dts.Namespaces,
 
-		Declarations:Dts.Declarations,
+		Declarations: Dts.Declarations,
 
-		Members:Dts.Members,
+		Members: Dts.Members,
 	};
 
 	Count += 1;
 
 	Store::Upstream::VSCodeDTS::Write(Store_Path, &[Dts_Row])?;
 
-	let Surface_Rows:Vec<Store::Upstream::VSCodeDTSSurface::Type> = Dts
+	let Surface_Rows: Vec<Store::Upstream::VSCodeDTSSurface::Type> = Dts
 		.Surface
 		.iter()
 		.enumerate()
 		.map(|(Index, Member)| {
 			Store::Upstream::VSCodeDTSSurface::Type {
-				Index:Index as u32,
+				Index: Index as u32,
 
-				Namespace:Member.Namespace.clone(),
+				Namespace: Member.Namespace.clone(),
 
-				Name:Member.Name.clone(),
+				Name: Member.Name.clone(),
 
-				Kind:Member.Kind.clone(),
+				Kind: Member.Kind.clone(),
 
-				Documentation:Member.Documentation.clone(),
+				Documentation: Member.Documentation.clone(),
 			}
 		})
 		.collect();
@@ -625,8 +611,7 @@ fn Publish_Rows(
 }
 
 /// Escape one Rust string literal.
-fn Literal(Text:&str) -> String {
-
+fn Literal(Text: &str) -> String {
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');
@@ -653,8 +638,7 @@ fn Literal(Text:&str) -> String {
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-
+fn Intern<'a>(Pool: &mut Vec<&'a str>, Value: &'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}
@@ -665,8 +649,7 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 }
 
 /// Intern one string into a small pool and return its `u8` index.
-fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
-
+fn Byte_Intern<'a>(Pool: &mut Vec<&'a str>, Value: &'a str) -> u8 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u8;
 	}
@@ -677,13 +660,10 @@ fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
 }
 
 /// Append one string array declaration.
-fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
-
+fn Push_Strings(Out: &mut String, Name: &str, Values: &[&str]) {
 	let _ = write!(
 		Out,
-
 		"/// Packed vscode API column {Name}.\nconst {}:&[&'static str] = &[\n",
-
 		Name
 	);
 
@@ -695,11 +675,9 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
 }
 
 /// Append one `u16` column declaration, sixteen values per line.
-fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
-
+fn Push_Column_U16(Out: &mut String, Name: &str, Values: &[u16]) {
 	let _ = write!(
 		Out,
-
 		"/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n"
 	);
 
@@ -721,11 +699,9 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 }
 
 /// Append one `u8` column declaration, sixteen values per line.
-fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
-
+fn Push_Column_U8(Out: &mut String, Name: &str, Values: &[u8]) {
 	let _ = write!(
 		Out,
-
 		"/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n"
 	);
 
@@ -753,12 +729,11 @@ fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
 ///
 /// Returns a message when a generated file cannot be written.
 pub(super) fn Emit_Mountain(
-	API:&[Store::Upstream::VSCodeAPI::Type],
+	API: &[Store::Upstream::VSCodeAPI::Type],
 
-	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
+	Dts: &crate::Schema::Inventory::Dts::InventoryDts,
 ) -> Result<(), String> {
-
-	let mut Sorted:Vec<&Store::Upstream::VSCodeAPI::Type> =
+	let mut Sorted: Vec<&Store::Upstream::VSCodeAPI::Type> =
 		API.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
@@ -789,41 +764,41 @@ pub struct Row {\n\
 }\n\n",
 	);
 
-	let mut Pool:Vec<&str> = Vec::new();
+	let mut Pool: Vec<&str> = Vec::new();
 
-	let mut ID_Column:Vec<u16> = Vec::new();
+	let mut ID_Column: Vec<u16> = Vec::new();
 
-	let mut Key_Column:Vec<u16> = Vec::new();
+	let mut Key_Column: Vec<u16> = Vec::new();
 
-	let mut Signature_Column:Vec<u16> = Vec::new();
+	let mut Signature_Column: Vec<u16> = Vec::new();
 
-	let mut Method_Column:Vec<u16> = Vec::new();
+	let mut Method_Column: Vec<u16> = Vec::new();
 
-	let mut Owner_Column:Vec<u16> = Vec::new();
+	let mut Owner_Column: Vec<u16> = Vec::new();
 
-	let mut Plane_Pool:Vec<&str> = Vec::new();
+	let mut Plane_Pool: Vec<&str> = Vec::new();
 
-	let mut Plane_Column:Vec<u8> = Vec::new();
+	let mut Plane_Column: Vec<u8> = Vec::new();
 
-	let mut Mechanism_Pool:Vec<&str> = Vec::new();
+	let mut Mechanism_Pool: Vec<&str> = Vec::new();
 
-	let mut Mechanism_Column:Vec<u8> = Vec::new();
+	let mut Mechanism_Column: Vec<u8> = Vec::new();
 
-	let mut Provider_Pool:Vec<&str> = Vec::new();
+	let mut Provider_Pool: Vec<&str> = Vec::new();
 
-	let mut Provider_Column:Vec<u8> = Vec::new();
+	let mut Provider_Column: Vec<u8> = Vec::new();
 
-	let mut Source_Pool:Vec<&str> = Vec::new();
+	let mut Source_Pool: Vec<&str> = Vec::new();
 
-	let mut Source_Column:Vec<u8> = Vec::new();
+	let mut Source_Column: Vec<u8> = Vec::new();
 
-	let mut Status_Pool:Vec<&str> = Vec::new();
+	let mut Status_Pool: Vec<&str> = Vec::new();
 
-	let mut Status_Column:Vec<u8> = Vec::new();
+	let mut Status_Column: Vec<u8> = Vec::new();
 
-	let mut Derivation_Pool:Vec<&str> = Vec::new();
+	let mut Derivation_Pool: Vec<&str> = Vec::new();
 
-	let mut Derivation_Column:Vec<u8> = Vec::new();
+	let mut Derivation_Column: Vec<u8> = Vec::new();
 
 	for Each in &Sorted {
 		ID_Column.push(Intern(&mut Pool, &Each.ID));
@@ -893,9 +868,7 @@ pub struct Row {\n\
 
 	let _ = write!(
 		Out,
-
 		"const fn Build_Rows() -> [Row; {}] {{\n\tlet mut Out:[Row; {}] = [Row {{\n\t\tID:\"\",\n\t\tPlane:\"\",\n\t\tMechanism:\"\",\n\t\tKey:\"\",\n\t\tMethod:\"\",\n\t\tSignature:\"\",\n\t\tOwner:\"\",\n\t\tProvider:\"\",\n\t\tSource:\"\",\n\t\tStatus:\"\",\n\t\tDerivation:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = Row {{\n\t\t\tID:Text(STRINGS, ROW_ID, Index),\n\t\t\tPlane:PLANE_STRINGS[PLANE[Index] as usize],\n\t\t\tMechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],\n\t\t\tKey:Text(STRINGS, ROW_KEY, Index),\n\t\t\tMethod:Text(STRINGS, ROW_METHOD, Index),\n\t\t\tSignature:Text(STRINGS, ROW_SIGNATURE, Index),\n\t\t\tOwner:Text(STRINGS, ROW_OWNER, Index),\n\t\t\tProvider:PROVIDER_STRINGS[PROVIDER[Index] as usize],\n\t\t\tSource:SOURCE_STRINGS[SOURCE[Index] as usize],\n\t\t\tStatus:STATUS_STRINGS[STATUS[Index] as usize],\n\t\t\tDerivation:DERIVATION_STRINGS[DERIVATION[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n\n",
-
 		Count, Count, Count, Count
 	);
 
@@ -903,17 +876,17 @@ pub struct Row {\n\
 
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
-
 		&Out,
 	)?;
 
-	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(Mountain_API_Path));
+	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(
+		Mountain_API_Path,
+	));
 
 	let mut Out = String::new();
 
 	let _ = write!(
 		Out,
-
 		"// Generated by `Rest Inspect Fact` from the pinned vscode.d.ts; do not edit.\n\
 //\n\
 // Source: Target/Knowledge.redb (Store::Upstream::VSCodeDTS and VSCodeDTSSurface rows).\n\
@@ -935,11 +908,11 @@ pub const Members:usize = {};\n\n",
 		Dts.Namespaces, Dts.Declarations, Dts.Members,
 	);
 
-	let mut Pool:Vec<&str> = Vec::new();
+	let mut Pool: Vec<&str> = Vec::new();
 
-	let mut Namespace_Column:Vec<u16> = Vec::new();
+	let mut Namespace_Column: Vec<u16> = Vec::new();
 
-	let mut Name_Column:Vec<u16> = Vec::new();
+	let mut Name_Column: Vec<u16> = Vec::new();
 
 	for Member in &Dts.Surface {
 		Namespace_Column.push(Intern(&mut Pool, &Member.Namespace));
@@ -959,9 +932,7 @@ pub const Members:usize = {};\n\n",
 
 	let _ = write!(
 		Out,
-
 		"const fn Build_Surface() -> [Entry; {}] {{\n\tlet mut Out:[Entry; {}] = [Entry {{ Namespace:\"\", Name:\"\" }}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = Entry {{\n\t\t\tNamespace:Text(STRINGS, SURFACE_NAMESPACE, Index),\n\t\t\tName:Text(STRINGS, SURFACE_NAME, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n\n",
-
 		Count, Count, Count, Count
 	);
 
@@ -969,11 +940,12 @@ pub const Members:usize = {};\n\n",
 
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_Dts_Path),
-
 		&Out,
 	)?;
 
-	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(Mountain_Dts_Path));
+	let _ = Hosted::Scan::Cache::Invalidate_Any(std::path::Path::new(
+		Mountain_Dts_Path,
+	));
 
 	Ok(())
 }

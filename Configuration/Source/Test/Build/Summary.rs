@@ -24,79 +24,78 @@
 
 /// Typed outcome of one `Test::Build::Run::Fn` pass.
 pub struct Summary {
-
 	/// Runnable test modules (compiled TypeScript + carried JavaScript tests).
-	pub Tests:usize,
+	pub Tests: usize,
 
 	/// Compiled helper modules (non-test TypeScript under test roots).
-	pub Helpers:usize,
+	pub Helpers: usize,
 
 	/// Total runnable/helper modules (`Tests + Helpers`).
-	pub Compiled:usize,
+	pub Compiled: usize,
 
 	/// Fixture/asset files carried verbatim.
-	pub Carried:usize,
+	pub Carried: usize,
 
 	/// Modules changed by the shared `Realize` pass.
-	pub Rewritten:usize,
+	pub Rewritten: usize,
 
 	/// Harness assets staged into `vs/land-test`.
-	pub Harness:usize,
+	pub Harness: usize,
 
 	/// Runnable modules listed in `manifest.json`.
-	pub Modules:usize,
+	pub Modules: usize,
 
 	/// Runtime `src/` fixture files staged.
-	pub Fixtures:usize,
+	pub Fixtures: usize,
 
 	/// Test-only package names staged under `test-runtime/node_modules`.
-	pub Packages:usize,
+	pub Packages: usize,
 
 	/// Manifest modules whose test-only package was not staged.
-	pub Unavailable:usize,
+	pub Unavailable: usize,
 
 	/// Upstream extension-host test suites staged.
-	pub Extension_Suites:usize,
+	pub Extension_Suites: usize,
 
 	/// Extension-host runnable test modules compiled and staged.
-	pub Extension_Tests:usize,
+	pub Extension_Tests: usize,
 
 	/// Extension-host helper modules compiled and staged.
-	pub Extension_Helpers:usize,
+	pub Extension_Helpers: usize,
 
 	/// Extension-host generated CommonJS runtime helpers emitted.
-	pub Extension_Generated:usize,
+	pub Extension_Generated: usize,
 
 	/// Verbatim `vscode-api-tests` fixture files staged.
-	pub Extension_Fixtures:usize,
+	pub Extension_Fixtures: usize,
 
 	/// Verbatim upstream test runner files staged.
-	pub Extension_Runner:usize,
+	pub Extension_Runner: usize,
 
 	/// Modules served from the content-addressed compile cache.
-	pub Cached:usize,
+	pub Cached: usize,
 
 	/// Bounded worker count used by this pass.
-	pub Jobs:usize,
+	pub Jobs: usize,
 
 	/// Content digest of the test compile config.
-	pub Config_Digest:String,
+	pub Config_Digest: String,
 
 	/// Content digest of the planned selection.
-	pub Plan_Digest:String,
+	pub Plan_Digest: String,
 
 	/// Content digest of the active fold rules.
-	pub Defines_Digest:String,
+	pub Defines_Digest: String,
 
 	/// Content address of `test-build.json`.
-	pub Artifact_Digest:String,
+	pub Artifact_Digest: String,
 
 	/// SHA-256 of `test-build.certificate.json`.
-	pub Certificate_Digest:String,
+	pub Certificate_Digest: String,
 
 	/// Artifact path relative to `<Out>`.
-	pub Artifact_Path:String,
+	pub Artifact_Path: String,
 
 	/// Certificate path relative to `<Out>`.
-	pub Certificate_Path:String,
+	pub Certificate_Path: String,
 }

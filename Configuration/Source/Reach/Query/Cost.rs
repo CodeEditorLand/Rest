@@ -13,18 +13,17 @@
 /// question the graph can answer; it also drifts (measured 2026-12-14: the
 /// `BuiltIn` family and the placement's own list disagreed in both directions).
 pub fn Fn(
-	Feature:&[&str],
+	Feature: &[&str],
 
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Entries:&[&str],
+	Entries: &[&str],
 ) -> Result<()> {
-
 	let Base = Path::new(Paths.Target).join(Paths.Out);
 
 	let (All, _) = Reachable(&Base, Entries);
 
-	let Kept:Vec<&str> = Entries
+	let Kept: Vec<&str> = Entries
 		.iter()
 		.copied()
 		.filter(|Each| !Feature.contains(Each))
@@ -32,9 +31,9 @@ pub fn Fn(
 
 	let (Remaining, _) = Reachable(&Base, &Kept);
 
-	let Lost:Vec<&PathBuf> = All.difference(&Remaining).collect();
+	let Lost: Vec<&PathBuf> = All.difference(&Remaining).collect();
 
-	let Bytes:u64 = Lost
+	let Bytes: u64 = Lost
 		.iter()
 		.filter_map(|Each| std::fs::metadata(Each).ok())
 		.map(|Each| Each.len())
@@ -42,11 +41,8 @@ pub fn Fn(
 
 	println!(
 		"feature	{} entr(ies) own {} module(s), {:.1} MB",
-
 		Feature.len(),
-
 		Lost.len(),
-
 		Bytes as f64 / 1_048_576.0
 	);
 
@@ -58,5 +54,4 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 
 use crate::Layout;
-
 use super::Reachable::Fn as Reachable;

@@ -54,7 +54,7 @@
 /// Semantic producer version recorded in the bundle manifest; bump when the
 /// bundle producer's output contract changes (never on a package-version bump,
 /// so a package bump does not change cached bundle output bytes).
-const PRODUCER_VERSION:&str = "land.rest.bundle.v1";
+const PRODUCER_VERSION: &str = "land.rest.bundle.v1";
 
 /// Bundle the workbench for one request into `Out`.
 ///
@@ -62,14 +62,11 @@ const PRODUCER_VERSION:&str = "land.rest.bundle.v1";
 ///
 /// Returns an error when the request is invalid, the compiled tree or entry is
 /// missing, Rolldown fails, or the bundle cannot be published atomically.
-pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
-
+pub fn Fn(Request: Request, Out: &Path) -> Result<Manifest> {
 	if Request.Schema != Request_Schema::Const {
 		bail!(
 			"request schema `{}` is not `{}`",
-
 			Request.Schema,
-
 			Request_Schema::Const
 		);
 	}
@@ -184,64 +181,70 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		};
 
 	let Outcome = (|| -> Result<Manifest> {
-		let Define:Vec<(String, String)> = Request
+		let Define: Vec<(String, String)> = Request
 			.Defines
 			.iter()
 			.map(|(Key, Value)| (Key.clone(), Input::Define_Value::Fn(Value)))
 			.collect();
 
 		crate::Bundler::Run::Fn(crate::Bundler::Options::BundlerOptionsRow {
-			CWD:Some(Tree.clone()),
+			CWD: Some(Tree.clone()),
 
-			Entries:vec![Bundle_Entry.clone()],
+			Entries: vec![Bundle_Entry.clone()],
 
-			EntryNames:Vec::new(),
+			EntryNames: Vec::new(),
 
-			OutDir:Some(Staging.clone()),
+			OutDir: Some(Staging.clone()),
 
-			OutFile:None,
+			OutFile: None,
 
-			Format:Some(OutputFormat::Esm),
+			Format: Some(OutputFormat::Esm),
 
-			Platform:Some(Platform::Browser),
+			Platform: Some(Platform::Browser),
 
-			Target:None,
+			Target: None,
 
-			Minify:Request.Minify.unwrap_or(false),
+			Minify: Request.Minify.unwrap_or(false),
 
-			TreeShaking:true,
+			TreeShaking: true,
 
-			External:Vec::new(),
+			External: Vec::new(),
 
-			ExternalBare:false,
+			ExternalBare: false,
 
-			SourceMap:None,
+			SourceMap: None,
 
-			Alias:Vec::new(),
+			Alias: Vec::new(),
 
-			EntryFileNames:Some(Common::Bundle::Workbench::Entries::File::Const.to_string()),
+			EntryFileNames: Some(
+				Common::Bundle::Workbench::Entries::File::Const.to_string(),
+			),
 
 			Define,
 
-			ModuleTypes:Vec::new(),
+			ModuleTypes: Vec::new(),
 
-			Banner:None,
+			Banner: None,
 
-			KeepNames:false,
+			KeepNames: false,
 
-			CodeSplitting:None,
+			CodeSplitting: None,
 
-			PreserveModules:false,
+			PreserveModules: false,
 
-			PreserveModulesRoot:None,
+			PreserveModulesRoot: None,
 		})
 		.map_err(|Each| anyhow!("rolldown: {Each}"))?;
 
-		if !Staging.join(Common::Bundle::Workbench::Entries::File::Const).is_file() {
+		if !Staging
+			.join(Common::Bundle::Workbench::Entries::File::Const)
+			.is_file()
+		{
 			bail!(
 				"rolldown did not write the entry chunk {}",
-
-				Staging.join(Common::Bundle::Workbench::Entries::File::Const).display()
+				Staging
+					.join(Common::Bundle::Workbench::Entries::File::Const)
+					.display()
 			);
 		}
 
@@ -251,7 +254,10 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 		// emitted chunks always win; existing runtime URLs are unchanged.
 		let Copied_Assets = Assets::Copy::Fn(&Tree, &Staging)?;
 
-		let Files = Entry::Collect_Files::Fn(&Staging, Common::Bundle::Workbench::Entries::File::Const)?;
+		let Files = Entry::Collect_Files::Fn(
+			&Staging,
+			Common::Bundle::Workbench::Entries::File::Const,
+		)?;
 
 		// Static asset graph of the bundle: MIME type, embedded route and the
 		// already-computed SHA-256 of every declared file plus the canonical
@@ -262,64 +268,62 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 		Common::Bundle::AssetGraph::Validate::Fn(
 			&Graph,
-
 			&[Common::Bundle::Workbench::Entries::File::Const],
 		)?;
 
 		Common::Bundle::AssetGraph::Write::Fn(
 			&Staging.join("asset-graph.json"),
-
 			&Graph,
 		)?;
 
 		let Bundle_Manifest = Manifest {
-			Schema:Manifest_Schema::Const.to_string(),
+			Schema: Manifest_Schema::Const.to_string(),
 
-			BuildID:BuildID.clone(),
+			BuildID: BuildID.clone(),
 
-			Producer:Producer {
-				Name:String::from("Rest"),
+			Producer: Producer {
+				Name: String::from("Rest"),
 
-				Version:PRODUCER_VERSION.to_string(),
+				Version: PRODUCER_VERSION.to_string(),
 			},
 
-			Profile:Request.Profile.clone(),
+			Profile: Request.Profile.clone(),
 
-			Route:Request.Route.clone(),
+			Route: Request.Route.clone(),
 
-			Variant:Variant.clone(),
+			Variant: Variant.clone(),
 
-			Mode:Mode.to_string(),
+			Mode: Mode.to_string(),
 
-			Base:Base.clone(),
+			Base: Base.clone(),
 
-			Entry:Common::Bundle::Workbench::Entries::File::Const.to_string(),
+			Entry: Common::Bundle::Workbench::Entries::File::Const.to_string(),
 
-			Shims:Request.Shims.clone(),
+			Shims: Request.Shims.clone(),
 
-			Overlays:Request.Overlays.clone(),
+			Overlays: Request.Overlays.clone(),
 
 			Files,
 
-			Runtime:Runtime {
-				VSCodeFileRoot:Base.clone(),
+			Runtime: Runtime {
+				VSCodeFileRoot: Base.clone(),
 
-				WorkerBase:String::from("/Worker.js"),
+				WorkerBase: String::from("/Worker.js"),
 
-				NLS:String::from("/Static/Application/vs/nls.js"),
+				NLS: String::from("/Static/Application/vs/nls.js"),
 
-				Product:String::from("/Static/Application/product.json"),
+				Product: String::from("/Static/Application/product.json"),
 			},
 
-			Inputs:Inputs {
-				SourceDigest:Source_Digest.clone(),
+			Inputs: Inputs {
+				SourceDigest: Source_Digest.clone(),
 
-				CacheKey:Cache_Key.clone(),
+				CacheKey: Cache_Key.clone(),
 
-				Entry:Logical_Entry.to_string(),
+				Entry: Logical_Entry.to_string(),
 			},
 
-			Assets:Copied_Assets,
+			Assets: Copied_Assets,
 		};
 
 		Manifest::Write(&Staging.join("manifest.json"), &Bundle_Manifest)?;
@@ -341,15 +345,10 @@ pub fn Fn(Request:Request, Out:&Path) -> Result<Manifest> {
 
 	println!(
 		"workbench-bundle\t{} {}\t{}\t{} file(s)\tentry {}",
-
 		Published.Variant,
-
 		Published.Mode,
-
 		Out.display(),
-
 		Published.Files.len(),
-
 		Published.Entry
 	);
 
@@ -369,9 +368,7 @@ mod Tests {
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow, bail};
-
 use rolldown::{OutputFormat, Platform};
-
 use Common::Bundle::Manifest::Model::File::ModelFile as File;
 
 use super::{

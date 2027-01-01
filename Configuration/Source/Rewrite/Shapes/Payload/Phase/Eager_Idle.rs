@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Eager_Idle
 
-pub(crate) const Const:&str = Payload!("EagerIdleValue");
+pub(crate) const Const: &str = Payload!("EagerIdleValue");
 
 use std::{
 	borrow::Cow,

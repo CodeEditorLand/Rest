@@ -1,6 +1,5 @@
 /// Reflect one pinned upstream file and return its rows.
-pub fn Fn(Relative:&str) -> Vec<Constants::Row::ConstantsRowRow> {
-
+pub fn Fn(Relative: &str) -> Vec<Constants::Row::ConstantsRowRow> {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Dependency/Microsoft/Dependency/Editor/src/vs")
 		.join(Relative);
@@ -13,15 +12,12 @@ pub fn Fn(Relative:&str) -> Vec<Constants::Row::ConstantsRowRow> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Text,
-
 		oxc_span::SourceType::ts(),
 	);
 
 	assert!(
 		Parsed.diagnostics.is_empty(),
-
 		"the upstream file parses: {Relative}"
 	);
 
@@ -34,9 +30,7 @@ pub fn Fn(Relative:&str) -> Vec<Constants::Row::ConstantsRowRow> {
 
 		assert!(
 			Each.Origin.contains(&format!("{Relative}:")),
-
 			"the origin points at the declaring file: {}",
-
 			Each.Origin
 		);
 	}

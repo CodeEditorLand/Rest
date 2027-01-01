@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Paths: &Layout::RestLayoutRow, Out: &str) -> anyhow::Result<Vec<(String,
-//!   String)>>`: reads `Paths.Dependency/package.json`, scans every `.js` file
-//!   under `<Out>/vs` via `Server::File::Fn`, and returns each referenced bare
-//!   package with its declared version range or an empty string when
-//!   undeclared, sorted by package name. Packages declared under Rest's own
-//!   manifest `landWorkbenchAssets` are always included (side `Webview`): the
-//!   workbench loads them by URL under `<node_modules>/<name>/...` rather than
-//!   through a bare import specifier, so the AST scan cannot see them, yet they
-//!   must be placed in the tree's root `node_modules`.
+//! - `Fn(Paths: &Layout::RestLayoutRow, Out: &str) ->
+//!   anyhow::Result<Vec<(String, String)>>`: reads
+//!   `Paths.Dependency/package.json`, scans every `.js` file under `<Out>/vs`
+//!   via `Server::File::Fn`, and returns each referenced bare package with its
+//!   declared version range or an empty string when undeclared, sorted by
+//!   package name. Packages declared under Rest's own manifest
+//!   `landWorkbenchAssets` are always included (side `Webview`): the workbench
+//!   loads them by URL under `<node_modules>/<name>/...` rather than through a
+//!   bare import specifier, so the AST scan cannot see them, yet they must be
+//!   placed in the tree's root `node_modules`.
 //! - `MUST` take specifiers from the AST via `Reach::Specifiers::Fn`, not from
 //!   a text scan (mechanism: OXC `Visit`).
 //! - `MUST` skip relative or absolute paths, Node builtins (`node:` stripped)
@@ -49,26 +50,22 @@ pub mod Package;
 pub mod Sides;
 
 pub fn Fn(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Out:&str,
+	Out: &str,
 ) -> anyhow::Result<Vec<Package::Struct::Struct>> {
-
 	let Manifest = Join!(Paths.Dependency, "package.json");
 
 	let Manifest_File = std::fs::File::open(std::path::Path::new(&Manifest))
-		.map_err(|Cause| {
-			anyhow::anyhow!("Cannot read {Manifest}: {Cause}")
-		})?;
+		.map_err(|Cause| anyhow::anyhow!("Cannot read {Manifest}: {Cause}"))?;
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_reader(std::io::BufReader::new(Manifest_File))?;
 
 	let Declared =
 		R!(Parsed |> Key("dependencies") |> Objected).ok_or_else(|| {
 			anyhow::anyhow!(
 				"no `dependencies` in {}/package.json",
-
 				Paths.Dependency
 			)
 		})?;
@@ -79,7 +76,7 @@ pub fn Fn(
 	// when a compiled module carries a dev-fallback dynamic import of one.
 	let Dev_Declared = R!(Parsed |> Key("devDependencies") |> Objected);
 
-	let mut Referenced:BBTreeMap<String, Package::Struct::Struct> =
+	let mut Referenced: BBTreeMap<String, Package::Struct::Struct> =
 		Default::default();
 
 	for Entry in File::Fn(Out, "js") {
@@ -145,8 +142,7 @@ pub fn Fn(
 
 					let _ = Referenced.insert(
 						Name.clone(),
-
-						Package::Struct::Struct { Name, Version, Sides:Set },
+						Package::Struct::Struct { Name, Version, Sides: Set },
 					);
 				},
 			}
@@ -174,7 +170,6 @@ pub fn Fn(
 
 				let _ = Referenced.insert(
 					Name.clone(),
-
 					Package::Struct::Struct { Name, Version, Sides },
 				);
 			},
@@ -194,8 +189,7 @@ pub fn Fn(
 /// import specifier, so the AST scan in `Fn` cannot discover them. Reading the
 /// table from Rest's manifest keeps the list declarative and in one place.
 pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
-
-	static CACHED:std::sync::OnceLock<Vec<(String, String)>> =
+	static CACHED: std::sync::OnceLock<Vec<(String, String)>> =
 		std::sync::OnceLock::new();
 
 	CACHED.get_or_init(Read_Workbench_Assets).clone()
@@ -204,25 +198,22 @@ pub(crate) fn Workbench_Assets() -> Vec<(String, String)> {
 /// Read `landWorkbenchAssets` from the first readable manifest that declares
 /// a non-empty map (the run's working directory, then Rest's crate root).
 fn Read_Workbench_Assets() -> Vec<(String, String)> {
-
 	for Candidate in
 		["package.json", concat!(env!("CARGO_MANIFEST_DIR"), "/package.json")]
 	{
 		let Some(Parsed) =
 			crate::Modules::Manifest::Read(std::path::Path::new(Candidate))
-
 		else {
 			continue;
 		};
 
 		let Some(Map) =
 			crate::Modules::Manifest::Object(&Parsed, "landWorkbenchAssets")
-
 		else {
 			continue;
 		};
 
-		let mut Out:Vec<(String, String)> = Map
+		let mut Out: Vec<(String, String)> = Map
 			.iter()
 			.filter_map(|(Name, Range)| {
 				Range.as_str().map(|Range| (Name.clone(), Range.to_string()))
@@ -255,7 +246,6 @@ mod Tests {
 
 		std::fs::write(
 			Editor.join("package.json"),
-
 			serde_json::json!({
 				"dependencies": {
 					"@vscode/diff": "0.0.2-184",
@@ -279,7 +269,6 @@ mod Tests {
 
 		std::fs::write(
 			Module_Dir.join("claudeAgentSdkService.js"),
-
 			"import jschardet from 'jschardet';\n\
 			 export async function load() {\n\
 			 \tconst diff = await import('@vscode/diff');\n\
@@ -292,45 +281,42 @@ mod Tests {
 		.expect("compiled module");
 
 		let Paths = crate::Layout::RestLayoutRow {
-			Dependency:{
-				let Eliminated:&'static str = Box::leak(
+			Dependency: {
+				let Eliminated: &'static str = Box::leak(
 					Editor.to_string_lossy().into_owned().into_boxed_str(),
 				);
 
 				Eliminated
 			},
 
-			Extension:"extensions",
+			Extension: "extensions",
 
-			Out:"out",
+			Out: "out",
 
-			Source:"src",
+			Source: "src",
 
-			Target:"../Rest/Target/Microsoft/VSCode",
+			Target: "../Rest/Target/Microsoft/VSCode",
 		};
 
 		let Packages =
 			super::Fn(&Paths, &Out.to_string_lossy()).expect("dependency scan");
 
-		let Names:Vec<&str> =
+		let Names: Vec<&str> =
 			Packages.iter().map(|Each| Each.Name.as_str()).collect();
 
 		assert!(
 			Names.contains(&"jschardet"),
-
 			"real upstream dependency stays: {Names:?}"
 		);
 
 		assert!(
 			Names.contains(&"@vscode/diff"),
-
 			"real upstream dependency stays: {Names:?}"
 		);
 
 		for Dev_Only in ["@anthropic-ai/claude-agent-sdk", "asar", "mocha"] {
 			assert!(
 				!Names.contains(&Dev_Only),
-
 				"dev-only package {Dev_Only} must not be placed: {Names:?}"
 			);
 		}

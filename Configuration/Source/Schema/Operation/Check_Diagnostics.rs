@@ -1,17 +1,16 @@
 //! # Schema::Operation::Check_Diagnostics
 
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
-pub(crate) fn Fn<T:std::fmt::Display>(
-	Diagnostics:&[T],
+pub(crate) fn Fn<T: std::fmt::Display>(
+	Diagnostics: &[T],
 
-	Path:&Path,
+	Path: &Path,
 ) -> Result<(), String> {
-
 	if Diagnostics.is_empty() {
 		return Ok(());
 	}
 
-	let Errors:Vec<String> = R!(Texted_List(Diagnostics));
+	let Errors: Vec<String> = R!(Texted_List(Diagnostics));
 
 	Err(format!("{}: parse errors: {}", Path.display(), Errors.join("; ")))
 }
@@ -19,7 +18,6 @@ pub(crate) fn Fn<T:std::fmt::Display>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -60,5 +58,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

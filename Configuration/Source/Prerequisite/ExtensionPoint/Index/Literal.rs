@@ -10,8 +10,7 @@
 //! - A key that is not valid UTF-8 cannot name an extension point.
 
 /// The `extensionPoint` a descriptor object literal names, when it does.
-pub(crate) fn Fn(Object:&ast::ObjectExpression<'_>) -> Option<String> {
-
+pub(crate) fn Fn(Object: &ast::ObjectExpression<'_>) -> Option<String> {
 	for Each in &Object.properties {
 		let Property = match Each {
 			ast::ObjectPropertyKind::ObjectProperty(Value) => Value,

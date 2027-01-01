@@ -6,24 +6,22 @@
 ///
 /// Returns an `Err` naming the path and every parse diagnostic.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) -> Result<crate::Schema::Inventory::Protocol::InventoryProtocol, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
 	crate::Schema::Operation::Check_Diagnostics::Fn(&Parsed.diagnostics, Path)?;
 
-	let mut Out = crate::Schema::Inventory::Protocol::InventoryProtocol::default();
+	let mut Out =
+		crate::Schema::Inventory::Protocol::InventoryProtocol::default();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::ExportDeclaration(Export) = Statement {
@@ -43,7 +41,7 @@ pub fn Fn(
 						Out.Shape_Names.push(Name.clone());
 					}
 
-					let mut Methods:Vec<String> = Vec::new();
+					let mut Methods: Vec<String> = Vec::new();
 
 					for Member in &Interface.body.body {
 						let TSSignature::TSMethodSignature(Method) = Member
@@ -74,7 +72,7 @@ pub fn Fn(
 		}
 	}
 
-	let mut Collector = Proxy_Collector { Count:0 };
+	let mut Collector = Proxy_Collector { Count: 0 };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -82,7 +80,6 @@ pub fn Fn(
 
 	Out.Shape_Signatures = crate::Schema::Protocol::Parse::Collect_Shapes::Fn(
 		&Parsed.program,
-
 		Text,
 	);
 
@@ -96,7 +93,6 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -115,7 +111,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

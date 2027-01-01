@@ -5,7 +5,7 @@
 /// The update contracts are registration surfaces and the gallery provider is
 /// installed beside a copied upstream module by `Substitute::Install`; only
 /// the telemetry re-export is safe to apply here.
-pub(crate) const Const:&[&str] = &["telemetryService"];
+pub(crate) const Const: &[&str] = &["telemetryService"];
 
 use std::path::Path;
 

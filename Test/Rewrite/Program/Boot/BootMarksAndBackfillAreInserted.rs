@@ -2,7 +2,6 @@
 /// `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"async function load() {\n",
@@ -40,38 +39,32 @@ pub fn Fn() {
 	assert!(
 		Out.contains("configuration.backupPath !== void 0")
 			|| Out.contains("configuration.backupPath !== undefined"),
-
 		"backupPath backfill must leave undefined untouched (esbuild lowers `!== undefined` to `!== void 0`)"
 	);
 
 	assert!(
 		Out.contains("configuration.product.extensionsGallery"),
-
 		"the backfill seeds the gallery when the product carries none"
 	);
 
 	assert!(
 		Out.contains("const __LandGallery = "),
-
 		"the build-generated gallery constant from Sky/Public/product.json is prepended to the backfill fragment"
 	);
 
 	assert!(
 		Out.contains("configuration.product.extensionsGallery = __LandGallery"),
-
 		"the backfill installs the generated gallery constant"
 	);
 
 	assert!(
 		Out.contains("https://open-vsx.org/extension/{publisher}/{name}")
 			&& Out.contains("https://open-vsx.org/api"),
-
 		"the generated gallery carries the Open VSX endpoints from product.json"
 	);
 
 	assert!(
 		Out.contains("!configuration.product.extensionsGallery"),
-
 		"an existing extensionsGallery is left untouched"
 	);
 
@@ -81,13 +74,11 @@ pub fn Fn() {
 
 	assert!(
 		Out.contains("__LAND_HOST__"),
-
 		"the boot invoke resolves through the bridge-installed host seam"
 	);
 
 	assert!(
 		!Out.contains("__TAURI_INTERNALS__"),
-
 		"the boot invoke is not a hardcoded Tauri probe"
 	);
 

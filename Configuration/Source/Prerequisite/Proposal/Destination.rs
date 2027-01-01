@@ -13,5 +13,5 @@
 //! about the path.
 
 /// The registry file path relative to the repository root.
-pub const Const:&str =
+pub const Const: &str =
 	"src/vs/platform/extensions/common/extensionsApiProposals.ts";

@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Eager_Lifecycle
 
-pub(crate) const Const:&str = Payload!("EagerLifecyclePhase");
+pub(crate) const Const: &str = Payload!("EagerLifecyclePhase");
 
 use std::{
 	borrow::Cow,

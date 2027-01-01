@@ -19,27 +19,26 @@
 
 /// Walk one config value at `Path`, attributing its origin to `LineKey`.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	LineKey:&str,
+	LineKey: &str,
 
-	Value:&Value,
+	Value: &Value,
 
-	Cache:&mut BBTreeMap<String, u32>,
+	Cache: &mut BBTreeMap<String, u32>,
 
-	Out:&mut Vec<Common::TauriConfig::Row::Row>,
+	Out: &mut Vec<Common::TauriConfig::Row::Row>,
 ) {
-
 	Out.push(Common::TauriConfig::Row::Row {
-		Key:Path.to_string(),
+		Key: Path.to_string(),
 
-		Value:super::Value::Fn(Value),
+		Value: super::Value::Fn(Value),
 
-		Kind:super::Kind::Fn(Value),
+		Kind: super::Kind::Fn(Value),
 
-		Origin:super::Origin::Fn(Cache, Text, LineKey),
+		Origin: super::Origin::Fn(Cache, Text, LineKey),
 	});
 
 	match Value {
@@ -53,15 +52,10 @@ pub fn Fn(
 			for (Index, Each) in Items.iter().enumerate() {
 				Fn(
 					Text,
-
 					&format!("{Path}[{Index}]"),
-
 					LineKey,
-
 					Each,
-
 					Cache,
-
 					Out,
 				);
 			}
@@ -72,5 +66,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: compiles every built-in extension
-//!   whose manifest declares a per-file `out/` `main` or `browser` entry from
-//!   its `src/` tree, counting already-built, missing and bundled extensions,
-//!   then emits each per-file `out/` module tree as CommonJS, matching upstream
-//!   VS Code's extension compilation.
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: compiles every built-in
+//!   extension whose manifest declares a per-file `out/` `main` or `browser`
+//!   entry from its `src/` tree, counting already-built, missing and bundled
+//!   extensions, then emits each per-file `out/` module tree as CommonJS,
+//!   matching upstream VS Code's extension compilation.
 //! - Leaves a package whose nearest manifest declares `"type": "module"` as ESM
 //!   instead of converting its `out/` tree to CommonJS, so an upstream ESM
 //!   extension keeps its static `import`/`export` syntax,
@@ -79,8 +79,7 @@
 ///
 /// Returns an error when the extension root cannot be read or the compiler
 /// fails on an extension source tree.
-pub async fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
-
+pub async fn Fn(Paths: &Layout::RestLayoutRow) -> Result<()> {
 	let Context = Rest_Cache::Context::For_Target(Path::new(Paths.Target));
 
 	Run(Paths, Context.as_ref()).await
@@ -89,11 +88,10 @@ pub async fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 /// Run the extension compile with an optional cache context; `None` is the
 /// default (gate off) path, byte-for-byte the pre-cache behaviour.
 async fn Run(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Context:Option<&Rest_Cache::Context>,
+	Context: Option<&Rest_Cache::Context>,
 ) -> Result<()> {
-
 	let Base = Path::new(Paths.Target).join(Paths.Extension);
 
 	if let Some(Context) = Context {
@@ -131,7 +129,7 @@ async fn Run(
 
 		// The node host runs `main`; the web workbench runs `browser`. Both
 		// may be per-file `out/` entries or `dist/` bundles.
-		let mut Entries:Vec<String> = Vec::new();
+		let mut Entries: Vec<String> = Vec::new();
 
 		for Field in ["main", "browser"] {
 			if let Some(Text) = Hosted::JSON::Field::Str::Fn(&Parsed, Field) {
@@ -152,21 +150,17 @@ async fn Run(
 
 			// `out/...` reads `src/`; `client/out/...` reads `client/src/`.
 			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
-
 			else {
 				// A declared browser entry under `dist/browser/` is produced
 				// by `Extension::Browser` from its compiled per-file module.
 				if crate::Extension::Browser::Entry(&Directory, &Relative)
 					.is_some()
-
 				{
 					continue;
 				}
 
 				if Directory.join(&Relative).exists()
-
 					|| Directory.join(format!("{}.js", Relative)).exists()
-
 				{
 					Ready += 1;
 				} else {
@@ -181,11 +175,8 @@ async fn Run(
 			// when its modules require it.
 			if (Directory.join(&Relative).exists()
 				|| Directory.join(format!("{}.js", Relative)).exists())
-
 				&& !Runtime_Missing(&Output)
-
 				&& !Esm_Entry_Stale(&Directory, &Relative, &Output)
-
 			{
 				Ready += 1;
 
@@ -199,9 +190,7 @@ async fn Run(
 					"extensions	warn: {} declares main/browser {} but has \
 					 no {}",
 					DirectoryName,
-
 					Relative,
-
 					Source.display()
 				);
 
@@ -211,20 +200,14 @@ async fn Run(
 			crate::Compiler::Lifecycle::Run::Fn::Fn(
 				crate::Configuration::Request::Compile::RequestCompileRow::Fn(
 					vec![vec![R!(Source |> Lossy)]],
-
 					vec![
 						"node_modules".to_string(),
-
 						".d.ts".to_string(),
-
 						"/test/".to_string(),
-
 						"test-all.ts".to_string(),
 					],
-
 					R!(Output |> Lossy),
 				),
-
 				false,
 			)
 			.await?;
@@ -234,10 +217,8 @@ async fn Run(
 
 		if let Some(Server) = Server_Project(&Directory) {
 			if Server.Source.is_dir()
-
 				&& !(Server.Entry.exists()
 					|| Server.Entry.with_extension("js").exists())
-
 			{
 				Compile_Tree(&Server.Source, &Server.Output).await?;
 
@@ -271,35 +252,27 @@ async fn Run(
 
 /// One compiled tree waiting for CommonJS conversion and recording.
 struct Pending_Tree {
+	Out: PathBuf,
 
-	Out:PathBuf,
+	Expected: Vec<String>,
 
-	Expected:Vec<String>,
-
-	Session:Rest_Cache::Tree_Session,
+	Session: Rest_Cache::Tree_Session,
 }
 
 /// Compile one extension source tree into its output tree with the editor's
 /// compiler and the extension exclusions.
-async fn Compile_Tree(Source:&Path, Output:&Path) -> Result<()> {
-
+async fn Compile_Tree(Source: &Path, Output: &Path) -> Result<()> {
 	crate::Compiler::Lifecycle::Run::Fn::Fn(
 		crate::Configuration::Request::Compile::RequestCompileRow::Fn(
 			vec![vec![R!(Source |> Lossy)]],
-
 			vec![
 				"node_modules".to_string(),
-
 				".d.ts".to_string(),
-
 				"/test/".to_string(),
-
 				"test-all.ts".to_string(),
 			],
-
 			R!(Output |> Lossy),
 		),
-
 		false,
 	)
 	.await?;
@@ -310,20 +283,18 @@ async fn Compile_Tree(Source:&Path, Output:&Path) -> Result<()> {
 /// One nested `<extension>/server/package.json` subproject whose `main` is a
 /// per-file `out/` entry: the json/css/html language servers.
 struct Server_Tree {
+	Source: PathBuf,
 
-	Source:PathBuf,
-
-	Output:PathBuf,
+	Output: PathBuf,
 
 	/// Declared `main` under the server directory (extensionless in upstream).
-	Entry:PathBuf,
+	Entry: PathBuf,
 }
 
 /// Resolve the nested server subproject of one built-in extension, when it
 /// declares a per-file `out/` `main`. A `dist/` main or absent manifest is
 /// not a per-file server tree and answers `None`.
-fn Server_Project(Directory:&Path) -> Option<Server_Tree> {
-
+fn Server_Project(Directory: &Path) -> Option<Server_Tree> {
 	let Server = Directory.join("server");
 
 	let Parsed = crate::Modules::Manifest::Read_At(&Server)?;
@@ -340,13 +311,12 @@ fn Server_Project(Directory:&Path) -> Option<Server_Tree> {
 
 	let (Source, Output) = Roots::Fn(&Server, &Relative)?;
 
-	Some(Server_Tree { Source, Output, Entry:Server.join(&Relative) })
+	Some(Server_Tree { Source, Output, Entry: Server.join(&Relative) })
 }
 
 /// Lexically normalized absolute key for one output tree, independent of
 /// whether the directory already exists.
-fn Tree_Key(Out:&Path) -> PathBuf {
-
+fn Tree_Key(Out: &Path) -> PathBuf {
 	let Absolute = if Out.is_absolute() {
 		Out.to_path_buf()
 	} else {
@@ -374,17 +344,13 @@ fn Tree_Key(Out:&Path) -> PathBuf {
 
 /// Record a compiled tree's final post-CommonJS outputs; best effort, a
 /// missing output leaves the tree unrecorded for the next run to rebuild.
-fn Finalize(Tree:Pending_Tree, Context:&Rest_Cache::Context) {
-
+fn Finalize(Tree: Pending_Tree, Context: &Rest_Cache::Context) {
 	let Some(Archive) = Incremental::Archive_Of(&Tree.Out, &Tree.Expected)
-
 	else {
 		Rest_Cache::Trace(
 			Context,
-
 			&format!(
 				"extension-tree not recorded (output incomplete): {}",
-
 				Tree.Out.display()
 			),
 		);
@@ -396,7 +362,6 @@ fn Finalize(Tree:Pending_Tree, Context:&Rest_Cache::Context) {
 
 	Rest_Cache::Trace(
 		Context,
-
 		&format!("extension-tree recorded: {}", Tree.Out.display()),
 	);
 }
@@ -404,25 +369,24 @@ fn Finalize(Tree:Pending_Tree, Context:&Rest_Cache::Context) {
 /// Convert every non-verified extension tree to CommonJS when stale ESM is
 /// present, then record each compiled tree's final outputs.
 async fn Convert_All(
-	Base:&Path,
+	Base: &Path,
 
-	Verified:&BBTreeSet<PathBuf>,
+	Verified: &BBTreeSet<PathBuf>,
 
-	Pending:&mut BBTreeMap<PathBuf, Pending_Tree>,
+	Pending: &mut BBTreeMap<PathBuf, Pending_Tree>,
 
-	Context:&Rest_Cache::Context,
+	Context: &Rest_Cache::Context,
 ) -> Result<(usize, usize)> {
-
 	let mut Trees = 0usize;
 
 	let mut Modules = 0usize;
 
-	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	// Trees are adapted only after every pending tree has been converted to
 	// CommonJS: adapting git's still-ESM `out/git.js` before Rolldown converts
 	// it would let the converter strip the adaptation marker.
-	let mut Deferred:Vec<Pending_Tree> = Vec::new();
+	let mut Deferred: Vec<Pending_Tree> = Vec::new();
 
 	for Entry in std::fs::read_dir(Base)?.flatten() {
 		let Directory = Entry.path();
@@ -463,7 +427,7 @@ async fn Convert_All(
 
 	// A declared entry may name a nested `<prefix>/out/` tree outside the two
 	// standard locations; convert and record it too.
-	let Remaining:Vec<PathBuf> = Pending.keys().cloned().collect();
+	let Remaining: Vec<PathBuf> = Pending.keys().cloned().collect();
 
 	for Key in Remaining {
 		let Some(Tree) = Pending.remove(&Key) else {
@@ -493,8 +457,7 @@ async fn Convert_All(
 /// Cache-gated extension compile: a verified final tree skips compile and
 /// conversion, a missing or altered output is restored from its tree object or
 /// recompiled, and a source/option/generator change is a miss that recompiles.
-async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
-
+async fn Run_Gated(Base: &Path, Context: &Rest_Cache::Context) -> Result<()> {
 	let mut Built = 0usize;
 
 	let mut Ready = 0usize;
@@ -503,11 +466,11 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 	let mut Missing = 0usize;
 
-	let mut Verified:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Verified: BBTreeSet<PathBuf> = BBTreeSet::new();
 
-	let mut Pending:BBTreeMap<PathBuf, Pending_Tree> = BBTreeMap::new();
+	let mut Pending: BBTreeMap<PathBuf, Pending_Tree> = BBTreeMap::new();
 
-	let mut Decided:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Decided: BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	for Each in std::fs::read_dir(Base)? {
 		let Directory = Each?.path();
@@ -530,11 +493,10 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 			.unwrap_or("?")
 			.to_string();
 
-		let mut Entries:Vec<String> = Vec::new();
+		let mut Entries: Vec<String> = Vec::new();
 
 		for Field in ["main", "browser"] {
 			if let Some(Text) = Parsed.get(Field).and_then(|Each| Each.as_str())
-
 			{
 				let Text = Text.trim().to_string();
 
@@ -552,17 +514,14 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 			}
 
 			let Entry_Present = Directory.join(&Relative).exists()
-
 				|| Directory.join(format!("{}.js", Relative)).exists();
 
 			let Some((Source, Output)) = Roots::Fn(&Directory, &Relative)
-
 			else {
 				// A declared browser entry under `dist/browser/` is produced
 				// by `Extension::Browser` from its compiled per-file module.
 				if crate::Extension::Browser::Entry(&Directory, &Relative)
 					.is_some()
-
 				{
 					continue;
 				}
@@ -589,9 +548,7 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 						"extensions	warn: {} declares main/browser {} but \
 						 has no {}",
 						DirectoryName,
-
 						Relative,
-
 						Source.display()
 					);
 				}
@@ -663,11 +620,10 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 				Pending.insert(
 					Key,
-
 					Pending_Tree {
-						Out:Output,
+						Out: Output,
 
-						Expected:Plan.Expected,
+						Expected: Plan.Expected,
 
 						Session,
 					},
@@ -686,7 +642,6 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 					Ready += 1;
 				} else {
 					let Entry_Present = Server.Entry.exists()
-
 						|| Server.Entry.with_extension("js").exists();
 
 					let Planned =
@@ -699,7 +654,6 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 						(Some(Plan), Some(Session)) => {
 							let Mutated = match Session
 								.Begin(Plan.Current().as_deref())
-
 							{
 								Rest_Cache::Decision::Hit => {
 									Ready += 1;
@@ -732,13 +686,12 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 
 								Finalize(
 									Pending_Tree {
-										Out:Server.Output,
+										Out: Server.Output,
 
-										Expected:Plan.Expected,
+										Expected: Plan.Expected,
 
 										Session,
 									},
-
 									Context,
 								);
 							}
@@ -798,111 +751,63 @@ async fn Run_Gated(Base:&Path, Context:&Rest_Cache::Context) -> Result<()> {
 /// and then finish removing the leftover directory after Git pruned the
 /// worktree. The original anchor is matched exactly so an upstream output
 /// change fails the build instead of silently dropping the adaptation.
-fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
-
-	const Original_Compact:&str = concat!(
+fn Adapt_Git_Worktree(Base: &Path) -> std::io::Result<()> {
+	const Original_Compact: &str = concat!(
 		"async deleteWorktree(path, options) {\n",
-
 		"\t\tconst args = [\"worktree\", \"remove\"];\n",
-
 		"\t\tif (options?.force) args.push(\"--force\");\n",
-
 		"\t\targs.push(path);\n",
-
 		"\t\tawait this.exec(args);\n",
-
 		"\t}",
 	);
 
-	const Original_Braced:&str = concat!(
+	const Original_Braced: &str = concat!(
 		"async deleteWorktree(path, options) {\n",
-
 		"\t\tconst args = [\"worktree\", \"remove\"];\n",
-
 		"\t\tif (options?.force) {\n",
-
 		"\t\t\targs.push(\"--force\");\n",
-
 		"\t\t}\n",
-
 		"\t\targs.push(path);\n",
-
 		"\t\tawait this.exec(args);\n",
-
 		"\t}",
 	);
 
-	const Adapted:&str = concat!(
+	const Adapted: &str = concat!(
 		"async deleteWorktree(path, options) {\n",
-
 		"\t\tconst args = [\"worktree\", \"remove\"];\n",
-
 		"\t\tif (options?.force) {\n",
-
 		"\t\t\targs.push(\"--force\");\n",
-
 		"\t\t}\n",
-
 		"\t\targs.push(path);\n",
-
 		"\t\t// LAND_GIT_WORKTREE_RETRY: on Windows a short-lived git child process of a\n",
-
 		"\t\t// repository that was just closed can still have the worktree as its\n",
-
 		"\t\t// current directory. `git worktree remove` then fails with\n",
-
 		"\t\t// \"failed to delete '<path>': Permission denied\" after it already\n",
-
 		"\t\t// unregistered the worktree. Retry briefly so the process exits, then\n",
-
 		"\t\t// finish deleting the leftover directory once git has pruned it.\n",
-
 		"\t\tlet SawTransient = false;\n",
-
 		"\t\tconst Deadline = Date.now() + 5000;\n",
-
 		"\t\tfor (;;) {\n",
-
 		"\t\t\ttry {\n",
-
 		"\t\t\t\tawait this.exec(args);\n",
-
 		"\t\t\t\treturn;\n",
-
 		"\t\t\t} catch (err) {\n",
-
 		"\t\t\t\tconst Stderr = String(err && err.stderr || \"\");\n",
-
 		"\t\t\t\tconst Message = String(err && err.message || \"\");\n",
-
 		"\t\t\t\tconst Text = Stderr + \" | \" + Message;\n",
-
 		"\t\t\t\tconst Transient = /failed to delete .*: (?:Permission denied|Resource busy)|EBUSY|EPERM|being used by another process/i.test(Text);\n",
-
 		"\t\t\t\tif (Transient) SawTransient = true;\n",
-
 		"\t\t\t\tif (Transient && Date.now() < Deadline) {\n",
-
 		"\t\t\t\t\tawait new Promise((resolve) => setTimeout(resolve, 100));\n",
-
 		"\t\t\t\t\tcontinue;\n",
-
 		"\t\t\t\t}\n",
-
 		"\t\t\t\tif (SawTransient && fs.existsSync(path) && (Transient || /not a working tree/i.test(Text))) {\n",
-
 		"\t\t\t\t\tawait fs.promises.rm(path, { recursive: true, force: true, maxRetries: 40, retryDelay: 100 });\n",
-
 		"\t\t\t\t\treturn;\n",
-
 		"\t\t\t\t}\n",
-
 		"\t\t\t\tthrow err;\n",
-
 		"\t\t\t}\n",
-
 		"\t\t}\n",
-
 		"\t}",
 	);
 
@@ -915,7 +820,7 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 	let Source = Hosted::Scan::File::Text(&File)?;
 
 	if Source.contains({
-		let Eliminated:&str = "LAND_GIT_WORKTREE_RETRY";
+		let Eliminated: &str = "LAND_GIT_WORKTREE_RETRY";
 
 		Eliminated
 	}) {
@@ -929,10 +834,8 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 	} else {
 		return Err(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
-
 			format!(
 				"git worktree adaptation anchor missing in {}",
-
 				File.display()
 			),
 		));
@@ -940,7 +843,6 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 
 	Hosted::File::WriteChanged::Fn(
 		&File,
-
 		&Source.replacen(Original, Adapted, 1),
 	)
 	.map_err(std::io::Error::other)?;
@@ -952,8 +854,7 @@ fn Adapt_Git_Worktree(Base:&Path) -> std::io::Result<()> {
 
 /// Convert every per-file extension `out/` tree that still carries ESM
 /// syntax to CommonJS, returning the number of converted trees and modules.
-async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
-
+async fn CommonJsAll(Base: &Path) -> Result<(usize, usize)> {
 	let mut Trees = 0usize;
 
 	let mut Modules = 0usize;
@@ -984,8 +885,7 @@ async fn CommonJsAll(Base:&Path) -> Result<(usize, usize)> {
 /// helper while that helper is missing. A tree restored without the helper is
 /// still CommonJS, so the stale-ESM scan alone would skip it; compiling its
 /// sources again emits ESM and the CommonJS conversion recreates the helper.
-fn Runtime_Missing(Out:&Path) -> bool {
-
+fn Runtime_Missing(Out: &Path) -> bool {
 	if !Out.is_dir() {
 		return false;
 	}
@@ -1005,17 +905,16 @@ fn Runtime_Missing(Out:&Path) -> bool {
 			continue;
 		};
 
-		let Text:&str = Text.as_ref();
+		let Text: &str = Text.as_ref();
 
 		for (Needle, Separator) in [
 			("_virtual/_rolldown/runtime", "/"),
-
 			(r"_virtual\_rolldown\runtime", "\\"),
 		] {
 			for (Offset, _) in Text.match_indices(Needle) {
 				let Rest = &Text[Offset + Needle.len()..];
 
-				let Digits:String = Rest
+				let Digits: String = Rest
 					.chars()
 					.take_while(|Character| Character.is_ascii_digit())
 					.collect();
@@ -1029,7 +928,6 @@ fn Runtime_Missing(Out:&Path) -> bool {
 					.join("_rolldown")
 					.join(&format!("runtime{Digits}.js"))
 					.is_file()
-
 				{
 					let _ = Separator;
 
@@ -1045,8 +943,7 @@ fn Runtime_Missing(Out:&Path) -> bool {
 /// Whether a `"type": "module"` package's existing entry is not ESM, for
 /// example a CommonJS-converted tree left by an earlier build. Such an entry
 /// must be recompiled from its sources rather than counted as ready.
-fn Esm_Entry_Stale(Directory:&Path, Relative:&str, Output:&Path) -> bool {
-
+fn Esm_Entry_Stale(Directory: &Path, Relative: &str, Output: &Path) -> bool {
 	if !Package_Is_Module(Output) {
 		return false;
 	}
@@ -1066,8 +963,7 @@ fn Esm_Entry_Stale(Directory:&Path, Relative:&str, Output:&Path) -> bool {
 	}
 }
 
-async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
-
+async fn CommonJsTree(Out: &Path) -> Result<(usize, bool)> {
 	if !Out.is_dir() {
 		return Ok((0, false));
 	}
@@ -1103,7 +999,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// Passing `_virtual/_rolldown/runtime.js` back as an input entry collides
 	// with Rolldown's virtual helper name; it then rewrites imports to
 	// `runtime2.js` without emitting that file.
-	let Entries:Vec<PathBuf> = Files
+	let Entries: Vec<PathBuf> = Files
 		.iter()
 		.filter(|File| {
 			!File
@@ -1141,9 +1037,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 
 	let Temp = std::env::temp_dir().join(format!(
 		"land-ext-cjs-{}-{}",
-
 		std::process::id(),
-
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
@@ -1152,53 +1046,53 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	std::fs::create_dir_all(&Temp)?;
 
 	let Options = crate::Bundler::Options::BundlerOptionsRow {
-		CWD:Some(Out.to_path_buf()),
+		CWD: Some(Out.to_path_buf()),
 
-		Entries:Entries.clone(),
+		Entries: Entries.clone(),
 
-		EntryNames:Vec::new(),
+		EntryNames: Vec::new(),
 
-		OutDir:Some(Temp.clone()),
+		OutDir: Some(Temp.clone()),
 
-		OutFile:None,
+		OutFile: None,
 
-		Format:Some(rolldown::OutputFormat::Cjs),
+		Format: Some(rolldown::OutputFormat::Cjs),
 
-		Platform:Some(rolldown::Platform::Node),
+		Platform: Some(rolldown::Platform::Node),
 
-		Target:None,
+		Target: None,
 
-		Minify:false,
+		Minify: false,
 
-		TreeShaking:false,
+		TreeShaking: false,
 
 		// Keep relative JSON requires native: Node's CommonJS loader reads
 		// `../package.json` directly, while Rolldown resolves it as an internal
 		// module and rewrites the specifier to a `package.json.js` output that
 		// is not emitted beside the converted tree.
-		External:vec!["*.json".to_string()],
+		External: vec!["*.json".to_string()],
 
-		ExternalBare:true,
+		ExternalBare: true,
 
-		SourceMap:None,
+		SourceMap: None,
 
-		Alias:Vec::new(),
+		Alias: Vec::new(),
 
-		EntryFileNames:None,
+		EntryFileNames: None,
 
-		Define:Vec::new(),
+		Define: Vec::new(),
 
-		ModuleTypes:Vec::new(),
+		ModuleTypes: Vec::new(),
 
-		Banner:None,
+		Banner: None,
 
-		KeepNames:false,
+		KeepNames: false,
 
-		CodeSplitting:None,
+		CodeSplitting: None,
 
-		PreserveModules:true,
+		PreserveModules: true,
 
-		PreserveModulesRoot:Some(Out.to_string_lossy().into_owned()),
+		PreserveModulesRoot: Some(Out.to_string_lossy().into_owned()),
 	};
 
 	// Rolldown spawns module-loader work onto the Tokio runtime. Run its
@@ -1207,23 +1101,19 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	// dropping them when no runtime is active.
 	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		move || crate::Bundler::Run::Fn(Options),
 	)
 	.await;
 
-	let Outcome = Bundle_Task
-		.await
-		.map_err(|Cause| {
-			anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
-		})?;
+	let Outcome = Bundle_Task.await.map_err(|Cause| {
+		anyhow::anyhow!("CommonJS bundler task failed: {Cause}")
+	})?;
 
 	if let Err(Cause) = Outcome {
 		let _ = std::fs::remove_dir_all(&Temp);
 
 		return Err(anyhow::anyhow!(
 			"convert {} to CommonJS: {Cause}",
-
 			Out.display()
 		));
 	}
@@ -1235,7 +1125,6 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 	if Copied == 0 {
 		return Err(anyhow::anyhow!(
 			"CommonJS conversion of {} emitted no modules",
-
 			Out.display()
 		));
 	}
@@ -1250,7 +1139,6 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 		) {
 			return Err(anyhow::anyhow!(
 				"CommonJS conversion left ESM syntax in {}",
-
 				File.display()
 			));
 		}
@@ -1265,8 +1153,7 @@ async fn CommonJsTree(Out:&Path) -> Result<(usize, bool)> {
 /// `out/` belongs to the extension package; `client/out/` belongs to the
 /// nested `client/` package when one exists, otherwise to the extension
 /// package. An absent or unreadable manifest keeps the existing CommonJS path.
-fn Package_Is_Module(Out:&Path) -> bool {
-
+fn Package_Is_Module(Out: &Path) -> bool {
 	let Some(Parent) = Out.parent() else {
 		return false;
 	};
@@ -1277,20 +1164,17 @@ fn Package_Is_Module(Out:&Path) -> bool {
 		};
 
 		return crate::Modules::Manifest::Text(&Parsed, "type").as_deref()
-
 			== Some("module");
 	}
 
 	false
 }
 
-
 fn CollectJs(
-	Directory:&Path,
+	Directory: &Path,
 
-	Files:&mut Vec<std::path::PathBuf>,
+	Files: &mut Vec<std::path::PathBuf>,
 ) -> Result<()> {
-
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
 		anyhow::anyhow!("read {}: {Cause}", Directory.display())
 	})? {
@@ -1298,16 +1182,13 @@ fn CollectJs(
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
-
 				== Some("node_modules")
-
 			{
 				continue;
 			}
 
 			CollectJs(&Path, Files)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
-
 		{
 			Files.push(Path);
 		}
@@ -1316,8 +1197,7 @@ fn CollectJs(
 	Ok(())
 }
 
-fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
-
+fn CopyJs(Root: &Path, Directory: &Path, Destination: &Path) -> Result<usize> {
 	let mut Count = 0usize;
 
 	for Entry in std::fs::read_dir(Directory).map_err(|Cause| {
@@ -1328,7 +1208,6 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 		if Path.is_dir() {
 			Count += CopyJs(Root, &Path, Destination)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
-
 		{
 			let Target =
 				Destination.join(Path.strip_prefix(Root).map_err(|Cause| {
@@ -1339,15 +1218,15 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 				Ok(_) => {},
 
 				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-
-				| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-
-				| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 {
+					Why, ..
+				})
+				| Err(Hosted::File::CopyChanged::Fault::Write {
+					Why, ..
+				}) => {
 					return Err(anyhow::anyhow!(
 						"copy {} to {}: {Why}",
-
 						Path.display(),
-
 						Target.display()
 					));
 				},
@@ -1360,7 +1239,8 @@ fn CopyJs(Root:&Path, Directory:&Path, Destination:&Path) -> Result<usize> {
 	Ok(Count)
 }
 
-static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static NEXT: std::sync::atomic::AtomicU64 =
+	std::sync::atomic::AtomicU64::new(0);
 
 /// AST-based detection of stale ESM syntax in an emitted module tree.
 mod Esm_Syntax;
@@ -1374,9 +1254,7 @@ mod Tests;
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use anyhow::Result;
 
 use crate::{Compiler::BuildCache::Cache as Rest_Cache, Layout};
-
 use super::Manifest::Roots;

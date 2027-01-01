@@ -1,44 +1,39 @@
 //! # Rewrite::Shapes::Payload::Table::Asset_Table
 
 /// The standalone stylesheet assets, in declared order.
-pub(crate) const Const:[Asset; 3] = [
+pub(crate) const Const: [Asset; 3] = [
 	Asset {
+		Name: "DisableLazyPaint",
 
-		Name:"DisableLazyPaint",
+		File: "vs/workbench/browser/media/land-disable-lazy-paint.css",
 
-		File:"vs/workbench/browser/media/land-disable-lazy-paint.css",
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
 
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
+		Text: Disable_Lazy_Paint,
 
-		Text:Disable_Lazy_Paint,
-
-		UI:true,
+		UI: true,
 	},
-
 	Asset {
+		Name: "WorkbenchInteractivity",
 
-		Name:"WorkbenchInteractivity",
+		File: "vs/workbench/browser/media/land-workbench-interactivity.css",
 
-		File:"vs/workbench/browser/media/land-workbench-interactivity.css",
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
 
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
+		Text: Workbench_Interactivity,
 
-		Text:Workbench_Interactivity,
-
-		UI:true,
+		UI: true,
 	},
-
 	Asset {
+		Name: "MacTitlebarOffset",
 
-		Name:"MacTitlebarOffset",
+		File: "vs/workbench/browser/media/land-mac-titlebar-offset.css",
 
-		File:"vs/workbench/browser/media/land-mac-titlebar-offset.css",
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
 
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
+		Text: Mac_Titlebar_Offset,
 
-		Text:Mac_Titlebar_Offset,
-
-		UI:false,
+		UI: false,
 	},
 ];
 

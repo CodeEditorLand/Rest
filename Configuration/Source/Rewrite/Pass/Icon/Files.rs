@@ -5,13 +5,12 @@
 /// of a hand-maintained list: every `.svg` file there, sorted for a
 /// deterministic publication order (the generic product logo and the two
 /// theme-aware titlebar icons).
-fn Names(Prepared:&Path) -> Vec<String> {
-
+fn Names(Prepared: &Path) -> Vec<String> {
 	let Ok(Entries) = std::fs::read_dir(Prepared) else {
 		return Vec::new();
 	};
 
-	let mut Names:Vec<String> = Entries
+	let mut Names: Vec<String> = Entries
 		.filter_map(|Each| Each.ok())
 		.filter_map(|Each| {
 			let Name = Each.file_name().to_string_lossy().into_owned();
@@ -30,16 +29,15 @@ fn Names(Prepared:&Path) -> Vec<String> {
 }
 
 /// The file name of the real stylesheet the `TitlebarIcon` payload links.
-pub(crate) const Stylesheet_Name:&str = "titlebar-application-icon.css";
+pub(crate) const Stylesheet_Name: &str = "titlebar-application-icon.css";
 
 /// The theme-aware titlebar stylesheet emitted next to the icons.
-pub(crate) const Stylesheet:&str =
+pub(crate) const Stylesheet: &str =
 	include_str!("../../Program/Icon/TitlebarIcon.css");
 
 /// Overlay every prepared Land product icon on the compiled tree and emit the
 /// theme-aware titlebar stylesheet.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -55,16 +53,19 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	}
 
-	let mut Written:Vec<PathBuf> = Vec::new();
+	let mut Written: Vec<PathBuf> = Vec::new();
 
 	let mut Unchanged = 0usize;
 
-	let mut Refused:Vec<String> = Vec::new();
+	let mut Refused: Vec<String> = Vec::new();
 
 	for Name in Names(&Prepared) {
 		let Target = Target_Dir.join(Name.as_str());
 
-		match Hosted::File::CopyChanged::Fn(&Prepared.join(Name.as_str()), &Target) {
+		match Hosted::File::CopyChanged::Fn(
+			&Prepared.join(Name.as_str()),
+			&Target,
+		) {
 			Ok(true) => {
 				let _ = Hosted::Scan::Cache::Invalidate_Any(&Target);
 

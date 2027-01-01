@@ -2,13 +2,12 @@
 
 /// Record one specifier list, split by export kind.
 pub(crate) fn Fn(
-	Each:&[Syntactic::TypeScript::Oxc::Ast::ast::ExportSpecifier],
+	Each: &[Syntactic::TypeScript::Oxc::Ast::ast::ExportSpecifier],
 
-	Kind:ImportOrExportKind,
+	Kind: ImportOrExportKind,
 
-	Surface:&mut Surface,
+	Surface: &mut Surface,
 ) {
-
 	for Specifier in Each {
 		let Name = Name(&Specifier.exported);
 
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

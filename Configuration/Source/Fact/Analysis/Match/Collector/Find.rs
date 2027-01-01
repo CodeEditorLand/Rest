@@ -11,22 +11,20 @@
 //! - A row whose `Claimed` is false never matches.
 
 impl<'a> MatchCollectorRow<'a> {
-
 	/// The first claimed kind matching the node kind, callee name and form.
 	pub(crate) fn Find(
 		&self,
 
-		Node:&str,
+		Node: &str,
 
-		Callee:&str,
+		Callee: &str,
 
-		Form:&Expression<'_>,
+		Form: &Expression<'_>,
 	) -> Option<&Store::Knowledge::FactKind::Type> {
 		self.Kinds.iter().find(|Each| {
 			Each.Claimed
 				&& Each.Node == Node
 				&& Each.Callee.split(',').any(|Name| Name.trim() == Callee)
-
 				&& super::super::Form::Fn(&Each.Form, Form)
 		})
 	}

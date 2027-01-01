@@ -2,7 +2,6 @@
 /// one.
 #[test]
 pub fn Fn() {
-
 	let Fixture = Fixture::New("swap");
 
 	let Final = Fixture.At("tree");
@@ -29,4 +28,7 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::{Fixture::SupportFixtureRow as Fixture, Write::Fn as Write};
+use crate::Support::{
+	Fixture::SupportFixtureRow as Fixture,
+	Write::Fn as Write,
+};

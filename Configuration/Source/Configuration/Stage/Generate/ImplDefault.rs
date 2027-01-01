@@ -10,18 +10,17 @@
 //! - Only `Fn` copies the flags from the compiler options.
 
 impl Default for StageGenerateRowType {
-
 	fn default() -> Self {
 		Self {
-			Comments:false,
+			Comments: false,
 
-			Minify:false,
+			Minify: false,
 
-			Mangle:false,
+			Mangle: false,
 
-			SourceMap:false,
+			SourceMap: false,
 
-			SourceMapName:String::new(),
+			SourceMapName: String::new(),
 		}
 	}
 }

@@ -2,8 +2,7 @@
 
 /// One ambient type alias that accepts up to four type arguments, so a
 /// prelude never shadows a generic global (`Array`, `Promise`, `Thenable`).
-pub(crate) fn Fn(Name:&str) -> String {
-
+pub(crate) fn Fn(Name: &str) -> String {
 	format!(
 		"type {Name}<T = unknown, U = unknown, V = unknown, W = unknown> = \
 		 unknown;"

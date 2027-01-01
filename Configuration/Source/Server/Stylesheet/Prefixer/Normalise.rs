@@ -20,11 +20,10 @@
 //! even though a browser would normalise them.
 
 /// Collapse `.` and `..` segments in an emitted URL path.
-pub(crate) fn Fn(Path:&str) -> String {
-
+pub(crate) fn Fn(Path: &str) -> String {
 	let Absolute = Path.starts_with('/');
 
-	let mut Parts:Vec<&str> = Vec::new();
+	let mut Parts: Vec<&str> = Vec::new();
 
 	for Segment in Path.split('/') {
 		match Segment {
@@ -69,7 +68,6 @@ mod Tests {
 			Fn(
 				"../../../workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"
 			),
-
 			"../../../workbench/browser/media/code-icon.svg"
 		);
 	}
@@ -80,7 +78,6 @@ mod Tests {
 			Fn(
 				"/Static/Application/vs/workbench/browser/parts/titlebar/media/../../../media/code-icon.svg"
 			),
-
 			"/Static/Application/vs/workbench/browser/media/code-icon.svg"
 		);
 	}

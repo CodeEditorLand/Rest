@@ -11,23 +11,21 @@
 //! - It does not re-walk; the entries are computed once in `Walk::Fn`.
 
 impl PathEntryRow {
-
 	/// Turn the walk options into the list the builders consume.
-	pub fn Fn(Options:&Options::PathOptionsRow) -> Self {
+	pub fn Fn(Options: &Options::PathOptionsRow) -> Self {
 		Self {
-			Entry:Walk::Fn(Options),
+			Entry: Walk::Fn(Options),
 
-			Parallel:Options.Parallel,
+			Parallel: Options.Parallel,
 
-			Pattern:Options.Pattern.clone(),
+			Pattern: Options.Pattern.clone(),
 
-			Output:Options.Output.clone(),
+			Output: Options.Output.clone(),
 
-			Separator:Options.Separator,
+			Separator: Options.Separator,
 		}
 	}
 }
 
 use crate::CLI::Path::{Options, Walk};
-
 use super::PathEntryRow;

@@ -1,8 +1,7 @@
 //! # Reach::Explore::Classify::Is_Builtin: whether the module name is a Node builtin
 
 /// True when the module name is a Node builtin.
-pub fn Fn(Name:&str) -> bool {
-
+pub fn Fn(Name: &str) -> bool {
 	match Name {
 		"assert" => true,
 

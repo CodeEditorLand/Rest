@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fallback(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: builds through
-//!   the explicitly selected `Bundle::Rolldown` wrapper.
+//! - `Fallback(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: builds
+//!   through the explicitly selected `Bundle::Rolldown` wrapper.
 //!
 //! ## Limits
 //!
 //! - A Rolldown failure is returned as an error.
 
 impl BundleBuilder {
-
 	/// Build through the explicitly selected Rolldown fallback.
 	pub(in crate::Bundle::Builder) fn Fallback(
 		&mut self,
@@ -20,5 +19,4 @@ impl BundleBuilder {
 }
 
 use crate::Bundle::{Outcome, Rolldown};
-
 use super::super::BundleBuilder;

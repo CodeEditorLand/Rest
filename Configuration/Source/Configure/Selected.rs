@@ -27,13 +27,12 @@
 /// Returns the parser or patch diagnostics when the selected module's text
 /// cannot be parsed or patched.
 pub fn Fn(
-	Selections:&[Selection],
+	Selections: &[Selection],
 
-	Module:&str,
+	Module: &str,
 
-	Text:&str,
+	Text: &str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	let Chosen = Selections.iter().find(|Each| {
@@ -51,13 +50,9 @@ pub fn Fn(
 		Subject::Schema => {
 			Terminal::Default::Fn(
 				Text,
-
 				&Selection.Property,
-
 				Terminal::Default_From::Const,
-
 				Terminal::Default_To::Const,
-
 				Terminal::Marker::Const,
 			)
 		},

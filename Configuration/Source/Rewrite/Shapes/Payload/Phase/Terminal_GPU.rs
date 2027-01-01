@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Terminal_GPU
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	include_str!("../../../Style/TerminalGPULayer.css");
 
 use std::{

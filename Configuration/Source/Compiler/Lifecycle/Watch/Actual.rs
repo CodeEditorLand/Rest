@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `WatchActual`: the `Rebuild::WatchRebuild` implementation the watcher really runs.
-//! - `Rebuild::WatchRebuild::Fn(&self, <Options>) -> Result<(), Failure::RunFailure>`: calls
-//!   `Run::Attempt` with `Parallel: false` and a no-op reporter.
+//! - `WatchActual`: the `Rebuild::WatchRebuild` implementation the watcher
+//!   really runs.
+//! - `Rebuild::WatchRebuild::Fn(&self, <Options>) -> Result<(),
+//!   Failure::RunFailure>`: calls `Run::Attempt` with `Parallel: false` and a
+//!   no-op reporter.
 //! - Refuses a swallowed compile error: per-file diagnostics come back in
 //!   `Failure::RunFailure::Diagnostic` (mechanism: `Result`).
 //!

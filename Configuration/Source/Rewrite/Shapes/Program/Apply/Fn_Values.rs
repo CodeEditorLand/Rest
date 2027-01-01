@@ -3,15 +3,14 @@
 /// Apply one program set to a module, rendering `Values` into every step's
 /// program before it is placed.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Marker:&str,
+	Marker: &str,
 
-	Steps:&[Step],
+	Steps: &[Step],
 
-	Values:&[(&str, &str)],
+	Values: &[(&str, &str)],
 ) -> Outcome {
-
 	if !Marker.is_empty() && Text.contains(Marker) {
 		return Outcome::AlreadyPresent;
 	}
@@ -25,7 +24,7 @@ pub fn Fn(
 		return Outcome::Refused(String::from("the module does not parse"));
 	}
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for Step in Steps {
 		let Hits = Locate(&Parsed.program, Text, &Step.Find);
@@ -65,9 +64,7 @@ pub fn Fn(
 			Place::Wrap => {
 				(
 					Start,
-
 					End,
-
 					Program.trim_end().trim_end_matches(';').to_string(),
 				)
 			},
@@ -78,7 +75,7 @@ pub fn Fn(
 		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
-			Expected:Text[Start..End].to_string(),
+			Expected: Text[Start..End].to_string(),
 
 			Replacement,
 

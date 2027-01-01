@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &Pin::BuiltinPin) -> Option<String>`: splits `name` at its first dot
-//!   into publisher and extension name; a service URL ending in `/api` answers
-//!   the Open VSX native file URL, any other non-empty service URL answers the
-//!   marketplace `/publishers/<publisher>/vsextensions/<name>/
+//! - `Fn(&str, &Pin::BuiltinPin) -> Option<String>`: splits `name` at its first
+//!   dot into publisher and extension name; a service URL ending in `/api`
+//!   answers the Open VSX native file URL, any other non-empty service URL
+//!   answers the marketplace `/publishers/<publisher>/vsextensions/<name>/
 //!   <version>/vspackage` URL.
 //!
 //! ## Limits
@@ -14,8 +14,7 @@
 //!   and are already restricted to safe segments by `Pin::Fn`.
 
 /// Build the exact-version VSIX download URL for `Pin` on `ServiceURL`.
-pub fn Fn(ServiceURL:&str, Pin:&Pin::BuiltinPin) -> Option<String> {
-
+pub fn Fn(ServiceURL: &str, Pin: &Pin::BuiltinPin) -> Option<String> {
 	let ServiceURL = ServiceURL.trim().trim_end_matches('/');
 
 	if ServiceURL.is_empty() {
@@ -31,14 +30,12 @@ pub fn Fn(ServiceURL:&str, Pin:&Pin::BuiltinPin) -> Option<String> {
 	if ServiceURL.ends_with("/api") {
 		return Some(format!(
 			"{ServiceURL}/{Publisher}/{Name}/{Version}/file/{Publisher}.{Name}-{Version}.vsix",
-
 			Version = Pin.Version
 		));
 	}
 
 	Some(format!(
 		"{ServiceURL}/publishers/{Publisher}/vsextensions/{Name}/{Version}/vspackage",
-
 		Version = Pin.Version
 	))
 }

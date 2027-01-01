@@ -10,8 +10,7 @@
 /// path, not by the renderer's reversed `@import` insertion order) wins
 /// late in the cascade. Keep the bundle as a sibling of `out` and let the
 /// Rest server map the workbench stylesheet URL to `/workbench.css`.
-pub fn Fn(Out:&str) -> std::path::PathBuf {
-
+pub fn Fn(Out: &str) -> std::path::PathBuf {
 	std::path::Path::new(Out)
 		.parent()
 		.unwrap_or_else(|| std::path::Path::new("."))

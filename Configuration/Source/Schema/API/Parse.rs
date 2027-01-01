@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Text>, <Path>) -> Result<Vec<Struct>, String>`: parses `Text` as
 //!   TypeScript with OXC, collects exported functions inside `declare module
-//!   'vscode'` namespaces into `API::SchemaAPI` entries, and returns them sorted
-//!   by `(Namespace, Name)` with overloads in source order.
+//!   'vscode'` namespaces into `API::SchemaAPI` entries, and returns them
+//!   sorted by `(Namespace, Name)` with overloads in source order.
 //! - Refuses parse diagnostics (mechanism: `Result` naming the file and every
 //!   diagnostic).
 //! - Refuses a missing `declare module 'vscode'` block (mechanism: `Result`
@@ -23,15 +23,12 @@
 ///
 /// Returns an `Err` naming the path on parse diagnostics or when no
 /// `declare module 'vscode'` block is present.
-pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<SchemaAPI>, String> {
-
+pub fn Fn(Text: &str, Path: &Path) -> Result<Vec<SchemaAPI>, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -39,7 +36,7 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<SchemaAPI>, String> {
 
 	let mut Found = false;
 
-	let mut Out:Vec<SchemaAPI> = Vec::new();
+	let mut Out: Vec<SchemaAPI> = Vec::new();
 
 	for Statement in &Parsed.program.body {
 		if let Statement::TSExternalModuleDeclaration(Module) = Statement {
@@ -58,7 +55,6 @@ pub fn Fn(Text:&str, Path:&Path) -> Result<Vec<SchemaAPI>, String> {
 	if !Found {
 		return Err(format!(
 			"declare module 'vscode' not found in {}",
-
 			Path.display()
 		));
 	}

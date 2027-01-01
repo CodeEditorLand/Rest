@@ -2,24 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every
-//!   fact from one walk with the given declared kinds plus any promoted from
-//!   the store, using the cache settings resolved from the environment (the
-//!   per-file cache is on by default; a false `LAND_FACT_CACHE` disables it,
-//!   and a cold cache still performs the full scan and collect).
+//! - `Fn(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives
+//!   every fact from one walk with the given declared kinds plus any promoted
+//!   from the store, using the cache settings resolved from the environment
+//!   (the per-file cache is on by default; a false `LAND_FACT_CACHE` disables
+//!   it, and a cold cache still performs the full scan and collect).
 //! - `Configured(<Paths>, <Kinds>, <CacheConfig>)`: the same walk with an
 //!   explicit cache configuration (tests and embedders); the outcome's `Stats`
 //!   carries the typed counters and phase timings. When the cache is enabled it
 //!   opens one typed sharded redb cache session
-//!   (`Store::Cache::FactScan::Shard::Session`) for the whole scan: a legacy `<Directory>/records.redb` database
-//!   is adopted into its source-group shards, parallel workers share the
-//!   per-shard writer handles, reads route by `(Relative, Key)` and writes by
-//!   `Record.Relative`, and the scan flushes and prunes each shard on the same
-//!   held session. When another writer holds a shard, that shard falls back to a
-//!   read-only advisory session while the other shards stay writable; when no
-//!   shard is writable the writer fallback is counted once in `Cache_Errors`
-//!   with `Cache_Read_Only` set, warm records are still reused and writes/prune
-//!   are skipped.
+//!   (`Store::Cache::FactScan::Shard::Session`) for the whole scan: a legacy
+//!   `<Directory>/records.redb` database is adopted into its source-group
+//!   shards, parallel workers share the per-shard writer handles, reads route
+//!   by `(Relative, Key)` and writes by `Record.Relative`, and the scan flushes
+//!   and prunes each shard on the same held session. When another writer holds
+//!   a shard, that shard falls back to a read-only advisory session while the
+//!   other shards stay writable; when no shard is writable the writer fallback
+//!   is counted once in `Cache_Errors` with `Cache_Read_Only` set, warm records
+//!   are still reused and writes/prune are skipped.
 //! - `Configured_With_Clock(<Paths>, <Kinds>, <CacheConfig>, <Clock>)`: the
 //!   same walk whose phase timings and cache prune read the injected
 //!   `Hosted::Time::Clock` monotonic uptime.
@@ -97,7 +97,8 @@
 //! - Removing or renaming a path drops its index entry and manifest path; the
 //!   old path's content-addressed contribution and symbol records are reclaimed
 //!   by GC when pruning is enabled (another path cannot address them because
-//!   their keys carry the old relative path) and otherwise by the bounded prune.
+//!   their keys carry the old relative path) and otherwise by the bounded
+//!   prune.
 //! - The symbol pre-pass is cached per file by content SHA-256, relative path
 //!   and collector version; a file that mentions both `enum ` and a quoted
 //!   `const ` is parsed once here instead of twice. A matching index entry
@@ -111,23 +112,21 @@
 /// kinds plus any promoted from the store, using the environment's cache
 /// settings.
 pub fn Fn(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
-
 	Configured(Paths, Kinds, &Cache::Config::From_Env::Fn())
 }
 
 /// Derive all facts from one walk with an explicit cache configuration.
 pub fn Configured(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 
-	Cache_Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Cache_Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	Configured_With_Clock(Paths, Kinds, Cache_Config, &Clock)
@@ -136,15 +135,14 @@ pub fn Configured(
 /// Derive all facts from one walk with an explicit cache configuration and an
 /// injected monotonic clock for phase timings.
 pub fn Configured_With_Clock(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 
-	Cache_Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Cache_Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Clock:&dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
-
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then
@@ -160,7 +158,6 @@ pub fn Configured_With_Clock(
 
 	let Cache_Enabled = Cache_Config.Enabled
 		&& !Cache_Config.Directory.as_os_str().is_empty()
-
 		&& Kinds_Digest.is_some();
 
 	// One held sharded session for the whole scan: parallel workers share it,
@@ -199,7 +196,7 @@ pub fn Configured_With_Clock(
 
 	let Threads = Cache_Config.Threads;
 
-	let Garbage_Shards:std::sync::Mutex<BBTreeSet<Shard::FactScanShard>> =
+	let Garbage_Shards: std::sync::Mutex<BBTreeSet<Shard::FactScanShard>> =
 		std::sync::Mutex::new(BBTreeSet::new());
 
 	let mut Outcome = Parallel::Run(Threads, || {
@@ -219,39 +216,39 @@ pub fn Configured_With_Clock(
 		// indexed last time, so paths that left the walk are detected and
 		// removed through the held session; a removed path's content hash is
 		// kept for rename detection.
-		let Previous_Paths:Vec<String> = if Cache_Enabled {
+		let Previous_Paths: Vec<String> = if Cache_Enabled {
 			Session
 				.and_then(|Session| {
 					let Key =
 						Cache::Key::Index_Manifest::Fn(&Cache_Config.Version);
 
-					Cache::Store::Read::Fn(Session, "", &Key).and_then(|Record| {
-						Cache::Record::Into_Index_Manifest(
-							Record,
-
-							&Key,
-
-							&Cache_Config.Version,
-						)
-					})
+					Cache::Store::Read::Fn(Session, "", &Key).and_then(
+						|Record| {
+							Cache::Record::Into_Index_Manifest(
+								Record,
+								&Key,
+								&Cache_Config.Version,
+							)
+						},
+					)
 				})
 				.unwrap_or_default()
 		} else {
 			Vec::new()
 		};
 
-		let Candidate_Relatives:BBTreeSet<String> = Candidate_Paths
+		let Candidate_Relatives: BBTreeSet<String> = Candidate_Paths
 			.iter()
 			.map(|(_, Relative)| Relative.clone())
 			.collect();
 
-		let Removed_Paths:Vec<String> = Previous_Paths
+		let Removed_Paths: Vec<String> = Previous_Paths
 			.iter()
 			.filter(|Each| !Candidate_Relatives.contains(Each.as_str()))
 			.cloned()
 			.collect();
 
-		let Removed_Entries:Vec<(String, String)> = if Cache_Enabled {
+		let Removed_Entries: Vec<(String, String)> = if Cache_Enabled {
 			Removed_Paths
 				.par_iter()
 				.filter_map(|Relative| {
@@ -265,11 +262,8 @@ pub fn Configured_With_Clock(
 							.and_then(|Record| {
 								Cache::Record::Into_Index(
 									Record,
-
 									&Key,
-
 									&Cache_Config.Version,
-
 									Relative,
 								)
 							})?;
@@ -302,21 +296,20 @@ pub fn Configured_With_Clock(
 		// failure stays as `None` and is counted as `Skipped` by the collector.
 		let Read_Started = Clock.Uptime();
 
-		let mut Sources:Vec<Source> = Candidate_Paths
+		let mut Sources: Vec<Source> = Candidate_Paths
 			.into_par_iter()
-			.map(|(Path, Relative):(std::path::PathBuf, String)| {
+			.map(|(Path, Relative): (std::path::PathBuf, String)| {
 				let Stamp =
 					Hosted::Derivation::Incremental::Stamp::Read(&Path).ok();
 
-				let Trusted = Stamp.as_ref().is_some_and(|Each| {
-					Each.Is_File && Each.Trusted
-				});
+				let Trusted = Stamp
+					.as_ref()
+					.is_some_and(|Each| Each.Is_File && Each.Trusted);
 
 				let Indexed = if Cache_Enabled {
 					Session.and_then(|Session| {
 						let Key = Cache::Key::Index::Fn(
 							&Cache_Config.Version,
-
 							&Relative,
 						);
 
@@ -324,15 +317,11 @@ pub fn Configured_With_Clock(
 							.and_then(|Record| {
 								Cache::Record::Into_Index(
 									Record,
-
 									&Key,
-
 									&Cache_Config.Version,
-
 									&Relative,
 								)
-							},
-						)
+							})
 					})
 				} else {
 					None
@@ -342,16 +331,13 @@ pub fn Configured_With_Clock(
 					Some((Entry, Content)) => {
 						let Matched = Trusted
 							&& Entry.Trusted()
-
-							&& Stamp.as_ref().is_some_and(|Current| {
-								Entry.Stamp == *Current
-							});
+							&& Stamp
+								.as_ref()
+								.is_some_and(|Current| Entry.Stamp == *Current);
 
 						(
 							Some(Entry),
-
 							if Matched { Some(Content) } else { None },
-
 							Matched,
 						)
 					},
@@ -362,23 +348,21 @@ pub fn Configured_With_Clock(
 				let Indexed = Index.is_some();
 
 				if Matched {
-					let Bytes = Stamp
-						.as_ref()
-						.map(|Each| Each.Size)
-						.unwrap_or(0);
+					let Bytes =
+						Stamp.as_ref().map(|Each| Each.Size).unwrap_or(0);
 
 					return Source {
 						Path,
 						Relative,
-						Text:None,
-						SHA:Content,
+						Text: None,
+						SHA: Content,
 						Bytes,
 						Stamp,
 						Index,
-						Index_Matched:true,
+						Index_Matched: true,
 						Indexed,
-						Read:false,
-						Read_Failed:false,
+						Read: false,
+						Read_Failed: false,
 					};
 				}
 
@@ -391,15 +375,15 @@ pub fn Configured_With_Clock(
 						Source {
 							Path,
 							Relative,
-							Text:Some(Text),
-							SHA:Some(SHA),
+							Text: Some(Text),
+							SHA: Some(SHA),
 							Bytes,
 							Stamp,
 							Index,
-							Index_Matched:false,
+							Index_Matched: false,
 							Indexed,
-							Read:true,
-							Read_Failed:false,
+							Read: true,
+							Read_Failed: false,
 						}
 					},
 
@@ -407,15 +391,15 @@ pub fn Configured_With_Clock(
 						Source {
 							Path,
 							Relative,
-							Text:None,
-							SHA:None,
-							Bytes:0,
+							Text: None,
+							SHA: None,
+							Bytes: 0,
 							Stamp,
 							Index,
-							Index_Matched:false,
+							Index_Matched: false,
 							Indexed,
-							Read:false,
-							Read_Failed:true,
+							Read: false,
+							Read_Failed: true,
 						}
 					},
 				}
@@ -436,13 +420,11 @@ pub fn Configured_With_Clock(
 		// reads its text only when that record is missing or corrupt.
 		let Symbols_Started = Clock.Uptime();
 
-		let Extracted:Vec<Symbols::ScanSymbols> = Sources
+		let Extracted: Vec<Symbols::ScanSymbols> = Sources
 			.par_iter_mut()
 			.map(|Each| {
 				if Each.Text.is_none()
-
 					&& Each.SHA.is_some()
-
 					&& Each.Index_Matched
 				{
 					let Needs_Symbols = Each
@@ -456,11 +438,8 @@ pub fn Configured_With_Clock(
 
 					if let Some(Out) = Symbols::Extract::Read_Indexed(
 						&Each.Relative,
-
 						Each.SHA.as_deref().unwrap_or(""),
-
 						Cache_Config,
-
 						Session,
 					) {
 						return Out;
@@ -471,21 +450,16 @@ pub fn Configured_With_Clock(
 
 				Symbols::Extract::Fn(
 					&Each.Path,
-
 					&Each.Relative,
-
 					Each.Text.as_deref(),
-
 					Each.SHA.as_deref(),
-
 					Cache_Config,
-
 					Session,
 				)
 			})
 			.collect();
 
-		let mut Enum_Entries:Vec<Hosted::Remap::Entry::Entry<String, String>> =
+		let mut Enum_Entries: Vec<Hosted::Remap::Entry::Entry<String, String>> =
 			Vec::new();
 
 		for Each in &Extracted {
@@ -508,7 +482,6 @@ pub fn Configured_With_Clock(
 			for (Key, Value) in &Each.Enums {
 				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
 					Key.clone(),
-
 					Value.clone(),
 				));
 			}
@@ -518,7 +491,6 @@ pub fn Configured_With_Clock(
 			for (Key, Value) in &Each.Consts {
 				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
 					Key.clone(),
-
 					Value.clone(),
 				));
 			}
@@ -564,22 +536,17 @@ pub fn Configured_With_Clock(
 
 		let Index_Updates = AtomicUsize::new(0);
 
-		let Parts:Vec<super::super::Partial::ScanPartial> = Sources
+		let Parts: Vec<super::super::Partial::ScanPartial> = Sources
 			.par_iter_mut()
 			.map(|Each| {
 				let Hit = if let (Some(Session), Some(SHA)) =
 					(Session, Each.SHA.as_deref())
-
 				{
 					let Key = Cache::Key::Contribution::Fn(
 						&Cache_Config.Version,
-
 						&Each.Relative,
-
 						SHA,
-
 						Kinds_Digest,
-
 						&Enums_Digest,
 					);
 
@@ -587,17 +554,11 @@ pub fn Configured_With_Clock(
 						.and_then(|Record| {
 							Cache::Record::Into_Contribution(
 								Record,
-
 								&Key,
-
 								&Cache_Config.Version,
-
 								&Each.Relative,
-
 								SHA,
-
 								Kinds_Digest,
-
 								&Enums_Digest,
 							)
 						})
@@ -616,13 +577,9 @@ pub fn Configured_With_Clock(
 
 					let Part = super::super::Collect::Fn(
 						&Each.Path,
-
 						&Each.Relative,
-
 						Each.Text.as_deref(),
-
 						Kinds,
-
 						&Enum_Table,
 					);
 
@@ -630,33 +587,22 @@ pub fn Configured_With_Clock(
 
 					if let (Some(Session), Some(SHA)) =
 						(Session, Each.SHA.as_deref())
-
 					{
 						let Key = Cache::Key::Contribution::Fn(
 							&Cache_Config.Version,
-
 							&Each.Relative,
-
 							SHA,
-
 							Kinds_Digest,
-
 							&Enums_Digest,
 						);
 
 						let Record = Cache::Record::Contribution(
 							&Key,
-
 							&Cache_Config.Version,
-
 							&Each.Relative,
-
 							SHA,
-
 							Kinds_Digest,
-
 							&Enums_Digest,
-
 							Part.clone(),
 						);
 
@@ -678,14 +624,8 @@ pub fn Configured_With_Clock(
 
 				// Persist the per-file index entry when the metadata or content
 				// changed; a matching entry is already current.
-				if let (Some(Session), Some(SHA), Some(Stamp)) = (
-					Session,
-
-					Each.SHA.as_deref(),
-
-					Each.Stamp.as_ref(),
-				)
-
+				if let (Some(Session), Some(SHA), Some(Stamp)) =
+					(Session, Each.SHA.as_deref(), Each.Stamp.as_ref())
 				{
 					if !Each.Index_Matched || Each.Index.is_none() {
 						let Needs_Symbols = match Each.Text.as_deref() {
@@ -701,25 +641,19 @@ pub fn Configured_With_Clock(
 						let Entry = Cache::Index::Entry::Of_Partial(
 							*Stamp,
 							Needs_Symbols,
-
 							&Part,
 						);
 
 						let Key = Cache::Key::Index::Fn(
 							&Cache_Config.Version,
-
 							&Each.Relative,
 						);
 
 						let Record = Cache::Record::Index(
 							&Key,
-
 							&Cache_Config.Version,
-
 							&Each.Relative,
-
 							SHA,
-
 							Entry,
 						);
 
@@ -781,10 +715,10 @@ pub fn Configured_With_Clock(
 		// candidate path that was not indexed last time is a rename; the new
 		// path's rows are collected under its own path.
 		if Cache_Enabled && !Removed_Entries.is_empty() {
-			let Removed_Hashes:BBTreeSet<String> =
+			let Removed_Hashes: BBTreeSet<String> =
 				Removed_Entries.into_iter().map(|(_, Hash)| Hash).collect();
 
-			let Previous:BBTreeSet<String> =
+			let Previous: BBTreeSet<String> =
 				Previous_Paths.into_iter().collect();
 
 			for Each in &Sources {
@@ -804,7 +738,7 @@ pub fn Configured_With_Clock(
 		// changes (identical bytes are a no-op in the session).
 		if Cache_Enabled {
 			if let Some(Session) = Session {
-				let Paths:Vec<String> = Sources
+				let Paths: Vec<String> = Sources
 					.iter()
 					.filter(|Each| Each.Indexed)
 					.map(|Each| Each.Relative.clone())
@@ -814,9 +748,7 @@ pub fn Configured_With_Clock(
 
 				let Record = Cache::Record::Index_Manifest(
 					&Key,
-
 					&Cache_Config.Version,
-
 					Paths,
 				);
 
@@ -837,7 +769,8 @@ pub fn Configured_With_Clock(
 		// failure skips GC for this scan so a live record is never mistaken
 		// for garbage; stale generations and the byte budget stay with Prune.
 		if Cache_Enabled && Cache_Config.Max_Bytes > 0 && Session.is_some() {
-			let mut Files:Vec<(Shard::FactScanShard, String, String, bool)> = Vec::new();
+			let mut Files: Vec<(Shard::FactScanShard, String, String, bool)> =
+				Vec::new();
 
 			let mut Complete = true;
 
@@ -855,19 +788,17 @@ pub fn Configured_With_Clock(
 				let Needs_Symbols = match Each.Text.as_deref() {
 					Some(Text) => Symbols::Needs(Text),
 
-					None => Each
-						.Index
-						.as_ref()
-						.is_some_and(|Entry| Entry.Needs_Symbols),
+					None => {
+						Each.Index
+							.as_ref()
+							.is_some_and(|Entry| Entry.Needs_Symbols)
+					},
 				};
 
 				Files.push((
 					Shard::Of::Relative(&Each.Relative),
-
 					Each.Relative.clone(),
-
 					SHA.to_string(),
-
 					Needs_Symbols,
 				));
 			}
@@ -876,27 +807,22 @@ pub fn Configured_With_Clock(
 				if let Some(Session) = Session {
 					let Groups = Cache::Garbage_Collect::Reference::Grouped(
 						&Cache_Config.Version,
-
 						Files,
-
 						Kinds_Digest,
-
 						&Enums_Digest,
 					);
 
-					let mut Keep:BBTreeMap<Shard::FactScanShard, BBTreeSet<String>> =
-						BBTreeMap::new();
+					let mut Keep: BBTreeMap<
+						Shard::FactScanShard,
+						BBTreeSet<String>,
+					> = BBTreeMap::new();
 
 					for (Shard, Each) in Groups {
 						Keep.insert(Shard, Each.Keys().clone());
 					}
 
 					match Cache::Garbage_Collect::Collect_Grouped(
-						Session,
-
-						&Keep,
-
-						0,
+						Session, &Keep, 0,
 					) {
 						Ok(Removed) => {
 							Stats.Garbage_Collected =
@@ -941,10 +867,9 @@ pub fn Configured_With_Clock(
 	if Cache_Enabled {
 		let Writable_Session = Cache_Session.is_some() && !Cache_Read_Only;
 
-		let mut Mutated:BBTreeSet<Shard::FactScanShard> = {
-			let Guard = Garbage_Shards
-				.lock()
-				.unwrap_or_else(|Each| Each.into_inner());
+		let mut Mutated: BBTreeSet<Shard::FactScanShard> = {
+			let Guard =
+				Garbage_Shards.lock().unwrap_or_else(|Each| Each.into_inner());
 
 			(*Guard).clone()
 		};
@@ -971,14 +896,16 @@ pub fn Configured_With_Clock(
 			}
 		}
 
-		// Per-shard compaction: only shards with removals or a total shard-cache
-		// size beyond twice Max_Bytes (legacy bloat) are scheduled; a warm scan
-		// inside the steady envelope does not call the scheduler, and the shared
-		// scheduler skips any no-op the thresholds reject.
-		if Writable_Session && (!Mutated.is_empty() || Cache_Config.Max_Bytes > 0) {
+		// Per-shard compaction: only shards with removals or a total
+		// shard-cache size beyond twice Max_Bytes (legacy bloat) are scheduled;
+		// a warm scan inside the steady envelope does not call the scheduler,
+		// and the shared scheduler skips any no-op the thresholds reject.
+		if Writable_Session
+			&& (!Mutated.is_empty() || Cache_Config.Max_Bytes > 0)
+		{
 			// redb refuses compaction while the session holds a shard database:
-			// release the writer handles first, then let the scheduler decide and
-			// reclaim per shard.
+			// release the writer handles first, then let the scheduler decide
+			// and reclaim per shard.
 			drop(Cache_Session);
 
 			if Cache::Store::Compact::Fn(Cache_Config, &Mutated).is_err() {
@@ -997,10 +924,9 @@ pub fn Configured_With_Clock(
 struct NeverCombine;
 
 impl Hosted::Remap::Combine::Combine for NeverCombine {
-
 	type Value = String;
 
-	fn Combine(&self, _Left:String, _Right:String) -> String {
+	fn Combine(&self, _Left: String, _Right: String) -> String {
 		unreachable!("LastWinsSequential never invokes the combine")
 	}
 }
@@ -1011,19 +937,15 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use rayon::prelude::*;
-
 use Hosted::{
 	FactScan::{Parallel, Stats},
 	Time::Clock as _,
 };
+use Store::Cache::FactScan::Shard;
 
 use crate::{
 	Fact::Scan::{Cache, Symbols},
 	Layout,
 };
-
 use super::Source::RunSourceRow as Source;
-
-use Store::Cache::FactScan::Shard;

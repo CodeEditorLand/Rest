@@ -48,13 +48,12 @@
 /// Transform every output path with the active fold rules; returns the count
 /// changed.
 pub fn Outputs(
-	Out:&str,
+	Out: &str,
 
-	Outputs:&[String],
+	Outputs: &[String],
 
-	Defines:&[crate::Define::Rule::DefineRuleRow],
+	Defines: &[crate::Define::Rule::DefineRuleRow],
 ) -> anyhow::Result<usize> {
-
 	let mut Rewritten = 0usize;
 
 	for Output in Outputs {
@@ -65,33 +64,32 @@ pub fn Outputs(
 		let Text = std::fs::read_to_string(&Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test rewrite: cannot read {}: {Cause}",
-
 				Path.display()
 			)
 		})?;
 
 		let Context = crate::Realize::Context::RealizeContextRow {
-			Bundled:false,
+			Bundled: false,
 
-			Configure:&[],
+			Configure: &[],
 
-			Contracts:&[],
+			Contracts: &[],
 
 			Defines,
 
-			Disable:&[],
+			Disable: &[],
 
-			Drag:None,
+			Drag: None,
 
-			MapExists:std::path::Path::new(&format!("{Module}.map")).exists(),
+			MapExists: std::path::Path::new(&format!("{Module}.map")).exists(),
 
-			Sequential:&[],
+			Sequential: &[],
 
-			Services:&[],
+			Services: &[],
 
-			Skip:true,
+			Skip: true,
 
-			SkipUI:true,
+			SkipUI: true,
 		};
 
 		match crate::Realize::Fn::Fn(&Module, &Text, &Context) {
@@ -101,7 +99,6 @@ pub fn Outputs(
 						|Cause| {
 							anyhow::anyhow!(
 								"test rewrite: cannot write {}: {Cause}",
-
 								Path.display()
 							)
 						},
@@ -127,12 +124,11 @@ pub fn Outputs(
 
 /// Transform every compiled module in the legacy four-field report.
 pub fn Fn(
-	Out:&str,
+	Out: &str,
 
-	Compiled:&[super::Compile::Compiled],
+	Compiled: &[super::Compile::Compiled],
 ) -> anyhow::Result<usize> {
-
-	let Targets:Vec<String> =
+	let Targets: Vec<String> =
 		Compiled.iter().map(|Each| Each.Output.clone()).collect();
 
 	Outputs(Out, &Targets, &[])
@@ -140,14 +136,13 @@ pub fn Fn(
 
 /// Transform every compiled module with explicit fold rules.
 pub fn With_Defines(
-	Out:&str,
+	Out: &str,
 
-	Compiled:&[super::Compile::Compiled],
+	Compiled: &[super::Compile::Compiled],
 
-	Defines:&[crate::Define::Rule::DefineRuleRow],
+	Defines: &[crate::Define::Rule::DefineRuleRow],
 ) -> anyhow::Result<usize> {
-
-	let Targets:Vec<String> =
+	let Targets: Vec<String> =
 		Compiled.iter().map(|Each| Each.Output.clone()).collect();
 
 	Outputs(Out, &Targets, Defines)

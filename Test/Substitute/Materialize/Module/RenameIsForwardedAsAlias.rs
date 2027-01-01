@@ -1,14 +1,12 @@
 /// A renamed export is re-exported as `Provider as Original`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Substitute::Materialize::Fn(&Electron()),
-
 		Substitute::Type::Materialization::TypeMaterialization::Ok {
-			Specifier:"./TauriMainProcessService.js".to_string(),
+			Specifier: "./TauriMainProcessService.js".to_string(),
 
-			Source:concat!(
+			Source: concat!(
 				"export { TauriMainProcessService as \
 				 ElectronIPCMainProcessService } ",
 				"from \"./TauriMainProcessService.js\";\n",

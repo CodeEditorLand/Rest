@@ -2,7 +2,6 @@
 /// count.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Shapes::Program::Fn(
 			concat!(

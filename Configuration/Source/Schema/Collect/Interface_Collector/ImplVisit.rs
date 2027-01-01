@@ -1,11 +1,10 @@
 //! # Schema::Collect::Interface_Collector::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for CollectInterface_Collector<'a> {
-
 	fn visit_ts_interface_declaration(
 		&mut self,
 
-		It:&TSInterfaceDeclaration<'a>,
+		It: &TSInterfaceDeclaration<'a>,
 	) {
 		if It.id.name.as_str() != "ILanguageFeaturesService" {
 			return;
@@ -13,9 +12,9 @@ impl<'a> Visit<'a> for CollectInterface_Collector<'a> {
 
 		let Name = It.id.name.to_string();
 
-		let mut Fields:Vec<Field> = Vec::new();
+		let mut Fields: Vec<Field> = Vec::new();
 
-		let mut Methods:Vec<Method> = Vec::new();
+		let mut Methods: Vec<Method> = Vec::new();
 
 		for Member in &It.body.body {
 			match Member {
@@ -48,7 +47,6 @@ impl<'a> Visit<'a> for CollectInterface_Collector<'a> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -89,7 +87,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
@@ -103,5 +100,4 @@ use crate::Schema::{
 		Method::ShapeMethod as Method,
 	},
 };
-
 use super::CollectInterface_Collector;

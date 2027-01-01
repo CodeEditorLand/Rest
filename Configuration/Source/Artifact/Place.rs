@@ -22,7 +22,6 @@
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path: &Path) -> Result<()> {
-
 	let File = std::fs::File::open(Path).with_context(|| {
 		format!("Cannot read artifact config: {}", Path.display())
 	})?;
@@ -37,7 +36,6 @@ pub fn Fn(Path: &Path) -> Result<()> {
 	if Declared.is_empty() {
 		anyhow::bail!(
 			"Artifact config declares no candidates: {}",
-
 			Path.display()
 		);
 	}
@@ -84,7 +82,6 @@ pub fn Fn(Path: &Path) -> Result<()> {
 
 	println!(
 		"\nArtifact: {} published, {} unchanged, {} failed",
-
 		Placed, Unchanged, Failed
 	);
 
@@ -128,7 +125,6 @@ mod Tests {
 
 		assert!(
 			format!("{Read_Error:#}").contains("Cannot read artifact config"),
-
 			"{Read_Error:#}"
 		);
 
@@ -140,7 +136,6 @@ mod Tests {
 
 		assert!(
 			format!("{Parse_Error:#}").contains("Cannot parse artifact config"),
-
 			"{Parse_Error:#}"
 		);
 
@@ -152,7 +147,6 @@ mod Tests {
 
 		assert!(
 			format!("{Empty_Error:#}").contains("declares no candidates"),
-
 			"{Empty_Error:#}"
 		);
 

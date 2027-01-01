@@ -12,11 +12,10 @@
 /// The placeholder pass parses CommonJS TypeScript first and retries as module
 /// TypeScript on a parse failure, so top-level `await` and `import.meta` in a
 /// program fragment substitute too.
-pub fn Fn(Program:&str, Anchor:&str, Values:&[(&str, &str)]) -> String {
-
+pub fn Fn(Program: &str, Anchor: &str, Values: &[(&str, &str)]) -> String {
 	let Host_Invoke = Host_Invoke_Expression();
 
-	let mut All:Vec<(&str, &str)> = Vec::with_capacity(Values.len() + 2);
+	let mut All: Vec<(&str, &str)> = Vec::with_capacity(Values.len() + 2);
 
 	All.push((Placeholder_Token, Anchor));
 

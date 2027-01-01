@@ -2,26 +2,24 @@
 /// literal.
 #[test]
 pub fn Fn() {
-
 	let Rules = [Define::Rule::DefineRuleRow {
-		Export:String::new(),
+		Export: String::new(),
 
-		Global:String::new(),
+		Global: String::new(),
 
-		Literal:"\".fiddee\"".to_string(),
+		Literal: "\".fiddee\"".to_string(),
 
-		Member:"dataFolderName".to_string(),
+		Member: "dataFolderName".to_string(),
 
-		Object:"productService".to_string(),
+		Object: "productService".to_string(),
 
-		Source:String::new(),
+		Source: String::new(),
 	}];
 
 	let Out = Define::Fn::Fn(
 		"class C { constructor(productService) { this.dir = \
 		 productService.dataFolderName; } }\n",
 		"vs/platform/environment/common/environmentService.js",
-
 		&Rules,
 	)
 	.expect("parses")

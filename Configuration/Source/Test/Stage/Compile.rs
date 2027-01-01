@@ -32,64 +32,61 @@
 
 /// One compiled/carried module in the stable four-field shape.
 pub struct Compiled {
-
 	/// The module id (`vs/.../x.test`) when the source is `*.test.ts` (or a
 	/// carried `*.test.js`), else `None`.
-	pub Module:Option<String>,
+	pub Module: Option<String>,
 
 	/// The source path relative to `<SourceRoot>` with `/` separators.
-	pub Source:String,
+	pub Source: String,
 
 	/// The output path relative to `<Out>` with `/` separators.
-	pub Output:String,
+	pub Output: String,
 
 	/// Whether this module is a runnable unit test, not a helper.
-	pub Test:bool,
+	pub Test: bool,
 }
 
 /// What one compile pass produced.
 pub struct Report {
-
 	/// Every emitted/carried runnable or helper module, sorted by source.
-	pub Compiled:Vec<Compiled>,
+	pub Compiled: Vec<Compiled>,
 
 	/// Number of verbatim fixture/asset files carried.
-	pub Carried:usize,
+	pub Carried: usize,
 }
 
 /// Compile the selected test roots through the build-time OXC program.
 pub fn Fn(
-	Source_Root:&str,
+	Source_Root: &str,
 
-	Out:&str,
+	Out: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Exclude:&[&str],
+	Exclude: &[&str],
 
-	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<Report> {
-
 	let Plan = crate::Test::Build::Plan::Fn(Source_Root, Roots, Exclude)?;
 
 	let Rich =
 		crate::Test::Build::Compile::Fn(Source_Root, Out, &Plan, Config)?;
 
 	Ok(Report {
-		Carried:Rich.Carried,
+		Carried: Rich.Carried,
 
-		Compiled:Rich
+		Compiled: Rich
 			.Entries
 			.into_iter()
 			.map(|Each| {
 				Compiled {
-					Module:Each.Module,
+					Module: Each.Module,
 
-					Output:Each.Output,
+					Output: Each.Output,
 
-					Source:Each.Source,
+					Source: Each.Source,
 
-					Test:Each.Test,
+					Test: Each.Test,
 				}
 			})
 			.collect(),
@@ -97,7 +94,6 @@ pub fn Fn(
 }
 
 /// Remove stale test outputs before a compile.
-pub fn Clean(Out:&str, Roots:&[String], Full:bool) -> anyhow::Result<()> {
-
+pub fn Clean(Out: &str, Roots: &[String], Full: bool) -> anyhow::Result<()> {
 	crate::Test::Build::Compile::Clean(Out, Roots, Full)
 }

@@ -2,7 +2,6 @@
 /// names.
 #[test]
 pub fn Fn() {
-
 	let Source = "registerFoo('id'); localize('key', []); add('x'); \
 	              registerBar({}); registerBaz(123); registerQux(SomeConst); \
 	              _register('x'); tiny('x'); createThing('x');";
@@ -11,9 +10,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -22,13 +19,12 @@ pub fn Fn() {
 	let Hits =
 		LibraryRest::Fact::Analysis::Mine::From::Fn(Source, &Parsed.program);
 
-	let Mut:Vec<&str> = Hits.iter().map(|Each| Each.Motif.as_str()).collect();
+	let Mut: Vec<&str> = Hits.iter().map(|Each| Each.Motif.as_str()).collect();
 
 	assert!(Mut.contains(&"registerFoo"), "registerFoo is a declaration shape");
 
 	assert!(
 		Mut.contains(&"registerBar"),
-
 		"object argument is a declaration shape"
 	);
 
@@ -42,7 +38,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

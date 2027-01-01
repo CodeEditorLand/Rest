@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` delegates to
-//!   the canonical `Fact::Upstream::EffectClaimPolicy::Derive::Fn`: it derives
-//!   each domain's literal predicate forms and current `CreateEffect` literal
-//!   arms (including nested family constructors) and resolves exact claims
-//!   against the channel wire table. It never reads a previous
+//! - `Fact::Upstream::EffectClaims::Fn(<domains dir>, <Channel.rs>)` delegates
+//!   to the canonical `Fact::Upstream::EffectClaimPolicy::Derive::Fn`: it
+//!   derives each domain's literal predicate forms and current `CreateEffect`
+//!   literal arms (including nested family constructors) and resolves exact
+//!   claims against the channel wire table. It never reads a previous
 //!   `Store::Upstream::EffectClaim` row or the generated
 //!   `Surface::Projection::EffectClaims` lookup.
 //! - `MUST` reflect leaf `<Domain>/Matches.rs` + `<Domain>/CreateEffect.rs`
@@ -30,10 +30,10 @@
 //!   hand alias table; unrelated prefixes and suffix mismatches stay `Known ==
 //!   false`.
 //! - `MUST` reflect the current Land policy rows (statically 423 rows: 419
-//!   `Exact` plus 4 pattern/Gate rows, with 46 `MainThread`-domain rows:
-//!   44 language-feature support arms plus `cancelExtensionTestRun` and
-//!   `startAISettingsSearch`); the parity target (for example 425 total,
-//!   421 Exact, 46 MainThread) is caller-supplied to
+//!   `Exact` plus 4 pattern/Gate rows, with 46 `MainThread`-domain rows: 44
+//!   language-feature support arms plus `cancelExtensionTestRun` and
+//!   `startAISettingsSearch`); the parity target (for example 425 total, 421
+//!   Exact, 46 MainThread) is caller-supplied to
 //!   `Classify::Parity`/`Parity::Snapshot`, never hard-coded in the owner.
 //! - `MUST` publish the parity/provenance summary through
 //!   `Store::Upstream::EffectClaimSnapshot` with the committed upstream

@@ -1,8 +1,7 @@
 //! # Schema::Protocol::Signature::Has_Undefined
 
 /// Whether a type is `undefined` or a union containing `undefined`.
-pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
-
+pub(crate) fn Fn(Type: &TSType<'_>) -> bool {
 	match Type {
 		TSType::TSUndefinedKeyword(_) => true,
 
@@ -15,7 +14,6 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -47,5 +45,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

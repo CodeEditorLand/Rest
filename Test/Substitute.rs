@@ -8,9 +8,9 @@
 //!   normalises backslashes, and returns `None` for a module with no directory
 //!   or a provider outside the root.
 //! - `Materialize::Fn(<Type::Substitution::TypeSubstitution>) ->
-//!   Type::Materialization::TypeMaterialization`: a renamed binding is forwarded as an alias,
-//!   a same-name binding is forwarded bare, and `IncludeDefault` adds a
-//!   `default` re-export.
+//!   Type::Materialization::TypeMaterialization`: a renamed binding is
+//!   forwarded as an alias, a same-name binding is forwarded bare, and
+//!   `IncludeDefault` adds a `default` re-export.
 //! - Refuses an empty original module, no exports, an absolute or volume module
 //!   identity, a parent traversal, a self-substitution and a duplicate original
 //!   export name, each matched to its exact reason (mechanism:
@@ -33,8 +33,8 @@
 //!   idempotent on a second run.
 //! - `ContractsAreSelectableByServiceToken`:
 //!   `Contract::Registry::ForService::Fn` returns both `searchService`
-//!   contracts, one per `Type::Surface::TypeSurfaceEnum`, and an unknown token returns an
-//!   empty vector.
+//!   contracts, one per `Type::Surface::TypeSurfaceEnum`, and an unknown token
+//!   returns an empty vector.
 //! - `MUST` compare each specifier and re-export byte for byte and match each
 //!   refusal to its reason (mechanism: exact string and `Reason` assertions).
 //!

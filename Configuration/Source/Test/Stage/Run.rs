@@ -57,11 +57,10 @@
 
 /// Run the build-time upstream test import on the blocking pool.
 pub async fn Fn(
-	Paths:&crate::Layout::RestLayoutRow,
+	Paths: &crate::Layout::RestLayoutRow,
 
-	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<()> {
-
 	let Target = Paths.Target.to_string();
 
 	let Dependency = Paths.Dependency.to_string();
@@ -81,26 +80,21 @@ pub async fn Fn(
 
 /// The synchronous stage body run on the blocking pool.
 fn Blocking(
-	Target:&str,
+	Target: &str,
 
-	Dependency:&str,
+	Dependency: &str,
 
-	Out_Directory:&str,
+	Out_Directory: &str,
 
-	Source_Dir:&str,
+	Source_Dir: &str,
 
-	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<()> {
-
 	crate::Test::Build::Run::Fn(
 		Target,
-
 		Dependency,
-
 		Out_Directory,
-
 		Source_Dir,
-
 		Config,
 	)?;
 

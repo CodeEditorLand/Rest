@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RewriteCollectorRow`: the source text, the bundle and the replaced call spans
-//!   collected so far.
+//! - `RewriteCollectorRow`: the source text, the bundle and the replaced call
+//!   spans collected so far.
 //!
 //! ## Limits
 //!
@@ -15,10 +15,9 @@ pub mod Replacement;
 
 /// Collects the calls whose key the bundle translates.
 pub(crate) struct RewriteCollectorRow<'a> {
+	pub(crate) Source: &'a str,
 
-	pub(crate) Source:&'a str,
+	pub(crate) Bundle: &'a bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(crate) Bundle:&'a bbtree::unsync::BBTreeMap<String, String>,
-
-	pub(crate) Hits:Vec<super::super::Contract::Hit::ContractHitRow>,
+	pub(crate) Hits: Vec<super::super::Contract::Hit::ContractHitRow>,
 }

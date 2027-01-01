@@ -15,7 +15,6 @@
 pub(super) fn Fn(
 	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let At = std::path::Path::new("../Sky/Public/product.json");
 
 	Directives.Watch_Existing(&At.display().to_string());

@@ -13,4 +13,4 @@
 //!   when it is absent.
 
 /// The upstream pointer of the VS Code file this collector reads.
-pub const Const:&str = "vs/workbench/services/lifecycle/common/lifecycle.ts";
+pub const Const: &str = "vs/workbench/services/lifecycle/common/lifecycle.ts";

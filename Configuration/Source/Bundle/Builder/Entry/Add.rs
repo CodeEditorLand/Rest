@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source when it is an
-//!   entry point and not already listed.
+//! - `Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source when it
+//!   is an entry point and not already listed.
 //!
 //! ## Limits
 //!
 //! - It records only the source path; a dependency entry is ignored.
 
 impl BundleBuilder {
-
 	/// Add an entry point.
 	pub fn Add(&mut self, Entry: Entry::BundleEntryRow) {
 		match Entry.IsEntry && !self.Config.Entries.contains(&Entry.Source) {
@@ -24,5 +23,4 @@ impl BundleBuilder {
 }
 
 use crate::Bundle::Entry;
-
 use super::super::BundleBuilder;

@@ -8,14 +8,14 @@
 //!
 //! ## Limits
 //!
-//! - Each file is streamed into the incremental `Hosted::Digest::Stream::DigestStream`
-//!   through `Hosted::Digest::Stream::Read_Into` in bounded chunks, so no file is
-//!   read whole; this file owns only the tree framing (relative path, NUL,
-//!   bytes, NUL).
+//! - Each file is streamed into the incremental
+//!   `Hosted::Digest::Stream::DigestStream` through
+//!   `Hosted::Digest::Stream::Read_Into` in bounded chunks, so no file is read
+//!   whole; this file owns only the tree framing (relative path, NUL, bytes,
+//!   NUL).
 
 /// A deterministic digest of the compiled tree's files.
-pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
-
+pub(in crate::Bundle::Workbench) fn Fn(Root: &Path) -> Result<String> {
 	let mut Hasher = Hosted::Digest::Stream::DigestStream::New();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {

@@ -2,7 +2,6 @@
 /// option explicit, and only `SingleFile` skips bundling.
 #[test]
 pub fn Fn() {
-
 	let Config = Configuration::Stage::Bundle::StageBundleRow::default();
 
 	assert_eq!(Config.Mode, Bundle::Mode::BundleModeEnum::SingleFile);
@@ -47,7 +46,9 @@ pub fn Fn() {
 
 	assert!(Configuration::Stage::Bundle::StageBundleRow::Bundle().Requires());
 
-	assert!(Configuration::Stage::Bundle::StageBundleRow::Rolldown().Requires());
+	assert!(
+		Configuration::Stage::Bundle::StageBundleRow::Rolldown().Requires()
+	);
 
 	assert!(Configuration::Stage::Bundle::StageBundleRow::Watch().Requires());
 }

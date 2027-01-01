@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Root, Pattern, Exclude, Parallel, Output) -> anyhow::Result<()>`:
-//!   builds `CLI::Path::Options::PathOptionsRow` and `CLI::Path::Entry::PathEntryRow`, then
-//!   runs `CLI::Path::Parallel::Fn::Fn` or `CLI::Path::Sequential::Fn`.
+//!   builds `CLI::Path::Options::PathOptionsRow` and
+//!   `CLI::Path::Entry::PathEntryRow`, then runs `CLI::Path::Parallel::Fn::Fn`
+//!   or `CLI::Path::Sequential::Fn`.
 //!
 //! ## Limits
 //!
@@ -14,17 +15,16 @@
 
 /// Run the walk with one set of options.
 pub(super) async fn Fn(
-	Root:&str,
+	Root: &str,
 
-	Pattern:&str,
+	Pattern: &str,
 
-	Exclude:&[String],
+	Exclude: &[String],
 
-	Parallel:bool,
+	Parallel: bool,
 
-	Output:&str,
+	Output: &str,
 ) -> anyhow::Result<()> {
-
 	let Options = crate::CLI::Path::Options::PathOptionsRow::Fn(
 		Root, Pattern, Exclude, Parallel, Output,
 	);

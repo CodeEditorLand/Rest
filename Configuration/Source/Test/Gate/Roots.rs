@@ -42,26 +42,25 @@
 //! directories that the unit runner never lists as tests themselves.
 
 /// The default upstream test root: the DOM-free `base/common` batch.
-pub const Const:&str = "vs/base/test/common";
+pub const Const: &str = "vs/base/test/common";
 
 /// The canonical full-suite selector: every upstream test directory.
-pub const All:&str = "all";
+pub const All: &str = "all";
 
 /// The alias of `All` accepted for readability.
-pub const Unit:&str = "unit";
+pub const Unit: &str = "unit";
 
 /// The upstream test roots selected for this run.
 pub fn Fn() -> anyhow::Result<Vec<String>> {
-
-	let Raw = Hosted::Environment::Read::String("LandTestRoots").unwrap_or_default();
+	let Raw =
+		Hosted::Environment::Read::String("LandTestRoots").unwrap_or_default();
 
 	Parse(&Raw)
 }
 
 /// Parse one `LandTestRoots` value without reading the process environment.
 /// `pub(super)` so `Test::Gate::Tests` can exercise it directly.
-pub(super) fn Parse(Raw:&str) -> anyhow::Result<Vec<String>> {
-
+pub(super) fn Parse(Raw: &str) -> anyhow::Result<Vec<String>> {
 	let Selected = match Raw.trim().is_empty() {
 		true => Const,
 
@@ -74,7 +73,7 @@ pub(super) fn Parse(Raw:&str) -> anyhow::Result<Vec<String>> {
 		return Ok(vec![All.to_string()]);
 	}
 
-	let mut Roots:Vec<String> = Vec::new();
+	let mut Roots: Vec<String> = Vec::new();
 
 	for Each in Selected.split(',') {
 		let Root = Each.trim().trim_end_matches('/');
@@ -100,15 +99,16 @@ pub(super) fn Parse(Raw:&str) -> anyhow::Result<Vec<String>> {
 }
 
 /// Whether the selection is the full-suite selector.
-pub fn Is_Full(Selected:&[String]) -> bool {
-
+pub fn Is_Full(Selected: &[String]) -> bool {
 	Selected.len() == 1 && Selected[0].eq_ignore_ascii_case(All)
 }
 
 /// Resolve a selection against the upstream source root: `[All]` expands to
 /// every test directory under `<Source>/vs`; explicit roots are returned as-is.
-pub fn Resolve(Source:&str, Selected:&[String]) -> anyhow::Result<Vec<String>> {
-
+pub fn Resolve(
+	Source: &str,
+	Selected: &[String],
+) -> anyhow::Result<Vec<String>> {
 	match Is_Full(Selected) {
 		true => Discover(Source),
 
@@ -119,24 +119,21 @@ pub fn Resolve(Source:&str, Selected:&[String]) -> anyhow::Result<Vec<String>> {
 /// Discover every `test`/`tests` directory under `<Source>/vs` that contains at
 /// least one file, pruned to the shallowest test directory and sorted
 /// byte-wise. `pub(super)` so the gate tests can exercise it on a fixture tree.
-pub(super) fn Discover(Source:&str) -> anyhow::Result<Vec<String>> {
-
+pub(super) fn Discover(Source: &str) -> anyhow::Result<Vec<String>> {
 	let Root = std::path::Path::new(Source).join("vs");
 
 	if !Root.is_dir() {
 		return Err(anyhow::anyhow!(
 			"LandTestRoots=all: upstream source root missing at {}",
-
 			Root.display()
 		));
 	}
 
-	let mut Found:Vec<String> = Vec::new();
+	let mut Found: Vec<String> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(&Root)
 		.into_iter()
 		.filter_entry(|Entry| Entry.file_name() != "node_modules")
-
 	{
 		let Ok(Entry) = Each else {
 			continue;
@@ -158,12 +155,11 @@ pub(super) fn Discover(Source:&str) -> anyhow::Result<Vec<String>> {
 
 		let Text = Relative.to_string_lossy().replace('\\', "/");
 
-		let Segments:Vec<&str> = Text.split('/').collect();
+		let Segments: Vec<&str> = Text.split('/').collect();
 
 		let Some(Index) = Segments
 			.iter()
 			.position(|Each| *Each == "test" || *Each == "tests")
-
 		else {
 			continue;
 		};
@@ -179,7 +175,6 @@ pub(super) fn Discover(Source:&str) -> anyhow::Result<Vec<String>> {
 		for Inner in walkdir::WalkDir::new(Entry.path())
 			.into_iter()
 			.filter_entry(|Inner| Inner.file_name() != "node_modules")
-
 		{
 			if let Ok(Inner) = Inner {
 				if Inner.file_type().is_file() {
@@ -206,7 +201,6 @@ pub(super) fn Discover(Source:&str) -> anyhow::Result<Vec<String>> {
 	if Found.is_empty() {
 		return Err(anyhow::anyhow!(
 			"LandTestRoots=all: no test directory found under {}",
-
 			Root.display()
 		));
 	}
@@ -216,9 +210,8 @@ pub(super) fn Discover(Source:&str) -> anyhow::Result<Vec<String>> {
 
 /// Refuses a root that is not a relative `vs/...` directory containing a test
 /// segment. `pub(super)` so `Test::Gate::Tests` can exercise it directly.
-pub(super) fn Validate(Root:&str) -> anyhow::Result<()> {
-
-	let Segments:Vec<&str> = Root.split('/').collect();
+pub(super) fn Validate(Root: &str) -> anyhow::Result<()> {
+	let Segments: Vec<&str> = Root.split('/').collect();
 
 	if !(Root.starts_with("vs/")
 		&& !Root.contains('\\')
@@ -227,7 +220,6 @@ pub(super) fn Validate(Root:&str) -> anyhow::Result<()> {
 			.iter()
 			.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
 		&& Segments.iter().any(|Each| *Each == "test" || *Each == "tests"))
-
 	{
 		return Err(anyhow::anyhow!(
 			"LandTestRoots: refused root `{Root}`: expected a relative `vs/...` \

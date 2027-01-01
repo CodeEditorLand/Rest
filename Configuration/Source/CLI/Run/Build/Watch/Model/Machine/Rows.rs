@@ -19,33 +19,20 @@
 
 /// The declared `Watch` transition rows.
 pub fn Fn() -> Vec<Store::Lifecycle::Machine::Type> {
-
 	{
-		let Eliminated:&[(&str, &str, &str, &str)] = &[
+		let Eliminated: &[(&str, &str, &str, &str)] = &[
 			("Idle", "Start", "Watching", "Watch"),
-
 			("Watching", "Change", "Classified", "Change"),
-
 			("Classified", "Compile", "Compiling", "Classify"),
-
 			("Classified", "Ignore", "Watching", "Classify"),
-
 			("Compiling", "Compiled", "Realizing", "Compile"),
-
 			("Compiling", "Fail", "Failed", "Compile"),
-
 			("Realizing", "Realized", "Applying", "Realize"),
-
 			("Realizing", "Fail", "Failed", "Realize"),
-
 			("Applying", "Applied", "Watching", "Apply"),
-
 			("Applying", "Fail", "Failed", "Apply"),
-
 			("Failed", "Retry", "Backoff", "Retry"),
-
 			("Backoff", "Resume", "Watching", "Retry"),
-
 			("Watching", "Stop", "Idle", "Stop"),
 		];
 
@@ -54,15 +41,15 @@ pub fn Fn() -> Vec<Store::Lifecycle::Machine::Type> {
 	.iter()
 	.map(|(From, Event, To, Guard)| {
 		Store::Lifecycle::Machine::Type {
-			Machine:Name::Const.to_string(),
+			Machine: Name::Const.to_string(),
 
-			From:(*From).to_string(),
+			From: (*From).to_string(),
 
-			Event:(*Event).to_string(),
+			Event: (*Event).to_string(),
 
-			To:(*To).to_string(),
+			To: (*To).to_string(),
 
-			Guard:(*Guard).to_string(),
+			Guard: (*Guard).to_string(),
 		}
 	})
 	.collect()

@@ -15,27 +15,26 @@
 
 /// Collect the declared proxy identifiers from the parsed protocol model.
 pub fn Fn(
-	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
+	Protocol: &crate::Schema::Protocol::SchemaProtocolRow,
 ) -> Vec<Store::Contract::Proxy::Type> {
-
 	Protocol
 		.Channels
 		.values()
 		.map(|Channel| {
 			Store::Contract::Proxy::Type {
-				Derivation:String::from("oxc:createProxyIdentifier-declared"),
+				Derivation: String::from("oxc:createProxyIdentifier-declared"),
 
-				ID:Channel.Name.clone(),
+				ID: Channel.Name.clone(),
 
-				Interface:Channel.Shape.clone(),
+				Interface: Channel.Shape.clone(),
 
-				Line:None,
+				Line: None,
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Side:String::new(),
+				Side: String::new(),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 			}
 		})
 		.collect()

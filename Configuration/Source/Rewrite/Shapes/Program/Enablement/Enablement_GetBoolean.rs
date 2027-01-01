@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Enablement::Enablement_GetBoolean
 
-pub(crate) const Const:&str = Program!("Enablement/GetBoolean");
+pub(crate) const Const: &str = Program!("Enablement/GetBoolean");
 
 use Syntactic::{
 	Text::Patch,

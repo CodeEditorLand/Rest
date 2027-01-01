@@ -18,7 +18,8 @@ pub fn Fn() {
 	)
 	.expect("write");
 
-	let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
+	let mut Config =
+		Configuration::Request::Compiler::RequestCompilerRow::default();
 
 	Config.Generated = true;
 
@@ -29,7 +30,8 @@ pub fn Fn() {
 		.expect("compile");
 
 	Compiler::RestCompiler::Fn({
-		let mut Again = Configuration::Request::Compiler::RequestCompilerRow::default();
+		let mut Again =
+			Configuration::Request::Compiler::RequestCompilerRow::default();
 
 		Again.Generated = true;
 
@@ -40,7 +42,8 @@ pub fn Fn() {
 
 	let Emitted = std::fs::read_to_string(&Output).expect("output");
 
-	let Emitted_Again = std::fs::read_to_string(&Second).expect("second output");
+	let Emitted_Again =
+		std::fs::read_to_string(&Second).expect("second output");
 
 	// Compilation is deterministic: the same input emits identical bytes.
 	assert_eq!(Emitted, Emitted_Again);
@@ -67,9 +70,11 @@ pub fn Fn() {
 	// Without `Generated`, the banner is not stamped.
 	let Plain = Directory.path().join("out/plain.js");
 
-	Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow::default())
-		.Compile(Source.to_str().expect("path"), Text, &Plain)
-		.expect("plain compile");
+	Compiler::RestCompiler::Fn(
+		Configuration::Request::Compiler::RequestCompilerRow::default(),
+	)
+	.Compile(Source.to_str().expect("path"), Text, &Plain)
+	.expect("plain compile");
 
 	let Plain_Text = std::fs::read_to_string(&Plain).expect("plain output");
 

@@ -2,20 +2,20 @@
 
 /// One `Substitute` Freeze row as a substitution contract.
 pub(crate) fn Fn(
-	Row:&Store::Build::Freeze::Type,
+	Row: &Store::Build::Freeze::Type,
 ) -> Option<Substitute::Type::Substitution::TypeSubstitution> {
+	let Value: serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
 
-	let Value:serde_json::Value = serde_json::from_str(&Row.Value).ok()?;
-
-	let Known = || -> Option<Substitute::Type::Substitution::TypeSubstitution> {
-		Substitute::Contract::Registry::Registry::Fn().into_iter().find(
-			|Each| {
-				Each.OriginalModule == Row.Target
-					|| Each.Service == Row.Key
-					|| Each.Identity == Row.Key
-			},
-		)
-	};
+	let Known =
+		|| -> Option<Substitute::Type::Substitution::TypeSubstitution> {
+			Substitute::Contract::Registry::Registry::Fn().into_iter().find(
+				|Each| {
+					Each.OriginalModule == Row.Target
+						|| Each.Service == Row.Key
+						|| Each.Identity == Row.Key
+				},
+			)
+		};
 
 	match Value {
 		serde_json::Value::Bool(false) => None,
@@ -43,8 +43,9 @@ pub(crate) fn Fn(
 				|> Texted)?
 			.to_string();
 
-			let mut Exports:Vec<Substitute::Type::ExportBinding::TypeExportBinding> =
-				Vec::new();
+			let mut Exports: Vec<
+				Substitute::Type::ExportBinding::TypeExportBinding,
+			> = Vec::new();
 
 			if let Some(Items) = R!(Object |> Key("exports") |> Listed) {
 				for Item in Items {
@@ -64,7 +65,6 @@ pub(crate) fn Fn(
 								|> Key("original")
 								|> Texted
 								|> Map(str::to_string))
-
 							else {
 								continue;
 							};
@@ -101,9 +101,10 @@ pub(crate) fn Fn(
 				|> Key("surface")
 				|> Texted
 				|> Or("Export"))
-
 			{
-				"Registration" => Substitute::Type::Surface::TypeSurfaceEnum::Registration,
+				"Registration" => {
+					Substitute::Type::Surface::TypeSurfaceEnum::Registration
+				},
 
 				_ => Substitute::Type::Surface::TypeSurfaceEnum::Export,
 			};
@@ -125,9 +126,9 @@ pub(crate) fn Fn(
 
 				IncludeDefault,
 
-				OriginalModule:Row.Target.clone(),
+				OriginalModule: Row.Target.clone(),
 
-				ProviderModule:Provider,
+				ProviderModule: Provider,
 
 				Service,
 

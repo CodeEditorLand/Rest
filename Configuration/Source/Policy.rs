@@ -6,12 +6,13 @@
 //!   boundary.
 //! - `Ordinary::Fn() -> Vec<&'static str>`: the operations Rest realises that
 //!   are not security interventions.
-//! - `Review::Fn(Operation: &str) -> Decision::PolicyDecisionEnum`: classifies one operation
-//!   as `Allow`, `Refuse` or `Unknown`.
-//! - `Permit::Fn(Operation: &str, Grants: &[Grant::PolicyGrant]) -> Decision::PolicyDecisionEnum`:
-//!   allows an ordinary operation; for a sensitive one requires a grant whose
-//!   `Operation` matches and whose `Target` and `Scope` are non-empty after
-//!   trimming; treats `Unknown` as `Refuse`.
+//! - `Review::Fn(Operation: &str) -> Decision::PolicyDecisionEnum`: classifies
+//!   one operation as `Allow`, `Refuse` or `Unknown`.
+//! - `Permit::Fn(Operation: &str, Grants: &[Grant::PolicyGrant]) ->
+//!   Decision::PolicyDecisionEnum`: allows an ordinary operation; for a
+//!   sensitive one requires a grant whose `Operation` matches and whose
+//!   `Target` and `Scope` are non-empty after trimming; treats `Unknown` as
+//!   `Refuse`.
 //! - `MUST NOT` treat an absent classification as permission (mechanism:
 //!   `Decision::Unknown` arm returns `Refuse`).
 //! - Refuses a sensitive operation without a matching grant as `Refuse`

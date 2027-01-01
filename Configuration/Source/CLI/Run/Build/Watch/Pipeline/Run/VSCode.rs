@@ -11,9 +11,8 @@
 //! - A file outside the pinned source root is compiled but not realised.
 
 impl Runner {
-
 	/// Compile one pinned Editor module and realise it.
-	pub(crate) fn VSCode(&self, File:&Path) -> Result<(), String> {
+	pub(crate) fn VSCode(&self, File: &Path) -> Result<(), String> {
 		self.Compile(File)?;
 
 		let Src = self.Src();

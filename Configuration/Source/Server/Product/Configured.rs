@@ -1,9 +1,8 @@
 //! # Server::Product::Configured: Configured
 
 impl ServerProduct {
-
 	/// Apply the policy to every module under `Out`.
-	pub fn Configured(&self, Out:&Path) -> Apply::Report::ApplyReportRow {
+	pub fn Configured(&self, Out: &Path) -> Apply::Report::ApplyReportRow {
 		Apply::Configured::Fn(Out, &self.Policy())
 	}
 }
@@ -20,5 +19,4 @@ use crate::{
 	Sequential,
 	Substitute,
 };
-
 use super::ServerProduct;

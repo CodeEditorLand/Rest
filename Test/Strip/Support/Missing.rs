@@ -1,5 +1,5 @@
 /// A reader that finds nothing.
-pub fn Fn(_Specifier:&str) -> Option<String> { None }
+pub fn Fn(_Specifier: &str) -> Option<String> { None }
 
 use LibraryRest::Strip;
 

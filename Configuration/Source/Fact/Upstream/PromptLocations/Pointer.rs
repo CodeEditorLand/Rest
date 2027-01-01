@@ -12,4 +12,4 @@
 //! - A suffix, not a full path: a same-named file elsewhere matches too.
 
 /// The suffix of the upstream file this collector reads.
-pub const Const:&str = "promptSyntax/config/promptFileLocations.ts";
+pub const Const: &str = "promptSyntax/config/promptFileLocations.ts";

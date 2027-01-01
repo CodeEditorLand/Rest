@@ -14,11 +14,10 @@
 /// Collect the service declarations and referenced identifier names from one
 /// parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> (Vec<Store::Contract::Service::Type>, BBTreeSet<String>) {
-
 	From_With::Fn(Text, Program, crate::Fact::Analysis::Kinds::Static::Fn())
 }
 

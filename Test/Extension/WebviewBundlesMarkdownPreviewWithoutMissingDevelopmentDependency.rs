@@ -11,7 +11,6 @@
 /// does.
 #[tokio::test]
 async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
-
 	let Paths = LibraryRest::Layout::Default::Fn::Fn();
 
 	let Upstream = Path::new(Paths.Dependency)
@@ -20,7 +19,6 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 
 	assert!(
 		Upstream.join("preview-src/index.ts").is_file(),
-
 		"the pinned upstream markdown-language-features preview source must \
 		 exist at {}",
 		Upstream.display()
@@ -32,13 +30,11 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 
 	Copy_Directory(
 		&Upstream.join("preview-src"),
-
 		&Extension.join("preview-src"),
 	);
 
 	std::fs::copy(
 		Upstream.join("package.json"),
-
 		Extension.join("package.json"),
 	)
 	.expect("copy markdown-language-features package.json");
@@ -47,7 +43,6 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 		LibraryRest::Extension::Webview::Fn(&Root).await.expect(
 			"markdown-language-features preview builds from upstream sources",
 		) >= 1,
-
 		"the preview bundle must be written"
 	);
 
@@ -55,9 +50,7 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 
 	assert!(
 		Built.is_file(),
-
 		"markdown preview bundle missing at {}",
-
 		Built.display()
 	);
 
@@ -67,32 +60,27 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 
 	assert!(
 		Text.contains("scrollDisabledCount"),
-
 		"the real upstream preview source must be bundled into media/index.js"
 	);
 
 	assert!(
 		!Text.contains("__require(\"lodash.throttle\")")
 			&& !Text.contains("__require('lodash.throttle')"),
-
 		"media/index.js must not leave an unresolved lodash.throttle require"
 	);
 
 	assert!(
 		!Text.contains("__require("),
-
 		"media/index.js must not contain any unresolved bare require helper"
 	);
 
 	assert!(
 		Text.contains("function Throttle"),
-
 		"media/index.js must embed the authored throttle shim"
 	);
 
 	assert!(
 		Text.contains("Throttled"),
-
 		"media/index.js must embed the throttle wrapper implementation"
 	);
 
@@ -103,12 +91,9 @@ async fn Markdown_Preview_Bundles_The_Throttle_Shim_Without_Bare_Requires() {
 /// directory) under `Target/tmp/`, so package resolution from the copied
 /// extension directories walks up to Rest's installed `node_modules`.
 fn Unique_Root(Prefix: &str) -> std::path::PathBuf {
-
 	let Unique = format!(
 		"{Prefix}-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -124,7 +109,6 @@ fn Unique_Root(Prefix: &str) -> std::path::PathBuf {
 /// Recursively copy `Source` into `Destination` (files only; the upstream
 /// preview trees hold no symlinks).
 fn Copy_Directory(Source: &Path, Destination: &Path) {
-
 	std::fs::create_dir_all(Destination).expect("create fixture directory");
 
 	for Each in std::fs::read_dir(Source).expect("read fixture directory") {

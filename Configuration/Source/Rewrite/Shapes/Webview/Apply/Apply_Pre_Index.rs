@@ -1,18 +1,13 @@
 //! # Rewrite::Shapes::Webview::Apply::Apply_Pre_Index
 
 /// Apply the four shell patches in order.
-pub(crate) fn Fn(Text:&str) -> Effect {
-
+pub(crate) fn Fn(Text: &str) -> Effect {
 	// A fully marked shell needs no anchor matching; the markers are the
 	// evidence that every patch already ran.
 	if Text.contains(Marker_Service_Worker)
-
 		&& Text.contains(Marker_Sandbox)
-
 		&& Text.contains(Marker_Blob)
-
 		&& Text.contains(Marker_Csp)
-
 	{
 		return Effect::Satisfied;
 	}

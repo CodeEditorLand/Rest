@@ -1,8 +1,7 @@
 //! # Expose::Patch::Fn: patch one module, if it is one of the three that create a workbench
 
 /// Patch one module, if it is one of the three that create a workbench.
-pub fn Fn(Text:&str, Path:&str) -> Outcome {
-
+pub fn Fn(Text: &str, Path: &str) -> Outcome {
 	match Text.contains(Marker) {
 		true => {
 			return Outcome::Unchanged;
@@ -28,16 +27,16 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	}
 
 	let mut Finder = Anchors {
-		Desktop:Normalised
+		Desktop: Normalised
 			.ends_with("vs/workbench/electron-browser/desktop.main.js"),
 
 		Factory,
 
-		Import:None,
+		Import: None,
 
-		Ready:None,
+		Ready: None,
 
-		Startup:None,
+		Startup: None,
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
@@ -46,7 +45,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		Some(At) => {
 			(
 				At,
-
 				match (Finder.Desktop, Finder.Factory) {
 					(true, _) => {
 						"\nimport { ExposeAccessor as __CEL_ExposeAccessor } \
@@ -73,7 +71,7 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 	};
 
 	// Insertions run back to front so every offset stays valid.
-	let mut Edits:Vec<(usize, &'static str)> = vec![(Import, Injection)];
+	let mut Edits: Vec<(usize, &'static str)> = vec![(Import, Injection)];
 
 	match (Finder.Factory, Finder.Ready, Finder.Startup) {
 		(true, Some(At), _) => {
@@ -83,7 +81,6 @@ pub fn Fn(Text:&str, Path:&str) -> Outcome {
 		(false, _, Some(At)) => {
 			Edits.push((
 				At,
-
 				"\n        __CEL_ExposeAccessor(instantiationService);",
 			));
 		},

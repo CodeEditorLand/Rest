@@ -1,11 +1,10 @@
 //! # Declare::Fn: emit the declaration closure of the public modules
 
 /// Emit the declaration closure of the public modules into `Out/vs`.
-pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
-
+pub fn Fn(Out: &Path, Source: &Path) -> Result<usize, String> {
 	let Root = Source.join("vs");
 
-	let mut Inputs:Vec<String> = Vec::new();
+	let mut Inputs: Vec<String> = Vec::new();
 
 	for Each in Modules {
 		let File = Root.join(Each);
@@ -17,39 +16,25 @@ pub fn Fn(Out:&Path, Source:&Path) -> Result<usize, String> {
 		Inputs.push(File.to_string_lossy().to_string());
 	}
 
-	let System:&'static sys::OsSys = Box::leak(Box::new(sys::new_system()));
+	let System: &'static sys::OsSys = Box::leak(Box::new(sys::new_system()));
 
 	let (Ctx, _Cancel) = Context::background().with_cancel();
 
-	let mut Args:Vec<String> = vec![
+	let mut Args: Vec<String> = vec![
 		"--ignoreConfig".to_string(),
-
 		"--noCheck".to_string(),
-
 		"--declaration".to_string(),
-
 		"--emitDeclarationOnly".to_string(),
-
 		"--target".to_string(),
-
 		"esnext".to_string(),
-
 		"--module".to_string(),
-
 		"esnext".to_string(),
-
 		"--moduleResolution".to_string(),
-
 		"bundler".to_string(),
-
 		"--skipLibCheck".to_string(),
-
 		"--rootDir".to_string(),
-
 		Root.to_string_lossy().to_string(),
-
 		"--outDir".to_string(),
-
 		Out.join("vs").to_string_lossy().to_string(),
 	];
 

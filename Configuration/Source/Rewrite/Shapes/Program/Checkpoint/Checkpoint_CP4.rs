@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP4
 
-pub(crate) const Const:&str = Program!("Checkpoint/FileService");
+pub(crate) const Const: &str = Program!("Checkpoint/FileService");
 
 use Syntactic::{
 	Text::Patch,

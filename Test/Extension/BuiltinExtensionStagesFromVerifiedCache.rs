@@ -3,7 +3,6 @@
 /// records it as a built-in at its relative path.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -59,7 +58,6 @@ pub async fn Fn() {
 
 	assert_eq!(
 		Outcome.Staged,
-
 		vec![String::from("ms-vscode.js-debug@1.151.0")]
 	);
 
@@ -77,7 +75,6 @@ pub async fn Fn() {
 
 	assert_eq!(
 		Manifest["__metadata"]["id"].as_str(),
-
 		Some("25629058-ddac-4e17-abba-74678e126c5d")
 	);
 
@@ -95,7 +92,6 @@ pub async fn Fn() {
 
 	assert!(
 		Hidden.is_empty(),
-
 		"staging must not leave hidden temporary directories behind"
 	);
 
@@ -139,39 +135,33 @@ pub async fn Fn() {
 
 	assert!(
 		Row.get("manifest").is_none(),
-
 		"the manifest boundary carries normalized rows, not raw package.json"
 	);
 
 	assert_eq!(
 		Row["normalized"]["schema"].as_str(),
-
 		Some(Hosted::ExtensionManifest::Schema)
 	);
 
 	assert_eq!(
 		Row["normalized"]["identifier"]["value"].as_str(),
-
 		Some("ms-vscode.js-debug")
 	);
 
 	for Each in Generated["extensions"].as_array().expect("manifest rows") {
 		assert!(
 			Each.get("manifest").is_none(),
-
 			"every manifest boundary row is normalized-only"
 		);
 
 		assert_eq!(
 			Each["normalized"]["schema"].as_str(),
-
 			Some(Hosted::ExtensionManifest::Schema)
 		);
 	}
 }
 
 fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
-
 	use std::io::Write as _;
 
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

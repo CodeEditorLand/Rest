@@ -10,14 +10,13 @@
 //! - An empty member text is skipped.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Append one member from its span and extend holes with its type text.
 	pub(crate) fn Push_Member(
 		&mut self,
 
-		One:&mut Store::Contract::Schema::Type,
+		One: &mut Store::Contract::Schema::Type,
 
-		Span:Span,
+		Span: Span,
 	) {
 		let Text = self.Slice(Span.start, Span.end);
 
@@ -26,11 +25,11 @@ impl<'a> SchemasCollectorRow<'a> {
 		}
 
 		One.Members.push(Store::Contract::Schema::Member {
-			Kind:MemberKind::Fn(&Text).to_string(),
+			Kind: MemberKind::Fn(&Text).to_string(),
 
-			Name:MemberName::Fn(&Text),
+			Name: MemberName::Fn(&Text),
 
-			Signature:Text.clone(),
+			Signature: Text.clone(),
 		});
 
 		One.Holes.extend(self.Holes_Of(&Text));

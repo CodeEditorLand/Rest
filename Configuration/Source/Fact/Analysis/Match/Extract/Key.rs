@@ -30,17 +30,16 @@ pub mod Spelling;
 /// The key and its start offset for one `Arg` spelling, with the `Const` and
 /// `Text` value forms.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Call:&CallExpression<'_>,
+	Call: &CallExpression<'_>,
 
-	Arg:&str,
+	Arg: &str,
 
-	Value:&str,
+	Value: &str,
 
-	Consts:&bbtree::unsync::BBTreeMap<String, String>,
+	Consts: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Option<(String, u32)> {
-
 	let (Index, Prop) = Spelling::Fn(Arg);
 
 	match Prop {
@@ -57,7 +56,6 @@ pub fn Fn(
 							Some(Key) => {
 								return Some((
 									Key.to_string(),
-
 									Prop_One.span.start,
 								));
 							},
@@ -71,7 +69,6 @@ pub fn Fn(
 							Some(Key) => {
 								return Some((
 									Key.clone(),
-
 									Prop_One.span.start,
 								));
 							},
@@ -90,7 +87,6 @@ pub fn Fn(
 
 						return Some((
 							Text[Start..End].trim().to_string(),
-
 							Prop_One.span.start,
 						));
 					},

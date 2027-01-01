@@ -19,18 +19,15 @@ pub mod Is_Event;
 /// Returns an `Err` naming the path on parse diagnostics or when no
 /// `declare module 'vscode'` block is present.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) -> Result<crate::Schema::Types::SchemaTypes, String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -57,7 +54,6 @@ pub fn Fn(
 	if !Found {
 		return Err(format!(
 			"declare module 'vscode' not found in {}",
-
 			Path.display()
 		));
 	}
@@ -79,7 +75,6 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::Parse::Module_Body::Fn as Module_Body;

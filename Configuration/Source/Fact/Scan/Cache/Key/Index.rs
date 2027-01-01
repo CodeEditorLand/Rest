@@ -18,19 +18,13 @@
 //!   contribution and symbol records it points at keep their own keys.
 
 /// The cache key of one file's per-file scan index entry.
-pub fn Fn(Version:&str, Relative:&str) -> String {
-
+pub fn Fn(Version: &str, Relative: &str) -> String {
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
-
 		"index",
-
 		Version,
-
 		Relative,
-
 		"",
-
 		&[],
 	)
 }

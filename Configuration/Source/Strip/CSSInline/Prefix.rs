@@ -10,15 +10,14 @@
 ///
 /// Returns `None` when the module path does not name a compiled tree module
 /// (`vs/...` under an `out/` root), so the caller leaves the text unchanged.
-pub(crate) fn Fn(FilePath:&str, Source:&str) -> Option<String> {
-
+pub(crate) fn Fn(FilePath: &str, Source: &str) -> Option<String> {
 	let Module = Hosted::Path::Slash::Fn(FilePath);
 
 	let Parent = std::path::Path::new(&Module).parent()?;
 
 	// Resolve `.` and `..` lexically: a specifier may carry either, and the
 	// URL path must name the final directory, not the path walked to it.
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	for Component in Parent.join(Source).components() {
 		match Component {

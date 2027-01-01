@@ -2,13 +2,12 @@
 
 /// Resolve a TypeScript specifier against the graph index.
 pub(in crate::Reach::Explore) fn Fn(
-	From:&str,
+	From: &str,
 
-	Spec:&str,
+	Spec: &str,
 
-	Index:&BBTreeMap<String, usize>,
+	Index: &BBTreeMap<String, usize>,
 ) -> Option<usize> {
-
 	let Cand = match Spec.strip_prefix("vs/") {
 		Some(Rest) => Normalise(Rest),
 

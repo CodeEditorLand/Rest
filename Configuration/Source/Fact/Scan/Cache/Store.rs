@@ -12,9 +12,10 @@
 //!   source-group shard when the cache is enabled and the directory is
 //!   non-empty (per-shard writer when available, else that shard's read-only
 //!   advisory session); disabled or empty is `Ok(None)` and creates nothing.
-//! - `Read::Fn(<Session>, <Relative>, <Key>) -> Option<Record::CacheRecordRow>`: reads
-//!   and decodes one record from the shard selected by `Relative`; a missing,
-//!   corrupt, foreign or undecodable record is `None`.
+//! - `Read::Fn(<Session>, <Relative>, <Key>) ->
+//!   Option<Record::CacheRecordRow>`: reads and decodes one record from the
+//!   shard selected by `Relative`; a missing, corrupt, foreign or undecodable
+//!   record is `None`.
 //! - `Write::Fn(<Session>, <Record>) -> Result<bool, String>`: encodes the
 //!   record into the typed binary envelope and buffers it in the
 //!   `Record.Relative` shard's bounded batch, committed together in one redb
@@ -35,18 +36,19 @@
 //!   `fact-cache/<shard>`; reclaimable-bytes, free-page ratio and
 //!   write-amplification thresholds with no-op suppression); returns how many
 //!   shards made progress; disabled, empty or absent shards are skipped.
-//! - `Report::Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`:
-//!   the last scheduler verdict for one shard database path (why it was or was
-//!   not compacted); `All` returns every recorded shard verdict.
+//! - `Report::Fn(<Config>, <Shard>) ->
+//!   Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`: the last
+//!   scheduler verdict for one shard database path (why it was or was not
+//!   compacted); `All` returns every recorded shard verdict.
 //! - `Remove::Fn(<Session>, <Relative>, <Key>) -> Result<bool, String>`:
 //!   buffers a removal of one cache record in the `Relative` shard's bounded
 //!   pending batch, returning `Ok(true)` when a buffered or stored record was
 //!   removed and `Ok(false)` when the key was absent or the shard is read-only.
-//! - `Garbage_Collect::Fn(<Session>, <Keep>, <Limit>) -> Result<usize, String>`:
-//!   removes valid current-generation records whose key is not in `Keep` on the
-//!   held sharded session; `Collect_Grouped` uses each shard's own keep set and
-//!   returns the removed count per shard; `Limit > 0` caps removals per call,
-//!   an empty `Keep` or read-only session is `Ok(0)`.
+//! - `Garbage_Collect::Fn(<Session>, <Keep>, <Limit>) -> Result<usize,
+//!   String>`: removes valid current-generation records whose key is not in
+//!   `Keep` on the held sharded session; `Collect_Grouped` uses each shard's
+//!   own keep set and returns the removed count per shard; `Limit > 0` caps
+//!   removals per call, an empty `Keep` or read-only session is `Ok(0)`.
 //! - `Clear`: re-exported `Store::Cache::FactScan::Shard::Clear` (clears every
 //!   shard and compacts shards with removals).
 //!

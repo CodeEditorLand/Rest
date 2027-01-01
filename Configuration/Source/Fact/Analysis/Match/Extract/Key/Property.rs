@@ -17,17 +17,15 @@
 
 /// Every object property at one argument index named `Wanted`.
 pub fn Fn<'a>(
-	Call:&'a CallExpression<'a>,
+	Call: &'a CallExpression<'a>,
 
-	Index:usize,
+	Index: usize,
 
-	Wanted:&str,
+	Wanted: &str,
 ) -> Vec<&'a ObjectProperty<'a>> {
-
-	let mut Out:Vec<&'a ObjectProperty<'a>> = Vec::new();
+	let mut Out: Vec<&'a ObjectProperty<'a>> = Vec::new();
 
 	let Some(Argument::ObjectExpression(Object)) = Call.arguments.get(Index)
-
 	else {
 		return Out;
 	};

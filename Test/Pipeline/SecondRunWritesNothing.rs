@@ -1,7 +1,6 @@
 /// A second run writes nothing, refuses nothing and reports eight unchanged.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Second");
 
 	Tree(&Root);

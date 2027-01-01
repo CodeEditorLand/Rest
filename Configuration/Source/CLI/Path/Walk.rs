@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Options::PathOptionsRow) -> Vec<Vec<String>>`: walks `Root` recursively
-//!   following links, keeps only files, skips unreadable entries whose
-//!   slash-normalised path contains any non-empty `Exclude` fragment, and
+//! - `Fn(&Options::PathOptionsRow) -> Vec<Vec<String>>`: walks `Root`
+//!   recursively following links, keeps only files, skips unreadable entries
+//!   whose slash-normalised path contains any non-empty `Exclude` fragment, and
 //!   splits each remaining path on `Separator` into owned components.
 //! - Refuses an unreadable entry: a walk error is skipped rather than aborting
 //!   the walk (mechanism: `Each.ok()?`).
@@ -19,8 +19,7 @@
 
 /// Every path below the root whose displayed path carries no excluded
 /// fragment, split into its components.
-pub fn Fn(Options:&Options::PathOptionsRow) -> Vec<Vec<String>> {
-
+pub fn Fn(Options: &Options::PathOptionsRow) -> Vec<Vec<String>> {
 	WalkDir::new(&Options.Root)
 		.follow_links(true)
 		.into_iter()

@@ -2,23 +2,22 @@
 
 /// Record one name's resolution, when it is not present.
 pub(crate) fn Fn(
-	Surface:&Surface,
+	Surface: &Surface,
 
-	Side:&'static str,
+	Side: &'static str,
 
-	Name:&str,
+	Name: &str,
 
-	Gaps:&mut Vec<Gap>,
+	Gaps: &mut Vec<Gap>,
 ) {
-
 	match Surface.Names.contains(Name) {
 		true => {},
 
 		false => {
 			Gaps.push(Gap {
-				Name:Name.to_string(),
+				Name: Name.to_string(),
 
-				Resolution:match Surface.Opaque {
+				Resolution: match Surface.Opaque {
 					true => Resolution::Unresolved,
 
 					false => Resolution::Absent,
@@ -31,7 +30,6 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

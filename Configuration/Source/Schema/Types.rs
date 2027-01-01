@@ -34,40 +34,39 @@ pub mod Parse;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchemaTypes {
-
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
-	pub Interfaces:Vec<String>,
+	pub Interfaces: Vec<String>,
 
 	/// Exported top-level class names, in source order.
 	#[serde(default)]
-	pub Classes:Vec<String>,
+	pub Classes: Vec<String>,
 
 	/// Exported top-level enum names, in source order.
 	#[serde(default)]
-	pub Enums:Vec<String>,
+	pub Enums: Vec<String>,
 
 	/// Exported top-level type alias names, in source order.
 	#[serde(default)]
-	pub Aliases:Vec<String>,
+	pub Aliases: Vec<String>,
 
 	/// `const` variables whose type references `Event`, in source order.
 	#[serde(default)]
-	pub Events:Vec<String>,
+	pub Events: Vec<String>,
 
 	/// Exported top-level namespace names, in source order.
 	#[serde(default)]
-	pub Namespaces:Vec<String>,
+	pub Namespaces: Vec<String>,
 
 	/// Exported `const` variable names from the module and its namespaces, in
 	/// source order.
 	#[serde(default)]
-	pub Variables:Vec<String>,
+	pub Variables: Vec<String>,
 
 	/// Exported function names from the module and its namespaces, in source
 	/// order (overloads stay separate).
 	#[serde(default)]
-	pub Functions:Vec<String>,
+	pub Functions: Vec<String>,
 }
 
 use std::path::Path;
@@ -84,5 +83,4 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
-
 use serde::{Deserialize, Serialize};

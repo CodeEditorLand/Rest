@@ -10,7 +10,6 @@
 //! - It slices bytes; a multi-byte boundary can yield the whole string.
 
 /// The first `Count` bytes of a hex string, or the whole string when shorter.
-pub(super) fn Fn(Text:&str, Count:usize) -> &str {
-
+pub(super) fn Fn(Text: &str, Count: usize) -> &str {
 	Text.get(..Count).unwrap_or(Text)
 }

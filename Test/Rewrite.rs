@@ -10,7 +10,8 @@
 //!   rewritten output returns `AlreadyPresent`.
 //! - Refuses a construction whose last template chunk does not end in `/out/`
 //!   and a missing construction as `Absent`, and a parse error as `Err`
-//!   (mechanism: `Contract::Outcome::ContractOutcomeEnumType`/`Result` assertions).
+//!   (mechanism: `Contract::Outcome::ContractOutcomeEnumType`/`Result`
+//!   assertions).
 //! - `WorkerEntryBecomesAnAbsoluteURL`, `NonWorkerURLIsAbsent` and
 //!   `SecondWorkerRunIsAlreadyPresent`: `Rewrite::Resource::Worker::Fn(<Text>,
 //!   <Module>)` rewrites a worker entry to `/Static/Application/<resolved>`,

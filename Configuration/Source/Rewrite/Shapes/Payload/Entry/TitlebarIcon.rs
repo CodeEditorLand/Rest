@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::TitlebarIcon
 
-pub(crate) const Const:&str = Payload!("TitlebarIcon");
+pub(crate) const Const: &str = Payload!("TitlebarIcon");
 
 use std::{
 	borrow::Cow,

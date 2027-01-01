@@ -9,15 +9,13 @@
 /// default route, the `Vine.RendererService` bridge on `VinegRPC`/`VinegRPCWeb`
 /// and the browser host on a browser route. No Tauri global is probed here.
 pub fn Fn() -> &'static str {
-
-	static Expression:LazyLock<String> = LazyLock::new(Build);
+	static Expression: LazyLock<String> = LazyLock::new(Build);
 
 	Expression.as_str()
 }
 
 /// Build the active host template's `Invoke` expression once.
 fn Build() -> String {
-
 	let Template = Store::Interface::Host::Declaration::Template::Defaults()
 		.into_iter()
 		.find(|Each| Each.State == "Active");

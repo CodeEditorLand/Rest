@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Files(Root, Skip) -> Report`: on a `LandHost` build
-//!   (`Flavor::ServiceOwner::Of_Process`, the Tauri-rendered workbench) rewrites
-//!   both owned modules under `Root` from the same compiled `Search/Service.ts`
-//!   shim:
+//!   (`Flavor::ServiceOwner::Of_Process`, the Tauri-rendered workbench)
+//!   rewrites both owned modules under `Root` from the same compiled
+//!   `Search/Service.ts` shim:
 //!   `vs/workbench/services/search/electron-browser/searchService.js` (the
 //!   desktop/Electron registration) and
 //!   `vs/workbench/services/search/browser/searchService.js` (the web workbench
@@ -16,13 +16,12 @@
 //!   flavours serve nothing. A non-`LandHost` tree that still carries the Land
 //!   shim marker is refused so a stock server tree can never serve the Land
 //!   search relay. `Apply(Root, Owner)` is the same pass for one explicit typed
-//!   owner.
-//!   On `LandHost` both modules register `ISearchService` as a `SearchService`
-//!   subclass that always registers `LandSearchProvider` for `file` and `text`
-//!   search on `Schemas.file` calling Mountain's `search:findFiles` /
-//!   `search:findInFiles` through `MountainIPCInvoke`. Mountain's Rust search
-//!   host boundary is the single owner of `file`-scheme file/text search in
-//!   the Land-host workbench; the subclass `OwnerGate`
+//!   owner. On `LandHost` both modules register `ISearchService` as a
+//!   `SearchService` subclass that always registers `LandSearchProvider` for
+//!   `file` and `text` search on `Schemas.file` calling Mountain's
+//!   `search:findFiles` / `search:findInFiles` through `MountainIPCInvoke`.
+//!   Mountain's Rust search host boundary is the single owner of `file`-scheme
+//!   file/text search in the Land-host workbench; the subclass `OwnerGate`
 //!   ignores any other provider registered for `file` file/text (the stock
 //!   ext-host `NativeExtHostSearch` provider registered through
 //!   `MainThreadSearch` is a parallel owner and is refused), while extension
@@ -32,9 +31,8 @@
 //!   include glob with `{ base, pattern }` RelativePatterns.
 //! - `MUST` be marker-guarded (`/*! LAND_SEARCH_PROVIDER */`, the legal comment
 //!   the compiled `Search/Service.ts` carries; the bare marker text also
-//!   recognises the plain-comment marker an earlier build wrote) and
-//!   idempotent on `LandHost`: a module that already carries the marker is
-//!   rewritten only
+//!   recognises the plain-comment marker an earlier build wrote) and idempotent
+//!   on `LandHost`: a module that already carries the marker is rewritten only
 //!   when it differs from the compiled replacement. An upstream module is
 //!   recognised by its `registerSingleton(ISearchService, SearchService, ...)`
 //!   or `registerSingleton(ISearchService, RemoteSearchService, ...)` call; a

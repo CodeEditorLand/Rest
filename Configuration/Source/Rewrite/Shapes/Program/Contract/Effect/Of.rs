@@ -1,9 +1,8 @@
 //! # Rewrite::Shapes::Program::Contract::Effect::Of: Of
 
 impl ContractEffectEnum {
-
 	/// Map one outcome to the effect its caller acts on.
-	pub(crate) fn Of(Name:&str, Outcome:Outcome) -> Self {
+	pub(crate) fn Of(Name: &str, Outcome: Outcome) -> Self {
 		match Outcome {
 			Outcome::Rewritten(Each) => ContractEffectEnum::Rewritten(Each),
 
@@ -22,7 +21,9 @@ impl ContractEffectEnum {
 			},
 
 			Outcome::Refused(Cause) => {
-				ContractEffectEnum::Refused(format!("the {Name} programs refused: {Cause}"))
+				ContractEffectEnum::Refused(format!(
+					"the {Name} programs refused: {Cause}"
+				))
 			},
 		}
 	}
@@ -51,5 +52,4 @@ use Syntactic::{
 };
 
 use crate::Rewrite::Shapes::Program::Contract::Outcome::ContractOutcomeEnumType as Outcome;
-
 use super::ContractEffectEnum;

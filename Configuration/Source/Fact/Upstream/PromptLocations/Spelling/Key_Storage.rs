@@ -9,4 +9,4 @@
 //! - It is the exact upstream spelling.
 
 /// The object key of a row's storage.
-pub(crate) const Const:&str = "storage";
+pub(crate) const Const: &str = "storage";

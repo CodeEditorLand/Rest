@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Boot::Boot_ImportDone
 
-pub(crate) const Const:&str = Program!("Boot/ImportDone");
+pub(crate) const Const: &str = Program!("Boot/ImportDone");
 
 use Syntactic::{
 	Text::Patch,

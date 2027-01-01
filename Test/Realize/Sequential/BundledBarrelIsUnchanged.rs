@@ -1,34 +1,31 @@
 /// A bundled barrel is `Unchanged`.
 #[test]
 pub fn Fn() {
-
 	let Outcome = Realize::Fn::Fn(
 		"vs/workbench/workbench.desktop.main.js",
-
 		"import './a.js';\n",
-
 		&Realize::Context::RealizeContextRow {
-			Bundled:true,
+			Bundled: true,
 
-			Configure:&LibraryRest::Configure::Witness::Fn(),
+			Configure: &LibraryRest::Configure::Witness::Fn(),
 
-			Contracts:&Contracts(),
+			Contracts: &Contracts(),
 
-			Defines:&[],
+			Defines: &[],
 
-			Disable:&LibraryRest::Disable::Witness::Fn(),
+			Disable: &LibraryRest::Disable::Witness::Fn(),
 
-			Drag:None,
+			Drag: None,
 
-			MapExists:false,
+			MapExists: false,
 
-			Sequential:&LibraryRest::Sequential::Witness::Fn(),
+			Sequential: &LibraryRest::Sequential::Witness::Fn(),
 
-			Services:&[],
+			Services: &[],
 
-			Skip:false,
+			Skip: false,
 
-			SkipUI:false,
+			SkipUI: false,
 		},
 	);
 

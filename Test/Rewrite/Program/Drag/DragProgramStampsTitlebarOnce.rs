@@ -2,7 +2,6 @@
 /// Tauri attribute and marks the module with its marker.
 #[test]
 pub fn Fn() {
-
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"export class TitlebarPart {\n",

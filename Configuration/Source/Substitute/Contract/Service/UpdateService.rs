@@ -8,30 +8,29 @@
 /// provider itself over it on a `LandHost` build only
 /// (`Flavor::ServiceOwner::Of_Process`: the Tauri-rendered workbench); the Node
 /// server, the server-served `Remote`/`Headless` routes and the Browser/Node
-/// shells keep the upstream registration. `CELUpdateService.js` calls Mountain's
-/// `update:*` handlers and emits `onStateChange` itself. This is not a
-/// never-update stub: an explicit check always asks Mountain and a failed
+/// shells keep the upstream registration. `CELUpdateService.js` calls
+/// Mountain's `update:*` handlers and emits `onStateChange` itself. This is not
+/// a never-update stub: an explicit check always asks Mountain and a failed
 /// check is reported as an error state, never as "latest".
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:Vec::new(),
+		Exports: Vec::new(),
 
-		Identity:"Rest.UpdateService".to_string(),
+		Identity: "Rest.UpdateService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/update/electron-browser/\
+		OriginalModule: "vs/workbench/services/update/electron-browser/\
 		                updateService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/update/common/\
+		ProviderModule: "vs/workbench/services/update/common/\
 		                CELUpdateService.js"
 			.to_string(),
 
-		Service:"updateService",
+		Service: "updateService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Registration,
+		Surface: Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

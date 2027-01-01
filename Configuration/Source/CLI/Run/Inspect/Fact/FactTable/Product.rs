@@ -21,15 +21,12 @@
 
 /// Write the tables the server product owns (services, consumers, channels,
 /// commands, conditions, proxies, schemas) in one shard-group transaction.
-pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow) {
-
+pub fn Fn(Store: &str, Outcome: &crate::Fact::Scan::Outcome::ScanOutcomeRow) {
 	let Path = std::path::Path::new(Store);
 
 	if let Err(Why) = Store::Shard::Publish::Group::Fn(
 		Path,
-
 		&[Shard::Contract, Shard::Projection, Shard::Inventory],
-
 		|| Publish(Path, Outcome),
 	) {
 		eprintln!("not written: {Why}");
@@ -38,166 +35,109 @@ pub fn Fn(Store:&str, Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow) {
 
 /// Write the product tables inside the shard-group transaction.
 fn Publish(
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow,
+	Outcome: &crate::Fact::Scan::Outcome::ScanOutcomeRow,
 ) -> Result<usize, String> {
-
 	let Scanned = Outcome.Scanned;
 
 	let Skipped = Outcome.Skipped;
 
 	Record::Scoped::Fn(
 		"services",
-
 		Store::Contract::Service::Write_With::Fn(
 			Path,
-
 			&Outcome.Services,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"services",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"consumers",
-
 		Store::Projection::Consumer::Write_With::Fn(
 			Path,
-
 			&Outcome.Consumers,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createDecorator",
-
 			"consumers",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"channels",
-
 		Store::Contract::Channel::Write_With::Fn(
 			Path,
-
 			&Outcome.Channels,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerChannel",
-
 			"channels",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"commands",
-
 		Store::Contract::Command::Write_With(
 			Path,
-
 			&Outcome.Commands,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:registerCommand",
-
 			"commands",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"conditions",
-
 		Store::Contract::Condition::Write_With(
 			Path,
-
 			&Outcome.Conditions,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:condition",
-
 			"conditions",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"proxies",
-
 		Store::Contract::Proxy::Write_With(
 			Path,
-
 			&Outcome.Proxies,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:createProxyIdentifier",
-
 			"proxies",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
 	Record::Scoped::Fn(
 		"schemas",
-
 		Store::Contract::Schema::Write_With::Fn(
 			Path,
-
 			&Outcome.Schemas,
-
 			Scanned,
-
 			Skipped,
-
 			"rest:oxc:declaration",
-
 			"schemas",
 		),
-
 		Scanned,
-
 		Skipped,
 	);
 
@@ -216,7 +156,6 @@ fn Publish(
 
 	Record::Plain::Fn(
 		"s2_shapes",
-
 		Store::Inventory::S2::Family::Shape::Write(Path, &Shapes),
 	);
 
@@ -245,7 +184,6 @@ fn Publish(
 
 	Surfaces.extend(Store::Inventory::Join::Service_Boundaries::Fn(
 		&Boundaries,
-
 		&Services,
 	));
 
@@ -255,7 +193,6 @@ fn Publish(
 
 	Record::Plain::Fn(
 		"surfaces",
-
 		Store::Inventory::Surface::Write(Path, &Surfaces),
 	);
 
@@ -274,7 +211,6 @@ fn Publish(
 
 	Record::Plain::Fn(
 		"s2_invocations",
-
 		Store::Inventory::S2::Family::Invocation::Write(Path, &Invocations),
 	);
 
@@ -289,7 +225,6 @@ fn Publish(
 
 	Record::Plain::Fn(
 		"s2_sequences",
-
 		Store::Inventory::S2::Family::Sequence::Write(Path, &Sequences),
 	);
 
@@ -308,7 +243,6 @@ fn Publish(
 
 	Record::Plain::Fn(
 		"s2_flows",
-
 		Store::Inventory::S2::Family::Flow::Write(Path, &Flows),
 	);
 
@@ -323,7 +257,6 @@ fn Publish(
 /// Projection, Inventory, Lifecycle, Knowledge or the ExtensionPoint contract)
 /// rather than Upstream/Runtime/Interface/Contribution projections.
 pub fn Store_Tables() -> Vec<&'static str> {
-
 	crate::Fact::Family::Families()
 		.iter()
 		.filter(|Family| {
@@ -335,15 +268,10 @@ pub fn Store_Tables() -> Vec<&'static str> {
 		.filter(|Family| {
 			Family.Sections.iter().all(|Section| {
 				Section.starts_with("Contract.")
-
 					|| Section.starts_with("Projection.")
-
 					|| Section.starts_with("Inventory.")
-
 					|| Section.starts_with("Lifecycle.")
-
 					|| Section.starts_with("Knowledge.")
-
 					|| *Section == "Interface.ExtensionPoint"
 			})
 		})
@@ -361,8 +289,7 @@ pub fn Store_Tables() -> Vec<&'static str> {
 ///
 /// Returns a message when a table digest cannot be computed or the metadata
 /// row cannot be written.
-pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
-
+pub fn Seal_Digests(Store: &str) -> Result<usize, String> {
 	let Path = std::path::Path::new(Store);
 
 	let mut Digests = serde_json::Map::new();
@@ -384,9 +311,7 @@ pub fn Seal_Digests(Store:&str) -> Result<usize, String> {
 
 	Store::Foundation::Family::Write_Metadata::Fn(
 		Path,
-
 		"Metadata/Rest.Fact/StoreTables",
-
 		&serde_json::Value::Object(Digests),
 	)
 	.map_err(|Why| format!("store digest metadata: {Why}"))?;

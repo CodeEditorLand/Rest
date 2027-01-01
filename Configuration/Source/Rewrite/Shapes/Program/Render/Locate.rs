@@ -2,13 +2,12 @@
 
 /// The byte spans of the nodes matching one shape.
 pub(crate) fn Fn(
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Find:&Find,
+	Find: &Find,
 ) -> Vec<(usize, usize)> {
-
 	match Find {
 		Find::Module => {
 			return vec![(0, Text.len())];
@@ -17,7 +16,7 @@ pub(crate) fn Fn(
 		_ => {},
 	}
 
-	let mut Matcher = Matcher { Find:*Find, Hits:Vec::new() };
+	let mut Matcher = Matcher { Find: *Find, Hits: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Matcher);
 

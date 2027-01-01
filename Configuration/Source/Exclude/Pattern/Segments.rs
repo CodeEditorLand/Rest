@@ -17,11 +17,10 @@
 //!   zero or more segments.
 
 /// Segment-wise glob matching.
-pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
-
+pub(super) fn Fn(Module: &[&str], Pattern: &[&str]) -> bool {
 	let Width = Pattern.len();
 
-	let mut Current:Vec<bool> = vec![false; Width + 1];
+	let mut Current: Vec<bool> = vec![false; Width + 1];
 
 	Current[0] = true;
 
@@ -31,7 +30,7 @@ pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 		}
 	}
 
-	let mut Next:Vec<bool> = vec![false; Width + 1];
+	let mut Next: Vec<bool> = vec![false; Width + 1];
 
 	for Name in Module {
 		Next[0] = false;
@@ -57,8 +56,7 @@ pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
 /// Whether the pattern segment at one-based `Index` spans any number of
 /// module segments: `**` anywhere, or a trailing `*` (the historic subtree
 /// wildcard: once the prefix matches, the rest of the module is owned).
-fn Is_Span(Pattern:&[&str], Index:usize) -> bool {
-
+fn Is_Span(Pattern: &[&str], Index: usize) -> bool {
 	let Wanted = Pattern[Index - 1];
 
 	Wanted == "**" || (Wanted == "*" && Index == Pattern.len())

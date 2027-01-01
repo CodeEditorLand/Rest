@@ -21,15 +21,14 @@
 /// enum table (`Enum.Member -> value`) so a cross-file enum member channel id
 /// resolves to its string value.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 
-	Enums:&bbtree::unsync::BBTreeMap<String, String>,
+	Enums: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Contract::Channel::Type> {
-
 	crate::Fact::Analysis::Match::Entry::From_With::Fn(
 		Text, Program, Kinds, Enums,
 	)
@@ -38,9 +37,7 @@ pub fn Fn<'a>(
 	.map(|Hit| {
 		let Target = R!(Take_Some_Or(
 			Initializer::Fn(Text, &Hit.Target),
-
 			Resolved,
-
 			Hit.Target
 		));
 
@@ -51,19 +48,19 @@ pub fn Fn<'a>(
 		};
 
 		Store::Contract::Channel::Type {
-			Derivation:String::from("oxc:registerChannel"),
+			Derivation: String::from("oxc:registerChannel"),
 
-			ID:Hit.Key,
+			ID: Hit.Key,
 
-			Line:Some(Hit.Line),
+			Line: Some(Hit.Line),
 
-			Module:String::new(),
+			Module: String::new(),
 
 			Service,
 
-			Side:String::new(),
+			Side: String::new(),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
 			Target,
 		}

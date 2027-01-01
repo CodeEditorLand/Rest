@@ -13,15 +13,14 @@
 
 /// The output-relative specifier when `Specifier` escapes `Root`.
 pub(super) fn Fn(
-	Specifier:&str,
+	Specifier: &str,
 
-	File:&str,
+	File: &str,
 
-	Root:&str,
+	Root: &str,
 
-	Destination:&Path,
+	Destination: &Path,
 ) -> Option<String> {
-
 	let File_Path = super::Normalised::Fn(File);
 
 	let Root_Path = super::Normalised::Fn(Root);
@@ -35,7 +34,6 @@ pub(super) fn Fn(
 
 			None => "",
 		},
-
 		Specifier,
 	)?;
 
@@ -49,7 +47,6 @@ pub(super) fn Fn(
 
 			None => "",
 		},
-
 		&Target,
 	))
 }

@@ -13,8 +13,7 @@
 //! - It does not compile anything; it is a placement verb only.
 
 /// Run `Artifact`: place the server tree, or the candidate set a config names.
-pub fn Fn(Config:Option<&str>) -> anyhow::Result<()> {
-
+pub fn Fn(Config: Option<&str>) -> anyhow::Result<()> {
 	match Config {
 		Some(Config) => {
 			crate::Artifact::Place::Fn(std::path::Path::new(Config))

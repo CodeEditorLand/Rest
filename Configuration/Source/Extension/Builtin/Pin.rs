@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BuiltinPin`: the pinned `name`, `version`, lowercase `sha256` and optional
-//!   gallery `metadata` of one `builtInExtensions` entry.
+//! - `BuiltinPin`: the pinned `name`, `version`, lowercase `sha256` and
+//!   optional gallery `metadata` of one `builtInExtensions` entry.
 //! - `Fn(&Value) -> Result<Vec<Struct>, String>`: reads the array from a
 //!   product document, returning an empty list when the key is absent and an
 //!   error naming the offending entry when a pin is malformed.
@@ -21,18 +21,17 @@
 /// One `builtInExtensions` entry.
 #[derive(Clone, Debug)]
 pub struct BuiltinPin {
-
 	/// The product.json `name`, for example `ms-vscode.js-debug`.
-	pub Name:String,
+	pub Name: String,
 
 	/// The exact published version the product pins.
-	pub Version:String,
+	pub Version: String,
 
 	/// Lowercase hexadecimal SHA-256 of the VSIX archive.
-	pub SHA256:String,
+	pub SHA256: String,
 
 	/// The gallery metadata upstream injects as `package.json.__metadata`.
-	pub Metadata:Option<serde_json::Value>,
+	pub Metadata: Option<serde_json::Value>,
 }
 
 /// Read every valid `builtInExtensions` pin from `Product`.
@@ -40,8 +39,7 @@ pub struct BuiltinPin {
 /// # Errors
 ///
 /// Returns an error naming the first malformed entry.
-pub fn Fn(Product:&serde_json::Value) -> Result<Vec<BuiltinPin>, String> {
-
+pub fn Fn(Product: &serde_json::Value) -> Result<Vec<BuiltinPin>, String> {
 	let Some(Items) = Product.get("builtInExtensions") else {
 		return Ok(Vec::new());
 	};
@@ -102,13 +100,13 @@ pub fn Fn(Product:&serde_json::Value) -> Result<Vec<BuiltinPin>, String> {
 		}
 
 		Pins.push(BuiltinPin {
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Version:Version.to_string(),
+			Version: Version.to_string(),
 
 			SHA256,
 
-			Metadata:Item.get("metadata").cloned(),
+			Metadata: Item.get("metadata").cloned(),
 		});
 	}
 

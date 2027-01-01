@@ -11,15 +11,14 @@
 /// One exclusion family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ExcludeExclusion {
-
 	/// The family's name.
-	pub Identity:&'static str,
+	pub Identity: &'static str,
 
 	/// How its patterns match.
-	pub Kind:Kind::ExcludeKindEnum,
+	pub Kind: Kind::ExcludeKindEnum,
 
 	/// The patterns the family declares.
-	pub Patterns:&'static [&'static str],
+	pub Patterns: &'static [&'static str],
 }
 
 use super::Kind;

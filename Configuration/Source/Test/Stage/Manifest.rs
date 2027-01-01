@@ -66,60 +66,50 @@
 
 /// Additive build provenance block embedded in the manifest.
 pub struct Build_Info {
-
 	/// Artifact path relative to `<Out>`.
-	pub Artifact:String,
+	pub Artifact: String,
 
 	/// Certificate path relative to `<Out>`.
-	pub Certificate:String,
+	pub Certificate: String,
 
 	/// Content address of the artifact (`artifactDigest`).
-	pub Digest:String,
+	pub Digest: String,
 
 	/// Content digest of the test compile config.
-	pub Config_Digest:String,
+	pub Config_Digest: String,
 
 	/// Content digest of the planned selection.
-	pub Plan_Digest:String,
+	pub Plan_Digest: String,
 }
 
 /// Render the unit manifest text without writing it; returns
 /// `(text, module count)`.
 pub fn Render(
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Selector:&str,
+	Selector: &str,
 
-	Report:&super::Compile::Report,
+	Report: &super::Compile::Report,
 
-	Harness:&[&str],
+	Harness: &[&str],
 
-	Unavailable:&BBTreeMap<String, String>,
+	Unavailable: &BBTreeMap<String, String>,
 
-	Build:Option<&Build_Info>,
+	Build: Option<&Build_Info>,
 ) -> anyhow::Result<(String, usize)> {
-
 	Render_With(
 		Out,
-
 		Source,
-
 		Roots,
-
 		Selector,
-
 		Report,
-
 		Harness,
-
 		Unavailable,
-
 		Build,
-
 		None,
 	)
 }
@@ -127,28 +117,27 @@ pub fn Render(
 /// Render the manifest text with the additive `extensions` block when given;
 /// returns `(text, module count)`.
 pub fn Render_With(
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Selector:&str,
+	Selector: &str,
 
-	Report:&super::Compile::Report,
+	Report: &super::Compile::Report,
 
-	Harness:&[&str],
+	Harness: &[&str],
 
-	Unavailable:&BBTreeMap<String, String>,
+	Unavailable: &BBTreeMap<String, String>,
 
-	Build:Option<&Build_Info>,
+	Build: Option<&Build_Info>,
 
-	Extensions:Option<&serde_json::Value>,
+	Extensions: Option<&serde_json::Value>,
 ) -> anyhow::Result<(String, usize)> {
+	let mut Modules: BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
-	let mut Modules:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
-
-	let mut Layers:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Layers: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Node_Count = 0usize;
 
@@ -172,25 +161,23 @@ pub fn Render_With(
 		let Text = std::fs::read_to_string(&Source_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: cannot read source {}: {Cause}",
-
 				Source_Path.display()
 			)
 		})?;
 
 		let Output_Path = std::path::Path::new(Out).join(&Each.Output);
 
-		let (Output_SHA256, _) = Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test manifest: compiled output missing at {}: {Cause}",
-
-				Output_Path.display()
-			)
-		})?;
+		let (Output_SHA256, _) = Hosted::Digest::Stream::Read(&Output_Path)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test manifest: compiled output missing at {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 		let Metadata = std::fs::metadata(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: compiled output missing at {}: {Cause}",
-
 				Output_Path.display()
 			)
 		})?;
@@ -198,7 +185,6 @@ pub fn Render_With(
 		if !Metadata.is_file() {
 			return Err(anyhow::anyhow!(
 				"test manifest: compiled output is not a file at {}",
-
 				Output_Path.display()
 			));
 		}
@@ -231,7 +217,6 @@ pub fn Render_With(
 
 		Modules.insert(
 			Module.clone(),
-
 			serde_json::json!({
 				"bytes": Metadata.len(),
 				"compiled": true,
@@ -272,7 +257,7 @@ pub fn Render_With(
 		);
 	}
 
-	let Modules:Vec<serde_json::Value> = Modules.into_values().collect();
+	let Modules: Vec<serde_json::Value> = Modules.into_values().collect();
 
 	let Count = Modules.len();
 
@@ -319,36 +304,28 @@ pub fn Render_With(
 
 /// Write `vs/land-test/manifest.json` without a build block; returns the count.
 pub fn Fn(
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Selector:&str,
+	Selector: &str,
 
-	Report:&super::Compile::Report,
+	Report: &super::Compile::Report,
 
-	Harness:&[&str],
+	Harness: &[&str],
 
-	Unavailable:&BBTreeMap<String, String>,
+	Unavailable: &BBTreeMap<String, String>,
 ) -> anyhow::Result<usize> {
-
 	let (Text, Count) = Render(
 		Out,
-
 		Source,
-
 		Roots,
-
 		Selector,
-
 		Report,
-
 		Harness,
-
 		Unavailable,
-
 		None,
 	)?;
 
@@ -360,38 +337,30 @@ pub fn Fn(
 /// Render with the build provenance block, write atomically, and return the
 /// module count and the written text.
 pub fn Fn_With_Build(
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Selector:&str,
+	Selector: &str,
 
-	Report:&super::Compile::Report,
+	Report: &super::Compile::Report,
 
-	Harness:&[&str],
+	Harness: &[&str],
 
-	Unavailable:&BBTreeMap<String, String>,
+	Unavailable: &BBTreeMap<String, String>,
 
-	Build:&Build_Info,
+	Build: &Build_Info,
 ) -> anyhow::Result<(usize, String)> {
-
 	let (Text, Count) = Render(
 		Out,
-
 		Source,
-
 		Roots,
-
 		Selector,
-
 		Report,
-
 		Harness,
-
 		Unavailable,
-
 		Some(Build),
 	)?;
 
@@ -403,42 +372,33 @@ pub fn Fn_With_Build(
 /// Render with the build provenance block and the additive extension-host
 /// test block, write atomically, and return the module count and text.
 pub fn Fn_With_Build_And_Extensions(
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Selector:&str,
+	Selector: &str,
 
-	Report:&super::Compile::Report,
+	Report: &super::Compile::Report,
 
-	Harness:&[&str],
+	Harness: &[&str],
 
-	Unavailable:&BBTreeMap<String, String>,
+	Unavailable: &BBTreeMap<String, String>,
 
-	Build:&Build_Info,
+	Build: &Build_Info,
 
-	Extensions:&serde_json::Value,
+	Extensions: &serde_json::Value,
 ) -> anyhow::Result<(usize, String)> {
-
 	let (Text, Count) = Render_With(
 		Out,
-
 		Source,
-
 		Roots,
-
 		Selector,
-
 		Report,
-
 		Harness,
-
 		Unavailable,
-
 		Some(Build),
-
 		Some(Extensions),
 	)?;
 
@@ -448,8 +408,7 @@ pub fn Fn_With_Build_And_Extensions(
 }
 
 /// Write the manifest text atomically.
-fn Write(Out:&str, Text:&str) -> anyhow::Result<()> {
-
+fn Write(Out: &str, Text: &str) -> anyhow::Result<()> {
 	let Dir = std::path::Path::new(Out).join("vs/land-test");
 
 	let At = Dir.join("manifest.json");

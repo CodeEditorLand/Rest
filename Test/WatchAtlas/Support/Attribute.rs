@@ -1,7 +1,7 @@
 /// One attribute value by key.
-pub fn Fn(Node:&Node, Key:&str) -> String {
-
-	Node.Body.Attributes
+pub fn Fn(Node: &Node, Key: &str) -> String {
+	Node.Body
+		.Attributes
 		.iter()
 		.find(|(Each, _)| Each == Key)
 		.map(|(_, Value)| Value.clone())
@@ -12,5 +12,4 @@ use Composite::Structure::Atlas::{
 	Atlas::AtlasAtlas as Atlas,
 	Node::Struct as Node,
 };
-
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};

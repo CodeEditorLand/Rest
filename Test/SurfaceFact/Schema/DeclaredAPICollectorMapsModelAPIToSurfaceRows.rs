@@ -14,29 +14,12 @@
 
 #[test]
 pub fn Fn() {
-
 	let Model = LibraryRest::Schema::Shape::Model::ShapeModelRow {
 		Interfaces: Vec::new(),
 
 		Methods: Vec::new(),
 
 		API: vec![
-			LibraryRest::Schema::API::SchemaAPI {
-				Namespace: String::from("workspace"),
-
-				Name: String::from("openTextDocument"),
-
-				Params: vec![LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
-					Name: String::from("uri"),
-
-					Type: String::from("Uri"),
-
-					Optional: false,
-				}],
-
-				Returns: String::from("Thenable<TextDocument>"),
-			},
-
 			LibraryRest::Schema::API::SchemaAPI {
 				Namespace: String::from("workspace"),
 
@@ -50,7 +33,23 @@ pub fn Fn() {
 
 						Optional: false,
 					},
+				],
 
+				Returns: String::from("Thenable<TextDocument>"),
+			},
+			LibraryRest::Schema::API::SchemaAPI {
+				Namespace: String::from("workspace"),
+
+				Name: String::from("openTextDocument"),
+
+				Params: vec![
+					LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
+						Name: String::from("uri"),
+
+						Type: String::from("Uri"),
+
+						Optional: false,
+					},
 					LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
 						Name: String::from("options"),
 
@@ -102,11 +101,13 @@ pub fn Fn() {
 		Returns: String::from("Thenable<TextDocument>"),
 	});
 
-	assert_eq!(LibraryRest::Fact::Surface::VSCodeAPI::Declared::Fn(&More).len(), 1);
+	assert_eq!(
+		LibraryRest::Fact::Surface::VSCodeAPI::Declared::Fn(&More).len(),
+		1
+	);
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

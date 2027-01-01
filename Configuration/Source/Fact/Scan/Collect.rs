@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Relative>, <Text>, <Kinds>, <Enums>) -> Partial::ScanPartial`:
-//!   receives one candidate file's already-read text (the caller reads once),
-//!   digests it once, parses it once with OXC and runs every collector over the
-//!   same AST.
+//! - `Fn(<Path>, <Relative>, <Text>, <Kinds>, <Enums>) ->
+//!   Partial::ScanPartial`: receives one candidate file's already-read text
+//!   (the caller reads once), digests it once, parses it once with OXC and runs
+//!   every collector over the same AST.
 //! - `MUST` set `Module` to `<Relative>` before inspecting the text, so a
 //!   skipped file still names its file (mechanism: assignment before the
 //!   `Option` match).
@@ -35,17 +35,16 @@
 
 /// Collect every fact one file contributes.
 pub fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Text:Option<&str>,
+	Text: Option<&str>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 
-	Enums:&bbtree::unsync::BBTreeMap<String, String>,
+	Enums: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Partial::ScanPartial {
-
 	let mut Out = Partial::ScanPartial::default();
 
 	Out.Module = Relative.to_string();
@@ -62,9 +61,7 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -80,9 +77,7 @@ pub fn Fn(
 
 	let (Found, Names) = crate::Fact::Declaration::Services::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
 	);
 
@@ -102,11 +97,8 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Channels::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
-
 		Enums,
 	) {
 		One.Module = Relative.to_string();
@@ -120,7 +112,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Declaration::Schemas::From::Fn(Text, &Parsed.program)
-
 	{
 		One.ID = format!("{}#{}", Relative, One.Name);
 
@@ -135,9 +126,7 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Proxies::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
 	) {
 		One.Module = Relative.to_string();
@@ -151,7 +140,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Declaration::Conditions::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -164,9 +152,7 @@ pub fn Fn(
 
 	for mut One in crate::Fact::Declaration::Commands::From::With(
 		Text,
-
 		&Parsed.program,
-
 		Enums,
 	) {
 		One.Module = Relative.to_string();
@@ -182,14 +168,11 @@ pub fn Fn(
 	// only on the one pointer file and resolves its own constants and arrays.
 	if Relative
 		.ends_with(crate::Fact::Upstream::PromptLocations::Pointer::Const)
-
 	{
 		Out.PromptLocations.extend(
 			crate::Fact::Upstream::PromptLocations::Fn::Fn(
 				Text,
-
 				&Parsed.program,
-
 				Relative,
 			),
 		);
@@ -199,9 +182,7 @@ pub fn Fn(
 	// (no hand pointer list); unresolved or non-exported values are skipped.
 	Out.Constants.extend(crate::Fact::Upstream::Constants::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
 	));
 
@@ -210,16 +191,13 @@ pub fn Fn(
 	// by their own collector because the array form carries no `1.command`.
 	for Hit in crate::Fact::Analysis::Match::Entry::From_With::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Kinds,
-
 		Enums,
 	) {
 		*Out.Matched.entry(Hit.ID.clone()).or_insert(0) += 1;
 
-		let Prop = |Name:&str| {
+		let Prop = |Name: &str| {
 			R!(Hit.Props
 				.iter()
 				.find(|(Key, _)| Key == Name)
@@ -244,30 +222,30 @@ pub fn Fn(
 				}
 
 				Out.Keybindings.push(Store::Inventory::Keybinding::Type {
-					Command:Hit.Key.clone(),
+					Command: Hit.Key.clone(),
 
 					Key,
 
-					Line:Some(Hit.Call_Line),
+					Line: Some(Hit.Call_Line),
 
-					Module:Relative.to_string(),
+					Module: Relative.to_string(),
 
-					Platform:Prop("platform"),
+					Platform: Prop("platform"),
 
-					When:Prop("when"),
+					When: Prop("when"),
 				});
 			},
 
 			"ExtensionPoints" => {
 				Out.ExtensionPoints.push(
 					Store::Interface::ExtensionPoint::Type {
-						ID:Hit.Key.clone(),
+						ID: Hit.Key.clone(),
 
-						Line:Some(Hit.Line),
+						Line: Some(Hit.Line),
 
-						Module:Relative.to_string(),
+						Module: Relative.to_string(),
 
-						Owner:Relative.to_string(),
+						Owner: Relative.to_string(),
 					},
 				);
 			},
@@ -280,29 +258,29 @@ pub fn Fn(
 				let Mechanism = String::from("getChannel");
 
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
-					Derivation:String::from("oxc:getChannel"),
+					Derivation: String::from("oxc:getChannel"),
 
-					ID:Store::Inventory::Surface::ID_Of::Fn(
+					ID: Store::Inventory::Surface::ID_Of::Fn(
 						&Plane, &Mechanism, &Hit.Key, "",
 					),
 
-					Key:Hit.Key.clone(),
+					Key: Hit.Key.clone(),
 
 					Mechanism,
 
-					Method:String::new(),
+					Method: String::new(),
 
-					Owner:String::new(),
+					Owner: String::new(),
 
 					Plane,
 
-					Provider:String::from("Unknown"),
+					Provider: String::from("Unknown"),
 
-					Signature:String::new(),
+					Signature: String::new(),
 
-					Source:format!("{Relative}:{}", Hit.Call_Line),
+					Source: format!("{Relative}:{}", Hit.Call_Line),
 
-					Status:String::from("Derived"),
+					Status: String::from("Derived"),
 				});
 			},
 
@@ -311,7 +289,6 @@ pub fn Fn(
 					"RemoteServiceMain" => {
 						(
 							String::from("RendererMain"),
-
 							String::from("registerMainProcessRemoteService"),
 						)
 					},
@@ -319,36 +296,35 @@ pub fn Fn(
 					_ => {
 						(
 							String::from("SharedProcess"),
-
 							String::from("registerSharedProcessRemoteService"),
 						)
 					},
 				};
 
 				Out.Surfaces.push(Store::Inventory::Surface::Type {
-					Derivation:format!("oxc:{}", Hit.ID),
+					Derivation: format!("oxc:{}", Hit.ID),
 
-					ID:Store::Inventory::Surface::ID_Of::Fn(
+					ID: Store::Inventory::Surface::ID_Of::Fn(
 						&Plane, &Mechanism, &Hit.Key, "",
 					),
 
-					Key:Hit.Key.clone(),
+					Key: Hit.Key.clone(),
 
 					Mechanism,
 
-					Method:String::new(),
+					Method: String::new(),
 
-					Owner:String::new(),
+					Owner: String::new(),
 
 					Plane,
 
-					Provider:String::from("Unknown"),
+					Provider: String::from("Unknown"),
 
-					Signature:String::new(),
+					Signature: String::new(),
 
-					Source:format!("{Relative}:{}", Hit.Call_Line),
+					Source: format!("{Relative}:{}", Hit.Call_Line),
 
-					Status:String::from("Derived"),
+					Status: String::from("Derived"),
 				});
 			},
 
@@ -358,7 +334,6 @@ pub fn Fn(
 
 	for mut One in
 		crate::Fact::Member::Menus::Fn::Fn(Text, &Parsed.program, Enums)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -367,35 +342,26 @@ pub fn Fn(
 
 	Out.Surfaces.extend(crate::Fact::Surface::IPCRendererUse::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
-
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::Surface::ChannelCall::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
-
 		Enums,
 	));
 
 	Out.Surfaces.extend(crate::Fact::Surface::VSCodeAPI::From::Fn(
 		Text,
-
 		&Parsed.program,
-
 		Relative,
 	));
 
 	for mut One in
 		crate::Fact::Member::StateFamilies::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 
@@ -403,7 +369,6 @@ pub fn Fn(
 	}
 
 	for mut One in crate::Fact::Member::Events::From::Fn(Text, &Parsed.program)
-
 	{
 		One.Module = Relative.to_string();
 

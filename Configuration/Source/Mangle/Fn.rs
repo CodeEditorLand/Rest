@@ -8,8 +8,7 @@
 ///
 /// Returns the parser diagnostics when the text does not parse, and the patch
 /// refusal when a rename span does not land on the bytes it was read from.
-pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
-
+pub fn Fn(Text: &str) -> Result<Option<String>, Vec<String>> {
 	// Fast path: a module without `#` cannot declare a private member.
 	if !Text.contains('#') {
 		return Ok(None);
@@ -19,13 +18,11 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::mjs(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	if !Errors.is_empty() {
@@ -33,7 +30,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 	}
 
 	let mut Collect =
-		Collector { Names:Vec::new(), _Mark:std::marker::PhantomData };
+		Collector { Names: Vec::new(), _Mark: std::marker::PhantomData };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collect);
 
@@ -41,24 +38,24 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 		return Ok(None);
 	}
 
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Map: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Index, Name) in Collect.Names.iter().enumerate() {
 		Map.insert(Name.clone(), Short(Index));
 	}
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	struct Renamer<'a, 'm> {
-		Text:&'a str,
+		Text: &'a str,
 
-		Map:&'m BBTreeMap<String, String>,
+		Map: &'m BBTreeMap<String, String>,
 
-		Edits:Vec<Patch::Edit::PatchEdit>,
+		Edits: Vec<Patch::Edit::PatchEdit>,
 	}
 
 	impl<'a> Visit<'a> for Renamer<'a, '_> {
-		fn visit_private_identifier(&mut self, It:&PrivateIdentifier<'a>) {
+		fn visit_private_identifier(&mut self, It: &PrivateIdentifier<'a>) {
 			let Original = It.name.as_str();
 
 			if let Some(Short_Name) = self.Map.get(Original) {
@@ -72,9 +69,9 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 
 						End,
 
-						Expected:Expected.to_string(),
+						Expected: Expected.to_string(),
 
-						Replacement:format!("#{Short_Name}"),
+						Replacement: format!("#{Short_Name}"),
 					});
 				}
 			}
@@ -83,7 +80,7 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 		}
 	}
 
-	let mut Rename = Renamer { Text, Map:&Map, Edits:Vec::new() };
+	let mut Rename = Renamer { Text, Map: &Map, Edits: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Rename);
 
@@ -99,7 +96,6 @@ pub fn Fn(Text:&str) -> Result<Option<String>, Vec<String>> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::{
 	Text::Patch,
 	TypeScript::{

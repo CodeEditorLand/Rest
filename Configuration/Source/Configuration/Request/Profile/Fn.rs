@@ -4,9 +4,10 @@
 //!
 //! - `Fn(Root, SourceMaps, Minify, StripComments) -> Struct`: reads the pinned
 //!   tsconfig the tree carries (`Effective::Fn`), inherits its values
-//!   (`Compiler::RequestCompilerRow::From`, or `Compiler::RequestCompilerRow::default()` when none is
-//!   declared), and applies the explicit gates: `Config.SourceMap` to
-//!   `SourceMaps`, `Config.Minify` to `Minify`, and `Config.Comments` off when
+//!   (`Compiler::RequestCompilerRow::From`, or
+//!   `Compiler::RequestCompilerRow::default()` when none is declared), and
+//!   applies the explicit gates: `Config.SourceMap` to `SourceMaps`,
+//!   `Config.Minify` to `Minify`, and `Config.Comments` off when
 //!   `StripComments` is set.
 //! - `MUST` apply `SourceMaps` after the inheritance (mechanism: assignment in
 //!   `Fn`).
@@ -22,22 +23,23 @@
 /// Resolve the options for the tree at `Root`; `SourceMaps`, `Minify` and
 /// `StripComments` are the gates.
 pub fn Fn(
-	Root:&str,
+	Root: &str,
 
-	SourceMaps:bool,
+	SourceMaps: bool,
 
-	Minify:bool,
+	Minify: bool,
 
-	StripComments:bool,
+	StripComments: bool,
 
-	Mangle:bool,
+	Mangle: bool,
 ) -> RequestProfile {
-
 	let Declared =
 		Configuration::Request::Effective::Fn::Fn(std::path::Path::new(Root));
 
 	let mut Config = match &Declared {
-		Some(Each) => Configuration::Request::Compiler::RequestCompilerRow::From(Each),
+		Some(Each) => {
+			Configuration::Request::Compiler::RequestCompilerRow::From(Each)
+		},
 
 		None => Configuration::Request::Compiler::RequestCompilerRow::default(),
 	};
@@ -52,9 +54,8 @@ pub fn Fn(
 		Config.Comments = false;
 	}
 
-	RequestProfile { Config, Declared, Root:Root.to_string() }
+	RequestProfile { Config, Declared, Root: Root.to_string() }
 }
 
 use crate::Configuration;
-
 use super::RequestProfile;

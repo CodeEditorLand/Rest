@@ -1,9 +1,8 @@
 //! # Reach::Support::Normalise: collapse .. and . without touching the filesystem
 
 /// Collapse `..` and `.` without touching the filesystem.
-pub(in crate::Reach) fn Fn(Path:&Path) -> Option<PathBuf> {
-
-	let mut Out:Vec<Component> = Vec::new();
+pub(in crate::Reach) fn Fn(Path: &Path) -> Option<PathBuf> {
+	let mut Out: Vec<Component> = Vec::new();
 
 	for Each in Path.components() {
 		match Each {

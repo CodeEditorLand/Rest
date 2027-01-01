@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Compile(&self, &Path) -> anyhow::Result<Compiler::Output::Emit::OutputEmit>`:
-//!   compiles one entry through `Compiler` with the bundle's options.
+//! - `Compile(&self, &Path) ->
+//!   anyhow::Result<Compiler::Output::Emit::OutputEmit>`: compiles one entry
+//!   through `Compiler` with the bundle's options.
 //!
 //! ## Limits
 //!
@@ -11,7 +12,6 @@
 //!   error.
 
 impl BundleBuilder {
-
 	/// Compile one entry through `Compiler`, with the bundle's options.
 	pub(in crate::Bundle::Builder) fn Compile(
 		&self,
@@ -34,23 +34,16 @@ impl BundleBuilder {
 
 		let Generated = Compiler::Stage::Parse::Compile(
 			&Text,
-
 			&Source.to_string_lossy(),
-
 			&Parser,
-
 			&Options,
-
 			&Destination,
-
 			&Generator,
 		)?;
 
 		Ok(Compiler::Output::Emit::Fn::Fn(
 			Generated.Code,
-
 			Generated.Map,
-
 			&Destination,
 		))
 	}
@@ -59,5 +52,4 @@ impl BundleBuilder {
 use std::path::Path;
 
 use crate::{Compiler, Configuration};
-
 use super::super::BundleBuilder;

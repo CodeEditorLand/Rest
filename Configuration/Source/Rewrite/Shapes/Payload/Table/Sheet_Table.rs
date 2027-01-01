@@ -1,27 +1,24 @@
 //! # Rewrite::Shapes::Payload::Table::Sheet_Table
 
 /// The stylesheet payload table.
-pub(crate) const Const:[Sheet; 2] = [
+pub(crate) const Const: [Sheet; 2] = [
 	Sheet {
+		Name: "EditorGPULayer",
 
-		Name:"EditorGPULayer",
+		Owns: Editor_Owns,
 
-		Owns:Editor_Owns,
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU,
 
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU,
-
-		Text:Editor_GPU,
+		Text: Editor_GPU,
 	},
-
 	Sheet {
+		Name: "TerminalGPULayer",
 
-		Name:"TerminalGPULayer",
+		Owns: Terminal_Owns,
 
-		Owns:Terminal_Owns,
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU,
 
-		Marker:Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU,
-
-		Text:Terminal_GPU,
+		Text: Terminal_GPU,
 	},
 ];
 

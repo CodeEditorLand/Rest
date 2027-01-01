@@ -1,18 +1,14 @@
 //! # Rewrite::Resource::Worker::IsWorkerEntry
 
 /// Whether a relative URL names a worker entry.
-pub(crate) fn Fn(Relative:&str) -> bool {
-
+pub(crate) fn Fn(Relative: &str) -> bool {
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	let Lower = Path.to_ascii_lowercase();
 
 	Lower.ends_with("workermain.ts")
-
 		|| Lower.ends_with("workermain.tsx")
-
 		|| Lower.ends_with("workermain.js")
-
 		|| Lower.ends_with("iframe.html")
 }
 

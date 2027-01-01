@@ -11,15 +11,14 @@
 //! - Allows an empty bundle; it seals to the empty digest.
 
 impl NLSBundleRow {
-
 	/// A bundle for the given language.
-	pub fn Fn(Language:&str) -> Self {
+	pub fn Fn(Language: &str) -> Self {
 		Self {
-			Entries:Vec::new(),
+			Entries: Vec::new(),
 
-			Hash:String::new(),
+			Hash: String::new(),
 
-			Language:Language.to_string(),
+			Language: Language.to_string(),
 		}
 	}
 }

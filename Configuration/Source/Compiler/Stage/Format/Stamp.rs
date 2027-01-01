@@ -10,8 +10,7 @@
 //! - It finds the first newline only.
 
 /// Put the provenance banner above the module, after a shebang when present.
-pub(super) fn Fn(Code:String, Producer:&str) -> String {
-
+pub(super) fn Fn(Code: String, Producer: &str) -> String {
 	let Banner = Hosted::Provenance::Line::Fn(Producer);
 
 	match Code.starts_with("#!") {
@@ -20,9 +19,7 @@ pub(super) fn Fn(Code:String, Producer:&str) -> String {
 				Some(Index) => {
 					format!(
 						"{}\n{Banner}\n{}",
-
 						&Code[..Index],
-
 						&Code[Index + 1..]
 					)
 				},

@@ -10,23 +10,21 @@
 //! - The alias type text is the source slice collapsed to one line.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Collect a type alias as a one-member schema.
-	pub(crate) fn Alias(&mut self, It:&TSTypeAliasDeclaration<'a>) {
+	pub(crate) fn Alias(&mut self, It: &TSTypeAliasDeclaration<'a>) {
 		let mut One = self.Base("type", It.id.name.to_string(), It.span());
 
 		let Text = self.Slice(
 			It.type_annotation.span().start,
-
 			It.type_annotation.span().end,
 		);
 
 		One.Members.push(Store::Contract::Schema::Member {
-			Kind:String::from("alias"),
+			Kind: String::from("alias"),
 
-			Name:It.id.name.to_string(),
+			Name: It.id.name.to_string(),
 
-			Signature:Text.clone(),
+			Signature: Text.clone(),
 		});
 
 		One.Holes = self.Holes_Of(&Text);

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BuildWorkbenchBundle`: the parsed arguments of one bundle request - the request JSON
-//!   path and the output directory.
+//! - `BuildWorkbenchBundle`: the parsed arguments of one bundle request - the
+//!   request JSON path and the output directory.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: reads the request from `--Request`
 //!   (or `LAND_REST_BUNDLE_REQUEST`), resolves the output directory from
 //!   `--Out` (or the request's `outDir`), runs `Bundle::Workbench::Fn`, and
@@ -20,10 +20,9 @@ pub mod Fn;
 
 /// The arguments of one `WorkbenchBundle` run.
 pub struct BuildWorkbenchBundle {
-
 	/// Path to the request JSON, or `None` to read the environment variable.
-	pub Request:Option<String>,
+	pub Request: Option<String>,
 
 	/// Bundle output directory, or `None` to use the request's `outDir`.
-	pub Out:Option<String>,
+	pub Out: Option<String>,
 }

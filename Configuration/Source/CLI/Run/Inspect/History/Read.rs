@@ -15,10 +15,10 @@
 
 /// Read every JSONL receipt already written to `Out`.
 pub(super) fn Fn(
-	Out:&FSPath,
-) -> anyhow::Result<Vec<crate::Fact::Scan::History::Contract::Receipt::ContractReceipt>>
-{
-
+	Out: &FSPath,
+) -> anyhow::Result<
+	Vec<crate::Fact::Scan::History::Contract::Receipt::ContractReceipt>,
+> {
 	let File = std::fs::File::open(Out).map_err(|Each| {
 		anyhow::anyhow!("receipt read {}: {Each}", Out.display())
 	})?;
@@ -38,7 +38,6 @@ pub(super) fn Fn(
 
 		let Receipt = serde_json::from_str::<
 			crate::Fact::Scan::History::Contract::Receipt::ContractReceipt,
-
 		>(Line)
 		.map_err(|Each| anyhow::anyhow!("receipt parse: {Each}"))?;
 
@@ -52,6 +51,4 @@ pub(super) fn Fn(
 	Ok(Rows)
 }
 
-use std::io::BufRead;
-
-use std::path::Path as FSPath;
+use std::{io::BufRead, path::Path as FSPath};

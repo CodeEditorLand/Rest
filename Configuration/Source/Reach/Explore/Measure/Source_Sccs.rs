@@ -3,12 +3,11 @@
 /// Kosaraju's SCCs, iterative; returns the SCC count and the source SCCs
 /// (components with no incoming edge from another component).
 pub(in crate::Reach::Explore) fn Fn(
-	Edges:&[Vec<usize>],
+	Edges: &[Vec<usize>],
 ) -> (usize, Vec<Vec<usize>>) {
-
 	let Count = Edges.len();
 
-	let mut Reverse:Vec<Vec<usize>> = vec![Vec::new(); Count];
+	let mut Reverse: Vec<Vec<usize>> = vec![Vec::new(); Count];
 
 	for (From, To) in Edges.iter().enumerate() {
 		for &Each in To {
@@ -18,7 +17,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	let mut Seen = vec![false; Count];
 
-	let mut Order:Vec<usize> = Vec::with_capacity(Count);
+	let mut Order: Vec<usize> = Vec::with_capacity(Count);
 
 	for Start in 0..Count {
 		if Seen[Start] {
@@ -27,7 +26,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 		Seen[Start] = true;
 
-		let mut Stack:Vec<(usize, usize)> = vec![(Start, 0)];
+		let mut Stack: Vec<(usize, usize)> = vec![(Start, 0)];
 
 		while let Some((Each, At)) = Stack.last_mut() {
 			let Each = *Each;
@@ -52,7 +51,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	let mut Component = vec![usize::MAX; Count];
 
-	let mut Components:Vec<Vec<usize>> = Vec::new();
+	let mut Components: Vec<Vec<usize>> = Vec::new();
 
 	for &Start in Order.iter().rev() {
 		if Component[Start] != usize::MAX {
@@ -61,9 +60,9 @@ pub(in crate::Reach::Explore) fn Fn(
 
 		let ID = Components.len();
 
-		let mut Members:Vec<usize> = Vec::new();
+		let mut Members: Vec<usize> = Vec::new();
 
-		let mut Stack:Vec<usize> = vec![Start];
+		let mut Stack: Vec<usize> = vec![Start];
 
 		Component[Start] = ID;
 
@@ -94,7 +93,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	let Scc_Count = Components.len();
 
-	let mut Sources:Vec<Vec<usize>> = Components
+	let mut Sources: Vec<Vec<usize>> = Components
 		.into_iter()
 		.enumerate()
 		.filter(|(ID, _)| Incoming[*ID] == 0)

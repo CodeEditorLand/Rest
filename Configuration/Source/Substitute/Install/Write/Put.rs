@@ -1,8 +1,7 @@
 //! # Substitute::Install::Write::Put
 
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
-pub(crate) fn Fn(Path:&Path, Text:&str) -> Outcome {
-
+pub(crate) fn Fn(Path: &Path, Text: &str) -> Outcome {
 	match Hosted::File::WriteChanged::Fn(Path, Text) {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(Path);

@@ -11,50 +11,48 @@
 //! - It is the standalone default; the builder applies it verbatim.
 
 impl Default for StageBundleRow {
-
 	fn default() -> Self {
 		Self {
-			Declarations:false,
+			Declarations: false,
 
-			Entries:Vec::new(),
+			Entries: Vec::new(),
 
-			Externals:Vec::new(),
+			Externals: Vec::new(),
 
-			Format:"esmodule".to_string(),
+			Format: "esmodule".to_string(),
 
-			Alias:Vec::new(),
+			Alias: Vec::new(),
 
-			Banner:None,
+			Banner: None,
 
-			Define:Vec::new(),
+			Define: Vec::new(),
 
-			InlineSourceMap:false,
+			InlineSourceMap: false,
 
-			KeepNames:false,
+			KeepNames: false,
 
-			Minify:false,
+			Minify: false,
 
-			Mode:Mode::BundleModeEnum::SingleFile,
+			Mode: Mode::BundleModeEnum::SingleFile,
 
-			OutputDir:"out".to_string(),
+			OutputDir: "out".to_string(),
 
-			OutputFile:"{name}.js".to_string(),
+			OutputFile: "{name}.js".to_string(),
 
-			Platform:"browser".to_string(),
+			Platform: "browser".to_string(),
 
-			SourceMap:true,
+			SourceMap: true,
 
-			SplitChunks:false,
+			SplitChunks: false,
 
-			Target:"esnext".to_string(),
+			Target: "esnext".to_string(),
 
-			TreeShaking:true,
+			TreeShaking: true,
 
-			Watch:false,
+			Watch: false,
 		}
 	}
 }
 
 use crate::Bundle::Mode;
-
 use super::StageBundleRow;

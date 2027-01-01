@@ -18,29 +18,26 @@
 ///
 /// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Rows:&[Common::LifecyclePhase::Row::Row],
+	Rows: &[Common::LifecyclePhase::Row::Row],
 ) -> Result<usize, String> {
-
-	let Typed:Vec<Store::Upstream::LifecyclePhase::Type> = Rows
+	let Typed: Vec<Store::Upstream::LifecyclePhase::Type> = Rows
 		.iter()
 		.map(|Each| {
 			Store::Upstream::LifecyclePhase::Type {
-				Name:Each.Name.clone(),
+				Name: Each.Name.clone(),
 
-				Value:Each.Value,
+				Value: Each.Value,
 
-				Origin:Each.Origin.clone(),
+				Origin: Each.Origin.clone(),
 			}
 		})
 		.collect();
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
 		|| Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed),
 	)?;
 

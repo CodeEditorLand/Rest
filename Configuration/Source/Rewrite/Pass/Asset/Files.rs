@@ -7,8 +7,7 @@
 /// `uri.scheme === Schemas.file` inside an `&&`; the origin guard is inserted
 /// immediately before that statement through `Patch`. No literal source-text
 /// anchor or `str::replacen` is used.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -20,16 +19,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Text,
-
 		"vs/base/common/network.js",
 	);
 
@@ -40,10 +37,10 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
-	let mut Finder = Finder { Found:None };
+	let mut Finder = Finder { Found: None };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
@@ -54,7 +51,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	};
 
 	// The guard is inserted at the `if` keyword. The existing indentation
@@ -65,7 +62,6 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	// substituted here.
 	let Guard = format!(
 		"{}\n\t\t",
-
 		include_str!("AssetOrigin.js")
 			.replace("__LAND_ASSET_MARKER__", Marker)
 			.replace("__LAND_ASSET_TREE__", Tree)
@@ -77,13 +73,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Ok(Next) = Patch::Fn::Fn(
 		&Text,
-
 		&[Patch::Edit::PatchEdit {
-			End:Start,
+			End: Start,
 
-			Expected:String::new(),
+			Expected: String::new(),
 
-			Replacement:Guard,
+			Replacement: Guard,
 
 			Start,
 		}],
@@ -95,14 +90,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
-			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
+			Report { Written: vec![Path], Unchanged: 0, Refused: Vec::new() }
 		},
 
-		Ok(false) => Report { Unchanged:1, ..Report::default() },
+		Ok(false) => Report { Unchanged: 1, ..Report::default() },
 
 		Err(Cause) => {
 			Report {
-				Refused:vec![format!("{}: {Cause}", Path.display())],
+				Refused: vec![format!("{}: {Cause}", Path.display())],
 				..Report::default()
 			}
 		},
@@ -110,16 +105,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Finder {
-
-	Found:Option<usize>,
+	Found: Option<usize>,
 }
 
 impl<'a> Visit<'a> for Finder {
-
 	fn visit_if_statement(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
 	) {
 		if self.Found.is_none() && Is_File_Scheme_Test(&It.test) {
 			self.Found = Some(It.span.start as usize);
@@ -129,8 +122,7 @@ impl<'a> Visit<'a> for Finder {
 	}
 }
 
-fn Is_File_Scheme_Test(Expr:&Expression) -> bool {
-
+fn Is_File_Scheme_Test(Expr: &Expression) -> bool {
 	let Expression::LogicalExpression(Logical) = Expr else {
 		return false;
 	};
@@ -148,12 +140,10 @@ fn Is_File_Scheme_Test(Expr:&Expression) -> bool {
 	}
 
 	Member_Is(&Binary.left, "uri", "scheme")
-
 		&& Member_Is(&Binary.right, "Schemas", "file")
 }
 
-fn Member_Is(Expr:&Expression, Object:&str, Property:&str) -> bool {
-
+fn Member_Is(Expr: &Expression, Object: &str, Property: &str) -> bool {
 	let Expression::StaticMemberExpression(Member) = Expr else {
 		return false;
 	};

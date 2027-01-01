@@ -67,16 +67,15 @@ pub mod Agent_Host_Crypto;
 ///
 /// Returns an error when a file cannot be written, the message array or a
 /// metadata document cannot be serialised, or `Stylesheet::Fn` fails.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
-
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> anyhow::Result<()> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
 	let Modules = NLS::Extract::Read::Modules::Fn(Path::new(&Out));
 
-	let Messages:Vec<String> =
+	let Messages: Vec<String> =
 		Modules.iter().flat_map(|Each| Each.Messages.iter().cloned()).collect();
 
-	let Keys_Count:usize = Modules.iter().map(|Each| Each.Keys.len()).sum();
+	let Keys_Count: usize = Modules.iter().map(|Each| Each.Keys.len()).sum();
 
 	let JSON = serde_json::to_string(&Messages)?;
 
@@ -117,11 +116,8 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
 		 nls.keys.json	{} message(s), {} module(s), {} key(s), {} \
 		 stylesheet(s) bundled",
 		Messages.len(),
-
 		Modules.len(),
-
 		Keys_Count,
-
 		Stylesheet::Fn(Paths)?
 	);
 

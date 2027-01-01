@@ -2,11 +2,10 @@
 
 /// Reads one parameter type annotation as compact text.
 pub(crate) fn Fn(
-	Annotation:Option<&TSTypeAnnotation<'_>>,
+	Annotation: Option<&TSTypeAnnotation<'_>>,
 
-	Text:&str,
+	Text: &str,
 ) -> String {
-
 	Annotation
 		.map(|Each| {
 			crate::Schema::Collect::Slice::Fn(Text, Each.type_annotation.span())

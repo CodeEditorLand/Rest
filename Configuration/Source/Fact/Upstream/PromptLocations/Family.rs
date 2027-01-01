@@ -12,4 +12,4 @@
 //! - A single constant; array rows use the declaring array's name instead.
 
 /// The family name of a top-level folder constant row.
-pub const Const:&str = "Folder";
+pub const Const: &str = "Folder";

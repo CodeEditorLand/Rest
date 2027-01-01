@@ -13,10 +13,9 @@
 //! - `Module` and `Side` are left empty; `SourceSHA256` is `None`.
 
 impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
-
 	/// Record one command row with an explicit derivation at the 1-based line
 	/// of `Start`.
-	pub(super) fn Push_With(&mut self, ID:&str, Start:u32, Derivation:&str) {
+	pub(super) fn Push_With(&mut self, ID: &str, Start: u32, Derivation: &str) {
 		// An empty id is not a command: upstream uses
 		// `registerKeybindingRule({ id: '' })` for keybinding-only rules. A row
 		// with an empty id is refused by `Store::Contract::Command::Validate`,
@@ -28,22 +27,21 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 		let At = (Start as usize).min(self.Text.len());
 
 		let Line = self.Text[..At].bytes().filter(|Each| *Each == b'\n').count()
-
 			as u32
 			+ 1;
 
 		self.Out.push(Store::Contract::Command::Type {
-			Derivation:String::from(Derivation),
+			Derivation: String::from(Derivation),
 
-			ID:ID.to_string(),
+			ID: ID.to_string(),
 
-			Line:Some(Line),
+			Line: Some(Line),
 
-			Module:String::new(),
+			Module: String::new(),
 
-			Side:String::new(),
+			Side: String::new(),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 		});
 	}
 }

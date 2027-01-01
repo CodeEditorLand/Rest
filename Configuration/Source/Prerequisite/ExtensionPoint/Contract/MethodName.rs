@@ -10,4 +10,4 @@
 //! - It is the exact upstream method name.
 
 /// The method that registers one.
-pub(crate) const Const:&str = "registerExtensionPoint";
+pub(crate) const Const: &str = "registerExtensionPoint";

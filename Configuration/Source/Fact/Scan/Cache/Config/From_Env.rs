@@ -21,16 +21,13 @@
 
 /// Resolve the cache configuration from the environment.
 pub fn Fn() -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
-
 	let Fallback = Hosted::Cache::Layout::Directory(
 		&crate::Fact::Manifest::Land_Root(),
-
 		Hosted::Cache::Layout::Kind::Fact,
 	);
 
 	Hosted::FactScan::Configuration::Resolve::Fn(
 		&Fallback,
-
 		&super::super::Version::Fn(),
 	)
 }

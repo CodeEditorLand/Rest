@@ -3,14 +3,13 @@
 /// The selector lists extracted from the tree's CSS.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct DragSelectors {
-
 	/// Selectors whose rule declares `-webkit-app-region: drag` or
 	/// `app-region: drag`.
-	pub Drag:Vec<String>,
+	pub Drag: Vec<String>,
 
 	/// Selectors whose rule declares `-webkit-app-region: no-drag` or
 	/// `app-region: no-drag`.
-	pub NoDrag:Vec<String>,
+	pub NoDrag: Vec<String>,
 }
 
 use std::path::{Path, PathBuf};

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(), Failure::RunFailure>`:
-//!   walks the roots (`Walk`), compiles every file (`Driver`), prints the
-//!   summary (`Summary`) and returns the verdict.
+//! - `Attempt(<Options>, <Parallel>, <Report>) -> Result<(),
+//!   Failure::RunFailure>`: walks the roots (`Walk`), compiles every file
+//!   (`Driver`), prints the summary (`Summary`) and returns the verdict.
 //! - `With_Clock(<Options>, <Parallel>, <Clock>, <Report>)`: the same run over
 //!   an injected `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
 //! - Refuses a build with no root: returns `Failure::RunFailure::Pipeline`
@@ -31,27 +31,24 @@
 ///
 /// # Errors
 ///
-/// Returns `Failure::RunFailure::Pipeline` when no compilation root was selected, and
-/// `Failure::RunFailure::Diagnostic` with every failed file when any file failed.
+/// Returns `Failure::RunFailure::Pipeline` when no compilation root was
+/// selected, and `Failure::RunFailure::Diagnostic` with every failed file when
+/// any file failed.
 ///
 /// # Panics
 ///
 /// Panics when the compiler's metric mutex is poisoned.
-pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
-	Options:Configuration::Request::Compile::RequestCompileRow,
+pub async fn Fn<Report: FnMut(Diagnostic::RunDiagnostic) + Send>(
+	Options: Configuration::Request::Compile::RequestCompileRow,
 
-	Parallel:bool,
+	Parallel: bool,
 
-	Report:Report,
+	Report: Report,
 ) -> Result<(), Failure::RunFailure> {
-
 	With_Clock(
 		Options,
-
 		Parallel,
-
 		Arc::new(Hosted::Time::System_Clock::New()),
-
 		Report,
 	)
 	.await
@@ -61,22 +58,22 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 ///
 /// # Errors
 ///
-/// Returns `Failure::RunFailure::Pipeline` when no compilation root was selected, and
-/// `Failure::RunFailure::Diagnostic` with every failed file when any file failed.
+/// Returns `Failure::RunFailure::Pipeline` when no compilation root was
+/// selected, and `Failure::RunFailure::Diagnostic` with every failed file when
+/// any file failed.
 ///
 /// # Panics
 ///
 /// Panics when the compiler's metric mutex is poisoned.
-pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
-	Options:Configuration::Request::Compile::RequestCompileRow,
+pub async fn With_Clock<Report: FnMut(Diagnostic::RunDiagnostic) + Send>(
+	Options: Configuration::Request::Compile::RequestCompileRow,
 
-	Parallel:bool,
+	Parallel: bool,
 
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 
-	mut Report:Report,
+	mut Report: Report,
 ) -> Result<(), Failure::RunFailure> {
-
 	let _ = tracing_subscriber::fmt::try_init();
 
 	#[cfg(feature = "Console")]
@@ -88,7 +85,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 	// as the difference rather than guessed at.
 	let Started = Clock.Uptime();
 
-	let Roots:Vec<String> = Options.Entry.iter().flatten().cloned().collect();
+	let Roots: Vec<String> = Options.Entry.iter().flatten().cloned().collect();
 
 	if Roots.is_empty() {
 		return Err(Failure::RunFailure::Pipeline(anyhow::anyhow!(
@@ -98,7 +95,6 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	let Compiler = Arc::new(Compiler::RestCompiler::With_Clock(
 		Options.Config.clone(),
-
 		Arc::clone(&Clock),
 	));
 
@@ -131,9 +127,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 		true => {
 			Hosted::Execution::Worker::Resolve(
 				Hosted::Execution::Worker::Workload::Compiler,
-
 				Hosted::Execution::Worker::Resources::Read(),
-
 				None,
 			)
 		},
@@ -149,37 +143,37 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 	let Finished = Clock.Uptime();
 
 	Summary::Fn::Fn(&Summary::RunSummaryRow {
-		Compiled:Finished.saturating_sub(CompileStarted),
+		Compiled: Finished.saturating_sub(CompileStarted),
 
 		Count,
 
-		Failed:Failed.len(),
+		Failed: Failed.len(),
 
 		Parallel,
 
 		#[cfg(feature = "Console")]
 		FileCount,
 
-		Wall:Finished.saturating_sub(Started),
+		Wall: Finished.saturating_sub(Started),
 
 		#[cfg(feature = "Console")]
 		Telemetry_Start,
 
-		Totals:{
-			let Eliminated:Metric::CompilerMetric = {
+		Totals: {
+			let Eliminated: Metric::CompilerMetric = {
 				let Outlook = Compiler
 					.Metric
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 				Metric::CompilerMetric {
-					Count:Outlook.Count,
+					Count: Outlook.Count,
 
-					Elapsed:Outlook.Elapsed,
+					Elapsed: Outlook.Elapsed,
 
-					Error:Outlook.Error,
+					Error: Outlook.Error,
 
-					Waiting:Outlook.Waiting,
+					Waiting: Outlook.Waiting,
 				}
 			};
 
@@ -204,5 +198,4 @@ use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
-
 use super::{Diagnostic, Driver, Failure, Summary, Walk};

@@ -2,9 +2,8 @@
 
 /// The call inside `await <call>`.
 pub(crate) fn Fn<'a, 'b>(
-	Init:&'b Expression<'a>,
+	Init: &'b Expression<'a>,
 ) -> Option<&'b CallExpression<'a>> {
-
 	match Init {
 		Expression::AwaitExpression(Await) => {
 			match &Await.argument {

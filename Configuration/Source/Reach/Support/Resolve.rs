@@ -2,11 +2,10 @@
 
 /// Resolve a relative specifier against the importing file.
 pub(in crate::Reach) fn Fn(
-	From:&std::path::Path,
+	From: &std::path::Path,
 
-	Specifier:&str,
+	Specifier: &str,
 ) -> Option<PathBuf> {
-
 	if !Specifier.starts_with('.') {
 		return None;
 	}

@@ -1,15 +1,14 @@
 //! # Rewrite::Shapes::Program::Configure::Configuration_Steps
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
-pub(crate) const Const:[Step; 1] = [Step {
+pub(crate) const Const: [Step; 1] = [Step {
+	Find: Find::Method("getValue"),
 
-	Find:Find::Method("getValue"),
+	Place: Place::Before,
 
-	Place:Place::Before,
+	Path: "Configuration/Overlay",
 
-	Path:"Configuration/Overlay",
-
-	Program:Configuration_Overlay,
+	Program: Configuration_Overlay,
 }];
 
 use Syntactic::{

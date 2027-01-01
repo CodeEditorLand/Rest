@@ -41,7 +41,6 @@ pub fn Fn(
 
 	Kind: &Kind::WorkerKindEnum,
 ) -> anyhow::Result<()> {
-
 	let Text = Read!(Source);
 
 	// The source path becomes the bootstrap's import specifier, which is

@@ -5,8 +5,7 @@ pub mod ImplVisit;
 
 /// Collect every distinct `#private` name in declaration order.
 pub(super) struct MangleCollectorRow<'a> {
+	pub(super) Names: Vec<String>,
 
-	pub(super) Names:Vec<String>,
-
-	pub(super) _Mark:std::marker::PhantomData<&'a ()>,
+	pub(super) _Mark: std::marker::PhantomData<&'a ()>,
 }

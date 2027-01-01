@@ -1,33 +1,30 @@
 /// Realise one module with no sibling map.
-pub fn Fn(Module:&str, Text:&str) -> Realize::Outcome::RealizeOutcomeEnum {
-
+pub fn Fn(Module: &str, Text: &str) -> Realize::Outcome::RealizeOutcomeEnum {
 	Realize::Fn::Fn(
 		Module,
-
 		Text,
-
 		&Realize::Context::RealizeContextRow {
-			Bundled:false,
+			Bundled: false,
 
-			Configure:&LibraryRest::Configure::Witness::Fn(),
+			Configure: &LibraryRest::Configure::Witness::Fn(),
 
-			Contracts:&Contracts(),
+			Contracts: &Contracts(),
 
-			Defines:&[],
+			Defines: &[],
 
-			Disable:&LibraryRest::Disable::Witness::Fn(),
+			Disable: &LibraryRest::Disable::Witness::Fn(),
 
-			Drag:None,
+			Drag: None,
 
-			MapExists:false,
+			MapExists: false,
 
-			Sequential:&LibraryRest::Sequential::Witness::Fn(),
+			Sequential: &LibraryRest::Sequential::Witness::Fn(),
 
-			Services:&[],
+			Services: &[],
 
-			Skip:false,
+			Skip: false,
 
-			SkipUI:false,
+			SkipUI: false,
 		},
 	)
 }

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `CommandsCollectorRow`: the full source text, the commands collected so far, the
-//!   file-local string constant table, the cross-file constant/enum table and
-//!   the action-class nesting depth.
+//! - `CommandsCollectorRow`: the full source text, the commands collected so
+//!   far, the file-local string constant table, the cross-file constant/enum
+//!   table and the action-class nesting depth.
 //!
 //! ## Limits
 //!
@@ -28,14 +28,13 @@ pub mod Resolve_ID;
 
 /// Collects command registrations from the registration and action shapes.
 pub(super) struct CommandsCollectorRow<'a, 'e> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Out: Vec<Store::Contract::Command::Type>,
 
-	pub(super) Out:Vec<Store::Contract::Command::Type>,
+	pub(super) Consts: bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(super) Consts:bbtree::unsync::BBTreeMap<String, String>,
+	pub(super) Enums: &'e bbtree::unsync::BBTreeMap<String, String>,
 
-	pub(super) Enums:&'e bbtree::unsync::BBTreeMap<String, String>,
-
-	pub(super) Action_Depth:usize,
+	pub(super) Action_Depth: usize,
 }

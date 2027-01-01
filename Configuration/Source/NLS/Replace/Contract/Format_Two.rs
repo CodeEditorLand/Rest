@@ -12,4 +12,4 @@
 
 /// The self-contained formatter for one `localize2` call with a non-literal
 /// trailing argument, embedded from `Format_Two.js`.
-pub(crate) const Const:&str = include_str!("Format_Two.js");
+pub(crate) const Const: &str = include_str!("Format_Two.js");

@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Configure::Configuration_Overlay
 
-pub(crate) const Const:&str = Program!("Configuration/Overlay");
+pub(crate) const Const: &str = Program!("Configuration/Overlay");
 
 use Syntactic::{
 	Text::Patch,

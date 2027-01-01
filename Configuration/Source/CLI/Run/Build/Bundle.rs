@@ -6,8 +6,8 @@
 //!   target, minify, source maps, externals, defines and define file, aliases,
 //!   banner and keep-names.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
-//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown format or
-//!   platform, a malformed define, or a Rolldown failure (mechanism:
+//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown
+//!   format or platform, a malformed define, or a Rolldown failure (mechanism:
 //!   `anyhow::Result`).
 //!
 //! ## Limits
@@ -19,43 +19,42 @@ pub mod Fn;
 
 /// One `Rest Bundle` request.
 pub struct BuildBundle {
-
 	/// Entry module to bundle.
-	pub Entry:String,
+	pub Entry: String,
 
 	/// Output file.
-	pub Out:String,
+	pub Out: String,
 
 	/// Output format (`esm`, `cjs`, `iife`, `umd`).
-	pub Format:String,
+	pub Format: String,
 
 	/// Target platform (`node`, `browser`, `neutral`).
-	pub Platform:String,
+	pub Platform: String,
 
 	/// Target environment for the transform (for example `esnext`, `es2015`).
-	pub Target:String,
+	pub Target: String,
 
 	/// Minify the output.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Emit a source map.
-	pub SourceMaps:bool,
+	pub SourceMaps: bool,
 
 	/// Modules never bundled.
-	pub External:Vec<String>,
+	pub External: Vec<String>,
 
 	/// `KEY=VALUE` compile-time defines.
-	pub Define:Vec<String>,
+	pub Define: Vec<String>,
 
 	/// File of `KEY=VALUE` defines, one per line.
-	pub DefineFile:Option<String>,
+	pub DefineFile: Option<String>,
 
 	/// `specifier=replacement` aliases.
-	pub Alias:Vec<String>,
+	pub Alias: Vec<String>,
 
 	/// Banner text prepended to the bundle.
-	pub Banner:Option<String>,
+	pub Banner: Option<String>,
 
 	/// Keep function names when minifying.
-	pub KeepNames:bool,
+	pub KeepNames: bool,
 }

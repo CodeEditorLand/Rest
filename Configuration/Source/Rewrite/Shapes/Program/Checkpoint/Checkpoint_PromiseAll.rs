@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_PromiseAll
 
-pub(crate) const Const:&str = Program!("Checkpoint/PromiseAll");
+pub(crate) const Const: &str = Program!("Checkpoint/PromiseAll");
 
 use Syntactic::{
 	Text::Patch,

@@ -14,7 +14,6 @@
 
 /// The manifest kind of one compiled-tree-relative path when it is a runtime
 /// asset to copy, or `None`.
-pub fn Fn(Relative:&str) -> Option<&'static str> {
-
+pub fn Fn(Relative: &str) -> Option<&'static str> {
 	Common::Bundle::ResourceTable::Classify::Runtime_Kind(Relative)
 }

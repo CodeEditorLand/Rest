@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<domain>, <Matches block>, <arms>, <wires>) -> Vec<Row::ContractRowRow>`:
-//!   takes the literal predicate forms of `Matches`, appends every current
-//!   `CreateEffect` literal arm not already an `Exact` claim once, uses the
-//!   `Gate` wildcard row when the domain claims nothing, and resolves each
-//!   `Exact` claim against the channel wire set.
+//! - `Fn(<domain>, <Matches block>, <arms>, <wires>) ->
+//!   Vec<Row::ContractRowRow>`: takes the literal predicate forms of `Matches`,
+//!   appends every current `CreateEffect` literal arm not already an `Exact`
+//!   claim once, uses the `Gate` wildcard row when the domain claims nothing,
+//!   and resolves each `Exact` claim against the channel wire set.
 //! - `MUST` keep the claim order: predicate forms first, then current arms in
 //!   constructor order; no claim is duplicated.
 //! - A delegated predicate has no literal forms, so its claims come only from
@@ -19,22 +19,20 @@
 
 /// Build one policy domain's current claim rows.
 pub fn Fn(
-	Domain:&str,
+	Domain: &str,
 
-	Matches:&syn::Block,
+	Matches: &syn::Block,
 
-	Arms:&[String],
+	Arms: &[String],
 
-	Wires:&BBTreeSet<String>,
+	Wires: &BBTreeSet<String>,
 ) -> Vec<Row::ContractRowRow> {
-
 	let mut Claims = Forms::Fn(&Matches.stmts);
 
 	for Arm in Arms {
 		if !Claims
 			.iter()
 			.any(|(Method, Kind)| *Kind == "Exact" && Method == Arm)
-
 		{
 			Claims.push((Arm.clone(), "Exact"));
 		}
@@ -47,15 +45,15 @@ pub fn Fn(
 	Claims
 		.into_iter()
 		.map(|(Method, Kind)| {
-			let Known = Kind == "Exact"
-				&& Resolves::Fn(Wires, &Normalise::Fn(&Method));
+			let Known =
+				Kind == "Exact" && Resolves::Fn(Wires, &Normalise::Fn(&Method));
 
 			Row::ContractRowRow {
-				Domain:Domain.to_string(),
+				Domain: Domain.to_string(),
 
 				Method,
 
-				Kind:String::from(Kind),
+				Kind: String::from(Kind),
 
 				Known,
 			}
@@ -65,6 +63,7 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use super::super::EffectClaims::Contract::{Normalise, Resolves, Row};
-
-use super::Source::Forms;
+use super::{
+	super::EffectClaims::Contract::{Normalise, Resolves, Row},
+	Source::Forms,
+};

@@ -3,22 +3,19 @@
 /// Builds one OXC method signature from the structured name, parameters and
 /// return type.
 pub(crate) fn Fn<'a>(
-	Name:&str,
+	Name: &str,
 
-	Params:&[Method_Param],
+	Params: &[Method_Param],
 
-	Return:&str,
+	Return: &str,
 
-	Allocator:&'a Allocator,
+	Allocator: &'a Allocator,
 ) -> Result<TSSignature<'a>, String> {
-
 	let Builder = AstBuilder::new(Allocator);
 
 	let Key = PropertyKey::new_static_identifier(
 		SPAN,
-
 		Allocator.alloc_str(Name),
-
 		&Builder,
 	);
 
@@ -30,9 +27,7 @@ pub(crate) fn Fn<'a>(
 		false => {
 			Some(TSTypeAnnotation::boxed(
 				SPAN,
-
 				Parse_Type(Return, Allocator)?,
-
 				&Builder,
 			))
 		},
@@ -40,21 +35,13 @@ pub(crate) fn Fn<'a>(
 
 	Ok(TSSignature::new_ts_method_signature(
 		SPAN,
-
 		Key,
-
 		false,
-
 		TSMethodSignatureKind::Method,
-
 		None,
-
 		None,
-
 		Parameters,
-
 		Return_Type,
-
 		&Builder,
 	))
 }
@@ -62,7 +49,6 @@ pub(crate) fn Fn<'a>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -103,7 +89,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Marker::Drag_Marker
 
 /// The `Drag` marker; its presence means the program already ran.
-pub const Const:&str = Store::Foundation::Vocabulary::Marker::Titlebar_Drag;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Titlebar_Drag;
 
 use Syntactic::{
 	Text::Patch,

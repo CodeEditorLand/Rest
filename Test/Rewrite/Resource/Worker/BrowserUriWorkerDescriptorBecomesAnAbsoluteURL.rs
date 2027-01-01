@@ -2,7 +2,6 @@
 /// under `/Static/Application/`.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Worker::Fn(
 		concat!(
 		"const Descriptor = new WebWorkerDescriptor({\n",
@@ -30,7 +29,6 @@ pub fn Fn() {
 
 	assert!(Text.contains(concat!(
 		"new URL(\"/Static/Application/vs/workbench/api/worker/",
-
 		"extensionHostWorkerMain.js\", location.origin)"
 	)));
 

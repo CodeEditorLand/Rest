@@ -29,21 +29,20 @@ pub mod ImplDefault;
 /// The worker options.
 #[derive(Debug, Clone)]
 pub struct StageWorker {
-
 	/// Enable worker compilation.
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// The directory worker bundles are written to.
-	pub OutputDir:String,
+	pub OutputDir: String,
 
 	/// Inline the worker's dependencies.
-	pub InlineDependencies:bool,
+	pub InlineDependencies: bool,
 
 	/// The kind of worker generated.
-	pub Kind:Kind::WorkerKindEnum,
+	pub Kind: Kind::WorkerKindEnum,
 
 	/// Scripts prepended to the worker bootstrap.
-	pub BootstrapScripts:Vec<String>,
+	pub BootstrapScripts: Vec<String>,
 }
 
 use crate::Worker::Kind;

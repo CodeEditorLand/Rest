@@ -15,17 +15,19 @@
 
 /// Collect the `vscode.<namespace>.<member>` reads from one parsed program.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Collector = Collector {
-		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
+		Lines:
+			crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+				Text,
+			),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Relative,
 

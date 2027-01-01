@@ -17,8 +17,8 @@
 //! - `Shape_Methods(<Shape>, <Interface>, <Text>) -> BBTreeMap<String,
 //!   Host_Method>`: builds one shape's method map with exact names, flags and
 //!   rich parameter/type facts.
-//! - `Shape_Heritage(<Interface>, <Text>) -> Vec<String>`: records one
-//!   `*Shape` interface's `extends` heritage names in source order.
+//! - `Shape_Heritage(<Interface>, <Text>) -> Vec<String>`: records one `*Shape`
+//!   interface's `extends` heritage names in source order.
 //! - `Collect_Shapes(<Program>, <Text>) -> BBTreeMap<String, Shape>`: collects
 //!   every `*Shape` interface without requiring `MainContext`, so inventory and
 //!   protocol parsing share one shape-signature collector.
@@ -64,28 +64,26 @@ pub mod Names;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchemaProtocolRow {
-
 	/// Canonical channel identifier -> channel info.
 	#[serde(default)]
-	pub Channels:BBTreeMap<String, Channel>,
+	pub Channels: BBTreeMap<String, Channel>,
 
 	/// Context key / alias -> canonical channel identifier.
 	#[serde(default)]
-	pub Aliases:BBTreeMap<String, String>,
+	pub Aliases: BBTreeMap<String, String>,
 
 	/// Every top-level `*Shape` interface (including `ExtHost*` and `Shape2`)
 	/// -> shape name and method signatures.
 	#[serde(default)]
-	pub Shapes:BBTreeMap<String, Shape_Struct>,
+	pub Shapes: BBTreeMap<String, Shape_Struct>,
 
 	/// `MainContext` proxy shapes in declaration order; runtime numeric
 	/// channel ids are 1-based indexes into this list.
 	#[serde(default)]
-	pub Proxy_Order:Vec<String>,
+	pub Proxy_Order: Vec<String>,
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -117,7 +115,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{

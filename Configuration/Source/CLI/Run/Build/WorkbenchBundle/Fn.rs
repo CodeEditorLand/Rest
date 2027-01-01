@@ -20,8 +20,7 @@
 ///
 /// Returns an error when the request is missing, unreadable or invalid, when
 /// no output directory is supplied, or when the bundle cannot be published.
-pub fn Fn(Options:&BuildWorkbenchBundle) -> anyhow::Result<()> {
-
+pub fn Fn(Options: &BuildWorkbenchBundle) -> anyhow::Result<()> {
 	let Request_Path = Options
 		.Request
 		.clone()
@@ -36,11 +35,12 @@ pub fn Fn(Options:&BuildWorkbenchBundle) -> anyhow::Result<()> {
 			)
 		})?;
 
-	let Raw = Hosted::Scan::File::Text(std::path::Path::new(&Request_Path)).map_err(|Each| {
-		anyhow::anyhow!("request read {Request_Path}: {Each}")
-	})?;
+	let Raw = Hosted::Scan::File::Text(std::path::Path::new(&Request_Path))
+		.map_err(|Each| {
+			anyhow::anyhow!("request read {Request_Path}: {Each}")
+		})?;
 
-	let Request:crate::Bundle::Manifest::Model::Request::ModelRequestRow =
+	let Request: crate::Bundle::Manifest::Model::Request::ModelRequestRow =
 		serde_json::from_str(&Raw).map_err(|Each| {
 			anyhow::anyhow!("request parse {Request_Path}: {Each}")
 		})?;
@@ -64,11 +64,8 @@ pub fn Fn(Options:&BuildWorkbenchBundle) -> anyhow::Result<()> {
 
 	println!(
 		"workbench-bundle\tmanifest={}\tfiles={}\tentry={}",
-
 		Path::new(&Out).join("manifest.json").display(),
-
 		Manifest.Files.len(),
-
 		Manifest.Entry
 	);
 

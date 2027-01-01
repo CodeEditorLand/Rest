@@ -2,7 +2,6 @@
 /// fields.
 #[test]
 pub fn Fn() {
-
 	let Valid = Cursor {
 		Blob: "b".repeat(64),
 
@@ -15,15 +14,11 @@ pub fn Fn() {
 
 	assert_eq!(
 		serde_json::to_string(&Valid).expect("the cursor serializes"),
-
 		format!(
 			r#"{{"Blob":"{}","Date":"2026-01-01T00:00:00+00:00","Rev":"{}"}}"#,
-
 			"b".repeat(64),
-
 			"a".repeat(40),
 		),
-
 		"the cursor keeps its Blob/Date/Rev field order"
 	);
 
@@ -33,7 +28,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Decoded,
-
 		Cursor { Blob: "b".into(), Date: "d".into(), Rev: "r".into() }
 	);
 
@@ -42,13 +36,11 @@ pub fn Fn() {
 			r#"{"Blob":"b","Date":"d","Rev":"r","Extra":1}"#,
 		)
 		.is_err(),
-
 		"an unknown field is refused"
 	);
 
 	assert!(
 		serde_json::from_str::<Cursor>(r#"{"Blob":"b","Rev":"r"}"#).is_err(),
-
 		"a missing Date field is refused"
 	);
 

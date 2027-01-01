@@ -16,18 +16,16 @@
 
 /// Resolve one path expression through the constant table.
 pub fn Fn(
-	Expression:&Expression<'_>,
+	Expression: &Expression<'_>,
 
-	Constants:&BBTreeMap<String, String>,
+	Constants: &BBTreeMap<String, String>,
 ) -> Option<String> {
-
 	match Expression {
 		Expression::Identifier(Ident) => {
 			Constants.get(Ident.name.as_str()).cloned()
 		},
 
 		Expression::BinaryExpression(Bin)
-
 			if matches!(Bin.operator, BinaryOperator::Addition) =>
 		{
 			let Left = Fn(&Bin.left, Constants)?;
@@ -46,5 +44,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::Ast::ast::{BinaryOperator, Expression};

@@ -5,11 +5,9 @@
 /// Sky static routes), the Electron desktop entry and the Sessions desktop
 /// entry. The `sessions` bundle variant boots `sessions.js` directly, so it
 /// must receive the same shell payloads as the other two entries.
-pub(crate) const Const:&[&str] = &[
+pub(crate) const Const: &[&str] = &[
 	Common::Bundle::Workbench::Entries::Browser::Const,
-
 	Common::Bundle::Workbench::Entries::Electron::Const,
-
 	Common::Bundle::Workbench::Entries::Sessions::Const,
 ];
 

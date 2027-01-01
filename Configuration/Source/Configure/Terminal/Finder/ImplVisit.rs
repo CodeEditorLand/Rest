@@ -11,8 +11,7 @@
 //!   recognised.
 
 impl<'a> Visit<'a> for Finder<'_> {
-
-	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
 		if !self.Inside {
 			let Matches = match &It.key {
 				PropertyKey::StaticStringLiteral(Each) => {

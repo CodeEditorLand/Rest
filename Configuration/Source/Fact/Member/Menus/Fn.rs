@@ -13,19 +13,21 @@
 
 /// Collect the menu items from one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Consts:&BBTreeMap<String, String>,
+	Consts: &BBTreeMap<String, String>,
 ) -> Vec<Store::Inventory::Menu::Type> {
-
 	let mut Collector = Collector {
 		Consts,
 
-		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
+		Lines:
+			crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+				Text,
+			),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Text,
 	};
@@ -36,7 +38,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::MenusCollectorRow as Collector;

@@ -12,13 +12,12 @@
 
 /// Run every declared kind over one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 ) -> Vec<super::super::Hit::MatchHit> {
-
 	From_With::Fn(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 

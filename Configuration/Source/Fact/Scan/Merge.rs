@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Parts>, <Kinds>) -> Outcome::ScanOutcomeRow`: folds per-file results into the
-//!   pass outcome in walk order, concatenates each family, sums coverage, keys
-//!   each family (`Operational::Reduce::By_Key::Fn`) and aggregates mined
-//!   motifs.
+//! - `Fn(<Parts>, <Kinds>) -> Outcome::ScanOutcomeRow`: folds per-file results
+//!   into the pass outcome in walk order, concatenates each family, sums
+//!   coverage, keys each family (`Operational::Reduce::By_Key::Fn`) and
+//!   aggregates mined motifs.
 //! - `MUST` sum per-kind hit counts, union each name's reference file set and
 //!   keep the first mined-motif location in walk order through
 //!   `Hosted::Remap::GroupByKey::Fn` with `CollisionPolicy::Reduce` and
@@ -35,48 +35,50 @@
 
 /// Fold the per-file results into the pass's outcome.
 pub fn Fn(
-	Parts:Vec<Partial::ScanPartial>,
+	Parts: Vec<Partial::ScanPartial>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 ) -> Outcome::ScanOutcomeRow {
+	let mut Services: Vec<Store::Contract::Service::Type> = Vec::new();
 
-	let mut Services:Vec<Store::Contract::Service::Type> = Vec::new();
+	let mut Channels: Vec<Store::Contract::Channel::Type> = Vec::new();
 
-	let mut Channels:Vec<Store::Contract::Channel::Type> = Vec::new();
+	let mut Schemas: Vec<Store::Contract::Schema::Type> = Vec::new();
 
-	let mut Schemas:Vec<Store::Contract::Schema::Type> = Vec::new();
+	let mut Proxies: Vec<Store::Contract::Proxy::Type> = Vec::new();
 
-	let mut Proxies:Vec<Store::Contract::Proxy::Type> = Vec::new();
+	let mut Conditions: Vec<Store::Contract::Condition::Type> = Vec::new();
 
-	let mut Conditions:Vec<Store::Contract::Condition::Type> = Vec::new();
+	let mut Commands: Vec<Store::Contract::Command::Type> = Vec::new();
 
-	let mut Commands:Vec<Store::Contract::Command::Type> = Vec::new();
+	let mut Keybindings: Vec<Store::Inventory::Keybinding::Type> = Vec::new();
 
-	let mut Keybindings:Vec<Store::Inventory::Keybinding::Type> = Vec::new();
-
-	let mut ExtensionPoints:Vec<Store::Interface::ExtensionPoint::Type> =
+	let mut ExtensionPoints: Vec<Store::Interface::ExtensionPoint::Type> =
 		Vec::new();
 
-	let mut Menus:Vec<Store::Inventory::Menu::Type> = Vec::new();
+	let mut Menus: Vec<Store::Inventory::Menu::Type> = Vec::new();
 
-	let mut StateFamilies:Vec<Store::Lifecycle::StateFamily::Type> = Vec::new();
-
-	let mut Events:Vec<Store::Lifecycle::Event::Type> = Vec::new();
-
-	let mut Surfaces:Vec<Store::Inventory::Surface::Type> = Vec::new();
-
-	let mut PromptLocations:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> =
+	let mut StateFamilies: Vec<Store::Lifecycle::StateFamily::Type> =
 		Vec::new();
 
-	let mut Constants:Vec<crate::Fact::Upstream::Constants::Row::ConstantsRowRow> =
+	let mut Events: Vec<Store::Lifecycle::Event::Type> = Vec::new();
+
+	let mut Surfaces: Vec<Store::Inventory::Surface::Type> = Vec::new();
+
+	let mut PromptLocations: Vec<
+		Common::Agent::Directory::Type::Row::TypeRowRow,
+	> = Vec::new();
+
+	let mut Constants: Vec<
+		crate::Fact::Upstream::Constants::Row::ConstantsRowRow,
+	> = Vec::new();
+
+	let mut Reference_Entries: Vec<(String, BBTreeSet<String>)> = Vec::new();
+
+	let mut Mined_Entries: Vec<(String, (u64, BBTreeSet<String>, String))> =
 		Vec::new();
 
-	let mut Reference_Entries:Vec<(String, BBTreeSet<String>)> = Vec::new();
-
-	let mut Mined_Entries:Vec<(String, (u64, BBTreeSet<String>, String))> =
-		Vec::new();
-
-	let mut Matched_Entries:Vec<(String, usize)> = Vec::new();
+	let mut Matched_Entries: Vec<(String, usize)> = Vec::new();
 
 	let mut Scanned = 0usize;
 
@@ -122,7 +124,6 @@ pub fn Fn(
 
 			Mined_Entries.push((
 				Hit.Motif,
-
 				(1u64, Modules, format!("{}:{}", Each.Module, Hit.Line)),
 			));
 		}
@@ -149,7 +150,6 @@ pub fn Fn(
 	for One in &mut Services {
 		One.Dependents = Operational::Reduce::Referrers::Fn(
 			References.get(One.Symbol.as_str()).into_iter().flatten(),
-
 			&One.Module,
 		);
 	}
@@ -188,7 +188,7 @@ pub fn Fn(
 
 	let Surfaces = Operational::Reduce::By_Key::Fn(Surfaces, |A| A.ID.clone());
 
-	let mut Mined:Vec<Store::Knowledge::Mined::Type> = Mined_Counts
+	let mut Mined: Vec<Store::Knowledge::Mined::Type> = Mined_Counts
 		.into_iter()
 		.map(|(Motif, (Count, Modules, Sample))| {
 			let Claimed = Kinds.iter().any(|Each| {
@@ -200,7 +200,7 @@ pub fn Fn(
 
 				Count,
 
-				Modules:Modules.len() as u64,
+				Modules: Modules.len() as u64,
 
 				Motif,
 
@@ -215,7 +215,7 @@ pub fn Fn(
 		B.Count.cmp(&A.Count).then_with(|| A.Motif.cmp(&B.Motif))
 	});
 
-	let ReferenceMap:BBTreeMap<String, BBTreeSet<String>> = References
+	let ReferenceMap: BBTreeMap<String, BBTreeSet<String>> = References
 		.iter()
 		.map(|(Name, Files)| (Name.clone(), Files.iter().cloned().collect()))
 		.collect();
@@ -240,7 +240,7 @@ pub fn Fn(
 
 		Keybindings,
 
-		Matched:Matched.into_iter().collect(),
+		Matched: Matched.into_iter().collect(),
 
 		Menus,
 
@@ -262,7 +262,7 @@ pub fn Fn(
 
 		Surfaces,
 
-		Stats:Hosted::FactScan::Stats::FactScanStatsRow::default(),
+		Stats: Hosted::FactScan::Stats::FactScanStatsRow::default(),
 	}
 }
 
@@ -271,30 +271,26 @@ pub fn Fn(
 /// The source key is `(key, walk index)` and the destination is `key`, so
 /// `Hosted::Remap::SortGroup` orders each group by the original index and
 /// `FoldOrder::SourceOrder` folds it left in that order.
-fn FoldByKey<K, V, C>(Pairs:Vec<(K, V)>, Combine:C) -> BBTreeMap<K, V>
+fn FoldByKey<K, V, C>(Pairs: Vec<(K, V)>, Combine: C) -> BBTreeMap<K, V>
 where
 	K: Clone + Eq + Ord + std::hash::Hash + std::fmt::Debug + Send + Sync,
-
 	C: Combine<Value = V>, {
-
-	let Entries:Vec<Entry<(K, usize), V>> = Pairs
+	let Entries: Vec<Entry<(K, usize), V>> = Pairs
 		.into_iter()
 		.enumerate()
 		.map(|(Index, (Key, Value))| Entry::New((Key, Index), Value))
 		.collect();
 
 	let Plan = MapKey::<(K, usize), K, _>::New(
-		|(Key, _Index):&(K, usize)| -> Result<K, ProjectError> {
+		|(Key, _Index): &(K, usize)| -> Result<K, ProjectError> {
 			Ok((*Key).clone())
 		},
 	);
 
 	GroupByKey::Fn(
 		Entries,
-
 		&Plan,
-
-		CollisionPolicy::Reduce { Combine, Order:FoldOrder::SourceOrder },
+		CollisionPolicy::Reduce { Combine, Order: FoldOrder::SourceOrder },
 	)
 	.expect("the merge key projection is total")
 }
@@ -303,25 +299,23 @@ where
 struct SumCount;
 
 impl Combine for SumCount {
-
 	type Value = usize;
 
-	fn Combine(&self, Left:usize, Right:usize) -> usize { Left + Right }
+	fn Combine(&self, Left: usize, Right: usize) -> usize { Left + Right }
 }
 
 /// Unions reference file sets.
 struct UnionSet;
 
 impl Combine for UnionSet {
-
 	type Value = BBTreeSet<String>;
 
 	fn Combine(
 		&self,
 
-		mut Left:BBTreeSet<String>,
+		mut Left: BBTreeSet<String>,
 
-		Right:BBTreeSet<String>,
+		Right: BBTreeSet<String>,
 	) -> BBTreeSet<String> {
 		Left.extend(Right);
 
@@ -333,15 +327,14 @@ impl Combine for UnionSet {
 struct AccumulateMined;
 
 impl Combine for AccumulateMined {
-
 	type Value = (u64, BBTreeSet<String>, String);
 
 	fn Combine(
 		&self,
 
-		mut Left:(u64, BBTreeSet<String>, String),
+		mut Left: (u64, BBTreeSet<String>, String),
 
-		Right:(u64, BBTreeSet<String>, String),
+		Right: (u64, BBTreeSet<String>, String),
 	) -> (u64, BBTreeSet<String>, String) {
 		Left.0 += Right.0;
 
@@ -355,7 +348,6 @@ impl Combine for AccumulateMined {
 #[cfg(test)]
 mod Tests {
 	use crate::Fact::Analysis::Mine::Hit::MineHitRow as Hit;
-
 	use super::*;
 
 	#[test]
@@ -363,25 +355,21 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("b"), 2usize),
-
 				(String::from("a"), 1usize),
-
 				(String::from("b"), 3usize),
 			],
-
 			SumCount,
 		);
 
 		assert_eq!(
 			Reduced.into_iter().collect::<Vec<_>>(),
-
 			vec![(String::from("a"), 1), (String::from("b"), 5)]
 		);
 	}
 
 	#[test]
 	fn FoldByKey_Unions_Reference_Sets() {
-		let Entry = |Module:&str| {
+		let Entry = |Module: &str| {
 			let mut Modules = BBTreeSet::new();
 
 			Modules.insert(String::from(Module));
@@ -392,12 +380,9 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("ITerminalService"), Entry("vs/a.ts")),
-
 				(String::from("ITerminalService"), Entry("vs/b.ts")),
-
 				(String::from("ITerminalService"), Entry("vs/a.ts")),
 			],
-
 			UnionSet,
 		);
 
@@ -412,7 +397,7 @@ mod Tests {
 
 	#[test]
 	fn FoldByKey_Accumulates_Mined_And_Keeps_First_Location() {
-		let Entry = |Module:&str, Sample:&str| {
+		let Entry = |Module: &str, Sample: &str| {
 			let mut Modules = BBTreeSet::new();
 
 			Modules.insert(String::from(Module));
@@ -423,12 +408,9 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("motif"), Entry("vs/a.ts", "vs/a.ts:10")),
-
 				(String::from("motif"), Entry("vs/b.ts", "vs/b.ts:20")),
-
 				(String::from("motif"), Entry("vs/a.ts", "vs/a.ts:30")),
 			],
-
 			AccumulateMined,
 		);
 
@@ -459,15 +441,15 @@ mod Tests {
 		First.Matched.insert(String::from("fact.menu"), 1);
 
 		First.Mined.push(Hit {
-			Motif:String::from("registerCommand"),
+			Motif: String::from("registerCommand"),
 
-			Line:10,
+			Line: 10,
 		});
 
 		First.Mined.push(Hit {
-			Motif:String::from("registerChannel"),
+			Motif: String::from("registerChannel"),
 
-			Line:12,
+			Line: 12,
 		});
 
 		let mut Second = Partial::ScanPartial::default();
@@ -479,9 +461,9 @@ mod Tests {
 		Second.Matched.insert(String::from("fact.command"), 3);
 
 		Second.Mined.push(Hit {
-			Motif:String::from("registerCommand"),
+			Motif: String::from("registerCommand"),
 
-			Line:40,
+			Line: 40,
 		});
 
 		let Merged = super::Fn(vec![First, Second], &[]);
@@ -492,10 +474,8 @@ mod Tests {
 
 		assert_eq!(
 			Merged.Matched,
-
 			vec![
 				(String::from("fact.command"), 5),
-
 				(String::from("fact.menu"), 1)
 			]
 		);
@@ -517,7 +497,6 @@ mod Tests {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Hosted::Remap::{
 	CollisionPolicy::CollisionPolicy,
 	Combine::Combine,

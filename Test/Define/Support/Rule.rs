@@ -1,18 +1,17 @@
 /// A rule folding `isMacintosh` from `./platform.js` to `true`.
 pub fn Fn() -> Define::Rule::DefineRuleRow {
-
 	Define::Rule::DefineRuleRow {
-		Export:"isMacintosh".to_string(),
+		Export: "isMacintosh".to_string(),
 
-		Global:String::new(),
+		Global: String::new(),
 
-		Literal:"true".to_string(),
+		Literal: "true".to_string(),
 
-		Member:String::new(),
+		Member: String::new(),
 
-		Object:String::new(),
+		Object: String::new(),
 
-		Source:"./platform.js".to_string(),
+		Source: "./platform.js".to_string(),
 	}
 }
 

@@ -1,13 +1,10 @@
 //! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Bare
 
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
-pub fn Fn(Original:&str, Specifier:&str) -> String {
-
+pub fn Fn(Original: &str, Specifier: &str) -> String {
 	Render_Program(
 		&Live("Substitute/ReExportBare", Program!("Substitute/ReExportBare")),
-
 		"",
-
 		&[("__LAND_ORIGINAL__", Original), ("__LAND_SPECIFIER__", Specifier)],
 	)
 }

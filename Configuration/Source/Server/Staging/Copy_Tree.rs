@@ -8,8 +8,7 @@
 ///
 /// Returns an error when a walk entry cannot be read, or when a directory or
 /// file cannot be created or copied.
-pub fn Fn(From:&Path, To:&Path) -> anyhow::Result<()> {
-
+pub fn Fn(From: &Path, To: &Path) -> anyhow::Result<()> {
 	for Each in walkdir::WalkDir::new(From) {
 		let Entry = Each?;
 
@@ -26,15 +25,15 @@ pub fn Fn(From:&Path, To:&Path) -> anyhow::Result<()> {
 				None => {},
 			}
 
-			Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(|Why| {
-				anyhow::anyhow!(
-					"copy {} to {}: {Why}",
-
-					Entry.path().display(),
-
-					Target.display()
-				)
-			})?;
+			Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(
+				|Why| {
+					anyhow::anyhow!(
+						"copy {} to {}: {Why}",
+						Entry.path().display(),
+						Target.display()
+					)
+				},
+			)?;
 		}
 	}
 

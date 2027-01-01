@@ -10,4 +10,4 @@
 //! - Nothing at this level: one constant.
 
 /// The default directory a `Walk` run writes its compiled files under.
-pub const Const:&str = "Target/Walk";
+pub const Const: &str = "Target/Walk";

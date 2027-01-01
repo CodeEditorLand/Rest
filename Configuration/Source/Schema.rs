@@ -19,9 +19,9 @@
 //!   returns the model with an empty `API`.
 //! - `Parse::Fn_With_API(<LanguageFeatures>, <ExtHost>, <VSCodeDts>) ->
 //!   Result<Model, String>`: returns the model including `API`.
-//! - `Parse::API(<VSCodeDts>) -> Result<Vec<API::SchemaAPI>, String>`: returns the
-//!   exported namespace functions sorted by `(Namespace, Name)` with overloads
-//!   in source order.
+//! - `Parse::API(<VSCodeDts>) -> Result<Vec<API::SchemaAPI>, String>`: returns
+//!   the exported namespace functions sorted by `(Namespace, Name)` with
+//!   overloads in source order.
 //! - `Parse::Types(<VSCodeDts>) -> Result<Types, String>`: returns the
 //!   `vscode.d.ts` declaration inventory (interfaces, classes, enums, aliases,
 //!   events, namespaces, variables, functions).
@@ -73,5 +73,4 @@ pub mod Model;
 pub mod Sources;
 
 pub use Model::*;
-
 pub use Sources::*;

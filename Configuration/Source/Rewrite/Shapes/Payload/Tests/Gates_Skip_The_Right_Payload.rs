@@ -3,7 +3,6 @@
 /// `Disable` skips every payload; `DisableUIFixes` skips only the UI ones.
 #[test]
 fn Gates_Skip_The_Right_Payload() {
-
 	let Module = "vs/code/electron-browser/workbench/workbench.js";
 
 	assert_eq!(Apply(Module, "x", true, false), None);

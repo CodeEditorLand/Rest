@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ModelOriginEnum`: the file declares it directly (`Declared`), only the declaration
-//!   states it (`Inherited`), or the product selected it (`Override`).
+//! - `ModelOriginEnum`: the file declares it directly (`Declared`), only the
+//!   declaration states it (`Inherited`), or the product selected it
+//!   (`Override`).
 //!
 //! ## Limits
 //!
@@ -12,7 +13,6 @@
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ModelOriginEnum {
-
 	/// The file declares it directly.
 	Declared,
 

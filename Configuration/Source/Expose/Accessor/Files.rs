@@ -2,8 +2,7 @@
 
 /// Write the compiled `CELExposeAccessor` module into the workbench tree under
 /// `Root`, rewriting it when the compiled text changed.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -16,16 +15,16 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
-			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
+			Report { Written: vec![Path], Unchanged: 0, Refused: Vec::new() }
 		},
 
 		Ok(false) => {
-			Report { Written:Vec::new(), Unchanged:1, Refused:Vec::new() }
+			Report { Written: Vec::new(), Unchanged: 1, Refused: Vec::new() }
 		},
 
 		Err(Cause) => {
 			Report {
-				Refused:vec![format!("{}: {Cause}", Path.display())],
+				Refused: vec![format!("{}: {Cause}", Path.display())],
 				..Report::default()
 			}
 		},
@@ -34,4 +33,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 use std::path::Path;
 
-use super::{Path::Const as Accessor_Path, Report::AccessorReportRow as Report};
+use super::{
+	Path::Const as Accessor_Path,
+	Report::AccessorReportRow as Report,
+};

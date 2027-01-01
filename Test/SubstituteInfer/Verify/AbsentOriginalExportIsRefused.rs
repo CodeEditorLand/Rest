@@ -2,22 +2,18 @@
 /// `Original`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Substitute::Infer::Verify::Fn(
 			&Electron(),
-
 			&Surface("export class Renamed {}\n"),
-
 			&Surface("export class TauriMainProcessService {}\n")
 		),
-
 		vec![Substitute::Infer::Gap::InferGap {
-			Side:"Original",
+			Side: "Original",
 
-			Name:"ElectronIPCMainProcessService".to_string(),
+			Name: "ElectronIPCMainProcessService".to_string(),
 
-			Resolution:Substitute::Infer::Resolution::InferResolution::Absent,
+			Resolution: Substitute::Infer::Resolution::InferResolution::Absent,
 		}]
 	);
 }

@@ -4,19 +4,18 @@
 /// the text, so a drifted span is refused by `Patch::Fn::Fn` rather than
 /// applied.
 pub(in crate::Define) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Start:usize,
+	Start: usize,
 
-	End:usize,
+	End: usize,
 
-	Replacement:String,
+	Replacement: String,
 ) -> Patch::Edit::PatchEdit {
-
 	Patch::Edit::PatchEdit {
 		End,
 
-		Expected:Text[Start..End].to_string(),
+		Expected: Text[Start..End].to_string(),
 
 		Replacement,
 

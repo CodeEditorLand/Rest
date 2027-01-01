@@ -2,11 +2,10 @@
 
 /// Mark every node reachable from `Seeds` in `Edges`.
 pub(in crate::Reach::Explore) fn Fn(
-	Edges:&[Vec<usize>],
+	Edges: &[Vec<usize>],
 
-	Seeds:&[usize],
+	Seeds: &[usize],
 ) -> Vec<bool> {
-
 	let mut Seen = vec![false; Edges.len()];
 
 	let mut Queue = VecDeque::new();

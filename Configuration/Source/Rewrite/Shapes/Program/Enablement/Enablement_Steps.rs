@@ -3,71 +3,60 @@
 /// The programs and shapes for `platform/storage/common/storage.js`: the
 /// disabled-extensions bridge (`store`/`remove`) and the storage overlay reads
 /// (`get`/`getBoolean`/`getNumber`/`getObject`), one set over one module.
-pub(crate) const Const:[Step; 6] = [
+pub(crate) const Const: [Step; 6] = [
 	Step {
+		Find: Find::Method("store"),
 
-		Find:Find::Method("store"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/Store",
 
-		Path:"Enablement/Store",
-
-		Program:Enablement_Store,
+		Program: Enablement_Store,
 	},
-
 	Step {
+		Find: Find::Method("remove"),
 
-		Find:Find::Method("remove"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/Remove",
 
-		Path:"Enablement/Remove",
-
-		Program:Enablement_Remove,
+		Program: Enablement_Remove,
 	},
-
 	Step {
+		Find: Find::Method("get"),
 
-		Find:Find::Method("get"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/Get",
 
-		Path:"Enablement/Get",
-
-		Program:Enablement_Get,
+		Program: Enablement_Get,
 	},
-
 	Step {
+		Find: Find::Method("getBoolean"),
 
-		Find:Find::Method("getBoolean"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/GetBoolean",
 
-		Path:"Enablement/GetBoolean",
-
-		Program:Enablement_GetBoolean,
+		Program: Enablement_GetBoolean,
 	},
-
 	Step {
+		Find: Find::Method("getNumber"),
 
-		Find:Find::Method("getNumber"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/GetNumber",
 
-		Path:"Enablement/GetNumber",
-
-		Program:Enablement_GetNumber,
+		Program: Enablement_GetNumber,
 	},
-
 	Step {
+		Find: Find::Method("getObject"),
 
-		Find:Find::Method("getObject"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Enablement/GetObject",
 
-		Path:"Enablement/GetObject",
-
-		Program:Enablement_GetObject,
+		Program: Enablement_GetObject,
 	},
 ];
 

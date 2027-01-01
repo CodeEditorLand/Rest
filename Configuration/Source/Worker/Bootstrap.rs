@@ -19,8 +19,11 @@
 pub mod Shared;
 
 /// Generate the bootstrap for one worker.
-pub fn Fn(Kind:&Kind::WorkerKindEnum, Entry:&str, Scripts:&[String]) -> String {
-
+pub fn Fn(
+	Kind: &Kind::WorkerKindEnum,
+	Entry: &str,
+	Scripts: &[String],
+) -> String {
 	match Kind {
 		Kind::WorkerKindEnum::Module => {
 			crate::Rewrite::Shapes::Program::Worker::Worker_Module_Bootstrap::Fn(Entry, Scripts)

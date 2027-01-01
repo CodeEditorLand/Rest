@@ -5,7 +5,6 @@
 /// explorer stays disabled until a native provider exists.
 #[test]
 pub fn Fn() {
-
 	let Witness = LibraryRest::Disable::Witness::Fn();
 
 	let Active: Vec<LibraryRest::Disable::Selection::DisableSelectionRow> =
@@ -19,7 +18,6 @@ pub fn Fn() {
 
 	assert!(
 		!Witness.iter().any(|Each| Each.Module == Update),
-
 		"UpdateDelivery must not be a disable witness: Mountain update handlers \
 		 and the CELUpdateService substitute deliver updates"
 	);
@@ -29,20 +27,15 @@ pub fn Fn() {
 	assert_eq!(
 		LibraryRest::Disable::Fn::Fn(
 			&Active,
-
 			&Module,
-
 			"export function register() {}\n"
 		),
-
 		LibraryRest::Disable::Outcome::DisableOutcomeEnum::NotOwned,
-
 		"the upstream update contribution must not be blanked"
 	);
 
 	for Module in [
 		"workbench/contrib/issue/browser/issue.contribution.js",
-
 		"workbench/contrib/issue/electron-browser/issue.contribution.js",
 	] {
 		let Selection = Witness
@@ -52,7 +45,6 @@ pub fn Fn() {
 
 		assert!(
 			LibraryRest::Disable::Retained::Fn(Selection),
-
 			"{Module} must stay retained so its service registrations are not blanked"
 		);
 	}
@@ -69,21 +61,17 @@ pub fn Fn() {
 
 	assert!(
 		!LibraryRest::Disable::Retained::Fn(ProcessExplorer),
-
 		"ProcessExplorer is not retained: its Electron native host is absent"
 	);
 
 	assert!(
 		LibraryRest::Disable::Fn::Fn(
 			&Active,
-
 			"Target/Static/Application/vs/workbench/contrib/processExplorer/electron-browser/processExplorer.contribution.js",
-
 			"export function register() {}\n"
 		) == LibraryRest::Disable::Outcome::DisableOutcomeEnum::Disabled(
 			LibraryRest::Disable::Body::Const.to_string()
 		),
-
 		"ProcessExplorer stays disabled in the Tauri product"
 	);
 }

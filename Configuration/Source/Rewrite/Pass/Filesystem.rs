@@ -34,28 +34,26 @@
 //!   Cargo.
 
 /// Marker carried by the rewritten module, so a later run does not rewrite it.
-pub(crate) const Marker:&str = "LAND_MOUNTAIN_FILE_PROVIDER";
+pub(crate) const Marker: &str = "LAND_MOUNTAIN_FILE_PROVIDER";
 
 /// The extra imports the replacement block needs, authored in `Imports.ts`.
-const Imports:&str = include_str!("Filesystem/Imports.ts");
+const Imports: &str = include_str!("Filesystem/Imports.ts");
 
 /// What the filesystem-provider pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
-
 	/// The module whose bytes were changed.
-	pub Written:Vec<PathBuf>,
+	pub Written: Vec<PathBuf>,
 
 	/// The module that already carried the marker (or lacked an anchor).
-	pub Unchanged:usize,
+	pub Unchanged: usize,
 
 	/// Write failures the pass refused to ignore.
-	pub Refused:Vec<String>,
+	pub Refused: Vec<String>,
 }
 
 /// Rewrite `web.main.js` under `Root` to register the Mountain-backed provider.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -67,16 +65,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	};
 
 	if Text.contains(Marker) {
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Text,
-
 		"vs/workbench/browser/web.main.js",
 	);
 
@@ -87,16 +83,15 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
-	let mut Finder = Finder { Import_End:None, Registration:None };
+	let mut Finder = Finder { Import_End: None, Registration: None };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 	let (Some(Import_End), Some((Start, End))) =
 		(Finder.Import_End, Finder.Registration)
-
 	else {
 		println!(
 			"warn\tfilesystem: {} has neither the marker nor the \
@@ -106,7 +101,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	};
 
 	let Raw = Registration();
@@ -123,24 +118,22 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Ok(Rewritten) = Patch::Fn::Fn(
 		&Text,
-
 		&[
 			Patch::Edit::PatchEdit {
-				End:Import_End,
+				End: Import_End,
 
-				Expected:String::new(),
+				Expected: String::new(),
 
-				Replacement:format!("\n{}", Imports.trim_end()),
+				Replacement: format!("\n{}", Imports.trim_end()),
 
-				Start:Import_End,
+				Start: Import_End,
 			},
-
 			Patch::Edit::PatchEdit {
 				End,
 
-				Expected:Expected.to_string(),
+				Expected: Expected.to_string(),
 
-				Replacement:Block,
+				Replacement: Block,
 
 				Start,
 			},
@@ -153,14 +146,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
-			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
+			Report { Written: vec![Path], Unchanged: 0, Refused: Vec::new() }
 		},
 
-		Ok(false) => Report { Unchanged:1, ..Report::default() },
+		Ok(false) => Report { Unchanged: 1, ..Report::default() },
 
 		Err(Cause) => {
 			Report {
-				Refused:vec![format!("{}: {Cause}", Path.display())],
+				Refused: vec![format!("{}: {Cause}", Path.display())],
 				..Report::default()
 			}
 		},
@@ -168,25 +161,22 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Finder {
+	Import_End: Option<usize>,
 
-	Import_End:Option<usize>,
-
-	Registration:Option<(usize, usize)>,
+	Registration: Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Finder {
-
 	fn visit_import_declaration(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
 	) {
 		if self.Import_End.is_none() {
 			let Source = It.source.value.as_str().unwrap_or("");
 
 			if Source
 				.ends_with("platform/files/browser/htmlFileSystemProvider.js")
-
 			{
 				self.Import_End = Some(It.span.end as usize);
 			}
@@ -198,7 +188,7 @@ impl<'a> Visit<'a> for Finder {
 	fn visit_if_statement(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::IfStatement<'a>,
 	) {
 		if self.Registration.is_none() && Is_Web_File_System_Access(&It.test) {
 			self.Registration =
@@ -209,8 +199,7 @@ impl<'a> Visit<'a> for Finder {
 	}
 }
 
-fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
-
+fn Is_Web_File_System_Access(Expr: &Expression) -> bool {
 	let Expression::CallExpression(Call) = Expr else {
 		return false;
 	};
@@ -233,7 +222,6 @@ fn Is_Web_File_System_Access(Expr:&Expression) -> bool {
 /// The replacement registration block: a Mountain-backed `file` provider over
 /// the renderer IPC loopback, with the upstream browser provider as fallback.
 fn Registration() -> String {
-
 	include_str!("Filesystem/RegisterMountainFileProvider.js").to_string()
 }
 

@@ -10,7 +10,6 @@
 //! - It borrows the builder's map; the caller cannot mutate it.
 
 impl BundleBuilder {
-
 	/// The module graph collected so far.
 	pub fn Graph(&self) -> &BBTreeMap<String, Vec<String>> { &self.ModuleGraph }
 }

@@ -21,7 +21,6 @@
 /// Generates one zero-sized Rest slot preset with compile-time labels.
 #[macro_export]
 macro_rules! Define_Rest_Preset {
-
 	($Name:ident, $Capability:literal, $Tier:literal, $Generator:literal) => {
 		#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 		pub(crate) struct $Name;
@@ -37,13 +36,9 @@ macro_rules! Define_Rest_Preset {
 
 	(
 		$Name:ident,
-
 		$Capability:literal,
-
 		$Tier:literal,
-
 		$Generator:literal,
-
 		$Guard:literal
 	) => {
 		#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

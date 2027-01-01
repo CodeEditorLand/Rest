@@ -22,8 +22,9 @@
 //! - Replaces the first `secretStorageProvider` property found; the browser
 //!   workbench entry has one.
 //! - Does not itself install the provider global; `InstallHost` in Sky does.
-//! - Does not rewrite the Electron workbench entry, whose `NativeSecretStorageService`
-//!   already uses the OS keyring through its own encryption service.
+//! - Does not rewrite the Electron workbench entry, whose
+//!   `NativeSecretStorageService` already uses the OS keyring through its own
+//!   encryption service.
 //!
 //! Because: the browser workbench boot otherwise constructs
 //! `LocalStorageSecretStorageProvider(new TransparentCrypto())`, storing
@@ -36,8 +37,7 @@
 ///
 /// Returns the parse diagnostics, a message when the property span is outside
 /// the source, or the `Patch` refusal formatted with `Debug`.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>> {
 	let Marker = Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider;
 
 	match Text.contains(Marker) {
@@ -53,7 +53,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -64,7 +64,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector { Found:None };
+	let mut Collector = Collector { Found: None };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collector);
 
@@ -80,27 +80,19 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		None => {
 			return Err(vec![format!(
 				"{}: the secretStorageProvider span is outside the source",
-
 				FilePath
 			)]);
-		}
+		},
 	};
 
 	let Replacement = format!(
 		"globalThis.{}",
-
 		Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider_Global
 	);
 
 	match Patch::Fn::Fn(
 		Text,
-
-		&[Patch::Edit::PatchEdit {
-			End,
-			Expected,
-			Replacement,
-			Start,
-		}],
+		&[Patch::Edit::PatchEdit { End, Expected, Replacement, Start }],
 	) {
 		Ok(Each) => Ok(Outcome::Rewritten(format!("{}\n{}", Marker, Each))),
 
@@ -108,15 +100,14 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	}
 }
 
-/// Collects the value span of the first `secretStorageProvider` object property.
+/// Collects the value span of the first `secretStorageProvider` object
+/// property.
 struct Collector {
-
-	Found:Option<(usize, usize)>,
+	Found: Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Collector {
-
-	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
 		let Matches = match &It.key {
 			PropertyKey::StaticIdentifier(Ident) => {
 				Ident.name.as_str() == "secretStorageProvider"

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractKeyEnum`: one localization key as it is written: a string literal (`Name`)
-//!   or an info object with an optional translator comment (`Info`).
+//! - `ContractKeyEnum`: one localization key as it is written: a string literal
+//!   (`Name`) or an info object with an optional translator comment (`Info`).
 //!
 //! ## Limits
 //!
@@ -17,17 +17,16 @@ pub mod To_JSON;
 /// with an optional translator comment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ContractKeyEnum {
-
 	/// `localize('key', ...)`.
 	Name(String),
 
 	/// `localize({ key: 'key', comment: [...] }, ...)`.
 	Info {
 		/// The key text.
-		Key:String,
+		Key: String,
 
 		/// The translator comments, when the info object carries an array of
 		/// string literals.
-		Comment:Option<Vec<String>>,
+		Comment: Option<Vec<String>>,
 	},
 }

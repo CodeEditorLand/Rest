@@ -14,8 +14,7 @@
 /// Returns an error when a stale `Previous` cannot be removed, `Final` cannot
 /// be moved aside, or `Staging` cannot be renamed into `Final`. When the last
 /// rename fails and `Final` was moved aside, it is renamed back.
-pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
-
+pub fn Fn(Final: &str, Staging: &str, Previous: &str) -> anyhow::Result<()> {
 	if Path::new(Previous).exists() {
 		std::fs::remove_dir_all(Previous)
 			.with_context(|| format!("remove previous tree {Previous}"))?;
@@ -49,7 +48,7 @@ pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
 		},
 
 		Err(Why) => {
-			let mut Rollback:Option<std::io::Error> = None;
+			let mut Rollback: Option<std::io::Error> = None;
 
 			if Had {
 				if let Err(Error) = std::fs::rename(Previous, Final) {

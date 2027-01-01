@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Events(&notify::Event) -> Vec<Hosted::Watch::Event>`: maps one raw
-//!   notify event to the shared watch vocabulary: `Create` -> `Kind::Create`,
+//! - `Events(&notify::Event) -> Vec<Hosted::Watch::Event>`: maps one raw notify
+//!   event to the shared watch vocabulary: `Create` -> `Kind::Create`,
 //!   `Modify(Data)` -> `Kind::Modify`, `Modify(Name)` -> `Kind::Rename`,
-//!   `Remove` -> `Kind::Remove`, one `Hosted::Watch::Event` per TypeScript
-//!   path (`.ts`, `.tsx`, `.mts`, `.cts`); every other event kind is ignored.
+//!   `Remove` -> `Kind::Remove`, one `Hosted::Watch::Event` per TypeScript path
+//!   (`.ts`, `.tsx`, `.mts`, `.cts`); every other event kind is ignored.
 //! - `Rebuilds(&Hosted::Watch::Event) -> bool`: whether the loop rebuilds the
 //!   path: a `Create`, `Modify` or `Rename` TypeScript event; a `Create` or
 //!   `Rename` path must be an existing file (the old name of a rename is
@@ -17,22 +17,20 @@
 //!
 //! ## Limits
 //!
-//! - Maps only the notify event kinds the compiler watcher acts on; access
-//!   and other metadata events are dropped before reaching the session.
+//! - Maps only the notify event kinds the compiler watcher acts on; access and
+//!   other metadata events are dropped before reaching the session.
 //! - Paths are mapped one event per path; per-path coalescing happens in
 //!   `Hosted::Watch::Session`, not here.
 
 /// Whether a path names a TypeScript source.
-pub(crate) fn Is_TypeScript(Path:&std::path::Path) -> bool {
-
+pub(crate) fn Is_TypeScript(Path: &std::path::Path) -> bool {
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
 }
 
 /// Map one raw notify event to shared watch events.
-pub(crate) fn Events(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
-
+pub(crate) fn Events(Event: &notify::Event) -> Vec<Hosted::Watch::Event> {
 	let Some(Kind) = Kind_Of(&Event.kind) else {
 		return Vec::new();
 	};
@@ -41,13 +39,12 @@ pub(crate) fn Events(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
 		.paths
 		.iter()
 		.filter(|Path| Is_TypeScript(Path.as_path()))
-		.map(|Path| Hosted::Watch::Event { Path:Path.clone(), Kind })
+		.map(|Path| Hosted::Watch::Event { Path: Path.clone(), Kind })
 		.collect()
 }
 
 /// Whether the loop rebuilds for one shared watch event.
-pub(crate) fn Rebuilds(Event:&Hosted::Watch::Event) -> bool {
-
+pub(crate) fn Rebuilds(Event: &Hosted::Watch::Event) -> bool {
 	if !Is_TypeScript(&Event.Path) {
 		return false;
 	}
@@ -65,8 +62,7 @@ pub(crate) fn Rebuilds(Event:&Hosted::Watch::Event) -> bool {
 
 /// The shared kind for one notify event kind, or `None` when the compiler
 /// watcher ignores it.
-fn Kind_Of(Kind:&notify::EventKind) -> Option<Hosted::Watch::Kind> {
-
+fn Kind_Of(Kind: &notify::EventKind) -> Option<Hosted::Watch::Kind> {
 	match Kind {
 		notify::EventKind::Create(_) => Some(Hosted::Watch::Kind::Create),
 
@@ -92,7 +88,7 @@ mod Tests {
 
 	use super::{Events, Rebuilds};
 
-	fn Event(Kind:notify::EventKind, Paths:&[&str]) -> notify::Event {
+	fn Event(Kind: notify::EventKind, Paths: &[&str]) -> notify::Event {
 		let mut Event = notify::Event::new(Kind);
 
 		Event.paths = Paths.iter().map(|Each| PathBuf::from(*Each)).collect();
@@ -106,7 +102,6 @@ mod Tests {
 	fn Create_Modify_Rename_And_Remove_Map_To_Shared_Events() {
 		let Created = Event(
 			notify::EventKind::Create(notify::event::CreateKind::File),
-
 			&["New.ts"],
 		);
 
@@ -120,7 +115,6 @@ mod Tests {
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(
 				notify::event::DataChange::Any,
 			)),
-
 			&["Changed.tsx"],
 		);
 
@@ -130,7 +124,6 @@ mod Tests {
 			notify::EventKind::Modify(notify::event::ModifyKind::Name(
 				notify::event::RenameMode::Both,
 			)),
-
 			&["Old.ts", "New.mts"],
 		);
 
@@ -138,13 +131,10 @@ mod Tests {
 
 		assert_eq!(Renamed_Events.len(), 2);
 
-		assert!(
-			Renamed_Events.iter().all(|Each| Each.Kind == Kind::Rename)
-		);
+		assert!(Renamed_Events.iter().all(|Each| Each.Kind == Kind::Rename));
 
 		let Removed = Event(
 			notify::EventKind::Remove(notify::event::RemoveKind::File),
-
 			&["Gone.cts"],
 		);
 
@@ -156,7 +146,6 @@ mod Tests {
 
 		let Non_TypeScript = Event(
 			notify::EventKind::Create(notify::event::CreateKind::File),
-
 			&["notes.txt", "New.ts"],
 		);
 
@@ -179,33 +168,33 @@ mod Tests {
 			.expect("write file");
 
 		assert!(Rebuilds(&Hosted::Watch::Event {
-			Path:Existing.clone(),
-			Kind:Kind::Create,
+			Path: Existing.clone(),
+			Kind: Kind::Create,
 		}));
 
 		assert!(Rebuilds(&Hosted::Watch::Event {
-			Path:Existing.clone(),
-			Kind:Kind::Rename,
+			Path: Existing.clone(),
+			Kind: Kind::Rename,
 		}));
 
 		assert!(!Rebuilds(&Hosted::Watch::Event {
-			Path:Directory.path().join("Gone.ts"),
-			Kind:Kind::Create,
+			Path: Directory.path().join("Gone.ts"),
+			Kind: Kind::Create,
 		}));
 
 		assert!(!Rebuilds(&Hosted::Watch::Event {
-			Path:Existing.clone(),
-			Kind:Kind::Remove,
+			Path: Existing.clone(),
+			Kind: Kind::Remove,
 		}));
 
 		assert!(Rebuilds(&Hosted::Watch::Event {
-			Path:Existing,
-			Kind:Kind::Modify,
+			Path: Existing,
+			Kind: Kind::Modify,
 		}));
 
 		assert!(!Rebuilds(&Hosted::Watch::Event {
-			Path:Directory.path().join("notes.txt"),
-			Kind:Kind::Modify,
+			Path: Directory.path().join("notes.txt"),
+			Kind: Kind::Modify,
 		}));
 	}
 }

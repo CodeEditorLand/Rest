@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelInputs`: the input identities recorded by the manifest - source digest,
-//!   cache key and logical entry.
+//! - `ModelInputs`: the input identities recorded by the manifest - source
+//!   digest, cache key and logical entry.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelInputs {
-
 	/// The compiled-source digest.
 	pub SourceDigest: String,
 

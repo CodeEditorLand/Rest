@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Build(&self, &Configuration::Stage::Bundle::Struct) ->
-//!   anyhow::Result<Outcome::BundleOutcomeRow>`: maps the bundle configuration (entries,
-//!   output directory, file pattern, format, platform, minification, tree
-//!   shaking, source maps, target, externals, aliases, defines, banner,
+//!   anyhow::Result<Outcome::BundleOutcomeRow>`: maps the bundle configuration
+//!   (entries, output directory, file pattern, format, platform, minification,
+//!   tree shaking, source maps, target, externals, aliases, defines, banner,
 //!   keep-names and chunk splitting) to `Bundler::Options::Struct`, runs
 //!   Rolldown, and returns the bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the
@@ -32,22 +32,21 @@
 //! - `Declarations` is not mapped: this pass emits no declaration files.
 
 impl BundleRolldown {
-
 	/// Bundle one configuration.
 	pub fn Build(
 		&self,
 
-		Config:&Configuration::Stage::Bundle::StageBundleRow,
+		Config: &Configuration::Stage::Bundle::StageBundleRow,
 	) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		if Config.Entries.is_empty() {
 			return Ok(Outcome::BundleOutcomeRow {
-				BundledFiles:Vec::new(),
+				BundledFiles: Vec::new(),
 
-				Hash:String::new(),
+				Hash: String::new(),
 
-				OutputPath:Config.OutputDir.clone(),
+				OutputPath: Config.OutputDir.clone(),
 
-				SourceMapPath:None,
+				SourceMapPath: None,
 			});
 		}
 
@@ -99,53 +98,53 @@ impl BundleRolldown {
 		};
 
 		Bundler::Run::Fn(Bundler::Options::BundlerOptionsRow {
-			CWD:std::env::current_dir().ok(),
+			CWD: std::env::current_dir().ok(),
 
-			Entries:Config
+			Entries: Config
 				.Entries
 				.iter()
 				.map(|Each| PathBuf::from(Each))
 				.collect(),
 
-			EntryNames:Vec::new(),
+			EntryNames: Vec::new(),
 
-			OutDir:Some(PathBuf::from(&Config.OutputDir)),
+			OutDir: Some(PathBuf::from(&Config.OutputDir)),
 
-			OutFile:None,
+			OutFile: None,
 
-			Format:Some(Format),
+			Format: Some(Format),
 
-			Platform:Some(Platform),
+			Platform: Some(Platform),
 
-			Target:Some(Config.Target.clone()),
+			Target: Some(Config.Target.clone()),
 
-			Minify:Config.Minify,
+			Minify: Config.Minify,
 
-			TreeShaking:Config.TreeShaking,
+			TreeShaking: Config.TreeShaking,
 
-			External:Config.Externals.clone(),
+			External: Config.Externals.clone(),
 
-			ExternalBare:false,
+			ExternalBare: false,
 
 			SourceMap,
 
-			Alias:Config.Alias.clone(),
+			Alias: Config.Alias.clone(),
 
-			EntryFileNames:Some(EntryFileNames.clone()),
+			EntryFileNames: Some(EntryFileNames.clone()),
 
-			Define:Config.Define.clone(),
+			Define: Config.Define.clone(),
 
-			ModuleTypes:Vec::new(),
+			ModuleTypes: Vec::new(),
 
-			Banner:Config.Banner.clone(),
+			Banner: Config.Banner.clone(),
 
-			KeepNames:Config.KeepNames,
+			KeepNames: Config.KeepNames,
 
-			CodeSplitting:Some(Config.SplitChunks),
+			CodeSplitting: Some(Config.SplitChunks),
 
-			PreserveModules:false,
+			PreserveModules: false,
 
-			PreserveModulesRoot:None,
+			PreserveModulesRoot: None,
 		})
 		.map_err(|Cause| anyhow::anyhow!(Cause))?;
 
@@ -154,12 +153,9 @@ impl BundleRolldown {
 		for Each in &Config.Entries {
 			Bundled.push(format!(
 				"{}/{}",
-
 				Config.OutputDir,
-
 				EntryFileNames.replace(
 					"[name]",
-
 					Path::new(Each)
 						.file_stem()
 						.and_then(|Each| Each.to_str())
@@ -169,13 +165,13 @@ impl BundleRolldown {
 		}
 
 		Ok(Outcome::BundleOutcomeRow {
-			BundledFiles:Bundled.clone(),
+			BundledFiles: Bundled.clone(),
 
-			Hash:String::new(),
+			Hash: String::new(),
 
-			OutputPath:Config.OutputDir.clone(),
+			OutputPath: Config.OutputDir.clone(),
 
-			SourceMapPath:match (Config.SourceMap, Config.InlineSourceMap) {
+			SourceMapPath: match (Config.SourceMap, Config.InlineSourceMap) {
 				(true, false) => {
 					Bundled.first().map(|Each| format!("{Each}.map"))
 				},
@@ -191,5 +187,4 @@ use std::path::{Path, PathBuf};
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::{Bundle::Outcome, Bundler, Configuration};
-
 use super::BundleRolldown;

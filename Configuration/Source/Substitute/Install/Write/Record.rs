@@ -1,8 +1,7 @@
 //! # Substitute::Install::Write::Record
 
 /// Record one outcome in the report.
-pub(crate) fn Fn(Report:&mut Report, Path:&Path, Outcome:Outcome) {
-
+pub(crate) fn Fn(Report: &mut Report, Path: &Path, Outcome: Outcome) {
 	match Outcome {
 		Outcome::Written => Report.Written.push(Path.to_path_buf()),
 
@@ -16,7 +15,10 @@ use std::path::{Path, PathBuf};
 
 use crate::Substitute::{
 	Contract,
-	Install::Contract::{Outcome::ContractOutcomeEnumType as Outcome, Report::ContractReportRowType as Report},
+	Install::Contract::{
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Report::ContractReportRowType as Report,
+	},
 	Materialize,
 	Type,
 };

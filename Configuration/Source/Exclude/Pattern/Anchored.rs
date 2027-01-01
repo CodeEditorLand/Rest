@@ -12,8 +12,7 @@
 //! - It tries every suffix of the module path with an iterative loop.
 
 /// A pattern may begin at any segment of the module path.
-pub(super) fn Fn(Module:&[&str], Pattern:&[&str]) -> bool {
-
+pub(super) fn Fn(Module: &[&str], Pattern: &[&str]) -> bool {
 	if Pattern.is_empty() {
 		return true;
 	}

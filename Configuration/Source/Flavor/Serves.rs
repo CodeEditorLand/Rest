@@ -1,7 +1,6 @@
 //! # Flavor::Serves: whether a flavour serves the tree itself
 
 impl RestFlavor {
-
 	/// Whether this flavour serves the tree itself.
 	pub fn Serves(&self) -> bool {
 		match self {

@@ -1,9 +1,11 @@
 //! # Worker::Info::Fn: Fn
 
 impl WorkerInfo {
-
 	/// A worker for the given source and kind.
-	pub fn Fn(SourcePath:impl Into<String>, Kind:Kind::WorkerKindEnum) -> Self {
+	pub fn Fn(
+		SourcePath: impl Into<String>,
+		Kind: Kind::WorkerKindEnum,
+	) -> Self {
 		let SourcePath = SourcePath.into();
 
 		let Name = std::path::Path::new(&SourcePath)
@@ -13,15 +15,15 @@ impl WorkerInfo {
 			.to_string();
 
 		Self {
-			Dependencies:Vec::new(),
+			Dependencies: Vec::new(),
 
 			Kind,
 
 			Name,
 
-			OutputPath:SourcePath.clone(),
+			OutputPath: SourcePath.clone(),
 
-			Shared:false,
+			Shared: false,
 
 			SourcePath,
 		}
@@ -29,5 +31,4 @@ impl WorkerInfo {
 }
 
 use crate::Worker::Kind;
-
 use super::WorkerInfo;

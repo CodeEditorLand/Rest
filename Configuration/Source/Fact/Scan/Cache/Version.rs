@@ -26,10 +26,8 @@
 
 /// The semantic schema, collector and payload codec version.
 pub fn Fn() -> String {
-
 	Hosted::FactScan::Version::Fn(
 		super::Collector_Version,
-
 		super::Record::Codec::Version,
 	)
 }

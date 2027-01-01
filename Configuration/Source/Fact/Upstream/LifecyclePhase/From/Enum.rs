@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The upstream enum this collector reflects.
-pub(super) const Const:&str = "LifecyclePhase";
+pub(super) const Const: &str = "LifecyclePhase";

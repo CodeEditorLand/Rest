@@ -5,13 +5,17 @@
 /// as its reason.
 #[test]
 pub fn Fn() {
-
 	let Each = Substitute::Contract::Search::SearchService::Fn();
 
-	assert_eq!(Each.Surface, Substitute::Type::Surface::TypeSurfaceEnum::Registration);
+	assert_eq!(
+		Each.Surface,
+		Substitute::Type::Surface::TypeSurfaceEnum::Registration
+	);
 
 	match Substitute::Materialize::Fn(&Each) {
-		Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
+		Substitute::Type::Materialization::TypeMaterialization::Refused {
+			Reason,
+		} => {
 			assert!(Reason.contains("registration effect"), "{}", Reason);
 		},
 

@@ -1,7 +1,6 @@
 /// One broadcast reaches a connected SSE client as one `data: reload` line.
 #[tokio::test]
 pub async fn Fn() {
-
 	let Server = Reload::Listen::Fn::Fn(0).await.expect("bind a free port");
 
 	let Mut_Stream = tokio::net::TcpStream::connect(("127.0.0.1", Server.Port))
@@ -27,7 +26,6 @@ pub async fn Fn() {
 
 	assert!(
 		Head_Text.contains("text/event-stream"),
-
 		"SSE content type: {Head_Text}"
 	);
 
@@ -51,7 +49,6 @@ pub async fn Fn() {
 use std::time::Duration;
 
 use clap::Parser;
-
 use LibraryRest::{
 	CLI::{
 		Parser::Root as CLIRoot,

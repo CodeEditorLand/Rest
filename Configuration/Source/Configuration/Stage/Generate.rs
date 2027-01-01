@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `StageGenerateRowType`: what the OXC code generator is told: `Minify`, `SourceMap`,
-//!   `SourceMapName` and `Comments`.
-//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`, `SourceMap` and
-//!   `Comments` from the compiler options and leaves `SourceMapName` empty.
+//! - `StageGenerateRowType`: what the OXC code generator is told: `Minify`,
+//!   `SourceMap`, `SourceMapName` and `Comments`.
+//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`,
+//!   `SourceMap` and `Comments` from the compiler options and leaves
+//!   `SourceMapName` empty.
 //! - `MUST` copy the three flags from the compiler options rather than fix them
 //!   here (mechanism: field assignment in `Fn`).
 //! - Refuses a comment mode derived from the target: `Comments` is an explicit
@@ -25,19 +26,18 @@ pub mod ImplDefault;
 /// The code generator options.
 #[derive(Debug, Clone)]
 pub struct StageGenerateRowType {
-
 	/// Minify the generated output.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Rename `#private` class members to short names after codegen.
-	pub Mangle:bool,
+	pub Mangle: bool,
 
 	/// Produce a source map.
-	pub SourceMap:bool,
+	pub SourceMap: bool,
 
 	/// The source map's file name, without its extension.
-	pub SourceMapName:String,
+	pub SourceMapName: String,
 
 	/// Preserve comments in the generated output.
-	pub Comments:bool,
+	pub Comments: bool,
 }

@@ -1,53 +1,52 @@
 //! # Bundler::Options::New: default options for one entry file
 
 impl Options {
-
 	/// Default options for one entry file.
-	pub fn Fn(Entry:PathBuf, Out:PathBuf) -> Self {
+	pub fn Fn(Entry: PathBuf, Out: PathBuf) -> Self {
 		Self {
-			CWD:None,
+			CWD: None,
 
-			Entries:vec![Entry],
+			Entries: vec![Entry],
 
-			EntryNames:Vec::new(),
+			EntryNames: Vec::new(),
 
-			OutDir:None,
+			OutDir: None,
 
-			OutFile:Some(Out),
+			OutFile: Some(Out),
 
-			Format:Some(OutputFormat::Iife),
+			Format: Some(OutputFormat::Iife),
 
-			Platform:Some(Platform::Browser),
+			Platform: Some(Platform::Browser),
 
-			Target:None,
+			Target: None,
 
-			Minify:false,
+			Minify: false,
 
-			TreeShaking:true,
+			TreeShaking: true,
 
-			External:Vec::new(),
+			External: Vec::new(),
 
-			ExternalBare:false,
+			ExternalBare: false,
 
-			SourceMap:None,
+			SourceMap: None,
 
-			Alias:Vec::new(),
+			Alias: Vec::new(),
 
-			EntryFileNames:None,
+			EntryFileNames: None,
 
-			Define:Vec::new(),
+			Define: Vec::new(),
 
-			ModuleTypes:Vec::new(),
+			ModuleTypes: Vec::new(),
 
-			Banner:None,
+			Banner: None,
 
-			KeepNames:false,
+			KeepNames: false,
 
-			CodeSplitting:None,
+			CodeSplitting: None,
 
-			PreserveModules:false,
+			PreserveModules: false,
 
-			PreserveModulesRoot:None,
+			PreserveModulesRoot: None,
 		}
 	}
 }

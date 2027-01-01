@@ -29,7 +29,7 @@
 pub struct ParserRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Parser::Verb::ParserVerbEnum>,
+	pub Verb: Option<crate::CLI::Parser::Verb::ParserVerbEnum>,
 }
 
 use clap::Parser;

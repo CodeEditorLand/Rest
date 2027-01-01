@@ -1,16 +1,15 @@
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Loader::Fn(
 		Source,
-
 		Rewrite::Resource::Loader::Module::Const,
 	)
 	.expect("the module parses")
-
 	{
-		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(
+			Each,
+		) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);

@@ -9,13 +9,12 @@
 /// Returns the parse, semantic or patch diagnostics when substitution or
 /// folding fails.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Rules:&[Rule],
+	Rules: &[Rule],
 ) -> Result<Option<String>, Vec<String>> {
-
 	if Rules.is_empty() {
 		return Ok(None);
 	}

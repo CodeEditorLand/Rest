@@ -16,19 +16,16 @@
 //!   is found by this walk and replaced on its own.
 
 /// Replace every known localization call with its translated value.
-pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
-
+pub fn Fn(Source: &str, Bundle: &BBTreeMap<String, String>) -> String {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
-	let mut Collector = Collector { Source, Bundle, Hits:Vec::new() };
+	let mut Collector = Collector { Source, Bundle, Hits: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -38,7 +35,7 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 
 	// Keep only the outermost replaced call: a replacement covers its whole
 	// span, so an inner hit would be overwritten by the outer replacement.
-	let mut Kept:Vec<Hit> = Vec::new();
+	let mut Kept: Vec<Hit> = Vec::new();
 
 	for Each in Hits {
 		let Nested =
@@ -59,7 +56,6 @@ pub fn Fn(Source:&str, Bundle:&BBTreeMap<String, String>) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{Allocator, SourceType},
 	Traverse::Visit,

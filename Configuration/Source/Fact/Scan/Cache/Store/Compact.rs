@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<Config>, <Removed>) -> Result<usize, String>`: delegates to
-//!   `Store::Cache::FactScan::Shard::Compact`, which schedules only shards named
-//!   in `Removed` (shards that removed records in this pass) or every existing
-//!   shard when the total shard-cache size exceeds twice `Max_Bytes` (legacy
-//!   bloat) through the shared redb compaction scheduler
+//!   `Store::Cache::FactScan::Shard::Compact`, which schedules only shards
+//!   named in `Removed` (shards that removed records in this pass) or every
+//!   existing shard when the total shard-cache size exceeds twice `Max_Bytes`
+//!   (legacy bloat) through the shared redb compaction scheduler
 //!   (`Derived::Compact::Schedule::Fn` per shard path with label
 //!   `fact-cache/<shard>`), returning how many shards made progress; a disabled
 //!   cache, an empty directory or an absent shard database is skipped and
@@ -23,11 +23,12 @@
 
 /// Compact the shards with removals or a bloated shard cache.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Removed:&bbtree::unsync::BBTreeSet<::Store::Cache::FactScan::Shard::FactScanShard>,
+	Removed: &bbtree::unsync::BBTreeSet<
+		::Store::Cache::FactScan::Shard::FactScanShard,
+	>,
 ) -> Result<usize, String> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(0);
 	}
@@ -37,11 +38,10 @@ pub fn Fn(
 
 /// Compact one shard database, reclaiming freed pages.
 pub fn One(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Result<bool, String> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(false);
 	}

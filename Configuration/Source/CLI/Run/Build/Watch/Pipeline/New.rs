@@ -11,17 +11,16 @@
 //!   updates it later.
 
 impl Runner {
-
 	/// Build the runner for `Land` and `Dev`, resolving the product policy
 	/// once.
 	pub fn New(
-		Land:PathBuf,
+		Land: PathBuf,
 
-		Dev:PathBuf,
+		Dev: PathBuf,
 
-		Port:u16,
+		Port: u16,
 
-		Variant:Option<String>,
+		Variant: Option<String>,
 	) -> Self {
 		let Out = Land.join("Element/Rest/Target/Microsoft/VSCode/out");
 
@@ -32,11 +31,9 @@ impl Runner {
 
 			Port,
 
-			Product:std::sync::RwLock::new(crate::Server::Product::Fn::Fn(
+			Product: std::sync::RwLock::new(crate::Server::Product::Fn::Fn(
 				&Out,
-
 				Flag!("Disable"),
-
 				Flag!("DisableUIFixes"),
 			)),
 

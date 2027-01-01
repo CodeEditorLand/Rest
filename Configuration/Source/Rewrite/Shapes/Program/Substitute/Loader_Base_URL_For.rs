@@ -1,13 +1,10 @@
 //! # Rewrite::Shapes::Program::Substitute::Loader_Base_URL_For
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
-pub fn Fn(Application:&str) -> String {
-
+pub fn Fn(Application: &str) -> String {
 	Render(
 		&Live("Loader/BaseURL", Program!("Loader/BaseURL")),
-
 		"",
-
 		&[("__LAND_APPLICATION__", Application)],
 	)
 }

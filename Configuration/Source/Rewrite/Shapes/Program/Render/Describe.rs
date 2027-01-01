@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Program::Render::Describe
 
 /// A readable name for the shape, used in the refusal message.
-pub(crate) fn Fn(Find:&Find) -> String {
-
+pub(crate) fn Fn(Find: &Find) -> String {
 	match Find {
 		Find::Module => String::from("the module"),
 

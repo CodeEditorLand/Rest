@@ -25,7 +25,7 @@
 ///
 /// Returns one message per unreadable directory or entry, or one message when
 /// no proposal declarations are found.
-pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
+pub fn Fn(Directory: &Path, Eol: &str) -> Result<String, Vec<String>> {
 	let Entries = R!(Take_Ok(std::fs::read_dir(Directory), Each, Cause, {
 		return Err(vec![format!(
 			"Cannot read {}: {}",
@@ -34,7 +34,7 @@ pub fn Fn(Directory:&Path, Eol:&str) -> Result<String, Vec<String>> {
 		)]);
 	}));
 
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
 	for Each in Entries {
 		let Entry = R!(Take_Ok(Each, Each, Cause, {

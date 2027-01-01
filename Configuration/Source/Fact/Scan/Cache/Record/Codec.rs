@@ -5,9 +5,9 @@
 //! - `Encode(<Data>) -> Result<Vec<u8>, String>` writes one explicit payload
 //!   tag byte (`0` contribution, `1` symbols, `2` per-file index entry, `3`
 //!   indexed-path manifest) followed by the postcard-encoded typed payload: the
-//!   collected `Partial::ScanPartial` for a contribution, the `(Enums, Consts)` pair
-//!   lists for symbols, the `Index::Entry` for a per-file index entry, or the
-//!   path list for the manifest. The tag byte is the initial element of the
+//!   collected `Partial::ScanPartial` for a contribution, the `(Enums, Consts)`
+//!   pair lists for symbols, the `Index::Entry` for a per-file index entry, or
+//!   the path list for the manifest. The tag byte is the initial element of the
 //!   one output `Vec` and `postcard::to_extend` appends the payload bytes
 //!   directly, so no intermediate payload buffer is allocated or copied; the
 //!   result is byte-identical to `[tag] ++ postcard::to_allocvec(payload)`.
@@ -33,19 +33,18 @@
 /// Payload codec version; bump when an existing payload tag, field order or
 /// type changes. Adding a new tag is additive and keeps this version; version
 /// `2` carries the trusted metadata `Stamp` index entry shape.
-pub const Version:&str = "2";
+pub const Version: &str = "2";
 
-const Contribution_Tag:u8 = 0;
+const Contribution_Tag: u8 = 0;
 
-const Symbols_Tag:u8 = 1;
+const Symbols_Tag: u8 = 1;
 
-const Index_Tag:u8 = 2;
+const Index_Tag: u8 = 2;
 
-const Index_Manifest_Tag:u8 = 3;
+const Index_Manifest_Tag: u8 = 3;
 
 /// Encode one Rest payload into its compact binary form.
-pub fn Encode(Data:&super::Data) -> Result<Vec<u8>, String> {
-
+pub fn Encode(Data: &super::Data) -> Result<Vec<u8>, String> {
 	match Data {
 		super::Data::Contribution(Payload) => {
 			postcard::to_extend(Payload, vec![Contribution_Tag]).map_err(
@@ -64,24 +63,21 @@ pub fn Encode(Data:&super::Data) -> Result<Vec<u8>, String> {
 		},
 
 		super::Data::Index_Manifest(Paths) => {
-			postcard::to_extend(Paths, vec![Index_Manifest_Tag])
-				.map_err(|Why| {
-					format!("cache payload encode index manifest: {Why}")
-				})
+			postcard::to_extend(Paths, vec![Index_Manifest_Tag]).map_err(
+				|Why| format!("cache payload encode index manifest: {Why}"),
+			)
 		},
 	}
 }
 
 /// Decode one Rest payload from its compact binary form, or miss.
-pub fn Decode(Bytes:&[u8]) -> Option<super::Data> {
-
+pub fn Decode(Bytes: &[u8]) -> Option<super::Data> {
 	let (Tag, Rest) = Bytes.split_first()?;
 
 	match *Tag {
 		Contribution_Tag => {
 			let (Payload, Remainder) = postcard::take_from_bytes::<
 				crate::Fact::Scan::Partial::ScanPartial,
-
 			>(Rest)
 			.ok()?;
 
@@ -95,7 +91,6 @@ pub fn Decode(Bytes:&[u8]) -> Option<super::Data> {
 		Symbols_Tag => {
 			let ((Enums, Consts), Remainder) = postcard::take_from_bytes::<(
 				Vec<(String, String)>,
-
 				Vec<(String, String)>,
 			)>(Rest)
 			.ok()?;
@@ -141,9 +136,9 @@ mod Test {
 	#[test]
 	fn Encode_Appends_Payload_After_Tag_Without_Intermediate_Buffer() {
 		let Symbols = super::super::Data::Symbols {
-			Enums:vec![(String::from("A"), String::from("one"))],
+			Enums: vec![(String::from("A"), String::from("one"))],
 
-			Consts:vec![(String::from("B"), String::from("two"))],
+			Consts: vec![(String::from("B"), String::from("two"))],
 		};
 
 		let Enums = vec![(String::from("A"), String::from("one"))];
@@ -161,14 +156,13 @@ mod Test {
 		assert_eq!(
 			Encode(&Decode(&Expected).expect("decode symbols"))
 				.expect("re-encode symbols"),
-
 			Expected
 		);
 	}
 
 	#[test]
 	fn Large_Index_Manifest_Roundtrips_And_Reencodes_Identically() {
-		let Paths:Vec<String> = (0..20_000)
+		let Paths: Vec<String> = (0..20_000)
 			.map(|Index| format!("src/vs/module/{Index}.ts"))
 			.collect();
 

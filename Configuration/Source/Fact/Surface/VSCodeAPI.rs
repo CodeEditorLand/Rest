@@ -29,8 +29,8 @@
 //! - Leaves `Owner` empty and `Provider` `Unknown`; `Method` and `Signature`
 //!   are empty.
 //! - Declared rows have no line or file span in
-//!   `Schema::Shape::Model::ShapeModelRow.API`; their `Source` is the declaration file
-//!   name `vscode.d.ts`.
+//!   `Schema::Shape::Model::ShapeModelRow.API`; their `Source` is the
+//!   declaration file name `vscode.d.ts`.
 //!
 //! Because: the extension API is the declared universe of what extensions can
 //! call; as rows it joins to the schema and provider state.

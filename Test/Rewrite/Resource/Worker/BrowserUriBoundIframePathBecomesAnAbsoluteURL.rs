@@ -2,7 +2,6 @@
 /// becomes an origin-based URL under `/Static/Application/`.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Worker::Fn(
 		concat!(
 		"const iframeModulePath = `vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html`;\n",
@@ -30,7 +29,6 @@ pub fn Fn() {
 
 	assert!(Text.contains(concat!(
 		"new URL(\"/Static/Application/vs/workbench/services/extensions/worker/",
-
 		"webWorkerExtensionHostIframe.html\", location.origin)"
 	)));
 

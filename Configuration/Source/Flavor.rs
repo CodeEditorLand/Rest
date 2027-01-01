@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RestFlavor`: the closed set of products Rest can build (`Server`, `Static`,
-//!   `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC`).
+//! - `RestFlavor`: the closed set of products Rest can build (`Server`,
+//!   `Static`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC`).
 //! - `Parse(<Value>) -> Enum`: maps the declared spellings and the aliases
 //!   `Web`, `Extension`, `Worker` and `Electron`; empty `<Value>` means
 //!   `Server`.
@@ -47,7 +47,6 @@ pub mod ServiceOwner;
 /// The product one run builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RestFlavor {
-
 	/// The node server, which serves the tree itself.
 	Server,
 

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Hit::MineHitRow>`: every call expression whose
-//!   callee is an identifier or member property, whose name is not noise and
-//!   whose first argument is a string literal or object expression, with its
-//!   line.
+//! - `Fn(<Text>, &Program) -> Vec<Hit::MineHitRow>`: every call expression
+//!   whose callee is an identifier or member property, whose name is not noise
+//!   and whose first argument is a string literal or object expression, with
+//!   its line.
 //!
 //! ## Limits
 //!
@@ -13,15 +13,17 @@
 
 /// Collect the callee motifs of one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<super::Hit::MineHitRow> {
-
 	let mut Collector = Collector {
-		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
+		Lines:
+			crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+				Text,
+			),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Text,
 	};

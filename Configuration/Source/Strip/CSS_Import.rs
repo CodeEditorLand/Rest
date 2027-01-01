@@ -19,13 +19,12 @@
 
 /// Rewrite every side-effect `.css` import using the caller's replacement.
 pub(crate) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Replacement:&dyn Fn(&str) -> Result<String, Vec<String>>,
+	Replacement: &dyn Fn(&str) -> Result<String, Vec<String>>,
 ) -> Result<Option<String>, Vec<String>> {
-
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -37,14 +36,15 @@ pub(crate) fn Fn(
 	let Return =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	if !Errors.is_empty() {
 		return Err(Errors);
 	}
 
-	let mut Edits = Syntactic::TypeScript::Rewrite::Edits::RewriteEdits::New(Text);
+	let mut Edits =
+		Syntactic::TypeScript::Rewrite::Edits::RewriteEdits::New(Text);
 
 	for Each in &Return.program.body {
 		let Declaration = match Each {
@@ -62,9 +62,7 @@ pub(crate) fn Fn(
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 			|| !Source.ends_with(".css")
-
 		{
 			continue;
 		}

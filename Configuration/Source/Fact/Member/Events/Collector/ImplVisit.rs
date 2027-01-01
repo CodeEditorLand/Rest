@@ -13,11 +13,10 @@
 //! - Only direct members of a named interface or class are attributed to it.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	fn visit_ts_interface_declaration(
 		&mut self,
 
-		It:&TSInterfaceDeclaration<'a>,
+		It: &TSInterfaceDeclaration<'a>,
 	) {
 		let Prev = std::mem::replace(&mut self.Service, It.id.name.to_string());
 
@@ -26,10 +25,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Service = Prev;
 	}
 
-	fn visit_class(&mut self, It:&Class<'a>) {
+	fn visit_class(&mut self, It: &Class<'a>) {
 		let Prev = std::mem::replace(
 			&mut self.Service,
-
 			R!(It
 			.id
 			.as_ref()
@@ -42,7 +40,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Service = Prev;
 	}
 
-	fn visit_ts_property_signature(&mut self, It:&TSPropertySignature<'a>) {
+	fn visit_ts_property_signature(&mut self, It: &TSPropertySignature<'a>) {
 		match Self::Key_Name(&It.key) {
 			Some((Name, Name_At)) => {
 				self.Push(&Name, It.span, Name_At);
@@ -58,7 +56,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Depth -= 1;
 	}
 
-	fn visit_ts_method_signature(&mut self, It:&TSMethodSignature<'a>) {
+	fn visit_ts_method_signature(&mut self, It: &TSMethodSignature<'a>) {
 		match Self::Key_Name(&It.key) {
 			Some((Name, Name_At)) => {
 				self.Push(&Name, It.span, Name_At);
@@ -74,7 +72,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Depth -= 1;
 	}
 
-	fn visit_property_definition(&mut self, It:&PropertyDefinition<'a>) {
+	fn visit_property_definition(&mut self, It: &PropertyDefinition<'a>) {
 		match Self::Key_Name(&It.key) {
 			Some((Name, Name_At)) => {
 				self.Push(&Name, It.span, Name_At);
@@ -90,7 +88,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Depth -= 1;
 	}
 
-	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
+	fn visit_method_definition(&mut self, It: &MethodDefinition<'a>) {
 		match Self::Key_Name(&It.key) {
 			Some((Name, Name_At)) => {
 				self.Push(&Name, It.span, Name_At);

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entry: Entry::PathEntryRow) -> Result<(), String>`: matches entries whose
-//!   joined path ends with `Pattern` when it is a plain suffix, or against the
-//!   glob it spells when it carries glob metacharacters (`*`, `?`, `[`, `{`),
-//!   builds each matched file concurrently with at most `Workers` in flight,
-//!   prints a failed build to standard error, and passes successes to
+//! - `Fn(Entry: Entry::PathEntryRow) -> Result<(), String>`: matches entries
+//!   whose joined path ends with `Pattern` when it is a plain suffix, or
+//!   against the glob it spells when it carries glob metacharacters (`*`, `?`,
+//!   `[`, `{`), builds each matched file concurrently with at most `Workers` in
+//!   flight, prints a failed build to standard error, and passes successes to
 //!   `Summary::Fn`.
 //! - Refuses an invalid glob pattern: returns `Err` with the pattern and glob
 //!   error (mechanism: `Result`).

@@ -2,8 +2,7 @@
 
 /// Rewrite the compiled Node web client server so `/Static/*` requests reach
 /// the Rest tree through the same resolver the bundled shell uses.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -14,14 +13,13 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		return Report::default();
 	};
 
-	let Text:&str = Text.as_ref();
+	let Text: &str = Text.as_ref();
 
 	if Text.contains(Marker) {
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let Some(Handle) = Text.find("handle(req, res, parsedUrl, pathname)")
-
 	else {
 		println!(
 			"warn\tstatic: {} carries no handle(req, res, parsedUrl, \
@@ -29,7 +27,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	};
 
 	let Some(Try_Offset) = Text[Handle..].find("try {") else {
@@ -39,14 +37,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	};
 
 	let Resolver = crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Static",
-
 		"Alias",
-
 		crate::Rewrite::Macro::Compiled::Compiled!("Static", "Alias"),
 	);
 
@@ -56,7 +52,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			 nothing was rewritten"
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let Insert_At = Handle + Try_Offset + "try {".len();
@@ -91,14 +87,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
-			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
+			Report { Written: vec![Path], Unchanged: 0, Refused: Vec::new() }
 		},
 
-		Ok(false) => Report { Unchanged:1, ..Report::default() },
+		Ok(false) => Report { Unchanged: 1, ..Report::default() },
 
 		Err(Cause) => {
 			Report {
-				Refused:vec![format!("{}: {Cause}", Path.display())],
+				Refused: vec![format!("{}: {Cause}", Path.display())],
 				..Report::default()
 			}
 		},

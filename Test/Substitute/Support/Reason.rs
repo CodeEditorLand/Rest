@@ -3,12 +3,15 @@
 /// # Panics
 ///
 /// Panics when the contract materialises instead of being refused.
-pub fn Fn(Each:&Substitute::Type::Substitution::TypeSubstitution) -> String {
-
+pub fn Fn(Each: &Substitute::Type::Substitution::TypeSubstitution) -> String {
 	match Substitute::Materialize::Fn(Each) {
-		Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => Reason,
+		Substitute::Type::Materialization::TypeMaterialization::Refused {
+			Reason,
+		} => Reason,
 
-		Substitute::Type::Materialization::TypeMaterialization::Ok { .. } => {
+		Substitute::Type::Materialization::TypeMaterialization::Ok {
+			..
+		} => {
 			panic!("the contract must be refused");
 		},
 	}

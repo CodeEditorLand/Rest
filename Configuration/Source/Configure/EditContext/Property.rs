@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The option this operation knows how to flip.
-pub const Const:&str = "editContext";
+pub const Const: &str = "editContext";

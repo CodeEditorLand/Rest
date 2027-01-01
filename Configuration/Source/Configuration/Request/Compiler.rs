@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RequestCompilerRow`: the typed options a build is compiled under: `Target`, `Module`,
-//!   `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
+//! - `RequestCompilerRow`: the typed options a build is compiled under:
+//!   `Target`, `Module`, `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `JSX`, `Minify`, `ModuleFormat`, `SourceMap`
 //!   and `Comments`, plus `Generated` for a tracked generated tree whose
 //!   emitted modules must be formatted and provenance-stamped.
@@ -14,9 +14,9 @@
 //!   inherited `compilerOptions.jsx` option or the explicit `--JSX` flag.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
-//! - Refuses a free-form module format: `ModuleFormat::ConfigurationModuleFormat` is the only
-//!   accepted type, and an unknown string parses to CommonJS (mechanism:
-//!   `match`).
+//! - Refuses a free-form module format:
+//!   `ModuleFormat::ConfigurationModuleFormat` is the only accepted type, and
+//!   an unknown string parses to CommonJS (mechanism: `match`).
 //!
 //! ## Limits
 //!
@@ -34,48 +34,47 @@ pub mod JSX;
 /// The compiler's typed options.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RequestCompilerRow {
-
 	/// Target ECMAScript version (for example `esnext`).
-	pub Target:String,
+	pub Target: String,
 
 	/// Module system (`commonjs`, `esmodule`).
-	pub Module:String,
+	pub Module: String,
 
 	/// Emit decorator metadata.
-	pub EmitDecoratorsMetadata:bool,
+	pub EmitDecoratorsMetadata: bool,
 
 	/// Compile legacy (pre-TC39) decorators, as `experimentalDecorators` does.
-	pub ExperimentalDecorators:bool,
+	pub ExperimentalDecorators: bool,
 
 	/// Use `defineForClassFields` (VS Code: false).
-	pub UseDefineForClassFields:bool,
+	pub UseDefineForClassFields: bool,
 
 	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx` paths. Inherited
 	/// from `compilerOptions.jsx` and overridable by `--JSX`.
 	#[serde(default)]
-	pub JSX:bool,
+	pub JSX: bool,
 
 	/// Minify the generated output.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Rename `#private` class members to short names.
-	pub Mangle:bool,
+	pub Mangle: bool,
 
 	/// The module format the generator emits.
-	pub ModuleFormat:ModuleFormat::ConfigurationModuleFormat,
+	pub ModuleFormat: ModuleFormat::ConfigurationModuleFormat,
 
 	/// Write a source map beside each emitted file and append the
 	/// `//# sourceMappingURL=` comment that points at it.
-	pub SourceMap:bool,
+	pub SourceMap: bool,
 
 	/// Preserve comments in the generated output.
-	pub Comments:bool,
+	pub Comments: bool,
 
 	/// Treat the emitted modules as generated: format them with the canonical
 	/// TypeScript rules and stamp the provenance banner so `dum Format` skips
 	/// them.
 	#[serde(default)]
-	pub Generated:bool,
+	pub Generated: bool,
 }
 
 use crate::Configuration::ModuleFormat;

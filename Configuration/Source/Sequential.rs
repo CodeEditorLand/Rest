@@ -2,19 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Text: &str, Bundled: bool) -> Result<Outcome::SequentialOutcomeEnum, Vec<String>>`:
-//!   returns `Unchanged` when `<Bundled>` is true or `<Text>` declares no
-//!   side-effect imports; otherwise returns `Rewritten` with the loader from
+//! - `Fn::Fn(Text: &str, Bundled: bool) ->
+//!   Result<Outcome::SequentialOutcomeEnum, Vec<String>>`: returns `Unchanged`
+//!   when `<Bundled>` is true or `<Text>` declares no side-effect imports;
+//!   otherwise returns `Rewritten` with the loader from
 //!   `Rewrite::Shapes::Program::Worker::Sequential_Loader_For::Fn` over the
 //!   side-effect import specifiers.
-//! - `Selected::Fn(Selections: &[Selection::SequentialSelectionRow], Module: &str, Text: &str,
-//!   Bundled: bool) -> Option<Result<Outcome::SequentialOutcomeEnum, Vec<String>>>`: `None` when
+//! - `Selected::Fn(Selections: &[Selection::SequentialSelectionRow], Module:
+//!   &str, Text: &str, Bundled: bool) ->
+//!   Option<Result<Outcome::SequentialOutcomeEnum, Vec<String>>>`: `None` when
 //!   `<Module>` matches no selection exactly or by a `/<Module>` suffix;
-//!   otherwise `Some(Fn::Fn(...))`. `Selection::SequentialSelectionRow.Entry` and
-//!   `Selection::SequentialSelectionRow.Module` are owned text so a store resolver can build
-//!   them.
-//! - `Witness::Fn() -> Vec<Selection::SequentialSelectionRow>`: the one selection kept as a
-//!   differential witness.
+//!   otherwise `Some(Fn::Fn(...))`. `Selection::SequentialSelectionRow.Entry`
+//!   and `Selection::SequentialSelectionRow.Module` are owned text so a store
+//!   resolver can build them.
+//! - `Witness::Fn() -> Vec<Selection::SequentialSelectionRow>`: the one
+//!   selection kept as a differential witness.
 //! - `MUST` parse with `SourceType::unambiguous()` and return parse diagnostics
 //!   as `Err(Vec<String>)` (mechanism: `Result`/`match`).
 //! - Refuses a bundled product: `Unchanged`, because the rewrite would defeat
@@ -30,16 +32,17 @@
 //!   top-level module in parallel, awaits each import in order, logs progress,
 //!   registers `UserDataInitializationService` and re-exports `main` from
 //!   `./electron-browser/desktop.main.js`.
-//! - `Fn::Fn` never returns `Outcome::SequentialOutcomeEnum::Refused`; parse failures are `Err`
-//!   diagnostics.
-//! - `Selection::SequentialSelectionRow.Entry` and `Selection::SequentialSelectionRow.Module` are owned
-//!   `String`s so a resolver can build them; a `Sequential` Freeze row resolves
-//!   these selections from the store through
-//!   `Server::Product::Sequential_Row::Fn`.
+//! - `Fn::Fn` never returns `Outcome::SequentialOutcomeEnum::Refused`; parse
+//!   failures are `Err` diagnostics.
+//! - `Selection::SequentialSelectionRow.Entry` and
+//!   `Selection::SequentialSelectionRow.Module` are owned `String`s so a
+//!   resolver can build them; a `Sequential` Freeze row resolves these
+//!   selections from the store through `Server::Product::Sequential_Row::Fn`.
 //!
 //! Implementation detail: the generated program is derived from the import
-//! list, not copied from a hand-written file. `Selection::SequentialSelectionRow.Entry` is
-//! metadata for callers; `Fn::Fn` does not read it.
+//! list, not copied from a hand-written file.
+//! `Selection::SequentialSelectionRow.Entry` is metadata for callers; `Fn::Fn`
+//! does not read it.
 //!
 //! Because: static imports serialise on the main thread and throttle hard past
 //! roughly a thousand; sequential dynamic imports surface per-module failures.

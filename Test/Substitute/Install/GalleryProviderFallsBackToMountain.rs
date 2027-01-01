@@ -4,30 +4,23 @@
 /// details link from the product/generated gallery instead of a URL literal.
 #[test]
 pub fn Fn() {
-
 	let Root = Scratch::Dir::Fn("rest-gallery-provider-fallback", "tree");
 
 	Write(
 		&Root,
-
 		"vs/platform/telemetry/common/telemetryService.js",
-
 		"export class TelemetryService {}\n",
 	);
 
 	Write(
 		&Root,
-
 		"vs/platform/extensionManagement/common/extensionGalleryService.js",
-
 		"export class AbstractExtensionGalleryService {}\n",
 	);
 
 	Write(
 		&Root,
-
 		"vs/workbench/services/update/electron-browser/updateService.js",
-
 		"// upstream desktop update service\n",
 	);
 
@@ -43,43 +36,36 @@ pub fn Fn() {
 
 	assert!(
 		Gallery.contains("extensionGallery:getReadme"),
-
 		"README falls back to Mountain's gallery asset route"
 	);
 
 	assert!(
 		Gallery.contains("extensionGallery:getChangelog"),
-
 		"CHANGELOG falls back to Mountain's gallery asset route"
 	);
 
 	assert!(
 		Gallery.contains("typeof FindInvoke() === \"function\""),
-
 		"isEnabled accepts the Mountain host invoke as gallery availability"
 	);
 
 	assert!(
 		Gallery.contains("__LAND_EXTENSIONS_GALLERY__"),
-
 		"detailsLink reads the build-generated gallery object when the product has no itemUrl"
 	);
 
 	assert!(
 		Gallery.contains("vscode:extension/"),
-
 		"detailsLink falls back to the editor's extension URI without inventing a registry URL"
 	);
 
 	assert!(
 		!Gallery.contains("open-vsx.org"),
-
 		"the gallery provider carries no registry URL literal"
 	);
 
 	assert!(
 		!Gallery.contains("Gallery.serviceUrl || Gallery.itemUrl"),
-
 		"isEnabled no longer requires a product.json extensionsGallery object"
 	);
 
@@ -87,7 +73,6 @@ pub fn Fn() {
 }
 
 use LibraryRest::Substitute;
-
 use TestSupport::Scratch;
 
 use crate::Support::Write::Fn as Write;

@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `File_Name::Fn(&Pin::BuiltinPin) -> String`: `<name>-<version>.vsix`, the name
-//!   Mountain's gallery cache and Open VSX both use.
+//! - `File_Name::Fn(&Pin::BuiltinPin) -> String`: `<name>-<version>.vsix`, the
+//!   name Mountain's gallery cache and Open VSX both use.
 //! - `Directories::Fn() -> Vec<PathBuf>`: the write cache and read-only
 //!   fallbacks in lookup order: `LandBuiltinExtensionCache` when set, the
 //!   repository `Target/Cache/BuiltinExtension`, `~/.fiddee/cache/extensions`
 //!   and `~/.land/cache/extensions`.
-//! - `Candidates::Fn(&[PathBuf], &Pin::BuiltinPin) -> Vec<PathBuf>`: one archive
-//!   path per directory in order.
-//! - `Write::Fn(&Path, &Pin::BuiltinPin, &[u8]) -> Result<(), String>`: writes the
-//!   verified bytes atomically through a temporary sibling and reports the
+//! - `Candidates::Fn(&[PathBuf], &Pin::BuiltinPin) -> Vec<PathBuf>`: one
+//!   archive path per directory in order.
+//! - `Write::Fn(&Path, &Pin::BuiltinPin, &[u8]) -> Result<(), String>`: writes
+//!   the verified bytes atomically through a temporary sibling and reports the
 //!   cache error without touching the staged tree.
 //!
 //! ## Limits

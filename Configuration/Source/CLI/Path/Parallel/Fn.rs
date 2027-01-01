@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Entry: Entry::PathEntryRow) -> Result<(), String>`: matches entries whose
-//!   joined path ends with `Pattern` when it is a plain suffix, or against the
-//!   glob it spells, builds each matched file concurrently with at most
-//!   `Workers` in flight, prints a failed build to standard error, and passes
-//!   successes to `Summary::Fn`.
+//! - `Fn(Entry: Entry::PathEntryRow) -> Result<(), String>`: matches entries
+//!   whose joined path ends with `Pattern` when it is a plain suffix, or
+//!   against the glob it spells, builds each matched file concurrently with at
+//!   most `Workers` in flight, prints a failed build to standard error, and
+//!   passes successes to `Summary::Fn`.
 //! - Refuses an invalid glob pattern: returns `Err` with the pattern and glob
 //!   error.
 //! - Refuses an entry that produced no file: it is not counted in the summary.
@@ -21,8 +21,7 @@
 /// # Errors
 ///
 /// Returns an error string when `Entry.Pattern` is not a valid glob.
-pub async fn Fn(Entry:Entry::PathEntryRow) -> Result<(), String> {
-
+pub async fn Fn(Entry: Entry::PathEntryRow) -> Result<(), String> {
 	let Pattern = Entry.Pattern;
 
 	let Output = Entry.Output;
@@ -43,7 +42,7 @@ pub async fn Fn(Entry:Entry::PathEntryRow) -> Result<(), String> {
 
 	let Separator = Entry.Separator.to_string();
 
-	let Matched:Vec<String> = Entry
+	let Matched: Vec<String> = Entry
 		.Entry
 		.into_par_iter()
 		.filter_map(|One| {
@@ -64,7 +63,7 @@ pub async fn Fn(Entry:Entry::PathEntryRow) -> Result<(), String> {
 		.collect();
 
 	Summary::Fn({
-		let Eliminated:Vec<(String, String)> = futures::stream::iter(Matched)
+		let Eliminated: Vec<(String, String)> = futures::stream::iter(Matched)
 			.map(|Each| {
 				let Output = Output.clone();
 
@@ -106,12 +105,10 @@ pub async fn Fn(Entry:Entry::PathEntryRow) -> Result<(), String> {
 }
 
 use futures::stream::StreamExt;
-
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::{
 	Build,
 	CLI::Path::{Entry, Summary},
 };
-
 use super::{Glob_Pattern, Workers};

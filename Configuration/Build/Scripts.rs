@@ -13,16 +13,12 @@
 pub(super) fn Fn(
 	Directives: &mut Build,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Source = PathBuf::from("Configuration/Source");
 
 	Walk::Fn(
 		Directives,
-
 		&Source,
-
 		&Source,
-
 		&PathBuf::from(
 			Hosted::Environment::Typed::ReadOutDirectory()
 				.ok_or(std::env::VarError::NotPresent)?,

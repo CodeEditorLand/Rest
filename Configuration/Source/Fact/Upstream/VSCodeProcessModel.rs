@@ -4,16 +4,17 @@
 //! - `Inputs(Root) -> Vec<(String, PathBuf)>`: the exact source files the
 //!   derivation reads, keyed `upstream=<editor-relative path>` or
 //!   `land=<land-relative path>`:
-//!   - upstream process-host modules: every `src/vs/platform/*/electron-main/*.ts`
-//!     module, the hosts that declare and start child processes,
+//!   - upstream process-host modules: every
+//!     `src/vs/platform/*/electron-main/*.ts` module, the hosts that declare
+//!     and start child processes,
 //!   - upstream bootstrap modules: top-level `src/*.ts` modules and the
 //!     renderer `src/vs/workbench/*.main.ts` modules,
 //!   - Land runtime descriptor sources: the ProcessManagement, server service,
 //!     source-control Git, daemon, plugin sandbox and updater directories plus
 //!     the upstream identity probe file.
-//! - `Fn(Root) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, String>`:
-//!   derives typed rows from those scanned sources, never from a hand process
-//!   table:
+//! - `Fn(Root) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>,
+//!   String>`: derives typed rows from those scanned sources, never from a hand
+//!   process table:
 //!   - upstream: every `entryPoint: 'vs/...'` literal in a host module derives
 //!     one row for the declared entry module when its upstream `.ts` source
 //!     exists; every `./vs/...` import in a top-level bootstrap module derives
@@ -22,11 +23,12 @@
 //!     upstream version or profile works, and `LAND_VSCODE_SOURCE` remaps the
 //!     scanned root through `Fact::Upstream::Identity::Resolve_Path`;
 //!   - Land runtime: every `ChildSpecification::New("<name>"` derives a
-//!     supervised child node and every `Process::Specification::New("<program>"`
-//!     derives an external or runtime-probe node, with role, owner and host
-//!     derived from the scanned path and program name. Runtime control stays
-//!     with `Hosted::Platform::Process`/`Supervisor`; the rows describe the
-//!     call sites as process graph nodes.
+//!     supervised child node and every
+//!     `Process::Specification::New("<program>"` derives an external or
+//!     runtime-probe node, with role, owner and host derived from the scanned
+//!     path and program name. Runtime control stays with
+//!     `Hosted::Platform::Process`/`Supervisor`; the rows describe the call
+//!     sites as process graph nodes.
 //! - `Publish(Store_Path, Root) -> Result<usize, String>`: `Fn` then
 //!   `Store::Upstream::VSCodeProcessModel::Write`.
 //! - `Input_Digest(Root) -> String`: semantic digest over `Inputs` used by
@@ -40,48 +42,36 @@
 //! ## Limits
 //! - Scans Rust source text for the shared descriptor constructors; a
 //!   descriptor whose name is a variable (not a string literal) is not a row.
-//! - Rows are deduplicated by process name in input order, so the first
-//!   scanned call site names the process instance and provenance.
+//! - Rows are deduplicated by process name in input order, so the first scanned
+//!   call site names the process instance and provenance.
 //! - The upstream host scan reads only the platform `electron-main` process
 //!   hosts and the top-level bootstrap imports; renderer worker and webview
 //!   modules are not declared through `entryPoint` literals.
 
 /// Land source directories scanned for runtime process descriptors.
-pub const Land_Source_Roots:&[&str] = &[
+pub const Land_Source_Roots: &[&str] = &[
 	"Element/Mountain/Configuration/Source/ProcessManagement",
-
 	"Element/Mountain/Configuration/Source/Binary/Service",
-
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git",
-
 	"Element/Mountain/Configuration/Source/Environment/Core/Utility",
-
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process",
-
 	"Element/Air/Configuration/Source/Binary/Support/Daemon",
-
 	"Element/Air/Configuration/Source/Daemon",
-
 	"Element/Air/Configuration/Source/Plugins/Runtime",
-
 	"Element/Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2",
-
 	"Element/Vine/Configuration/Source/Host",
-
 	"Element/Grove/Configuration/Source/Host",
 ];
 
 /// Land source files scanned for external runtime process definitions.
-pub const Land_Source_Files:&[&str] = &[
-	"Element/Rest/Configuration/Source/Fact/Upstream/Identity.rs",
-];
+pub const Land_Source_Files: &[&str] =
+	&["Element/Rest/Configuration/Source/Fact/Upstream/Identity.rs"];
 
 /// Returns the exact source files the derivation reads, keyed upstream or land.
-pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
-
+pub fn Inputs(Root: &Path) -> Vec<(String, PathBuf)> {
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
-	let mut Out:Vec<(String, PathBuf)> = Vec::new();
+	let mut Out: Vec<(String, PathBuf)> = Vec::new();
 
 	for Path in Platform_Host_Files(&Editor) {
 		if let Some(Relative) = Relative_To(&Editor, &Path) {
@@ -100,9 +90,8 @@ pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
 
 		for Path in Hosted::Scan::Files::Fn(
 			&Directory,
-
 			&Hosted::Scan::Options::ScanOptionsRow {
-				Extensions:&["rs"],
+				Extensions: &["rs"],
 
 				..Hosted::Scan::Options::ScanOptionsRow::default()
 			},
@@ -126,14 +115,17 @@ pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
 	Out
 }
 
-/// Derives VSCodeProcessModel rows from the scanned upstream and runtime sources.
-pub fn Fn(Root:&Path) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, String> {
-
+/// Derives VSCodeProcessModel rows from the scanned upstream and runtime
+/// sources.
+pub fn Fn(
+	Root: &Path,
+) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, String> {
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
-	let mut Rows:Vec<Store::Upstream::VSCodeProcessModel::Type> = Vec::new();
+	let mut Rows: Vec<Store::Upstream::VSCodeProcessModel::Type> = Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+	let mut Seen: std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
 
 	for (Key, Path) in Inputs(Root) {
 		let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
@@ -161,29 +153,30 @@ pub fn Fn(Root:&Path) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, 
 	Ok(Rows)
 }
 
-/// Semantic digest of the exact upstream and runtime inputs the derivation reads.
-pub fn Input_Digest(Root:&Path) -> String {
-
+/// Semantic digest of the exact upstream and runtime inputs the derivation
+/// reads.
+pub fn Input_Digest(Root: &Path) -> String {
 	let Inputs = Inputs(Root);
 
-	let mut Parts:Vec<String> = Vec::with_capacity(Inputs.len());
+	let mut Parts: Vec<String> = Vec::with_capacity(Inputs.len());
 
 	for (Key, Path) in Inputs {
 		match Hosted::Digest::Tree::File(&Path) {
-			Ok((Digest, Bytes)) => Parts.push(format!("{Key}:{Digest}:{Bytes}")),
+			Ok((Digest, Bytes)) => {
+				Parts.push(format!("{Key}:{Digest}:{Bytes}"))
+			},
 
 			Err(_) => Parts.push(format!("{Key}:missing")),
 		}
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
 
 /// Derives and publishes VSCodeProcessModel rows from the scanned sources.
-pub fn Publish(Store_Path:&Path, Root:&Path) -> Result<usize, String> {
-
+pub fn Publish(Store_Path: &Path, Root: &Path) -> Result<usize, String> {
 	let Rows = Fn(Root)?;
 
 	Store::Upstream::VSCodeProcessModel::Write(Store_Path, &Rows)?;
@@ -191,15 +184,14 @@ pub fn Publish(Store_Path:&Path, Root:&Path) -> Result<usize, String> {
 	Ok(Rows.len())
 }
 
-fn Platform_Host_Files(Editor:&Path) -> Vec<PathBuf> {
-
+fn Platform_Host_Files(Editor: &Path) -> Vec<PathBuf> {
 	let Platform = Editor.join("src/vs/platform");
 
 	let Ok(Entries) = std::fs::read_dir(&Platform) else {
 		return Vec::new();
 	};
 
-	let mut Hosts:Vec<PathBuf> = Entries
+	let mut Hosts: Vec<PathBuf> = Entries
 		.flatten()
 		.map(|Entry| Entry.path().join("electron-main"))
 		.filter(|Directory| Directory.is_dir())
@@ -207,7 +199,7 @@ fn Platform_Host_Files(Editor:&Path) -> Vec<PathBuf> {
 
 	Hosts.sort();
 
-	let mut Out:Vec<PathBuf> = Vec::new();
+	let mut Out: Vec<PathBuf> = Vec::new();
 
 	for Directory in Hosts {
 		Out.extend(Flat_TypeScript(&Directory));
@@ -216,9 +208,8 @@ fn Platform_Host_Files(Editor:&Path) -> Vec<PathBuf> {
 	Out
 }
 
-fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
-
-	let mut Out:Vec<PathBuf> = Flat_TypeScript(&Editor.join("src"));
+fn Bootstrap_Files(Editor: &Path) -> Vec<PathBuf> {
+	let mut Out: Vec<PathBuf> = Flat_TypeScript(&Editor.join("src"));
 
 	let Workbench = Editor.join("src/vs/workbench");
 
@@ -226,12 +217,11 @@ fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
 		return Out;
 	};
 
-	let mut Renderers:Vec<PathBuf> = Entries
+	let mut Renderers: Vec<PathBuf> = Entries
 		.flatten()
 		.map(|Entry| Entry.path())
 		.filter(|Path| {
 			Path.is_file()
-
 				&& Path
 					.file_name()
 					.and_then(|Each| Each.to_str())
@@ -249,20 +239,17 @@ fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
 	Out
 }
 
-fn Flat_TypeScript(Directory:&Path) -> Vec<PathBuf> {
-
+fn Flat_TypeScript(Directory: &Path) -> Vec<PathBuf> {
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return Vec::new();
 	};
 
-	let mut Paths:Vec<PathBuf> = Entries
+	let mut Paths: Vec<PathBuf> = Entries
 		.flatten()
 		.map(|Entry| Entry.path())
 		.filter(|Path| {
 			Path.is_file()
-
 				&& Path.extension().and_then(|Each| Each.to_str()) == Some("ts")
-
 				&& !Path
 					.file_name()
 					.and_then(|Each| Each.to_str())
@@ -277,20 +264,28 @@ fn Flat_TypeScript(Directory:&Path) -> Vec<PathBuf> {
 }
 
 fn Upstream_Rows(
-	Editor:&Path,
+	Editor: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Rows:&mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
+	Rows: &mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
 
-	Seen:&mut std::collections::BTreeSet<String>,
+	Seen: &mut std::collections::BTreeSet<String>,
 ) -> Result<(), String> {
-
-	if Relative.starts_with("src/vs/platform/") && Relative.contains("/electron-main/") {
+	if Relative.starts_with("src/vs/platform/")
+		&& Relative.contains("/electron-main/")
+	{
 		for Module in Entry_Points(Text)? {
-			Push_Module_Row(Editor, &Module, Relative, "upstream-entrypoint", Rows, Seen);
+			Push_Module_Row(
+				Editor,
+				&Module,
+				Relative,
+				"upstream-entrypoint",
+				Rows,
+				Seen,
+			);
 		}
 
 		return Ok(());
@@ -304,21 +299,13 @@ fn Upstream_Rows(
 
 			Push_Row(
 				"renderer",
-
 				"Renderer",
-
 				&Process,
-
 				"StockTS",
-
 				"Upstream",
-
 				Relative,
-
 				&format!("upstream-renderer:{Relative}"),
-
 				Rows,
-
 				Seen,
 			);
 		}
@@ -328,7 +315,14 @@ fn Upstream_Rows(
 
 	if Relative.starts_with("src/") && !Relative.starts_with("src/vs/") {
 		for Module in Bootstrap_Imports(Text)? {
-			Push_Module_Row(Editor, &Module, Relative, "upstream-import", Rows, Seen);
+			Push_Module_Row(
+				Editor,
+				&Module,
+				Relative,
+				"upstream-import",
+				Rows,
+				Seen,
+			);
 		}
 	}
 
@@ -336,19 +330,18 @@ fn Upstream_Rows(
 }
 
 fn Push_Module_Row(
-	Editor:&Path,
+	Editor: &Path,
 
-	Module:&str,
+	Module: &str,
 
-	Declared_By:&str,
+	Declared_By: &str,
 
-	Label:&str,
+	Label: &str,
 
-	Rows:&mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
+	Rows: &mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
 
-	Seen:&mut std::collections::BTreeSet<String>,
+	Seen: &mut std::collections::BTreeSet<String>,
 ) {
-
 	let Entry = format!("src/{Module}.ts");
 
 	if !Editor.join(&Entry).is_file() {
@@ -361,35 +354,26 @@ fn Push_Module_Row(
 
 	Push_Row(
 		Role,
-
 		Kind_Of_Role(Role),
-
 		&Process,
-
 		"StockTS",
-
 		"Upstream",
-
 		&Entry,
-
 		&format!("{Label}:{Module}@{Declared_By}"),
-
 		Rows,
-
 		Seen,
 	);
 }
 
 fn Runtime_Rows(
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Rows:&mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
+	Rows: &mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
 
-	Seen:&mut std::collections::BTreeSet<String>,
+	Seen: &mut std::collections::BTreeSet<String>,
 ) -> Result<(), String> {
-
 	let Host = Host_Of(Relative);
 
 	for Name in Matches(Text, r#"ChildSpecification::New\s*\(\s*"([^"]+)""#)? {
@@ -399,26 +383,20 @@ fn Runtime_Rows(
 
 		Push_Row(
 			Role,
-
 			Kind_Of_Role(Role),
-
 			&Process,
-
 			"Rust",
-
 			&Host,
-
 			Relative,
-
 			&format!("runtime-child-specification:{Name}@{Relative}"),
-
 			Rows,
-
 			Seen,
 		);
 	}
 
-	for Name in Matches(Text, r#"Process::Specification::New\s*\(\s*"([^"]+)""#)? {
+	for Name in
+		Matches(Text, r#"Process::Specification::New\s*\(\s*"([^"]+)""#)?
+	{
 		let External = Is_External_Program(&Name);
 
 		let Role = match External {
@@ -437,21 +415,13 @@ fn Runtime_Rows(
 
 		Push_Row(
 			Role,
-
 			Kind_Of_Role(Role),
-
 			&Process,
-
 			Owner,
-
 			&Host,
-
 			Relative,
-
 			&format!("runtime-process-definition:{Name}@{Relative}"),
-
 			Rows,
-
 			Seen,
 		);
 	}
@@ -461,60 +431,54 @@ fn Runtime_Rows(
 
 #[allow(clippy::too_many_arguments)]
 fn Push_Row(
-	Role:&str,
+	Role: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	Process:&str,
+	Process: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Host:&str,
+	Host: &str,
 
-	Entry:&str,
+	Entry: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Rows:&mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
+	Rows: &mut Vec<Store::Upstream::VSCodeProcessModel::Type>,
 
-	Seen:&mut std::collections::BTreeSet<String>,
+	Seen: &mut std::collections::BTreeSet<String>,
 ) {
-
 	if Process.is_empty() || !Seen.insert(Process.to_string()) {
 		return;
 	}
 
 	Rows.push(Store::Upstream::VSCodeProcessModel::Type {
-		Index:0,
+		Index: 0,
 
-		Role:Role.to_string(),
+		Role: Role.to_string(),
 
-		Process:Process.to_string(),
+		Process: Process.to_string(),
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
-		Owner:Owner.to_string(),
+		Owner: Owner.to_string(),
 
-		Host:Host.to_string(),
+		Host: Host.to_string(),
 
-		Entry:Entry.to_string(),
+		Entry: Entry.to_string(),
 
-		Source:Source.to_string(),
+		Source: Source.to_string(),
 	});
 }
 
-fn Entry_Points(Text:&str) -> Result<Vec<String>, String> {
-
+fn Entry_Points(Text: &str) -> Result<Vec<String>, String> {
 	let Found = Matches(Text, r#"entryPoint\s*:\s*['"]([^'"]+)['"]"#)?;
 
-	Ok(Found
-		.into_iter()
-		.filter(|Module| Module.starts_with("vs/"))
-		.collect())
+	Ok(Found.into_iter().filter(|Module| Module.starts_with("vs/")).collect())
 }
 
-fn Bootstrap_Imports(Text:&str) -> Result<Vec<String>, String> {
-
+fn Bootstrap_Imports(Text: &str) -> Result<Vec<String>, String> {
 	let Found = Matches(Text, r#"['"]\./vs/([^'"]+)['"]"#)?;
 
 	Ok(Found
@@ -522,31 +486,30 @@ fn Bootstrap_Imports(Text:&str) -> Result<Vec<String>, String> {
 		.map(|Module| {
 			format!(
 				"vs/{}",
-
-				Module
-					.trim_end_matches(".js")
-					.trim_end_matches(".ts")
+				Module.trim_end_matches(".js").trim_end_matches(".ts")
 			)
 		})
 		.collect())
 }
 
-fn Matches(Text:&str, Pattern:&str) -> Result<Vec<String>, String> {
-
+fn Matches(Text: &str, Pattern: &str) -> Result<Vec<String>, String> {
 	let Compiled = Hosted::Regex::Cache::Fn(Pattern)
 		.map_err(|Why| format!("process model regex {Pattern}: {Why}"))?;
 
 	Ok(Compiled
 		.captures_iter(Text)
-		.filter_map(|Capture| Capture.get(1).map(|Matched| Matched.as_str().to_string()))
+		.filter_map(|Capture| {
+			Capture.get(1).map(|Matched| Matched.as_str().to_string())
+		})
 		.collect())
 }
 
-fn Role_Of(Module:&str) -> &'static str {
-
+fn Role_Of(Module: &str) -> &'static str {
 	let Lower = Module.to_lowercase();
 
-	if Lower.contains("extensionhostworker") || Lower.contains("worker/extensionhost") {
+	if Lower.contains("extensionhostworker")
+		|| Lower.contains("worker/extensionhost")
+	{
 		"extension-host-worker"
 	} else if Lower.contains("extensionhost") {
 		"extension-host"
@@ -569,8 +532,7 @@ fn Role_Of(Module:&str) -> &'static str {
 	}
 }
 
-fn Kind_Of_Role(Role:&str) -> &'static str {
-
+fn Kind_Of_Role(Role: &str) -> &'static str {
 	match Role {
 		"main" => "Main",
 
@@ -592,8 +554,7 @@ fn Kind_Of_Role(Role:&str) -> &'static str {
 	}
 }
 
-fn Child_Role(Name:&str) -> &'static str {
-
+fn Child_Role(Name: &str) -> &'static str {
 	let Lower = Name.to_lowercase();
 
 	if Lower.contains("cocoon") || Lower.contains("ext") {
@@ -605,13 +566,14 @@ fn Child_Role(Name:&str) -> &'static str {
 	}
 }
 
-fn Is_External_Program(Program:&str) -> bool {
-
-	matches!(Program, "git" | "node" | "pnpm" | "cargo" | "lsp" | "dap" | "code")
+fn Is_External_Program(Program: &str) -> bool {
+	matches!(
+		Program,
+		"git" | "node" | "pnpm" | "cargo" | "lsp" | "dap" | "code"
+	)
 }
 
-fn Process_Name(Module:&str) -> String {
-
+fn Process_Name(Module: &str) -> String {
 	let Leaf = Module.rsplit('/').next().unwrap_or(Module);
 
 	let Stem = Leaf.split('.').next().unwrap_or(Leaf);
@@ -638,8 +600,7 @@ fn Process_Name(Module:&str) -> String {
 	format!("VSCode{}", Pascal(Trimmed))
 }
 
-fn Pascal(Text:&str) -> String {
-
+fn Pascal(Text: &str) -> String {
 	let mut Out = String::new();
 
 	let mut Upper = true;
@@ -661,8 +622,7 @@ fn Pascal(Text:&str) -> String {
 	Out
 }
 
-fn Host_Of(Relative:&str) -> String {
-
+fn Host_Of(Relative: &str) -> String {
 	let mut Parts = Relative.split('/');
 
 	let First = Parts.next().unwrap_or("");
@@ -678,8 +638,7 @@ fn Host_Of(Relative:&str) -> String {
 	String::from("Land")
 }
 
-fn Relative_To(Base:&Path, Path:&Path) -> Option<String> {
-
+fn Relative_To(Base: &Path, Path: &Path) -> Option<String> {
 	Path.strip_prefix(Base)
 		.ok()
 		.map(|Relative| Relative.to_string_lossy().replace('\\', "/"))

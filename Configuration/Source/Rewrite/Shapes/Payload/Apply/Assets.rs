@@ -3,8 +3,7 @@
 /// Emit the standalone payload stylesheets into
 /// `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates
 /// them into the one `workbench.css` bundle.
-pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool, SkipUI: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -22,9 +21,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 		debug_assert!(
 			Content.contains(Asset.Marker),
-
 			"{} stylesheet is missing its marker",
-
 			Asset.Name
 		);
 
@@ -40,7 +37,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			Ok(false) => Report.Unchanged += 1,
 
 			Err(Cause) => {
-				Report.Refused.push(Refusal { Path:Target, Reason:Cause })
+				Report.Refused.push(Refusal { Path: Target, Reason: Cause })
 			},
 		}
 	}
@@ -55,7 +52,10 @@ use std::{
 
 use crate::Rewrite::Shapes::{
 	Payload::{
-		Contract::{Refusal::ContractRefusalRow as Refusal, Report::ContractReportRowType as Report},
+		Contract::{
+			Refusal::ContractRefusalRow as Refusal,
+			Report::ContractReportRowType as Report,
+		},
 		Live::{Asset_Text::Fn as Asset_Text, Live_Dir::Fn as Live_Dir},
 		Table::Asset_Table::Const as Asset_Table,
 	},

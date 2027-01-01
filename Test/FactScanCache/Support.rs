@@ -39,7 +39,6 @@ pub const RECORDS: usize = FILES + FILES + SYMBOL_FILES + 1;
 
 /// One isolated scratch tree.
 pub struct Scratch {
-
 	pub Root: PathBuf,
 
 	pub Src: PathBuf,
@@ -50,7 +49,6 @@ pub struct Scratch {
 }
 
 impl Scratch {
-
 	/// Create an empty scratch tree.
 	pub fn New(Name: &str) -> Self {
 		let Guard =
@@ -150,10 +148,8 @@ impl Scratch {
 
 /// Write the standard five-module fixture tree.
 pub fn Populate(Scratch: &Scratch) {
-
 	Scratch.Write(
 		"vs/product/a.ts",
-
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
@@ -162,7 +158,6 @@ pub fn Populate(Scratch: &Scratch) {
 
 	Scratch.Write(
 		"vs/product/b.ts",
-
 		"import { ChannelIDs } from './a';\n\nexport const LOG_CHANNEL = \
 		 ChannelIDs.Log;\n\nexport function use():string {\n\treturn \
 		 LOG_CHANNEL;\n}\n",
@@ -170,13 +165,11 @@ pub fn Populate(Scratch: &Scratch) {
 
 	Scratch.Write(
 		"vs/product/c.ts",
-
 		"export function plain():number {\n\treturn 1;\n}\n",
 	);
 
 	Scratch.Write(
 		"vs/product/d.ts",
-
 		"export const enum State {\n\tReady = 'ready',\n\tBusy = 'busy',\n}\n\n\
 		 export const READY_STATE = 'ready';\n",
 	);
@@ -186,7 +179,6 @@ pub fn Populate(Scratch: &Scratch) {
 
 /// Serialize every table of an outcome (not `Stats`) for byte comparison.
 pub fn Snapshot(Outcome: &Outcome::ScanOutcomeRow) -> String {
-
 	serde_json::to_string(&serde_json::json!({
 		"Channels": &Outcome.Channels,
 		"Commands": &Outcome.Commands,
@@ -213,7 +205,6 @@ pub fn Snapshot(Outcome: &Outcome::ScanOutcomeRow) -> String {
 
 /// Every file below `Dir`, recursively.
 pub fn Files(Dir: &Path) -> Vec<PathBuf> {
-
 	let mut Out: Vec<PathBuf> = Vec::new();
 
 	Visit(Dir, &mut Out);
@@ -222,7 +213,6 @@ pub fn Files(Dir: &Path) -> Vec<PathBuf> {
 }
 
 fn Visit(Dir: &Path, Out: &mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};
@@ -240,7 +230,6 @@ fn Visit(Dir: &Path, Out: &mut Vec<PathBuf>) {
 
 /// Number of records in the scratch tree's typed redb cache.
 pub fn Record_Count(Scratch: &Scratch) -> usize {
-
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::All::Fn()
@@ -262,12 +251,10 @@ pub fn Shard_Config(
 
 	Relative: &str,
 ) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
-
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::Configuration::Fn(
 		&Config,
-
 		Store::Cache::FactScan::Shard::Of::Relative(Relative),
 	)
 }
@@ -278,7 +265,6 @@ pub fn Shard_Configuration(
 
 	Shard: Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
-
 	let Config = Scratch.Config(true);
 
 	Store::Cache::FactScan::Shard::Configuration::Fn(&Config, Shard)
@@ -290,7 +276,6 @@ pub fn Shard_Count(
 
 	Shard: Store::Cache::FactScan::Shard::FactScanShard,
 ) -> usize {
-
 	let Config = Shard_Configuration(Scratch, Shard);
 
 	Store::Cache::FactScan::Count::Fn(&Config).expect("count shard records")
@@ -305,7 +290,6 @@ pub fn Read_Raw(
 
 	Key: &str,
 ) -> Option<Vec<u8>> {
-
 	let Config = Shard_Config(Scratch, Relative);
 
 	Store::Cache::FactScan::Read_Raw::Fn(&Config, Key)
@@ -313,13 +297,11 @@ pub fn Read_Raw(
 
 /// The path-keyed index key of `Relative` under the test configuration.
 pub fn Index_Key(Scratch: &Scratch, Relative: &str) -> String {
-
 	Cache::Key::Index::Fn(&Scratch.Config(true).Version, Relative)
 }
 
 /// The indexed-path manifest key under the test configuration.
 pub fn Manifest_Key(Scratch: &Scratch) -> String {
-
 	Cache::Key::Index_Manifest::Fn(&Scratch.Config(true).Version)
 }
 
@@ -329,7 +311,6 @@ pub fn Read_Index(
 
 	Relative: &str,
 ) -> Option<(Cache::Index::Entry, String)> {
-
 	let Session = Open_Session(Scratch);
 
 	let Key = Index_Key(Scratch, Relative);
@@ -337,11 +318,8 @@ pub fn Read_Index(
 	Cache::Store::Read::Fn(&Session, Relative, &Key).and_then(|Record| {
 		Cache::Record::Into_Index(
 			Record,
-
 			&Key,
-
 			&Scratch.Config(true).Version,
-
 			Relative,
 		)
 	})
@@ -350,7 +328,6 @@ pub fn Read_Index(
 /// Read the manifest paths from the scratch cache, or `None` when absent or
 /// corrupt.
 pub fn Manifest_Paths(Scratch: &Scratch) -> Option<Vec<String>> {
-
 	let Session = Open_Session(Scratch);
 
 	let Key = Manifest_Key(Scratch);
@@ -358,9 +335,7 @@ pub fn Manifest_Paths(Scratch: &Scratch) -> Option<Vec<String>> {
 	Cache::Store::Read::Fn(&Session, "", &Key).and_then(|Record| {
 		Cache::Record::Into_Index_Manifest(
 			Record,
-
 			&Key,
-
 			&Scratch.Config(true).Version,
 		)
 	})
@@ -369,13 +344,11 @@ pub fn Manifest_Paths(Scratch: &Scratch) -> Option<Vec<String>> {
 /// Number of `.json` or `.tmp` files below the cache directory; must stay `0`
 /// (no JSON intermediate and no temporary record file).
 pub fn Artifact_Count(Scratch: &Scratch) -> usize {
-
 	Files(&Scratch.Cache)
 		.iter()
 		.filter(|Each| {
 			matches!(
 				Each.extension().and_then(|Extension| Extension.to_str()),
-
 				Some("json") | Some("tmp")
 			)
 		})
@@ -386,7 +359,6 @@ pub fn Artifact_Count(Scratch: &Scratch) -> usize {
 pub fn Open_Session(
 	Scratch: &Scratch,
 ) -> Store::Cache::FactScan::Shard::Session::ShardSessionRow {
-
 	Store::Cache::FactScan::Shard::Session::Open(&Scratch.Config(true))
 		.expect("open sharded cache")
 }
@@ -394,7 +366,6 @@ pub fn Open_Session(
 /// The content-addressed key of the cached record for `Relative` of the given
 /// payload kind (`Symbols` or `Contribution`).
 pub fn Find_Key(Scratch: &Scratch, Relative: &str, Symbols: bool) -> String {
-
 	let Config = Scratch.Config(true);
 
 	for Shard in Store::Cache::FactScan::Shard::All::Fn() {
@@ -408,7 +379,6 @@ pub fn Find_Key(Scratch: &Scratch, Relative: &str, Symbols: bool) -> String {
 		for Key in Keys {
 			let Some(Envelope) =
 				Store::Cache::FactScan::Read::Fn(&Shard_Config, &Key)
-
 			else {
 				continue;
 			};
@@ -418,7 +388,6 @@ pub fn Find_Key(Scratch: &Scratch, Relative: &str, Symbols: bool) -> String {
 			}
 
 			let Some(Data) = Cache::Record::Codec::Decode(&Envelope.Payload)
-
 			else {
 				continue;
 			};
@@ -441,7 +410,6 @@ pub fn Find_Key(Scratch: &Scratch, Relative: &str, Symbols: bool) -> String {
 /// The kinds and merged enum/const digests carried by the current `a.ts`
 /// contribution record, for standalone garbage-collection reference tests.
 pub fn Digests(Scratch: &Scratch) -> (String, String) {
-
 	let Key = Find_Key(Scratch, "vs/product/a.ts", false);
 
 	let Config = Shard_Config(Scratch, "vs/product/a.ts");

@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox
 
 /// Replace the sandbox call with the explanatory comment.
-pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
-
+pub(crate) fn Fn(Text: &str, Pattern: &str, Label: &str) -> Step {
 	match Text.contains(Marker_Sandbox) {
 		true => {
 			return Step::Skipped;
@@ -19,7 +18,6 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		Err(Cause) => {
 			return Step::Refused(format!(
 				"webview sandbox strip ({}): pattern did not compile: {}",
-
 				Label, Cause
 			));
 		},
@@ -29,11 +27,8 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		Some(Found) => {
 			let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 				Text,
-
 				Found.start(),
-
 				Found.end(),
-
 				Comment,
 			) {
 				Ok(Each) => Each,
@@ -41,7 +36,6 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 				Err(Cause) => {
 					return Step::Refused(format!(
 						"webview sandbox strip ({}): patch refused: {Cause:?}",
-
 						Label
 					));
 				},
@@ -53,7 +47,6 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 				Err(Cause) => {
 					Step::Refused(format!(
 						"webview sandbox strip ({}): patch refused: {Cause:?}",
-
 						Label
 					))
 				},
@@ -63,7 +56,6 @@ pub(crate) fn Fn(Text:&str, Pattern:&str, Label:&str) -> Step {
 		None => {
 			Step::Refused(format!(
 				"webview sandbox strip ({}): sandbox call anchor is absent",
-
 				Label
 			))
 		},

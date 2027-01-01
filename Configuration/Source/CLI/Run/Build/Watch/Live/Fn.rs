@@ -17,10 +17,10 @@
 //!   running watcher.
 
 /// Debounce delay for one live-reload batch (shared coalescer policy).
-const Debounce_Delay:Duration = Duration::from_millis(150);
+const Debounce_Delay: Duration = Duration::from_millis(150);
 
 /// Maximum distinct changed paths pending in one debounce window.
-const Debounce_Capacity:usize = 65_536;
+const Debounce_Capacity: usize = 65_536;
 
 /// Watch the workspace, serve it from the working tree and reload after every
 /// successful rebuild.
@@ -30,8 +30,7 @@ const Debounce_Capacity:usize = 65_536;
 /// Returns an error when the Land root cannot be found, the payload directory
 /// cannot be created, the dev server cannot bind, or the watcher cannot be
 /// created.
-pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
-
+pub async fn Fn(Options: &WatchLive) -> anyhow::Result<()> {
 	let Land = Root::Land::Fn()?;
 
 	let Packages = Root::Packages::Fn(&Land);
@@ -47,11 +46,11 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 	}
 
 	let State = Arc::new(Mutex::new(Reload::Session::State::SessionStateRow {
-		Root:Land.to_string_lossy().to_string(),
+		Root: Land.to_string_lossy().to_string(),
 
-		Payload:Dev.to_string_lossy().to_string(),
+		Payload: Dev.to_string_lossy().to_string(),
 
-		Packages:Packages.len(),
+		Packages: Packages.len(),
 
 		..Reload::Session::State::SessionStateRow::default()
 	}));
@@ -60,11 +59,8 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 
 	let Reload = Reload::Listen::Fn_Mounted_TLS::Fn(
 		Options.Port,
-
 		Mount::Table::Fn(&Land),
-
 		State,
-
 		&TLS,
 	)
 	.await?;
@@ -84,11 +80,10 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 			false => TLS.join("cert.pem"),
 		};
 
-		Hosted::File::CopyChanged::Fn(&Cert, &Parent.join("cert.pem")).map_err(
-			|Why| {
+		Hosted::File::CopyChanged::Fn(&Cert, &Parent.join("cert.pem"))
+			.map_err(|Why| {
 				anyhow::anyhow!("stage certificate {}: {Why}", Cert.display())
-			},
-		)?;
+			})?;
 	}
 
 	Hosted::File::WriteChanged::Fn(&URL_File, &format!("{}\n", Reload.URL()))
@@ -106,7 +101,6 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 
 	for Page in [
 		"browser/workbench/workbench.html",
-
 		"electron-browser/workbench/workbench.html",
 	] {
 		if !Inject::Fn_File::Fn(&Tree.join(Page), Reload.Port) {
@@ -138,11 +132,10 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 				let _ = Send.send(Event);
 			}
 		},
-
 		notify::Config::default(),
 	)?;
 
-	let mut Watch = |Path:&std::path::Path, Mode:notify::RecursiveMode| {
+	let mut Watch = |Path: &std::path::Path, Mode: notify::RecursiveMode| {
 		if let Err(Cause) = Watcher.watch(Path, Mode) {
 			println!("[watch] cannot watch {}: {Cause}", Path.display());
 		}
@@ -203,11 +196,8 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 
 	let Runner = Pipeline::Runner::New(
 		Land.clone(),
-
 		Dev.clone(),
-
 		Reload.Port,
-
 		Options.Variant.clone(),
 	);
 
@@ -231,11 +221,8 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 
 	let mut Session = Hosted::File::Port::Watch::PortWatch::New(
 		Land.clone(),
-
 		true,
-
 		None,
-
 		Hosted::Debounce::Options::New(Debounce_Delay, Debounce_Capacity),
 	);
 
@@ -501,8 +488,7 @@ pub async fn Fn(Options:&WatchLive) -> anyhow::Result<()> {
 
 /// Map one notify event to the shared watch vocabulary; event kinds the live
 /// loop does not consume map to no events.
-fn Watch_Events_Of(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
-
+fn Watch_Events_Of(Event: &notify::Event) -> Vec<Hosted::Watch::Event> {
 	let Kind = match &Event.kind {
 		notify::EventKind::Modify(_) => Hosted::Watch::Kind::Modify,
 
@@ -518,13 +504,13 @@ fn Watch_Events_Of(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
 	Event
 		.paths
 		.iter()
-		.map(|Path| Hosted::Watch::Event { Path:Path.clone(), Kind })
+		.map(|Path| Hosted::Watch::Event { Path: Path.clone(), Kind })
 		.collect()
 }
 
 #[cfg(test)]
 mod Test {
-	fn Event_Of(Kind:notify::EventKind, Paths:&[&str]) -> notify::Event {
+	fn Event_Of(Kind: notify::EventKind, Paths: &[&str]) -> notify::Event {
 		let mut Event = notify::Event::new(Kind);
 
 		Event.paths = Paths.iter().map(|Each| PathBuf::from(*Each)).collect();
@@ -536,7 +522,6 @@ mod Test {
 	fn maps_consumed_kinds_to_watch_events() {
 		let Created = Watch_Events_Of(&Event_Of(
 			notify::EventKind::Create(notify::event::CreateKind::File),
-
 			&["a.ts"],
 		));
 
@@ -550,7 +535,6 @@ mod Test {
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(
 				notify::event::DataChange::Any,
 			)),
-
 			&["b.ts", "c.ts"],
 		));
 
@@ -564,7 +548,6 @@ mod Test {
 
 		let Removed = Watch_Events_Of(&Event_Of(
 			notify::EventKind::Remove(notify::event::RemoveKind::File),
-
 			&["d.ts"],
 		));
 
@@ -581,7 +564,6 @@ mod Test {
 		assert!(
 			Watch_Events_Of(&Event_Of(
 				notify::EventKind::Access(notify::event::AccessKind::Any),
-
 				&["f.ts"],
 			))
 			.is_empty()
@@ -600,7 +582,6 @@ use std::{
 };
 
 use notify::Watcher as _;
-
 use tokio::sync::mpsc;
 
 use super::{

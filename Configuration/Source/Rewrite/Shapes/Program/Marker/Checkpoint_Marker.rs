@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Marker::Checkpoint_Marker
 
 /// The `Checkpoint` marker; its presence means the programs already ran.
-pub const Const:&str = Store::Foundation::Vocabulary::Marker::Checkpoint;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Checkpoint;
 
 use Syntactic::{
 	Text::Patch,

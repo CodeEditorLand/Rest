@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`, `SourceMap` and
-//!   `Comments` from the compiler options and leaves `SourceMapName` empty.
+//! - `Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Minify`, `SourceMap`
+//!   and `Comments` from the compiler options and leaves `SourceMapName` empty.
 //! - `MUST` copy the flags from the compiler options rather than fix them here
 //!   (mechanism: field assignment in `Fn`).
 //!
@@ -13,23 +13,21 @@
 //!   derives the map path from the output file name.
 
 impl StageGenerateRowType {
-
 	/// Derive the generator options from the compiler options.
-	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
+	pub fn Fn(Config: &Compiler::RequestCompilerRow) -> Self {
 		Self {
-			Comments:Config.Comments,
+			Comments: Config.Comments,
 
-			Minify:Config.Minify,
+			Minify: Config.Minify,
 
-			Mangle:Config.Mangle,
+			Mangle: Config.Mangle,
 
-			SourceMap:Config.SourceMap,
+			SourceMap: Config.SourceMap,
 
-			SourceMapName:String::new(),
+			SourceMapName: String::new(),
 		}
 	}
 }
 
 use crate::Configuration::Request::Compiler;
-
 use super::StageGenerateRowType;

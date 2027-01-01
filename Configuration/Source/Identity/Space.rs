@@ -15,12 +15,11 @@ pub mod Len;
 /// One name space: names in, handles out, names back.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct IdentitySpace {
-
 	/// Names mapped to their handles.
-	ByName:BBTreeMap<String, u32>,
+	ByName: BBTreeMap<String, u32>,
 
 	/// Handles in first-seen order, indexed by handle.
-	ByID:Vec<String>,
+	ByID: Vec<String>,
 }
 
 use bbtree::unsync::BBTreeMap;

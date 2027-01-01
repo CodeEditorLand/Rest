@@ -3,17 +3,16 @@
 /// Compile or bundle one entry: bundle with Rolldown when `Bundle`, else
 /// transpile the single file with OXC.
 pub fn Fn(
-	Land:&Path,
+	Land: &Path,
 
-	Entry:&Path,
+	Entry: &Path,
 
-	Out:&Path,
+	Out: &Path,
 
-	Bundle:bool,
+	Bundle: bool,
 
-	Wind:Option<&Path>,
+	Wind: Option<&Path>,
 ) -> Result<(), String> {
-
 	if !Bundle {
 		let Source = Hosted::Scan::File::Text(Entry)
 			.map_err(|Each| format!("read {}: {Each}", Entry.display()))?;
@@ -39,7 +38,6 @@ pub fn Fn(
 
 	Options.Alias = vec![(
 		String::from("@codeeditorland/wind"),
-
 		Wind.to_string_lossy().to_string(),
 	)];
 

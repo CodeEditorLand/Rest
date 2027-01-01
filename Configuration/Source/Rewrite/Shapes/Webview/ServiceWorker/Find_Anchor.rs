@@ -12,8 +12,7 @@
 ///
 /// Everything else is matched literally; a renamed identifier or changed
 /// string still returns `None`.
-pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
-
+pub(crate) fn Fn(Text: &str, Anchor: &str) -> Option<(usize, usize)> {
 	let Pattern = Pattern_Of(Anchor);
 
 	let Compiled = Hosted::Regex::Cache::Fn(&Pattern).ok()?;
@@ -24,9 +23,8 @@ pub(crate) fn Fn(Text:&str, Anchor:&str) -> Option<(usize, usize)> {
 }
 
 /// Build the tolerant regex pattern for one anchor.
-fn Pattern_Of(Anchor:&str) -> String {
-
-	let Chars:Vec<char> = Anchor.chars().collect();
+fn Pattern_Of(Anchor: &str) -> String {
+	let Chars: Vec<char> = Anchor.chars().collect();
 
 	let mut Pattern = String::new();
 

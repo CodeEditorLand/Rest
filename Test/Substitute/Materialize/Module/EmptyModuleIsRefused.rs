@@ -1,35 +1,39 @@
 /// An empty original module is refused with its reason.
 #[test]
 pub fn Fn() {
+	match Substitute::Materialize::Fn(
+		&Substitute::Type::Substitution::TypeSubstitution {
+			Exports: vec![Substitute::Type::ExportBinding::TypeExportBinding {
+				Original: "A".to_string(),
 
-	match Substitute::Materialize::Fn(&Substitute::Type::Substitution::TypeSubstitution {
-		Exports:vec![Substitute::Type::ExportBinding::TypeExportBinding {
-			Original:"A".to_string(),
+				Replacement: "A".to_string(),
+			}],
 
-			Replacement:"A".to_string(),
-		}],
+			Identity: "Test.Empty".to_string(),
 
-		Identity:"Test.Empty".to_string(),
+			IncludeDefault: false,
 
-		IncludeDefault:false,
+			OriginalModule: String::new(),
 
-		OriginalModule:String::new(),
+			ProviderModule: "vs/a.js".to_string(),
 
-		ProviderModule:"vs/a.js".to_string(),
+			Service: "testService",
 
-		Service:"testService",
-
-		Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
-	}) {
-		Substitute::Type::Materialization::TypeMaterialization::Refused { Reason } => {
+			Surface: Substitute::Type::Surface::TypeSurfaceEnum::Export,
+		},
+	) {
+		Substitute::Type::Materialization::TypeMaterialization::Refused {
+			Reason,
+		} => {
 			assert_eq!(
 				Reason,
-
 				"a substitution needs both an original module and a provider"
 			);
 		},
 
-		Substitute::Type::Materialization::TypeMaterialization::Ok { .. } => {
+		Substitute::Type::Materialization::TypeMaterialization::Ok {
+			..
+		} => {
 			panic!("an empty module must be refused");
 		},
 	}

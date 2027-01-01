@@ -14,14 +14,11 @@
 
 /// Typed-store reader for the `workarounds` table.
 pub(crate) fn Fn(
-	Store:&std::path::Path,
+	Store: &std::path::Path,
 ) -> Result<Vec<Store::Workflow::Workaround::Type>, String> {
-
 	crate::Model::Fact::Read::Fn(
 		"workarounds",
-
 		Store,
-
 		Store::Workflow::Workaround::Read,
 	)
 }

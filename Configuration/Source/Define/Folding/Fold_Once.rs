@@ -2,16 +2,15 @@
 
 /// One fold pass over one text.
 pub(in crate::Define) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	let Allocator = Allocator::default();
 
 	let Return = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -22,7 +21,7 @@ pub(in crate::Define) fn Fn(
 		},
 	}
 
-	let mut Folder = Folder { Edits:Vec::new(), Text };
+	let mut Folder = Folder { Edits: Vec::new(), Text };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Folder);
 

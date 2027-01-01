@@ -10,13 +10,12 @@
 //! - An unreadable root, directory or manifest is skipped silently.
 
 /// Read every extension directory under one root.
-pub(super) fn Fn(Base:&Path) -> Vec<Found> {
-
+pub(super) fn Fn(Base: &Path) -> Vec<Found> {
 	// Every extension directory is its own pair of small JSON reads, so the
 	// scan runs on rayon's pool and the results keep the sorted directory
 	// order, so a duplicate id resolves the same way on every filesystem.
 	{
-		let mut Eliminated:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Base)
+		let mut Eliminated: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Base)
 			.into_iter()
 			.filter(|Directory| Directory.is_dir())
 			.collect();
@@ -26,14 +25,14 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 		Eliminated
 	}
 	.par_iter()
-	.filter_map(|Directory:&PathBuf| -> Option<Found> {
+	.filter_map(|Directory: &PathBuf| -> Option<Found> {
 		let Entry = match R!(Name(Directory)) {
 			Some(Each) if !Each.starts_with('.') => Each.to_string(),
 
 			_ => return None,
 		};
 
-		let mut Manifest:Value = crate::Modules::Manifest::Read_At(Directory)?;
+		let mut Manifest: Value = crate::Modules::Manifest::Read_At(Directory)?;
 
 		// `package.nls.json` holds the strings a manifest refers to as
 		// `%key%`. Resolved here rather than at read time by the consumer,
@@ -56,13 +55,13 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 		let Parsed = Hosted::ExtensionManifest::Parse(&Entry, &Manifest);
 
 		Some(Found {
-			Builtin:false,
+			Builtin: false,
 
-			ID:Parsed.ID.clone(),
+			ID: Parsed.ID.clone(),
 
-			Normalized:Hosted::ExtensionManifest::Normalized(&Parsed),
+			Normalized: Hosted::ExtensionManifest::Normalized(&Parsed),
 
-			Path:Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
+			Path: Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})
 	})
 	.collect()
@@ -71,7 +70,6 @@ pub(super) fn Fn(Base:&Path) -> Vec<Found> {
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use serde_json::Value;
 
 use super::Found::ManifestFound as Found;

@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Program::Match::Matcher::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for MatchMatcher {
-
-	fn visit_expression_statement(&mut self, It:&ExpressionStatement<'a>) {
+	fn visit_expression_statement(&mut self, It: &ExpressionStatement<'a>) {
 		if let Expression::CallExpression(Call) = &It.expression {
 			match self.Find {
 				Find::Call_Statement(Callee) => {
@@ -10,7 +9,6 @@ impl<'a> Visit<'a> for MatchMatcher {
 						if Ident.name.as_str() == Callee {
 							self.Hits.push((
 								It.span.start as usize,
-
 								It.span.end as usize,
 							));
 						}
@@ -24,12 +22,10 @@ impl<'a> Visit<'a> for MatchMatcher {
 								Expression::Identifier(Ident) => {
 									if Ident.name.as_str() == Object
 										&& Member.property.name.as_str()
-
 											== Property
 									{
 										self.Hits.push((
 											It.span.start as usize,
-
 											It.span.end as usize,
 										));
 									}
@@ -50,7 +46,7 @@ impl<'a> Visit<'a> for MatchMatcher {
 		walk::walk_expression_statement(self, It);
 	}
 
-	fn visit_variable_declaration(&mut self, It:&VariableDeclaration<'a>) {
+	fn visit_variable_declaration(&mut self, It: &VariableDeclaration<'a>) {
 		if It.declarations.len() == 1 {
 			let Declarator = &It.declarations[0];
 
@@ -65,7 +61,7 @@ impl<'a> Visit<'a> for MatchMatcher {
 		walk::walk_variable_declaration(self, It);
 	}
 
-	fn visit_new_expression(&mut self, It:&NewExpression<'a>) {
+	fn visit_new_expression(&mut self, It: &NewExpression<'a>) {
 		if let Find::New_Expression(Callee) = self.Find {
 			if let Expression::Identifier(Ident) = &It.callee {
 				if Ident.name.as_str() == Callee {
@@ -81,7 +77,7 @@ impl<'a> Visit<'a> for MatchMatcher {
 	fn visit_method_definition(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::MethodDefinition<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::MethodDefinition<'a>,
 	) {
 		if let Find::Method(Name) = self.Find {
 			match &It.key {
@@ -129,5 +125,4 @@ use crate::Rewrite::Shapes::Program::{
 	Contract::Find::ContractFind as Find,
 	Match::Matches_Declaration::Fn as Matches_Declaration,
 };
-
 use super::MatchMatcher;

@@ -15,10 +15,8 @@
 
 /// How many builds may run at once.
 pub(super) fn Fn() -> usize {
-
 	Hosted::Execution::Worker::Resolve_Environment(
 		Hosted::Execution::Worker::Workload::Compiler,
-
 		Hosted::Environment::Typed::ReadRestWorkers(),
 	)
 }

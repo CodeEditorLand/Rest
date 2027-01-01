@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractHitRow`: one replaced call span: its byte `Start` and `End` and the
-//!   `Replacement` text.
+//! - `ContractHitRow`: one replaced call span: its byte `Start` and `End` and
+//!   the `Replacement` text.
 //!
 //! ## Limits
 //!
@@ -11,10 +11,9 @@
 
 /// One replaced call span.
 pub(crate) struct ContractHitRow {
+	pub(crate) Start: usize,
 
-	pub(crate) Start:usize,
+	pub(crate) End: usize,
 
-	pub(crate) End:usize,
-
-	pub(crate) Replacement:String,
+	pub(crate) Replacement: String,
 }

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ContractRowRow`: `{ Domain, Method, Kind, Known }` where `Kind` is `Exact` (match
-//!   arm or `==`), `Prefix` (`starts_with`), `Suffix` (`ends_with`) or `Gate`
-//!   (a domain whose predicate carries no literal), and `Known` is true when an
-//!   `Exact` method matches a channel wire.
+//! - `ContractRowRow`: `{ Domain, Method, Kind, Known }` where `Kind` is
+//!   `Exact` (match arm or `==`), `Prefix` (`starts_with`), `Suffix`
+//!   (`ends_with`) or `Gate` (a domain whose predicate carries no literal), and
+//!   `Known` is true when an `Exact` method matches a channel wire.
 //! - `MUST` carry the domain name on every row: the leaf directory name or
 //!   legacy flat module stem (mechanism: `Domain`).
 //!
@@ -17,19 +17,18 @@
 /// One claimed method, with its domain and how the domain matches it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ContractRowRow {
-
 	/// The domain name: leaf directory name or legacy module stem (e.g.
 	/// `Clipboard`).
-	pub Domain:String,
+	pub Domain: String,
 
 	/// The method or prefix the domain claims.
-	pub Method:String,
+	pub Method: String,
 
 	/// `Exact`, `Prefix`, `Suffix` or `Gate`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Whether an `Exact` method resolves to a wire in `Common::IPC::Channel`.
-	pub Known:bool,
+	pub Known: bool,
 }
 
 /// Canonical row alias used by the classifiers.

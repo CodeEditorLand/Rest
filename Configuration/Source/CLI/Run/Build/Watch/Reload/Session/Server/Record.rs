@@ -10,9 +10,8 @@
 //! - Lock poisoning is ignored; the record is left unchanged.
 
 impl Server {
-
 	/// Update the session record after an action.
-	pub fn Record(&self, Last:&str, Error:Option<String>) {
+	pub fn Record(&self, Last: &str, Error: Option<String>) {
 		if let Ok(mut State) = self.State.lock() {
 			State.Last = Last.to_string();
 

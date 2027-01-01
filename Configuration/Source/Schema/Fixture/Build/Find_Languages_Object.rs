@@ -2,10 +2,9 @@
 
 /// Finds the `languages` object's property list in the parsed skeleton.
 pub(crate) fn Fn<'a, 'b>(
-	Program:&'b mut Program<'a>,
+	Program: &'b mut Program<'a>,
 ) -> Option<&'b mut Syntactic::TypeScript::Oxc::Vec<'a, ObjectPropertyKind<'a>>>
 {
-
 	for Statement in &mut Program.body {
 		if let Statement::VariableDeclaration(Decl) = Statement {
 			for Declarator in &mut Decl.declarations {

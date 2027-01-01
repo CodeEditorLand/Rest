@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ConditionsCollectorRow`: the source text and the condition rows collected so far.
+//! - `ConditionsCollectorRow`: the source text and the condition rows collected
+//!   so far.
 //!
 //! ## Limits
 //!
@@ -14,8 +15,7 @@ pub mod Push;
 
 /// Collects condition sites from anywhere in a module.
 pub(super) struct ConditionsCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
-
-	pub(super) Out:Vec<Store::Contract::Condition::Type>,
+	pub(super) Out: Vec<Store::Contract::Condition::Type>,
 }

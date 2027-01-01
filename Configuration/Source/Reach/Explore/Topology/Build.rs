@@ -1,19 +1,17 @@
 //! # Reach::Explore::Topology::Build: build the import graph under Base
 
 /// Build the import graph under `Base`, excluding test files.
-pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
-
+pub(in crate::Reach::Explore) fn Fn(Base: &Path) -> Result<Graph> {
 	if !Base.is_dir() {
 		anyhow::bail!("explore: source base absent: {}", Base.display());
 	}
 
-	let mut Files:Vec<String> = Vec::new();
+	let mut Files: Vec<String> = Vec::new();
 
 	for Entry in walkdir::WalkDir::new(Base)
 		.sort_by_file_name()
 		.into_iter()
 		.filter_map(|Each| Each.ok())
-
 	{
 		if !Entry.file_type().is_file() {
 			continue;
@@ -30,11 +28,8 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 		let Rel = Hosted::Path::Slash::Fn(&Rel);
 
 		if Rel.ends_with(".test.ts")
-
 			|| Rel.contains("/test/")
-
 			|| Rel.starts_with("test/")
-
 		{
 			continue;
 		}
@@ -44,7 +39,7 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 
 	Files.sort();
 
-	let Index:BBTreeMap<String, usize> = Files
+	let Index: BBTreeMap<String, usize> = Files
 		.iter()
 		.enumerate()
 		.map(|(Each, Rel)| (Rel.clone(), Each))
@@ -52,17 +47,17 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 
 	let Count = Files.len();
 
-	let mut Edges:Vec<Vec<usize>> = vec![Vec::new(); Count];
+	let mut Edges: Vec<Vec<usize>> = vec![Vec::new(); Count];
 
-	let mut Holes:Vec<[usize; 3]> = vec![[0; 3]; Count];
+	let mut Holes: Vec<[usize; 3]> = vec![[0; 3]; Count];
 
 	let mut Closed = 0usize;
 
-	let mut Open_Inside:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Open_Inside: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Open_Node:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Open_Node: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Open_Pkg:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Open_Pkg: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Each, Rel) in Files.iter().enumerate() {
 		let Path = Base.join(Rel);
@@ -122,12 +117,10 @@ pub(in crate::Reach::Explore) fn Fn(Base:&Path) -> Result<Graph> {
 use std::path::Path;
 
 use anyhow::Result;
-
 use bbtree::unsync::BBTreeMap;
 
 use crate::Reach::{
 	Explore::Classify::Is_Builtin::Fn as Is_Builtin,
 	Specifiers::Fn as Specifiers,
 };
-
 use super::{Graph::TopologyGraphRow as Graph, Resolve_Ts::Fn as Resolve_Ts};

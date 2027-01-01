@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Worker::Worker_Classic_Import_Program
 
-pub(crate) const Const:&str = Program!("Worker/ClassicImport");
+pub(crate) const Const: &str = Program!("Worker/ClassicImport");
 
 use Syntactic::{
 	Text::Patch,

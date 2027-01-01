@@ -29,15 +29,14 @@
 //!   equals the stored trusted stamp field for field and the contribution and
 //!   symbol records for its content hash are valid, the file text is neither
 //!   read, hashed nor parsed. A stamp mismatch or an untrusted stamp reads and
-//!   hashes the file; an
-//!   unchanged hash reuses the content-addressed records and refreshes only the
-//!   index entry, a changed hash re-collects that file and updates its index
-//!   entry. Paths that left the walk are dropped from the manifest and their
-//!   index records are removed through the held session; a removed path's
-//!   content hash that reappears at a new path is counted as a detected rename
-//!   (the new path's path-bearing rows are re-collected under the new path). A
-//!   corrupt, foreign or missing index or manifest record is a miss that falls
-//!   back to the content-addressed records and heals the index.
+//!   hashes the file; an unchanged hash reuses the content-addressed records
+//!   and refreshes only the index entry, a changed hash re-collects that file
+//!   and updates its index entry. Paths that left the walk are dropped from the
+//!   manifest and their index records are removed through the held session; a
+//!   removed path's content hash that reappears at a new path is counted as a
+//!   detected rename (the new path's path-bearing rows are re-collected under
+//!   the new path). A corrupt, foreign or missing index or manifest record is a
+//!   miss that falls back to the content-addressed records and heals the index.
 //! - Garbage collection: when pruning is enabled (`Max_Bytes > 0`) a scan
 //!   builds the live-key reference from its indexed files (manifest key, index
 //!   keys, contribution keys for the current kinds/enums digests and needed
@@ -50,16 +49,16 @@
 //!   and raw records stay with `Prune` and the byte budget; compaction is
 //!   scheduled through the shared Store compaction scheduler after removals.
 //! - Sharded cache: records live in per-source-group databases
-//!   (`<Directory>/<shard>/records.redb`; `Store::Cache::FactScan::Shard`), with
-//!   the manifest in the `Other` shard and each file's index/contribution/symbol
-//!   records in the shard selected by `Shard::Of::Relative`. A legacy
-//!   `<Directory>/records.redb` is adopted by `Cache::Migration::Migrate`
-//!   (Store copy with rollback of newly created shards on failure, then
-//!   per-shard index and manifest verification/repair from valid legacy
-//!   expectations); `Cache::Migration::Verify` repairs corrupt current-version
-//!   index records and rebuilds the manifest from valid shard index records.
-//!   Prune/GC use proportional per-shard budgets and per-shard compaction
-//!   reports (`Cache::Store::Report`).
+//!   (`<Directory>/<shard>/records.redb`; `Store::Cache::FactScan::Shard`),
+//!   with the manifest in the `Other` shard and each file's
+//!   index/contribution/symbol records in the shard selected by
+//!   `Shard::Of::Relative`. A legacy `<Directory>/records.redb` is adopted by
+//!   `Cache::Migration::Migrate` (Store copy with rollback of newly created
+//!   shards on failure, then per-shard index and manifest verification/repair
+//!   from valid legacy expectations); `Cache::Migration::Verify` repairs
+//!   corrupt current-version index records and rebuilds the manifest from valid
+//!   shard index records. Prune/GC use proportional per-shard budgets and
+//!   per-shard compaction reports (`Cache::Store::Report`).
 //! - Contribution and symbol records are keyed by the file's content SHA-256,
 //!   its walk-relative path, the collector version, and (for a contribution)
 //!   the digest of the declared fact kinds and of the merged cross-file
@@ -101,17 +100,17 @@
 //!   miss. A concurrent scan whose writer open is refused falls back to a
 //!   read-only advisory session over the same database: warm records are still
 //!   reused, writes and prune are skipped, and the fallback is counted once.
-//! - The index fast path trusts `Hosted::Derivation::Incremental::Stamp`
-//!   (Unix ctime/inode/device; Windows change time/NTFS file index/volume/
+//! - The index fast path trusts `Hosted::Derivation::Incremental::Stamp` (Unix
+//!   ctime/inode/device; Windows change time/NTFS file index/volume/
 //!   creation/attributes; other platforms untrusted). A content change that
 //!   keeps every stamp field equal (or a writer able to forge every exposed
 //!   metadata field) is not detected until a cached record is missing or
 //!   corrupt and the file is read; an untrusted stamp never matches and the
 //!   scan reads and hashes the file while still reusing content-addressed
-//!   records when the hash matches. The manifest is advisory too: a
-//!   corrupt or missing manifest only disables removal detection for that scan
-//!   (the next scan rewrites it), and an orphaned index record is evicted by
-//!   the bounded prune.
+//!   records when the hash matches. The manifest is advisory too: a corrupt or
+//!   missing manifest only disables removal detection for that scan (the next
+//!   scan rewrites it), and an orphaned index record is evicted by the bounded
+//!   prune.
 //! - A removed or renamed path's content-addressed contribution and symbol
 //!   records are reclaimed by GC when pruning is enabled, else by the bounded
 //!   prune; their keys carry the old relative path, so no other file can reuse
@@ -137,7 +136,7 @@ pub mod Store;
 pub mod Version;
 
 /// Record schema tag, owned by `Hosted::FactScan`.
-pub const Schema:&str = Hosted::FactScan::Schema;
+pub const Schema: &str = Hosted::FactScan::Schema;
 
 /// Version of the per-file extraction the records hold; bump on any change to
 /// `Collect`, `Symbols`, the per-file index stamp match semantics or the
@@ -150,4 +149,4 @@ pub const Schema:&str = Hosted::FactScan::Schema;
 /// Version `4` skips empty-string exported constants in the Constants
 /// collector (the `!Value.is_empty()` emission guard), so a cached
 /// contribution from version `3` cannot carry an empty-Value `Constant` row.
-pub const Collector_Version:&str = "4";
+pub const Collector_Version: &str = "4";

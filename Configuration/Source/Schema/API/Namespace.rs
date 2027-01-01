@@ -11,20 +11,16 @@
 
 /// Reads one namespace declaration and walks its body.
 pub fn Fn(
-	Namespace:&TSNamespaceDeclaration<'_>,
+	Namespace: &TSNamespaceDeclaration<'_>,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Vec<SchemaAPI>,
+	Out: &mut Vec<SchemaAPI>,
 ) {
-
 	crate::Schema::API::Namespace_Body::Fn(
 		&Namespace.id.name.to_string(),
-
 		&Namespace.body,
-
 		Text,
-
 		Out,
 	);
 }

@@ -19,15 +19,14 @@
 /// Returns an error when `127.0.0.1:Port` cannot be bound, the certificate
 /// cannot be generated/read, or the TLS config cannot be built.
 pub async fn Fn(
-	Port:u16,
+	Port: u16,
 
-	Mounts:Vec<Mount_Entry>,
+	Mounts: Vec<Mount_Entry>,
 
-	State:Arc<Mutex<State>>,
+	State: Arc<Mutex<State>>,
 
-	TLSDir:&Path,
+	TLSDir: &Path,
 ) -> anyhow::Result<Server> {
-
 	Bind::Fn(Port, Mounts, State, Some(TLS_Acceptor::Fn(TLSDir)?)).await
 }
 
@@ -38,8 +37,10 @@ use std::{
 
 use super::super::{
 	HTTP::Bind,
-	Session::{Server::SessionServer as Server, State::SessionStateRow as State},
+	Session::{
+		Server::SessionServer as Server,
+		State::SessionStateRow as State,
+	},
 	TLS::TLS_Acceptor,
 };
-
 use crate::CLI::Run::Build::Watch::Mount::WatchMount as Mount_Entry;

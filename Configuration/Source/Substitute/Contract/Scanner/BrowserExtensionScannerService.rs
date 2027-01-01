@@ -11,25 +11,24 @@
 /// `CELExtensionsScannerService.js`, so `Substitute::Install` does not apply
 /// this contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:ScannerBindings(),
+		Exports: ScannerBindings(),
 
-		Identity:"Rest.BrowserExtensionScannerService".to_string(),
+		Identity: "Rest.BrowserExtensionScannerService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/extensions/browser/\
+		OriginalModule: "vs/workbench/services/extensions/browser/\
 		                extensionsScannerService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/extensions/common/\
+		ProviderModule: "vs/workbench/services/extensions/common/\
 		                CELExtensionsScannerService.js"
 			.to_string(),
 
-		Service:"IExtensionsScannerService",
+		Service: "IExtensionsScannerService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

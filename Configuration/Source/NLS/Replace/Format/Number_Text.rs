@@ -17,8 +17,7 @@
 //!   doubles.
 
 /// A number as JavaScript's `String(value)` renders it.
-pub(crate) fn Fn(Value:f64) -> Option<String> {
-
+pub(crate) fn Fn(Value: f64) -> Option<String> {
 	if Value.is_nan() {
 		return Some("NaN".to_string());
 	}
@@ -45,7 +44,7 @@ pub(crate) fn Fn(Value:f64) -> Option<String> {
 
 		let (Mantissa, Exponent) = Formatted.split_once('e')?;
 
-		let Exponent:i32 = Exponent.parse().ok()?;
+		let Exponent: i32 = Exponent.parse().ok()?;
 
 		let Sign = match Exponent >= 0 {
 			true => "+",

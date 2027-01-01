@@ -50,66 +50,63 @@ use bbtree::unsync::BBTreeMap;
 
 /// One selected upstream file and its source digest.
 pub struct Entry {
-
 	/// Absolute (or as given) source path.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// Source path relative to `<Source>` with `/` separators.
-	pub Relative:String,
+	pub Relative: String,
 
 	/// Output path relative to `<Out>` with `/` separators.
-	pub Output:String,
+	pub Output: String,
 
 	/// Compile this file as TypeScript source.
-	pub Compile:bool,
+	pub Compile: bool,
 
 	/// Carry this file verbatim because it is a fixture `.tsx`/`.mts`/`.cts`.
-	pub Carry_Fixture:bool,
+	pub Carry_Fixture: bool,
 
 	/// Carry this JavaScript test file verbatim as a runnable test.
-	pub Carry_Test:bool,
+	pub Carry_Test: bool,
 
 	/// Carry this non-code file verbatim (`Server::Carry::Fn`).
-	pub Carried:bool,
+	pub Carried: bool,
 
 	/// Whether this file is a runnable unit test.
-	pub Test:bool,
+	pub Test: bool,
 
 	/// Module id (`vs/.../x.test`) for a runnable test, else `None`.
-	pub Module:Option<String>,
+	pub Module: Option<String>,
 
 	/// Lowercase SHA-256 of the source bytes.
-	pub Source_SHA256:String,
+	pub Source_SHA256: String,
 
 	/// Source byte length.
-	pub Source_Bytes:u64,
+	pub Source_Bytes: u64,
 }
 
 /// The complete deterministic selection for one test build.
 pub struct Plan {
-
 	/// Every selected file, sorted byte-wise by `Relative`.
-	pub Entries:Vec<Entry>,
+	pub Entries: Vec<Entry>,
 
 	/// Effective roots, sorted and de-duplicated.
-	pub Roots:Vec<String>,
+	pub Roots: Vec<String>,
 
 	/// Exclusion fragments the selection was made under.
-	pub Exclude:Vec<String>,
+	pub Exclude: Vec<String>,
 }
 
 /// Discover and hash every selected upstream test input.
 pub fn Fn(
-	Source_Root:&str,
+	Source_Root: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Exclude:&[&str],
+	Exclude: &[&str],
 ) -> anyhow::Result<Plan> {
-
 	let Effective = Effective_Roots(Roots);
 
-	let mut Entries:BBTreeMap<String, Entry> = BBTreeMap::new();
+	let mut Entries: BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for Root in &Effective {
 		let Input = Path::new(Source_Root).join(Root);
@@ -117,7 +114,6 @@ pub fn Fn(
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"LandTestRoots: root `{Root}` does not exist at {}",
-
 				Input.display()
 			));
 		}
@@ -135,11 +131,9 @@ pub fn Fn(
 
 			let Text = Path.to_string_lossy().replace('\\', "/");
 
-			if Exclude
-				.iter()
-				.any(|Fragment| !Fragment.is_empty() && Text.contains(*Fragment))
-
-			{
+			if Exclude.iter().any(|Fragment| {
+				!Fragment.is_empty() && Text.contains(*Fragment)
+			}) {
 				continue;
 			}
 
@@ -149,7 +143,6 @@ pub fn Fn(
 
 			let Relative = format!(
 				"{Root}/{}",
-
 				Relative_To_Root.to_string_lossy().replace('\\', "/")
 			);
 
@@ -171,17 +164,17 @@ pub fn Fn(
 
 			let Fixture_Dir = In_Fixture_Dir(&Relative);
 
-			let Compile:bool;
+			let Compile: bool;
 
-			let Carry_Fixture:bool;
+			let Carry_Fixture: bool;
 
-			let Carry_Test:bool;
+			let Carry_Test: bool;
 
-			let Test:bool;
+			let Test: bool;
 
-			let Module:Option<String>;
+			let Module: Option<String>;
 
-			let Output:String;
+			let Output: String;
 
 			match Extension {
 				"ts" => {
@@ -271,16 +264,14 @@ pub fn Fn(
 
 			let (Source_SHA256, Source_Bytes) =
 				Hosted::Digest::Stream::Read(Path).map_err(|Cause| {
-				anyhow::anyhow!(
-					"test plan: cannot read {}: {Cause}",
-
-					Path.display()
-				)
+					anyhow::anyhow!(
+						"test plan: cannot read {}: {Cause}",
+						Path.display()
+					)
 				})?;
 
 			Entries.insert(
 				Relative.clone(),
-
 				Entry {
 					Carry_Fixture,
 					Carry_Test,
@@ -288,7 +279,7 @@ pub fn Fn(
 					Compile,
 					Module,
 					Output,
-					Path:Path.to_path_buf(),
+					Path: Path.to_path_buf(),
 					Relative,
 					Source_Bytes,
 					Source_SHA256,
@@ -299,18 +290,17 @@ pub fn Fn(
 	}
 
 	Ok(Plan {
-		Entries:Entries.into_values().collect(),
+		Entries: Entries.into_values().collect(),
 
-		Exclude:Exclude.iter().map(|Each| (*Each).to_string()).collect(),
+		Exclude: Exclude.iter().map(|Each| (*Each).to_string()).collect(),
 
-		Roots:Effective,
+		Roots: Effective,
 	})
 }
 
 /// Content digest of a plan and the test compile config digest.
-pub fn Digest(Plan:&Plan, Config_Digest:&str) -> String {
-
-	let mut Material:String = String::new();
+pub fn Digest(Plan: &Plan, Config_Digest: &str) -> String {
+	let mut Material: String = String::new();
 
 	Material.push_str("land-test-plan/1\n");
 
@@ -360,13 +350,12 @@ pub fn Digest(Plan:&Plan, Config_Digest:&str) -> String {
 }
 
 /// Drop roots covered by another selected root, then sort for determinism.
-pub fn Effective_Roots(Roots:&[String]) -> Vec<String> {
-
+pub fn Effective_Roots(Roots: &[String]) -> Vec<String> {
 	let mut Sorted = Roots.to_vec();
 
 	Sorted.sort_by(|A, B| A.len().cmp(&B.len()).then_with(|| A.cmp(B)));
 
-	let mut Kept:Vec<String> = Vec::new();
+	let mut Kept: Vec<String> = Vec::new();
 
 	for Root in Sorted {
 		let Covered = Kept.iter().any(|Ancestor| {
@@ -384,8 +373,7 @@ pub fn Effective_Roots(Roots:&[String]) -> Vec<String> {
 }
 
 /// The output path relative to `<Out>` for a compiled source path.
-pub fn Output_Relative(Relative:&str) -> Option<String> {
-
+pub fn Output_Relative(Relative: &str) -> Option<String> {
 	let Compiled =
 		match Path::new(Relative).extension().and_then(|Each| Each.to_str())? {
 			"ts" | "tsx" => "js",
@@ -408,38 +396,29 @@ pub fn Output_Relative(Relative:&str) -> Option<String> {
 }
 
 /// Whether the file name is a TypeScript declaration.
-fn Is_Declaration(Name:&str) -> bool {
-
+fn Is_Declaration(Name: &str) -> bool {
 	Name.ends_with(".d.ts")
-
 		|| Name.ends_with(".d.mts")
-
 		|| Name.ends_with(".d.cts")
 }
 
 /// Whether the file name is an upstream integration test (a later suite).
-fn Is_Integration_Test(Name:&str) -> bool {
-
+fn Is_Integration_Test(Name: &str) -> bool {
 	Name.ends_with(".integrationTest.ts")
-
 		|| Name.ends_with(".integrationTest.tsx")
-
 		|| Name.ends_with(".integrationTest.mts")
-
 		|| Name.ends_with(".integrationTest.cts")
 }
 
 /// Whether the file name is a JavaScript unit test carried verbatim.
-fn Is_Script_Test(Name:&str) -> bool {
-
+fn Is_Script_Test(Name: &str) -> bool {
 	[".test.js", ".test.jsx", ".test.mjs", ".test.cjs"]
 		.iter()
 		.any(|Suffix| Name.ends_with(*Suffix))
 }
 
 /// The module id of a JavaScript test path (its extension stripped).
-fn Script_Module(Relative:&str) -> String {
-
+fn Script_Module(Relative: &str) -> String {
 	for Suffix in [".test.js", ".test.jsx", ".test.mjs", ".test.cjs"] {
 		if let Some(Stem) = Relative.strip_suffix(Suffix) {
 			return format!("{Stem}.test");
@@ -451,9 +430,8 @@ fn Script_Module(Relative:&str) -> String {
 
 /// Whether any directory segment of the relative path is an upstream fixture
 /// directory.
-fn In_Fixture_Dir(Relative:&str) -> bool {
-
-	let Segments:Vec<&str> = Relative.split('/').collect();
+fn In_Fixture_Dir(Relative: &str) -> bool {
+	let Segments: Vec<&str> = Relative.split('/').collect();
 
 	Segments[..Segments.len().saturating_sub(1)].iter().any(|Each| {
 		matches!(

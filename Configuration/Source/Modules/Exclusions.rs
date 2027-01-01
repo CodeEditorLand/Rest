@@ -22,19 +22,17 @@ use std::path::Path;
 
 /// Whether `Package` is a TypeScript compiler distribution whose declaration
 /// files are runtime data (`lib.*.d.ts`, default libraries).
-fn Keeps_Declarations(Package:&str) -> bool {
-
+fn Keeps_Declarations(Package: &str) -> bool {
 	Package == "typescript" || Package.starts_with("@typescript/")
 }
 
 /// What a placed package never needs at runtime: the declared `Prune`
 /// patterns plus the prebuild directories of every platform but the host's.
 /// TypeScript compiler distributions keep their `*.d.ts` library files.
-pub fn Fn(Package:&str) -> Vec<String> {
-
+pub fn Fn(Package: &str) -> Vec<String> {
 	let Host = Host_Platform();
 
-	let mut Patterns:Vec<String> = Prune
+	let mut Patterns: Vec<String> = Prune
 		.iter()
 		.filter(|(Pattern, _)| {
 			!(Keeps_Declarations(Package) && *Pattern == "*.d.ts")
@@ -56,8 +54,7 @@ pub fn Fn(Package:&str) -> Vec<String> {
 /// Three forms: `*.ext` matches a file name ending in `.ext`; `name/` matches
 /// any path segment equal to `name`; anything else is a substring of the
 /// slash-normalised relative path.
-pub(crate) fn Matches(Relative:&Path, Patterns:&[String]) -> bool {
-
+pub(crate) fn Matches(Relative: &Path, Patterns: &[String]) -> bool {
 	let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
 	Patterns.iter().any(|Each| {

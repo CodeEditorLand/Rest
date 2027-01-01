@@ -1,5 +1,5 @@
 //! # Rewrite::Resource::Icon::StorageMarker
 
 /// The marker the file-icon-theme storage URL rebase carries.
-pub const Const:&str =
+pub const Const: &str =
 	Store::Foundation::Vocabulary::Marker::Icon_Theme_Storage;

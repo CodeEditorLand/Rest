@@ -15,14 +15,10 @@
 /// variants) and extension-gallery services below have a Mountain-backed
 /// provider compiled into Rest and placed by `Substitute::Install`.
 pub fn Fn() -> Vec<Type::Substitution::TypeSubstitution> {
-
 	vec![
 		TelemetryService(),
-
 		UpdateService(),
-
 		AbstractUpdateService(),
-
 		ExtensionGalleryService(),
 	]
 }

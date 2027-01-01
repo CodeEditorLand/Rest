@@ -15,14 +15,14 @@
 //! - `Dir()`: the staging directory every writer receives instead of the final
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
-//!   (`Fact::Manifest::Commit_From`), copies any staged table whose bytes differ
-//!   into the final directory through `Hosted::File::CopyChanged::Text` (bounded
-//!   streaming compare and atomic copy that still refuses a non-UTF-8 staged
-//!   table; the fact pass stages no JSON table, so this is normally empty), and
-//!   publishes the snapshot as the typed `Store::Upstream::FactSnapshot`
-//!   metadata row LAST as the commit marker. On any error the snapshot row is
-//!   not written; the next freshness check reports the missing snapshot and
-//!   regenerates.
+//!   (`Fact::Manifest::Commit_From`), copies any staged table whose bytes
+//!   differ into the final directory through `Hosted::File::CopyChanged::Text`
+//!   (bounded streaming compare and atomic copy that still refuses a non-UTF-8
+//!   staged table; the fact pass stages no JSON table, so this is normally
+//!   empty), and publishes the snapshot as the typed
+//!   `Store::Upstream::FactSnapshot` metadata row LAST as the commit marker. On
+//!   any error the snapshot row is not written; the next freshness check
+//!   reports the missing snapshot and regenerates.
 //! - `Drop`: removes the staging directory and releases the lock when the stage
 //!   was not committed; a failed generation therefore leaves the final fact
 //!   tree untouched.
@@ -48,23 +48,22 @@ use std::{
 };
 
 /// Lock wait before refusing: a full scan can take several minutes.
-const Lock_Wait:Duration = Duration::from_secs(1800);
+const Lock_Wait: Duration = Duration::from_secs(1800);
 
 /// Age after which a lock file is considered abandoned.
-const Lock_Stale:Duration = Duration::from_secs(3600);
+const Lock_Stale: Duration = Duration::from_secs(3600);
 
 /// One in-progress staged fact generation.
 pub struct Stage {
+	Final: PathBuf,
 
-	Final:PathBuf,
+	Staging: PathBuf,
 
-	Staging:PathBuf,
+	_Lock: Hosted::FactScan::Lock::Exclusive::Guard,
 
-	_Lock:Hosted::FactScan::Lock::Exclusive::Guard,
+	Store_Path: PathBuf,
 
-	Store_Path:PathBuf,
-
-	Done:bool,
+	Done: bool,
 }
 
 /// Take the fact generation lock and create the staging directory.
@@ -73,8 +72,7 @@ pub struct Stage {
 ///
 /// Returns a message when the lock cannot be taken before the wait deadline or
 /// the staging directory cannot be created.
-pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
-
+pub fn Begin(Final: &Path, Store_Path: &Path) -> Result<Stage, String> {
 	std::fs::create_dir_all(Final)
 		.map_err(|Why| format!("fact dir {}: {Why}", Final.display()))?;
 
@@ -82,13 +80,9 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 
 	let Guard = Hosted::FactScan::Lock::Exclusive::Fn(
 		&Lock,
-
 		Lock_Wait,
-
 		Lock_Stale,
-
 		None,
-
 		&Hosted::Time::System_Clock::New(),
 	)?;
 
@@ -104,22 +98,21 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 	}
 
 	Ok(Stage {
-		Final:Final.to_path_buf(),
+		Final: Final.to_path_buf(),
 
 		Staging,
 
-		_Lock:Guard,
+		_Lock: Guard,
 
-		Store_Path:Store_Path.to_path_buf(),
+		Store_Path: Store_Path.to_path_buf(),
 
-		Done:false,
+		Done: false,
 	})
 }
 
 /// Removes abandoned `.staging-<pid>-<nanos>` directories whose recorded PID
 /// is no longer alive. Live owners and unparseable/foreign names stay.
-fn Clean_Stale_Staging(Final:&Path) {
-
+fn Clean_Stale_Staging(Final: &Path) {
 	let Ok(Entries) = std::fs::read_dir(Final) else {
 		return;
 	};
@@ -157,7 +150,6 @@ fn Clean_Stale_Staging(Final:&Path) {
 }
 
 impl Stage {
-
 	/// The staging directory every fact writer receives.
 	pub fn Dir(&self) -> &Path { &self.Staging }
 
@@ -171,19 +163,16 @@ impl Stage {
 	pub fn Commit(
 		mut self,
 
-		Scanned:usize,
+		Scanned: usize,
 
-		Skipped:usize,
+		Skipped: usize,
 	) -> Result<(), String> {
 		let Land_Root = super::Manifest::Land_Root();
 
 		let Snapshot = super::Manifest::Commit_From(
 			&self.Staging,
-
 			&Land_Root,
-
 			Scanned,
-
 			Skipped,
 		)?;
 
@@ -191,7 +180,7 @@ impl Stage {
 			format!("fact staging {}: {Why}", self.Staging.display())
 		})?;
 
-		let mut Names:Vec<String> = Entries
+		let mut Names: Vec<String> = Entries
 			.filter_map(|Each| Each.ok())
 			.map(|Each| Each.file_name().to_string_lossy().into_owned())
 			.filter(|Name| Name.ends_with(".json"))
@@ -210,18 +199,21 @@ impl Stage {
 				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
 					return Err(format!(
 						"fact staging read {}: {Why}",
-
 						Path.display()
 					));
 				},
 
-				Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+				Err(Hosted::File::CopyChanged::Fault::Not_Utf8 {
+					Why, ..
+				}) => {
 					return Err(format!(
 						"fact table {Name} is not UTF-8: {Why}"
 					));
 				},
 
-				Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+				Err(Hosted::File::CopyChanged::Fault::Write {
+					Why, ..
+				}) => {
 					return Err(Why);
 				},
 			}
@@ -231,7 +223,6 @@ impl Stage {
 		// staged table is in place. No `manifest.json` file is written.
 		Store::Upstream::FactSnapshot::Write_Manifest(
 			&self.Store_Path,
-
 			&Snapshot,
 		)
 		.map_err(|Why| format!("fact snapshot row: {Why}"))?;
@@ -243,6 +234,5 @@ impl Stage {
 }
 
 impl Drop for Stage {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Staging); }
 }

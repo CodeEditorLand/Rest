@@ -11,8 +11,7 @@
 //!   literal.
 
 /// Whether one module path matches one pattern, as a glob.
-pub fn Fn(Module:&str, Pattern:&str) -> bool {
-
+pub fn Fn(Module: &str, Pattern: &str) -> bool {
 	PathMatch::Fn(&Hosted::Path::Slash::Fn(Module), Pattern)
 }
 

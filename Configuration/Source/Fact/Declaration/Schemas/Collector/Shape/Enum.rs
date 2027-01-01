@@ -10,9 +10,8 @@
 //! - Each member's name is the text before `=` trimmed.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Collect an enum declaration and its members.
-	pub(crate) fn Enum(&mut self, It:&TSEnumDeclaration<'a>) {
+	pub(crate) fn Enum(&mut self, It: &TSEnumDeclaration<'a>) {
 		let mut One = self.Base("enum", It.id.name.to_string(), It.span());
 
 		for Each in &It.body.members {
@@ -21,11 +20,11 @@ impl<'a> SchemasCollectorRow<'a> {
 			let Name = Text.split('=').next().unwrap_or("").trim().to_string();
 
 			One.Members.push(Store::Contract::Schema::Member {
-				Kind:String::from("enum"),
+				Kind: String::from("enum"),
 
 				Name,
 
-				Signature:Text,
+				Signature: Text,
 			});
 		}
 

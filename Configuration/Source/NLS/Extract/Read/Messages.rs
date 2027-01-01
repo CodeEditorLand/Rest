@@ -11,8 +11,7 @@
 //! - Parse diagnostics are ignored.
 
 /// Every default message one compiled module declares, in source order.
-pub fn Fn(Source:&str) -> Vec<String> {
-
+pub fn Fn(Source: &str) -> Vec<String> {
 	Messages_With::Fn(Source, SourceType::unambiguous())
 }
 

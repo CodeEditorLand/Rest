@@ -2,7 +2,6 @@
 /// resolve every descriptor.
 #[test]
 pub fn Fn() {
-
 	let Root = Upstream();
 
 	let Found = ExtensionPoint::Read::Fn::Fn(&Root.join("src/vs"))
@@ -31,13 +30,9 @@ pub fn Fn() {
 
 	assert!(
 		Missing.is_empty() && Extra.is_empty(),
-
 		"missing {:?}; extra {:?}; unresolved {} descriptor(s)",
-
 		Missing,
-
 		Extra,
-
 		Found.Unresolved
 	);
 
@@ -46,7 +41,6 @@ pub fn Fn() {
 	// so it is asserted separately rather than only appearing in a failure.
 	assert_eq!(
 		Found.Unresolved, 0,
-
 		"every descriptor was resolved, not merely outnumbered"
 	);
 }
@@ -54,7 +48,6 @@ pub fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-
 use LibraryRest::Prerequisite::ExtensionPoint;
 
 use crate::Support::Upstream::Fn as Upstream;

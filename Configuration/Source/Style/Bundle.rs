@@ -29,13 +29,12 @@
 ///
 /// Returns one message when the bundle, minify or print step fails.
 pub fn Fn(
-	Entry:&Path,
+	Entry: &Path,
 
-	Minify:bool,
+	Minify: bool,
 
-	Targets:Targets,
+	Targets: Targets,
 ) -> Result<Compile::Struct::StyleCompileRow, Vec<String>> {
-
 	let Files = FileProvider::new();
 
 	let mut Bundler = Bundler::new(&Files, None, ParserOptions::default());
@@ -52,15 +51,15 @@ pub fn Fn(
 
 	let Printed = Sheet
 		.to_css(PrinterOptions {
-			minify:Minify,
+			minify: Minify,
 
-			targets:Targets,
+			targets: Targets,
 
 			..PrinterOptions::default()
 		})
 		.map_err(|Cause| vec![format!("CSS print error: {}", Cause)])?;
 
-	Ok(Compile::Struct::StyleCompileRow { Code:Printed.code, Map:None })
+	Ok(Compile::Struct::StyleCompileRow { Code: Printed.code, Map: None })
 }
 
 use std::path::Path;

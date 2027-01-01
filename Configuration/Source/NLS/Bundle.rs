@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `NLSBundleRow`: a language code, the digest of its entries and the entries.
+//! - `NLSBundleRow`: a language code, the digest of its entries and the
+//!   entries.
 //! - `Struct::Fn(<Language>) -> Self`: a bundle for `<Language>` with no
 //!   entries and an empty digest.
 //! - `Add(&mut self, <Key>, <Value>)`: appends one entry with no comment.
@@ -34,15 +35,14 @@ pub mod New;
 /// Every string one language receives.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct NLSBundleRow {
-
 	/// The language code (for example `en`, `de`, `fr`).
-	pub Language:String,
+	pub Language: String,
 
 	/// The digest of the entries.
-	pub Hash:String,
+	pub Hash: String,
 
 	/// The entries.
-	pub Entries:Vec<Entry::NLSEntryRow>,
+	pub Entries: Vec<Entry::NLSEntryRow>,
 }
 
 use crate::NLS::Entry;

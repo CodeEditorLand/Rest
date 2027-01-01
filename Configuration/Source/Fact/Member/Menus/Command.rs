@@ -17,13 +17,12 @@
 /// A command value: a string literal's value, an identifier or static member
 /// resolved through `Consts` when known, else the trimmed source text.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Expr:&Expression<'_>,
+	Expr: &Expression<'_>,
 
-	Consts:&BBTreeMap<String, String>,
+	Consts: &BBTreeMap<String, String>,
 ) -> String {
-
 	match Expr {
 		Expression::StringLiteral(Lit) => {
 			Lit.value
@@ -59,5 +58,4 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::{Ast::ast::Expression, GetSpan};

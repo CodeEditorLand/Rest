@@ -14,9 +14,8 @@
 //!   and object `id` properties resolve.
 
 impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
-
 	/// Resolve an identifier through the file-local then cross-file table.
-	pub(super) fn Resolve_Name(&self, Name:&str) -> Option<String> {
+	pub(super) fn Resolve_Name(&self, Name: &str) -> Option<String> {
 		self.Consts.get(Name).or_else(|| self.Enums.get(Name)).cloned()
 	}
 
@@ -24,7 +23,7 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	pub(super) fn Resolve_Static_Member(
 		&self,
 
-		One:&StaticMemberExpression<'_>,
+		One: &StaticMemberExpression<'_>,
 	) -> Option<String> {
 		let Object = match &One.object {
 			Expression::Identifier(Ident) => Ident.name.as_str(),
@@ -41,7 +40,7 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	pub(super) fn Resolve_Expression(
 		&self,
 
-		Expr:&Expression<'_>,
+		Expr: &Expression<'_>,
 	) -> Option<String> {
 		match Expr {
 			Expression::StringLiteral(One) => {
@@ -67,7 +66,10 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	}
 
 	/// Resolve a call or constructor argument to a command id.
-	pub(super) fn Resolve_Argument(&self, Arg:&Argument<'_>) -> Option<String> {
+	pub(super) fn Resolve_Argument(
+		&self,
+		Arg: &Argument<'_>,
+	) -> Option<String> {
 		match Arg {
 			Argument::StringLiteral(One) => {
 				One.value.as_str().map(str::to_string)

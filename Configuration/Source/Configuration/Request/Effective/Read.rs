@@ -10,19 +10,17 @@
 //! - It does not distinguish a read failure from a parse failure.
 
 /// Parse one document, or `None` when it cannot be read.
-pub(super) fn Fn(Path:&Path) -> Option<serde_json::Value> {
-
-	let Scanned = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
-		"effective-request-json",
-
-		Path,
-
-		|Text| {
-			serde_json::from_str::<serde_json::Value>(Text)
-				.map_err(|Cause| Cause.to_string())
-		},
-	)
-	.ok()?;
+pub(super) fn Fn(Path: &Path) -> Option<serde_json::Value> {
+	let Scanned =
+		Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+			"effective-request-json",
+			Path,
+			|Text| {
+				serde_json::from_str::<serde_json::Value>(Text)
+					.map_err(|Cause| Cause.to_string())
+			},
+		)
+		.ok()?;
 
 	match Scanned.as_ref() {
 		Ok(Value) => Some(Value.clone()),
@@ -31,18 +29,14 @@ pub(super) fn Fn(Path:&Path) -> Option<serde_json::Value> {
 	}
 }
 
-
 #[cfg(test)]
 mod Tests {
 	use super::Fn;
 
 	#[test]
 	fn reads_large_json_and_returns_none_for_missing_or_malformed() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-effective-read-{}",
-
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-effective-read-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 

@@ -8,8 +8,9 @@
 //!   Mountain source itself and never reads a previous
 //!   `Store::Upstream::EffectClaim` row.
 //! - Refuses an unreadable domain directory, leaf/legacy module, constructor
-//!   directory or channel file, and an unparseable leaf/legacy module or channel
-//!   file with `Err`; a module without its predicate function is skipped.
+//!   directory or channel file, and an unparseable leaf/legacy module or
+//!   channel file with `Err`; a module without its predicate function is
+//!   skipped.
 //!
 //! ## Limits
 //!
@@ -24,8 +25,10 @@
 /// Returns a message when the domain directory, a leaf or legacy domain source,
 /// a constructor file or the channel file cannot be read, or when a leaf or
 /// legacy domain source or the channel file does not parse.
-pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, String> {
-
+pub fn Fn(
+	Domains: &Path,
+	Channel: &Path,
+) -> Result<Vec<Row::ContractRowRow>, String> {
 	super::super::EffectClaimPolicy::Derive::Fn(Domains, Channel)
 }
 

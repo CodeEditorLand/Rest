@@ -13,9 +13,8 @@
 //! - Does not preserve a missing trailing newline.
 
 /// Replace every runtime import with the definition it names.
-pub fn Fn(Code:String) -> String {
-
-	let Lines:Vec<String> = Code
+pub fn Fn(Code: String) -> String {
+	let Lines: Vec<String> = Code
 		.lines()
 		.map(|Line| {
 			match Imported::Fn(Line) {

@@ -23,25 +23,27 @@
 
 /// Collect every prompt and agent path the pointer file declares.
 pub fn Fn<'a>(
-	Text:&str,
+	Text: &str,
 
-	Program:&Program<'a>,
+	Program: &Program<'a>,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Vec<Common::Agent::Directory::Type::Row::TypeRowRow> {
+	let mut Constants: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Constants:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Out: Vec<Common::Agent::Directory::Type::Row::TypeRowRow> =
+		Vec::new();
 
-	let mut Out:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Vec::new();
-
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
+	let Lines =
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+			Text,
+		);
 
 	// Pass 1: top-level string constants (`const NAME = '...'`, bare or
 	// exported).
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
-
 		else {
 			continue;
 		};
@@ -71,21 +73,19 @@ pub fn Fn<'a>(
 			}
 
 			Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
-				Family:String::from(Family::Const),
+				Family: String::from(Family::Const),
 
 				Name,
 
-				Path:Value,
+				Path: Value,
 
-				Source:String::new(),
+				Source: String::new(),
 
-				Storage:String::new(),
+				Storage: String::new(),
 
-				Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
+				Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
 					&Lines,
-
 					Relative,
-
 					Init.span().start,
 				),
 			});
@@ -96,7 +96,6 @@ pub fn Fn<'a>(
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
-
 		else {
 			continue;
 		};
@@ -120,7 +119,7 @@ pub fn Fn<'a>(
 					continue;
 				};
 
-				let mut Path:Option<String> = None;
+				let mut Path: Option<String> = None;
 
 				let mut Source = String::new();
 
@@ -163,9 +162,9 @@ pub fn Fn<'a>(
 				};
 
 				Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
-					Family:Family.clone(),
+					Family: Family.clone(),
 
-					Name:format!("{Family}[{Index}]"),
+					Name: format!("{Family}[{Index}]"),
 
 					Path,
 
@@ -173,7 +172,7 @@ pub fn Fn<'a>(
 
 					Storage,
 
-					Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
+					Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
 						&Lines, Relative, Offset,
 					),
 				});
@@ -185,7 +184,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{
 		ArrayExpressionElement,

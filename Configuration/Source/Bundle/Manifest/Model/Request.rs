@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ModelRequestRow`: the `land.rest.bundle.request.v1` document - build id, profile,
-//!   route, variant, mode, logical entry, base URL, shims, overlays and the
-//!   optional bundler inputs.
+//! - `ModelRequestRow`: the `land.rest.bundle.request.v1` document - build id,
+//!   profile, route, variant, mode, logical entry, base URL, shims, overlays
+//!   and the optional bundler inputs.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,6 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelRequestRow {
-
 	/// The request schema identifier.
 	#[serde(default)]
 	pub Schema: String,
@@ -84,5 +83,4 @@ pub struct ModelRequestRow {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::Deserialize;

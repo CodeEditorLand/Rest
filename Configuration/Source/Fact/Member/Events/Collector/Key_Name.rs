@@ -10,9 +10,8 @@
 //! - Only a static identifier or static string-literal key is recognised.
 
 impl<'a> EventsCollectorRow<'a> {
-
 	/// The member name and its start offset when the key is static.
-	pub(super) fn Key_Name(Key:&PropertyKey) -> Option<(String, u32)> {
+	pub(super) fn Key_Name(Key: &PropertyKey) -> Option<(String, u32)> {
 		match Key {
 			PropertyKey::StaticIdentifier(One) => {
 				Some((One.name.to_string(), One.span.start))

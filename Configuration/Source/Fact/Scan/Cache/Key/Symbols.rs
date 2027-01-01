@@ -13,19 +13,13 @@
 //!   files, so neither is in this material.
 
 /// The cache key of one file's extracted enum and const pairs.
-pub fn Fn(Version:&str, Relative:&str, Content_SHA256:&str) -> String {
-
+pub fn Fn(Version: &str, Relative: &str, Content_SHA256: &str) -> String {
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
-
 		"symbols",
-
 		Version,
-
 		Relative,
-
 		Content_SHA256,
-
 		&[],
 	)
 }

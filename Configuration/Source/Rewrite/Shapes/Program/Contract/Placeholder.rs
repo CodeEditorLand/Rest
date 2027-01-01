@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Contract::Placeholder
 
 /// The placeholder a template program uses for the matched source text.
-pub const Const:&str = Store::Foundation::Vocabulary::Marker::Program_Anchor;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Program_Anchor;
 
 use Syntactic::{
 	Text::Patch,

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VisitModule_Keys`: the keys and default messages collected so far, in source order,
-//!   keeping repeated keys.
+//! - `VisitModule_Keys`: the keys and default messages collected so far, in
+//!   source order, keeping repeated keys.
 //!
 //! ## Limits
 //!
@@ -14,8 +14,7 @@ pub mod ImplVisit;
 /// Collects every key and default message of one module in source order,
 /// keeping repeated keys.
 pub(crate) struct VisitModule_Keys {
+	pub(crate) Keys: Vec<super::super::Contract::Key::ContractKeyEnum>,
 
-	pub(crate) Keys:Vec<super::super::Contract::Key::ContractKeyEnum>,
-
-	pub(crate) Messages:Vec<String>,
+	pub(crate) Messages: Vec<String>,
 }

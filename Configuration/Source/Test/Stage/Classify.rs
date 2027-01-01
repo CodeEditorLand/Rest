@@ -59,68 +59,64 @@
 /// The upstream runners that select a module and can run its requirements.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Host {
-
 	/// The upstream node runner selects and can run this module.
-	pub Node:bool,
+	pub Node: bool,
 
 	/// The upstream browser runner selects and can run this module.
-	pub Browser:bool,
+	pub Browser: bool,
 
 	/// The upstream electron runner selects this module.
-	pub Electron:bool,
+	pub Electron: bool,
 
 	/// Only the electron runner can run this module.
-	pub Electron_Only:bool,
+	pub Electron_Only: bool,
 }
 
 /// The direct dependencies found in the module's own source.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Requirements {
-
 	/// A runtime import of a Node builtin (bare `assert` excluded).
-	pub Node_Builtin:bool,
+	pub Node_Builtin: bool,
 
 	/// A runtime import of `electron` or `original-fs`.
-	pub Electron:bool,
+	pub Electron: bool,
 
 	/// A runtime import of `sinon`.
-	pub Sinon:bool,
+	pub Sinon: bool,
 
 	/// A runtime import of `sinon-test`.
-	pub Sinon_Test:bool,
+	pub Sinon_Test: bool,
 
 	/// A runtime import of a `.css` module.
-	pub CSS:bool,
+	pub CSS: bool,
 
 	/// A `FileAccess`/`IFileAccess` reference.
-	pub File_Access:bool,
+	pub File_Access: bool,
 
 	/// A fixture path convention (`fixtures/`, `testData`, `__dirname`, ...).
-	pub Fixture:bool,
+	pub Fixture: bool,
 }
 
 /// One module's layer, host eligibility and direct requirements.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StageClassify {
-
 	/// The upstream layer (same value as `Layer::Fn`).
-	pub Layer:&'static str,
+	pub Layer: &'static str,
 
 	/// Which upstream unit runners can load this module.
-	pub Host:Host,
+	pub Host: Host,
 
 	/// The direct dependency flags of this module's own source.
-	pub Requirements:Requirements,
+	pub Requirements: Requirements,
 }
 
 /// Classify one unit module from its module id and source text.
-pub fn Fn(Module:&str, Source:&str) -> StageClassify {
-
+pub fn Fn(Module: &str, Source: &str) -> StageClassify {
 	let Requirements = Requirements_Of(Source);
 
 	let Layer = super::Layer::Fn(Module);
 
-	let Segments:Vec<&str> = Module.split('/').collect();
+	let Segments: Vec<&str> = Module.split('/').collect();
 
 	let Has_Test = Segments.iter().any(|Each| *Each == "test");
 
@@ -128,7 +124,6 @@ pub fn Fn(Module:&str, Source:&str) -> StageClassify {
 		== "vs/platform/environment/test/node/nativeModules.test"
 		|| Module == "vs/base/parts/storage/test/node/storage.test"
 		|| Module.starts_with("vs/workbench/contrib/testing/test/")
-
 		|| Module == "vs/sessions/test/web.test";
 
 	let Node = (Has_Test
@@ -142,7 +137,6 @@ pub fn Fn(Module:&str, Source:&str) -> StageClassify {
 			)
 		})
 		&& !Node_Named_Exclusion)
-
 		&& !Requirements.Electron
 		&& !Requirements.CSS;
 
@@ -159,12 +153,12 @@ pub fn Fn(Module:&str, Source:&str) -> StageClassify {
 	StageClassify {
 		Layer,
 
-		Host:Host {
+		Host: Host {
 			Browser,
 
 			Electron,
 
-			Electron_Only:Electron && !Node && !Browser,
+			Electron_Only: Electron && !Node && !Browser,
 
 			Node,
 		},
@@ -174,14 +168,12 @@ pub fn Fn(Module:&str, Source:&str) -> StageClassify {
 }
 
 /// The direct requirements read from one source text.
-fn Requirements_Of(Source:&str) -> Requirements {
-
+fn Requirements_Of(Source: &str) -> Requirements {
 	let mut Requirements = Requirements {
-		File_Access:Contains_Word(Source, "FileAccess")
-
+		File_Access: Contains_Word(Source, "FileAccess")
 			|| Contains_Word(Source, "IFileAccess"),
 
-		Fixture:Has_Fixture_Reference(Source),
+		Fixture: Has_Fixture_Reference(Source),
 
 		..Requirements::default()
 	};
@@ -197,7 +189,6 @@ fn Requirements_Of(Source:&str) -> Requirements {
 
 		if Specifier == "electron"
 			|| Specifier.starts_with("electron/")
-
 			|| Specifier == "original-fs"
 		{
 			Requirements.Electron = true;
@@ -217,19 +208,16 @@ fn Requirements_Of(Source:&str) -> Requirements {
 
 /// Every runtime module specifier in one source text, collected by walking the
 /// OXC AST with the shared TypeScript parser/traverser.
-fn Runtime_Specifiers(Source:&str) -> Vec<String> {
-
+fn Runtime_Specifiers(Source: &str) -> Vec<String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Source,
-
 		"land-test-module.ts",
 	);
 
-	let mut Collector = Specifier_Collector { Out:Vec::new() };
+	let mut Collector = Specifier_Collector { Out: Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -239,13 +227,11 @@ fn Runtime_Specifiers(Source:&str) -> Vec<String> {
 /// Collects value-only runtime specifiers: static imports/re-exports, dynamic
 /// `import('x')` expressions and `require('x')` calls.
 struct Specifier_Collector {
-
-	Out:Vec<String>,
+	Out: Vec<String>,
 }
 
 impl<'a> Visit<'a> for Specifier_Collector {
-
-	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
 		if It.import_kind == ImportOrExportKind::Value {
 			if let Some(Each) = It.source.value.as_str() {
 				self.Out.push(Each.to_string());
@@ -255,7 +241,7 @@ impl<'a> Visit<'a> for Specifier_Collector {
 		walk::walk_import_declaration(self, It);
 	}
 
-	fn visit_export_all_declaration(&mut self, It:&ExportAllDeclaration<'a>) {
+	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
 		if It.export_kind == ImportOrExportKind::Value {
 			if let Some(Each) = It.source.value.as_str() {
 				self.Out.push(Each.to_string());
@@ -265,7 +251,10 @@ impl<'a> Visit<'a> for Specifier_Collector {
 		walk::walk_export_all_declaration(self, It);
 	}
 
-	fn visit_export_from_declaration(&mut self, It:&ExportFromDeclaration<'a>) {
+	fn visit_export_from_declaration(
+		&mut self,
+		It: &ExportFromDeclaration<'a>,
+	) {
 		if It.export_kind == ImportOrExportKind::Value {
 			if let Some(Each) = It.source.value.as_str() {
 				self.Out.push(Each.to_string());
@@ -275,11 +264,10 @@ impl<'a> Visit<'a> for Specifier_Collector {
 		walk::walk_export_from_declaration(self, It);
 	}
 
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if let Expression::Identifier(Callee) = &It.callee {
 			if Callee.name.as_str() == "require" {
 				if let Some(Argument::StringLiteral(One)) = It.arguments.first()
-
 				{
 					if let Some(Each) = One.value.as_str() {
 						self.Out.push(Each.to_string());
@@ -291,7 +279,7 @@ impl<'a> Visit<'a> for Specifier_Collector {
 		walk::walk_call_expression(self, It);
 	}
 
-	fn visit_import_expression(&mut self, It:&ImportExpression<'a>) {
+	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
 		if let Expression::StringLiteral(Each) = &It.source {
 			if let Some(Text) = Each.value.as_str() {
 				self.Out.push(Text.to_string());
@@ -306,8 +294,7 @@ impl<'a> Visit<'a> for Specifier_Collector {
 /// excluded: Node resolves it to `assert`, while the browser harness import map
 /// resolves it to the vendored upstream shim, so it is not a node-only
 /// dependency.
-fn Is_Node_Builtin(Specifier:&str) -> bool {
-
+fn Is_Node_Builtin(Specifier: &str) -> bool {
 	matches!(
 		Specifier
 			.strip_prefix("node:")
@@ -315,7 +302,6 @@ fn Is_Node_Builtin(Specifier:&str) -> bool {
 			.split('/')
 			.next()
 			.unwrap_or(""),
-
 		"fs" | "path"
 			| "os"
 			| "util"
@@ -359,8 +345,7 @@ fn Is_Node_Builtin(Specifier:&str) -> bool {
 }
 
 /// Whether `Word` occurs as an identifier-like word in `Text`.
-fn Contains_Word(Text:&str, Word:&str) -> bool {
-
+fn Contains_Word(Text: &str, Word: &str) -> bool {
 	let mut Start = 0usize;
 
 	while let Some(Index) = Text[Start..].find(Word) {
@@ -370,7 +355,7 @@ fn Contains_Word(Text:&str, Word:&str) -> bool {
 
 		let After = Text[At + Word.len()..].chars().next();
 
-		let Word_Char = |Each:Option<char>| {
+		let Word_Char = |Each: Option<char>| {
 			Each.map(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 				.unwrap_or(false)
 		};
@@ -386,31 +371,19 @@ fn Contains_Word(Text:&str, Word:&str) -> bool {
 }
 
 /// Whether the source names a fixture by an upstream path convention.
-fn Has_Fixture_Reference(Source:&str) -> bool {
-
+fn Has_Fixture_Reference(Source: &str) -> bool {
 	[
 		"fixtures/",
-
 		"fixtures\\",
-
 		"fixtures'",
-
 		"fixtures\"",
-
 		"fixture/",
-
 		"fixture\\",
-
 		"fixture'",
-
 		"fixture\"",
-
 		"testData",
-
 		"test-data",
-
 		"__fixtures__",
-
 		"__dirname",
 	]
 	.iter()

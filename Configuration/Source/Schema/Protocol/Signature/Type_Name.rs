@@ -1,8 +1,7 @@
 //! # Schema::Protocol::Signature::Type_Name
 
 /// Reads a type name from an identifier or qualified name (last segment).
-pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
-
+pub fn Fn(Name: &TSTypeName<'_>) -> Option<String> {
 	match Name {
 		TSTypeName::IdentifierReference(ID) => Some(ID.name.to_string()),
 
@@ -15,7 +14,6 @@ pub fn Fn(Name:&TSTypeName<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -47,5 +45,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

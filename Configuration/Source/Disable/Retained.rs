@@ -2,20 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Selection::DisableSelectionRow) -> bool`: true when blanking the selected module
-//!   would remove service registrations that retained contributions inject.
+//! - `Fn(&Selection::DisableSelectionRow) -> bool`: true when blanking the
+//!   selected module would remove service registrations that retained
+//!   contributions inject.
 //! - `MUST` be the one predicate `Server::Product::Resolve` filters both the
 //!   declared witness and store `Disable` rows through.
-//! - `MUST` read the same `Common::Disable::Policy` as `Disable::Witness::Fn`, so the
-//!   witness selections and the retained rule cannot drift apart.
+//! - `MUST` read the same `Common::Disable::Policy` as `Disable::Witness::Fn`,
+//!   so the witness selections and the retained rule cannot drift apart.
 //!
 //! ## Limits
 //!
 //! - The rule is the `DisabledImpact` finding, not a general reachability
 //!   analysis: only the issue contribution modules are withheld today. The
-//!   authored suffixes live in `Common::Disable::Policy::Retained`; deriving that list
-//!   directly from Maintain's `DisabledImpact` is deferred because Rest cannot
-//!   depend on Maintain.
+//!   authored suffixes live in `Common::Disable::Policy::Retained`; deriving
+//!   that list directly from Maintain's `DisabledImpact` is deferred because
+//!   Rest cannot depend on Maintain.
 
 /// Whether a whole-module disable would remove workbench service registrations
 /// that retained contributions inject.
@@ -32,8 +33,7 @@
 /// from the static service graph; `KnowledgeDCEServicesCheck` asserts every
 /// impact registrant that is a witness selection is withheld by this
 /// predicate, so a new witness entry cannot silently orphan a service.
-pub fn Fn(Selection:&Selection) -> bool {
-
+pub fn Fn(Selection: &Selection) -> bool {
 	let Module = Hosted::Path::Slash::Fn(&Selection.Module);
 
 	let Module = Module.trim_start_matches('/');

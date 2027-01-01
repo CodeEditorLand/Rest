@@ -3,7 +3,6 @@
 /// The electron scanner gets the manifest fallback once, after its class.
 #[test]
 fn electron_scanner_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-builtin-rewrite-electron-{}", std::process::id()));
 
@@ -26,9 +25,7 @@ fn electron_scanner_rewritten_once() {
 
 	assert_eq!(
 		Files(&Dir, false).Written.len(),
-
 		1,
-
 		"first run rewrites the electron scanner"
 	);
 
@@ -41,7 +38,6 @@ fn electron_scanner_rewritten_once() {
 	assert!(
 		Text.find(ElectronMarker).unwrap()
 			> Text.find("let ExtensionsScannerService = class").unwrap(),
-
 		"the patch lands after the class binding"
 	);
 

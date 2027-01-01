@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `BuildCompileRow`: the parsed arguments of one `Compile` run: `Input`, `Output`,
-//!   `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`, `JSX`,
-//!   `Parallel`, `Minify`, `Mangle`, `StripComments`, `Generated`, `Exclude`,
-//!   `Define` and `DefineFile`.
+//! - `BuildCompileRow`: the parsed arguments of one `Compile` run: `Input`,
+//!   `Output`, `Target`, `Module`, `SourceMaps`, `UseDefineForClassFields`,
+//!   `JSX`, `Parallel`, `Minify`, `Mangle`, `StripComments`, `Generated`,
+//!   `Exclude`, `Define` and `DefineFile`.
 //! - `Fn(&Struct) -> anyhow::Result<()>`: builds
 //!   `Configuration::Request::Compile::Struct` from the arguments - `Input`,
 //!   `Output`, `Parallel`, `Exclude`, and `Run::Options::Fn` - runs
@@ -30,51 +30,50 @@ pub mod Fn;
 
 /// The arguments of one `Compile` run.
 pub struct BuildCompileRow {
-
 	/// Input directory containing TypeScript files.
-	pub Input:String,
+	pub Input: String,
 
 	/// Output directory for compiled JavaScript files.
-	pub Output:String,
+	pub Output: String,
 
 	/// ECMAScript target.
-	pub Target:String,
+	pub Target: String,
 
 	/// Module system.
-	pub Module:String,
+	pub Module: String,
 
 	/// Whether to emit source maps.
-	pub SourceMaps:bool,
+	pub SourceMaps: bool,
 
 	/// Whether to use `defineForClassFields`.
-	pub UseDefineForClassFields:bool,
+	pub UseDefineForClassFields: bool,
 
 	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`.
-	pub JSX:bool,
+	pub JSX: bool,
 
 	/// Whether to minify the generated JavaScript.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Whether to rename `#private` class members to short names.
-	pub Mangle:bool,
+	pub Mangle: bool,
 
 	/// Whether to drop comments from the generated JavaScript.
-	pub StripComments:bool,
+	pub StripComments: bool,
 
 	/// Whether the emitted modules are generated output: format and stamp
 	/// them.
-	pub Generated:bool,
+	pub Generated: bool,
 
 	/// Whether to compile in parallel.
-	pub Parallel:bool,
+	pub Parallel: bool,
 
 	/// Path fragments the compile skips.
-	pub Exclude:Vec<String>,
+	pub Exclude: Vec<String>,
 
 	/// Compile-time global defines (`KEY=VALUE`): each becomes a `Global`
 	/// fold rule applied to the emitted JavaScript.
-	pub Define:Vec<String>,
+	pub Define: Vec<String>,
 
 	/// File of `KEY=VALUE` defines, one per line.
-	pub DefineFile:Option<String>,
+	pub DefineFile: Option<String>,
 }

@@ -14,15 +14,14 @@
 
 /// Report a table write together with the pass's scanned/skipped coverage.
 pub fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Outcome:Result<usize, String>,
+	Outcome: Result<usize, String>,
 
-	Scanned:usize,
+	Scanned: usize,
 
-	Skipped:usize,
+	Skipped: usize,
 ) {
-
 	match Outcome {
 		Ok(Count) => {
 			println!(

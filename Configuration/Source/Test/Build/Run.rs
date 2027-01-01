@@ -71,17 +71,16 @@ use crate::Configuration;
 /// Build the selected upstream tests into the staging tree and return the
 /// summary.
 pub fn Fn(
-	Target:&str,
+	Target: &str,
 
-	Dependency:&str,
+	Dependency: &str,
 
-	Out_Directory:&str,
+	Out_Directory: &str,
 
-	Source_Dir:&str,
+	Source_Dir: &str,
 
-	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<super::Summary::Summary> {
-
 	let Selected = crate::Test::Gate::Roots::Fn()?;
 
 	Fn_With(Target, Dependency, Out_Directory, Source_Dir, Config, &Selected)
@@ -89,19 +88,18 @@ pub fn Fn(
 
 /// Build with an explicit root selection (no process-environment read).
 pub fn Fn_With(
-	Target:&str,
+	Target: &str,
 
-	Dependency:&str,
+	Dependency: &str,
 
-	Out_Directory:&str,
+	Out_Directory: &str,
 
-	Source_Dir:&str,
+	Source_Dir: &str,
 
-	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
 
-	Selected:&[String],
+	Selected: &[String],
 ) -> anyhow::Result<super::Summary::Summary> {
-
 	let Out = crate::Join!(Target, Out_Directory);
 
 	let Source = crate::Join!(Dependency, Source_Dir);
@@ -118,7 +116,6 @@ pub fn Fn_With(
 		if !Input.is_dir() {
 			return Err(anyhow::anyhow!(
 				"LandTestRoots: root `{Root}` does not exist at {}",
-
 				Input.display()
 			));
 		}
@@ -136,7 +133,7 @@ pub fn Fn_With(
 
 	let Compiled = super::Compile::Fn(&Source, &Out, &Plan, &Test_Config)?;
 
-	let Outputs:Vec<String> =
+	let Outputs: Vec<String> =
 		Compiled.Entries.iter().map(|Each| Each.Output.clone()).collect();
 
 	let Rewritten =
@@ -151,9 +148,7 @@ pub fn Fn_With(
 		 root(s) -> {Out} ({Rewritten} module(s) rewritten, {} fixture(s) \
 		 carried, {} cached on {Jobs} worker(s))",
 		Roots.len(),
-
 		Compiled.Carried,
-
 		Compiled.Cached,
 	);
 
@@ -161,9 +156,7 @@ pub fn Fn_With(
 
 	let Runtime = crate::Test::Stage::Runtime::Fn(
 		Target,
-
 		Dependency,
-
 		&crate::Test::Stage::Runtime::Store(Dependency),
 	)?;
 
@@ -177,75 +170,59 @@ pub fn Fn_With(
 
 	let Assembled = super::Artifact::Assemble(
 		Target,
-
 		&Out,
-
 		&Source,
-
 		Selector,
-
 		&Roots,
-
 		&Plan,
-
 		&Compiled,
-
 		&Test_Config,
-
 		&Defines,
-
 		&Extensions,
 	)?;
 
 	let Legacy = crate::Test::Stage::Compile::Report {
-		Carried:Compiled.Carried,
+		Carried: Compiled.Carried,
 
-		Compiled:Compiled
+		Compiled: Compiled
 			.Entries
 			.iter()
 			.map(|Each| {
 				crate::Test::Stage::Compile::Compiled {
-					Module:Each.Module.clone(),
+					Module: Each.Module.clone(),
 
-					Output:Each.Output.clone(),
+					Output: Each.Output.clone(),
 
-					Source:Each.Source.clone(),
+					Source: Each.Source.clone(),
 
-					Test:Each.Test,
+					Test: Each.Test,
 				}
 			})
 			.collect(),
 	};
 
 	let Build_Info = crate::Test::Stage::Manifest::Build_Info {
-		Artifact:super::Program::Artifact_Relative_Out.to_string(),
+		Artifact: super::Program::Artifact_Relative_Out.to_string(),
 
-		Certificate:super::Program::Certificate_Relative_Out.to_string(),
+		Certificate: super::Program::Certificate_Relative_Out.to_string(),
 
-		Config_Digest:Assembled.Config_Digest.clone(),
+		Config_Digest: Assembled.Config_Digest.clone(),
 
-		Digest:Assembled.Artifact_Digest.clone(),
+		Digest: Assembled.Artifact_Digest.clone(),
 
-		Plan_Digest:Assembled.Plan_Digest.clone(),
+		Plan_Digest: Assembled.Plan_Digest.clone(),
 	};
 
 	let (Modules, Manifest_Text) = match Extensions.Is_Empty() {
 		true => {
 			crate::Test::Stage::Manifest::Fn_With_Build(
 				&Out,
-
 				&Source,
-
 				&Roots,
-
 				Selector,
-
 				&Legacy,
-
 				crate::Test::Stage::Harness::Files,
-
 				&Runtime.Unavailable,
-
 				&Build_Info,
 			)?
 		},
@@ -253,27 +230,18 @@ pub fn Fn_With(
 		false => {
 			let Extension_Manifest = super::Extension::Manifest_Value(
 				&Extensions,
-
 				&Runtime.Extension_Unavailable,
 			);
 
 			crate::Test::Stage::Manifest::Fn_With_Build_And_Extensions(
 				&Out,
-
 				&Source,
-
 				&Roots,
-
 				Selector,
-
 				&Legacy,
-
 				crate::Test::Stage::Harness::Files,
-
 				&Runtime.Unavailable,
-
 				&Build_Info,
-
 				&Extension_Manifest,
 			)?
 		},
@@ -281,15 +249,10 @@ pub fn Fn_With(
 
 	let Written = super::Artifact::Write(
 		Target,
-
 		&Out,
-
 		&Assembled,
-
 		&Manifest_Text,
-
 		&Runtime,
-
 		Rewritten,
 	)?;
 
@@ -302,11 +265,8 @@ pub fn Fn_With(
 
 			false => Roots.join(", "),
 		},
-
 		Runtime.Fixtures.len(),
-
 		Runtime.Modules.len(),
-
 		Runtime.Unavailable.len(),
 	);
 
@@ -314,15 +274,10 @@ pub fn Fn_With(
 		"test-mode\tbuilt test artifact ({} module(s), {} fixture(s), {} \
 		 map(s)) -> {Out}/{} \\ certificate {Out}/{} \\ digest {}",
 		Assembled.Modules.len(),
-
 		Assembled.Fixtures.len(),
-
 		Assembled.Maps,
-
 		Written.Artifact_Path,
-
 		Written.Certificate_Path,
-
 		Assembled.Artifact_Digest,
 	);
 
@@ -333,63 +288,55 @@ pub fn Fn_With(
 			 file(s) -> {Target}/extensions ({}, {} converted tree(s), {} \
 			 cached)",
 			Extension_Suite_Count(),
-
 			Extensions.Tests(),
-
 			Extensions.Helpers(),
-
 			Extensions.Generated(),
-
 			Extensions.Fixtures.len(),
-
 			Extensions.Runner.len(),
-
 			Extensions.Compiled(),
-
 			Extensions.Converted,
-
 			Extensions.Cached,
 		);
 	}
 
 	Ok(super::Summary::Summary {
-		Artifact_Digest:Assembled.Artifact_Digest.clone(),
+		Artifact_Digest: Assembled.Artifact_Digest.clone(),
 
-		Artifact_Path:Written.Artifact_Path,
+		Artifact_Path: Written.Artifact_Path,
 
-		Cached:Compiled.Cached,
+		Cached: Compiled.Cached,
 
-		Carried:Compiled.Carried,
+		Carried: Compiled.Carried,
 
-		Certificate_Digest:Written.Certificate_Digest,
+		Certificate_Digest: Written.Certificate_Digest,
 
-		Certificate_Path:Written.Certificate_Path,
+		Certificate_Path: Written.Certificate_Path,
 
-		Compiled:Compiled.Entries.len(),
+		Compiled: Compiled.Entries.len(),
 
-		Config_Digest:Assembled.Config_Digest.clone(),
+		Config_Digest: Assembled.Config_Digest.clone(),
 
-		Defines_Digest:Assembled.Defines_Digest.clone(),
+		Defines_Digest: Assembled.Defines_Digest.clone(),
 
-		Extension_Fixtures:Extensions.Fixtures.len(),
+		Extension_Fixtures: Extensions.Fixtures.len(),
 
-		Extension_Generated:Extensions.Generated(),
+		Extension_Generated: Extensions.Generated(),
 
-		Extension_Helpers:Extensions.Helpers(),
+		Extension_Helpers: Extensions.Helpers(),
 
-		Extension_Runner:Extensions.Runner.len(),
+		Extension_Runner: Extensions.Runner.len(),
 
-		Extension_Suites:match Extensions.Is_Empty() {
+		Extension_Suites: match Extensions.Is_Empty() {
 			true => 0,
 
 			false => Extension_Suite_Count(),
 		},
 
-		Extension_Tests:Extensions.Tests(),
+		Extension_Tests: Extensions.Tests(),
 
-		Fixtures:Runtime.Fixtures.len(),
+		Fixtures: Runtime.Fixtures.len(),
 
-		Harness:Staged,
+		Harness: Staged,
 
 		Helpers,
 
@@ -397,15 +344,15 @@ pub fn Fn_With(
 
 		Modules,
 
-		Packages:Runtime.Modules.len(),
+		Packages: Runtime.Modules.len(),
 
-		Plan_Digest:Assembled.Plan_Digest.clone(),
+		Plan_Digest: Assembled.Plan_Digest.clone(),
 
 		Rewritten,
 
 		Tests,
 
-		Unavailable:Runtime.Unavailable.len(),
+		Unavailable: Runtime.Unavailable.len(),
 	})
 }
 
@@ -415,14 +362,12 @@ fn Extension_Suite_Count() -> usize { super::Extension::Suites.len() }
 /// The active product fold rules (`Platform`/`Define`/`Product`/`Folder`),
 /// scoped to `ProductFlavor` when set — the same owner the product build uses.
 fn Active_Defines() -> Vec<crate::Define::Rule::DefineRuleRow> {
-
 	let Variant = crate::Define::Variant::Fn();
 
 	let Store = crate::CLI::Run::Service::Store::Path();
 
 	match crate::Define::Rules::Fn(
 		std::path::Path::new(&Store),
-
 		Variant.as_deref(),
 	) {
 		Ok(Each) => Each,

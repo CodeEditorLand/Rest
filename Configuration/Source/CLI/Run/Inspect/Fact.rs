@@ -25,34 +25,32 @@
 //! - `MUST` publish every required side-pass row table (`facts-tree`,
 //!   `routeShell`, `lifecyclePhase`, `effectClaims`, `tauriConfig`,
 //!   `contributions` rows, `extensions`, `require`, `vscodeSchema`,
-//!   `vscodeProcessModel`) in one
-//!   batched `Store::Shard::Publish::Group` transaction covering the
-//!   `Upstream`, `Interface` and `Runtime` shards, with nested per-side shard
-//!   publishes joining that transaction and deferring their seals so each
-//!   touched shard is sealed once. The pure side-pass derivations run
-//!   concurrently before the transaction opens; any side-pass failure rolls
-//!   back every batched row and shard manifest and fails the verb, after all
-//!   passes have run and reported. Contribution projections
-//!   (`ConfigurationModel`/`Projection`) run after the batch commits from the
-//!   stored contribution value.
+//!   `vscodeProcessModel`) in one batched `Store::Shard::Publish::Group`
+//!   transaction covering the `Upstream`, `Interface` and `Runtime` shards,
+//!   with nested per-side shard publishes joining that transaction and
+//!   deferring their seals so each touched shard is sealed once. The pure
+//!   side-pass derivations run concurrently before the transaction opens; any
+//!   side-pass failure rolls back every batched row and shard manifest and
+//!   fails the verb, after all passes have run and reported. Contribution
+//!   projections (`ConfigurationModel`/`Projection`) run after the batch
+//!   commits from the stored contribution value.
 //! - `MUST` cache each side-pass derivation by semantic input digest and
 //!   current output family/file digests through the shared
 //!   `Hosted::Stage::Cache` (`Fact::SidePassCache`): an unchanged side pass
-//!   skips both derivation and publish, while changed/missing inputs or
-//!   outputs recompute and re-record; ExtensionCatalog caches its contribution
-//!   surfaces object. After a committed batch, bounded collection prunes
-//!   removed-kind, corrupt, stale-input/output and stale owner/schema markers
-//!   and unreferenced cached objects without touching unrelated stage-cache
+//!   skips both derivation and publish, while changed/missing inputs or outputs
+//!   recompute and re-record; ExtensionCatalog caches its contribution surfaces
+//!   object. After a committed batch, bounded collection prunes removed-kind,
+//!   corrupt, stale-input/output and stale owner/schema markers and
+//!   unreferenced cached objects without touching unrelated stage-cache
 //!   namespaces; the batched side-pass transaction and shard atomicity are
 //!   preserved for the derivations that run. The typed side-pass cache summary
 //!   (`hits/misses/derived/published/pruned`) is recorded for
-//!   `Maintain::Performance::Metrics` and printed as `side_pass_cache	...`;
-//!   a whole-stage Fact cache hit records and prints the zero summary because
-//!   no side-pass probe ran; store shard migration/compaction that preserves
-//!   table rows keeps hits,
-//!   row or shard-schema changes invalidate through output digests and
-//!   `Configuration_Digest`, and `SidePassCache::Invalidate` is the explicit
-//!   hook.
+//!   `Maintain::Performance::Metrics` and printed as `side_pass_cache	...`; a
+//!   whole-stage Fact cache hit records and prints the zero summary because no
+//!   side-pass probe ran; store shard migration/compaction that preserves table
+//!   rows keeps hits, row or shard-schema changes invalidate through output
+//!   digests and `Configuration_Digest`, and `SidePassCache::Invalidate` is the
+//!   explicit hook.
 //! - `MUST` wrap the scan and publish in the shared `Hosted::Stage::Cache`
 //!   through `Fact::Stage`: the semantic identity is the scan cache version,
 //!   manifest generator/version, upstream source tree digest, every declared
@@ -88,9 +86,9 @@
 //!   `effectClaims`, `tauriConfig`, `contributions` and `packages` are
 //!   published as typed `Store::Upstream` rows in the same pass, together with
 //!   the `vscode-*` side-pass facts, the `VSCodeProcessModel` process-model
-//!   rows and the scan coverage (`FactScan` row); the
-//!   fact snapshot lives in the typed `FactSnapshot` row and no staged
-//!   `Generated/Fact` JSON table is written.
+//!   rows and the scan coverage (`FactScan` row); the fact snapshot lives in
+//!   the typed `FactSnapshot` row and no staged `Generated/Fact` JSON table is
+//!   written.
 //! - Every side pass (the typed store publishes above and the staged
 //!   `vscodeSchema` files) is required: a failure prints `not written: {why}`
 //!   and fails the verb, so `Maintain Infer` cannot accept a partial fact tree.
@@ -125,7 +123,6 @@ pub mod Stage;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
-
 	let Store = super::super::Service::Store::Path();
 
 	let Land_Root = crate::Fact::Manifest::Land_Root();
@@ -166,10 +163,8 @@ pub fn Fn() -> anyhow::Result<()> {
 		// or stale snapshot never survives a cached fact run.
 		Record::Plain::Fn(
 			"effect-claim-snapshot",
-
 			crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
 				std::path::Path::new(&Store),
-
 				&Land_Root,
 			)
 			.map(|_| 1usize),
@@ -187,9 +182,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	{
 		println!(
 			"facts: stage cache miss ({} / {})",
-
 			Cache.As_Str(),
-
 			Why.As_Str()
 		);
 	}
@@ -200,7 +193,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// pass drops the stage and leaves the committed fact tree untouched.
 	let Stage = crate::Fact::Stage::Begin(
 		std::path::Path::new("Generated/Fact"),
-
 		std::path::Path::new(&Store),
 	)
 	.map_err(anyhow::Error::msg)?;
@@ -208,7 +200,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
-
 	{
 		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
 			Kinds.push(Row);
@@ -221,7 +212,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Outcome = crate::Fact::Scan::Run::With::Fn(
 		&crate::Layout::Default::Fn::Fn(),
-
 		&Kinds,
 	)?;
 
@@ -257,38 +247,38 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let SidePass_Kinds = SidePassCache::Kind::All();
 
-	let SidePass_Inputs:Vec<(SidePassCache::Kind, String)> = SidePass_Kinds
+	let SidePass_Inputs: Vec<(SidePassCache::Kind, String)> = SidePass_Kinds
 		.as_slice()
 		.par_iter()
 		.map(|Kind| (*Kind, Kind.Input_Digest(&Land_Root)))
 		.collect();
 
 	let SidePass_Outputs =
-		Store::Foundation::Family::Snapshot::Fn(std::path::Path::new(&Store)).ok();
+		Store::Foundation::Family::Snapshot::Fn(std::path::Path::new(&Store))
+			.ok();
 
-	let SidePass_Decisions:Vec<(SidePassCache::Kind, SidePassCache::Decision)> =
-		SidePass_Inputs
-			.iter()
-			.map(|(Kind, Input)| {
-				(
+	let SidePass_Decisions: Vec<(
+		SidePassCache::Kind,
+		SidePassCache::Decision,
+	)> = SidePass_Inputs
+		.iter()
+		.map(|(Kind, Input)| {
+			(
+				*Kind,
+				SidePassCache::Probe(
+					&SidePass_Manager,
+					&Land_Root,
 					*Kind,
-					SidePassCache::Probe(
-						&SidePass_Manager,
-
-						&Land_Root,
-
-						*Kind,
-						Input,
-
-						SidePass_Outputs.as_ref(),
-					),
-				)
-			})
-			.collect();
+					Input,
+					SidePass_Outputs.as_ref(),
+				),
+			)
+		})
+		.collect();
 
 	drop(SidePass_Outputs);
 
-	let SidePass_Hit = |Kind:SidePassCache::Kind| -> bool {
+	let SidePass_Hit = |Kind: SidePassCache::Kind| -> bool {
 		SidePass_Decisions
 			.iter()
 			.any(|(Each, Decision)| *Each == Kind && Decision.Is_Hit())
@@ -316,13 +306,14 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let VSCodeSchema_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeSchema);
 
-	let VSCodeProcessModel_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeProcessModel);
+	let VSCodeProcessModel_Hit =
+		SidePass_Hit(SidePassCache::Kind::VSCodeProcessModel);
 
 	let FeatureArea_Hit = SidePass_Hit(SidePassCache::Kind::FeatureArea);
 
 	// Required generated-fact failures are collected so every pass still runs
 	// and reports, then the verb returns an error naming each failed pass.
-	let mut Failures:Vec<String> = Vec::new();
+	let mut Failures: Vec<String> = Vec::new();
 
 	// The side passes below reflect independent upstream files into store
 	// rows. Their derivations are pure reads (no store writes), so they run
@@ -336,20 +327,18 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let (
 		RouteShell_Derived,
-
 		(
 			LifecyclePhase_Derived,
-
 			(
 				EffectClaims_Derived,
-
 				(
 					TauriConfig_Derived,
-
 					(
 						Contribution_Derived,
-
-						(Catalog_Derived, (Require_Derived, VSCodeSchema_Derived)),
+						(
+							Catalog_Derived,
+							(Require_Derived, VSCodeSchema_Derived),
+						),
 					),
 				),
 			),
@@ -362,7 +351,6 @@ pub fn Fn() -> anyhow::Result<()> {
 				Some(crate::Fact::Upstream::RouteShell::Fn::Fn())
 			}
 		},
-
 		|| {
 			rayon::join(
 				|| {
@@ -376,25 +364,24 @@ pub fn Fn() -> anyhow::Result<()> {
 						))
 					}
 				},
-
 				|| {
 					rayon::join(
 						|| {
 							if EffectClaims_Hit {
 								None
 							} else {
-								Some(crate::Fact::Upstream::EffectClaims::Fn::Fn(
-									std::path::Path::new(
-										"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+								Some(
+									crate::Fact::Upstream::EffectClaims::Fn::Fn(
+										std::path::Path::new(
+											"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+										),
+										std::path::Path::new(
+											"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
+										),
 									),
-
-									std::path::Path::new(
-										"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
-									),
-								))
+								)
 							}
 						},
-
 						|| {
 							rayon::join(
 								|| {
@@ -408,7 +395,6 @@ pub fn Fn() -> anyhow::Result<()> {
 										))
 									}
 								},
-
 								|| {
 									rayon::join(
 										|| {
@@ -422,7 +408,6 @@ pub fn Fn() -> anyhow::Result<()> {
 												))
 											}
 										},
-
 										|| {
 											rayon::join(
 												|| {
@@ -434,7 +419,6 @@ pub fn Fn() -> anyhow::Result<()> {
 														))
 													}
 												},
-
 												|| {
 													rayon::join(
 														|| {
@@ -446,9 +430,9 @@ pub fn Fn() -> anyhow::Result<()> {
 																))
 															}
 														},
-
 														|| {
-															if VSCodeSchema_Hit {
+															if VSCodeSchema_Hit
+															{
 																None
 															} else {
 																Some(crate::Fact::Upstream::VSCodeSchema::Fn::Derive())
@@ -476,9 +460,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Shards = [
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
 		Store::Shard::Enum::StoreShardEnum::Interface,
-
 		Store::Shard::Enum::StoreShardEnum::Runtime,
 	];
 
@@ -502,15 +484,11 @@ pub fn Fn() -> anyhow::Result<()> {
 		));
 	}
 
-	let Catalog_Surfaces:Vec<Store::Inventory::Surface::Type> = Catalog_Cached
-		.or_else(|| {
-			Catalog_Derived
-				.as_ref()
-				.map(|Each| Each.Surfaces.clone())
-		})
+	let Catalog_Surfaces: Vec<Store::Inventory::Surface::Type> = Catalog_Cached
+		.or_else(|| Catalog_Derived.as_ref().map(|Each| Each.Surfaces.clone()))
 		.unwrap_or_default();
 
-	let mut Passes:Vec<SidePass::Pass<'_>> = Vec::new();
+	let mut Passes: Vec<SidePass::Pass<'_>> = Vec::new();
 
 	Passes.push(SidePass::Pass::New("facts-tree", || {
 		FactTable::Tree::Fn(Path, &Outcome)
@@ -550,7 +528,9 @@ pub fn Fn() -> anyhow::Result<()> {
 				.as_ref()
 				.map_err(|Why| Why.clone())
 				.and_then(|Rows| {
-					crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(Path, Rows)
+					crate::Fact::Upstream::EffectClaims::Contract::Write::Fn(
+						Path, Rows,
+					)
 				})
 		}));
 	}
@@ -585,7 +565,6 @@ pub fn Fn() -> anyhow::Result<()> {
 		Passes.push(SidePass::Pass::New("extensions", || {
 			crate::Extension::Catalog::Write::Fn(
 				Path,
-
 				Catalog_Derived.as_ref().expect("catalog derived"),
 			)
 		}));
@@ -609,7 +588,9 @@ pub fn Fn() -> anyhow::Result<()> {
 				.as_ref()
 				.map_err(|Why| Why.clone())
 				.and_then(|Prepared| {
-					crate::Fact::Upstream::VSCodeSchema::Fn::Publish(Path, Prepared)
+					crate::Fact::Upstream::VSCodeSchema::Fn::Publish(
+						Path, Prepared,
+					)
 				})
 		}));
 	}
@@ -621,8 +602,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	}
 
 	// FeatureArea joins the contribution rows (extension manifests and the
-	// workbench module graph) and the dts surface rows published earlier in this
-	// same batched transaction, so its pass runs after them.
+	// workbench module graph) and the dts surface rows published earlier in
+	// this same batched transaction, so its pass runs after them.
 	if !FeatureArea_Hit {
 		Passes.push(SidePass::Pass::New("featureArea", || {
 			crate::Fact::Upstream::FeatureArea::Write::Publish(Path, &Land_Root)
@@ -688,10 +669,8 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		for (Kind, Input) in &SidePass_Inputs {
 			if SidePass_Hit(*Kind)
-
 				&& !(Catalog_Recomputed
 					&& *Kind == SidePassCache::Kind::ExtensionCatalog)
-
 			{
 				continue;
 			}
@@ -704,25 +683,18 @@ pub fn Fn() -> anyhow::Result<()> {
 
 			let _ = SidePassCache::Record(
 				&SidePass_Manager,
-
 				&Land_Root,
-
 				*Kind,
 				Input,
-
 				Record_Snapshot.as_ref(),
-
 				Surfaces,
 			);
 		}
 
 		let Pruned = SidePassCache::Prune(
 			&SidePass_Manager,
-
 			&Land_Root,
-
 			&SidePass_Inputs,
-
 			Record_Snapshot.as_ref(),
 		);
 
@@ -742,38 +714,30 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let SidePass_Derived = [
 		RouteShell_Derived.is_some(),
-
 		LifecyclePhase_Derived.is_some(),
-
 		EffectClaims_Derived.is_some(),
-
 		TauriConfig_Derived.is_some(),
-
 		Contribution_Derived.is_some(),
-
 		Catalog_Derived.is_some(),
-
 		Require_Derived.is_some(),
-
 		VSCodeSchema_Derived.is_some(),
 	]
 	.iter()
 	.filter(|Derived| **Derived)
 	.count() as u64
 		+ if VSCodeProcessModel_Hit { 0 } else { 1 }
-
 		+ if FeatureArea_Hit { 0 } else { 1 };
 
 	let SidePass_Summary = SidePassCache::Summary {
-		Hits:SidePass_Hits,
+		Hits: SidePass_Hits,
 
-		Misses:SidePass_Decisions.len() as u64 - SidePass_Hits,
+		Misses: SidePass_Decisions.len() as u64 - SidePass_Hits,
 
-		Derived:SidePass_Derived,
+		Derived: SidePass_Derived,
 
-		Published:SidePass_Published,
+		Published: SidePass_Published,
 
-		Pruned:SidePass_Pruned,
+		Pruned: SidePass_Pruned,
 	};
 
 	SidePassCache::Shared().Record(&SidePass_Summary);
@@ -791,19 +755,14 @@ pub fn Fn() -> anyhow::Result<()> {
 
 			crate::Fact::Upstream::Contribution::ConfigurationModel::Write(
 				std::path::Path::new("../Mountain/Configuration/Generated"),
-
 				Path,
-
 				&Stored,
 			)?;
 
 			crate::Fact::Upstream::Contribution::Projection::Write(
 				std::path::Path::new("../Mountain/Configuration/Generated"),
-
 				std::path::Path::new("../Sky/Source/Generated"),
-
 				Path,
-
 				&Stored,
 			)?;
 
@@ -811,7 +770,8 @@ pub fn Fn() -> anyhow::Result<()> {
 		})();
 
 		if let Err(Why) = Projections {
-			if let Err(Failure) = Record::Require::Fn("contributions", Err(Why)) {
+			if let Err(Failure) = Record::Require::Fn("contributions", Err(Why))
+			{
 				Failures.push(Failure);
 			}
 		}
@@ -831,10 +791,8 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain::Fn(
 		"mined",
-
 		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
-
 
 	// The manifest contributions join the surface inventory written by the
 	// product pass: merge by id so neither table replaces the other.
@@ -851,7 +809,6 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		Record::Plain::Fn(
 			"surfaces",
-
 			Store::Inventory::Surface::Write(Path, &All),
 		);
 	}
@@ -860,7 +817,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// derives from; derive it before the key space is refreshed.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
-
 		"Position::Derive",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -871,7 +827,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// Reflow the S2 rows so their covers and digests match their paths after
 	// the scan.
 	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow")
-
 	{
 		Ok(Text) => println!("{Text}"),
 
@@ -882,7 +837,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// store stays consistent for the next gate.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
-
 		"Key::Collect",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -896,7 +850,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	// tables.
 	Record::Plain::Fn(
 		"store-digests",
-
 		FactTable::Product::Seal_Digests(&Store),
 	);
 
@@ -905,7 +858,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
 			"required facts failed: {}",
-
 			Failures.join("; ")
 		));
 	}
@@ -927,10 +879,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	// protocol/API and channel facts.
 	Record::Plain::Fn(
 		"effect-claim-snapshot",
-
 		crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
 			std::path::Path::new(&Store),
-
 			&Land_Root,
 		)
 		.map(|_| 1usize),
@@ -952,6 +902,6 @@ pub fn Fn() -> anyhow::Result<()> {
 	Ok(())
 }
 
-use super::super::Service::Record;
-
 use rayon::prelude::*;
+
+use super::super::Service::Record;

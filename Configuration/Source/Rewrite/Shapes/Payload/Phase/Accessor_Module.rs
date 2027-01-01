@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Accessor_Module
 
-pub(crate) const Const:&str = Payload!("CELExposeAccessor");
+pub(crate) const Const: &str = Payload!("CELExposeAccessor");
 
 use std::{
 	borrow::Cow,

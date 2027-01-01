@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Polling
 
-pub(crate) const Const:&str = Payload!("StripBackgroundPolling");
+pub(crate) const Const: &str = Payload!("StripBackgroundPolling");
 
 use std::{
 	borrow::Cow,

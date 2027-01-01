@@ -3,7 +3,6 @@
 /// What a selection is about, in the architecture rather than in the tree.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DisableSubjectEnum {
-
 	/// A capability the product does not provide.
 	Capability(String),
 

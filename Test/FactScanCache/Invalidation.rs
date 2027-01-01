@@ -34,7 +34,6 @@ use super::Support::{
 
 #[test]
 pub fn Fn() {
-
 	let Scratch = Scratch::New("invalidation");
 
 	Populate(&Scratch);
@@ -51,7 +50,6 @@ pub fn Fn() {
 	// 1. Edit a plain module (no enum/const): only that file is re-collected.
 	Scratch.Write(
 		"vs/product/c.ts",
-
 		"export function plain():number {\n\treturn 2;\n}\n",
 	);
 
@@ -75,9 +73,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Snapshot(&Edited),
-
 		Snapshot(&Scratch.Run(&Kinds, &Disabled)),
-
 		"the edited outcome equals the uncached run"
 	);
 
@@ -99,7 +95,6 @@ pub fn Fn() {
 	// is re-collected while only the edited file's symbol record is reparsed.
 	Scratch.Write(
 		"vs/product/a.ts",
-
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal-v2',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
@@ -114,7 +109,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Enum_Edited.Stats.Cached, 0,
-
 		"an enum-table change invalidates every contribution"
 	);
 
@@ -156,7 +150,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Snapshot(&Kinds_Run),
-
 		Snapshot(&Scratch.Run(&Promoted, &Disabled))
 	);
 
@@ -191,7 +184,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Evicted.Stats.Pruned, Records_Before,
-
 		"every stale-generation record is evicted before the byte budget"
 	);
 
@@ -238,11 +230,8 @@ pub fn Fn() {
 	// stamp is part of the key.
 	for Relative in [
 		"vs/product/a.ts",
-
 		"vs/product/b.ts",
-
 		"vs/product/c.ts",
-
 		"vs/product/d.ts",
 	] {
 		let At = Scratch.Src.join(Relative);

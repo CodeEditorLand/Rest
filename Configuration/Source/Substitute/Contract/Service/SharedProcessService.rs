@@ -9,29 +9,28 @@
 /// Rest ships no `CELSharedProcessService.js`, so `Substitute::Install` does
 /// not apply this contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:vec![Type::ExportBinding::TypeExportBinding {
-			Original:"SharedProcessService".to_string(),
+		Exports: vec![Type::ExportBinding::TypeExportBinding {
+			Original: "SharedProcessService".to_string(),
 
-			Replacement:"SharedProcessService".to_string(),
+			Replacement: "SharedProcessService".to_string(),
 		}],
 
-		Identity:"Rest.SharedProcessService".to_string(),
+		Identity: "Rest.SharedProcessService".to_string(),
 
-		IncludeDefault:true,
+		IncludeDefault: true,
 
-		OriginalModule:"vs/workbench/services/sharedProcess/electron-browser/\
+		OriginalModule: "vs/workbench/services/sharedProcess/electron-browser/\
 		                sharedProcessService.js"
 			.to_string(),
 
-		ProviderModule:"vs/platform/ipc/electron-browser/\
+		ProviderModule: "vs/platform/ipc/electron-browser/\
 		                CELSharedProcessService.js"
 			.to_string(),
 
-		Service:"sharedProcessService",
+		Service: "sharedProcessService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

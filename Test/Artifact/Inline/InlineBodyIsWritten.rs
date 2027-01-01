@@ -1,28 +1,26 @@
 /// An inline `data:` body is written to the destination path.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("Inline");
 
 	let Destination = Root.join("nested/deeper/Module.js");
 
 	Published(Artifact::Operation::Fn::Fn(&[
 		Artifact::Model::Candidate::ModelCandidateRow {
-			Exclude:vec![],
+			Exclude: vec![],
 
-			Force:true,
+			Force: true,
 
-			From:"data:text/javascript,export const A = 1;\n".to_string(),
+			From: "data:text/javascript,export const A = 1;\n".to_string(),
 
-			Recursive:false,
+			Recursive: false,
 
-			To:Destination.to_string_lossy().to_string(),
+			To: Destination.to_string_lossy().to_string(),
 		},
 	]));
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
-
 		"export const A = 1;\n"
 	);
 }

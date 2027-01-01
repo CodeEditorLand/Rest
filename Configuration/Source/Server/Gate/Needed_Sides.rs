@@ -4,8 +4,7 @@
 /// web and desktop workbenches and the node extension host (the Sidecar/Cocoon
 /// lane: `@vscode/ripgrep-universal`, `node-pty`, `@vscode/spdlog`, ...), an
 /// `ExtensionHost` tree only the extension host, a `Server` tree every side.
-pub(crate) fn Fn(Product:&str) -> &'static [&'static str] {
-
+pub(crate) fn Fn(Product: &str) -> &'static [&'static str] {
 	match Product {
 		"Static" | "IPC" => &["Node", "Webview", "Desktop", "Shared", "Worker"],
 

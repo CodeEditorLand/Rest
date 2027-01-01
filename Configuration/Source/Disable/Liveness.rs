@@ -5,8 +5,8 @@
 //! - `Enabled() -> bool`: opt-in gate read from `LAND_CONTRIBUTION_DCE` (`1`,
 //!   `true` or `on`, case-insensitive). Unset or any other value keeps the
 //!   legacy path unchanged: no selections and no log lines.
-//! - `Fn(Out, Existing) -> Vec<Selection::DisableSelectionRow>`: when enabled, evaluates the
-//!   generated `ContributionLiveness` table
+//! - `Fn(Out, Existing) -> Vec<Selection::DisableSelectionRow>`: when enabled,
+//!   evaluates the generated `ContributionLiveness` table
 //!   (`Configuration/Generated/ContributionLiveness.rs`, emitted by `Maintain
 //!   ContributionGraph Emit`, pinned in the graph certificate) and returns one
 //!   `Selection::DisableSelectionRow` per module that survives every guard.
@@ -54,16 +54,14 @@ use super::{Retained, Selection, Subject};
 pub mod Table;
 
 /// The environment variable that opts a build into liveness-driven DCE.
-pub const Environment:&str = "LAND_CONTRIBUTION_DCE";
+pub const Environment: &str = "LAND_CONTRIBUTION_DCE";
 
 /// Whether the opt-in liveness-driven DCE pass is enabled for this build.
 pub fn Enabled() -> bool {
-
 	match Hosted::Environment::Read::String(Environment) {
 		Some(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
-
 				"1" | "true" | "on"
 			)
 		},
@@ -75,41 +73,42 @@ pub fn Enabled() -> bool {
 /// One table row handed to the compiled-tree guard.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Candidate {
-
 	/// Compiled `.js` locator, relative to the compiled tree root.
-	pub Compiled:String,
+	pub Compiled: String,
 
 	/// Graph disposition (`Candidate` or `Kept`).
-	pub Disposition:String,
+	pub Disposition: String,
 
 	/// Graph reason.
-	pub Reason:String,
+	pub Reason: String,
 }
 
 /// What the guard decided for one table row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Verdict {
-
 	/// Compiled `.js` locator.
-	pub Module:String,
+	pub Module: String,
 
 	/// `rust` (blank the module) or `kept`.
-	pub Disposition:String,
+	pub Disposition: String,
 
 	/// Stable kebab-case reason, naming the first importer when kept.
-	pub Reason:String,
+	pub Reason: String,
 }
 
 /// Resolve a relative specifier from `From` against the candidate locators.
-fn Resolve(From:&str, Spec:&str, Known:&BBTreeSet<String>) -> Option<String> {
-
+fn Resolve(
+	From: &str,
+	Spec: &str,
+	Known: &BBTreeSet<String>,
+) -> Option<String> {
 	if !Spec.starts_with('.') {
 		return None;
 	}
 
 	let Parent = From.rsplit_once('/').map(|(Dir, _)| Dir).unwrap_or("");
 
-	let mut Segments:Vec<&str> =
+	let mut Segments: Vec<&str> =
 		Parent.split('/').filter(|Each| !Each.is_empty()).collect();
 
 	for Part in Spec.split('/') {
@@ -143,9 +142,8 @@ fn Resolve(From:&str, Spec:&str, Known:&BBTreeSet<String>) -> Option<String> {
 
 /// Every compiled `.js` file under `Out`, sorted by slash-normalised relative
 /// path.
-fn Compiled_Files(Out:&Path) -> Vec<(String, PathBuf)> {
-
-	let mut Files:Vec<(String, PathBuf)> = Vec::new();
+fn Compiled_Files(Out: &Path) -> Vec<(String, PathBuf)> {
+	let mut Files: Vec<(String, PathBuf)> = Vec::new();
 
 	for Entry in walkdir::WalkDir::new(Out) {
 		let Ok(Entry) = Entry else {
@@ -182,14 +180,13 @@ fn Compiled_Files(Out:&Path) -> Vec<(String, PathBuf)> {
 /// sorted by compiled module and never depends on filesystem enumeration
 /// order.
 pub fn Guard(
-	Out:&Path,
+	Out: &Path,
 
-	Rows:&[Candidate],
+	Rows: &[Candidate],
 
-	Existing:&[Selection::DisableSelectionRow],
+	Existing: &[Selection::DisableSelectionRow],
 ) -> Vec<Verdict> {
-
-	let mut Selected:BBTreeMap<String, &Candidate> = BBTreeMap::new();
+	let mut Selected: BBTreeMap<String, &Candidate> = BBTreeMap::new();
 
 	for Row in Rows {
 		if Row.Compiled.is_empty() {
@@ -203,11 +200,11 @@ pub fn Guard(
 		return Vec::new();
 	}
 
-	let Known:BBTreeSet<String> = Selected.keys().cloned().collect();
+	let Known: BBTreeSet<String> = Selected.keys().cloned().collect();
 
 	let Files = Compiled_Files(Out);
 
-	let mut Importers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Importers: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Relative, Path) in &Files {
 		let Ok(Text) = Hosted::Scan::File::Text(Path) else {
@@ -216,7 +213,6 @@ pub fn Guard(
 
 		for Spec in
 			Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(&Text, Path)
-
 		{
 			let Some(Target) = Resolve(Relative, &Spec, &Known) else {
 				continue;
@@ -229,7 +225,7 @@ pub fn Guard(
 	}
 
 	// Textual mentions are only needed for rows no compiled import reaches.
-	let Unimported:Vec<(String, String, String)> = Selected
+	let Unimported: Vec<(String, String, String)> = Selected
 		.iter()
 		.filter(|(Compiled, _)| !Importers.contains_key(*Compiled))
 		.map(|(Compiled, _)| {
@@ -245,7 +241,7 @@ pub fn Guard(
 		})
 		.collect();
 
-	let mut Mentions:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Mentions: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	if !Unimported.is_empty() {
 		for (Relative, Path) in &Files {
@@ -255,7 +251,7 @@ pub fn Guard(
 
 			let mut Reader = std::io::BufReader::new(File);
 
-			let mut Found:Vec<String> = Vec::new();
+			let mut Found: Vec<String> = Vec::new();
 
 			let mut Line = String::new();
 
@@ -279,15 +275,12 @@ pub fn Guard(
 				for (Compiled, Stem, Base) in &Unimported {
 					if Compiled == Relative
 						|| Found.iter().any(|Each| Each == Compiled)
-
 					{
 						continue;
 					}
 
 					if Line.contains(Stem.as_str())
-
 						|| (Base.len() >= 8 && Line.contains(Base.as_str()))
-
 					{
 						Found.push(Compiled.clone());
 					}
@@ -299,22 +292,19 @@ pub fn Guard(
 			}
 
 			for Compiled in Found {
-				Mentions
-					.entry(Compiled)
-					.or_default()
-					.insert(Relative.clone());
+				Mentions.entry(Compiled).or_default().insert(Relative.clone());
 			}
 		}
 	}
 
-	let mut Verdicts:Vec<Verdict> = Vec::new();
+	let mut Verdicts: Vec<Verdict> = Vec::new();
 
 	for (Compiled, Row) in &Selected {
 		if Row.Disposition != "Candidate" {
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:Row.Reason.clone(),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: Row.Reason.clone(),
 			});
 
 			continue;
@@ -322,25 +312,25 @@ pub fn Guard(
 
 		if !Out.join(Compiled).is_file() {
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:String::from("not-compiled"),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: String::from("not-compiled"),
 			});
 
 			continue;
 		}
 
 		if Retained::Fn(&Selection::DisableSelectionRow {
-			Subject:Subject::DisableSubjectEnum::Contribution(format!(
+			Subject: Subject::DisableSubjectEnum::Contribution(format!(
 				"ContributionLiveness:{Compiled}"
 			)),
 
-			Module:Compiled.clone(),
+			Module: Compiled.clone(),
 		}) {
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:String::from("retained-service"),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: String::from("retained-service"),
 			});
 
 			continue;
@@ -348,13 +338,12 @@ pub fn Guard(
 
 		if !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),
-
 			crate::Disable::Outcome::DisableOutcomeEnum::NotOwned
 		) {
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:String::from("already-selected"),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: String::from("already-selected"),
 			});
 
 			continue;
@@ -362,12 +351,11 @@ pub fn Guard(
 
 		if let Some(First) =
 			Importers.get(Compiled).and_then(|Set| Set.iter().next())
-
 		{
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:format!("imported-by:{First}"),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: format!("imported-by:{First}"),
 			});
 
 			continue;
@@ -375,21 +363,20 @@ pub fn Guard(
 
 		if let Some(First) =
 			Mentions.get(Compiled).and_then(|Set| Set.iter().next())
-
 		{
 			Verdicts.push(Verdict {
-				Module:Compiled.clone(),
-				Disposition:String::from("kept"),
-				Reason:format!("referenced-by:{First}"),
+				Module: Compiled.clone(),
+				Disposition: String::from("kept"),
+				Reason: format!("referenced-by:{First}"),
 			});
 
 			continue;
 		}
 
 		Verdicts.push(Verdict {
-			Module:Compiled.clone(),
-			Disposition:String::from("rust"),
-			Reason:String::from("graph-unreachable-no-importer"),
+			Module: Compiled.clone(),
+			Disposition: String::from("rust"),
+			Reason: String::from("graph-unreachable-no-importer"),
 		});
 	}
 
@@ -397,19 +384,21 @@ pub fn Guard(
 }
 
 /// The opt-in build-time liveness selections for one compiled tree.
-pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selection::DisableSelectionRow> {
-
+pub fn Fn(
+	Out: &Path,
+	Existing: &[Selection::DisableSelectionRow],
+) -> Vec<Selection::DisableSelectionRow> {
 	if !Enabled() {
 		return Vec::new();
 	}
 
-	let Rows:Vec<Candidate> = Table::ROWS
+	let Rows: Vec<Candidate> = Table::ROWS
 		.iter()
 		.map(|Each| {
 			Candidate {
-				Compiled:Each.Compiled.to_string(),
-				Disposition:Each.Disposition.to_string(),
-				Reason:Each.Reason.to_string(),
+				Compiled: Each.Compiled.to_string(),
+				Disposition: Each.Disposition.to_string(),
+				Reason: Each.Reason.to_string(),
 			}
 		})
 		.collect();
@@ -420,7 +409,7 @@ pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selectio
 
 	let mut Kept = 0usize;
 
-	let mut Selections:Vec<Selection::DisableSelectionRow> = Vec::new();
+	let mut Selections: Vec<Selection::DisableSelectionRow> = Vec::new();
 
 	for Verdict in &Verdicts {
 		match Verdict.Disposition.as_str() {
@@ -428,12 +417,10 @@ pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selectio
 				Rusted += 1;
 
 				Selections.push(Selection::DisableSelectionRow {
-					Subject:Subject::DisableSubjectEnum::Contribution(format!(
-						"ContributionLiveness:{}",
-
-						Verdict.Module
-					)),
-					Module:Verdict.Module.clone(),
+					Subject: Subject::DisableSubjectEnum::Contribution(
+						format!("ContributionLiveness:{}", Verdict.Module),
+					),
+					Module: Verdict.Module.clone(),
 				});
 			},
 
@@ -444,20 +431,15 @@ pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selectio
 
 		println!(
 			"dce\t{}\t{}\t{}",
-
 			Verdict.Disposition, Verdict.Module, Verdict.Reason
 		);
 	}
 
 	println!(
 		"dce\tsummary\trows={}\trust={}\tkept={}\tpolicy={}\tguard=compiled-importers",
-
 		Verdicts.len(),
-
 		Rusted,
-
 		Kept,
-
 		Table::POLICY
 	);
 

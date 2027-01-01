@@ -35,12 +35,11 @@ pub mod Table;
 
 /// One mounted destination.
 pub struct WatchMount {
-
 	/// The bundle-relative URL prefix (`Static/Application/vs`).
-	pub URL:String,
+	pub URL: String,
 
 	/// The absolute source path on disk.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 }
 
 use std::path::PathBuf;

@@ -5,7 +5,6 @@
 /// module, once, and both variants coexist in one tree.
 #[test]
 fn search_browser_provider_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-search-browser-rewrite-{}", std::process::id()));
 
@@ -25,9 +24,7 @@ fn search_browser_provider_rewritten_once() {
 
 	assert_eq!(
 		Apply(&Dir, ServiceOwner::LandHost).Written.len(),
-
 		2,
-
 		"both search registrations are rewritten from one compiled shim"
 	);
 
@@ -40,9 +37,7 @@ fn search_browser_provider_rewritten_once() {
 			Text.contains("MountainSearchService")
 				&& Text.contains("search:findInFiles")
 				&& Text.contains("search:findFiles"),
-
 			"provider registered in {}",
-
 			Path.display()
 		);
 
@@ -51,18 +46,14 @@ fn search_browser_provider_rewritten_once() {
 				&& Text.contains("registerSearchResultProvider")
 				&& Text.contains("sky://search/progress")
 				&& Text.contains("__LAND_HOST__"),
-
 			"Mountain provider single-owner gate and progress in {}",
-
 			Path.display()
 		);
 
 		assert!(
 			!Text.contains("NativeExtensionHostOwnsSearch")
 				&& !Text.contains("__LAND_EXTHOST_NATIVE_RPC__"),
-
 			"no stock ext-host ownership fallback in {}",
-
 			Path.display()
 		);
 	}
@@ -80,9 +71,7 @@ fn search_browser_provider_rewritten_once() {
 
 	assert_eq!(
 		BrowserText.trim_end(),
-
 		ElectronText.trim_end(),
-
 		"both flavours carry the same compiled shim bytes"
 	);
 
@@ -91,26 +80,23 @@ fn search_browser_provider_rewritten_once() {
 
 /// The upstream browser search registration shape.
 fn BrowserOriginal() -> String {
-
 	[
 		"import { InstantiationType, registerSingleton } from \
 		 \"../../../../platform/instantiation/common/extensions.js\";",
 		"import { ISearchService } from \"../common/search.js\";",
-
 		"import { SearchService } from \"../common/searchService.js\";",
-
 		"export class RemoteSearchService extends SearchService {}",
-
 		"registerSingleton(ISearchService, RemoteSearchService, \
 		 InstantiationType.Delayed);",
 	]
 	.join("\n")
 }
 
-use crate::Rewrite::Pass::Search::{
-	Files::Apply,
-	Marker::Const as Marker,
-	Original::Fn as Original,
+use crate::{
+	Flavor::ServiceOwner::ServiceOwner,
+	Rewrite::Pass::Search::{
+		Files::Apply,
+		Marker::Const as Marker,
+		Original::Fn as Original,
+	},
 };
-
-use crate::Flavor::ServiceOwner::ServiceOwner;

@@ -2,7 +2,6 @@
 /// payload check.
 #[test]
 pub fn Fn() {
-
 	let Receipt = Receipt::Fn::Fn("module", "payload", "output")
 		.expect("the receipt is built");
 

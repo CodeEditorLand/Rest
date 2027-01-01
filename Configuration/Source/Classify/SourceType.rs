@@ -16,8 +16,7 @@
 //! - Unknown extensions fall back to unambiguous JavaScript, never TypeScript.
 
 /// The source type the file's extension names.
-pub fn Fn(FilePath:&str) -> SourceType {
-
+pub fn Fn(FilePath: &str) -> SourceType {
 	Syntactic::TypeScript::SourceType::Fn::Fn(std::path::Path::new(FilePath))
 		.unwrap_or_else(SourceType::unambiguous)
 }

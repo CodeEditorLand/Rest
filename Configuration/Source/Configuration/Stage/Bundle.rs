@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `StageBundleRow`: the build mode, output directory and file pattern, source maps,
-//!   minification, tree shaking, target, format, platform, declarations, watch,
-//!   externals, entries, chunk splitting, aliases, compile-time defines, banner
-//!   and name preservation.
+//! - `StageBundleRow`: the build mode, output directory and file pattern,
+//!   source maps, minification, tree shaking, target, format, platform,
+//!   declarations, watch, externals, entries, chunk splitting, aliases,
+//!   compile-time defines, banner and name preservation.
 //! - `Struct::Requires(&self) -> bool`: whether the mode needs actual bundling;
 //!   forwards to `Bundle::Mode::Enum::Requires`.
-//! - `Struct::Compiler(&self) -> Compiler::RequestCompilerRow`: the compiler options a
-//!   bundled file is compiled under, with `Module` and `ModuleFormat` derived
-//!   from `Format`.
+//! - `Struct::Compiler(&self) -> Compiler::RequestCompilerRow`: the compiler
+//!   options a bundled file is compiled under, with `Module` and `ModuleFormat`
+//!   derived from `Format`.
 //! - `MUST` treat `Entries` as the only entry list and `OutputFile` as the only
 //!   output pattern: an empty `Entries` builds nothing.
 //! - Refuses an implicit bundler fallback: Rolldown is
@@ -47,64 +47,63 @@ pub mod Watch;
 /// The bundler options.
 #[derive(Debug, Clone)]
 pub struct StageBundleRow {
-
 	/// The build mode.
-	pub Mode:Mode::BundleModeEnum,
+	pub Mode: Mode::BundleModeEnum,
 
 	/// The directory bundled files are written to.
-	pub OutputDir:String,
+	pub OutputDir: String,
 
 	/// The output file pattern (for example `{name}.js`).
-	pub OutputFile:String,
+	pub OutputFile: String,
 
 	/// Produce a source map.
-	pub SourceMap:bool,
+	pub SourceMap: bool,
 
 	/// Inline the source map in the output.
-	pub InlineSourceMap:bool,
+	pub InlineSourceMap: bool,
 
 	/// Minify the output.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Remove unused code.
-	pub TreeShaking:bool,
+	pub TreeShaking: bool,
 
 	/// Target environment (for example `esnext`).
-	pub Target:String,
+	pub Target: String,
 
 	/// Module format (`commonjs`, `esmodule`, `amd`, `umd`).
-	pub Format:String,
+	pub Format: String,
 
 	/// Target platform (`browser`, `node`, `neutral`).
-	pub Platform:String,
+	pub Platform: String,
 
 	/// Emit declaration files.
-	pub Declarations:bool,
+	pub Declarations: bool,
 
 	/// Request a watched build; the current builder runs one build and Rest's
 	/// `CLI::Run::Build::Watch` owns the live loop.
-	pub Watch:bool,
+	pub Watch: bool,
 
 	/// Modules that are never bundled.
-	pub Externals:Vec<String>,
+	pub Externals: Vec<String>,
 
 	/// The entry points.
-	pub Entries:Vec<String>,
+	pub Entries: Vec<String>,
 
 	/// Split the output into chunks.
-	pub SplitChunks:bool,
+	pub SplitChunks: bool,
 
 	/// `(specifier prefix, replacement)` aliases.
-	pub Alias:Vec<(String, String)>,
+	pub Alias: Vec<(String, String)>,
 
 	/// Compile-time defines (`name`, replacement expression text).
-	pub Define:Vec<(String, String)>,
+	pub Define: Vec<(String, String)>,
 
 	/// Banner text prepended to the bundle.
-	pub Banner:Option<String>,
+	pub Banner: Option<String>,
 
 	/// Keep function names when minifying.
-	pub KeepNames:bool,
+	pub KeepNames: bool,
 }
 
 use crate::Bundle::Mode;

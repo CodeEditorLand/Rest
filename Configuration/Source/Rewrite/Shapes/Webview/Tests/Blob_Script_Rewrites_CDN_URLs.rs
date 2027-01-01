@@ -2,7 +2,6 @@
 
 #[test]
 fn Blob_Script_Rewrites_CDN_URLs() {
-
 	let Rewritten = match Apply(Pre_Index_Module, Pre_Index) {
 		Some(Effect::Rewritten(Text)) => Text,
 

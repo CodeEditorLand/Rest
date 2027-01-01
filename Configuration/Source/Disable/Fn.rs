@@ -1,8 +1,7 @@
 //! # Disable::Fn: decide one module's body from the selected subjects
 
 /// Decide one module's body from the selected subjects.
-pub fn Fn(Selections:&[Selection], Module:&str, Text:&str) -> Outcome {
-
+pub fn Fn(Selections: &[Selection], Module: &str, Text: &str) -> Outcome {
 	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	match Selections.iter().any(|Each| {

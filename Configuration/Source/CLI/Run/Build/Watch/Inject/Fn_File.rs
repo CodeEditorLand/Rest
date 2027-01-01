@@ -10,8 +10,7 @@
 //! - An unreadable or unwritable file is skipped (false).
 
 /// Patch one HTML file; returns true when its bytes changed.
-pub fn Fn(File:&Path, Port:u16) -> bool {
-
+pub fn Fn(File: &Path, Port: u16) -> bool {
 	let Ok(Text) = Hosted::Scan::File::Text(File) else {
 		return false;
 	};

@@ -2,24 +2,23 @@
 
 /// Report the generative exploration of the pinned source tree.
 pub(in crate::Reach::Explore) fn Fn(
-	Paths:&Layout::RestLayoutRow,
+	Paths: &Layout::RestLayoutRow,
 
-	Entries:&[&str],
+	Entries: &[&str],
 ) -> Result<(String, Vec<String>)> {
-
 	let Base = Path::new(Paths.Dependency).join("src/vs");
 
 	let Graph = Build(&Base)?;
 
 	let Count = Graph.Files.len();
 
-	let mut Contexts:BBTreeMap<&str, usize> = BBTreeMap::new();
+	let mut Contexts: BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Rel in &Graph.Files {
 		*Contexts.entry(Context_Of(Rel)).or_default() += 1;
 	}
 
-	let Seeds:Vec<usize> = Entries
+	let Seeds: Vec<usize> = Entries
 		.iter()
 		.filter_map(|Each| {
 			let Rel = Each.strip_prefix("vs/").unwrap_or(Each);
@@ -38,24 +37,21 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	let Entry_Count = Count_Seen(&Entry_Seen);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	Out.push(format!(
 		"explore	files={Count}	closed={}	open_inside={}	open_node={}	\
 		 open_pkg={}",
 		Graph.Closed,
-
 		Graph.Open_Inside.values().sum::<usize>(),
-
 		Graph.Open_Node.values().sum::<usize>(),
-
 		Graph.Open_Pkg.values().sum::<usize>()
 	));
 
-	let mut Node_Dirs:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Node_Dirs: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Rel in &Graph.Files {
-		let Parts:Vec<&str> = Rel.split('/').collect();
+		let Parts: Vec<&str> = Rel.split('/').collect();
 
 		match Parts.iter().position(|Each| *Each == "node") {
 			Some(At) => {
@@ -68,7 +64,6 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Out.push(format!(
 		"contexts	{}",
-
 		Contexts
 			.iter()
 			.map(|(Each, At)| format!("{Each}={At}"))
@@ -80,7 +75,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Out.push(format!("hole_node	{}", Top(&Graph.Open_Node, 12)));
 
-	let mut Context_Node:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Context_Node: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Each, Rel) in Graph.Files.iter().enumerate() {
 		if Graph.Holes[Each][1] > 0 {
@@ -97,11 +92,10 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Out.push(format!(
 		"entry reach	{Entry_Count}/{Count} ({:.1}%)",
-
 		100.0 * Entry_Count as f64 / Count as f64
 	));
 
-	let mut Topic_Reach:Vec<(&str, Vec<bool>)> = Vec::new();
+	let mut Topic_Reach: Vec<(&str, Vec<bool>)> = Vec::new();
 
 	for (Topic, Seed) in Topics {
 		let Seen = match Graph.Index.get(*Seed).copied() {
@@ -114,7 +108,6 @@ pub(in crate::Reach::Explore) fn Fn(
 
 		Out.push(format!(
 			"topic	{Topic}	{Reached}/{Count}	({:.1}%)",
-
 			100.0 * Reached as f64 / Count as f64
 		));
 
@@ -127,7 +120,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	let mut Topic_Steps = 0usize;
 
-	let mut Remaining:Vec<(&str, Vec<bool>)> = Topic_Reach;
+	let mut Remaining: Vec<(&str, Vec<bool>)> = Topic_Reach;
 
 	while !Remaining.is_empty() {
 		let mut Best = None;
@@ -169,7 +162,7 @@ pub(in crate::Reach::Explore) fn Fn(
 		));
 	}
 
-	let mut Unreached_Areas:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Unreached_Areas: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Unreached = 0usize;
 
@@ -209,7 +202,6 @@ pub(in crate::Reach::Explore) fn Fn(
 		format!(
 			"{Banner}\n\n# Rest - Explore\n\ndigest: `{Digest}`\n\n{Body}\n"
 		),
-
 		Out,
 	))
 }
@@ -217,7 +209,6 @@ pub(in crate::Reach::Explore) fn Fn(
 use std::path::Path;
 
 use anyhow::Result;
-
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
@@ -236,5 +227,4 @@ use crate::{
 		},
 	},
 };
-
 use super::Producer::Const as Producer;

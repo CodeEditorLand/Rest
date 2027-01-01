@@ -17,12 +17,11 @@
 
 /// Collect the declared `vscode.<namespace>.<member>` API functions.
 pub fn Fn(
-	Model:&crate::Schema::Shape::Model::ShapeModelRow,
+	Model: &crate::Schema::Shape::Model::ShapeModelRow,
 ) -> Vec<Store::Inventory::Surface::Type> {
+	let mut Out: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
-	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
-
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for API in &Model.API {
 		let Key = format!("{}.{}", API.Namespace, API.Name);
@@ -36,9 +35,9 @@ pub fn Fn(
 		let Mechanism = String::from("vscode-api");
 
 		Out.push(Store::Inventory::Surface::Type {
-			Derivation:String::from("oxc:vscode-declared"),
+			Derivation: String::from("oxc:vscode-declared"),
 
-			ID:Store::Inventory::Surface::ID_Of::Fn(
+			ID: Store::Inventory::Surface::ID_Of::Fn(
 				&Plane, &Mechanism, &Key, "",
 			),
 
@@ -46,19 +45,19 @@ pub fn Fn(
 
 			Mechanism,
 
-			Method:String::new(),
+			Method: String::new(),
 
-			Owner:String::new(),
+			Owner: String::new(),
 
 			Plane,
 
-			Provider:String::from("Unknown"),
+			Provider: String::from("Unknown"),
 
-			Signature:Declared_Signature::Fn(API),
+			Signature: Declared_Signature::Fn(API),
 
-			Source:String::from("vscode.d.ts"),
+			Source: String::from("vscode.d.ts"),
 
-			Status:String::from("Derived"),
+			Status: String::from("Derived"),
 		});
 	}
 

@@ -36,15 +36,15 @@
 //!   URL()` assets) plus every `package.json` found on the ancestor chain of
 //!   each watched file up to `CWD` (or the filesystem root), so resolver inputs
 //!   that are not modules are verified too.
-//! - `Stats() -> Stats` / `Report()`: per-bundle consumer diagnostics layered on
-//!   the shared Rest Build Cache: local atomic counters for hits, restores and
-//!   rebuild reasons (`Missing`, `Stale`, `Corrupt`, `Source_Changed`,
+//! - `Stats() -> Stats` / `Report()`: per-bundle consumer diagnostics layered
+//!   on the shared Rest Build Cache: local atomic counters for hits, restores
+//!   and rebuild reasons (`Missing`, `Stale`, `Corrupt`, `Source_Changed`,
 //!   `Archive_Corrupt`, `Archive_Invalid`, `Store_Failed`). Generic decisions
 //!   are also recorded in the one aggregate `Hosted::Cache::Metrics::Shared()`
-//!   (`Hit`, `Repair`, `Miss`, `Write`, and `Observe_Corrupt` for corrupt record
-//!   or archive reasons) so `Performance::Metrics` observes bundle cache work.
-//!   `Report` prints one summary line when the cache gate is on; per-decision
-//!   trace lines print when `LAND_REACTOR_REST_CACHE_TRACE=1`.
+//!   (`Hit`, `Repair`, `Miss`, `Write`, and `Observe_Corrupt` for corrupt
+//!   record or archive reasons) so `Performance::Metrics` observes bundle cache
+//!   work. `Report` prints one summary line when the cache gate is on;
+//!   per-decision trace lines print when `LAND_REACTOR_REST_CACHE_TRACE=1`.
 //! - `MUST` never change the bytes Rolldown writes: a miss runs the existing
 //!   `Bundler::write` path and records what it wrote; a hit or restore writes
 //!   only bytes from a verified archive whose digests match the recorded
@@ -75,26 +75,25 @@
 //!   bytes; every rejection rebuilds.
 
 /// Bundle archive magic and format version; bump when the encoding changes.
-const MAGIC:&[u8] = b"land-rest-bundle-archive/1\0";
+const MAGIC: &[u8] = b"land-rest-bundle-archive/1\0";
 
 /// Magic of the file section inside a bundle archive.
-const FILES_MAGIC:&[u8] = b"land-rest-bundle-files/1\0";
+const FILES_MAGIC: &[u8] = b"land-rest-bundle-files/1\0";
 
 /// Identity schema tag mixed into every bundle identity.
-const SCHEMA:&str = "land-rest-bundle/2";
+const SCHEMA: &str = "land-rest-bundle/2";
 
 /// Semantic bundler generator tag folded into the Rolldown identity; bump when
 /// bundler behavior changes outside the hashed Rest sources (never on an
 /// unrelated package-version bump).
-const GENERATOR:&str = "rest-bundler/1";
+const GENERATOR: &str = "rest-bundler/1";
 
 /// Maximum dependencies or outputs in one archive.
-const MAX_ENTRIES:usize = 100_000;
+const MAX_ENTRIES: usize = 100_000;
 
 /// Why a bundle was not served from the cache.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Reason {
-
 	/// No record exists for this identity (cold build or changed identity).
 	Missing,
 
@@ -115,7 +114,6 @@ pub(crate) enum Reason {
 }
 
 impl Reason {
-
 	/// Short tab-free label for traces and counters.
 	fn Label(&self) -> &'static str {
 		match self {
@@ -148,7 +146,6 @@ impl Reason {
 /// What one `Session::Begin` decided before running Rolldown.
 #[derive(Debug)]
 pub(crate) enum Decision {
-
 	/// Every recorded dependency and output verifies; nothing to write.
 	Hit,
 
@@ -161,19 +158,21 @@ pub(crate) enum Decision {
 
 /// One bundle cache session for a resolved identity and output root.
 pub(crate) struct Session {
+	Context: Rest_Cache::Context,
 
-	Context:Rest_Cache::Context,
+	Identity: String,
 
-	Identity:String,
-
-	Out_Root:PathBuf,
+	Out_Root: PathBuf,
 }
 
 impl Session {
-
 	/// Open a bundle session for `Identity` and `Out_Root`; `None` when the
 	/// cache gate is off.
-	pub(crate) fn Of(Identity:&str, CWD:&Path, Out_Root:&Path) -> Option<Self> {
+	pub(crate) fn Of(
+		Identity: &str,
+		CWD: &Path,
+		Out_Root: &Path,
+	) -> Option<Self> {
 		if !Hosted::Cache::Enabled::Fn() {
 			return None;
 		}
@@ -183,27 +182,27 @@ impl Session {
 		Some(Self {
 			Context,
 
-			Identity:Identity.to_string(),
+			Identity: Identity.to_string(),
 
-			Out_Root:Hosted::Cache::Clean::Fn(Out_Root),
+			Out_Root: Hosted::Cache::Clean::Fn(Out_Root),
 		})
 	}
 
 	/// Explicit session for tests and callers that own the cache context.
 	#[cfg(test)]
 	pub(crate) fn With(
-		Context:Rest_Cache::Context,
+		Context: Rest_Cache::Context,
 
-		Identity:&str,
+		Identity: &str,
 
-		Out_Root:&Path,
+		Out_Root: &Path,
 	) -> Self {
 		Self {
 			Context,
 
-			Identity:Identity.to_string(),
+			Identity: Identity.to_string(),
 
-			Out_Root:Hosted::Cache::Clean::Fn(Out_Root),
+			Out_Root: Hosted::Cache::Clean::Fn(Out_Root),
 		}
 	}
 
@@ -234,7 +233,6 @@ impl Session {
 
 		let Some(Bytes) =
 			Rest_Cache::Read_Bundle_Object(&self.Context, &Output)
-
 		else {
 			return self.Rebuild(Reason::Archive_Corrupt);
 		};
@@ -276,7 +274,7 @@ impl Session {
 	pub(crate) fn Restore(
 		&self,
 
-		Files:&[(String, Vec<u8>)],
+		Files: &[(String, Vec<u8>)],
 	) -> Result<(), String> {
 		for (Relative, Bytes) in Files {
 			if !Tree_Archive::Safe_Relative(Relative) {
@@ -299,11 +297,11 @@ impl Session {
 	pub(crate) fn Finish(
 		&self,
 
-		Files:&[(String, Vec<u8>)],
+		Files: &[(String, Vec<u8>)],
 
-		Dependencies:Vec<(String, String)>,
+		Dependencies: Vec<(String, String)>,
 	) {
-		let mut Sorted:Vec<(String, Vec<u8>)> = Files.to_vec();
+		let mut Sorted: Vec<(String, Vec<u8>)> = Files.to_vec();
 
 		Sorted.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
@@ -318,14 +316,13 @@ impl Session {
 		if Sorted
 			.iter()
 			.any(|(Relative, _)| !Tree_Archive::Safe_Relative(Relative))
-
 		{
 			self.Trace("skip: unsafe output path");
 
 			return;
 		}
 
-		let Outputs:Vec<(String, String)> = Sorted
+		let Outputs: Vec<(String, String)> = Sorted
 			.iter()
 			.map(|(Relative, Bytes)| {
 				(Relative.clone(), Rest_Cache::Digest(Bytes))
@@ -340,9 +337,7 @@ impl Session {
 
 		if Dependencies.iter().any(|(Path, Digest)| {
 			Path.is_empty()
-
 				|| Path.contains('\0')
-
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
 		}) {
 			self.Trace("skip: unreadable dependency");
@@ -385,7 +380,7 @@ impl Session {
 	}
 
 	/// Count and trace one rebuild decision.
-	fn Rebuild(&self, Reason:Reason) -> Decision {
+	fn Rebuild(&self, Reason: Reason) -> Decision {
 		let Counters = Global_Counters();
 
 		match &Reason {
@@ -418,7 +413,6 @@ impl Session {
 
 		if matches!(
 			Reason,
-
 			Reason::Corrupt | Reason::Archive_Corrupt | Reason::Archive_Invalid
 		) {
 			Hosted::Cache::Metrics::Shared().Observe_Corrupt();
@@ -430,14 +424,13 @@ impl Session {
 	}
 
 	/// Print one decision line when tracing is on.
-	fn Trace(&self, What:&str) {
+	fn Trace(&self, What: &str) {
 		if !Trace_Enabled() {
 			return;
 		}
 
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] rest-bundle-cache {What}: {}\n",
-
 			self.Identity
 		);
 	}
@@ -445,26 +438,21 @@ impl Session {
 
 /// SHA-256 over the bundle schema, entries, options, defines, raw output
 /// destination and Rolldown identity.
-pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
-
-	let mut Material:Vec<u8> = Vec::new();
+pub(crate) fn Base_Identity(Options: &Options) -> Option<String> {
+	let mut Material: Vec<u8> = Vec::new();
 
 	Field(&mut Material, "schema", SCHEMA);
 
 	for (Index, Entry) in Options.Entries.iter().enumerate() {
 		Field(
 			&mut Material,
-
 			"entry",
-
 			&Hosted::Path::Slash::Fn(&Entry.to_string_lossy()),
 		);
 
 		Field(
 			&mut Material,
-
 			"entry-name",
-
 			Options
 				.EntryNames
 				.get(Index)
@@ -475,9 +463,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"cwd",
-
 		&Options
 			.CWD
 			.as_ref()
@@ -487,9 +473,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"out-dir",
-
 		&Options
 			.OutDir
 			.as_ref()
@@ -499,9 +483,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"out-file",
-
 		&Options
 			.OutFile
 			.as_ref()
@@ -519,9 +501,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"treeshake",
-
 		if Options.TreeShaking { "1" } else { "0" },
 	);
 
@@ -531,9 +511,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"external-bare",
-
 		if Options.ExternalBare { "1" } else { "0" },
 	);
 
@@ -547,9 +525,7 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"entry-filenames",
-
 		Options.EntryFileNames.as_deref().unwrap_or(""),
 	);
 
@@ -569,17 +545,13 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"keep-names",
-
 		if Options.KeepNames { "1" } else { "0" },
 	);
 
 	Field(
 		&mut Material,
-
 		"code-splitting",
-
 		match Options.CodeSplitting {
 			Some(true) => "true",
 
@@ -591,17 +563,13 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
-
 		"preserve-modules",
-
 		if Options.PreserveModules { "1" } else { "0" },
 	);
 
 	Field(
 		&mut Material,
-
 		"preserve-modules-root",
-
 		Options.PreserveModulesRoot.as_deref().unwrap_or(""),
 	);
 
@@ -613,24 +581,21 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 /// Mix Rolldown's normalized working directory, output directory and output
 /// file into the base identity.
 pub(crate) fn Identity(
-	Base:&str,
+	Base: &str,
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Out_Directory:&str,
+	Out_Directory: &str,
 
-	File:Option<&str>,
+	File: Option<&str>,
 ) -> String {
-
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Field(&mut Material, "base", Base);
 
 	Field(
 		&mut Material,
-
 		"normalized-cwd",
-
 		&Hosted::Path::Slash::Fn(&CWD.to_string_lossy()),
 	);
 
@@ -644,20 +609,19 @@ pub(crate) fn Identity(
 /// SHA-256 of every file Rolldown watched for the build plus every
 /// `package.json` on each watched file's ancestor chain.
 pub(crate) fn Dependencies(
-	Bundler:&Bundler,
+	Bundler: &Bundler,
 
-	CWD:&Path,
+	CWD: &Path,
 ) -> Vec<(String, String)> {
-
 	let Root = Hosted::Cache::Clean::Fn(CWD);
 
-	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
+	let mut Paths: BBTreeSet<String> = BBTreeSet::new();
 
 	for File in Bundler.watch_files().files() {
 		Paths.insert(File.to_string());
 	}
 
-	let mut Manifests:BBTreeSet<String> = BBTreeSet::new();
+	let mut Manifests: BBTreeSet<String> = BBTreeSet::new();
 
 	for Watched in &Paths {
 		let mut Current = Path::new(Watched).parent();
@@ -696,32 +660,30 @@ pub(crate) fn Dependencies(
 /// Process-local bundle cache counters.
 #[derive(Default)]
 struct Counters {
+	Hits: AtomicU64,
 
-	Hits:AtomicU64,
+	Restores: AtomicU64,
 
-	Restores:AtomicU64,
+	Missing: AtomicU64,
 
-	Missing:AtomicU64,
+	Stale: AtomicU64,
 
-	Stale:AtomicU64,
+	Corrupt: AtomicU64,
 
-	Corrupt:AtomicU64,
+	Source_Changed: AtomicU64,
 
-	Source_Changed:AtomicU64,
+	Archive_Corrupt: AtomicU64,
 
-	Archive_Corrupt:AtomicU64,
+	Archive_Invalid: AtomicU64,
 
-	Archive_Invalid:AtomicU64,
+	Stored: AtomicU64,
 
-	Stored:AtomicU64,
-
-	Store_Failed:AtomicU64,
+	Store_Failed: AtomicU64,
 }
 
 /// Process-wide bundle cache counters.
 fn Global_Counters() -> &'static Counters {
-
-	static GLOBAL:OnceLock<Counters> = OnceLock::new();
+	static GLOBAL: OnceLock<Counters> = OnceLock::new();
 
 	GLOBAL.get_or_init(Counters::default)
 }
@@ -729,44 +691,42 @@ fn Global_Counters() -> &'static Counters {
 /// One point-in-time copy of the bundle cache counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Stats {
-
 	/// Bundles served without running Rolldown because every output verified.
-	pub(crate) Hits:u64,
+	pub(crate) Hits: u64,
 
 	/// Bundles whose outputs were restored from a verified archive.
-	pub(crate) Restores:u64,
+	pub(crate) Restores: u64,
 
 	/// Bundles rebuilt with Rolldown (sum of the reason counters below).
-	pub(crate) Misses:u64,
+	pub(crate) Misses: u64,
 
 	/// No record existed for the bundle identity.
-	pub(crate) Missing:u64,
+	pub(crate) Missing: u64,
 
 	/// The slot held a record for another producer or schema.
-	pub(crate) Stale:u64,
+	pub(crate) Stale: u64,
 
 	/// The record envelope or payload was unreadable.
-	pub(crate) Corrupt:u64,
+	pub(crate) Corrupt: u64,
 
 	/// A recorded source dependency was missing or changed.
-	pub(crate) Source_Changed:u64,
+	pub(crate) Source_Changed: u64,
 
 	/// The archive object was missing or failed its digest check.
-	pub(crate) Archive_Corrupt:u64,
+	pub(crate) Archive_Corrupt: u64,
 
 	/// The archive was malformed or its file set was foreign.
-	pub(crate) Archive_Invalid:u64,
+	pub(crate) Archive_Invalid: u64,
 
 	/// Bundles whose archive and record were stored.
-	pub(crate) Stored:u64,
+	pub(crate) Stored: u64,
 
 	/// Bundles whose archive or record could not be stored.
-	pub(crate) Store_Failed:u64,
+	pub(crate) Store_Failed: u64,
 }
 
 /// Copy the process counters without blocking other bundles.
 pub(crate) fn Stats() -> Stats {
-
 	let Counters = Global_Counters();
 
 	let Missing = Counters.Missing.load(Ordering::Relaxed);
@@ -782,11 +742,11 @@ pub(crate) fn Stats() -> Stats {
 	let Archive_Invalid = Counters.Archive_Invalid.load(Ordering::Relaxed);
 
 	Stats {
-		Hits:Counters.Hits.load(Ordering::Relaxed),
+		Hits: Counters.Hits.load(Ordering::Relaxed),
 
-		Restores:Counters.Restores.load(Ordering::Relaxed),
+		Restores: Counters.Restores.load(Ordering::Relaxed),
 
-		Misses:Missing
+		Misses: Missing
 			.saturating_add(Stale)
 			.saturating_add(Corrupt)
 			.saturating_add(Source_Changed)
@@ -805,15 +765,14 @@ pub(crate) fn Stats() -> Stats {
 
 		Archive_Invalid,
 
-		Stored:Counters.Stored.load(Ordering::Relaxed),
+		Stored: Counters.Stored.load(Ordering::Relaxed),
 
-		Store_Failed:Counters.Store_Failed.load(Ordering::Relaxed),
+		Store_Failed: Counters.Store_Failed.load(Ordering::Relaxed),
 	}
 }
 
 /// Print one process summary line when the cache gate is on.
 pub(crate) fn Report() {
-
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -825,38 +784,26 @@ pub(crate) fn Report() {
 		 (missing={} stale={} corrupt={} source_changed={} archive_corrupt={} \
 		 archive_invalid={}) stored={} store_failed={}\n",
 		Totals.Hits,
-
 		Totals.Restores,
-
 		Totals.Misses,
-
 		Totals.Missing,
-
 		Totals.Stale,
-
 		Totals.Corrupt,
-
 		Totals.Source_Changed,
-
 		Totals.Archive_Corrupt,
-
 		Totals.Archive_Invalid,
-
 		Totals.Stored,
-
 		Totals.Store_Failed,
 	);
 }
 
 /// Whether per-decision bundle cache tracing is on.
 fn Trace_Enabled() -> bool {
-
 	Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Rest_Build).Trace
 }
 
 /// Append one labelled length-prefixed field to an identity material.
-fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
-
+fn Field(Material: &mut Vec<u8>, Label: &str, Value: &str) {
 	Material.extend_from_slice(&(Label.len() as u64).to_le_bytes());
 
 	Material.extend_from_slice(Label.as_bytes());
@@ -871,8 +818,7 @@ fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
 /// bundler sources. The Rest package version is not part of the identity, so a
 /// package-version bump alone keeps warm bundles.
 fn Rolldown_Identity() -> Option<&'static str> {
-
-	static CACHED:OnceLock<Option<String>> = OnceLock::new();
+	static CACHED: OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -897,12 +843,11 @@ fn Rolldown_Identity() -> Option<&'static str> {
 						.join("Rolldown")
 						.join("crates");
 
-					let Manifest =
-						Hosted::Digest::Stream::Read(
-							&Base.join("rolldown").join("Cargo.toml"),
-						)
-							.map(|(SHA256, _)| SHA256)
-							.unwrap_or_else(|_| String::from("-"));
+					let Manifest = Hosted::Digest::Stream::Read(
+						&Base.join("rolldown").join("Cargo.toml"),
+					)
+					.map(|(SHA256, _)| SHA256)
+					.unwrap_or_else(|_| String::from("-"));
 
 					let Core =
 						Tree_Archive::Tag(&Base.join("rolldown").join("src"))
@@ -924,17 +869,11 @@ fn Rolldown_Identity() -> Option<&'static str> {
 
 			let Rest = format!(
 				"run={};cache={};options={};build={};new={};tree-archive={}",
-
 				Rest_Cache::Digest(include_bytes!("Run.rs")),
-
 				Rest_Cache::Digest(include_bytes!("Cache.rs")),
-
 				Rest_Cache::Digest(include_bytes!("Options.rs")),
-
 				Rest_Cache::Digest(include_bytes!("Build.rs")),
-
 				Rest_Cache::Digest(include_bytes!("Options/New.rs")),
-
 				Rest_Cache::Digest(include_bytes!(
 					"../Extension/Tree_Archive.rs"
 				)),
@@ -950,25 +889,23 @@ fn Rolldown_Identity() -> Option<&'static str> {
 /// One decoded bundle archive: verified dependency closure, output digests and
 /// output bytes.
 struct Archive {
+	Dependencies: Vec<(String, String)>,
 
-	Dependencies:Vec<(String, String)>,
+	Outputs: Vec<(String, String)>,
 
-	Outputs:Vec<(String, String)>,
-
-	Files:Vec<(String, Vec<u8>)>,
+	Files: Vec<(String, Vec<u8>)>,
 }
 
 impl Archive {
-
 	/// Encode one canonical archive.
 	fn Encode(
-		Identity:&str,
+		Identity: &str,
 
-		Dependencies:&[(String, String)],
+		Dependencies: &[(String, String)],
 
-		Outputs:&[(String, String)],
+		Outputs: &[(String, String)],
 
-		Files:&[(String, Vec<u8>)],
+		Files: &[(String, Vec<u8>)],
 	) -> Vec<u8> {
 		let mut Out = Vec::new();
 
@@ -999,7 +936,7 @@ impl Archive {
 
 	/// Decode one archive for `Identity`, rejecting every malformed or
 	/// mismatched field.
-	fn Decode(Bytes:&[u8], Identity:&str) -> Option<Self> {
+	fn Decode(Bytes: &[u8], Identity: &str) -> Option<Self> {
 		if !Bytes.starts_with(MAGIC) {
 			return None;
 		}
@@ -1020,11 +957,8 @@ impl Archive {
 
 		for (Path, Digest) in &Dependencies {
 			if Path.is_empty()
-
 				|| Path.contains('\0')
-
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
-
 			{
 				return None;
 			}
@@ -1032,9 +966,7 @@ impl Archive {
 
 		for (Relative, Digest) in &Outputs {
 			if !Tree_Archive::Safe_Relative(Relative)
-
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
-
 			{
 				return None;
 			}
@@ -1046,7 +978,7 @@ impl Archive {
 			return None;
 		}
 
-		let Expected:BBTreeMap<&str, &str> = Outputs
+		let Expected: BBTreeMap<&str, &str> = Outputs
 			.iter()
 			.map(|(Relative, Digest)| (Relative.as_str(), Digest.as_str()))
 			.collect();
@@ -1070,16 +1002,14 @@ impl Archive {
 }
 
 /// Append one little-endian `u32` length followed by UTF-8 text.
-fn Put_Text(Out:&mut Vec<u8>, Text:&str) {
-
+fn Put_Text(Out: &mut Vec<u8>, Text: &str) {
 	Out.extend_from_slice(&(Text.len() as u32).to_le_bytes());
 
 	Out.extend_from_slice(Text.as_bytes());
 }
 
 /// Read one length-prefixed UTF-8 text bounded by `Max`.
-fn Take_Text(Bytes:&[u8], At:&mut usize, Max:usize) -> Option<String> {
-
+fn Take_Text(Bytes: &[u8], At: &mut usize, Max: usize) -> Option<String> {
 	let Length = Take_U32(Bytes, At)? as usize;
 
 	if Length == 0 || Length > Max {
@@ -1096,8 +1026,7 @@ fn Take_Text(Bytes:&[u8], At:&mut usize, Max:usize) -> Option<String> {
 }
 
 /// Read a count-prefixed list of `(key, value)` text pairs.
-fn Take_Pairs(Bytes:&[u8], At:&mut usize) -> Option<Vec<(String, String)>> {
-
+fn Take_Pairs(Bytes: &[u8], At: &mut usize) -> Option<Vec<(String, String)>> {
 	let Count = Take_U32(Bytes, At)? as usize;
 
 	if Count > MAX_ENTRIES {
@@ -1118,8 +1047,7 @@ fn Take_Pairs(Bytes:&[u8], At:&mut usize) -> Option<Vec<(String, String)>> {
 }
 
 /// Read one little-endian `u32`, advancing `At`.
-fn Take_U32(Bytes:&[u8], At:&mut usize) -> Option<u32> {
-
+fn Take_U32(Bytes: &[u8], At: &mut usize) -> Option<u32> {
 	let End = (*At).checked_add(4)?;
 
 	let Slice = Bytes.get(*At..End)?;
@@ -1143,12 +1071,10 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use rolldown::Bundler;
 
 use crate::{
 	Compiler::BuildCache::Cache as Rest_Cache,
 	Extension::Tree_Archive,
 };
-
 use super::Options::BundlerOptionsRow as Options;

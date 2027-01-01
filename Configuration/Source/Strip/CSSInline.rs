@@ -15,13 +15,12 @@ pub mod Prefix;
 /// rewrite error when lightningcss refuses the URL rebase, and the edit
 /// refusal when the shared validated patch engine refuses the rewrite.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Read:&dyn Fn(&str) -> Option<String>,
+	Read: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, Vec<String>> {
-
 	super::CSS_Import::Fn(Text, FilePath, &|Source| {
 		Ok(match Read(Source) {
 			Some(Stylesheet) => {
@@ -34,7 +33,6 @@ pub fn Fn(
 					Some(Base) if Stylesheet.contains("url(") => {
 						match crate::Server::Stylesheet::Rewrite::Fn(
 							&Stylesheet,
-
 							&Base,
 						) {
 							Ok(Each) => Each,
@@ -52,7 +50,6 @@ pub fn Fn(
 
 				Inline_Style_Program.trim_end().replace(
 					"__LAND_STYLESHEET__",
-
 					&Syntactic::TypeScript::Emit::String::Fn(&Stylesheet),
 				)
 			},
@@ -60,7 +57,6 @@ pub fn Fn(
 			None => {
 				Loader_Program.trim_end().replace(
 					"__LAND_SOURCE__",
-
 					&Syntactic::TypeScript::Emit::String::Fn(Source),
 				)
 			},

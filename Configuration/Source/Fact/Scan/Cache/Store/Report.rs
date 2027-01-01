@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Config>, <Shard>) -> Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`:
-//!   the last compaction scheduler outcome recorded for that shard database
-//!   path, naming why the shard was or was not compacted; `None` when the cache
-//!   is disabled, the directory is empty or the scheduler never evaluated the
-//!   shard.
-//! - `All(<Config>) -> Vec<(Enum, Outcome::ScanOutcomeRow)>`: every shard path that has
-//!   a recorded verdict, in `Shard::All::Fn` order.
+//! - `Fn(<Config>, <Shard>) ->
+//!   Option<Store::Derived::Compact::Outcome::ScanOutcomeRow>`: the last
+//!   compaction scheduler outcome recorded for that shard database path, naming
+//!   why the shard was or was not compacted; `None` when the cache is disabled,
+//!   the directory is empty or the scheduler never evaluated the shard.
+//! - `All(<Config>) -> Vec<(Enum, Outcome::ScanOutcomeRow)>`: every shard path
+//!   that has a recorded verdict, in `Shard::All::Fn` order.
 //!
 //! ## Limits
 //!
@@ -18,11 +18,10 @@
 
 /// The last scheduler outcome for one shard database.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
 	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Option<::Store::Derived::Compact::Outcome::CompactOutcomeRow> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return None;
 	}
@@ -32,13 +31,11 @@ pub fn Fn(
 
 /// Every shard database that has a recorded scheduler verdict.
 pub fn All(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Vec<(
 	::Store::Cache::FactScan::Shard::FactScanShard,
-
 	::Store::Derived::Compact::Outcome::CompactOutcomeRow,
 )> {
-
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Vec::new();
 	}

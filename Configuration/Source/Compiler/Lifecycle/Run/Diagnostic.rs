@@ -22,13 +22,12 @@ pub mod ImplDisplay;
 /// failed.
 #[derive(Clone, Debug)]
 pub struct RunDiagnostic {
-
 	/// The file that failed.
-	pub File:String,
+	pub File: String,
 
 	/// Why it failed.
-	pub Cause:String,
+	pub Cause: String,
 
 	/// Whether the file could not be read, rather than not compiled.
-	pub Read:bool,
+	pub Read: bool,
 }

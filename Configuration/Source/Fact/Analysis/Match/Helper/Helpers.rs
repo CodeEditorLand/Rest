@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `HelperHelpers`: same-file top-level helper functions: each parameter name list
-//!   and the call sites that pass a key into it.
+//! - `HelperHelpers`: same-file top-level helper functions: each parameter name
+//!   list and the call sites that pass a key into it.
 //!
 //! ## Limits
 //!
@@ -13,8 +13,7 @@
 /// Same-file top-level helper functions: each parameter name list and the
 /// call sites that pass a key into it.
 pub(crate) struct HelperHelpers {
+	pub(crate) Params: bbtree::unsync::BBTreeMap<String, Vec<String>>,
 
-	pub(crate) Params:bbtree::unsync::BBTreeMap<String, Vec<String>>,
-
-	pub(crate) Sites:Vec<(String, super::Site::HelperSite)>,
+	pub(crate) Sites: Vec<(String, super::Site::HelperSite)>,
 }

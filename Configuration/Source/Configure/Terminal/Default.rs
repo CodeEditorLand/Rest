@@ -23,17 +23,16 @@
 /// Returns the parser or patch diagnostics when the text cannot be parsed or
 /// patched.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Name:&str,
+	Name: &str,
 
-	From:&str,
+	From: &str,
 
-	To:&str,
+	To: &str,
 
-	Stamp:&str,
+	Stamp: &str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	match Text.contains(Stamp) {
 		true => {
 			return Ok(None);
@@ -46,13 +45,11 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::ts(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
 	match Errors.is_empty() {
@@ -63,7 +60,7 @@ pub fn Fn(
 		},
 	}
 
-	let mut Finder = Finder { From, Hit:None, Inside:false, Property:Name };
+	let mut Finder = Finder { From, Hit: None, Inside: false, Property: Name };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
@@ -75,15 +72,14 @@ pub fn Fn(
 
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::PatchEdit {
-			End:End as usize,
+			End: End as usize,
 
-			Expected:Text[Start as usize..End as usize].to_string(),
+			Expected: Text[Start as usize..End as usize].to_string(),
 
 			Replacement,
 
-			Start:Start as usize,
+			Start: Start as usize,
 		}],
 	) {
 		Ok(Each) => Ok(Some(format!("{}\n{}", Stamp, Each))),

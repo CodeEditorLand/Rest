@@ -11,8 +11,8 @@
 //!   proportional share of `Max_Bytes` (total retained bytes at most
 //!   `Max_Bytes`), then schedules compaction through `Compact::Fn` only for
 //!   shards that removed records (the shared scheduler decides whether freed
-//!   pages are reclaimed); a corrupt/locked shard is isolated and reported while
-//!   the other shards still prune; returns the number of records removed.
+//!   pages are reclaimed); a corrupt/locked shard is isolated and reported
+//!   while the other shards still prune; returns the number of records removed.
 //!   `Max_Bytes == 0` disables the prune and removes nothing; a missing cache
 //!   database is `Ok(0)` and creates nothing.
 //! - `MUST` commit buffered records first and run the removal in one redb write
@@ -37,16 +37,13 @@
 
 /// Prune every shard cache database to its proportional byte budget.
 pub fn Fn(
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Clock:&dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {
-
 	if Config.Enabled
 		&& !Config.Directory.as_os_str().is_empty()
-
 		&& ::Store::Cache::FactScan::Path::Fn(Config).is_file()
-
 	{
 		super::super::Migration::Migrate(Config)?;
 	}

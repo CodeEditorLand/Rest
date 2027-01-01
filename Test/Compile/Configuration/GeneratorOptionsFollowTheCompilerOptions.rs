@@ -2,18 +2,18 @@
 /// `SourceMap` from the compiler config.
 #[test]
 pub fn Fn() {
-
 	let Config = Configuration::Request::Compiler::RequestCompilerRow {
-		Comments:true,
+		Comments: true,
 
-		Minify:true,
+		Minify: true,
 
-		SourceMap:true,
+		SourceMap: true,
 
 		..Configuration::Request::Compiler::RequestCompilerRow::default()
 	};
 
-	let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
+	let Generator =
+		Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 	assert!(Generator.SourceMap);
 

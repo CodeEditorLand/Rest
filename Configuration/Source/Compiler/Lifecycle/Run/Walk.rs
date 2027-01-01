@@ -23,24 +23,22 @@
 /// Collect the files the compile will process: `(path, root)` pairs in root
 /// order, de-duplicated across nested roots.
 pub fn Fn(
-	Roots:&[String],
+	Roots: &[String],
 
-	Exclude:&[String],
+	Exclude: &[String],
 
-	Pattern:&str,
+	Pattern: &str,
 ) -> Vec<(String, String)> {
-
 	// Every configured root is its own walk, so the roots are walked on the
 	// shared Hosted Rayon pool through the ordered Hosted::Execution map and
 	// their file lists are merged in root order. The merge keeps the global
 	// de-duplication and the order a sequential walk produced.
-	let PerRoot:Vec<Vec<(String, String)>> = Hosted::Execution::Rayon::Map(
+	let PerRoot: Vec<Vec<(String, String)>> = Hosted::Execution::Rayon::Map(
 		Roots,
+		|Root: &String| -> Vec<(String, String)> {
+			let mut Local: Vec<(String, String)> = Vec::new();
 
-		|Root:&String| -> Vec<(String, String)> {
-			let mut Local:Vec<(String, String)> = Vec::new();
-
-			let mut Seen:bbtree::unsync::BBTreeSet<String> =
+			let mut Seen: bbtree::unsync::BBTreeSet<String> =
 				bbtree::unsync::BBTreeSet::new();
 
 			for Each in WalkDir::new(Root).follow_links(true) {
@@ -62,11 +60,8 @@ pub fn Fn(
 				}
 
 				if !Path.is_file()
-
 					|| !Normalised.ends_with(Pattern)
-
 					|| Text.ends_with(".d.ts")
-
 				{
 					continue;
 				}
@@ -81,9 +76,9 @@ pub fn Fn(
 		},
 	);
 
-	let mut Files:Vec<(String, String)> = Vec::new();
+	let mut Files: Vec<(String, String)> = Vec::new();
 
-	let mut Seen:bbtree::unsync::BBTreeSet<String> =
+	let mut Seen: bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
 	for Local in PerRoot {

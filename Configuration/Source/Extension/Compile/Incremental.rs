@@ -65,55 +65,53 @@ use crate::{
 };
 
 /// Archive magic and format version. Bump it when the encoding changes.
-const MAGIC:&[u8] = b"land-rest-extension-tree/1\0";
+const MAGIC: &[u8] = b"land-rest-extension-tree/1\0";
 
 /// Generator format tag included in every fingerprint; bump when the
 /// generator key material changes.
-const TREE_FORMAT:&str = "land-rest-extension-tree/2";
+const TREE_FORMAT: &str = "land-rest-extension-tree/2";
 
 /// Manifest key namespace for extension output trees.
-const NAMESPACE:&str = "extension-tree";
+const NAMESPACE: &str = "extension-tree";
 
 /// The compile walk's exclusions, identical to `Extension::Compile::Fn`:
 /// the request there excludes `node_modules`, `.d.ts`, `/test/` and the
 /// `test-all.ts` test harness, so the cache must exclude the same four or a
 /// tree that contains `test-all.ts` (TypeScript language features) would
 /// expect an output the compiler never emits.
-const COMPILE_EXCLUDES:[&str; 4] =
+const COMPILE_EXCLUDES: [&str; 4] =
 	["node_modules", ".d.ts", "/test/", "test-all.ts"];
 
 /// The compile walk's suffix, identical to `Compile::Struct::default`.
-const COMPILE_PATTERN:&str = ".ts";
+const COMPILE_PATTERN: &str = ".ts";
 
 /// Rolldown's shared interop helper, emitted beside preserved modules when any
 /// module needs it; allowed in a pure tree and archived when present.
-const RUNTIME_CHUNK:&str = "_virtual/_rolldown/runtime.js";
+const RUNTIME_CHUNK: &str = "_virtual/_rolldown/runtime.js";
 
 /// The CommonJS conversion options in `CommonJsTree`; bump when any Rolldown
 /// option there changes.
-const CONVERSION_OPTIONS:&str = "rolldown:cjs:node:preserve-modules:\
+const CONVERSION_OPTIONS: &str = "rolldown:cjs:node:preserve-modules:\
 	external-bare:no-minify:no-treeshake:no-sourcemap:no-alias:no-define:\
 	no-banner:no-keepnames:no-codesplit:external-json";
 
 /// One extension output tree's key, expected outputs and input fingerprint.
 #[derive(Clone)]
 pub(super) struct Plan {
-
 	/// The output directory (`out/` or `client/out/`).
-	pub(super) Out:PathBuf,
+	pub(super) Out: PathBuf,
 
 	/// Expected compiled outputs relative to `Out`, sorted, forward slashes.
-	pub(super) Expected:Vec<String>,
+	pub(super) Expected: Vec<String>,
 
 	/// Digest of sources, options and generator identity.
-	Input:String,
+	Input: String,
 }
 
 impl Plan {
-
 	/// Fingerprint one per-file extension output tree; `None` when it cannot
 	/// be cached safely and the caller must keep the existing path.
-	pub(super) fn Of(Source:&Path, Out:&Path) -> Option<Self> {
+	pub(super) fn Of(Source: &Path, Out: &Path) -> Option<Self> {
 		let Sources = Sources_Of(Source)?;
 
 		if Sources.is_empty() {
@@ -142,9 +140,9 @@ impl Plan {
 		}
 
 		Some(Self {
-			Out:Out.to_path_buf(),
+			Out: Out.to_path_buf(),
 			Expected,
-			Input:Fingerprint(&Sources)?,
+			Input: Fingerprint(&Sources)?,
 		})
 	}
 
@@ -152,7 +150,7 @@ impl Plan {
 	pub(super) fn Session(
 		&self,
 
-		Context:&Rest_Cache::Context,
+		Context: &Rest_Cache::Context,
 	) -> Option<Rest_Cache::Tree_Session> {
 		Rest_Cache::Tree_Session::Of(Context, NAMESPACE, &self.Out, &self.Input)
 	}
@@ -167,22 +165,21 @@ impl Plan {
 	/// Restore only the expected output paths (and the optional shared runtime
 	/// helper) from a verified archive; an invalid or mismatched archive
 	/// answers `Ok(false)` so the caller compiles instead.
-	pub(super) fn Restore(&self, Archive:&[u8]) -> std::io::Result<bool> {
+	pub(super) fn Restore(&self, Archive: &[u8]) -> std::io::Result<bool> {
 		let Some(Files) = Tree_Archive::Decode(MAGIC, Archive) else {
 			return Ok(false);
 		};
 
-		let Expected:BBTreeSet<&str> =
+		let Expected: BBTreeSet<&str> =
 			self.Expected.iter().map(String::as_str).collect();
 
 		// The archive holds every source-derived output plus, when Rolldown
 		// emitted it, the shared runtime helper. Anything else (including a
 		// duplicate) is foreign and must not be written.
-		let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+		let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 		if Files.iter().any(|(Relative, _)| {
 			!Seen.insert(Relative.as_str())
-
 				|| (!Expected.contains(Relative.as_str())
 					&& Relative != RUNTIME_CHUNK)
 		}) {
@@ -206,8 +203,7 @@ impl Plan {
 /// The canonical archive of `Expected` outputs under `Out` plus the shared
 /// runtime helper when present, or `None` when any expected output is missing
 /// or unreadable.
-pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
-
+pub(super) fn Archive_Of(Out: &Path, Expected: &[String]) -> Option<Vec<u8>> {
 	let mut Files = Vec::with_capacity(Expected.len() + 1);
 
 	for Relative in Expected {
@@ -229,7 +225,6 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 		if Runtime.is_file() {
 			Files.push((
 				RUNTIME_CHUNK.to_string(),
-
 				std::fs::read(&Runtime).ok()?,
 			));
 		}
@@ -242,9 +237,8 @@ pub(super) fn Archive_Of(Out:&Path, Expected:&[String]) -> Option<Vec<u8>> {
 
 /// The `.ts` files the extension compile walk would select: `(relative path,
 /// absolute-or-rooted path, content digest)`, sorted by relative path.
-fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
-
-	let mut Found:BBTreeMap<String, (PathBuf, String)> = BBTreeMap::new();
+fn Sources_Of(Source: &Path) -> Option<Vec<(String, PathBuf, String)>> {
+	let mut Found: BBTreeMap<String, (PathBuf, String)> = BBTreeMap::new();
 
 	for Entry in walkdir::WalkDir::new(Source).follow_links(true) {
 		let Ok(Entry) = Entry else {
@@ -262,11 +256,8 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 		}
 
 		if !Path.is_file()
-
 			|| !Normalised.ends_with(COMPILE_PATTERN)
-
 			|| Text.ends_with(".d.ts")
-
 		{
 			continue;
 		}
@@ -283,8 +274,7 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 
 		let (SHA256, _) = Hosted::Digest::Stream::Read(Path).ok()?;
 
-		Found
-			.insert(Relative, (Path.to_path_buf(), SHA256));
+		Found.insert(Relative, (Path.to_path_buf(), SHA256));
 	}
 
 	Some(
@@ -298,8 +288,7 @@ fn Sources_Of(Source:&Path) -> Option<Vec<(String, PathBuf, String)>> {
 /// Whether `Out` contains only `.js` files that are among `Expected` or the
 /// shared runtime helper (or does not exist yet); a tree with any other `.js`
 /// is left to the existing path.
-fn Pure(Out:&Path, Expected:&[String]) -> bool {
-
+fn Pure(Out: &Path, Expected: &[String]) -> bool {
 	if !Out.is_dir() {
 		return true;
 	}
@@ -310,7 +299,7 @@ fn Pure(Out:&Path, Expected:&[String]) -> bool {
 		return false;
 	}
 
-	let Expected:BBTreeSet<&str> =
+	let Expected: BBTreeSet<&str> =
 		Expected.iter().map(String::as_str).collect();
 
 	Existing.iter().all(|Relative| {
@@ -321,28 +310,24 @@ fn Pure(Out:&Path, Expected:&[String]) -> bool {
 /// Collect `.js` paths relative to `Root`, excluding `node_modules`, the same
 /// way `CommonJsTree` collects them.
 fn Collect_Js(
-	Root:&Path,
+	Root: &Path,
 
-	Directory:&Path,
+	Directory: &Path,
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) -> std::io::Result<()> {
-
 	for Entry in std::fs::read_dir(Directory)? {
 		let Path = Entry?.path();
 
 		if Path.is_dir() {
 			if Path.file_name().and_then(|Each| Each.to_str())
-
 				== Some("node_modules")
-
 			{
 				continue;
 			}
 
 			Collect_Js(Root, &Path, Out)?;
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
-
 		{
 			if let Ok(Relative) = Path.strip_prefix(Root) {
 				Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
@@ -355,8 +340,7 @@ fn Collect_Js(
 
 /// Digest of source relative paths and contents, the compile and conversion
 /// options and the generator identity.
-fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
-
+fn Fingerprint(Sources: &[(String, PathBuf, String)]) -> Option<String> {
 	let Options = serde_json::to_string(
 		&crate::Configuration::Request::Compiler::RequestCompilerRow::default(),
 	)
@@ -405,8 +389,7 @@ fn Fingerprint(Sources:&[(String, PathBuf, String)]) -> Option<String> {
 
 /// Generator identity for extension compile and CommonJS conversion.
 pub(super) fn Generator_Tag() -> Option<&'static str> {
-
-	static CACHED:OnceLock<Option<String>> = OnceLock::new();
+	static CACHED: OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
 		.get_or_init(|| {
@@ -422,7 +405,7 @@ pub(super) fn Generator_Tag() -> Option<&'static str> {
 				.map(|(SHA256, _)| SHA256)
 				.unwrap_or_else(|| String::from("-"));
 
-			let Part = |Relative:&str| -> Option<String> {
+			let Part = |Relative: &str| -> Option<String> {
 				match Workspace.as_deref() {
 					Some(Root) => Tree_Archive::Tag(&Root.join(Relative)).ok(),
 

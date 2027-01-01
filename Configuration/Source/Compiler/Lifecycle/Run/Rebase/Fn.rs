@@ -20,23 +20,22 @@
 
 /// Rewrite relative specifiers that escape `Root` so they resolve from
 /// `Destination`.
-pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
-
+pub fn Fn(Text: &str, File: &str, Root: &str, Destination: &Path) -> String {
 	let Allocator = Allocator::default();
 
 	let Kind = crate::Classify::SourceType::Fn(File);
 
-	let Return:ParserReturn =
+	let Return: ParserReturn =
 		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Kind);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	if !Errors.is_empty() {
 		return Text.to_string();
 	}
 
-	let mut Edits:Vec<(usize, usize, String)> = Vec::new();
+	let mut Edits: Vec<(usize, usize, String)> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Source = match Each {
@@ -63,7 +62,6 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 
 		let Some(Rebased) =
 			super::Rebased::Fn(Specifier, File, Root, Destination)
-
 		else {
 			continue;
 		};
@@ -71,9 +69,7 @@ pub fn Fn(Text:&str, File:&str, Root:&str, Destination:&Path) -> String {
 		if Rebased != Specifier {
 			Edits.push((
 				Literal.span.start as usize + 1,
-
 				Literal.span.end as usize - 1,
-
 				Rebased,
 			));
 		}

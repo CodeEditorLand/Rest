@@ -14,8 +14,7 @@
 //! - Does not resolve constants or fold expressions.
 
 /// The string literal at one argument index of a call.
-pub fn Fn(Call:&CallExpression<'_>, Index:usize) -> Option<String> {
-
+pub fn Fn(Call: &CallExpression<'_>, Index: usize) -> Option<String> {
 	match Call.arguments.get(Index) {
 		Some(Argument::StringLiteral(One)) => {
 			One.value.as_str().map(str::to_string)

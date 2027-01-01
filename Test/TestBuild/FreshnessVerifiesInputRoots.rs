@@ -23,29 +23,22 @@ fn Verify(
 
 	Defines_Digest: &str,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	let Target_Text = Target.to_string_lossy().into_owned();
 
 	let Source_Text = Source.to_string_lossy().into_owned();
 
 	Artifact::Verify_Freshness(
 		Certificate,
-
 		&Target_Text,
-
 		&Source_Text,
-
 		Harness_Root,
-
 		Config_Digest,
-
 		Defines_Digest,
 	)
 }
 
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -62,15 +55,10 @@ pub fn Fn() {
 
 	let Summary = Run::Fn_With(
 		&Target_Text,
-
 		&Dependency,
-
 		"out",
-
 		"src",
-
 		&Support::Config(),
-
 		&Selected,
 	)
 	.expect("build-time test import");
@@ -79,7 +67,6 @@ pub fn Fn() {
 
 	let Certificate = Hosted::Certificate::Read(
 		&Target,
-
 		Program::Certificate_Relative_Target,
 	)
 	.expect("certificate parses");
@@ -102,15 +89,10 @@ pub fn Fn() {
 
 	let Clean = Verify(
 		&Target,
-
 		&Certificate,
-
 		&Source,
-
 		&Harness_Copy,
-
 		&Summary.Config_Digest,
-
 		&Summary.Defines_Digest,
 	);
 
@@ -119,23 +101,16 @@ pub fn Fn() {
 	// A real source edit after assembly is detected as a stale input.
 	Support::Write(
 		&Upstream,
-
 		"src/vs/x/test/common/helper.ts",
-
 		"export const H: number = 2;\n",
 	);
 
 	let Stale_Source = Verify(
 		&Target,
-
 		&Certificate,
-
 		&Source,
-
 		&Harness_Copy,
-
 		&Summary.Config_Digest,
-
 		&Summary.Defines_Digest,
 	);
 
@@ -144,7 +119,6 @@ pub fn Fn() {
 			Each.Code == "StaleInput"
 				&& Each.Path == "vs/x/test/common/helper.ts"
 		}),
-
 		"{Stale_Source:?}"
 	);
 
@@ -157,15 +131,10 @@ pub fn Fn() {
 
 	let Stale_Harness = Verify(
 		&Target,
-
 		&Certificate,
-
 		&Source,
-
 		&Harness_Copy,
-
 		&Summary.Config_Digest,
-
 		&Summary.Defines_Digest,
 	);
 
@@ -173,7 +142,6 @@ pub fn Fn() {
 		Stale_Harness.iter().any(|Each| {
 			Each.Code == "StaleInput" && Each.Path == "harness/vendor/mocha.js"
 		}),
-
 		"{Stale_Harness:?}"
 	);
 
@@ -182,15 +150,10 @@ pub fn Fn() {
 	// The synthesized config section is compared with the recomputed digest.
 	let Stale_Config = Verify(
 		&Target,
-
 		&Certificate,
-
 		&Source,
-
 		&Harness_Copy,
-
 		"not-the-config-digest",
-
 		&Summary.Defines_Digest,
 	);
 
@@ -198,30 +161,22 @@ pub fn Fn() {
 		Stale_Config.iter().any(|Each| {
 			Each.Code == "StaleInput" && Each.Path == "config/compiler"
 		}),
-
 		"{Stale_Config:?}"
 	);
 
 	// Restoring the source makes the input rows fresh again.
 	Support::Write(
 		&Upstream,
-
 		"src/vs/x/test/common/helper.ts",
-
 		"export const H: number = 1;\n",
 	);
 
 	let Restored = Verify(
 		&Target,
-
 		&Certificate,
-
 		&Source,
-
 		&Harness_Copy,
-
 		&Summary.Config_Digest,
-
 		&Summary.Defines_Digest,
 	);
 

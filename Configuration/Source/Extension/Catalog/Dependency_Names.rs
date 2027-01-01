@@ -15,12 +15,11 @@
 /// `BuiltIn` exclusion family), so an excluded extension's packages do not
 /// leak into the dependency set.
 pub fn Fn(
-	Rows:&[Store::Interface::Extension::Type],
+	Rows: &[Store::Interface::Extension::Type],
 
-	Excluded:&[String],
+	Excluded: &[String],
 ) -> Vec<String> {
-
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
 	for Row in Rows {
 		if Excluded.iter().any(|Each| Each == &Row.Directory) {

@@ -5,8 +5,8 @@
 //! - Declares the leaves: `Row` (`{ Name, Value, Family, Origin }`), `Resolve`
 //!   (one constant expression through the table) and `Template` (a template
 //!   literal resolved through the table). No pointer file list exists: every
-//!   scanned upstream TypeScript file contributes its exported top-level
-//!   string constants.
+//!   scanned upstream TypeScript file contributes its exported top-level string
+//!   constants.
 //! - `Fn(<Text>, &Program, <Relative>) -> Vec<Row::Struct>`: resolves every
 //!   exported `const` declaration of the file through a top-level constant
 //!   table; a value resolves through a string literal, a template
@@ -40,18 +40,20 @@ pub mod Row;
 pub mod Template;
 
 /// Collect every exported string constant of one upstream file.
-pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsRowRow> {
+pub fn Fn(
+	Text: &str,
+	Program: &Program<'_>,
+	Relative: &str,
+) -> Vec<Row::ConstantsRowRow> {
+	let mut Table: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Table:BBTreeMap<String, String> = BBTreeMap::new();
-
-	let mut Exported:Vec<(String, String, u32)> = Vec::new();
+	let mut Exported: Vec<(String, String, u32)> = Vec::new();
 
 	for Each in &Program.body {
 		let Is_Export = matches!(Each, Statement::ExportDeclaration(_));
 
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
-
 		else {
 			continue;
 		};
@@ -72,12 +74,13 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 
 			Table.insert(Ident.name.as_str().to_string(), Value.clone());
 
-			if Is_Export && Decl.kind == VariableDeclarationKind::Const && !Value.is_empty() {
+			if Is_Export
+				&& Decl.kind == VariableDeclarationKind::Const
+				&& !Value.is_empty()
+			{
 				Exported.push((
 					Ident.name.as_str().to_string(),
-
 					Value,
-
 					Init.span().start,
 				));
 			}
@@ -88,26 +91,30 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 		return Vec::new();
 	}
 
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
+	let Lines =
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+			Text,
+		);
 
 	Exported
 		.into_iter()
-		.map(|(Name, Value, Offset)| Row::ConstantsRowRow {
-			Name,
+		.map(|(Name, Value, Offset)| {
+			Row::ConstantsRowRow {
+				Name,
 
-			Value,
+				Value,
 
-			Family:Relative.to_string(),
+				Family: Relative.to_string(),
 
-			Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
-				&Lines, Relative, Offset,
-			),
+				Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
+					&Lines, Relative, Offset,
+				),
+			}
 		})
 		.collect()
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{BindingPattern, Program, Statement, VariableDeclarationKind},
 	GetSpan,

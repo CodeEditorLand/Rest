@@ -18,18 +18,17 @@ pub mod Symbol;
 /// The four name spaces one compilation uses.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct IdentitySnapshotRow {
-
 	/// Module identities.
-	pub Module:Space,
+	pub Module: Space,
 
 	/// Operation identities.
-	pub Operation:Space,
+	pub Operation: Space,
 
 	/// Resource identities.
-	pub Resource:Space,
+	pub Resource: Space,
 
 	/// Symbol identities.
-	pub Symbol:Space,
+	pub Symbol: Space,
 }
 
 use super::Space::IdentitySpace as Space;

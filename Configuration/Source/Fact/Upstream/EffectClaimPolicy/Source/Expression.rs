@@ -17,8 +17,7 @@
 
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
-pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
-
+pub fn Fn(Expression: &Expr) -> Vec<(String, &'static str)> {
 	match Expression {
 		Expr::Paren(Each) => Fn(&Each.expr),
 
@@ -36,10 +35,8 @@ pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
 					match (
 						super::super::Predicate::IsMethod::Fn(
 							&Each.left,
-
 							"MethodName",
 						),
-
 						super::super::Predicate::Literal::Fn(&Each.right),
 					) {
 						(true, Some(Text)) => vec![(Text, "Exact")],
@@ -48,11 +45,11 @@ pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
 							match (
 								super::super::Predicate::IsMethod::Fn(
 									&Each.right,
-
 									"MethodName",
 								),
-
-								super::super::Predicate::Literal::Fn(&Each.left),
+								super::super::Predicate::Literal::Fn(
+									&Each.left,
+								),
 							) {
 								(true, Some(Text)) => {
 									vec![(Text, "Exact")]
@@ -91,7 +88,7 @@ pub fn Fn(Expression:&Expr) -> Vec<(String, &'static str)> {
 		},
 
 		Expr::Match(Value) => {
-			let mut Out:Vec<(String, &'static str)> = Vec::new();
+			let mut Out: Vec<(String, &'static str)> = Vec::new();
 
 			for Arm in &Value.arms {
 				let Expr::Lit(Literal) = &*Arm.body else {

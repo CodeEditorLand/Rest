@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The machine name the rows carry.
-pub const Const:&str = "Watch";
+pub const Const: &str = "Watch";

@@ -1,7 +1,6 @@
 /// `Worker::Fn` prepends the module bootstrap and the worker-source marker.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("thing.worker.ts");
@@ -10,7 +9,8 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "self.onmessage = () => {};\n").expect("write");
 
-	Worker::Fn(&Source, &Output, &Worker::Kind::WorkerKindEnum::Module).expect("wrap");
+	Worker::Fn(&Source, &Output, &Worker::Kind::WorkerKindEnum::Module)
+		.expect("wrap");
 
 	let Text = std::fs::read_to_string(&Output).expect("output");
 
@@ -20,7 +20,6 @@ pub fn Fn() {
 
 	assert!(
 		Text.contains(Source.to_string_lossy().replace('\\', "/").as_str()),
-
 		"the bootstrap imports the source with `/` separators: {Text}"
 	);
 }

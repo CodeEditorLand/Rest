@@ -1,8 +1,7 @@
 //! # Expose::Patch::Anchors::ImplVisit: find the import, startup and complete anchors
 
 impl<'a> Visit<'a> for Anchors {
-
-	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
 		let Source = R!(It.source.value.as_str() |> Default);
 
 		let Anchor = match self.Desktop {
@@ -18,14 +17,13 @@ impl<'a> Visit<'a> for Anchors {
 		walk::walk_import_declaration(self, It);
 	}
 
-	fn visit_variable_declaration(&mut self, It:&VariableDeclaration<'a>) {
+	fn visit_variable_declaration(&mut self, It: &VariableDeclaration<'a>) {
 		if self.Startup.is_none() {
 			let Matches = It.declarations.iter().any(|Each| {
 				Each.id
 					.get_identifier_name()
 					.map(|Each| Each.as_str() == "instantiationService")
 					.unwrap_or(false)
-
 					&& (match &Each.init {
 						Some(Expression::CallExpression(Each)) => {
 							Property(&Each.callee).as_deref() == Some("startup")
@@ -46,7 +44,7 @@ impl<'a> Visit<'a> for Anchors {
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Ready.is_none() {
 			match &It.expression {

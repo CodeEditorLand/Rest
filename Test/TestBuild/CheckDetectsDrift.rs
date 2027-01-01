@@ -7,7 +7,6 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -24,15 +23,10 @@ pub fn Fn() {
 
 	Run::Fn_With(
 		&Target_Text,
-
 		&Dependency,
-
 		"out",
-
 		"src",
-
 		&Support::Config(),
-
 		&Selected,
 	)
 	.expect("build");
@@ -55,9 +49,7 @@ pub fn Fn() {
 		Drifted.Problems.iter().any(|Each| {
 			Each.contains("DriftedOutput") || Each.contains("digest mismatch")
 		}),
-
 		"{:?}",
-
 		Drifted.Problems
 	);
 
@@ -79,9 +71,7 @@ pub fn Fn() {
 
 	assert!(
 		Missing_Map.Problems.iter().any(|Each| Each.contains("map")),
-
 		"{:?}",
-
 		Missing_Map.Problems
 	);
 
@@ -110,9 +100,7 @@ pub fn Fn() {
 			.Problems
 			.iter()
 			.any(|Each| Each.contains("artifactDigest")),
-
 		"{:?}",
-
 		Bad_Artifact.Problems
 	);
 
@@ -130,7 +118,6 @@ pub fn Fn() {
 
 	let Bad_Manifest = Manifest_Text.replace(
 		"\"provenance\": {",
-
 		"\"provenance\": {\n\t\t\t\t\t\"tampered\": true,",
 	);
 

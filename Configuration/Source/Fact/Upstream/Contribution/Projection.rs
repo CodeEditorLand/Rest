@@ -18,33 +18,33 @@
 //!   `Hosted::ExtensionManifest::ContributionSection` and its typed entry rows
 //!   must equal its declared count, else an `Error` finding fails `Write` and
 //!   `Check`; unknown sections never become silent gaps. The dispatch class is
-//!   derived only from the
-//!   typed rows (route facts, `oxc:APICommand`/`oxc:APICommandTarget`
-//!   derivations, manifest owners, module paths, `_workbench.*` ids); no hand
-//!   command lists or prefixes are consulted. Configuration rows reuse
-//!   `ConfigurationModel::Derive` instead of re-parsing the manifest.
+//!   derived only from the typed rows (route facts,
+//!   `oxc:APICommand`/`oxc:APICommandTarget` derivations, manifest owners,
+//!   module paths, `_workbench.*` ids); no hand command lists or prefixes are
+//!   consulted. Configuration rows reuse `ConfigurationModel::Derive` instead
+//!   of re-parsing the manifest.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift check. Unresolved menu or
 //!   keybinding commands, `onCommand:` activation targets and view containers
 //!   are reported as `Warning` findings; `Error` findings fail the stage.
 //! - `Render_Rust(&Model)` / `Render_TypeScript(&Model)`: deterministic folded
 //!   projections with a provenance header, schema tag and digest. Both carry
 //!   one typed dispatch row per unique command id (ID, merged side, source,
-//!   owner, dispatch class, reply shape, handler key, argument contract,
-//!   routed flag, capability, state, disable reason) plus the schema, digest,
-//!   source and count constants. The Rust artifact uses typed enums, one shared
-//!   string pool, packed columns, a const `Build_Commands` builder and the
-//!   lookup accessors (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
+//!   owner, dispatch class, reply shape, handler key, argument contract, routed
+//!   flag, capability, state, disable reason) plus the schema, digest, source
+//!   and count constants. The Rust artifact uses typed enums, one shared string
+//!   pool, packed columns, a const `Build_Commands` builder and the lookup
+//!   accessors (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
 //!   `Contribution_Gateway_Routed`, `Contribution_Gateway_Relay_IDs`,
 //!   `Contribution_Gateway_Arguments`); the TypeScript artifact carries the
 //!   typed row array and `ContributionCommandOf`. Both artifacts also carry the
 //!   typed keybinding rows (`CONTRIBUTION_KEYBINDINGS`, the startup seed
 //!   source) and the classified contributes section rows
-//!   (`CONTRIBUTION_SECTIONS`). Every full command, menu,
-//!   keybinding, when-clause, configuration, view, activation and classified
-//!   contributes section row is published to `Target/Knowledge.redb` as
+//!   (`CONTRIBUTION_SECTIONS`). Every full command, menu, keybinding,
+//!   when-clause, configuration, view, activation and classified contributes
+//!   section row is published to `Target/Knowledge.redb` as
 //!   `Derived::ContributionRegistry` rows.
-//! - `Rows(&Model) -> Vec<Store::Derived::Row::DerivedRowType>` builds those typed rows,
-//!   keyed `<Table>/<Index>`.
+//! - `Rows(&Model) -> Vec<Store::Derived::Row::DerivedRowType>` builds those
+//!   typed rows, keyed `<Table>/<Index>`.
 //! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`: reads the
 //!   typed `Command`/`Menu`/`Keybinding` rows from the shared redb store at
 //!   `StorePath` (no staged JSON fact tables), derives once, writes both typed
@@ -78,30 +78,30 @@
 //!   unresolved references are warnings, never guessed handlers.
 
 /// Schema tag of the generated contribution registry.
-pub const Schema:&str = "Land.ContributionRegistry/1";
+pub const Schema: &str = "Land.ContributionRegistry/1";
 
 /// Generated Rust file name inside Mountain's generated configuration
 /// directory.
-pub const Artifact_Name:&str = "ContributionRegistry.rs";
+pub const Artifact_Name: &str = "ContributionRegistry.rs";
 
 /// Generated TypeScript file name inside Sky's generated source directory.
-pub const TypeScript_Name:&str = "ContributionRegistry.ts";
+pub const TypeScript_Name: &str = "ContributionRegistry.ts";
 
 /// Repository-relative path of the generated Rust projection.
-pub const Rust_Artifact_Path:&str =
+pub const Rust_Artifact_Path: &str =
 	"Element/Mountain/Configuration/Generated/ContributionRegistry.rs";
 
 /// Repository-relative path of the generated TypeScript projection.
-pub const TypeScript_Artifact_Path:&str =
+pub const TypeScript_Artifact_Path: &str =
 	"Element/Sky/Source/Generated/ContributionRegistry.ts";
 
 /// Repository-relative path of the shared knowledge store the projection
 /// folds: the typed `Store::Upstream::Contribution*` rows plus the typed
 /// command, menu, keybinding and route rows.
-pub const Source_Path:&str = "Target/Knowledge.redb";
+pub const Source_Path: &str = "Target/Knowledge.redb";
 
 /// Provenance stamped into the model and both generated headers.
-pub const Derived_Provenance:&str =
+pub const Derived_Provenance: &str =
 	"Rest.Fact.Upstream.Contribution.Projection";
 
 /// One command gateway descriptor row: id, handler key, argument contract,
@@ -110,89 +110,89 @@ pub const Derived_Provenance:&str =
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Command {
-	pub ID:String,
+	pub ID: String,
 
 	/// Merged runtime side of every registration row: `both` when a common
 	/// row or both a browser and a node row exists, else `browser`/`node`/
 	/// `unknown`.
-	pub Side:String,
+	pub Side: String,
 
-	pub Derivation:String,
+	pub Derivation: String,
 
 	/// Every derivation that produced a registration row for this command
 	/// (sorted, unique): `oxc:registerCommand`, `oxc:APICommand` (public
 	/// ext-host API command), `oxc:APICommandTarget` (the renderer target the
 	/// API command awaits), action and keybinding derivations.
-	pub Derivations:Vec<String>,
+	pub Derivations: Vec<String>,
 
 	/// Handler key that serves the command: the route handler name, `Relay`
 	/// for workbench-internal `_workbench.*` commands owned by Sky, or empty
 	/// when no Mountain-side handler key exists.
-	pub Handler_Key:String,
+	pub Handler_Key: String,
 
 	/// Argument contract key validated before a native handler runs; equals
 	/// the route handler key and is empty when there is no local contract.
-	pub Arguments:String,
+	pub Arguments: String,
 
 	/// Whether a `Store::Contract::Route` row backs the command.
-	pub Routed:bool,
+	pub Routed: bool,
 
 	/// Execution owner derived from the typed facts: `StockRenderer`,
 	/// `Mountain`, `ExtHost` or `Disabled` (the route owner stays in
 	/// `Route_Owner`).
-	pub Owner:String,
+	pub Owner: String,
 
-	pub Capability:String,
+	pub Capability: String,
 
-	pub State:String,
+	pub State: String,
 
 	/// Dispatch class derived from the route / API role / manifest / module
 	/// facts: `Native`, `Relay`, `ForwardRenderer`, `AwaitedRenderer`,
 	/// `ExtHostProxy`, `Disabled` or `Discard`.
-	pub Dispatch:String,
+	pub Dispatch: String,
 
 	/// Whether the command returns a reply the caller awaits: `Reply` or
 	/// `None`.
-	pub Reply:String,
+	pub Reply: String,
 
 	/// Source classification: `Route`, `Extension`, `ExtHostAPI`, `Workbench`
 	/// or `Reference`.
-	pub Source:String,
+	pub Source: String,
 
 	/// Typed reason for a `Disabled` dispatch; empty otherwise.
-	pub Reason:String,
+	pub Reason: String,
 
 	/// Route owner provenance (`Mountain`/`Sky`); empty when not routed.
-	pub Route_Owner:String,
+	pub Route_Owner: String,
 
 	/// Primary source owner: first manifest owner, else route owner, else
 	/// `source` for source-scanned commands.
-	pub Source_Owner:String,
+	pub Source_Owner: String,
 
-	pub Modules:Vec<String>,
+	pub Modules: Vec<String>,
 
-	pub Manifest_Owners:Vec<String>,
+	pub Manifest_Owners: Vec<String>,
 
 	/// Unique sorted when-clause expressions attached by menus and
 	/// keybindings referencing the command.
-	pub Enablement:Vec<String>,
+	pub Enablement: Vec<String>,
 
 	/// Indices into `CONTRIBUTION_MENUS` for menus referencing the command.
-	pub Menus:Vec<usize>,
+	pub Menus: Vec<usize>,
 
 	/// Indices into `CONTRIBUTION_KEYBINDINGS` for keybindings referencing the
 	/// command.
-	pub Keybindings:Vec<usize>,
+	pub Keybindings: Vec<usize>,
 
 	/// Indices into `CONTRIBUTION_VIEWS` for views contributed by the
 	/// command's manifest owners.
-	pub Views:Vec<usize>,
+	pub Views: Vec<usize>,
 
-	pub Menu_Count:usize,
+	pub Menu_Count: usize,
 
-	pub Keybinding_Count:usize,
+	pub Keybinding_Count: usize,
 
-	pub Activation_Count:usize,
+	pub Activation_Count: usize,
 }
 
 /// One menu item from a built-in extension manifest or the source scan.
@@ -200,19 +200,19 @@ pub struct Command {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Menu {
-	pub Menu:String,
+	pub Menu: String,
 
-	pub Command:String,
+	pub Command: String,
 
-	pub Group:String,
+	pub Group: String,
 
-	pub When:String,
+	pub When: String,
 
-	pub Owner:String,
+	pub Owner: String,
 
-	pub Module:String,
+	pub Module: String,
 
-	pub Line:u64,
+	pub Line: u64,
 }
 
 /// One keybinding from a built-in extension manifest or the source scan.
@@ -220,19 +220,19 @@ pub struct Menu {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Keybinding {
-	pub Command:String,
+	pub Command: String,
 
-	pub Key:String,
+	pub Key: String,
 
-	pub When:String,
+	pub When: String,
 
-	pub Platform:String,
+	pub Platform: String,
 
-	pub Owner:String,
+	pub Owner: String,
 
-	pub Module:String,
+	pub Module: String,
 
-	pub Line:u64,
+	pub Line: u64,
 }
 
 /// One unique when-clause with the kind and subject that use it.
@@ -240,13 +240,13 @@ pub struct Keybinding {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct When_Clause {
-	pub Expression:String,
+	pub Expression: String,
 
-	pub Kind:String,
+	pub Kind: String,
 
-	pub Subject:String,
+	pub Subject: String,
 
-	pub Owner:String,
+	pub Owner: String,
 }
 
 /// One configuration key projected from the existing configuration model.
@@ -254,17 +254,17 @@ pub struct When_Clause {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Configuration {
-	pub Key:String,
+	pub Key: String,
 
-	pub Type:String,
+	pub Type: String,
 
-	pub Scope:String,
+	pub Scope: String,
 
-	pub Extension:String,
+	pub Extension: String,
 
-	pub Source:String,
+	pub Source: String,
 
-	pub Has_Default:bool,
+	pub Has_Default: bool,
 }
 
 /// One view declaration from a manifest or the source scan.
@@ -272,19 +272,19 @@ pub struct Configuration {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct View {
-	pub ID:String,
+	pub ID: String,
 
-	pub Container:String,
+	pub Container: String,
 
-	pub Name:String,
+	pub Name: String,
 
-	pub When:String,
+	pub When: String,
 
-	pub Owner:String,
+	pub Owner: String,
 
-	pub Module:String,
+	pub Module: String,
 
-	pub Line:u64,
+	pub Line: u64,
 }
 
 /// One activation event declared by a built-in extension manifest.
@@ -292,9 +292,9 @@ pub struct View {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Activation {
-	pub Event:String,
+	pub Event: String,
 
-	pub Owner:String,
+	pub Owner: String,
 }
 
 /// One classified contributes section aggregate row: the upstream contributes
@@ -305,80 +305,80 @@ pub struct Activation {
 	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
 )]
 pub struct Section {
-	pub Name:String,
+	pub Name: String,
 
-	pub Route:String,
+	pub Route: String,
 
-	pub Extensions:usize,
+	pub Extensions: usize,
 
-	pub Count:usize,
+	pub Count: usize,
 
-	pub Entries:usize,
+	pub Entries: usize,
 }
 
 /// One typed `Store::Contract::Route` row supplied to the pure derivation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Route_Row {
-	pub Command:String,
+	pub Command: String,
 
-	pub Handler:String,
+	pub Handler: String,
 
-	pub Owner:String,
+	pub Owner: String,
 
-	pub Capability:String,
+	pub Capability: String,
 
-	pub State:String,
+	pub State: String,
 }
 
 /// The typed contribution registry derived from the existing facts.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Model {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Digest:String,
+	pub Digest: String,
 
-	pub Commands:Vec<Command>,
+	pub Commands: Vec<Command>,
 
-	pub Menus:Vec<Menu>,
+	pub Menus: Vec<Menu>,
 
-	pub Keybindings:Vec<Keybinding>,
+	pub Keybindings: Vec<Keybinding>,
 
-	pub When_Clauses:Vec<When_Clause>,
+	pub When_Clauses: Vec<When_Clause>,
 
-	pub Configurations:Vec<Configuration>,
+	pub Configurations: Vec<Configuration>,
 
-	pub Views:Vec<View>,
+	pub Views: Vec<View>,
 
-	pub Activations:Vec<Activation>,
+	pub Activations: Vec<Activation>,
 
-	pub Sections:Vec<Section>,
+	pub Sections: Vec<Section>,
 
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 }
 
-fn Text(Value:&Value, Key:&str) -> String {
+fn Text(Value: &Value, Key: &str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-fn Line(Value:&Value) -> u64 {
+fn Line(Value: &Value) -> u64 {
 	Value.get("Line").and_then(Value::as_u64).unwrap_or(0)
 }
 
 fn Push(
-	Findings:&mut Vec<Finding>,
+	Findings: &mut Vec<Finding>,
 
-	Severity:&str,
+	Severity: &str,
 
-	Code:&str,
+	Code: &str,
 
-	Message:String,
+	Message: String,
 
-	Subject:Option<String>,
+	Subject: Option<String>,
 ) {
 	Findings.push(Finding {
-		Severity:Severity.to_string(),
+		Severity: Severity.to_string(),
 
-		Code:Code.to_string(),
+		Code: Code.to_string(),
 
 		Message,
 
@@ -388,7 +388,7 @@ fn Push(
 
 /// Merges two side facts into one runtime side: `both` when a common row or
 /// both a browser and a node row exists, else the known side, else `unknown`.
-fn Merge_Side(Left:&str, Right:&str) -> String {
+fn Merge_Side(Left: &str, Right: &str) -> String {
 	let mut Browser = false;
 
 	let mut Node = false;
@@ -425,29 +425,29 @@ fn Merge_Side(Left:&str, Right:&str) -> String {
 }
 
 fn Command_Entry<'A>(
-	Commands:&'A mut BBTreeMap<String, Command>,
+	Commands: &'A mut BBTreeMap<String, Command>,
 
-	ID:&str,
+	ID: &str,
 ) -> &'A mut Command {
 	Commands
 		.entry(ID.to_string())
-		.or_insert_with(|| Command { ID:ID.to_string(), ..Command::default() })
+		.or_insert_with(|| Command { ID: ID.to_string(), ..Command::default() })
 }
 
 /// Sets the derived execution owner, dispatch class, reply shape and source on
 /// one command row.
 fn Set_Dispatch(
-	Row:&mut Command,
+	Row: &mut Command,
 
-	Source:&str,
+	Source: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Dispatch:&str,
+	Dispatch: &str,
 
-	Reply:&str,
+	Reply: &str,
 
-	Reason:&str,
+	Reason: &str,
 ) {
 	Row.Source = Source.to_string();
 
@@ -468,7 +468,7 @@ fn Set_Dispatch(
 /// other workbench source commands are forwarded to the stock renderer; and
 /// anything left is forwarded to the stock renderer by default. No command id
 /// lists or prefixes are consulted.
-fn Classify(Row:&mut Command) {
+fn Classify(Row: &mut Command) {
 	let Api_Command =
 		Row.Derivations.iter().any(|Each| Each == "oxc:APICommand");
 
@@ -496,8 +496,11 @@ fn Classify(Row:&mut Command) {
 			|| Row.Route_Owner == "Sky"
 			|| Row.Handler_Key == "Relay";
 
-		let Owner =
-			if Row.Route_Owner == "Mountain" { "Mountain" } else { "StockRenderer" };
+		let Owner = if Row.Route_Owner == "Mountain" {
+			"Mountain"
+		} else {
+			"StockRenderer"
+		};
 
 		let Dispatch = if Relay_Route { "Relay" } else { "Native" };
 
@@ -550,13 +553,13 @@ fn Classify(Row:&mut Command) {
 /// `Check` refuse an incomplete or unclassified projection instead of emitting
 /// an unknown cell.
 fn Validate_Dispatch(
-	Commands:&[Command],
+	Commands: &[Command],
 
-	Catalog_IDs:&BBTreeSet<String>,
+	Catalog_IDs: &BBTreeSet<String>,
 
-	Findings:&mut Vec<Finding>,
+	Findings: &mut Vec<Finding>,
 ) {
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in Commands {
 		if !Seen.insert(Row.ID.as_str()) {
@@ -564,26 +567,18 @@ fn Validate_Dispatch(
 				Findings,
 				"Error",
 				"DuplicateCommandDispatch",
-				format!(
-					"command `{}` has more than one dispatch row",
-					Row.ID
-				),
+				format!("command `{}` has more than one dispatch row", Row.ID),
 				Some(Row.ID.clone()),
 			);
 		}
 
-		if !matches!(
-			Row.Side.as_str(),
-			"browser" | "node" | "both" | "unknown"
-		) {
+		if !matches!(Row.Side.as_str(), "browser" | "node" | "both" | "unknown")
+		{
 			Push(
 				Findings,
 				"Error",
 				"UnknownCommandSide",
-				format!(
-					"command `{}` has unknown side `{}`",
-					Row.ID, Row.Side
-				),
+				format!("command `{}` has unknown side `{}`", Row.ID, Row.Side),
 				Some(Row.ID.clone()),
 			);
 		}
@@ -674,10 +669,7 @@ fn Validate_Dispatch(
 					Findings,
 					"Error",
 					"NativeCommandWithoutHandler",
-					format!(
-						"native command `{}` has no handler key",
-						Row.ID
-					),
+					format!("native command `{}` has no handler key", Row.ID),
 					Some(Row.ID.clone()),
 				);
 			}
@@ -688,10 +680,7 @@ fn Validate_Dispatch(
 				Findings,
 				"Error",
 				"RelayCommandWithoutHandler",
-				format!(
-					"relay command `{}` has no handler key",
-					Row.ID
-				),
+				format!("relay command `{}` has no handler key", Row.ID),
 				Some(Row.ID.clone()),
 			);
 		}
@@ -756,7 +745,8 @@ fn Validate_Dispatch(
 		}
 	}
 
-	let Known:BBTreeSet<&str> = Commands.iter().map(|Each| Each.ID.as_str()).collect();
+	let Known: BBTreeSet<&str> =
+		Commands.iter().map(|Each| Each.ID.as_str()).collect();
 
 	for ID in Catalog_IDs {
 		if !Known.contains(ID.as_str()) {
@@ -774,15 +764,15 @@ fn Validate_Dispatch(
 /// Fold the contribution fact, scanned fact tables and route rows into one
 /// typed model. Pure: no file system or store access.
 pub fn Derive(
-	Contributions:&Value,
+	Contributions: &Value,
 
-	Commands_Fact:&Value,
+	Commands_Fact: &Value,
 
-	Menus_Fact:&Value,
+	Menus_Fact: &Value,
 
-	Keybindings_Fact:&Value,
+	Keybindings_Fact: &Value,
 
-	Routes:&[Route_Row],
+	Routes: &[Route_Row],
 ) -> Result<Model, String> {
 	let Fact_Schema = Text(Contributions, "Schema");
 
@@ -792,11 +782,11 @@ pub fn Derive(
 		));
 	}
 
-	let mut Findings:Vec<Finding> = Vec::new();
+	let mut Findings: Vec<Finding> = Vec::new();
 
-	let mut Command_Map:BBTreeMap<String, Command> = BBTreeMap::new();
+	let mut Command_Map: BBTreeMap<String, Command> = BBTreeMap::new();
 
-	let mut Catalog_IDs:BBTreeSet<String> = BBTreeSet::new();
+	let mut Catalog_IDs: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Commands_Fact.as_array().map(Vec::as_slice).unwrap_or(&[]) {
 		let ID = Text(Row, "ID");
@@ -832,15 +822,15 @@ pub fn Derive(
 		}
 	}
 
-	let mut Menus:Vec<Menu> = Vec::new();
+	let mut Menus: Vec<Menu> = Vec::new();
 
-	let mut Keybindings:Vec<Keybinding> = Vec::new();
+	let mut Keybindings: Vec<Keybinding> = Vec::new();
 
-	let mut Views:Vec<View> = Vec::new();
+	let mut Views: Vec<View> = Vec::new();
 
-	let mut Activations:Vec<Activation> = Vec::new();
+	let mut Activations: Vec<Activation> = Vec::new();
 
-	let mut View_Containers:BBTreeSet<String> = BBTreeSet::new();
+	let mut View_Containers: BBTreeSet<String> = BBTreeSet::new();
 
 	for Extension in Contributions
 		.get("Extensions")
@@ -903,19 +893,19 @@ pub fn Derive(
 			}
 
 			Menus.push(Menu {
-				Menu:Text(Raw, "Menu"),
+				Menu: Text(Raw, "Menu"),
 
 				Command,
 
-				Group:Text(Raw, "Group"),
+				Group: Text(Raw, "Group"),
 
-				When:Text(Raw, "When"),
+				When: Text(Raw, "When"),
 
-				Owner:Owner.clone(),
+				Owner: Owner.clone(),
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Line:0,
+				Line: 0,
 			});
 		}
 
@@ -934,17 +924,17 @@ pub fn Derive(
 			Keybindings.push(Keybinding {
 				Command,
 
-				Key:Text(Raw, "Key"),
+				Key: Text(Raw, "Key"),
 
-				When:Text(Raw, "When"),
+				When: Text(Raw, "When"),
 
-				Platform:Text(Raw, "Platform"),
+				Platform: Text(Raw, "Platform"),
 
-				Owner:Owner.clone(),
+				Owner: Owner.clone(),
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Line:0,
+				Line: 0,
 			});
 		}
 
@@ -963,17 +953,17 @@ pub fn Derive(
 			Views.push(View {
 				ID,
 
-				Container:Text(Raw, "Container"),
+				Container: Text(Raw, "Container"),
 
-				Name:Text(Raw, "Name"),
+				Name: Text(Raw, "Name"),
 
-				When:Text(Raw, "When"),
+				When: Text(Raw, "When"),
 
-				Owner:Owner.clone(),
+				Owner: Owner.clone(),
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Line:0,
+				Line: 0,
 			});
 		}
 
@@ -986,12 +976,12 @@ pub fn Derive(
 			let Event = Event.as_str().unwrap_or("").to_string();
 
 			if !Event.is_empty() {
-				Activations.push(Activation { Event, Owner:Owner.clone() });
+				Activations.push(Activation { Event, Owner: Owner.clone() });
 			}
 		}
 	}
 
-	let mut Section_Aggregate:BBTreeMap<String, Section> = BBTreeMap::new();
+	let mut Section_Aggregate: BBTreeMap<String, Section> = BBTreeMap::new();
 
 	for Extension in Contributions
 		.get("Extensions")
@@ -1001,7 +991,7 @@ pub fn Derive(
 	{
 		let Owner = Text(Extension, "ID");
 
-		let mut Declared:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut Declared: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in Extension
 			.get("Sections")
@@ -1048,14 +1038,15 @@ pub fn Derive(
 				},
 			};
 
-			let Aggregate = Section_Aggregate
-				.entry(Name.clone())
-				.or_insert_with(|| Section {
-					Name:Name.clone(),
+			let Aggregate =
+				Section_Aggregate.entry(Name.clone()).or_insert_with(|| {
+					Section {
+						Name: Name.clone(),
 
-					Route:Route.to_string(),
+						Route: Route.to_string(),
 
-					..Section::default()
+						..Section::default()
+					}
 				});
 
 			Aggregate.Extensions += 1;
@@ -1063,7 +1054,7 @@ pub fn Derive(
 			Aggregate.Count += Count;
 		}
 
-		let mut Counted:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut Counted: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in Extension
 			.get("SectionEntries")
@@ -1101,7 +1092,7 @@ pub fn Derive(
 		}
 	}
 
-	let mut Sections:Vec<Section> = Section_Aggregate.into_values().collect();
+	let mut Sections: Vec<Section> = Section_Aggregate.into_values().collect();
 
 	Sections.sort();
 
@@ -1113,19 +1104,19 @@ pub fn Derive(
 		}
 
 		Menus.push(Menu {
-			Menu:Text(Row, "Menu"),
+			Menu: Text(Row, "Menu"),
 
 			Command,
 
-			Group:Text(Row, "Group"),
+			Group: Text(Row, "Group"),
 
-			When:Text(Row, "When"),
+			When: Text(Row, "When"),
 
-			Owner:String::new(),
+			Owner: String::new(),
 
-			Module:Text(Row, "Module"),
+			Module: Text(Row, "Module"),
 
-			Line:Line(Row),
+			Line: Line(Row),
 		});
 	}
 
@@ -1139,17 +1130,17 @@ pub fn Derive(
 		Keybindings.push(Keybinding {
 			Command,
 
-			Key:Text(Row, "Key"),
+			Key: Text(Row, "Key"),
 
-			When:Text(Row, "When"),
+			When: Text(Row, "When"),
 
-			Platform:Text(Row, "Platform"),
+			Platform: Text(Row, "Platform"),
 
-			Owner:String::new(),
+			Owner: String::new(),
 
-			Module:Text(Row, "Module"),
+			Module: Text(Row, "Module"),
 
-			Line:Line(Row),
+			Line: Line(Row),
 		});
 	}
 
@@ -1168,17 +1159,17 @@ pub fn Derive(
 		Views.push(View {
 			ID,
 
-			Container:String::new(),
+			Container: String::new(),
 
-			Name:String::new(),
+			Name: String::new(),
 
-			When:String::new(),
+			When: String::new(),
 
-			Owner:String::new(),
+			Owner: String::new(),
 
-			Module:Text(Row, "Module"),
+			Module: Text(Row, "Module"),
 
-			Line:Line(Row),
+			Line: Line(Row),
 		});
 	}
 
@@ -1231,19 +1222,19 @@ pub fn Derive(
 		Entry.State = Route.State.clone();
 	}
 
-	let mut Menu_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Menu_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Menus {
 		*Menu_Counts.entry(Row.Command.clone()).or_insert(0) += 1;
 	}
 
-	let mut Keybinding_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Keybinding_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Keybindings {
 		*Keybinding_Counts.entry(Row.Command.clone()).or_insert(0) += 1;
 	}
 
-	let mut Activation_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Activation_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Activations {
 		if let Some(ID) = Row.Event.strip_prefix("onCommand:") {
@@ -1251,21 +1242,22 @@ pub fn Derive(
 		}
 	}
 
-	let mut Commands:Vec<Command> = Command_Map.into_values().collect();
+	let mut Commands: Vec<Command> = Command_Map.into_values().collect();
 
-	let mut Menu_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
+	let mut Menu_Indices: BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
 	for (Index, Row) in Menus.iter().enumerate() {
 		Menu_Indices.entry(Row.Command.clone()).or_default().push(Index);
 	}
 
-	let mut Keybinding_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
+	let mut Keybinding_Indices: BBTreeMap<String, Vec<usize>> =
+		BBTreeMap::new();
 
 	for (Index, Row) in Keybindings.iter().enumerate() {
 		Keybinding_Indices.entry(Row.Command.clone()).or_default().push(Index);
 	}
 
-	let mut Enablement:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Enablement: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Row in &Menus {
 		if !Row.When.is_empty() {
@@ -1285,7 +1277,7 @@ pub fn Derive(
 		}
 	}
 
-	let mut View_Indices:BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
+	let mut View_Indices: BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
 	for (Index, Row) in Views.iter().enumerate() {
 		if !Row.Owner.is_empty() {
@@ -1346,7 +1338,7 @@ pub fn Derive(
 		Row.Keybindings =
 			Keybinding_Indices.get(&Row.ID).cloned().unwrap_or_default();
 
-		let mut View_List:BBTreeSet<usize> = BBTreeSet::new();
+		let mut View_List: BBTreeSet<usize> = BBTreeSet::new();
 
 		for Owner in &Row.Manifest_Owners {
 			if let Some(Indices) = View_Indices.get(Owner) {
@@ -1363,38 +1355,38 @@ pub fn Derive(
 
 	let Configuration_Model = super::ConfigurationModel::Derive(Contributions)?;
 
-	let Configurations:Vec<Configuration> = Configuration_Model
+	let Configurations: Vec<Configuration> = Configuration_Model
 		.Properties
 		.iter()
 		.map(|Each| {
 			Configuration {
-				Key:Each.Key.clone(),
+				Key: Each.Key.clone(),
 
-				Type:Each.Type.clone(),
+				Type: Each.Type.clone(),
 
-				Scope:Each.Scope.clone(),
+				Scope: Each.Scope.clone(),
 
-				Extension:Each.Extension.clone(),
+				Extension: Each.Extension.clone(),
 
-				Source:Each.Source.clone(),
+				Source: Each.Source.clone(),
 
-				Has_Default:Each.Default.is_some(),
+				Has_Default: Each.Default.is_some(),
 			}
 		})
 		.collect();
 
-	let mut When_Clauses:Vec<When_Clause> = Vec::new();
+	let mut When_Clauses: Vec<When_Clause> = Vec::new();
 
 	for Row in &Menus {
 		if !Row.When.is_empty() {
 			When_Clauses.push(When_Clause {
-				Expression:Row.When.clone(),
+				Expression: Row.When.clone(),
 
-				Kind:String::from("menu"),
+				Kind: String::from("menu"),
 
-				Subject:Row.Command.clone(),
+				Subject: Row.Command.clone(),
 
-				Owner:Row.Owner.clone(),
+				Owner: Row.Owner.clone(),
 			});
 		}
 	}
@@ -1402,13 +1394,13 @@ pub fn Derive(
 	for Row in &Keybindings {
 		if !Row.When.is_empty() {
 			When_Clauses.push(When_Clause {
-				Expression:Row.When.clone(),
+				Expression: Row.When.clone(),
 
-				Kind:String::from("keybinding"),
+				Kind: String::from("keybinding"),
 
-				Subject:Row.Command.clone(),
+				Subject: Row.Command.clone(),
 
-				Owner:Row.Owner.clone(),
+				Owner: Row.Owner.clone(),
 			});
 		}
 	}
@@ -1416,13 +1408,13 @@ pub fn Derive(
 	for Row in &Views {
 		if !Row.When.is_empty() {
 			When_Clauses.push(When_Clause {
-				Expression:Row.When.clone(),
+				Expression: Row.When.clone(),
 
-				Kind:String::from("view"),
+				Kind: String::from("view"),
 
-				Subject:Row.ID.clone(),
+				Subject: Row.ID.clone(),
 
-				Owner:Row.Owner.clone(),
+				Owner: Row.Owner.clone(),
 			});
 		}
 	}
@@ -1431,7 +1423,7 @@ pub fn Derive(
 
 	When_Clauses.dedup();
 
-	let Known_Commands:BBTreeSet<&str> =
+	let Known_Commands: BBTreeSet<&str> =
 		Commands.iter().map(|Each| Each.ID.as_str()).collect();
 
 	for Row in &Menus {
@@ -1505,9 +1497,9 @@ pub fn Derive(
 	drop(Known_Commands);
 
 	let mut Model = Model {
-		Schema:String::from(Schema),
+		Schema: String::from(Schema),
 
-		Digest:String::new(),
+		Digest: String::new(),
 
 		Commands,
 
@@ -1533,14 +1525,13 @@ pub fn Derive(
 	Ok(Model)
 }
 
-
-fn Join_Indices(Items:&[usize]) -> String {
+fn Join_Indices(Items: &[usize]) -> String {
 	Items.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
 }
 
 /// Canonical text hashed into `Model.Digest`; deterministic and
 /// language-neutral.
-pub fn Canonical(Model:&Model) -> String {
+pub fn Canonical(Model: &Model) -> String {
 	let mut Out = String::new();
 
 	let _ = writeln!(Out, "schema\t{}", Model.Schema);
@@ -1668,19 +1659,19 @@ pub fn Canonical(Model:&Model) -> String {
 }
 
 /// Quote one Rust string literal through the canonical literal owner.
-fn Rust_Literal(Value:&str) -> syn::LitStr {
+fn Rust_Literal(Value: &str) -> syn::LitStr {
 	syn::parse_str::<syn::LitStr>(&Hosted::Code::Literal::Fn(Value))
 		.expect("Hosted::Code::Literal produces one Rust string literal")
 }
 
 /// Parse one unsigned count into a Rust literal token.
-fn Unsigned_Literal(Value:usize) -> syn::LitInt {
+fn Unsigned_Literal(Value: usize) -> syn::LitInt {
 	syn::parse_str::<syn::LitInt>(&Value.to_string())
 		.expect("unsigned count parses as one Rust literal")
 }
 
 /// Render the provenance and contract header comment lines.
-fn Header(Language:&str, Model:&Model) -> String {
+fn Header(Language: &str, Model: &Model) -> String {
 	let Producer = format!(
 		"Rest Fact from {} (Store::Upstream::Contribution* rows and command, menu, keybinding and route rows)",
 		Source_Path
@@ -1713,8 +1704,7 @@ fn Header(Language:&str, Model:&Model) -> String {
 }
 
 /// Render the generated Rust contribution registry.
-pub fn Render_Rust(Model:&Model) -> String {
-
+pub fn Render_Rust(Model: &Model) -> String {
 	let Gateway_Count = Model
 		.Commands
 		.iter()
@@ -1749,34 +1739,29 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let Section_Count = Unsigned_Literal(Model.Sections.len());
 
-	let Source_Variants = ["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
+	let Source_Variants =
+		["Route", "Extension", "ExtHostAPI", "Workbench", "Reference"];
 
 	let Owner_Variants = ["StockRenderer", "Mountain", "ExtHost", "Disabled"];
 
 	let Dispatch_Variants = [
 		"Native",
-
 		"Relay",
-
 		"ForwardRenderer",
-
 		"AwaitedRenderer",
-
 		"ExtHostProxy",
-
 		"Disabled",
-
 		"Discard",
 	];
 
 	let Reply_Variants = ["None", "Reply"];
 
-	let Source_Items:Vec<_> = Source_Variants
+	let Source_Items: Vec<_> = Source_Variants
 		.iter()
 		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
 		.collect();
 
-	let Source_Arms:Vec<_> = Source_Variants
+	let Source_Arms: Vec<_> = Source_Variants
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
@@ -1787,12 +1772,12 @@ pub fn Render_Rust(Model:&Model) -> String {
 		})
 		.collect();
 
-	let Owner_Items:Vec<_> = Owner_Variants
+	let Owner_Items: Vec<_> = Owner_Variants
 		.iter()
 		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
 		.collect();
 
-	let Owner_Arms:Vec<_> = Owner_Variants
+	let Owner_Arms: Vec<_> = Owner_Variants
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
@@ -1803,12 +1788,12 @@ pub fn Render_Rust(Model:&Model) -> String {
 		})
 		.collect();
 
-	let Dispatch_Items:Vec<_> = Dispatch_Variants
+	let Dispatch_Items: Vec<_> = Dispatch_Variants
 		.iter()
 		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
 		.collect();
 
-	let Dispatch_Arms:Vec<_> = Dispatch_Variants
+	let Dispatch_Arms: Vec<_> = Dispatch_Variants
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
@@ -1819,12 +1804,12 @@ pub fn Render_Rust(Model:&Model) -> String {
 		})
 		.collect();
 
-	let Reply_Items:Vec<_> = Reply_Variants
+	let Reply_Items: Vec<_> = Reply_Variants
 		.iter()
 		.map(|Variant| Hosted::Code::Ident::Fn(Variant))
 		.collect();
 
-	let Reply_Arms:Vec<_> = Reply_Variants
+	let Reply_Arms: Vec<_> = Reply_Variants
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
@@ -1837,21 +1822,21 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let mut Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut ID_Column:Vec<u16> = Vec::new();
+	let mut ID_Column: Vec<u16> = Vec::new();
 
-	let mut Side_Column:Vec<u16> = Vec::new();
+	let mut Side_Column: Vec<u16> = Vec::new();
 
-	let mut Handler_Key_Column:Vec<u16> = Vec::new();
+	let mut Handler_Key_Column: Vec<u16> = Vec::new();
 
-	let mut Arguments_Column:Vec<u16> = Vec::new();
+	let mut Arguments_Column: Vec<u16> = Vec::new();
 
-	let mut Routed_Column:Vec<u8> = Vec::new();
+	let mut Routed_Column: Vec<u8> = Vec::new();
 
-	let mut Capability_Column:Vec<u16> = Vec::new();
+	let mut Capability_Column: Vec<u16> = Vec::new();
 
-	let mut State_Column:Vec<u16> = Vec::new();
+	let mut State_Column: Vec<u16> = Vec::new();
 
-	let mut Reason_Column:Vec<u16> = Vec::new();
+	let mut Reason_Column: Vec<u16> = Vec::new();
 
 	let mut Source_Column = Vec::new();
 
@@ -1887,43 +1872,65 @@ pub fn Render_Rust(Model:&Model) -> String {
 		Reply_Column.push(Hosted::Code::Ident::Fn(&Row.Reply));
 	}
 
-	let Command_Source:Vec<_> = Source_Column
+	let Command_Source: Vec<_> = Source_Column
 		.iter()
 		.map(|Ident| quote! { ContributionCommandSource::#Ident })
 		.collect();
 
-	let Command_Owner:Vec<_> = Owner_Column
+	let Command_Owner: Vec<_> = Owner_Column
 		.iter()
 		.map(|Ident| quote! { ContributionCommandOwner::#Ident })
 		.collect();
 
-	let Command_Dispatch:Vec<_> = Dispatch_Column
+	let Command_Dispatch: Vec<_> = Dispatch_Column
 		.iter()
 		.map(|Ident| quote! { ContributionCommandDispatch::#Ident })
 		.collect();
 
-	let Command_Reply:Vec<_> = Reply_Column
+	let Command_Reply: Vec<_> = Reply_Column
 		.iter()
 		.map(|Ident| quote! { ContributionCommandReply::#Ident })
 		.collect();
 
 	let Strings = Pool.Render_Strings("STRINGS");
 
-	let Command_ID = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_ID", &ID_Column);
+	let Command_ID =
+		Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_ID", &ID_Column);
 
-	let Command_Side = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_SIDE", &Side_Column);
+	let Command_Side = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_SIDE",
+		&Side_Column,
+	);
 
-	let Command_Handler_Key = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_HANDLER_KEY", &Handler_Key_Column);
+	let Command_Handler_Key = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_HANDLER_KEY",
+		&Handler_Key_Column,
+	);
 
-	let Command_Arguments = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_ARGUMENTS", &Arguments_Column);
+	let Command_Arguments = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_ARGUMENTS",
+		&Arguments_Column,
+	);
 
-	let Command_Routed = Hosted::Code::Pool::Pool::Render_Column_u8("COMMAND_ROUTED", &Routed_Column);
+	let Command_Routed = Hosted::Code::Pool::Pool::Render_Column_u8(
+		"COMMAND_ROUTED",
+		&Routed_Column,
+	);
 
-	let Command_Capability = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_CAPABILITY", &Capability_Column);
+	let Command_Capability = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_CAPABILITY",
+		&Capability_Column,
+	);
 
-	let Command_State = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_STATE", &State_Column);
+	let Command_State = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_STATE",
+		&State_Column,
+	);
 
-	let Command_Reason = Hosted::Code::Pool::Pool::Render_Column_u16("COMMAND_REASON", &Reason_Column);
+	let Command_Reason = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"COMMAND_REASON",
+		&Reason_Column,
+	);
 
 	let Text_Fn = Hosted::Code::Pool::Pool::Render_Text_Fn("Text");
 
@@ -2245,11 +2252,12 @@ pub fn Render_Rust(Model:&Model) -> String {
 	format!("{}\n{}", Header("Rust", Model), Body)
 }
 
-
 /// Build one readonly TypeScript interface section with raw member rows.
-fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_ModuleSection {
-
-	let Rows:Vec<String> = Members
+fn TypeScript_Interface(
+	Name: &str,
+	Members: &[(&str, &str, bool)],
+) -> TypeScript_ModuleSection {
+	let Rows: Vec<String> = Members
 		.iter()
 		.map(|(Field, Kind, Optional)| {
 			let Suffix = match Optional {
@@ -2261,28 +2269,28 @@ fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_
 		})
 		.collect();
 
-	TypeScript_Section::Declaration(TypeScript_Patch_New(TypeScript_PatchBody {
-		Name:Name.to_string(),
-		Value:TypeScript_Value::Null,
-		Kind:TypeScript_DeclareKind::Interface,
-		Export:true,
-		Doc:None,
-		Type:None,
-		Members:Rows,
-	}))
+	TypeScript_Section::Declaration(TypeScript_Patch_New(
+		TypeScript_PatchBody {
+			Name: Name.to_string(),
+			Value: TypeScript_Value::Null,
+			Kind: TypeScript_DeclareKind::Interface,
+			Export: true,
+			Doc: None,
+			Type: None,
+			Members: Rows,
+		},
+	))
 }
 
 /// Convert one typed text value into one TypeScript string value.
-fn TypeScript_String(Value:&str) -> TypeScript_Value {
-
+fn TypeScript_String(Value: &str) -> TypeScript_Value {
 	TypeScript_Value::String(Value.to_string())
 }
 
 /// Render the folded TypeScript projection: the typed command dispatch rows,
 /// keybinding rows and classified contributes section rows plus the schema,
 /// digest, source and count constants.
-pub fn Render_TypeScript(Model:&Model) -> String {
-
+pub fn Render_TypeScript(Model: &Model) -> String {
 	let Gateway_Count = Model
 		.Commands
 		.iter()
@@ -2293,69 +2301,65 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		})
 		.count();
 
-	let Command_Rows:Vec<TypeScript_Value> = Model
+	let Command_Rows: Vec<TypeScript_Value> = Model
 		.Commands
 		.iter()
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("ID"), TypeScript_String(&Row.ID)),
-
 				(String::from("Side"), TypeScript_String(&Row.Side)),
-
 				(String::from("Source"), TypeScript_String(&Row.Source)),
-
 				(String::from("Owner"), TypeScript_String(&Row.Owner)),
-
 				(String::from("Dispatch"), TypeScript_String(&Row.Dispatch)),
-
 				(String::from("Reply"), TypeScript_String(&Row.Reply)),
-
-				(String::from("Handler_Key"), TypeScript_String(&Row.Handler_Key)),
-
+				(
+					String::from("Handler_Key"),
+					TypeScript_String(&Row.Handler_Key),
+				),
 				(String::from("Arguments"), TypeScript_String(&Row.Arguments)),
-
 				(String::from("Routed"), TypeScript_Value::Bool(Row.Routed)),
-
-				(String::from("Capability"), TypeScript_String(&Row.Capability)),
-
+				(
+					String::from("Capability"),
+					TypeScript_String(&Row.Capability),
+				),
 				(String::from("State"), TypeScript_String(&Row.State)),
-
 				(String::from("Reason"), TypeScript_String(&Row.Reason)),
 			])
 		})
 		.collect();
 
-	let Section_Rows:Vec<TypeScript_Value> = Model
+	let Section_Rows: Vec<TypeScript_Value> = Model
 		.Sections
 		.iter()
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("Name"), TypeScript_String(&Row.Name)),
-
 				(String::from("Route"), TypeScript_String(&Row.Route)),
-
-				(String::from("Extensions"), TypeScript_Value::Number(Row.Extensions as f64)),
-
-				(String::from("Count"), TypeScript_Value::Number(Row.Count as f64)),
-
-				(String::from("Entries"), TypeScript_Value::Number(Row.Entries as f64)),
+				(
+					String::from("Extensions"),
+					TypeScript_Value::Number(Row.Extensions as f64),
+				),
+				(
+					String::from("Count"),
+					TypeScript_Value::Number(Row.Count as f64),
+				),
+				(
+					String::from("Entries"),
+					TypeScript_Value::Number(Row.Entries as f64),
+				),
 			])
 		})
 		.collect();
 
-	let Keybinding_Rows:Vec<TypeScript_Value> = Model
+	let Keybinding_Rows: Vec<TypeScript_Value> = Model
 		.Keybindings
 		.iter()
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("Command"), TypeScript_String(&Row.Command)),
-
 				(String::from("Key"), TypeScript_String(&Row.Key)),
-
 				(String::from("When"), TypeScript_String(&Row.When)),
-
 				(String::from("Platform"), TypeScript_String(&Row.Platform)),
-
 				(String::from("Owner"), TypeScript_String(&Row.Owner)),
 			])
 		})
@@ -2374,181 +2378,140 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	);
 
 	let Sections = vec![
-		TypeScript_Section::Const("CONTRIBUTION_SCHEMA", true, None, None, TypeScript_String(&Model.Schema)),
-
-		TypeScript_Section::Const("CONTRIBUTION_DIGEST", true, None, None, TypeScript_String(&Model.Digest)),
-
-		TypeScript_Section::Const("CONTRIBUTION_SOURCE", true, None, None, TypeScript_String(Source_Path)),
-
-		TypeScript_Section::Const("CONTRIBUTION_COMMAND_COUNT", true, None, None, TypeScript_Value::Number(Model.Commands.len() as f64)),
-
-		TypeScript_Section::Const("CONTRIBUTION_GATEWAY_COUNT", true, None, None, TypeScript_Value::Number(Gateway_Count as f64)),
-
+		TypeScript_Section::Const(
+			"CONTRIBUTION_SCHEMA",
+			true,
+			None,
+			None,
+			TypeScript_String(&Model.Schema),
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_DIGEST",
+			true,
+			None,
+			None,
+			TypeScript_String(&Model.Digest),
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_SOURCE",
+			true,
+			None,
+			None,
+			TypeScript_String(Source_Path),
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_COMMAND_COUNT",
+			true,
+			None,
+			None,
+			TypeScript_Value::Number(Model.Commands.len() as f64),
+		),
+		TypeScript_Section::Const(
+			"CONTRIBUTION_GATEWAY_COUNT",
+			true,
+			None,
+			None,
+			TypeScript_Value::Number(Gateway_Count as f64),
+		),
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandSource",
-
 			true,
-
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("Route")),
-
 				TypeScript_Type::Literal(String::from("Extension")),
-
 				TypeScript_Type::Literal(String::from("ExtHostAPI")),
-
 				TypeScript_Type::Literal(String::from("Workbench")),
-
 				TypeScript_Type::Literal(String::from("Reference")),
 			]),
 		),
-
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandOwner",
-
 			true,
-
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("StockRenderer")),
-
 				TypeScript_Type::Literal(String::from("Mountain")),
-
 				TypeScript_Type::Literal(String::from("ExtHost")),
-
 				TypeScript_Type::Literal(String::from("Disabled")),
 			]),
 		),
-
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandDispatch",
-
 			true,
-
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("Native")),
-
 				TypeScript_Type::Literal(String::from("Relay")),
-
 				TypeScript_Type::Literal(String::from("ForwardRenderer")),
-
 				TypeScript_Type::Literal(String::from("AwaitedRenderer")),
-
 				TypeScript_Type::Literal(String::from("ExtHostProxy")),
-
 				TypeScript_Type::Literal(String::from("Disabled")),
-
 				TypeScript_Type::Literal(String::from("Discard")),
 			]),
 		),
-
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandReply",
-
 			true,
-
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("None")),
-
 				TypeScript_Type::Literal(String::from("Reply")),
 			]),
 		),
-
 		TypeScript_Interface(
 			"ContributionCommand",
-
 			&[
 				("ID", "string", false),
-
 				("Side", "string", false),
-
 				("Source", "ContributionCommandSource", false),
-
 				("Owner", "ContributionCommandOwner", false),
-
 				("Dispatch", "ContributionCommandDispatch", false),
-
 				("Reply", "ContributionCommandReply", false),
-
 				("Handler_Key", "string", false),
-
 				("Arguments", "string", false),
-
 				("Routed", "boolean", false),
-
 				("Capability", "string", false),
-
 				("State", "string", false),
-
 				("Reason", "string", false),
 			],
 		),
-
 		TypeScript_Section::Const(
 			"CONTRIBUTION_COMMANDS",
-
 			true,
-
 			None,
-
 			Some("readonly ContributionCommand[]"),
-
 			TypeScript_Value::Array(Command_Rows),
 		),
-
 		Command_Of,
-
 		TypeScript_Interface(
 			"ContributionSection",
-
 			&[
 				("Name", "string", false),
-
 				("Route", r#""Typed" | "Stock" | "Unknown""#, false),
-
 				("Extensions", "number", false),
-
 				("Count", "number", false),
-
 				("Entries", "number", false),
 			],
 		),
-
 		TypeScript_Section::Const(
 			"CONTRIBUTION_SECTIONS",
-
 			true,
-
 			None,
-
 			Some("readonly ContributionSection[]"),
-
 			TypeScript_Value::Array(Section_Rows),
 		),
-
 		TypeScript_Interface(
 			"ContributionKeybinding",
-
 			&[
 				("Command", "string", false),
-
 				("Key", "string", false),
-
 				("When", "string", false),
-
 				("Platform", "string", false),
-
 				("Owner", "string", false),
 			],
 		),
-
 		TypeScript_Section::Const(
 			"CONTRIBUTION_KEYBINDINGS",
-
 			true,
-
 			None,
-
 			Some("readonly ContributionKeybinding[]"),
-
 			TypeScript_Value::Array(Keybinding_Rows),
 		),
 	];
@@ -2559,131 +2522,117 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 	format!("{}\n{}", Header("TypeScript", Model), Body)
 }
 
-
-fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
-
+fn Column_Text(
+	Name: &str,
+	Value: &str,
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
+		Value: Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
-fn Column_Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
-
+fn Column_Flag(
+	Name: &str,
+	Value: bool,
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::Flag(Value),
+		Value: Store::Derived::Value::DerivedValueEnum::Flag(Value),
 	}
 }
 
-fn Column_Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
-
+fn Column_Unsigned(
+	Name: &str,
+	Value: usize,
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64),
+		Value: Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64),
 	}
 }
 
-fn Column_List(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedColumn {
-
+fn Column_List(
+	Name: &str,
+	Value: &[String],
+) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:Store::Derived::Value::DerivedValueEnum::TextList(Value.to_vec()),
+		Value: Store::Derived::Value::DerivedValueEnum::TextList(
+			Value.to_vec(),
+		),
 	}
 }
 
-fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedColumn {
-
+fn Column_Indices(
+	Name: &str,
+	Value: &[usize],
+) -> Store::Derived::Column::DerivedColumn {
 	Column_List(
 		Name,
-
 		&Value.iter().map(|Each| Each.to_string()).collect::<Vec<_>>(),
 	)
 }
 
 /// Build the typed `Derived::ContributionRegistry` rows for the shared store.
 ///
-/// Every command, menu, keybinding, when-clause, configuration, view, activation
-/// and classified contributes section row is keyed by its table and index; the
-/// command rows carry the typed dispatch contract (source, owner, dispatch,
-/// reply, reason).
-pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
-
+/// Every command, menu, keybinding, when-clause, configuration, view,
+/// activation and classified contributes section row is keyed by its table and
+/// index; the command rows carry the typed dispatch contract (source, owner,
+/// dispatch, reply, reason).
+pub fn Rows(Model: &Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Model.Digest.as_str();
 
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
-		Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
+	let Row =
+		|Key: String, Values: Vec<Store::Derived::Column::DerivedColumn>| {
+			Store::Derived::Row::DerivedRowType {
+				Kind:
+					Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
 
-			Key,
+				Key,
 
-			Values,
+				Values,
 
-			Provenance:Derived_Provenance.to_string(),
+				Provenance: Derived_Provenance.to_string(),
 
-			Source_Digest:Source_Digest.to_string(),
-		}
-	};
+				Source_Digest: Source_Digest.to_string(),
+			}
+		};
 
-	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
+	let mut Out: Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Index, Each) in Model.Commands.iter().enumerate() {
 		Out.push(Row(
 			format!("Command/{Index:05}"),
-
 			vec![
 				Column_Text("ID", &Each.ID),
-
 				Column_Text("Side", &Each.Side),
-
 				Column_Text("Derivation", &Each.Derivation),
-
 				Column_List("Derivations", &Each.Derivations),
-
 				Column_Text("Handler_Key", &Each.Handler_Key),
-
 				Column_Text("Arguments", &Each.Arguments),
-
 				Column_Flag("Routed", Each.Routed),
-
 				Column_Text("Owner", &Each.Owner),
-
 				Column_Text("Capability", &Each.Capability),
-
 				Column_Text("State", &Each.State),
-
 				Column_Text("Dispatch", &Each.Dispatch),
-
 				Column_Text("Reply", &Each.Reply),
-
 				Column_Text("Source", &Each.Source),
-
 				Column_Text("Reason", &Each.Reason),
-
 				Column_Text("Route_Owner", &Each.Route_Owner),
-
 				Column_Text("Source_Owner", &Each.Source_Owner),
-
 				Column_List("Modules", &Each.Modules),
-
 				Column_List("Manifest_Owners", &Each.Manifest_Owners),
-
 				Column_List("Enablement", &Each.Enablement),
-
 				Column_Indices("Menus", &Each.Menus),
-
 				Column_Indices("Keybindings", &Each.Keybindings),
-
 				Column_Indices("Views", &Each.Views),
-
 				Column_Unsigned("Menu_Count", Each.Menu_Count),
-
 				Column_Unsigned("Keybinding_Count", Each.Keybinding_Count),
-
 				Column_Unsigned("Activation_Count", Each.Activation_Count),
 			],
 		));
@@ -2692,20 +2641,13 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Menus.iter().enumerate() {
 		Out.push(Row(
 			format!("Menu/{Index:05}"),
-
 			vec![
 				Column_Text("Menu", &Each.Menu),
-
 				Column_Text("Command", &Each.Command),
-
 				Column_Text("Group", &Each.Group),
-
 				Column_Text("When", &Each.When),
-
 				Column_Text("Owner", &Each.Owner),
-
 				Column_Text("Module", &Each.Module),
-
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2714,20 +2656,13 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Keybindings.iter().enumerate() {
 		Out.push(Row(
 			format!("Keybinding/{Index:05}"),
-
 			vec![
 				Column_Text("Command", &Each.Command),
-
 				Column_Text("Key", &Each.Key),
-
 				Column_Text("When", &Each.When),
-
 				Column_Text("Platform", &Each.Platform),
-
 				Column_Text("Owner", &Each.Owner),
-
 				Column_Text("Module", &Each.Module),
-
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2736,14 +2671,10 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.When_Clauses.iter().enumerate() {
 		Out.push(Row(
 			format!("WhenClause/{Index:05}"),
-
 			vec![
 				Column_Text("Expression", &Each.Expression),
-
 				Column_Text("Kind", &Each.Kind),
-
 				Column_Text("Subject", &Each.Subject),
-
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -2752,18 +2683,12 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Configurations.iter().enumerate() {
 		Out.push(Row(
 			format!("Configuration/{Index:05}"),
-
 			vec![
 				Column_Text("Key", &Each.Key),
-
 				Column_Text("Type", &Each.Type),
-
 				Column_Text("Scope", &Each.Scope),
-
 				Column_Text("Extension", &Each.Extension),
-
 				Column_Text("Source", &Each.Source),
-
 				Column_Flag("Has_Default", Each.Has_Default),
 			],
 		));
@@ -2772,20 +2697,13 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Views.iter().enumerate() {
 		Out.push(Row(
 			format!("View/{Index:05}"),
-
 			vec![
 				Column_Text("ID", &Each.ID),
-
 				Column_Text("Container", &Each.Container),
-
 				Column_Text("Name", &Each.Name),
-
 				Column_Text("When", &Each.When),
-
 				Column_Text("Owner", &Each.Owner),
-
 				Column_Text("Module", &Each.Module),
-
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2794,10 +2712,8 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Activations.iter().enumerate() {
 		Out.push(Row(
 			format!("Activation/{Index:05}"),
-
 			vec![
 				Column_Text("Event", &Each.Event),
-
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -2806,16 +2722,11 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Sections.iter().enumerate() {
 		Out.push(Row(
 			format!("Section/{Index:05}"),
-
 			vec![
 				Column_Text("Name", &Each.Name),
-
 				Column_Text("Route", &Each.Route),
-
 				Column_Unsigned("Extensions", Each.Extensions),
-
 				Column_Unsigned("Count", Each.Count),
-
 				Column_Unsigned("Entries", Each.Entries),
 			],
 		));
@@ -2827,22 +2738,21 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 /// Read the typed route rows from the shared knowledge store; an absent or
 /// unreadable store leaves route metadata empty rather than failing the fact
 /// stage.
-pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
-
+pub fn Read_Routes(StorePath: &Path) -> Vec<Route_Row> {
 	match Store::Contract::Route::Read(StorePath) {
 		Ok(Rows) => {
 			Rows.into_iter()
 				.map(|Each| {
 					Route_Row {
-						Command:Each.Command,
+						Command: Each.Command,
 
-						Handler:Each.Handler,
+						Handler: Each.Handler,
 
-						Owner:Each.Owner,
+						Owner: Each.Owner,
 
-						Capability:Each.Capability,
+						Capability: Each.Capability,
 
-						State:Each.State,
+						State: Each.State,
 					}
 				})
 				.collect()
@@ -2852,15 +2762,12 @@ pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
 	}
 }
 
-fn Refuse_Errors(Model:&Model) -> Result<(), String> {
-
+fn Refuse_Errors(Model: &Model) -> Result<(), String> {
 	if let Some(Error) =
 		Model.Findings.iter().find(|Each| Each.Severity == "Error")
-
 	{
 		return Err(format!(
 			"contribution projection finding {}: {}",
-
 			Error.Code, Error.Message
 		));
 	}
@@ -2871,15 +2778,14 @@ fn Refuse_Errors(Model:&Model) -> Result<(), String> {
 /// Derive once, refuse error findings, write the typed Rust and TypeScript
 /// registries when their bytes changed, and return 1.
 pub fn Write(
-	RustDir:&Path,
+	RustDir: &Path,
 
-	TypeScriptDir:&Path,
+	TypeScriptDir: &Path,
 
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Contributions:&Value,
+	Contributions: &Value,
 ) -> Result<usize, String> {
-
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -2899,13 +2805,9 @@ pub fn Write(
 
 	let Model = Derive(
 		Contributions,
-
 		&Commands_Fact,
-
 		&Menus_Fact,
-
 		&Keybindings_Fact,
-
 		&Routes,
 	)?;
 
@@ -2913,9 +2815,7 @@ pub fn Write(
 
 	Store::Derived::Replace::Fn(
 		StorePath,
-
 		Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
-
 		&Rows(&Model),
 	)?;
 
@@ -2928,26 +2828,20 @@ pub fn Write(
 	let Rust_Path = RustDir.join(Artifact_Name);
 
 	Hosted::File::WriteChanged::Fn(&Rust_Path, &Rust_Text).map_err(|Why| {
-		format!(
-			"contribution projection write {}: {Why}",
-
-			Rust_Path.display()
-		)
+		format!("contribution projection write {}: {Why}", Rust_Path.display())
 	})?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&Rust_Path);
 
 	let TypeScript_Path = TypeScriptDir.join(TypeScript_Name);
 
-	Hosted::File::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text).map_err(
-		|Why| {
+	Hosted::File::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text)
+		.map_err(|Why| {
 			format!(
 				"contribution projection write {}: {Why}",
-
 				TypeScript_Path.display()
 			)
-		},
-	)?;
+		})?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&TypeScript_Path);
 
@@ -2957,15 +2851,14 @@ pub fn Write(
 /// Re-derive from the same inputs and refuse a stale committed Rust or
 /// TypeScript artifact without writing anything.
 pub fn Check(
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Contributions:&Value,
+	Contributions: &Value,
 
-	Rust_Committed:&str,
+	Rust_Committed: &str,
 
-	TypeScript_Committed:&str,
+	TypeScript_Committed: &str,
 ) -> Result<(), String> {
-
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -2985,13 +2878,9 @@ pub fn Check(
 
 	let Model = Derive(
 		Contributions,
-
 		&Commands_Fact,
-
 		&Menus_Fact,
-
 		&Keybindings_Fact,
-
 		&Routes,
 	)?;
 
@@ -3003,11 +2892,8 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
-
 		Rust_Committed,
-
 		&Rust_Text,
-
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -3015,11 +2901,8 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
-
 		TypeScript_Committed,
-
 		&TypeScript_Text,
-
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -3029,8 +2912,7 @@ pub fn Check(
 }
 
 /// Render the Rust and TypeScript registries concurrently from one model.
-fn Render_Both(Model:&Model) -> (String, String) {
-
+fn Render_Both(Model: &Model) -> (String, String) {
 	rayon::join(|| Render_Rust(Model), || Render_TypeScript(Model))
 }
 
@@ -3138,15 +3020,15 @@ mod Tests {
 
 	fn Sample_Routes() -> Vec<Route_Row> {
 		vec![Route_Row {
-			Command:String::from("publisher.sample.run"),
+			Command: String::from("publisher.sample.run"),
 
-			Handler:String::from("RunSample"),
+			Handler: String::from("RunSample"),
 
-			Owner:String::from("Mountain"),
+			Owner: String::from("Mountain"),
 
-			Capability:String::new(),
+			Capability: String::new(),
 
-			State:String::from("Routed"),
+			State: String::from("Routed"),
 		}]
 	}
 
@@ -3154,13 +3036,9 @@ mod Tests {
 	fn Folds_All_Contribution_Categories_And_Route_Metadata() {
 		let Model = Derive(
 			&Sample(),
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -3199,7 +3077,6 @@ mod Tests {
 
 		assert_eq!(
 			Run.Enablement,
-
 			vec!["editorTextFocus", "resourceScheme == 'file'"]
 		);
 
@@ -3271,13 +3148,9 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
-
 			&Commands,
-
 			&Value::Array(Vec::new()),
-
 			&Value::Array(Vec::new()),
-
 			&[],
 		)
 		.expect("derive projection");
@@ -3340,13 +3213,9 @@ mod Tests {
 		assert!(
 			Derive(
 				&Sample(),
-
 				&Sample_Commands(),
-
 				&Menus,
-
 				&Sample_Keybindings(),
-
 				&Sample_Routes(),
 			)
 			.expect("derive projection")
@@ -3360,13 +3229,9 @@ mod Tests {
 	fn Renders_Typed_Rust_And_TypeScript_With_Provenance() {
 		let Model = Derive(
 			&Sample(),
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -3393,9 +3258,9 @@ mod Tests {
 			"pub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();"
 		));
 
-		assert!(Rust.contains(
-			"const fn Build_Commands() -> [ContributionCommand;"
-		));
+		assert!(
+			Rust.contains("const fn Build_Commands() -> [ContributionCommand;")
+		);
 
 		assert!(Rust.contains("publisher.sample.run"));
 
@@ -3442,7 +3307,6 @@ mod Tests {
 	fn Check_Accepts_Fresh_Bytes_And_Refuses_Stale_Bytes() {
 		let Facts = std::env::temp_dir().join(format!(
 			"land-contribution-projection-{}",
-
 			std::process::id()
 		));
 
@@ -3452,24 +3316,22 @@ mod Tests {
 
 		Store::Contract::Command::Write(
 			&Store,
-
 			&[
 				Store::Contract::Command::Type {
-					ID:String::from("publisher.sample.run"),
-					Module:String::from("vs/sample/run.ts"),
-					Line:Some(10),
-					SourceSHA256:Some(String::from("00")),
-					Side:String::from("browser"),
-					Derivation:String::from("oxc:toAction"),
+					ID: String::from("publisher.sample.run"),
+					Module: String::from("vs/sample/run.ts"),
+					Line: Some(10),
+					SourceSHA256: Some(String::from("00")),
+					Side: String::from("browser"),
+					Derivation: String::from("oxc:toAction"),
 				},
-
 				Store::Contract::Command::Type {
-					ID:String::from("publisher.sample.run"),
-					Module:String::from("vs/sample/other.ts"),
-					Line:Some(20),
-					SourceSHA256:Some(String::from("11")),
-					Side:String::from("browser"),
-					Derivation:String::from("oxc:toAction"),
+					ID: String::from("publisher.sample.run"),
+					Module: String::from("vs/sample/other.ts"),
+					Line: Some(20),
+					SourceSHA256: Some(String::from("11")),
+					Side: String::from("browser"),
+					Derivation: String::from("oxc:toAction"),
 				},
 			],
 		)
@@ -3477,40 +3339,34 @@ mod Tests {
 
 		Store::Inventory::Menu::Write(
 			&Store,
-
 			&[Store::Inventory::Menu::Type {
-				Command:String::from("publisher.sample.run"),
-				Group:String::from("1_run"),
-				When:String::from("editorTextFocus"),
-				Module:String::from("vs/sample/run.ts"),
-				Line:Some(30),
+				Command: String::from("publisher.sample.run"),
+				Group: String::from("1_run"),
+				When: String::from("editorTextFocus"),
+				Module: String::from("vs/sample/run.ts"),
+				Line: Some(30),
 			}],
 		)
 		.expect("seed menus");
 
 		Store::Inventory::Keybinding::Write(
 			&Store,
-
 			&[Store::Inventory::Keybinding::Type {
-				Command:String::from("publisher.sample.run"),
-				Key:String::from("ctrl+shift+r"),
-				When:String::from("editorTextFocus"),
-				Platform:String::new(),
-				Module:String::from("vs/sample/run.ts"),
-				Line:Some(31),
+				Command: String::from("publisher.sample.run"),
+				Key: String::from("ctrl+shift+r"),
+				When: String::from("editorTextFocus"),
+				Platform: String::new(),
+				Module: String::from("vs/sample/run.ts"),
+				Line: Some(31),
 			}],
 		)
 		.expect("seed keybindings");
 
 		let Model = Derive(
 			&Sample(),
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&[],
 		)
 		.expect("derive projection");
@@ -3530,13 +3386,9 @@ mod Tests {
 	fn Parallel_Render_Both_Matches_Sequential_Renders() {
 		let Model = Derive(
 			&Sample(),
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&[],
 		)
 		.expect("derive projection");
@@ -3545,10 +3397,9 @@ mod Tests {
 
 		assert_eq!(Render_Both(&Model), Sequential);
 
-		let Concurrent:Vec<(String, String)> = std::thread::scope(|Scope| {
-			let Handles:Vec<_> = (0..4)
-				.map(|_| Scope.spawn(|| Render_Both(&Model)))
-				.collect();
+		let Concurrent: Vec<(String, String)> = std::thread::scope(|Scope| {
+			let Handles: Vec<_> =
+				(0..4).map(|_| Scope.spawn(|| Render_Both(&Model))).collect();
 
 			Handles
 				.into_iter()
@@ -3559,7 +3410,6 @@ mod Tests {
 		for Each in Concurrent {
 			assert_eq!(
 				Each, Sequential,
-
 				"parallel render bytes equal the sequential renders"
 			);
 		}
@@ -3651,56 +3501,50 @@ mod Tests {
 
 		let Routes = vec![
 			Route_Row {
-				Command:String::from("workbench.sample.relay"),
+				Command: String::from("workbench.sample.relay"),
 
-				Handler:String::from("CloseSample"),
+				Handler: String::from("CloseSample"),
 
-				Owner:String::from("Sky"),
+				Owner: String::from("Sky"),
 
-				Capability:String::from("CommandRelay"),
+				Capability: String::from("CommandRelay"),
 
-				State:String::from("Routed"),
+				State: String::from("Routed"),
 			},
-
 			Route_Row {
-				Command:String::from("workbench.sample.disabled"),
+				Command: String::from("workbench.sample.disabled"),
 
-				Handler:String::from("IgnoredSample"),
+				Handler: String::from("IgnoredSample"),
 
-				Owner:String::from("Mountain"),
+				Owner: String::from("Mountain"),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				State:String::from("Refused"),
+				State: String::from("Refused"),
 			},
-
 			Route_Row {
-				Command:String::from("workbench.sample.routed"),
+				Command: String::from("workbench.sample.routed"),
 
-				Handler:String::from("RunSample"),
+				Handler: String::from("RunSample"),
 
-				Owner:String::from("Mountain"),
+				Owner: String::from("Mountain"),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				State:String::from("Routed"),
+				State: String::from("Routed"),
 			},
 		];
 
 		let Model = Derive(
 			&Sample(),
-
 			&Commands,
-
 			&Value::Array(Vec::new()),
-
 			&Value::Array(Vec::new()),
-
 			&Routes,
 		)
 		.expect("derive dispatch");
 
-		fn Find<'A>(Model:&'A Model, ID:&str) -> &'A Command {
+		fn Find<'A>(Model: &'A Model, ID: &str) -> &'A Command {
 			Model
 				.Commands
 				.iter()
@@ -3746,15 +3590,19 @@ mod Tests {
 
 		assert_eq!(Target.Side, "both");
 
-		assert!(Target
-			.Derivations
-			.iter()
-			.any(|Each| Each.as_str() == "oxc:APICommandTarget"));
+		assert!(
+			Target
+				.Derivations
+				.iter()
+				.any(|Each| Each.as_str() == "oxc:APICommandTarget")
+		);
 
-		assert!(Target
-			.Derivations
-			.iter()
-			.any(|Each| Each.as_str() == "oxc:registerCommand"));
+		assert!(
+			Target
+				.Derivations
+				.iter()
+				.any(|Each| Each.as_str() == "oxc:registerCommand")
+		);
 
 		let Continuous = Find(&Model, "testing.startContinuousSampleRun");
 
@@ -3832,46 +3680,42 @@ mod Tests {
 		}]);
 
 		let Routes = vec![Route_Row {
-			Command:String::from("workbench.sample.routed"),
+			Command: String::from("workbench.sample.routed"),
 
-			Handler:String::new(),
+			Handler: String::new(),
 
-			Owner:String::from("Mountain"),
+			Owner: String::from("Mountain"),
 
-			Capability:String::new(),
+			Capability: String::new(),
 
-			State:String::from("Routed"),
+			State: String::from("Routed"),
 		}];
 
 		let Model = Derive(
 			&Sample(),
-
 			&Commands,
-
 			&Value::Array(Vec::new()),
-
 			&Value::Array(Vec::new()),
-
 			&Routes,
 		)
 		.expect("derive projection with findings");
 
-		assert!(Model
-			.Findings
-			.iter()
-			.any(|Each| Each.Code == "NativeCommandWithoutHandler" && Each.Severity == "Error"));
+		assert!(Model.Findings.iter().any(|Each| {
+			Each.Code == "NativeCommandWithoutHandler"
+				&& Each.Severity == "Error"
+		}));
 	}
 
 	#[test]
 	fn Validation_Finds_Missing_Catalog_Ids_And_Empty_Classifications() {
-		let mut Findings:Vec<Finding> = Vec::new();
+		let mut Findings: Vec<Finding> = Vec::new();
 
 		let Commands = vec![Command {
-			ID:String::from("sample.command"),
+			ID: String::from("sample.command"),
 			..Command::default()
 		}];
 
-		let mut Catalog:BBTreeSet<String> = BBTreeSet::new();
+		let mut Catalog: BBTreeSet<String> = BBTreeSet::new();
 
 		Catalog.insert(String::from("sample.command"));
 
@@ -3879,17 +3723,17 @@ mod Tests {
 
 		Validate_Dispatch(&Commands, &Catalog, &mut Findings);
 
-		assert!(Findings
-			.iter()
-			.any(|Each| Each.Code == "MissingCatalogCommand" && Each.Severity == "Error"));
+		assert!(Findings.iter().any(|Each| {
+			Each.Code == "MissingCatalogCommand" && Each.Severity == "Error"
+		}));
 
-		assert!(Findings
-			.iter()
-			.any(|Each| Each.Code == "UnknownCommandSide" && Each.Severity == "Error"));
+		assert!(Findings.iter().any(|Each| {
+			Each.Code == "UnknownCommandSide" && Each.Severity == "Error"
+		}));
 
-		assert!(Findings
-			.iter()
-			.any(|Each| Each.Code == "UnknownCommandDispatch" && Each.Severity == "Error"));
+		assert!(Findings.iter().any(|Each| {
+			Each.Code == "UnknownCommandDispatch" && Each.Severity == "Error"
+		}));
 	}
 
 	#[test]
@@ -3910,13 +3754,9 @@ mod Tests {
 
 		let Model = Derive(
 			&Fact,
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -3967,13 +3807,9 @@ mod Tests {
 
 		let Unknown_Model = Derive(
 			&Unknown,
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&Sample_Routes(),
 		)
 		.expect("derive unknown section");
@@ -3985,24 +3821,20 @@ mod Tests {
 
 		let mut Mismatch = Fact.clone();
 
-		Mismatch["Extensions"][0]["Sections"][0]["Count"] = serde_json::json!(2);
+		Mismatch["Extensions"][0]["Sections"][0]["Count"] =
+			serde_json::json!(2);
 
 		let Mismatch_Model = Derive(
 			&Mismatch,
-
 			&Sample_Commands(),
-
 			&Sample_Menus(),
-
 			&Sample_Keybindings(),
-
 			&Sample_Routes(),
 		)
 		.expect("derive mismatched section");
 
 		assert!(Mismatch_Model.Findings.iter().any(|Each| {
-			Each.Code == "SectionEntryCountMismatch"
-				&& Each.Severity == "Error"
+			Each.Code == "SectionEntryCountMismatch" && Each.Severity == "Error"
 		}));
 	}
 }
@@ -4010,22 +3842,22 @@ mod Tests {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use quote::quote;
-
 use Syntactic::TypeScript::{
 	Emit::{Module as TypeScript_Module, Section as TypeScript_Section},
 	Model::{
 		Declare::{
 			Kind::DeclareKindEnum as TypeScript_DeclareKind,
-			Patch::{Body as TypeScript_PatchBody, New as TypeScript_Patch_New},
+			Patch::{
+				Body as TypeScript_PatchBody,
+				New as TypeScript_Patch_New,
+			},
 		},
 		Module::Section::ModuleSection as TypeScript_ModuleSection,
 		Type::TypeScriptModelEnum as TypeScript_Type,
 		Value::ModelValueEnum as TypeScript_Value,
 	},
 };
-
 use serde_json::Value;
 
 use super::ConfigurationModel::Finding;

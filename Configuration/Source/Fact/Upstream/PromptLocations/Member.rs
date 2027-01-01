@@ -12,8 +12,7 @@
 //! - A computed member answers `None`.
 
 /// The member name a `source` or `storage` expression names.
-pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-
+pub fn Fn(Expression: &Expression<'_>) -> Option<String> {
 	match Expression {
 		Expression::StaticMemberExpression(Each) => {
 			Some(Each.property.name.as_str().to_string())

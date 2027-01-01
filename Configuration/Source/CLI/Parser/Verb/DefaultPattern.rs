@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The default suffix an entry must carry.
-pub const Const:&str = ".ts";
+pub const Const: &str = ".ts";

@@ -50,8 +50,7 @@ use super::{Bundle_With, Copy_If_Changed, Find_Aliases};
 ///
 /// Returns `1` when the worker bundle was written (matching the other browser
 /// worker counts), `0` when the extension or its web source is absent.
-pub(super) async fn Fn(Base:&Path) -> Result<usize> {
-
+pub(super) async fn Fn(Base: &Path) -> Result<usize> {
 	let Directory = Base.join("typescript-language-features");
 
 	let Entry = Directory.join("web/src/webServer.ts");
@@ -68,19 +67,12 @@ pub(super) async fn Fn(Base:&Path) -> Result<usize> {
 	// the same directory.
 	Bundle_With(
 		&Directory,
-
 		&Entry,
-
 		&Destination,
-
 		Some(rolldown::OutputFormat::Iife),
-
 		&Aliases,
-
 		&[],
-
 		false,
-
 		&["perf_hooks"],
 	)
 	.await?;
@@ -106,8 +98,7 @@ pub(super) async fn Fn(Base:&Path) -> Result<usize> {
 /// `dist/browser/typescript/`: all `*.d.ts` lib files, `typesMap.json` and
 /// each locale directory's diagnostic messages. Returns how many files were
 /// written (unchanged files are skipped).
-fn Copy_Libs(Base:&Path, Directory:&Path) -> Result<usize> {
-
+fn Copy_Libs(Base: &Path, Directory: &Path) -> Result<usize> {
 	let Libs = Base.join("node_modules/typescript/lib");
 
 	if !Libs.is_dir() {
@@ -149,9 +140,7 @@ fn Copy_Libs(Base:&Path, Directory:&Path) -> Result<usize> {
 		let Lang = Each?.path();
 
 		if !Lang.is_dir()
-
 			|| !Lang.join("diagnosticMessages.generated.json").is_file()
-
 		{
 			continue;
 		}
@@ -174,7 +163,6 @@ fn Copy_Libs(Base:&Path, Directory:&Path) -> Result<usize> {
 
 			let Some(File_Name) =
 				Source.file_name().and_then(|Each| Each.to_str())
-
 			else {
 				continue;
 			};

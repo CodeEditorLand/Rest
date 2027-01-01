@@ -1,8 +1,7 @@
 //! # Schema::Protocol::Signature::Void_Like
 
 /// Whether a type is `void`, or a union of only `void`/`undefined`.
-pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
-
+pub(crate) fn Fn(Type: &TSType<'_>) -> bool {
 	match Type {
 		TSType::TSVoidKeyword(_) => true,
 
@@ -17,7 +16,6 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -49,5 +47,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

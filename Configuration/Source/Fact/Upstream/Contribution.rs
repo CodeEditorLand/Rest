@@ -3,10 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Editor>) -> Result<Value, String>`: reads the selected upstream
-//!   Editor tree once (the pinned checkout or the active
-//!   `LAND_VSCODE_SOURCE` override) and returns the
-//!   `Land.VSCodeContributions/1` object: every built-in
-//!   extension manifest's contribution declarations (commands, menus,
+//!   Editor tree once (the pinned checkout or the active `LAND_VSCODE_SOURCE`
+//!   override) and returns the `Land.VSCodeContributions/1` object: every
+//!   built-in extension manifest's contribution declarations (commands, menus,
 //!   keybindings, configuration keys, views, view containers, languages,
 //!   grammars, themes, activation events, extension dependencies, enabled API
 //!   proposals) plus the source-declared configuration keys, views, view
@@ -47,30 +46,27 @@ pub mod Write;
 /// shared Hosted Rayon pool, wasm keeps the sequential loop.
 #[cfg(not(target_family = "wasm"))]
 pub(super) fn Parallel_Map<Item, Out>(
-	Items:&[Item],
+	Items: &[Item],
 
-	Work:impl StdFn(&Item) -> Out + Sync,
+	Work: impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
-
 	Out: Send, {
-
 	Hosted::Execution::Rayon::Map(Items, Work)
 }
 
-/// Ordered parallel map for contribution side-pass work: wasm has no Rayon pool.
+/// Ordered parallel map for contribution side-pass work: wasm has no Rayon
+/// pool.
 #[cfg(target_family = "wasm")]
 pub(super) fn Parallel_Map<Item, Out>(
-	Items:&[Item],
+	Items: &[Item],
 
-	Work:impl StdFn(&Item) -> Out + Sync,
+	Work: impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
-
 	Out: Send, {
-
 	Items.iter().map(|Each| Work(Each)).collect()
 }
 

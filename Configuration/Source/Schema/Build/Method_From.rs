@@ -3,17 +3,16 @@
 /// Builds one structured method from its name, formal parameters, return type
 /// and source text; the signature is rendered through OXC codegen.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Namespace:&str,
+	Namespace: &str,
 
-	Params:&FormalParameters<'_>,
+	Params: &FormalParameters<'_>,
 
-	Return_Type:Option<&TSTypeAnnotation<'_>>,
+	Return_Type: Option<&TSTypeAnnotation<'_>>,
 
-	Text:&str,
+	Text: &str,
 ) -> Result<Method, String> {
-
 	let Structured = API::Params::Method_Fn::Fn(Params, Text);
 
 	let Return = Return_Text(Return_Type, Text);
@@ -21,24 +20,23 @@ pub(crate) fn Fn(
 	let Signature = Render_Signature(Name, &Structured, &Return)?;
 
 	Ok(Method {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Namespace:Namespace.to_string(),
+		Namespace: Namespace.to_string(),
 
-		Params:Structured,
+		Params: Structured,
 
 		Return,
 
 		Signature,
 
-		Target:Vec::new(),
+		Target: Vec::new(),
 	})
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -79,7 +77,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

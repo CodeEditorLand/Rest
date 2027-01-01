@@ -11,14 +11,13 @@
 //!   skipped.
 
 impl<'a, 'c> MenusCollectorRow<'a, 'c> {
-
 	/// Read each `{ id, item }` element of one menu item array.
 	pub(super) fn Append_Array(
 		&mut self,
 
-		Array:&ArrayExpression<'a>,
+		Array: &ArrayExpression<'a>,
 
-		Line:u32,
+		Line: u32,
 	) {
 		for Element in &Array.elements {
 			let ArrayExpressionElement::ObjectExpression(Entry) = Element
@@ -28,13 +27,11 @@ impl<'a, 'c> MenusCollectorRow<'a, 'c> {
 
 			let Some(Expression::ObjectExpression(Item)) =
 				Property::Fn(Entry, "item")
-
 			else {
 				continue;
 			};
 
 			let Some(Fields) = Fields_Of::Fn(self.Text, Item, self.Consts)
-
 			else {
 				continue;
 			};

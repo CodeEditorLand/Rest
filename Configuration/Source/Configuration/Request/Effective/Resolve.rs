@@ -14,62 +14,68 @@
 /// Resolve one setting against the declared value, a product choice and a
 /// fallback when neither exists.
 pub fn Fn(
-	Declared:Option<String>,
+	Declared: Option<String>,
 
-	Product:Option<String>,
+	Product: Option<String>,
 
-	Fallback:&str,
+	Fallback: &str,
 ) -> Effective {
-
 	match (Product, Declared) {
 		(Some(Chosen), Some(Upstream)) => {
 			match Chosen.eq_ignore_ascii_case(&Upstream) {
 				true => {
 					Effective {
-						Declared:Some(Upstream),
+						Declared: Some(Upstream),
 
-						Origin:Origin::Declared,
+						Origin: Origin::Declared,
 
-						Value:Chosen,
+						Value: Chosen,
 					}
 				},
 
 				false => {
 					Effective {
-						Declared:Some(Upstream),
+						Declared: Some(Upstream),
 
-						Origin:Origin::Override,
+						Origin: Origin::Override,
 
-						Value:Chosen,
+						Value: Chosen,
 					}
 				},
 			}
 		},
 
 		(Some(Chosen), None) => {
-			Effective { Declared:None, Origin:Origin::Override, Value:Chosen }
+			Effective {
+				Declared: None,
+				Origin: Origin::Override,
+				Value: Chosen,
+			}
 		},
 
 		(None, Some(Upstream)) => {
 			Effective {
-				Declared:Some(Upstream.clone()),
+				Declared: Some(Upstream.clone()),
 
-				Origin:Origin::Inherited,
+				Origin: Origin::Inherited,
 
-				Value:Upstream,
+				Value: Upstream,
 			}
 		},
 
 		(None, None) => {
 			Effective {
-				Declared:None,
+				Declared: None,
 
-				Origin:Origin::Override,
+				Origin: Origin::Override,
 
-				Value:Fallback.to_string(),
+				Value: Fallback.to_string(),
 			}
 		},
 	}
 }
 
-use super::Model::{Effective::ModelEffective as Effective, Origin::ModelOriginEnum as Origin};
+use super::Model::{
+	Effective::ModelEffective as Effective,
+	Origin::ModelOriginEnum as Origin,
+};

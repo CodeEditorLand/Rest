@@ -11,8 +11,7 @@
 //! - Only a callee name and line are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		let Motif = match &It.callee {
 			Expression::Identifier(One) => Some(One.name.to_string()),
 

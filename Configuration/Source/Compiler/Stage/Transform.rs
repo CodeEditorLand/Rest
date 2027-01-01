@@ -29,17 +29,16 @@
 /// Returns the semantic, target, module-format or transform diagnostics as
 /// strings when the pass cannot proceed.
 pub fn Fn<'a>(
-	Allocator:&'a Allocator,
+	Allocator: &'a Allocator,
 
-	Program:&mut Program<'a>,
+	Program: &mut Program<'a>,
 
-	SourcePath:&str,
+	SourcePath: &str,
 
-	SourceType:SourceType,
+	SourceType: SourceType,
 
-	Config:&Configuration::Stage::Transform::StageTransform,
+	Config: &Configuration::Stage::Transform::StageTransform,
 ) -> Result<(), Vec<String>> {
-
 	// OXC's transformer reads `Program.source_type` for the TS gating, the
 	// JSX pragma scan and the JSX emitter, so the caller's type is written
 	// onto the program here.
@@ -56,7 +55,7 @@ pub fn Fn<'a>(
 
 		true => {
 			return Err({
-				let Eliminated:Vec<String> = Semantic
+				let Eliminated: Vec<String> = Semantic
 					.diagnostics
 					.iter()
 					.map(|Each| Each.to_string())
@@ -85,13 +84,13 @@ pub fn Fn<'a>(
 	let JSX = match Config.JSX || SourceType.is_jsx() {
 		true => {
 			JsxOptions {
-				runtime:JsxRuntime::Automatic,
+				runtime: JsxRuntime::Automatic,
 				..JsxOptions::default()
 			}
 		},
 
 		false => {
-			JsxOptions { runtime:JsxRuntime::Classic, ..JsxOptions::default() }
+			JsxOptions { runtime: JsxRuntime::Classic, ..JsxOptions::default() }
 		},
 	};
 
@@ -112,9 +111,9 @@ pub fn Fn<'a>(
 	// `@ILogService` reaches the output verbatim and the emitted file is not
 	// JavaScript: 31 of the 12,389 modules in `src/vs` did exactly that.
 	let Decorator = DecoratorOptions {
-		emit_decorator_metadata:Config.EmitDecoratorsMetadata,
+		emit_decorator_metadata: Config.EmitDecoratorsMetadata,
 
-		legacy:Config.ExperimentalDecorators,
+		legacy: Config.ExperimentalDecorators,
 
 		..DecoratorOptions::default()
 	};
@@ -126,7 +125,6 @@ pub fn Fn<'a>(
 		R!(Take_Ok(EnvOptions::from_target(&Config.Target), Each, Cause, {
 			return Err(vec![format!(
 				"Unknown compilation target {}: {}",
-
 				Config.Target, Cause
 			)]);
 		}));
@@ -137,11 +135,17 @@ pub fn Fn<'a>(
 	// AMD and UMD are in the declaration's vocabulary and not in OXC's, so a
 	// caller asking for one is refused rather than silently given ESM.
 	Environment.module = match Config.ModuleFormat {
-		Configuration::ModuleFormat::ConfigurationModuleFormat::None => OxcModule::Preserve,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::None => {
+			OxcModule::Preserve
+		},
 
-		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => OxcModule::Esm,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::EsModule => {
+			OxcModule::Esm
+		},
 
-		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => OxcModule::CommonJS,
+		Configuration::ModuleFormat::ConfigurationModuleFormat::CommonJS => {
+			OxcModule::CommonJS
+		},
 
 		Configuration::ModuleFormat::ConfigurationModuleFormat::Amd
 		| Configuration::ModuleFormat::ConfigurationModuleFormat::Umd => {
@@ -154,15 +158,15 @@ pub fn Fn<'a>(
 	};
 
 	let Options = TransformOptions {
-		assumptions:Assumptions,
+		assumptions: Assumptions,
 
-		decorator:Decorator,
+		decorator: Decorator,
 
-		env:Environment,
+		env: Environment,
 
-		jsx:JSX,
+		jsx: JSX,
 
-		typescript:TypeScript,
+		typescript: TypeScript,
 		..TransformOptions::default()
 	};
 
@@ -176,7 +180,8 @@ pub fn Fn<'a>(
 
 		true => {
 			Err({
-				let Eliminated:Vec<String> = R!(Texted_List(Built.diagnostics));
+				let Eliminated: Vec<String> =
+					R!(Texted_List(Built.diagnostics));
 
 				Eliminated
 			})

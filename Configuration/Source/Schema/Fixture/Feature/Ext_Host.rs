@@ -1,8 +1,7 @@
 //! # Schema::Fixture::Feature::Ext_Host
 
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
-pub fn Fn(Model:&Model) -> Result<String, String> {
-
+pub fn Fn(Model: &Model) -> Result<String, String> {
 	Ok(Ext_Host_With_Prelude(Model)?.0)
 }
 

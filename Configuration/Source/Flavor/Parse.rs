@@ -1,12 +1,11 @@
 //! # Flavor::Parse: read a flavour from its declared spelling
 
 impl RestFlavor {
-
 	/// Read a flavour from its declared spelling.
 	///
 	/// An unknown spelling prints a refusal and exits the process with status
 	/// 1.
-	pub fn Parse(Value:&str) -> Self {
+	pub fn Parse(Value: &str) -> Self {
 		match Value {
 			"Static" | "Web" => RestFlavor::Static,
 

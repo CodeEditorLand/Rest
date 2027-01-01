@@ -13,9 +13,8 @@
 
 /// Every default message under one compiled tree, in sorted file and source
 /// order.
-pub fn Fn(Root:&Path) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+pub fn Fn(Root: &Path) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Ok(Entry) = Each else {
@@ -37,7 +36,6 @@ pub fn Fn(Root:&Path) -> Vec<String> {
 		}
 
 		let Kind = match Syntactic::TypeScript::SourceType::Fn::Fn(Entry.path())
-
 		{
 			Some(Kind) => Kind,
 

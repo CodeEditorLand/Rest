@@ -12,8 +12,7 @@
 //! - It never answers a `Path` or `Entry` family.
 
 /// The families whose content patterns appear in a module.
-pub fn Fn(Text:&str) -> Vec<Exclusion> {
-
+pub fn Fn(Text: &str) -> Vec<Exclusion> {
 	Family::Fn()
 		.into_iter()
 		.filter(|Each| {
@@ -28,4 +27,8 @@ pub fn Fn(Text:&str) -> Vec<Exclusion> {
 		.collect()
 }
 
-use super::{Exclusion::ExcludeExclusion as Exclusion, Family, Kind::ExcludeKindEnum as Kind};
+use super::{
+	Exclusion::ExcludeExclusion as Exclusion,
+	Family,
+	Kind::ExcludeKindEnum as Kind,
+};

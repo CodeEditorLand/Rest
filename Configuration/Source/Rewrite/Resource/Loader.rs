@@ -50,8 +50,7 @@ pub mod Owns;
 ///
 /// Returns the parse diagnostics, a message when the construction span is
 /// outside the source, or the `Patch` refusal formatted with `Debug`.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -65,7 +64,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	let Return =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -76,7 +75,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector::LoaderCollectorRow { Found:None, Text };
+	let mut Collector = Collector::LoaderCollectorRow { Found: None, Text };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collector);
 
@@ -89,7 +88,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		None => {
 			return Err(vec![format!(
 				"{}: the construction span is outside the source",
-
 				FilePath
 			)]);
 		},
@@ -99,11 +97,10 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 	// own text, and the statement's `;` is outside the node's span.
 	match Patch::Fn::Fn(
 		Text,
-
 		&[Patch::Edit::PatchEdit {
 			End,
 			Expected,
-			Replacement:Replacement(),
+			Replacement: Replacement(),
 			Start,
 		}],
 	) {

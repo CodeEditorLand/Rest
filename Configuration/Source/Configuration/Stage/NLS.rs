@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StageNLS`: the source language, the output directory, whether translations
-//!   are inlined, the key pattern and the languages to generate.
+//! - `StageNLS`: the source language, the output directory, whether
+//!   translations are inlined, the key pattern and the languages to generate.
 //! - `Struct::Fn() -> Self`: the default options - `SourceLang` and `Languages`
 //!   are `en`, `OutputDir` is `out/nls`, `KeyPattern` is `*.nls.*`, `Inline` is
 //!   `false`.
@@ -22,19 +22,18 @@ pub mod ImplDefault;
 /// The localization options.
 #[derive(Debug, Clone)]
 pub struct StageNLS {
-
 	/// The source language (default: `en`).
-	pub SourceLang:String,
+	pub SourceLang: String,
 
 	/// The directory generated bundles are written to.
-	pub OutputDir:String,
+	pub OutputDir: String,
 
 	/// Inline the translations into the output.
-	pub Inline:bool,
+	pub Inline: bool,
 
 	/// The file pattern a localization key carries.
-	pub KeyPattern:String,
+	pub KeyPattern: String,
 
 	/// The languages to generate.
-	pub Languages:Vec<String>,
+	pub Languages: Vec<String>,
 }

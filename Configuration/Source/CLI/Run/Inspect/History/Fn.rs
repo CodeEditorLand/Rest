@@ -33,17 +33,16 @@
 
 /// Run `History`: replay one file's revisions and report its timeline.
 pub fn Fn(
-	Path:&str,
+	Path: &str,
 
-	Out:Option<&str>,
+	Out: Option<&str>,
 
-	Cursor:Option<&str>,
+	Cursor: Option<&str>,
 
-	GitRoot:Option<&str>,
+	GitRoot: Option<&str>,
 
-	JSON:bool,
+	JSON: bool,
 ) -> anyhow::Result<()> {
-
 	// A repository-relative path names git entries and the receipt slug, both
 	// of which are `/`-separated; a Windows shell may hand the path over with
 	// `\` separators.
@@ -75,11 +74,8 @@ pub fn Fn(
 
 	let Receipts = crate::Fact::Scan::History::Replay::Run::Fn(
 		GitRootPath,
-
 		&Path,
-
 		&OutPath,
-
 		&CursorPath,
 	)
 	.map_err(|Each| anyhow::anyhow!("{Each}"))?;
@@ -98,7 +94,6 @@ pub fn Fn(
 	if JSON {
 		println!(
 			"{}",
-
 			serde_json::to_string_pretty(&serde_json::json!({
 				"Changes": &Changes,
 				"Receipts": &All,
@@ -113,21 +108,13 @@ pub fn Fn(
 	for Each in &Receipts {
 		println!(
 			"{} {} scanned={} services={} channels={} commands={} schemas={} digest={}",
-
 			Short::Fn(&Each.Rev, 8),
-
 			Each.Date,
-
 			Each.Scanned,
-
 			Each.Services,
-
 			Each.Channels,
-
 			Each.Commands,
-
 			Each.Schemas,
-
 			Short::Fn(&Each.Digest, 12),
 		);
 	}
@@ -139,15 +126,10 @@ pub fn Fn(
 	for Row in &Timeline {
 		println!(
 			"  {} first={} {} last={} {}",
-
 			Row.ID,
-
 			Short::Fn(&Row.First_Rev, 8),
-
 			Row.First_Date,
-
 			Short::Fn(&Row.Last_Rev, 8),
-
 			Row.Last_Date,
 		);
 	}
@@ -157,13 +139,9 @@ pub fn Fn(
 	for Each in &Changes {
 		println!(
 			"  {} {} added={} removed={}",
-
 			Short::Fn(&Each.Rev, 8),
-
 			Each.Date,
-
 			Each.Added.len(),
-
 			Each.Removed.len(),
 		);
 	}

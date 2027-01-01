@@ -24,7 +24,6 @@
 //!   rather than turning one panic into a cascading lock panic.
 
 impl RestCompiler {
-
 	/// Compile one source text into the given output path.
 	///
 	/// The parse, the transform and the code generation happen in one
@@ -38,11 +37,11 @@ impl RestCompiler {
 	pub fn Compile(
 		&self,
 
-		FilePath:&str,
+		FilePath: &str,
 
-		Input:String,
+		Input: String,
 
-		Output:&Path,
+		Output: &Path,
 	) -> anyhow::Result<String> {
 		self.Run(FilePath, Input, Output, None)
 	}
@@ -58,13 +57,13 @@ impl RestCompiler {
 	pub fn CompileRebased(
 		&self,
 
-		FilePath:&str,
+		FilePath: &str,
 
-		Input:String,
+		Input: String,
 
-		Output:&Path,
+		Output: &Path,
 
-		Rebase:&Rebase::Context::RebaseContextRow<'_>,
+		Rebase: &Rebase::Context::RebaseContextRow<'_>,
 	) -> anyhow::Result<String> {
 		self.Run(FilePath, Input, Output, Some(Rebase))
 	}
@@ -73,13 +72,13 @@ impl RestCompiler {
 	fn Run(
 		&self,
 
-		FilePath:&str,
+		FilePath: &str,
 
-		Input:String,
+		Input: String,
 
-		Output:&Path,
+		Output: &Path,
 
-		Rebase:Option<&Rebase::Context::RebaseContextRow<'_>>,
+		Rebase: Option<&Rebase::Context::RebaseContextRow<'_>>,
 	) -> anyhow::Result<String> {
 		let Begin = self.Clock.Uptime();
 
@@ -92,10 +91,14 @@ impl RestCompiler {
 					Configuration::Stage::Parse::StageParse::Fn(&self.Config);
 
 				let Options =
-					Configuration::Stage::Transform::StageTransform::Fn(&self.Config);
+					Configuration::Stage::Transform::StageTransform::Fn(
+						&self.Config,
+					);
 
 				let Generator =
-					Configuration::Stage::Generate::StageGenerateRowType::Fn(&self.Config);
+					Configuration::Stage::Generate::StageGenerateRowType::Fn(
+						&self.Config,
+					);
 
 				// Parse, transform and generate in one scope. The AST never
 				// outlives the allocator it borrows, so no lifetime has to be
@@ -105,7 +108,6 @@ impl RestCompiler {
 					Some(Rebase) => {
 						Parse::CompileRebased(
 							&Input, FilePath, &Parser, &Options, Output,
-
 							&Generator, Rebase,
 						)?
 					},
@@ -113,7 +115,6 @@ impl RestCompiler {
 					None => {
 						Parse::Compile(
 							&Input, FilePath, &Parser, &Options, Output,
-
 							&Generator,
 						)?
 					},
@@ -179,7 +180,6 @@ use std::path::Path;
 use Hosted::Time::Clock as _;
 
 use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
-
 use super::{
 	super::{
 		Output::{Emit, Write},

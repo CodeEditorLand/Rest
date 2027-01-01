@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelEffective`: one effective setting and its provenance - `Value`, `Origin` and
-//!   the upstream `Declared` value when the product overrode it.
+//! - `ModelEffective`: one effective setting and its provenance - `Value`,
+//!   `Origin` and the upstream `Declared` value when the product overrode it.
 //!
 //! ## Limits
 //!
@@ -12,15 +12,14 @@
 /// One effective setting and its provenance.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelEffective {
-
 	/// The value in force.
-	pub Value:String,
+	pub Value: String,
 
 	/// Where that value came from.
-	pub Origin:Origin::ModelOriginEnum,
+	pub Origin: Origin::ModelOriginEnum,
 
 	/// The upstream value, when the product overrode it.
-	pub Declared:Option<String>,
+	pub Declared: Option<String>,
 }
 
 use super::Origin;

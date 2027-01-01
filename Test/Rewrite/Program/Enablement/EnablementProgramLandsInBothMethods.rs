@@ -2,7 +2,6 @@
 /// second run is `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	let Out = match Rewrite::Shapes::Program::Fn(
 		concat!(
 			"export class AbstractStorageService extends Disposable {\n",

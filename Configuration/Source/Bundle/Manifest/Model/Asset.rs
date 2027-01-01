@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelAsset`: one runtime asset copied from the compiled tree into the bundle
+//! - `ModelAsset`: one runtime asset copied from the compiled tree into the
+//!   bundle
 //!   - its bundle-relative `Path`, compiled-tree-relative `Source`, `Kind`,
 //!   byte length and lowercase SHA-256 hex digest.
 //!
@@ -15,7 +16,6 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelAsset {
-
 	/// The bundle-relative destination path, with `/` separators.
 	pub Path: String,
 

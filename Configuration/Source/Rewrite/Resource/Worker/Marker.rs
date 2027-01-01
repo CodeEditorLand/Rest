@@ -1,7 +1,7 @@
 //! # Rewrite::Resource::Worker::Marker
 
 /// The marker the worker-URL rewrite leaves behind.
-pub const Const:&str = Store::Foundation::Vocabulary::Marker::Worker;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Worker;
 
 use Syntactic::{
 	Text::Patch,

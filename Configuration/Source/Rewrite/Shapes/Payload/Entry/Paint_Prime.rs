@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Paint_Prime
 
-pub(crate) const Const:&str = Payload!("WorkbenchPaintPrime");
+pub(crate) const Const: &str = Payload!("WorkbenchPaintPrime");
 
 use std::{
 	borrow::Cow,

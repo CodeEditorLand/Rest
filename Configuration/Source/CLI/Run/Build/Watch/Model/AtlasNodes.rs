@@ -16,7 +16,7 @@
 //!   its source; the node file itself is the `nodes` attribute.
 
 /// The Atlas nodes of the Watch state machine.
-pub const NODES:&str = r#"Rest.Watch|StateMachine|Land/Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Model/Machine.rs|nodes=Land/Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Model/AtlasNodes.rs,owner=Rest,version=0.1
+pub const NODES: &str = r#"Rest.Watch|StateMachine|Land/Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Model/Machine.rs|nodes=Land/Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Model/AtlasNodes.rs,owner=Rest,version=0.1
 Rest.Watch.Idle|State|Rest.Watch|
 Rest.Watch.Watching|State|Rest.Watch|
 Rest.Watch.Classified|State|Rest.Watch|

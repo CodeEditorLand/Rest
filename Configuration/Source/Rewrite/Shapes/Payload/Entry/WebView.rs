@@ -6,7 +6,7 @@
 // `RestPayloadDir` by `Entries()`. Keeping them out of the binary is what
 // makes `cargo build -p Rest` independent of `Wind/Target`.
 
-pub(crate) const Const:&str = Payload!("WebViewPolyfills");
+pub(crate) const Const: &str = Payload!("WebViewPolyfills");
 
 use std::{
 	borrow::Cow,

@@ -67,7 +67,6 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
 	Derivation::{Certificate, Key, MachineVersion},
@@ -77,142 +76,136 @@ use crate::{Configuration, Define, Test::Stage::Runtime};
 
 /// One compiled or carried runnable/helper module with final output digests.
 pub struct Module_Row {
+	pub Module: Option<String>,
 
-	pub Module:Option<String>,
+	pub Kind: &'static str,
 
-	pub Kind:&'static str,
+	pub Source: String,
 
-	pub Source:String,
+	pub Output: String,
 
-	pub Output:String,
+	pub Source_SHA256: String,
 
-	pub Source_SHA256:String,
+	pub Output_SHA256: String,
 
-	pub Output_SHA256:String,
+	pub Source_Bytes: u64,
 
-	pub Source_Bytes:u64,
+	pub Output_Bytes: u64,
 
-	pub Output_Bytes:u64,
+	pub Map: bool,
 
-	pub Map:bool,
+	pub Map_SHA256: Option<String>,
 
-	pub Map_SHA256:Option<String>,
+	pub Map_Bytes: Option<u64>,
 
-	pub Map_Bytes:Option<u64>,
-
-	pub Format:&'static str,
+	pub Format: &'static str,
 }
 
 /// One carried fixture with its content digest.
 pub struct Fixture_Row {
+	pub Path: String,
 
-	pub Path:String,
+	pub SHA256: String,
 
-	pub SHA256:String,
-
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// One staged harness asset with its content digest.
 pub struct Harness_Row {
+	pub Name: String,
 
-	pub Name:String,
+	pub SHA256: String,
 
-	pub SHA256:String,
-
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// The assembled artifact and the typed facts the certificate is built from.
 pub struct Assembled {
+	pub Modules: Vec<Module_Row>,
 
-	pub Modules:Vec<Module_Row>,
+	pub Fixtures: Vec<Fixture_Row>,
 
-	pub Fixtures:Vec<Fixture_Row>,
-
-	pub Harness:Vec<Harness_Row>,
+	pub Harness: Vec<Harness_Row>,
 
 	/// Extension-host test modules and generated helpers, target-relative.
-	pub Extension_Modules:Vec<super::Extension::Module_Row>,
+	pub Extension_Modules: Vec<super::Extension::Module_Row>,
 
 	/// Verbatim `vscode-api-tests` fixture files staged in the target.
-	pub Extension_Fixtures:Vec<super::Extension::File_Row>,
+	pub Extension_Fixtures: Vec<super::Extension::File_Row>,
 
 	/// Verbatim upstream test runner files staged in the target.
-	pub Extension_Runner:Vec<super::Extension::File_Row>,
+	pub Extension_Runner: Vec<super::Extension::File_Row>,
 
 	/// Whether every extension fixture and runner file is byte-identical to
 	/// its upstream source.
-	pub Extension_Fixtures_Verbatim:bool,
+	pub Extension_Fixtures_Verbatim: bool,
 
 	/// The upstream source root the module/fixture input rows are relative to.
-	pub Source_Root:String,
+	pub Source_Root: String,
 
-	pub Tests:usize,
+	pub Tests: usize,
 
-	pub Helpers:usize,
+	pub Helpers: usize,
 
-	pub Expected_Helpers:usize,
+	pub Expected_Helpers: usize,
 
-	pub Maps:usize,
+	pub Maps: usize,
 
-	pub Fixtures_Verbatim:bool,
+	pub Fixtures_Verbatim: bool,
 
-	pub Config_Digest:String,
+	pub Config_Digest: String,
 
-	pub Plan_Digest:String,
+	pub Plan_Digest: String,
 
-	pub Defines_Digest:String,
+	pub Defines_Digest: String,
 
-	pub Artifact_Digest:String,
+	pub Artifact_Digest: String,
 
-	pub Artifact_Text:String,
+	pub Artifact_Text: String,
 
-	pub Selector:String,
+	pub Selector: String,
 
-	pub Roots:Vec<String>,
+	pub Roots: Vec<String>,
 
-	pub Config_JSON:serde_json::Value,
+	pub Config_JSON: serde_json::Value,
 
-	pub Test_Config:Configuration::Request::Compiler::RequestCompilerRow,
+	pub Test_Config: Configuration::Request::Compiler::RequestCompilerRow,
 }
 
 /// What writing the artifact and certificate produced.
 pub struct Written {
-
 	/// SHA-256 of the certificate text.
-	pub Certificate_Digest:String,
+	pub Certificate_Digest: String,
 
 	/// Artifact path relative to `<Out>`.
-	pub Artifact_Path:String,
+	pub Artifact_Path: String,
 
 	/// Certificate path relative to `<Out>`.
-	pub Certificate_Path:String,
+	pub Certificate_Path: String,
 }
 
 /// Hash every final output and assemble the artifact bytes.
 pub fn Assemble(
-	Target:&str,
+	Target: &str,
 
-	Out:&str,
+	Out: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Selector:&str,
+	Selector: &str,
 
-	Roots:&[String],
+	Roots: &[String],
 
-	Plan:&super::Plan::Plan,
+	Plan: &super::Plan::Plan,
 
-	Compiled:&super::Compile::Report,
+	Compiled: &super::Compile::Report,
 
-	Config:&Configuration::Request::Compiler::RequestCompilerRow,
+	Config: &Configuration::Request::Compiler::RequestCompilerRow,
 
-	Defines:&[Define::Rule::DefineRuleRow],
+	Defines: &[Define::Rule::DefineRuleRow],
 
-	Extensions:&super::Extension::Report,
+	Extensions: &super::Extension::Report,
 ) -> anyhow::Result<Assembled> {
-
 	let Test_Config = super::Config::Fn(Config);
 
 	let Config_Digest = super::Config::Fingerprint(&Test_Config);
@@ -225,29 +218,31 @@ pub fn Assemble(
 	// streams; native targets hash them concurrently on the shared Hosted Rayon
 	// pool and fold the rows in Compiled order below (then sort by Output), so
 	// the rows and the first error in input order match the sequential pass.
-	let Module_Results:Vec<anyhow::Result<Module_Row>> =
+	let Module_Results: Vec<anyhow::Result<Module_Row>> =
 		Hosted::Execution::Rayon::Map(&Compiled.Entries, |Each| {
 			let Source_Path = Path::new(Source).join(&Each.Source);
 
 			let Output_Path = Path::new(Out).join(&Each.Output);
 
-			let (Source_SHA256, Source_Bytes) =
-				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read source {}: {Cause}",
+			let (Source_SHA256, Source_Bytes) = Hosted::Digest::Stream::Read(
+				&Source_Path,
+			)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read source {}: {Cause}",
+					Source_Path.display()
+				)
+			})?;
 
-						Source_Path.display()
-					)
-				})?;
-
-			let (Output_SHA256, Output_Bytes) =
-				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read output {}: {Cause}",
-
-						Output_Path.display()
-					)
-				})?;
+			let (Output_SHA256, Output_Bytes) = Hosted::Digest::Stream::Read(
+				&Output_Path,
+			)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
 			let Map_Path = format!("{}.map", Output_Path.display());
 
@@ -267,22 +262,22 @@ pub fn Assemble(
 				};
 
 			Ok(Module_Row {
-				Format:Each.Format,
-				Kind:Each.Kind,
+				Format: Each.Format,
+				Kind: Each.Kind,
 				Map,
 				Map_Bytes,
 				Map_SHA256,
-				Module:Each.Module.clone(),
-				Output:Each.Output.clone(),
+				Module: Each.Module.clone(),
+				Output: Each.Output.clone(),
 				Output_Bytes,
 				Output_SHA256,
-				Source:Each.Source.clone(),
+				Source: Each.Source.clone(),
 				Source_Bytes,
 				Source_SHA256,
 			})
 		});
 
-	let mut Modules:Vec<Module_Row> = Vec::with_capacity(Module_Results.len());
+	let mut Modules: Vec<Module_Row> = Vec::with_capacity(Module_Results.len());
 
 	for Each in Module_Results {
 		Modules.push(Each?);
@@ -292,7 +287,7 @@ pub fn Assemble(
 
 	// Every carried fixture source and output is hashed independently; fold the
 	// rows and the verbatim flag in Plan order below before the existing sort.
-	let Fixture_Results:Vec<anyhow::Result<Option<(Fixture_Row, bool)>>> =
+	let Fixture_Results: Vec<anyhow::Result<Option<(Fixture_Row, bool)>>> =
 		Hosted::Execution::Rayon::Map(&Plan.Entries, |Each| {
 			if !(Each.Carried || Each.Carry_Fixture) {
 				return Ok(None);
@@ -302,20 +297,20 @@ pub fn Assemble(
 
 			let Source_Path = Path::new(Source).join(&Each.Relative);
 
-			let (Output_SHA, Output_Bytes) =
-				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read fixture output {}: {Cause}",
+			let (Output_SHA, Output_Bytes) = Hosted::Digest::Stream::Read(
+				&Output_Path,
+			)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read fixture output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
 
-						Output_Path.display()
-					)
-				})?;
-
-			let (Source_SHA, _) =
-				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
+			let (Source_SHA, _) = Hosted::Digest::Stream::Read(&Source_Path)
+				.map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read fixture source {}: {Cause}",
-
 						Source_Path.display()
 					)
 				})?;
@@ -324,16 +319,15 @@ pub fn Assemble(
 
 			Ok(Some((
 				Fixture_Row {
-					Bytes:Output_Bytes,
-					Path:Each.Relative.clone(),
-					SHA256:Output_SHA,
+					Bytes: Output_Bytes,
+					Path: Each.Relative.clone(),
+					SHA256: Output_SHA,
 				},
-
 				Verbatim,
 			)))
 		});
 
-	let mut Fixtures:Vec<Fixture_Row> = Vec::new();
+	let mut Fixtures: Vec<Fixture_Row> = Vec::new();
 
 	let mut Fixtures_Verbatim = true;
 
@@ -349,31 +343,25 @@ pub fn Assemble(
 
 	Fixtures.sort_by(|A, B| A.Path.cmp(&B.Path));
 
-	let Harness_Results:Vec<anyhow::Result<Harness_Row>> =
+	let Harness_Results: Vec<anyhow::Result<Harness_Row>> =
 		Hosted::Execution::Rayon::Map(
 			crate::Test::Stage::Harness::Files,
-
 			|Name| {
 				let Path = Path::new(Out).join("vs/land-test").join(Name);
 
-				let (SHA256, Bytes) =
-					Hosted::Digest::Stream::Read(&Path).map_err(|Cause| {
+				let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Path)
+					.map_err(|Cause| {
 						anyhow::anyhow!(
 							"test artifact: cannot read harness {}: {Cause}",
-
 							Path.display()
 						)
 					})?;
 
-				Ok(Harness_Row {
-					Bytes,
-					Name:(*Name).to_string(),
-					SHA256,
-				})
+				Ok(Harness_Row { Bytes, Name: (*Name).to_string(), SHA256 })
 			},
 		);
 
-	let mut Harness:Vec<Harness_Row> = Vec::new();
+	let mut Harness: Vec<Harness_Row> = Vec::new();
 
 	for Each in Harness_Results {
 		Harness.push(Each?);
@@ -385,61 +373,61 @@ pub fn Assemble(
 
 	// Every extension module output and optional upstream source is hashed
 	// independently; fold the rows in Extensions.Modules order before the sort.
-	let Extension_Module_Results:Vec<anyhow::Result<super::Extension::Module_Row>> =
-		Hosted::Execution::Rayon::Map(&Extensions.Modules, |Each| {
-			let Output_Path = Path::new(Target).join(&Each.Output);
+	let Extension_Module_Results: Vec<
+		anyhow::Result<super::Extension::Module_Row>,
+	> = Hosted::Execution::Rayon::Map(&Extensions.Modules, |Each| {
+		let Output_Path = Path::new(Target).join(&Each.Output);
 
-			let (Output_SHA256, Output_Bytes) =
-				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+		let (Output_SHA256, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension output {}: {Cause}",
+					Output_Path.display()
+				)
+			})?;
+
+		let (Source_SHA256, Source_Bytes) = match Each.Source.is_empty() {
+			true => (String::new(), 0u64),
+
+			false => {
+				let Source_Path = Upstream.join(&Each.Source);
+
+				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
 					anyhow::anyhow!(
-						"test artifact: cannot read extension output {}: {Cause}",
-
-						Output_Path.display()
-					)
-				})?;
-
-			let (Source_SHA256, Source_Bytes) = match Each.Source.is_empty() {
-				true => (String::new(), 0u64),
-
-				false => {
-					let Source_Path = Upstream.join(&Each.Source);
-
-					Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-						anyhow::anyhow!(
-							"test artifact: cannot read extension source \
+						"test artifact: cannot read extension source \
 							 {}: {Cause}",
-							Source_Path.display()
-						)
-					})?
-				},
-			};
+						Source_Path.display()
+					)
+				})?
+			},
+		};
 
-			Ok(super::Extension::Module_Row {
-				Extension:Each.Extension.clone(),
+		Ok(super::Extension::Module_Row {
+			Extension: Each.Extension.clone(),
 
-				Format:Each.Format,
+			Format: Each.Format,
 
-				Kind:Each.Kind,
+			Kind: Each.Kind,
 
-				Module:Each.Module.clone(),
+			Module: Each.Module.clone(),
 
-				Output:Each.Output.clone(),
+			Output: Each.Output.clone(),
 
-				Output_Bytes,
+			Output_Bytes,
 
-				Output_SHA256,
+			Output_SHA256,
 
-				Source:Each.Source.clone(),
+			Source: Each.Source.clone(),
 
-				Source_Bytes,
+			Source_Bytes,
 
-				Source_SHA256,
+			Source_SHA256,
 
-				Suite:Each.Suite.clone(),
-			})
-		});
+			Suite: Each.Suite.clone(),
+		})
+	});
 
-	let mut Extension_Modules:Vec<super::Extension::Module_Row> = Vec::new();
+	let mut Extension_Modules: Vec<super::Extension::Module_Row> = Vec::new();
 
 	for Each in Extension_Module_Results {
 		Extension_Modules.push(Each?);
@@ -448,49 +436,50 @@ pub fn Assemble(
 	Extension_Modules.sort_by(|A, B| A.Output.cmp(&B.Output));
 
 	// Every extension fixture source and output is hashed independently; fold
-	// the rows and the verbatim flag in Extensions.Fixtures order before the sort.
-	let Extension_Fixture_Results:Vec<anyhow::Result<(super::Extension::File_Row, bool)>> =
-		Hosted::Execution::Rayon::Map(&Extensions.Fixtures, |Each| {
-			let Source_Path = Upstream.join(&Each.Path);
+	// the rows and the verbatim flag in Extensions.Fixtures order before the
+	// sort.
+	let Extension_Fixture_Results: Vec<
+		anyhow::Result<(super::Extension::File_Row, bool)>,
+	> = Hosted::Execution::Rayon::Map(&Extensions.Fixtures, |Each| {
+		let Source_Path = Upstream.join(&Each.Path);
 
-			let Output_Path = Path::new(Target).join(&Each.Path);
+		let Output_Path = Path::new(Target).join(&Each.Path);
 
-			let (Source_SHA, _) =
-				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read extension fixture source {}: \
+		let (Source_SHA, _) = Hosted::Digest::Stream::Read(&Source_Path)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension fixture source {}: \
 						 {Cause}",
-						Source_Path.display()
-					)
-				})?;
+					Source_Path.display()
+				)
+			})?;
 
-			let (Output_SHA, Output_Bytes) =
-				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read extension fixture output {}: \
+		let (Output_SHA, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension fixture output {}: \
 						 {Cause}",
-						Output_Path.display()
-					)
-				})?;
+					Output_Path.display()
+				)
+			})?;
 
-			let Verbatim = Source_SHA == Output_SHA;
+		let Verbatim = Source_SHA == Output_SHA;
 
-			Ok((
-				super::Extension::File_Row {
-					Bytes:Output_Bytes,
+		Ok((
+			super::Extension::File_Row {
+				Bytes: Output_Bytes,
 
-					Path:Each.Path.clone(),
+				Path: Each.Path.clone(),
 
-					SHA256:Output_SHA,
-				},
-
-				Verbatim,
-			))
-		});
+				SHA256: Output_SHA,
+			},
+			Verbatim,
+		))
+	});
 
 	let mut Extension_Fixtures_Verbatim = true;
 
-	let mut Extension_Fixtures:Vec<super::Extension::File_Row> = Vec::new();
+	let mut Extension_Fixtures: Vec<super::Extension::File_Row> = Vec::new();
 
 	for Each in Extension_Fixture_Results {
 		let (Row, Verbatim) = Each?;
@@ -506,46 +495,46 @@ pub fn Assemble(
 
 	// Every extension runner source and output is hashed independently; fold
 	// the rows in Extensions.Runner order and keep the shared verbatim flag.
-	let Extension_Runner_Results:Vec<anyhow::Result<(super::Extension::File_Row, bool)>> =
-		Hosted::Execution::Rayon::Map(&Extensions.Runner, |Each| {
-			let Source_Path = Upstream.join(&Each.Path);
+	let Extension_Runner_Results: Vec<
+		anyhow::Result<(super::Extension::File_Row, bool)>,
+	> = Hosted::Execution::Rayon::Map(&Extensions.Runner, |Each| {
+		let Source_Path = Upstream.join(&Each.Path);
 
-			let Output_Path = Path::new(Target).join(&Each.Path);
+		let Output_Path = Path::new(Target).join(&Each.Path);
 
-			let (Source_SHA, _) =
-				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read extension runner source {}: \
+		let (Source_SHA, _) = Hosted::Digest::Stream::Read(&Source_Path)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension runner source {}: \
 						 {Cause}",
-						Source_Path.display()
-					)
-				})?;
+					Source_Path.display()
+				)
+			})?;
 
-			let (Output_SHA, Output_Bytes) =
-				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
-					anyhow::anyhow!(
-						"test artifact: cannot read extension runner output {}: \
+		let (Output_SHA, Output_Bytes) =
+			Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read extension runner output {}: \
 						 {Cause}",
-						Output_Path.display()
-					)
-				})?;
+					Output_Path.display()
+				)
+			})?;
 
-			let Verbatim = Source_SHA == Output_SHA;
+		let Verbatim = Source_SHA == Output_SHA;
 
-			Ok((
-				super::Extension::File_Row {
-					Bytes:Output_Bytes,
+		Ok((
+			super::Extension::File_Row {
+				Bytes: Output_Bytes,
 
-					Path:Each.Path.clone(),
+				Path: Each.Path.clone(),
 
-					SHA256:Output_SHA,
-				},
+				SHA256: Output_SHA,
+			},
+			Verbatim,
+		))
+	});
 
-				Verbatim,
-			))
-		});
-
-	let mut Extension_Runner:Vec<super::Extension::File_Row> = Vec::new();
+	let mut Extension_Runner: Vec<super::Extension::File_Row> = Vec::new();
 
 	for Each in Extension_Runner_Results {
 		let (Row, Verbatim) = Each?;
@@ -568,7 +557,7 @@ pub fn Assemble(
 
 	let Maps = Modules.iter().filter(|Each| Each.Map).count();
 
-	let Modules_JSON:Vec<serde_json::Value> = Modules
+	let Modules_JSON: Vec<serde_json::Value> = Modules
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -587,7 +576,7 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Fixtures_JSON:Vec<serde_json::Value> = Fixtures
+	let Fixtures_JSON: Vec<serde_json::Value> = Fixtures
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -598,7 +587,7 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Harness_JSON:Vec<serde_json::Value> = Harness
+	let Harness_JSON: Vec<serde_json::Value> = Harness
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -609,7 +598,7 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Extension_Modules_JSON:Vec<serde_json::Value> = Extension_Modules
+	let Extension_Modules_JSON: Vec<serde_json::Value> = Extension_Modules
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -634,7 +623,7 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Extension_Fixtures_JSON:Vec<serde_json::Value> = Extension_Fixtures
+	let Extension_Fixtures_JSON: Vec<serde_json::Value> = Extension_Fixtures
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -645,7 +634,7 @@ pub fn Assemble(
 		})
 		.collect();
 
-	let Extension_Runner_JSON:Vec<serde_json::Value> = Extension_Runner
+	let Extension_Runner_JSON: Vec<serde_json::Value> = Extension_Runner
 		.iter()
 		.map(|Each| {
 			serde_json::json!({
@@ -738,9 +727,8 @@ pub fn Assemble(
 
 	Ok(Assembled {
 		Artifact_Digest,
-		Artifact_Text:format!(
+		Artifact_Text: format!(
 			"{}\n",
-
 			serde_json::to_string_pretty(&Artifact)
 				.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?
 		),
@@ -759,9 +747,9 @@ pub fn Assemble(
 		Maps,
 		Modules,
 		Plan_Digest,
-		Roots:Roots.to_vec(),
-		Selector:Selector.to_string(),
-		Source_Root:Source.to_string(),
+		Roots: Roots.to_vec(),
+		Selector: Selector.to_string(),
+		Source_Root: Source.to_string(),
 		Test_Config,
 		Tests,
 	})
@@ -769,19 +757,18 @@ pub fn Assemble(
 
 /// Write the artifact and the canonical certificate.
 pub fn Write(
-	Target:&str,
+	Target: &str,
 
-	Out:&str,
+	Out: &str,
 
-	Assembled:&Assembled,
+	Assembled: &Assembled,
 
-	Manifest_Text:&str,
+	Manifest_Text: &str,
 
-	Runtime:&Runtime::Report,
+	Runtime: &Runtime::Report,
 
-	Rewritten:usize,
+	Rewritten: usize,
 ) -> anyhow::Result<Written> {
-
 	let Artifact_At =
 		Path::new(Out).join(super::Program::Artifact_Relative_Out);
 
@@ -789,7 +776,6 @@ pub fn Write(
 		.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot write {}: {Cause}",
-
 				Artifact_At.display()
 			)
 		})?;
@@ -799,118 +785,118 @@ pub fn Write(
 
 	let Manifest_SHA = Hosted::Digest::Bytes::Fn(Manifest_Text.as_bytes());
 
-	let mut Outputs:Vec<DigestRow> = Vec::new();
+	let mut Outputs: Vec<DigestRow> = Vec::new();
 
 	for Each in &Assembled.Modules {
 		Outputs.push(DigestRow {
-			Bytes:Each.Output_Bytes,
-			Kind:String::from("File"),
-			Path:format!("out/{}", Each.Output),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.Output_SHA256.clone(),
+			Bytes: Each.Output_Bytes,
+			Kind: String::from("File"),
+			Path: format!("out/{}", Each.Output),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.Output_SHA256.clone(),
 		});
 
 		if Each.Map {
 			Outputs.push(DigestRow {
-				Bytes:Each.Map_Bytes.unwrap_or(0),
-				Kind:String::from("File"),
-				Path:format!("out/{}.map", Each.Output),
-				Policy:String::from("BuildOnly"),
-				SHA256:Each.Map_SHA256.clone().unwrap_or_default(),
+				Bytes: Each.Map_Bytes.unwrap_or(0),
+				Kind: String::from("File"),
+				Path: format!("out/{}.map", Each.Output),
+				Policy: String::from("BuildOnly"),
+				SHA256: Each.Map_SHA256.clone().unwrap_or_default(),
 			});
 		}
 	}
 
 	for Each in &Assembled.Fixtures {
 		Outputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("File"),
-			Path:format!("out/{}", Each.Path),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("File"),
+			Path: format!("out/{}", Each.Path),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Harness {
 		Outputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("File"),
-			Path:format!("out/vs/land-test/{}", Each.Name),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("File"),
+			Path: format!("out/vs/land-test/{}", Each.Name),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Extension_Modules {
 		Outputs.push(DigestRow {
-			Bytes:Each.Output_Bytes,
-			Kind:String::from("File"),
-			Path:Each.Output.clone(),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.Output_SHA256.clone(),
+			Bytes: Each.Output_Bytes,
+			Kind: String::from("File"),
+			Path: Each.Output.clone(),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.Output_SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Extension_Fixtures {
 		Outputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("File"),
-			Path:Each.Path.clone(),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("File"),
+			Path: Each.Path.clone(),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Extension_Runner {
 		Outputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("File"),
-			Path:Each.Path.clone(),
-			Policy:String::from("BuildOnly"),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("File"),
+			Path: Each.Path.clone(),
+			Policy: String::from("BuildOnly"),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	Outputs.push(DigestRow {
-		Bytes:Manifest_Text.len() as u64,
-		Kind:String::from("File"),
-		Path:format!("out/{}", super::Program::Manifest_Relative_Out),
-		Policy:String::from("BuildOnly"),
-		SHA256:Manifest_SHA.clone(),
+		Bytes: Manifest_Text.len() as u64,
+		Kind: String::from("File"),
+		Path: format!("out/{}", super::Program::Manifest_Relative_Out),
+		Policy: String::from("BuildOnly"),
+		SHA256: Manifest_SHA.clone(),
 	});
 
 	Outputs.push(DigestRow {
-		Bytes:Assembled.Artifact_Text.len() as u64,
-		Kind:String::from("File"),
-		Path:super::Program::Artifact_Relative_Target.to_string(),
-		Policy:String::from("BuildOnly"),
-		SHA256:Artifact_File_SHA.clone(),
+		Bytes: Assembled.Artifact_Text.len() as u64,
+		Kind: String::from("File"),
+		Path: super::Program::Artifact_Relative_Target.to_string(),
+		Policy: String::from("BuildOnly"),
+		SHA256: Artifact_File_SHA.clone(),
 	});
 
 	let Runtime_At =
 		Path::new(Target).join(super::Program::Runtime_Relative_Target);
 
 	if Runtime_At.is_file() {
-		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Runtime_At).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test artifact: cannot read {}: {Cause}",
-
-				Runtime_At.display()
-			)
-		})?;
+		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Runtime_At)
+			.map_err(|Cause| {
+				anyhow::anyhow!(
+					"test artifact: cannot read {}: {Cause}",
+					Runtime_At.display()
+				)
+			})?;
 
 		Outputs.push(DigestRow {
 			Bytes,
-			Kind:String::from("File"),
-			Path:super::Program::Runtime_Relative_Target.to_string(),
-			Policy:String::from("BuildOnly"),
+			Kind: String::from("File"),
+			Path: super::Program::Runtime_Relative_Target.to_string(),
+			Policy: String::from("BuildOnly"),
 			SHA256,
 		});
 	}
 
 	// Runtime fixture files are hashed independently; fold the digest rows in
 	// Runtime.Fixtures order so the certificate outputs stay deterministic.
-	let Runtime_Fixture_Results:Vec<anyhow::Result<DigestRow>> =
+	let Runtime_Fixture_Results: Vec<anyhow::Result<DigestRow>> =
 		Hosted::Execution::Rayon::Map(&Runtime.Fixtures, |Fixture| {
 			let At = Path::new(Target).join("src").join(Fixture);
 
@@ -918,16 +904,15 @@ pub fn Write(
 				Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read runtime fixture {}: {Cause}",
-
 						At.display()
 					)
 				})?;
 
 			Ok(DigestRow {
 				Bytes,
-				Kind:String::from("File"),
-				Path:format!("src/{Fixture}"),
-				Policy:String::from("BuildOnly"),
+				Kind: String::from("File"),
+				Path: format!("src/{Fixture}"),
+				Policy: String::from("BuildOnly"),
 				SHA256,
 			})
 		});
@@ -936,35 +921,35 @@ pub fn Write(
 		Outputs.push(Each?);
 	}
 
-	let mut Inputs:Vec<DigestRow> = Vec::new();
+	let mut Inputs: Vec<DigestRow> = Vec::new();
 
 	for Each in &Assembled.Modules {
 		Inputs.push(DigestRow {
-			Bytes:Each.Source_Bytes,
-			Kind:String::from("Glob"),
-			Path:Each.Source.clone(),
-			Policy:String::new(),
-			SHA256:Each.Source_SHA256.clone(),
+			Bytes: Each.Source_Bytes,
+			Kind: String::from("Glob"),
+			Path: Each.Source.clone(),
+			Policy: String::new(),
+			SHA256: Each.Source_SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Fixtures {
 		Inputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("Glob"),
-			Path:Each.Path.clone(),
-			Policy:String::new(),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("Glob"),
+			Path: Each.Path.clone(),
+			Policy: String::new(),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Harness {
 		Inputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("Glob"),
-			Path:format!("harness/{}", Each.Name),
-			Policy:String::new(),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("Glob"),
+			Path: format!("harness/{}", Each.Name),
+			Policy: String::new(),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
@@ -974,48 +959,48 @@ pub fn Write(
 		}
 
 		Inputs.push(DigestRow {
-			Bytes:Each.Source_Bytes,
-			Kind:String::from("Glob"),
-			Path:Each.Source.clone(),
-			Policy:String::new(),
-			SHA256:Each.Source_SHA256.clone(),
+			Bytes: Each.Source_Bytes,
+			Kind: String::from("Glob"),
+			Path: Each.Source.clone(),
+			Policy: String::new(),
+			SHA256: Each.Source_SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Extension_Fixtures {
 		Inputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("Glob"),
-			Path:Each.Path.clone(),
-			Policy:String::new(),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("Glob"),
+			Path: Each.Path.clone(),
+			Policy: String::new(),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	for Each in &Assembled.Extension_Runner {
 		Inputs.push(DigestRow {
-			Bytes:Each.Bytes,
-			Kind:String::from("Glob"),
-			Path:Each.Path.clone(),
-			Policy:String::new(),
-			SHA256:Each.SHA256.clone(),
+			Bytes: Each.Bytes,
+			Kind: String::from("Glob"),
+			Path: Each.Path.clone(),
+			Policy: String::new(),
+			SHA256: Each.SHA256.clone(),
 		});
 	}
 
 	Inputs.push(DigestRow {
-		Bytes:0,
-		Kind:String::from("Section"),
-		Path:String::from("config/compiler"),
-		Policy:String::new(),
-		SHA256:Assembled.Config_Digest.clone(),
+		Bytes: 0,
+		Kind: String::from("Section"),
+		Path: String::from("config/compiler"),
+		Policy: String::new(),
+		SHA256: Assembled.Config_Digest.clone(),
 	});
 
 	Inputs.push(DigestRow {
-		Bytes:0,
-		Kind:String::from("Section"),
-		Path:String::from("config/defines"),
-		Policy:String::new(),
-		SHA256:Assembled.Defines_Digest.clone(),
+		Bytes: 0,
+		Kind: String::from("Section"),
+		Path: String::from("config/defines"),
+		Policy: String::new(),
+		SHA256: Assembled.Defines_Digest.clone(),
 	});
 
 	let Outputs_Digest = {
@@ -1046,35 +1031,32 @@ pub fn Write(
 
 	let Stages = vec![
 		Hosted::Certificate::Stage {
-			Digest:Assembled.Plan_Digest.clone(),
+			Digest: Assembled.Plan_Digest.clone(),
 
-			Key:Assembled.Plan_Digest.clone(),
+			Key: Assembled.Plan_Digest.clone(),
 
-			Name:String::from("plan"),
+			Name: String::from("plan"),
 		},
-
 		Hosted::Certificate::Stage {
-			Digest:Outputs_Digest.clone(),
+			Digest: Outputs_Digest.clone(),
 
-			Key:Assembled.Config_Digest.clone(),
+			Key: Assembled.Config_Digest.clone(),
 
-			Name:String::from("compile"),
+			Name: String::from("compile"),
 		},
-
 		Hosted::Certificate::Stage {
-			Digest:Outputs_Digest.clone(),
+			Digest: Outputs_Digest.clone(),
 
-			Key:Assembled.Defines_Digest.clone(),
+			Key: Assembled.Defines_Digest.clone(),
 
-			Name:String::from("rewrite"),
+			Name: String::from("rewrite"),
 		},
-
 		Hosted::Certificate::Stage {
-			Digest:Artifact_File_SHA.clone(),
+			Digest: Artifact_File_SHA.clone(),
 
-			Key:Assembled.Artifact_Digest.clone(),
+			Key: Assembled.Artifact_Digest.clone(),
 
-			Name:String::from("artifact"),
+			Name: String::from("artifact"),
 		},
 	];
 
@@ -1095,7 +1077,6 @@ pub fn Write(
 
 	let Outputs_Hashed = Assembled.Modules.iter().all(|Each| {
 		Hosted::Digest::Is_Canonical::Fn(&Each.Source_SHA256)
-
 			&& Hosted::Digest::Is_Canonical::Fn(&Each.Output_SHA256)
 	});
 
@@ -1120,7 +1101,6 @@ pub fn Write(
 				.extension()
 				.and_then(|Each| Each.to_str())
 				.unwrap_or(""),
-
 			"js" | "mjs" | "cjs"
 		)
 	});
@@ -1132,7 +1112,7 @@ pub fn Write(
 		.iter()
 		.any(|Each| Each.Path == super::Program::Runtime_Relative_Target);
 
-	let Allowed_Extension_Outputs:BBTreeSet<String> = Assembled
+	let Allowed_Extension_Outputs: BBTreeSet<String> = Assembled
 		.Extension_Modules
 		.iter()
 		.map(|Each| Each.Output.clone())
@@ -1144,16 +1124,13 @@ pub fn Write(
 
 	let Test_Only_Outputs = Outputs.iter().all(|Each| {
 		Each.Path.starts_with("out/vs/land-test/")
-
 			|| Each.Path.starts_with("src/")
-
 			|| Each.Path == super::Program::Runtime_Relative_Target
 			|| (Each.Path.starts_with("out/vs/")
 				&& Each
 					.Path
 					.split('/')
 					.any(|Segment| Segment == "test" || Segment == "tests"))
-
 			|| Allowed_Extension_Outputs.contains(&Each.Path)
 	});
 
@@ -1164,121 +1141,111 @@ pub fn Write(
 					.extension()
 					.and_then(|Each| Each.to_str())
 					.unwrap_or(""),
-
 				"js" | "mjs" | "cjs"
 			) && matches!(Each.Format, "commonjs" | "generated")
 		});
 
 	let Invariants = vec![
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every module has canonical source/output SHA-256 digests",
 			),
 
-			ID:String::from("OutputsHashed"),
+			ID: String::from("OutputsHashed"),
 
-			Ok:Outputs_Hashed,
+			Ok: Outputs_Hashed,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"modules by output, fixtures by path, harness by name are \
 				 sorted",
 			),
 
-			ID:String::from("SortedDeterministic"),
+			ID: String::from("SortedDeterministic"),
 
-			Ok:Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
+			Ok: Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every compiled TypeScript module emitted its source map",
 			),
 
-			ID:String::from("SourceMapsEmitted"),
+			ID: String::from("SourceMapsEmitted"),
 
-			Ok:Maps_Emitted,
+			Ok: Maps_Emitted,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every runnable/helper output is JavaScript (.js/.mjs/.cjs); \
 				 type stripping happened at build time",
 			),
 
-			ID:String::from("ModuleOutputsAreJavaScript"),
+			ID: String::from("ModuleOutputsAreJavaScript"),
 
-			Ok:Module_Outputs_Are_JavaScript,
+			Ok: Module_Outputs_Are_JavaScript,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every carried fixture is byte-identical to its upstream \
 				 source",
 			),
 
-			ID:String::from("FixturesVerbatim"),
+			ID: String::from("FixturesVerbatim"),
 
-			Ok:Assembled.Fixtures_Verbatim,
+			Ok: Assembled.Fixtures_Verbatim,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every module is either a test or a compiled helper",
 			),
 
-			ID:String::from("HelpersCompiled"),
+			ID: String::from("HelpersCompiled"),
 
-			Ok:Helpers_Compiled,
+			Ok: Helpers_Compiled,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"test-runtime.json is staged and recorded as an output",
 			),
 
-			ID:String::from("RuntimeStaged"),
+			ID: String::from("RuntimeStaged"),
 
-			Ok:Runtime_Staged,
+			Ok: Runtime_Staged,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every output is under a test directory, vs/land-test, src/, \
 				 test-runtime.json or a declared extension test output/fixture/\
 				 runner path; no product module is written",
 			),
 
-			ID:String::from("TestOnlyOutputs"),
+			ID: String::from("TestOnlyOutputs"),
 
-			Ok:Test_Only_Outputs,
+			Ok: Test_Only_Outputs,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every extension-host test module is CommonJS JavaScript or a \
 				 generated helper",
 			),
 
-			ID:String::from("ExtensionModulesAreCommonJS"),
+			ID: String::from("ExtensionModulesAreCommonJS"),
 
-			Ok:Extension_Modules_Are_CommonJS,
+			Ok: Extension_Modules_Are_CommonJS,
 		},
-
 		Invariant {
-			Detail:String::from(
+			Detail: String::from(
 				"every extension fixture and runner file is byte-identical to \
 				 its upstream source",
 			),
 
-			ID:String::from("ExtensionFixturesVerbatim"),
+			ID: String::from("ExtensionFixturesVerbatim"),
 
-			Ok:Assembled.Extension_Fixtures_Verbatim,
+			Ok: Assembled.Extension_Fixtures_Verbatim,
 		},
 	];
 
-	let Failed:Vec<&str> = Invariants
+	let Failed: Vec<&str> = Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
 		.map(|Each| Each.ID.as_str())
@@ -1287,57 +1254,35 @@ pub fn Write(
 	if !Failed.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build: invariant(s) failed: {}",
-
 			Failed.join(", ")
 		));
 	}
 
-	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
+	let mut Metadata: BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	for (Meta_Key, Value) in [
 		("program", serde_json::json!(super::Program::ID)),
-
 		("version", serde_json::json!(super::Program::Version)),
-
 		("selector", serde_json::json!(Assembled.Selector)),
-
 		("configDigest", serde_json::json!(Assembled.Config_Digest)),
-
 		("planDigest", serde_json::json!(Assembled.Plan_Digest)),
-
 		("definesDigest", serde_json::json!(Assembled.Defines_Digest)),
-
 		("artifact", serde_json::json!(super::Program::Artifact_Relative_Out)),
-
 		("artifactDigest", serde_json::json!(Assembled.Artifact_Digest)),
-
 		("artifactSHA256", serde_json::json!(Artifact_File_SHA)),
-
 		("manifestSHA256", serde_json::json!(Manifest_SHA)),
-
 		("tests", serde_json::json!(Assembled.Tests)),
-
 		("helpers", serde_json::json!(Assembled.Helpers)),
-
 		("fixtures", serde_json::json!(Assembled.Fixtures.len())),
-
 		("harness", serde_json::json!(Assembled.Harness.len())),
-
 		("maps", serde_json::json!(Assembled.Maps)),
-
 		("rewritten", serde_json::json!(Rewritten)),
-
 		("runtimeDigest", serde_json::json!(Runtime.Digest)),
-
 		("runtimeReused", serde_json::json!(Runtime.Reused)),
-
 		("runtimePackages", serde_json::json!(Runtime.Modules.len())),
-
 		("runtimeUnavailable", serde_json::json!(Runtime.Unavailable.len())),
-
 		(
 			"extensionTests",
-
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1346,10 +1291,8 @@ pub fn Write(
 					.count()
 			),
 		),
-
 		(
 			"extensionHelpers",
-
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1358,10 +1301,8 @@ pub fn Write(
 					.count()
 			),
 		),
-
 		(
 			"extensionGenerated",
-
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1370,16 +1311,12 @@ pub fn Write(
 					.count()
 			),
 		),
-
 		(
 			"extensionFixtures",
-
 			serde_json::json!(Assembled.Extension_Fixtures.len()),
 		),
-
 		(
 			"extensionRunner",
-
 			serde_json::json!(Assembled.Extension_Runner.len()),
 		),
 	] {
@@ -1388,21 +1325,15 @@ pub fn Write(
 
 	let Input = Key::Of(&[
 		MachineVersion.as_bytes(),
-
 		super::Program::Domain.as_bytes(),
-
 		super::Program::Version.as_bytes(),
-
 		Assembled.Plan_Digest.as_bytes(),
 	]);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Program::Generator,
-
 		super::Program::Version,
-
 		super::Program::Domain,
-
 		super::Program::Regen,
 	)
 	.With_Policy("BuildOnly");
@@ -1427,9 +1358,7 @@ pub fn Write(
 	if !Problems.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build certificate: {} problem(s): {}",
-
 			Problems.len(),
-
 			Problems
 				.iter()
 				.map(|Each| format!("{} {}", Each.Code, Each.Path))
@@ -1440,24 +1369,17 @@ pub fn Write(
 
 	let Problems = Verify_Freshness(
 		&Certificate,
-
 		Target,
-
 		&Assembled.Source_Root,
-
 		&crate::Test::Stage::Harness::Source(),
-
 		&Assembled.Config_Digest,
-
 		&Assembled.Defines_Digest,
 	);
 
 	if !Problems.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build certificate: {} freshness problem(s): {}",
-
 			Problems.len(),
-
 			Problems
 				.iter()
 				.map(|Each| format!("{} {}", Each.Code, Each.Path))
@@ -1479,18 +1401,17 @@ pub fn Write(
 		|Cause| {
 			anyhow::anyhow!(
 				"test build certificate: cannot write {}: {Cause}",
-
 				Certificate_At.display()
 			)
 		},
 	)?;
 
 	Ok(Written {
-		Artifact_Path:super::Program::Artifact_Relative_Out.to_string(),
+		Artifact_Path: super::Program::Artifact_Relative_Out.to_string(),
 
 		Certificate_Digest,
 
-		Certificate_Path:super::Program::Certificate_Relative_Out.to_string(),
+		Certificate_Path: super::Program::Certificate_Relative_Out.to_string(),
 	})
 }
 
@@ -1503,17 +1424,16 @@ pub fn Write(
 /// digests relative to the harness source directory, and the two `config/*`
 /// `Section` rows are synthesized digests with no file on disk.
 fn Resolve_Input(
-	Row:&DigestRow,
+	Row: &DigestRow,
 
-	Source:&str,
+	Source: &str,
 
-	Harness_Root:&Path,
+	Harness_Root: &Path,
 
-	Config_Digest:&str,
+	Config_Digest: &str,
 
-	Defines_Digest:&str,
+	Defines_Digest: &str,
 ) -> Option<Result<(String, u64), String>> {
-
 	if !Row.Policy.is_empty() {
 		return None;
 	}
@@ -1538,9 +1458,7 @@ fn Resolve_Input(
 
 				None => {
 					match Row.Path.starts_with("extensions/")
-
 						|| Row.Path.starts_with("test/")
-
 					{
 						true => Upstream.join(&Row.Path),
 
@@ -1555,9 +1473,7 @@ fn Resolve_Input(
 				Err(Cause) => {
 					Some(Err(format!(
 						"input `{}`: cannot read {}: {Cause}",
-
 						Row.Path,
-
 						At.display()
 					)))
 				},
@@ -1575,34 +1491,27 @@ fn Resolve_Input(
 /// sections are compared with the recorded config/defines digests, and every
 /// output row is verified canonically below `<Target>`.
 pub fn Verify_Freshness(
-	Certificate:&Certificate,
+	Certificate: &Certificate,
 
-	Target:&str,
+	Target: &str,
 
-	Source:&str,
+	Source: &str,
 
-	Harness_Root:&Path,
+	Harness_Root: &Path,
 
-	Config_Digest:&str,
+	Config_Digest: &str,
 
-	Defines_Digest:&str,
+	Defines_Digest: &str,
 ) -> Vec<Hosted::Certificate::Problem> {
-
 	Hosted::Certificate::Fresh_With(
 		Certificate,
-
 		Path::new(Target),
-
 		|Row, _Root| {
 			Resolve_Input(
 				Row,
-
 				Source,
-
 				Harness_Root,
-
 				Config_Digest,
-
 				Defines_Digest,
 			)
 		},
@@ -1610,22 +1519,16 @@ pub fn Verify_Freshness(
 }
 
 /// Content digest of the active fold rules applied to test modules.
-fn Defines_Digest(Defines:&[Define::Rule::DefineRuleRow]) -> String {
-
+fn Defines_Digest(Defines: &[Define::Rule::DefineRuleRow]) -> String {
 	let mut Material = String::from("land-test-defines/1\n");
 
 	for Each in Defines {
 		for Field in [
 			&Each.Source,
-
 			&Each.Export,
-
 			&Each.Member,
-
 			&Each.Object,
-
 			&Each.Global,
-
 			&Each.Literal,
 		] {
 			Material.push_str(Field);

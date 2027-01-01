@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<GitRoot>, <Path>, <Out>, <Cursor>) -> Result<Vec<Receipt::ContractReceipt>,
-//!   String>`: replays every revision of `<Path>` (resuming after the cursor's
-//!   last `Rev`), memoises by blob SHA-256 so an unchanged blob is not
-//!   re-collected, appends one JSON line per revision to `<Out>` and writes
-//!   `<Cursor>` after each revision.
+//! - `Fn(<GitRoot>, <Path>, <Out>, <Cursor>) ->
+//!   Result<Vec<Receipt::ContractReceipt>, String>`: replays every revision of
+//!   `<Path>` (resuming after the cursor's last `Rev`), memoises by blob
+//!   SHA-256 so an unchanged blob is not re-collected, appends one JSON line
+//!   per revision to `<Out>` and writes `<Cursor>` after each revision.
 //! - `Out` is the external JSONL receipt report of the `Rest History` CLI verb
-//!   (default `Target/History/<slug>.jsonl`): one typed `Receipt::ContractReceipt` line
-//!   per revision, read back and validated by
+//!   (default `Target/History/<slug>.jsonl`): one typed
+//!   `Receipt::ContractReceipt` line per revision, read back and validated by
 //!   `CLI::Run::Inspect::History::Read::Fn`; `Cursor` is the external resume
-//!   document (default `<Out>.cursor`) owned by `Contract::Cursor::ContractCursor`.
+//!   document (default `<Out>.cursor`) owned by
+//!   `Contract::Cursor::ContractCursor`.
 //! - `MUST` read a missing cursor as "start from the first revision" and refuse
 //!   an unreadable, malformed, empty-field or foreign-field cursor, or one
 //!   whose `Rev` is not in `<Path>`'s history, with `Err` (mechanism:
@@ -43,25 +44,22 @@
 /// memoised by blob SHA-256; appends one JSON receipt per revision to `Out`
 /// and writes the cursor after each revision.
 pub fn Fn(
-	GitRoot:&Path,
+	GitRoot: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Out:&Path,
+	Out: &Path,
 
-	Cursor:&Path,
+	Cursor: &Path,
 ) -> Result<Vec<super::super::Contract::Receipt::ContractReceipt>, String> {
-
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
-	let Resumed:Option<super::super::Contract::Cursor::ContractCursor> =
+	let Resumed: Option<super::super::Contract::Cursor::ContractCursor> =
 		match std::fs::File::open(Cursor) {
 			Ok(File) => {
 				let Record = serde_json::from_reader::<
 					_,
-
 					super::super::Contract::Cursor::ContractCursor,
-
 				>(std::io::BufReader::new(File))
 				.map_err(|Each| {
 					format!("cursor parse {}: {Each}", Cursor.display())
@@ -79,7 +77,6 @@ pub fn Fn(
 			Err(Each) => {
 				return Err(format!(
 					"cursor read {}: {Each}",
-
 					Cursor.display()
 				));
 			},
@@ -89,16 +86,18 @@ pub fn Fn(
 		if !Revisions.iter().any(|Each| Each.Rev == Record.Rev) {
 			return Err(format!(
 				"cursor revision {} is not in the history of {Path}",
-
 				Record.Rev
 			));
 		}
 	}
 
-	let mut Memo:BBTreeMap<String, super::super::Contract::Receipt::ContractReceipt> =
-		BBTreeMap::new();
+	let mut Memo: BBTreeMap<
+		String,
+		super::super::Contract::Receipt::ContractReceipt,
+	> = BBTreeMap::new();
 
-	let mut Receipts:Vec<super::super::Contract::Receipt::ContractReceipt> = Vec::new();
+	let mut Receipts: Vec<super::super::Contract::Receipt::ContractReceipt> =
+		Vec::new();
 
 	let mut Started = Resumed.is_none();
 
@@ -167,9 +166,9 @@ pub fn Fn(
 		let Record = super::super::Contract::Cursor::ContractCursor {
 			Blob,
 
-			Date:Each.Date.clone(),
+			Date: Each.Date.clone(),
 
-			Rev:Each.Rev.clone(),
+			Rev: Each.Rev.clone(),
 		};
 
 		let Record_Text =

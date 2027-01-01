@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Boot::Boot_Main
 
-pub(crate) const Const:&str = Program!("Boot/Main");
+pub(crate) const Const: &str = Program!("Boot/Main");
 
 use Syntactic::{
 	Text::Patch,

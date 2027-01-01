@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigureSelection`: one selected configuration property (`Subject`, `Property`) and
-//!   the module path that registers it (`Module`); `Property` and `Module` are
-//!   owned text so a store resolver can build them.
+//! - `ConfigureSelection`: one selected configuration property (`Subject`,
+//!   `Property`) and the module path that registers it (`Module`); `Property`
+//!   and `Module` are owned text so a store resolver can build them.
 //!
 //! ## Limits
 //!
@@ -14,15 +14,14 @@
 /// One selected configuration property and the module that registers it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConfigureSelection {
-
 	/// The registration shape the property lives in.
-	pub Subject:Subject::ConfigureSubject,
+	pub Subject: Subject::ConfigureSubject,
 
 	/// The property name the registration declares.
-	pub Property:String,
+	pub Property: String,
 
 	/// Where the registration lives today, as a path inside the module root.
-	pub Module:String,
+	pub Module: String,
 }
 
 use super::Subject;

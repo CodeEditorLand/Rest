@@ -6,10 +6,10 @@
 //!   Symbols::ScanSymbols`: returns the file's enum pairs and const pairs; the
 //!   shared typed redb cache session is `None` when the cache is off.
 //! - `Read_Indexed(<Relative>, <SHA>, <Config>, <Session>) ->
-//!   Option<Symbols::ScanSymbols>`: the no-text fast path for a file whose matching
-//!   index entry says it needs the pre-pass: returns the cached pairs (`Cached`
-//!   true) when the symbol record for the content hash is valid, else `None` so
-//!   the caller reads the text once and calls `Fn`.
+//!   Option<Symbols::ScanSymbols>`: the no-text fast path for a file whose
+//!   matching index entry says it needs the pre-pass: returns the cached pairs
+//!   (`Cached` true) when the symbol record for the content hash is valid, else
+//!   `None` so the caller reads the text once and calls `Fn`.
 //! - `MUST` treat a file whose text has neither `enum ` nor (`const ` with a
 //!   quote) as empty without parsing or touching the cache.
 //! - `MUST` parse at most once with a fresh allocator; a parse with diagnostics
@@ -25,19 +25,18 @@
 /// Extract one file's enum and const pairs, reusing or storing the cache
 /// record when enabled.
 pub fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Text:Option<&str>,
+	Text: Option<&str>,
 
-	SHA:Option<&str>,
+	SHA: Option<&str>,
 
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Session:Option<&Cache::Store::Session>,
+	Session: Option<&Cache::Store::Session>,
 ) -> super::ScanSymbols {
-
 	let mut Out = super::ScanSymbols::default();
 
 	let Some(Text) = Text else {
@@ -63,19 +62,14 @@ pub fn Fn(
 
 	if let (Some(Session), Some(Key), Some(SHA)) =
 		(Session, Key.as_deref(), SHA)
-
 	{
 		if let Some((Enums, Consts)) =
 			Cache::Store::Read::Fn(Session, Relative, Key).and_then(|Record| {
 				Cache::Record::Into_Symbols(
 					Record,
-
 					Key,
-
 					&Config.Version,
-
 					Relative,
-
 					SHA,
 				)
 			}) {
@@ -93,9 +87,7 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		&Path.to_string_lossy(),
 	);
 
@@ -113,19 +105,13 @@ pub fn Fn(
 
 	if let (Some(Session), Some(Key), Some(SHA)) =
 		(Session, Key.as_deref(), SHA)
-
 	{
 		let Record = Cache::Record::Symbols(
 			Key,
-
 			&Config.Version,
-
 			Relative,
-
 			SHA,
-
 			Out.Enums.clone(),
-
 			Out.Consts.clone(),
 		);
 
@@ -143,30 +129,25 @@ pub fn Fn(
 /// reading the file text; `None` when the symbol record must be recomputed
 /// from the file text.
 pub fn Read_Indexed(
-	Relative:&str,
+	Relative: &str,
 
-	SHA:&str,
+	SHA: &str,
 
-	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
+	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Session:Option<&Cache::Store::Session>,
+	Session: Option<&Cache::Store::Session>,
 ) -> Option<super::ScanSymbols> {
-
 	let Session = Session?;
 
 	let Key = Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA);
 
-	let (Enums, Consts) =
-		Cache::Store::Read::Fn(Session, Relative, &Key).and_then(|Record| {
+	let (Enums, Consts) = Cache::Store::Read::Fn(Session, Relative, &Key)
+		.and_then(|Record| {
 			Cache::Record::Into_Symbols(
 				Record,
-
 				&Key,
-
 				&Config.Version,
-
 				Relative,
-
 				SHA,
 			)
 		})?;

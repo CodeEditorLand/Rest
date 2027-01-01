@@ -1,57 +1,37 @@
 //! # Rewrite::Shapes::Program::Contract::Sets
 
 /// The module suffixes a program set owns: suffix, name, marker, steps.
-pub(crate) const Const:[(&str, &str, &str, fn() -> &'static [Step]); 6] = [
+pub(crate) const Const: [(&str, &str, &str, fn() -> &'static [Step]); 6] = [
 	(
 		"workbench/electron-browser/desktop.main.js",
-
 		"checkpoint",
-
 		Checkpoint_Marker,
-
 		Checkpoint,
 	),
-
 	(
 		"platform/storage/common/storage.js",
-
 		"storage",
-
 		Enablement_Marker,
-
 		Enablement,
 	),
-
 	(
 		"platform/configuration/common/configurationService.js",
-
 		"configuration",
-
 		Configuration_Marker,
-
 		Configuration,
 	),
-
 	(
 		"workbench/services/configuration/browser/configurationService.js",
-
 		"configuration",
-
 		Configuration_Marker,
-
 		Configuration,
 	),
-
 	(
 		"workbench/browser/parts/titlebar/titlebarPart.js",
-
 		"drag",
-
 		Drag_Marker,
-
 		Drag,
 	),
-
 	("sessions/browser/parts/titlebarPart.js", "drag", Drag_Marker, Drag),
 ];
 

@@ -3,9 +3,8 @@
 /// Builds the minimal ambient prelude for either fixture's Gate:
 /// `declare namespace <Name>` aliases for every qualified type reference and
 /// `type <Name> = unknown;` for every undeclared bare type reference.
-pub(crate) fn Fn(Program:&Program<'_>) -> String {
-
-	let mut Declared:BBTreeSet<String> = BBTreeSet::new();
+pub(crate) fn Fn(Program: &Program<'_>) -> String {
+	let mut Declared: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Program.body {
 		match Each {
@@ -25,7 +24,7 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut References);
 
-	let mut Lines:Vec<String> = Vec::new();
+	let mut Lines: Vec<String> = Vec::new();
 
 	for (Namespace, Members) in &References.Qualified {
 		let Members = Members
@@ -39,9 +38,7 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 
 	for Name in &References.Bare {
 		if !Declared.contains(Name.as_str())
-
 			&& !References.Qualified.contains_key(Name.as_str())
-
 		{
 			Lines.push(Ambient_Alias(Name));
 		}
@@ -53,7 +50,6 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,

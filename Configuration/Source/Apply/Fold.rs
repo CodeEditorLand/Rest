@@ -10,7 +10,6 @@ pub fn Fn(
 
 	Defines: &[crate::Define::Rule::DefineRuleRow],
 ) -> Report {
-
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {

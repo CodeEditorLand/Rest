@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ParserVerbEnum`: the closed set of Rest verbs, one variant per command spelling
-//!   (`Walk`, `Compile`, `Bundle`, `WorkbenchBundle`, `Watch`, `Land`, `Reach`,
-//!   `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`, `Provider`,
-//!   `Completions`).
+//! - `ParserVerbEnum`: the closed set of Rest verbs, one variant per command
+//!   spelling (`Walk`, `Compile`, `Bundle`, `WorkbenchBundle`, `Watch`, `Land`,
+//!   `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`, `Artifact`,
+//!   `Provider`, `Completions`).
 //! - `MUST` every verb, flag, alias, default and closed value set agree with
 //!   `CLI::Parser::Registry`; the registry tests compare the clap command tree
 //!   against the typed rows.
@@ -40,17 +40,16 @@ pub mod DefaultRoot;
 /// The Rest verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum ParserVerbEnum {
-
 	/// Walk the tree and compile every matching TypeScript source
 	#[command(name = "Walk")]
 	Walk {
 		/// The directory the walk starts from
 		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Verb::DefaultRoot::Const, alias = "root")]
-		Root:String,
+		Root: String,
 
 		/// The suffix an entry must carry
 		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Verb::DefaultPattern::Const, alias = "pattern")]
-		Pattern:String,
+		Pattern: String,
 
 		/// Path fragments the walk skips (comma-separated)
 		#[arg(
@@ -60,15 +59,15 @@ pub enum ParserVerbEnum {
 			default_value = crate::CLI::Parser::Verb::DefaultExclude::Const,
 			alias = "exclude"
 		)]
-		Exclude:Vec<String>,
+		Exclude: Vec<String>,
 
 		/// Build the entries in parallel
 		#[arg(long = "Parallel", short = 'P', alias = "parallel")]
-		Parallel:bool,
+		Parallel: bool,
 
 		/// Output directory for compiled JavaScript files
 		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Verb::DefaultOutput::Const, alias = "output")]
-		Output:String,
+		Output: String,
 	},
 
 	/// Compile one selected root
@@ -76,51 +75,51 @@ pub enum ParserVerbEnum {
 	Compile {
 		/// Input directory containing TypeScript files
 		#[arg(long = "Input", short = 'i', alias = "input")]
-		Input:String,
+		Input: String,
 
 		/// Output directory for compiled JavaScript files
 		#[arg(long = "Output", short = 'o', alias = "output")]
-		Output:String,
+		Output: String,
 
 		/// ECMAScript target (for example esnext)
 		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
-		Target:String,
+		Target: String,
 
 		/// Module system (commonjs, esmodule)
 		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
-		Module:String,
+		Module: String,
 
 		/// Enable source maps
 		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
-		SourceMaps:bool,
+		SourceMaps: bool,
 
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
-		UseDefineForClassFields:bool,
+		UseDefineForClassFields: bool,
 
 		/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`
 		#[arg(long = "JSX", alias = "jsx")]
-		JSX:bool,
+		JSX: bool,
 
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify", alias = "minify")]
-		Minify:bool,
+		Minify: bool,
 
 		/// Rename `#private` class members to short names
 		#[arg(long = "Mangle", alias = "mangle")]
-		Mangle:bool,
+		Mangle: bool,
 
 		/// Drop comments from the generated JavaScript
 		#[arg(long = "StripComments", aliases = ["stripcomments", "strip-comments"])]
-		StripComments:bool,
+		StripComments: bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
 		#[arg(long = "Generated", alias = "generated")]
-		Generated:bool,
+		Generated: bool,
 
 		/// Compile in parallel
 		#[arg(long = "Parallel", short = 'P', alias = "parallel")]
-		Parallel:bool,
+		Parallel: bool,
 
 		/// Exclude patterns (comma-separated)
 		#[arg(
@@ -130,15 +129,15 @@ pub enum ParserVerbEnum {
 			default_value = crate::CLI::Parser::Verb::CompileExclude::Const,
 			alias = "exclude"
 		)]
-		Exclude:Vec<String>,
+		Exclude: Vec<String>,
 
 		/// Compile-time global defines (`KEY=VALUE`, repeatable)
 		#[arg(long = "Define", value_delimiter = ',', alias = "define")]
-		Define:Vec<String>,
+		Define: Vec<String>,
 
 		/// File of compile-time defines, one `KEY=VALUE` per line
 		#[arg(long = "DefineFile", aliases = ["definefile", "define-file"])]
-		DefineFile:Option<String>,
+		DefineFile: Option<String>,
 	},
 
 	/// Bundle TypeScript/JavaScript entries with Rolldown
@@ -146,55 +145,55 @@ pub enum ParserVerbEnum {
 	Bundle {
 		/// Entry module to bundle
 		#[arg(long = "Entry", short = 'e', alias = "entry")]
-		Entry:String,
+		Entry: String,
 
 		/// Output file
 		#[arg(long = "Out", short = 'o', alias = "out")]
-		Out:String,
+		Out: String,
 
 		/// Output format (esm, cjs, iife, umd)
 		#[arg(long = "Format", default_value = crate::CLI::Parser::Registry::Default_Bundle_Format, alias = "format")]
-		Format:String,
+		Format: String,
 
 		/// Target platform (node, browser, neutral)
 		#[arg(long = "Platform", default_value = crate::CLI::Parser::Registry::Default_Platform, alias = "platform")]
-		Platform:String,
+		Platform: String,
 
 		/// Target environment for the transform (for example esnext, es2015)
 		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
-		Target:String,
+		Target: String,
 
 		/// Minify the output
 		#[arg(long = "Minify", alias = "minify")]
-		Minify:bool,
+		Minify: bool,
 
 		/// Emit a source map
 		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
-		SourceMaps:bool,
+		SourceMaps: bool,
 
 		/// Modules never bundled (`pattern`; `prefix*` wildcard; repeatable)
 		#[arg(long = "External", alias = "external")]
-		External:Vec<String>,
+		External: Vec<String>,
 
 		/// Compile-time defines (`KEY=VALUE`, repeatable)
 		#[arg(long = "Define", alias = "define")]
-		Define:Vec<String>,
+		Define: Vec<String>,
 
 		/// File of compile-time defines, one `KEY=VALUE` per line
 		#[arg(long = "DefineFile", aliases = ["definefile", "define-file"])]
-		DefineFile:Option<String>,
+		DefineFile: Option<String>,
 
 		/// Alias `specifier=replacement` (repeatable)
 		#[arg(long = "Alias", alias = "alias")]
-		Alias:Vec<String>,
+		Alias: Vec<String>,
 
 		/// Banner text prepended to the bundle
 		#[arg(long = "Banner", alias = "banner")]
-		Banner:Option<String>,
+		Banner: Option<String>,
 
 		/// Keep function names when minifying
 		#[arg(long = "KeepNames", aliases = ["keepnames", "keep-names"])]
-		KeepNames:bool,
+		KeepNames: bool,
 	},
 
 	/// Bundle the compiled workbench for the Rest–Sky bundle protocol
@@ -203,11 +202,11 @@ pub enum ParserVerbEnum {
 		/// Path to a `land.rest.bundle.request.v1` JSON request (or
 		/// LAND_REST_BUNDLE_REQUEST when omitted)
 		#[arg(long = "Request", short = 'r', alias = "request")]
-		Request:Option<String>,
+		Request: Option<String>,
 
 		/// Bundle output directory (defaults to the request's `outDir`)
 		#[arg(long = "Out", short = 'o', alias = "out")]
-		Out:Option<String>,
+		Out: Option<String>,
 	},
 
 	/// Recompile TypeScript sources as they are written; `--Live` watches the
@@ -216,62 +215,62 @@ pub enum ParserVerbEnum {
 	Watch {
 		/// Directory to watch for TypeScript files (single-root watch mode)
 		#[arg(long = "Input", short = 'i', alias = "input")]
-		Input:Option<String>,
+		Input: Option<String>,
 
 		/// Output directory for compiled JavaScript files
 		#[arg(long = "Output", short = 'o', alias = "output")]
-		Output:Option<String>,
+		Output: Option<String>,
 
 		/// ECMAScript target (for example esnext)
 		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
-		Target:String,
+		Target: String,
 
 		/// Module system (commonjs, esmodule)
 		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
-		Module:String,
+		Module: String,
 
 		/// Enable source maps
 		#[arg(long = "SourceMaps", aliases = ["sourcemaps", "source-maps"])]
-		SourceMaps:bool,
+		SourceMaps: bool,
 
 		/// Use defineForClassFields (VS Code: false)
 		#[arg(long = "UseDefineForClassFields", aliases = ["usedefineforclassfields", "use-define-for-class-fields"])]
-		UseDefineForClassFields:bool,
+		UseDefineForClassFields: bool,
 
 		/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`
 		#[arg(long = "JSX", alias = "jsx")]
-		JSX:bool,
+		JSX: bool,
 
 		/// Minify the generated JavaScript
 		#[arg(long = "Minify", alias = "minify")]
-		Minify:bool,
+		Minify: bool,
 
 		/// Rename `#private` class members to short names
 		#[arg(long = "Mangle", alias = "mangle")]
-		Mangle:bool,
+		Mangle: bool,
 
 		/// Drop comments from the generated JavaScript
 		#[arg(long = "StripComments", aliases = ["stripcomments", "strip-comments"])]
-		StripComments:bool,
+		StripComments: bool,
 
 		/// Format and provenance-stamp the emitted modules as generated output
 		#[arg(long = "Generated", alias = "generated")]
-		Generated:bool,
+		Generated: bool,
 
 		/// Watch the whole workspace (Rest, Sky, Wind, Worker, ...), re-run
 		/// the affected turbo `prepublishOnly` tasks, recompile Sky and reload
 		/// the page
 		#[arg(long = "Live", alias = "live")]
-		Live:bool,
+		Live: bool,
 
 		/// Port of the live-reload endpoint (default LiveReloadPort or 35729)
 		#[arg(long = "Port", alias = "port")]
-		Port:Option<u16>,
+		Port: Option<u16>,
 
 		/// Sky shell variant the live loop builds (e.g. `Mountain` for the
 		/// Tauri app; passed to the turbo `prepublishOnly` env)
 		#[arg(long = "Variant", alias = "variant")]
-		Variant:Option<String>,
+		Variant: Option<String>,
 	},
 
 	/// Compile Land's own Element TypeScript with this compiler
@@ -303,23 +302,23 @@ pub enum ParserVerbEnum {
 		/// Repo-relative path to replay (for example
 		/// src/vs/code/electron-main/app.ts)
 		#[arg(value_name = "Path")]
-		Path:String,
+		Path: String,
 
 		/// JSONL receipt output file (default Target/History/<slug>.jsonl)
 		#[arg(long = "Out", alias = "out")]
-		Out:Option<String>,
+		Out: Option<String>,
 
 		/// Resumable cursor file (default <Out>.cursor)
 		#[arg(long = "Cursor", alias = "cursor")]
-		Cursor:Option<String>,
+		Cursor: Option<String>,
 
 		/// Editor git checkout (default the pinned Editor layout)
 		#[arg(long = "GitRoot", aliases = ["gitroot", "git-root"])]
-		GitRoot:Option<String>,
+		GitRoot: Option<String>,
 
 		/// Print the receipts, timeline and changes as JSON
 		#[arg(long = "JSON", alias = "json")]
-		JSON:bool,
+		JSON: bool,
 	},
 
 	/// Compile the VS Code server tree and place what it runs with
@@ -331,7 +330,7 @@ pub enum ParserVerbEnum {
 	Artifact {
 		/// JSON list of candidate objects (omit for the server tree)
 		#[arg(long = "Config", short = 'c', alias = "config")]
-		Config:Option<String>,
+		Config: Option<String>,
 	},
 
 	/// Print the provider-owned build defines as shell exports
@@ -348,7 +347,7 @@ pub enum ParserVerbEnum {
 			value_parser = clap::builder::PossibleValuesParser::new(["bash", "zsh", "powershell"]),
 			alias = "shell"
 		)]
-		Shell:String,
+		Shell: String,
 	},
 }
 

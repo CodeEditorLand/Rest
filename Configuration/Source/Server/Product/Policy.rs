@@ -1,29 +1,28 @@
 //! # Server::Product::Policy: Policy
 
 impl ServerProduct {
-
 	/// The whole-tree policy `Apply::Configured::Fn` takes.
 	pub fn Policy(&self) -> Apply::Policy::ApplyPolicy<'_> {
 		Apply::Policy::ApplyPolicy {
-			Bundled:self.Bundled,
+			Bundled: self.Bundled,
 
-			Contracts:&self.Contracts,
+			Contracts: &self.Contracts,
 
-			Disable:&self.Disabled,
+			Disable: &self.Disabled,
 
-			Configure:&self.Configure_Selections,
+			Configure: &self.Configure_Selections,
 
-			Defines:&self.Defines,
+			Defines: &self.Defines,
 
-			Drag:Some(&self.Drag),
+			Drag: Some(&self.Drag),
 
-			Sequential:&self.Sequential_Selections,
+			Sequential: &self.Sequential_Selections,
 
-			Services:self.Applied_Services(),
+			Services: self.Applied_Services(),
 
-			Skip:self.Disable,
+			Skip: self.Disable,
 
-			SkipUI:self.DisableUIFixes,
+			SkipUI: self.DisableUIFixes,
 
 			..Apply::Policy::ApplyPolicy::Empty()
 		}
@@ -43,5 +42,4 @@ use crate::{
 	Server::Product::Services::Const as Services,
 	Substitute,
 };
-
 use super::ServerProduct;

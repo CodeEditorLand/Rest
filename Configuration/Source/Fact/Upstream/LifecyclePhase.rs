@@ -48,9 +48,8 @@ pub mod Write;
 ///
 /// Returns a message when the source file cannot be read or parsed.
 pub fn Fn(
-	Source:&Path,
+	Source: &Path,
 ) -> Result<Vec<Common::LifecyclePhase::Row::Row>, String> {
-
 	let Source = Resolve::Fn(Source)?;
 
 	let Text = Hosted::Scan::File::Text(&Source).map_err(|Cause| {
@@ -61,16 +60,13 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		&Text,
-
 		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
 	if !Parsed.diagnostics.is_empty() {
 		return Err(format!(
 			"lifecycle phase {}: parse failed",
-
 			Source.display()
 		));
 	}

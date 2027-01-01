@@ -1,15 +1,13 @@
 //! # Schema::Collect::Is_Register_Provider
 
 /// Whether a method name is a `register*Provider` method.
-pub(crate) fn Fn(Name:&str) -> bool {
-
+pub(crate) fn Fn(Name: &str) -> bool {
 	Name.starts_with("register") && Name.ends_with("Provider")
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -50,5 +48,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

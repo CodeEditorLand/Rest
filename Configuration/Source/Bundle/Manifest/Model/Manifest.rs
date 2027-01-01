@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ModelManifest`: the `land.rest.bundle.v1` document - build identity, the variant
-//!   and entry, the declared files with their byte length and SHA-256, the
-//!   runtime roots, the input digests and the additive `assets` rows for
+//! - `ModelManifest`: the `land.rest.bundle.v1` document - build identity, the
+//!   variant and entry, the declared files with their byte length and SHA-256,
+//!   the runtime roots, the input digests and the additive `assets` rows for
 //!   runtime assets copied from the compiled tree.
 //!
 //! ## Limits
@@ -18,7 +18,6 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelManifest {
-
 	/// The manifest schema identifier.
 	pub Schema: String,
 
@@ -70,7 +69,6 @@ pub struct ModelManifest {
 }
 
 use serde::{Deserialize, Serialize};
-
 use Common::Bundle::Manifest::Model::File;
 
 use super::{Asset, Inputs, Producer, Runtime};

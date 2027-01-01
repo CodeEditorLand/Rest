@@ -40,43 +40,40 @@
 
 /// Read-only verification outcome.
 pub struct Report {
-
 	/// Deterministic findings; empty means verified.
-	pub Problems:Vec<String>,
+	pub Problems: Vec<String>,
 
 	/// Runnable test modules listed by the artifact.
-	pub Modules:usize,
+	pub Modules: usize,
 
 	/// Compiled helper modules listed by the artifact.
-	pub Helpers:usize,
+	pub Helpers: usize,
 
 	/// Carried fixture files listed by the artifact.
-	pub Fixtures:usize,
+	pub Fixtures: usize,
 
 	/// Staged harness assets listed by the artifact.
-	pub Harness:usize,
+	pub Harness: usize,
 
 	/// Runnable extension-host test modules listed by the artifact.
-	pub Extension_Modules:usize,
+	pub Extension_Modules: usize,
 
 	/// Compiled/generated extension-host helper modules listed by the
 	/// artifact.
-	pub Extension_Helpers:usize,
+	pub Extension_Helpers: usize,
 
 	/// The artifact's recomputed content address.
-	pub Artifact_Digest:String,
+	pub Artifact_Digest: String,
 }
 
 /// Verify the built test artifact below `<Target>` without writing anything.
-pub fn Fn(Target:&str) -> anyhow::Result<Report> {
-
+pub fn Fn(Target: &str) -> anyhow::Result<Report> {
 	let Root = std::path::Path::new(Target);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Certificate = Hosted::Certificate::Read(
 		Root,
-
 		super::Program::Certificate_Relative_Target,
 	)
 	.map_err(|Cause| anyhow::anyhow!("test build check: {Cause}"))?;
@@ -93,9 +90,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	Found.extend(Hosted::Certificate::Fresh_With(
 		&Certificate,
-
 		Root,
-
 		|Row, _Root| {
 			match Row.Kind.as_str() {
 				"Glob" | "Section" if Row.Policy.is_empty() => {
@@ -113,19 +108,18 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let Artifact_At = Root.join(super::Program::Artifact_Relative_Target);
 
-	let Artifact_File =
-		std::fs::File::open(&Artifact_At).map_err(|Cause| {
-			anyhow::anyhow!(
-				"test build check: cannot read {}: {Cause}",
+	let Artifact_File = std::fs::File::open(&Artifact_At).map_err(|Cause| {
+		anyhow::anyhow!(
+			"test build check: cannot read {}: {Cause}",
+			Artifact_At.display()
+		)
+	})?;
 
-				Artifact_At.display()
-			)
-		})?;
-
-	let Artifact:serde_json::Value = serde_json::from_reader(
-		std::io::BufReader::new(Artifact_File),
-	)
-	.map_err(|Cause| anyhow::anyhow!("test build check: artifact: {Cause}"))?;
+	let Artifact: serde_json::Value =
+		serde_json::from_reader(std::io::BufReader::new(Artifact_File))
+			.map_err(|Cause| {
+				anyhow::anyhow!("test build check: artifact: {Cause}")
+			})?;
 
 	if Artifact["schema"].as_u64() != Some(super::Program::Schema as u64) {
 		Problems.push(String::from("artifact: schema mismatch"));
@@ -166,7 +160,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 		.Metadata
 		.get("artifactDigest")
 		.and_then(|Each| Each.as_str())
-
 	{
 		Some(Each) if Each == Recomputed_Digest => {},
 
@@ -183,7 +176,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let mut Helpers_Count = 0usize;
 
-	let mut Module_Output_SHA:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Module_Output_SHA: BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Modules) = Artifact["modules"].as_array() {
 		for Each in Modules {
@@ -211,7 +204,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 					.extension()
 					.and_then(|Each| Each.to_str())
 					.unwrap_or(""),
-
 				"js" | "mjs" | "cjs"
 			) {
 				Problems.push(format!(
@@ -251,12 +243,11 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 			}
 
 			if Map {
-				match Hosted::Digest::Stream::Read(&Out.join(format!("{Output}.map"))) {
+				match Hosted::Digest::Stream::Read(
+					&Out.join(format!("{Output}.map")),
+				) {
 					Ok((SHA256, _)) => {
-						if SHA256
-							!= Each["mapSHA256"].as_str().unwrap_or("")
-
-						{
+						if SHA256 != Each["mapSHA256"].as_str().unwrap_or("") {
 							Problems.push(format!(
 								"module `{Output}`: map digest mismatch"
 							));
@@ -285,10 +276,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			match Hosted::Digest::Stream::Read(&Out.join(Path)) {
 				Ok((SHA256, _)) => {
-					if SHA256
-						!= Each["sha256"].as_str().unwrap_or("")
-
-					{
+					if SHA256 != Each["sha256"].as_str().unwrap_or("") {
 						Problems
 							.push(format!("fixture `{Path}`: digest mismatch"));
 					}
@@ -312,12 +300,11 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 			let Name = Each["name"].as_str().unwrap_or("");
 
-			match Hosted::Digest::Stream::Read(&Out.join("vs/land-test").join(Name)) {
+			match Hosted::Digest::Stream::Read(
+				&Out.join("vs/land-test").join(Name),
+			) {
 				Ok((SHA256, _)) => {
-					if SHA256
-						!= Each["sha256"].as_str().unwrap_or("")
-
-					{
+					if SHA256 != Each["sha256"].as_str().unwrap_or("") {
 						Problems
 							.push(format!("harness `{Name}`: digest mismatch"));
 					}
@@ -337,7 +324,7 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 	let mut Extension_Helpers_Count = 0usize;
 
-	let mut Extension_Output_SHA:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Extension_Output_SHA: BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Modules) = Artifact["extensions"]["modules"].as_array() {
 		for Each in Modules {
@@ -363,7 +350,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 					.extension()
 					.and_then(|Each| Each.to_str())
 					.unwrap_or(""),
-
 				"js" | "mjs" | "cjs"
 			) {
 				Problems.push(format!(
@@ -407,19 +393,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 				match Hosted::Digest::Stream::Read(&Root.join(Path)) {
 					Ok((SHA256, Bytes)) => {
-						if SHA256
-							!= Each["sha256"].as_str().unwrap_or("")
-
-						{
+						if SHA256 != Each["sha256"].as_str().unwrap_or("") {
 							Problems.push(format!(
 								"extension {Section} `{Path}`: digest mismatch"
 							));
 						}
 
-						if Bytes
-							!= Each["bytes"].as_u64().unwrap_or(0)
-
-						{
+						if Bytes != Each["bytes"].as_u64().unwrap_or(0) {
 							Problems.push(format!(
 								"extension {Section} `{Path}`: byte length \
 								 mismatch"
@@ -475,7 +455,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 						.extension()
 						.and_then(|Each| Each.to_str())
 						.unwrap_or(""),
-
 					"js" | "mjs" | "cjs"
 				) {
 					Problems.push(format!(
@@ -486,11 +465,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 				match (
 					Each["provenance"]["outputSHA256"].as_str(),
-
 					Module_Output_SHA.get(Module),
 				) {
 					(Some(Recorded), Some(Expected))
-
 						if Recorded == Expected => {},
 
 					_ => {
@@ -512,7 +489,6 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 								.unwrap_or_default();
 
 						if Manifest_Extension_Modules.len()
-
 							!= Extension_Modules_Count
 						{
 							Problems.push(format!(
@@ -527,11 +503,9 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 
 							match (
 								Each["provenance"]["outputSHA256"].as_str(),
-
 								Extension_Output_SHA.get(Module),
 							) {
 								(Some(Recorded), Some(Expected))
-
 									if Recorded == Expected => {},
 
 								_ => {
@@ -565,13 +539,13 @@ pub fn Fn(Target:&str) -> anyhow::Result<Report> {
 	Problems.dedup();
 
 	Ok(Report {
-		Artifact_Digest:Recomputed_Digest,
-		Extension_Helpers:Extension_Helpers_Count,
-		Extension_Modules:Extension_Modules_Count,
-		Fixtures:Fixtures_Count,
-		Harness:Harness_Count,
-		Helpers:Helpers_Count,
-		Modules:Modules_Count,
+		Artifact_Digest: Recomputed_Digest,
+		Extension_Helpers: Extension_Helpers_Count,
+		Extension_Modules: Extension_Modules_Count,
+		Fixtures: Fixtures_Count,
+		Harness: Harness_Count,
+		Helpers: Helpers_Count,
+		Modules: Modules_Count,
 		Problems,
 	})
 }

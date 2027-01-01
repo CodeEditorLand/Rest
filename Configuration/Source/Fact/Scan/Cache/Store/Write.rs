@@ -24,27 +24,26 @@
 
 /// Write one record atomically, healing a differing record under the same key.
 pub fn Fn(
-	Session:&super::Session,
+	Session: &super::Session,
 
-	Record:&super::super::Record::CacheRecordRow,
+	Record: &super::super::Record::CacheRecordRow,
 ) -> Result<bool, String> {
-
 	let Payload = super::super::Record::Codec::Encode(&Record.Data)?;
 
 	let Envelope = ::Store::Cache::FactScan::Record::Envelope {
-		Schema:Record.Schema.clone(),
+		Schema: Record.Schema.clone(),
 
-		Key:Record.Key.clone(),
+		Key: Record.Key.clone(),
 
-		Version:Record.Version.clone(),
+		Version: Record.Version.clone(),
 
-		Relative:Record.Relative.clone(),
+		Relative: Record.Relative.clone(),
 
-		Content_SHA256:Record.Content_SHA256.clone(),
+		Content_SHA256: Record.Content_SHA256.clone(),
 
-		Kinds_SHA256:Record.Kinds_SHA256.clone(),
+		Kinds_SHA256: Record.Kinds_SHA256.clone(),
 
-		Enums_SHA256:Record.Enums_SHA256.clone(),
+		Enums_SHA256: Record.Enums_SHA256.clone(),
 
 		Payload,
 	};

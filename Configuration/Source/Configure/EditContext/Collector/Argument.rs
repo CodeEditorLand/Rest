@@ -11,9 +11,8 @@
 //!   slice failure is skipped.
 
 impl<'a> Collector<'a> {
-
 	/// Record the default argument when the option name matches.
-	pub(super) fn Argument(&mut self, Node:&NewExpression) {
+	pub(super) fn Argument(&mut self, Node: &NewExpression) {
 		let Arguments = &Node.arguments;
 
 		match match Arguments.get(1) {
@@ -63,4 +62,7 @@ use Syntactic::TypeScript::Oxc::{
 	GetSpan,
 };
 
-use super::{super::Edit::EditContextEdit as Edit, EditContextCollectorRow as Collector};
+use super::{
+	super::Edit::EditContextEdit as Edit,
+	EditContextCollectorRow as Collector,
+};

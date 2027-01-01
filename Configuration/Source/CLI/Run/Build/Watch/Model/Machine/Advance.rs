@@ -11,15 +11,11 @@
 //! - It consults the declared table only.
 
 /// The state an event leads to from `From`, or a named refusal.
-pub fn Fn(From:&str, Event:&str) -> Result<String, String> {
-
+pub fn Fn(From: &str, Event: &str) -> Result<String, String> {
 	Store::Lifecycle::Machine::Advance::Fn(
 		&Rows::Fn(),
-
 		Name::Const,
-
 		From,
-
 		Event,
 	)
 }

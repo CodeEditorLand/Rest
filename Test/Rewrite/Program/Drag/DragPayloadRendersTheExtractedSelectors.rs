@@ -1,7 +1,6 @@
 /// The drag set renders the extracted selector lists into the payload.
 #[test]
 pub fn Fn() {
-
 	match Rewrite::Shapes::Program::Apply::Apply::Fn(
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
 

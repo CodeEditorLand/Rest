@@ -1,25 +1,27 @@
 //! # Realize::State: apply one Rewrite::Contract::Outcome::RealizeOutcomeEnum to the compose state
 
-/// Apply one `Rewrite::Contract::Outcome::RealizeOutcomeEnum` to the compose state.
+/// Apply one `Rewrite::Contract::Outcome::RealizeOutcomeEnum` to the compose
+/// state.
 ///
 /// `Absent` is the refusal text for a missing anchor, or `None` when the
 /// caller treats absence as a silent no-op (the worker URL rewrite).
 pub(super) fn Fn(
-	Outcome:Rewrite::Contract::Outcome::ContractOutcomeEnumType,
+	Outcome: Rewrite::Contract::Outcome::ContractOutcomeEnumType,
 
-	Absent:Option<&str>,
+	Absent: Option<&str>,
 
-	Current:&mut std::borrow::Cow<'_, str>,
+	Current: &mut std::borrow::Cow<'_, str>,
 
-	Applied:&mut bool,
+	Applied: &mut bool,
 
-	Satisfied:&mut bool,
+	Satisfied: &mut bool,
 
-	Refused:&mut Vec<String>,
+	Refused: &mut Vec<String>,
 ) {
-
 	match Outcome {
-		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => {
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(
+			Each,
+		) => {
 			*Current = std::borrow::Cow::Owned(Each);
 
 			*Applied = true;

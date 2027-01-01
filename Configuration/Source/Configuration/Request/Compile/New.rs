@@ -13,7 +13,6 @@
 //!   would split in the wrong place.
 
 impl RequestCompileRow {
-
 	/// The request Rest itself makes when it compiles a tree's TypeScript.
 	///
 	/// Two facts are identical at every call site and were written out twice:
@@ -26,11 +25,11 @@ impl RequestCompileRow {
 	/// separator is not `/`, a root composed by `Path::join` and split on `/`
 	/// would split in the wrong place.
 	pub fn Fn(
-		Entry:Vec<Vec<String>>,
+		Entry: Vec<Vec<String>>,
 
-		Exclude:Vec<String>,
+		Exclude: Vec<String>,
 
-		Output:String,
+		Output: String,
 	) -> Self {
 		// Rest's own request differs from the default in three fields.
 		// Spreading the default rather than restating it means the two cannot

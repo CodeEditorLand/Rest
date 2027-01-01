@@ -16,11 +16,10 @@
 
 /// Collect every member of the `LifecyclePhase` enum from one parsed program.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Program:&Program<'_>,
+	Program: &Program<'_>,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
-
 	for Each in &Program.body {
 		let Some(Decl) = Declaration::Fn(Each) else {
 			continue;

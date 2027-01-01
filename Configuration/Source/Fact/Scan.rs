@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Run::Fn(<Paths>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives every fact
-//!   from one walk of the upstream source with the default fact kinds.
-//! - `Run::With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: the same
-//!   walk with the given declared kinds plus any promoted from the store.
+//! - `Run::Fn(<Paths>) -> anyhow::Result<Outcome::ScanOutcomeRow>`: derives
+//!   every fact from one walk of the upstream source with the default fact
+//!   kinds.
+//! - `Run::With(<Paths>, <Kinds>) -> anyhow::Result<Outcome::ScanOutcomeRow>`:
+//!   the same walk with the given declared kinds plus any promoted from the
+//!   store.
 //! - `Outcome`: every derived record family plus `Matched`, `Scanned` and
 //!   `Skipped` coverage counts.
 //! - `MUST` read each candidate file's text at most once when it is read and

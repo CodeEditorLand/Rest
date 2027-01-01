@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractChangeRow`: one revision's `Added` and `Removed` ids relative to the
-//!   previous (older) revision.
+//! - `ContractChangeRow`: one revision's `Added` and `Removed` ids relative to
+//!   the previous (older) revision.
 //! - `MUST` list only ids that differ between the two revisions (mechanism:
 //!   `Changes::Fn`).
 //!
@@ -15,16 +15,15 @@
 /// One revision's additions and removals relative to the previous revision.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ContractChangeRow {
-
 	/// The commit hash.
-	pub Rev:String,
+	pub Rev: String,
 
 	/// The author date.
-	pub Date:String,
+	pub Date: String,
 
 	/// IDs present here and absent in the previous (older) revision.
-	pub Added:Vec<String>,
+	pub Added: Vec<String>,
 
 	/// IDs present in the previous (older) revision and absent here.
-	pub Removed:Vec<String>,
+	pub Removed: Vec<String>,
 }

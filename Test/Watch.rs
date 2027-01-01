@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `watch_is_listed_in_help`: `Root::ParserRootRow::command()` lists `Watch` and
-//!   `Compile` as subcommands.
+//! - `watch_is_listed_in_help`: `Root::ParserRootRow::command()` lists `Watch`
+//!   and `Compile` as subcommands.
 //! - `watch_verb_dispatches_to_the_watcher`: the parsed `Watch` verb handed to
 //!   `Run::Fn` does not return within 500 ms (mechanism:
 //!   `tokio::time::timeout`), proving the arm entered
@@ -12,8 +12,8 @@
 //!   `Compiler::Lifecycle::Run::Attempt::Fn(<Compile::Struct>, false, |_| {})`
 //!   on a single `.ts` entry writes `watched.js` under `<Output>`.
 //! - `MUST` exercise the real parser and dispatcher, not a mock: a renamed verb
-//!   or a dropped arm fails the probe (mechanism: `Root::ParserRootRow::command` and
-//!   `Run::Fn`).
+//!   or a dropped arm fails the probe (mechanism:
+//!   `Root::ParserRootRow::command` and `Run::Fn`).
 //! - `MUST NOT` leave the watcher running: the dispatched loop is cancelled
 //!   when the timeout expires (mechanism: `tokio::time::timeout`).
 //!

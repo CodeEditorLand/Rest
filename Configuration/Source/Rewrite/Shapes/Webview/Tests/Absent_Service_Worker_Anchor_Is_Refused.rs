@@ -2,7 +2,6 @@
 
 #[test]
 fn Absent_Service_Worker_Anchor_Is_Refused() {
-
 	let Broken =
 		Pre_Index.replace("searchParams.has(", "searchParams.missing(");
 

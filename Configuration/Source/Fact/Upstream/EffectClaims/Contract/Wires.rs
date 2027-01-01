@@ -16,15 +16,14 @@
 
 /// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
 /// `Variant => "wire"` table.
-pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
-
+pub fn Fn(Channel: &Path) -> Result<BBTreeSet<String>, String> {
 	let Text = Hosted::Scan::File::Text(Channel).map_err(|Cause| {
 		format!("effect claims {}: {Cause}", Channel.display())
 	})?;
 
 	let Source = R!((syn::parse_file(&Text)) |> Context(Channel.display()))?;
 
-	let mut Wires:BBTreeSet<String> = BBTreeSet::new();
+	let mut Wires: BBTreeSet<String> = BBTreeSet::new();
 
 	for Item in &Source.items {
 		let syn::Item::Macro(Each) = Item else {
@@ -37,9 +36,7 @@ pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
 
 		let Rows = syn::punctuated::Punctuated::<
 			super::WireRow::ContractWireRow,
-
 			syn::Token![,],
-
 		>::parse_terminated
 			.parse2(Each.mac.tokens.clone())
 			.map_err(|Cause| {
@@ -57,5 +54,4 @@ pub fn Fn(Channel:&Path) -> Result<BBTreeSet<String>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
 use syn::parse::Parser as _;

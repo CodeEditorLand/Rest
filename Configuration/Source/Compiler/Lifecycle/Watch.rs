@@ -10,11 +10,11 @@
 //!   `Actual::WatchActual`.
 //! - `MUST` fall back to `Poll::Fn` (the dependency-free polling helper) when
 //!   the native watcher cannot be created: it snapshots the TypeScript files
-//!   under `Root` and submits the same synthetic create/modify/remove events
-//!   to the shared `Hosted::Watch::Session` and `Loop` contract.
+//!   under `Root` and submits the same synthetic create/modify/remove events to
+//!   the shared `Hosted::Watch::Session` and `Loop` contract.
 //! - `MUST` rebuild on a create, a `Modify(Data)` or a rename whose path is a
-//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Adapter`
-//!   maps the raw event and `Loop` asks `Adapter::Rebuilds`).
+//!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Adapter` maps
+//!   the raw event and `Loop` asks `Adapter::Rebuilds`).
 //! - `MUST` keep pending watch work, per-path coalescing, bounded capacity
 //!   (drop-newest, no eviction), the shared skip predicate
 //!   (`Hosted::Watch::Ignore::Default`) and generation-checked ticks in
@@ -26,9 +26,9 @@
 //!   `Loop` keeps iterating).
 //! - Refuses a build that cannot run: a pipeline failure is reported once and
 //!   ends the watcher (mechanism: `Loop` returns `Err`).
-//! - `MUST` stop the polling task when the shared scope is disposed: a
-//!   disposed session makes `Submit` return `Closed` and wakes the loop
-//!   (mechanism: `Scope::Dispose` + `Loop`/`Poll` closed checks).
+//! - `MUST` stop the polling task when the shared scope is disposed: a disposed
+//!   session makes `Submit` return `Closed` and wakes the loop (mechanism:
+//!   `Scope::Dispose` + `Loop`/`Poll` closed checks).
 //!
 //! ## Limits
 //!
@@ -59,12 +59,11 @@ pub mod Rebuild;
 pub mod Scope;
 
 /// Maximum distinct changed paths pending in one watch burst.
-pub(crate) const Pending_Capacity:usize = 1024;
+pub(crate) const Pending_Capacity: usize = 1024;
 
 /// Shared debounce options for the compiler watcher: zero delay (rebuild on
 /// the next tick) with bounded per-path coalescing.
 pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
-
 	Hosted::Debounce::Options::New(std::time::Duration::ZERO, Pending_Capacity)
 }
 
@@ -77,11 +76,10 @@ pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
 /// when the loop ends on a pipeline failure; a watcher that cannot be created
 /// falls back to polling.
 pub async fn Fn(
-	Root:PathBuf,
+	Root: PathBuf,
 
-	Options:Configuration::Request::Compile::RequestCompileRow,
+	Options: Configuration::Request::Compile::RequestCompileRow,
 ) -> anyhow::Result<()> {
-
 	let Shared = Scope::WatchScopeRow::New(Debounce_Options());
 
 	use notify::Watcher as _;
@@ -90,19 +88,20 @@ pub async fn Fn(
 		{
 			let Shared = Shared.clone();
 
-			move |Result| match Result {
-				Ok(Event) => {
-					for Each in Adapter::Events(&Event) {
-						let _ = Shared.Submit(Each);
-					}
-				},
+			move |Result| {
+				match Result {
+					Ok(Event) => {
+						for Each in Adapter::Events(&Event) {
+							let _ = Shared.Submit(Each);
+						}
+					},
 
-				Err(Cause) => {
-					tracing::error!("Watch error: {:?}", Cause);
-				},
+					Err(Cause) => {
+						tracing::error!("Watch error: {:?}", Cause);
+					},
+				}
 			}
 		},
-
 		notify::Config::default(),
 	);
 
@@ -116,7 +115,6 @@ pub async fn Fn(
 		Err(Cause) => {
 			tracing::warn!(
 				"Watch: native watcher unavailable ({Cause}); polling {}",
-
 				Root.display()
 			);
 
@@ -132,7 +130,7 @@ mod Test {
 	struct Capture(Arc<Mutex<Vec<u8>>>);
 
 	impl Write for Capture {
-		fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
+		fn write(&mut self, Buffer: &[u8]) -> std::io::Result<usize> {
 			self.0.lock().unwrap().extend_from_slice(Buffer);
 
 			Ok(Buffer.len())
@@ -145,14 +143,14 @@ mod Test {
 	/// rebuild so a probe can tell listening from stopping.
 	struct Broken {
 		/// The files the loop asked this rebuild to compile.
-		Seen:Arc<Mutex<Vec<String>>>,
+		Seen: Arc<Mutex<Vec<String>>>,
 	}
 
 	impl Rebuild::WatchRebuild for Broken {
 		async fn Fn(
 			&self,
 
-			Options:crate::Configuration::Request::Compile::RequestCompileRow,
+			Options: crate::Configuration::Request::Compile::RequestCompileRow,
 		) -> Result<(), Failure::RunFailure> {
 			let File = R!(Options
 				.Entry
@@ -163,13 +161,15 @@ mod Test {
 
 			self.Seen.lock().unwrap().push(File.clone());
 
-			Err(Failure::RunFailure::Diagnostic(vec![Diagnostic::RunDiagnostic {
-				File,
+			Err(Failure::RunFailure::Diagnostic(vec![
+				Diagnostic::RunDiagnostic {
+					File,
 
-				Cause:"Unexpected token.".to_string(),
+					Cause: "Unexpected token.".to_string(),
 
-				Read:false,
-			}]))
+					Read: false,
+				},
+			]))
 		}
 	}
 
@@ -177,14 +177,14 @@ mod Test {
 	/// so a probe can tell a coalesced burst was fully drained.
 	struct Recorded {
 		/// The files the loop asked this rebuild to compile.
-		Seen:Arc<Mutex<Vec<String>>>,
+		Seen: Arc<Mutex<Vec<String>>>,
 	}
 
 	impl Rebuild::WatchRebuild for Recorded {
 		async fn Fn(
 			&self,
 
-			Options:crate::Configuration::Request::Compile::RequestCompileRow,
+			Options: crate::Configuration::Request::Compile::RequestCompileRow,
 		) -> Result<(), Failure::RunFailure> {
 			let File = R!(Options
 				.Entry
@@ -206,7 +206,7 @@ mod Test {
 		async fn Fn(
 			&self,
 
-			_Options:crate::Configuration::Request::Compile::RequestCompileRow,
+			_Options: crate::Configuration::Request::Compile::RequestCompileRow,
 		) -> Result<(), Failure::RunFailure> {
 			Err(Failure::RunFailure::Pipeline(anyhow::anyhow!(
 				"No compilation root was selected."
@@ -243,12 +243,10 @@ mod Test {
 
 		assert_eq!(
 			Scope.Submit(Watch_Event {
-				Path:PathBuf::from("A.ts"),
-				Kind:Kind::Modify,
+				Path: PathBuf::from("A.ts"),
+				Kind: Kind::Modify,
 			}),
-
 			Hosted::Watch::Submit_Outcome::Closed,
-
 			"a disposed session must refuse later events"
 		);
 	}
@@ -276,7 +274,6 @@ mod Test {
 
 		assert!(
 			!Running.is_finished(),
-
 			"the watcher stopped although its session is open"
 		);
 
@@ -285,10 +282,11 @@ mod Test {
 		assert!(
 			timeout(Duration::from_secs(5), Running)
 				.await
-				.expect("the watcher did not stop after its session was disposed")
+				.expect(
+					"the watcher did not stop after its session was disposed"
+				)
 				.expect("the loop task panicked")
 				.is_ok(),
-
 			"a disposed session was reported as a failed watcher"
 		);
 	}
@@ -313,7 +311,7 @@ mod Test {
 
 		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
-		let Broken = Broken { Seen:Arc::new(Mutex::new(Vec::new())) };
+		let Broken = Broken { Seen: Arc::new(Mutex::new(Vec::new())) };
 
 		let Seen = Broken.Seen.clone();
 
@@ -325,8 +323,8 @@ mod Test {
 		// failure left the loop listening.
 		let Driver = async move {
 			Driver_Scope.Submit(Watch_Event {
-				Path:PathBuf::from("First.ts"),
-				Kind:Kind::Modify,
+				Path: PathBuf::from("First.ts"),
+				Kind: Kind::Modify,
 			});
 
 			let First = timeout(Duration::from_secs(5), async {
@@ -343,8 +341,8 @@ mod Test {
 			assert!(First.is_ok(), "the first write was not rebuilt");
 
 			Driver_Scope.Submit(Watch_Event {
-				Path:PathBuf::from("Second.ts"),
-				Kind:Kind::Modify,
+				Path: PathBuf::from("Second.ts"),
+				Kind: Kind::Modify,
 			});
 
 			let Second = timeout(Duration::from_secs(5), async {
@@ -360,7 +358,6 @@ mod Test {
 
 			assert!(
 				Second.is_ok(),
-
 				"the watcher stopped listening after a failed rebuild"
 			);
 
@@ -385,15 +382,12 @@ mod Test {
 
 		assert!(
 			Ended.is_ok(),
-
 			"the watcher ended on a compile error: {Ended:?}"
 		);
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
-
 			vec!["First.ts".to_string(), "Second.ts".to_string()],
-
 			"the watcher stopped listening after a failed rebuild"
 		);
 
@@ -403,7 +397,6 @@ mod Test {
 		assert!(
 			Reported.contains("First.ts")
 				&& Reported.contains("Unexpected token."),
-
 			"the failed rebuild was not reported: {Reported:?}"
 		);
 	}
@@ -429,8 +422,8 @@ mod Test {
 
 		// No dispose is ever sent: only the loop itself can end it here.
 		Scope.Submit(Watch_Event {
-			Path:PathBuf::from("First.ts"),
-			Kind:Kind::Modify,
+			Path: PathBuf::from("First.ts"),
+			Kind: Kind::Modify,
 		});
 
 		assert!(
@@ -457,7 +450,6 @@ mod Test {
 
 		assert!(
 			Reported.contains("stopping the watcher"),
-
 			"the failed build was not reported: {Reported:?}"
 		);
 	}
@@ -474,31 +466,30 @@ mod Test {
 		for Index in 0..Count {
 			assert_eq!(
 				Scope.Submit(Watch_Event {
-					Path:PathBuf::from(format!("Fill{Index}.ts")),
-					Kind:Kind::Modify,
+					Path: PathBuf::from(format!("Fill{Index}.ts")),
+					Kind: Kind::Modify,
 				}),
-
 				Hosted::Watch::Submit_Outcome::Accepted
 			);
 		}
 
 		Scope.Submit(Watch_Event {
-			Path:PathBuf::from("First.ts"),
-			Kind:Kind::Modify,
+			Path: PathBuf::from("First.ts"),
+			Kind: Kind::Modify,
 		});
 
 		Scope.Submit(Watch_Event {
-			Path:PathBuf::from("Second.ts"),
-			Kind:Kind::Modify,
+			Path: PathBuf::from("Second.ts"),
+			Kind: Kind::Modify,
 		});
 
 		Scope.Submit(Watch_Event {
-			Path:PathBuf::from("First.ts"),
-			Kind:Kind::Modify,
+			Path: PathBuf::from("First.ts"),
+			Kind: Kind::Modify,
 		});
 
 		let Recorder =
-			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
+			Arc::new(Recorded { Seen: Arc::new(Mutex::new(Vec::new())) });
 
 		let Seen = Recorder.Seen.clone();
 
@@ -534,9 +525,7 @@ mod Test {
 
 		assert!(
 			Waited.is_ok(),
-
 			"the coalesced burst did not rebuild every file: {:?}",
-
 			Seen.lock().unwrap()
 		);
 
@@ -549,9 +538,7 @@ mod Test {
 
 		assert_eq!(
 			Seen.len(),
-
 			Expected,
-
 			"a file was rebuilt twice or lost: {Seen:?}"
 		);
 
@@ -574,27 +561,24 @@ mod Test {
 		let Scope = Scope::WatchScopeRow::New(Debounce_Options());
 
 		let Recorder =
-			Arc::new(Recorded { Seen:Arc::new(Mutex::new(Vec::new())) });
+			Arc::new(Recorded { Seen: Arc::new(Mutex::new(Vec::new())) });
 
 		let Seen = Recorder.Seen.clone();
 
 		assert_eq!(
-			Scope.Submit(Watch_Event {
-				Path:File.clone(),
-				Kind:Kind::Create,
-			}),
-
+			Scope
+				.Submit(Watch_Event { Path: File.clone(), Kind: Kind::Create }),
 			Hosted::Watch::Submit_Outcome::Accepted
 		);
 
 		Scope.Submit(Watch_Event {
-			Path:Directory.path().join("Gone.ts"),
-			Kind:Kind::Rename,
+			Path: Directory.path().join("Gone.ts"),
+			Kind: Kind::Rename,
 		});
 
 		Scope.Submit(Watch_Event {
-			Path:Directory.path().join("AlsoGone.ts"),
-			Kind:Kind::Rename,
+			Path: Directory.path().join("AlsoGone.ts"),
+			Kind: Kind::Rename,
 		});
 
 		let Builder = Recorder.clone();
@@ -637,9 +621,7 @@ mod Test {
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
-
 			vec![File.to_string_lossy().to_string()],
-
 			"only the existing created file is rebuilt"
 		);
 	}
@@ -652,11 +634,9 @@ mod Test {
 	};
 
 	use tokio::time::timeout;
-
 	use Hosted::Watch::{Event as Watch_Event, Kind};
 
 	use super::{Actual, Debounce_Options, Loop, Rebuild, Scope};
-
 	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 }
 

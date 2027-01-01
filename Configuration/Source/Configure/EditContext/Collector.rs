@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `EditContextCollectorRow`: collects the default argument of the named option registration -
-//!   `Text`, `Property` and the `Found` edits.
+//! - `EditContextCollectorRow`: collects the default argument of the named
+//!   option registration - `Text`, `Property` and the `Found` edits.
 //!
 //! ## Limits
 //!
@@ -15,12 +15,11 @@ pub mod ImplVisit;
 
 /// Collects the default argument of the named option registration.
 pub(super) struct EditContextCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Property: &'a str,
 
-	pub(super) Property:&'a str,
-
-	pub(super) Found:Vec<Edit>,
+	pub(super) Found: Vec<Edit>,
 }
 
 use super::Edit::EditContextEdit as Edit;

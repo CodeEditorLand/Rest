@@ -12,12 +12,11 @@
 
 /// Collect the state enums from one parsed program.
 pub(crate) fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Lifecycle::StateFamily::Type> {
-
-	let mut Collector = Collector { Out:Vec::new(), Text };
+	let mut Collector = Collector { Out: Vec::new(), Text };
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
 

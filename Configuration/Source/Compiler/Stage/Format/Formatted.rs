@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Emit::OutputEmit, &Path) -> anyhow::Result<Emit::OutputEmit>`: formats one
-//!   generated module and stamps its provenance.
+//! - `Fn(Emit::OutputEmit, &Path) -> anyhow::Result<Emit::OutputEmit>`: formats
+//!   one generated module and stamps its provenance.
 //! - Refuses a generated module that also requested a source map: the inserted
 //!   blank lines and banner shift every mapping, so that pair is refused rather
 //!   than written stale.
@@ -25,15 +25,13 @@
 /// the inserted blank lines and banner shift every mapping, so that pair is
 /// refused rather than written stale.
 pub(in crate::Compiler) fn Fn(
-	mut Emitted:Emit::OutputEmit,
+	mut Emitted: Emit::OutputEmit,
 
-	Output:&Path,
+	Output: &Path,
 ) -> anyhow::Result<Emit::OutputEmit> {
-
 	if Emitted.Map.is_some() {
 		return Err(anyhow::anyhow!(
 			"generated output cannot carry a source map: {}",
-
 			Output.display()
 		));
 	}

@@ -42,13 +42,12 @@
 
 /// Extract the `extension/**` entries of a VSIX into `Destination`.
 pub fn Fn(
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Metadata:Option<&serde_json::Value>,
+	Metadata: Option<&serde_json::Value>,
 ) -> Result<usize, String> {
-
 	let mut Archive = zip::ZipArchive::new(std::io::Cursor::new(Bytes))
 		.map_err(|Cause| format!("open VSIX archive: {Cause}"))?;
 
@@ -69,11 +68,8 @@ pub fn Fn(
 			.to_string();
 
 		if !Raw.starts_with("extension/")
-
 			|| Entry.is_dir()
-
 			|| Raw.ends_with('/')
-
 		{
 			continue;
 		}
@@ -107,12 +103,10 @@ pub fn Fn(
 
 /// Validate one `extension/...` archive name and return its safe relative
 /// path with the `extension/` prefix removed.
-fn Relative(Raw:&str) -> Option<PathBuf> {
-
+fn Relative(Raw: &str) -> Option<PathBuf> {
 	let Relative = Raw.strip_prefix("extension/")?;
 
 	if Relative.is_empty() || Relative.contains('\\') || Relative.contains(':')
-
 	{
 		return None;
 	}
@@ -132,17 +126,17 @@ fn Relative(Raw:&str) -> Option<PathBuf> {
 
 /// Add the pin's gallery metadata to the extracted extension manifest.
 fn Inject_Metadata(
-	Manifest:&Path,
+	Manifest: &Path,
 
-	Metadata:&serde_json::Value,
+	Metadata: &serde_json::Value,
 ) -> Result<(), String> {
-
 	let File = std::fs::File::open(Manifest)
 		.map_err(|Cause| format!("read {}: {Cause}", Manifest.display()))?;
 
-	let mut Document:serde_json::Value =
-		serde_json::from_reader(std::io::BufReader::new(File))
-			.map_err(|Cause| format!("parse {}: {Cause}", Manifest.display()))?;
+	let mut Document: serde_json::Value = serde_json::from_reader(
+		std::io::BufReader::new(File),
+	)
+	.map_err(|Cause| format!("parse {}: {Cause}", Manifest.display()))?;
 
 	let Some(Object) = Document.as_object_mut() else {
 		return Err(format!("{} is not a JSON object", Manifest.display()));

@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Boot::Boot_ResolveConfig
 
-pub(crate) const Const:&str = Program!("Boot/ResolveConfig");
+pub(crate) const Const: &str = Program!("Boot/ResolveConfig");
 
 use Syntactic::{
 	Text::Patch,

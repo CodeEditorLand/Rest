@@ -7,11 +7,9 @@
 ///
 /// Returns an `Err` under the same model conditions as `Fn`, except the parse
 /// check, tsrs Gate and file writes.
-pub fn Fn(Model:&Model) -> Result<Vec<(&'static str, String)>, String> {
-
+pub fn Fn(Model: &Model) -> Result<Vec<(&'static str, String)>, String> {
 	Ok(vec![
 		("languageFeatures.ts", Language_Features(Model)?),
-
 		("extHost.api.impl.ts", Ext_Host(Model)?),
 	])
 }

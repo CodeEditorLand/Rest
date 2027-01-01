@@ -3,11 +3,10 @@
 /// Shared two-file parse for `languageFeatures.ts` and
 /// `extHost.api.impl.ts`.
 pub(crate) fn Fn(
-	LanguageFeatures:&Path,
+	LanguageFeatures: &Path,
 
-	ExtHost:&Path,
+	ExtHost: &Path,
 ) -> Result<(Vec<Interface>, Vec<Method>), String> {
-
 	let FeaturesText =
 		Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
 			format!("{}: {}", LanguageFeatures.display(), Error)
@@ -24,7 +23,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -65,7 +63,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{
@@ -73,5 +70,8 @@ use crate::Schema::{
 		Parse_ExtHost::Fn as Parse_ExtHost,
 		Parse_Features::Fn as Parse_Features,
 	},
-	Shape::{Interface::ShapeInterface as Interface, Method::ShapeMethod as Method},
+	Shape::{
+		Interface::ShapeInterface as Interface,
+		Method::ShapeMethod as Method,
+	},
 };

@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `SourceByteOffset::CoordinateSourceByteOffset`: a UTF-8 byte position in one source text.
-//! - `UTF16Offset::CoordinateUTF16Offset`: a UTF-16 code-unit position in one source text.
+//! - `SourceByteOffset::CoordinateSourceByteOffset`: a UTF-8 byte position in
+//!   one source text.
+//! - `UTF16Offset::CoordinateUTF16Offset`: a UTF-16 code-unit position in one
+//!   source text.
 //! - `UTF16ToByte::Fn(&str, UTF16Offset) -> Option<SourceByteOffset>`: converts
 //!   a UTF-16 position to the byte position of the same code point.
 //! - `ByteToUTF16::Fn(&str, SourceByteOffset) -> Option<UTF16Offset>`: converts

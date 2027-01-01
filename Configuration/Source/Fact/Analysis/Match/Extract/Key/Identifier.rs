@@ -15,8 +15,7 @@
 //! - Does not resolve the identifier through the constant table.
 
 /// The identifier written at the key position for one `Arg` spelling.
-pub fn Fn(Call:&CallExpression<'_>, Arg:&str) -> Option<String> {
-
+pub fn Fn(Call: &CallExpression<'_>, Arg: &str) -> Option<String> {
 	let (Index, Prop) = super::Spelling::Fn(Arg);
 
 	match Prop {

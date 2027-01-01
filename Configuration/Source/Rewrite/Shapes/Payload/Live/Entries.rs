@@ -3,7 +3,6 @@
 /// The payload table, in declared order, with live programs overlaid when the
 /// payload directory holds them.
 pub fn Fn() -> Vec<Entry> {
-
 	let Live = Live_Dir();
 
 	Payload_Table
@@ -15,7 +14,6 @@ pub fn Fn() -> Vec<Entry> {
 			if let Some(Dir) = &Live {
 				if let Ok(Text) =
 					Hosted::Scan::File::Text(&Live_Path(Dir, Each.Name))
-
 				{
 					Program = Cow::Owned(Text.to_string());
 				}
@@ -25,21 +23,20 @@ pub fn Fn() -> Vec<Entry> {
 			// stylesheet asset. Inline the asset for both the embedded program
 			// and a live injector template read above.
 			if Each.Name == "PartZIndex" && Program.contains(Part_Z_Placeholder)
-
 			{
 				Program = Cow::Owned(Inline_Part_Z(&Program));
 			}
 
 			Entry {
-				Name:Each.Name,
+				Name: Each.Name,
 
-				Modules:Each.Modules,
+				Modules: Each.Modules,
 
-				Marker:Each.Marker,
+				Marker: Each.Marker,
 
 				Program,
 
-				UI:Each.UI,
+				UI: Each.UI,
 			}
 		})
 		.collect()

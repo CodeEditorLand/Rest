@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>, <Rev>, <Date>, <Text>, <Blob>) -> Receipt::ContractReceipt`: runs the
-//!   same `Scan::Collect::Fn` the current-tree pass uses (default kinds, empty
-//!   enum table) over `<Text>` and returns the receipt with the sorted
-//!   `kind|id` list and its SHA-256 digest.
+//! - `Fn(<Path>, <Rev>, <Date>, <Text>, <Blob>) -> Receipt::ContractReceipt`:
+//!   runs the same `Scan::Collect::Fn` the current-tree pass uses (default
+//!   kinds, empty enum table) over `<Text>` and returns the receipt with the
+//!   sorted `kind|id` list and its SHA-256 digest.
 //! - `MUST` deduplicate and sort the `kind|id` list before digesting it
 //!   (mechanism: `sort` + `dedup`).
 //!
@@ -17,34 +17,29 @@
 
 /// Replay one blob text through the same collector the current-tree pass uses.
 pub fn Fn(
-	Path:&str,
+	Path: &str,
 
-	Rev:&str,
+	Rev: &str,
 
-	Date:&str,
+	Date: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Blob:&str,
+	Blob: &str,
 ) -> super::super::Contract::Receipt::ContractReceipt {
-
 	let Kinds = crate::Fact::Analysis::Kinds::Static::Fn();
 
 	let Enums = BBTreeMap::new();
 
 	let Part = crate::Fact::Scan::Collect::Fn(
 		Path::new(Path),
-
 		Path,
-
 		Some(Text),
-
 		Kinds,
-
 		&Enums,
 	);
 
-	let mut IDs:Vec<String> = Vec::new();
+	let mut IDs: Vec<String> = Vec::new();
 
 	for Each in &Part.Services {
 		IDs.push(format!("service|{}", Each.ID));
@@ -69,25 +64,25 @@ pub fn Fn(
 	let Digest = Projective::File::Digest_Of::Fn(&IDs.join("\n"));
 
 	super::super::Contract::Receipt::ContractReceipt {
-		Rev:Rev.to_string(),
+		Rev: Rev.to_string(),
 
-		Date:Date.to_string(),
+		Date: Date.to_string(),
 
-		Blob:Blob.to_string(),
+		Blob: Blob.to_string(),
 
 		Digest,
 
-		Scanned:Part.Scanned,
+		Scanned: Part.Scanned,
 
-		Skipped:Part.Skipped,
+		Skipped: Part.Skipped,
 
-		Services:Part.Services.len(),
+		Services: Part.Services.len(),
 
-		Channels:Part.Channels.len(),
+		Channels: Part.Channels.len(),
 
-		Commands:Part.Commands.len(),
+		Commands: Part.Commands.len(),
 
-		Schemas:Part.Schemas.len(),
+		Schemas: Part.Schemas.len(),
 
 		IDs,
 	}

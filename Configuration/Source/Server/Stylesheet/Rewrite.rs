@@ -6,13 +6,12 @@
 /// # Errors
 ///
 /// Returns an error when lightningcss cannot parse, visit or print the sheet.
-pub(crate) fn Fn(Body:&str, Prefix:&str) -> anyhow::Result<String> {
-
+pub(crate) fn Fn(Body: &str, Prefix: &str) -> anyhow::Result<String> {
 	let mut Sheet = StyleSheet::parse(Body, ParserOptions::default())
 		.map_err(|Cause| anyhow::anyhow!("CSS parse error: {}", Cause))?;
 
 	Sheet
-		.visit(&mut Prefixer { Prefix:Prefix.to_string() })
+		.visit(&mut Prefixer { Prefix: Prefix.to_string() })
 		.map_err(|Cause| anyhow::anyhow!("CSS visit error: {}", Cause))?;
 
 	let Printed = Sheet
@@ -33,6 +32,9 @@ use crate::{
 	Layout,
 	Server::{
 		File,
-		Stylesheet::{Prefix::Fn as Prefix, Prefixer::StylesheetPrefixer as Prefixer},
+		Stylesheet::{
+			Prefix::Fn as Prefix,
+			Prefixer::StylesheetPrefixer as Prefixer,
+		},
 	},
 };

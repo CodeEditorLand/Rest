@@ -10,8 +10,7 @@
 //! - Only a bare identifier or a member on the `nls` identifier is recognised.
 
 /// The called name, when it is `localize`, `localize2` or `nls.<those>`.
-pub(crate) fn Fn(Callee:&Expression) -> Option<String> {
-
+pub(crate) fn Fn(Callee: &Expression) -> Option<String> {
 	match Callee {
 		Expression::Identifier(Each) => Some(Each.name.as_str().to_string()),
 

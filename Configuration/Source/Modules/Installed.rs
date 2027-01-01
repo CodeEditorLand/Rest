@@ -25,63 +25,60 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;
 
 /// One installed candidate for a package name.
 #[derive(Clone)]
 pub(crate) struct Candidate {
-
 	/// The installed directory as found (a workspace-root link is followed by
 	/// the copy, not by this path).
-	pub(crate) Directory:PathBuf,
+	pub(crate) Directory: PathBuf,
 
 	/// The canonical package directory, the identity of one installed
 	/// version.
-	pub(crate) RealDirectory:PathBuf,
+	pub(crate) RealDirectory: PathBuf,
 
 	/// The manifest's declared version, when any.
-	pub(crate) Version:Option<String>,
+	pub(crate) Version: Option<String>,
 
 	/// The parsed manifest, when readable and valid JSON.
-	pub(crate) Manifest:Option<Value>,
+	pub(crate) Manifest: Option<Value>,
 
 	/// Whether the candidate is the direct `<root>/<name>` link.
-	pub(crate) Root:bool,
+	pub(crate) Root: bool,
 }
 
 /// The installed packages visible through the workspace roots and their pnpm
 /// virtual stores, indexed lazily by package name.
 pub(crate) struct Catalog {
+	Roots: Vec<PathBuf>,
 
-	Roots:Vec<PathBuf>,
+	Entries: BBTreeMap<String, Vec<Candidate>>,
 
-	Entries:BBTreeMap<String, Vec<Candidate>>,
-
-	Virtual:BBTreeMap<String, Vec<PathBuf>>,
+	Virtual: BBTreeMap<String, Vec<PathBuf>>,
 }
 
 impl Catalog {
-
 	/// Index the workspace-root links and `.pnpm` virtual-store entries of
 	/// `Roots`; candidates are read lazily per package name.
-	pub(crate) fn New(Roots:Vec<PathBuf>) -> Self {
-		let mut Virtual:BBTreeMap<String, Vec<PathBuf>> = BBTreeMap::new();
+	pub(crate) fn New(Roots: Vec<PathBuf>) -> Self {
+		let mut Virtual: BBTreeMap<String, Vec<PathBuf>> = BBTreeMap::new();
 
 		for Root in &Roots {
 			let Store = Root.join(".pnpm");
 
-			let mut Names:Vec<(String, String)> = Hosted::Walk::Entries::Fn(&Store)
-				.into_iter()
-				.filter_map(|Entry| {
-					Entry
-						.file_name()
-						.map(|Name| Name.to_string_lossy().to_string())
-				})
-				.filter_map(|EntryName| {
-					Store_Name(&EntryName).map(|Name| (Name, EntryName))
-				})
-				.collect();
+			let mut Names: Vec<(String, String)> =
+				Hosted::Walk::Entries::Fn(&Store)
+					.into_iter()
+					.filter_map(|Entry| {
+						Entry
+							.file_name()
+							.map(|Name| Name.to_string_lossy().to_string())
+					})
+					.filter_map(|EntryName| {
+						Store_Name(&EntryName).map(|Name| (Name, EntryName))
+					})
+					.collect();
 
 			Names.sort();
 
@@ -95,25 +92,22 @@ impl Catalog {
 			}
 		}
 
-		Self { Roots, Entries:BBTreeMap::new(), Virtual }
+		Self { Roots, Entries: BBTreeMap::new(), Virtual }
 	}
 
 	/// Every installed candidate for `Name`: the workspace-root links first,
 	/// then the pnpm virtual-store entries for that package name.
-	pub(crate) fn Of(&mut self, Name:&str) -> &[Candidate] {
+	pub(crate) fn Of(&mut self, Name: &str) -> &[Candidate] {
 		if !self.Entries.contains_key(Name) {
-			let mut Candidates:Vec<Candidate> = Vec::new();
+			let mut Candidates: Vec<Candidate> = Vec::new();
 
-			let mut Seen:Vec<PathBuf> = Vec::new();
+			let mut Seen: Vec<PathBuf> = Vec::new();
 
 			for Root in &self.Roots {
 				Push_Candidate(
 					Root.join(Name),
-
 					true,
-
 					&mut Seen,
-
 					&mut Candidates,
 				);
 			}
@@ -134,8 +128,7 @@ impl Catalog {
 
 /// The package name encoded in a pnpm virtual-store entry directory name
 /// (`@scope+name@1.2.3_peer@4.5.6` -> `@scope/name`).
-pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
-
+pub(crate) fn Store_Name(Entry: &str) -> Option<String> {
 	let At = match Entry.strip_prefix('@') {
 		Some(Rest) => 1 + Rest.find('@')?,
 
@@ -153,8 +146,10 @@ pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
 
 /// Read one installed candidate, or `None` when the directory is not a
 /// package.
-pub(crate) fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
-
+pub(crate) fn Candidate_At(
+	Directory: PathBuf,
+	Root: bool,
+) -> Option<Candidate> {
 	if !Directory.join("package.json").is_file() {
 		return None;
 	}
@@ -172,15 +167,14 @@ pub(crate) fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
 /// Append one candidate unless its canonical package directory is already
 /// listed.
 fn Push_Candidate(
-	Directory:PathBuf,
+	Directory: PathBuf,
 
-	Root:bool,
+	Root: bool,
 
-	Seen:&mut Vec<PathBuf>,
+	Seen: &mut Vec<PathBuf>,
 
-	Candidates:&mut Vec<Candidate>,
+	Candidates: &mut Vec<Candidate>,
 ) {
-
 	let Some(Candidate) = Candidate_At(Directory, Root) else {
 		return;
 	};

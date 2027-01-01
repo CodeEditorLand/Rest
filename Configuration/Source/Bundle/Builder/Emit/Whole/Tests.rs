@@ -14,7 +14,6 @@ fn Config(
 
 	SourceMap: bool,
 ) -> Configuration::Stage::Bundle::StageBundleRow {
-
 	Configuration::Stage::Bundle::StageBundleRow {
 		Mode: Mode::BundleModeEnum::Bundle,
 
@@ -39,7 +38,6 @@ fn Config(
 /// include both entries' maps.
 #[test]
 fn whole_writes_one_concatenated_source_map() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let A = Directory.path().join("a.ts");
@@ -70,15 +68,12 @@ fn whole_writes_one_concatenated_source_map() {
 
 	assert_eq!(
 		Value["sources"].as_array().expect("sources array").len(),
-
 		2,
-
 		"both entries contribute a source"
 	);
 
 	assert!(
 		!Value["mappings"].as_str().expect("mappings").is_empty(),
-
 		"combined map has mappings"
 	);
 
@@ -92,9 +87,7 @@ fn whole_writes_one_concatenated_source_map() {
 
 	assert_eq!(
 		Output.matches("sourceMappingURL").count(),
-
 		1,
-
 		"exactly one map comment: {Output}"
 	);
 
@@ -105,7 +98,6 @@ fn whole_writes_one_concatenated_source_map() {
 /// output and the concatenated map is still written and referenced once.
 #[test]
 fn shaken_whole_still_writes_its_map() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let A = Directory.path().join("a.ts");
@@ -114,7 +106,6 @@ fn shaken_whole_still_writes_its_map() {
 
 	std::fs::write(
 		&A,
-
 		"// leading comment\nexport const A = 1;\n\nexport const B = 2;\n",
 	)
 	.expect("write a");
@@ -144,9 +135,7 @@ fn shaken_whole_still_writes_its_map() {
 
 	assert_eq!(
 		Output.matches("sourceMappingURL").count(),
-
 		1,
-
 		"exactly one map comment: {Output}"
 	);
 
@@ -165,7 +154,6 @@ fn shaken_whole_still_writes_its_map() {
 /// With source maps off, `Whole` claims no map and appends no comment.
 #[test]
 fn whole_without_maps_claims_none() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let A = Directory.path().join("a.ts");

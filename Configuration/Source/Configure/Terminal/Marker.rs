@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The marker the terminal-configuration module carries.
-pub const Const:&str = "/* [Land] gpuAcceleration default */";
+pub const Const: &str = "/* [Land] gpuAcceleration default */";

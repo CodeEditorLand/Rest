@@ -3,14 +3,13 @@
 /// Builds one shape's method map with exact names, flags and rich parameter
 /// and type facts.
 pub fn Fn(
-	Shape_Name:&str,
+	Shape_Name: &str,
 
-	Interface:&TSInterfaceDeclaration<'_>,
+	Interface: &TSInterfaceDeclaration<'_>,
 
-	Text:&str,
+	Text: &str,
 ) -> BBTreeMap<String, Host_Method> {
-
-	let mut Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
+	let mut Methods: BBTreeMap<String, Host_Method> = BBTreeMap::new();
 
 	for Member in &Interface.body.body {
 		let TSSignature::TSMethodSignature(Method) = Member else {
@@ -19,7 +18,6 @@ pub fn Fn(
 
 		let Some(Method_Name) =
 			crate::Schema::Collect::Key_Name::Fn(&Method.key)
-
 		else {
 			continue;
 		};
@@ -35,7 +33,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -67,11 +64,13 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
-	Shape::{Channel::ShapeChannelRow as Channel, Host_Method::ShapeHost_Method as Host_Method},
+	Shape::{
+		Channel::ShapeChannelRow as Channel,
+		Host_Method::ShapeHost_Method as Host_Method,
+	},
 	Signature::{
 		Signature::Fn as Signature,
 		Signature_Named::Fn as Signature_Named,

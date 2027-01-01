@@ -2,14 +2,11 @@
 
 #[test]
 fn Backslash_Module_Path_Is_Normalised() {
-
 	assert!(matches!(
 		Apply(
 			r"Target\Microsoft\VSCode\vs\workbench\contrib\webview\browser\pre\index.html",
-
 			Pre_Index
 		),
-
 		Some(Effect::Rewritten(_))
 	));
 }

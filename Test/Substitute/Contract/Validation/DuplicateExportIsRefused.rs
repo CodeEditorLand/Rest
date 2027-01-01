@@ -1,35 +1,33 @@
 /// Forwarding the same original export name twice is refused.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Reason(&Substitute::Type::Substitution::TypeSubstitution {
-			Exports:vec![
+			Exports: vec![
 				Substitute::Type::ExportBinding::TypeExportBinding {
-					Original:"A".to_string(),
+					Original: "A".to_string(),
 
-					Replacement:"A".to_string(),
+					Replacement: "A".to_string(),
 				},
 				Substitute::Type::ExportBinding::TypeExportBinding {
-					Original:"A".to_string(),
+					Original: "A".to_string(),
 
-					Replacement:"B".to_string(),
+					Replacement: "B".to_string(),
 				},
 			],
 
-			Identity:"Test.Duplicate".to_string(),
+			Identity: "Test.Duplicate".to_string(),
 
-			IncludeDefault:false,
+			IncludeDefault: false,
 
-			OriginalModule:"vs/platform/service.js".to_string(),
+			OriginalModule: "vs/platform/service.js".to_string(),
 
-			ProviderModule:"vs/platform/Other.js".to_string(),
+			ProviderModule: "vs/platform/Other.js".to_string(),
 
-			Service:"testService",
+			Service: "testService",
 
-			Surface:Substitute::Type::Surface::TypeSurfaceEnum::Export,
+			Surface: Substitute::Type::Surface::TypeSurfaceEnum::Export,
 		}),
-
 		"a substitution must not forward one export name twice"
 	);
 }

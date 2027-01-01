@@ -10,14 +10,14 @@
 //! stylesheet asset stay in place meanwhile.
 
 /// The placeholder token in `PartZIndex.ts` replaced with the stylesheet text.
-pub(crate) const Placeholder:&str = "__LAND_PART_ZINDEX_CSS__";
+pub(crate) const Placeholder: &str = "__LAND_PART_ZINDEX_CSS__";
 
 /// The compiled injector program, before the stylesheet is inlined.
-pub(crate) const Template:&str = Payload!("PartZIndex");
+pub(crate) const Template: &str = Payload!("PartZIndex");
 
 /// The extracted stylesheet asset, embedded with `include_str!` like the
 /// GPU-layer sheets.
-pub(crate) const Stylesheet:&str =
+pub(crate) const Stylesheet: &str =
 	include_str!("../../../Program/Payload/PartZIndex.css");
 
 /// Inline the stylesheet into an injector program template.
@@ -26,13 +26,12 @@ pub(crate) const Stylesheet:&str =
 /// `Rewrite::Ast::Placeholder` finds that literal through OXC and escapes the
 /// stylesheet for a string literal (quotes, backslashes, newlines, tabs), so
 /// no hand-written escape loop or raw `str::replace` is needed.
-pub(crate) fn Inline(Source:&str) -> String {
-
+pub(crate) fn Inline(Source: &str) -> String {
 	crate::Rewrite::Ast::Placeholder::Fn(Source, &[(Placeholder, Stylesheet)])
 }
 
 /// The assembled payload program, built once on first use.
-static Program:std::sync::LazyLock<String> =
+static Program: std::sync::LazyLock<String> =
 	std::sync::LazyLock::new(|| Inline(Template));
 
 /// Return the assembled payload program.

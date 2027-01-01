@@ -47,14 +47,16 @@ pub mod Match;
 /// # Errors
 ///
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
-pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::InferSurface, Vec<String>> {
-
+pub fn Fn(
+	Text: &str,
+	FilePath: &str,
+) -> Result<Surface::InferSurface, Vec<String>> {
 	let Allocator = Allocator::default();
 
 	let Return =
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, FilePath);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -97,7 +99,6 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Surface::InferSurface, Vec<String>
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

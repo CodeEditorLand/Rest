@@ -12,13 +12,12 @@
 //!   Does not look into arm bodies.
 
 /// The operation literals one `CreateEffect` body implements.
-pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
-
+pub fn Fn(Statements: &[Stmt]) -> Vec<String> {
 	let Some(Value) = super::super::Predicate::Find::Fn(Statements) else {
 		return Vec::new();
 	};
 
-	let mut Operations:Vec<String> = Vec::new();
+	let mut Operations: Vec<String> = Vec::new();
 
 	for Arm in &Value.arms {
 		for Text in super::Pattern::Fn(&Arm.pat) {

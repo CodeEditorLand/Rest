@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Store>, <Root>) -> Result<Vec<Store::Upstream::FeatureArea::Type>, String>`:
-//!   joins the upstream workbench contribution directories, the contribution
-//!   fact's built-in extension rows and workbench module graph
+//! - `Fn(<Store>, <Root>) -> Result<Vec<Store::Upstream::FeatureArea::Type>,
+//!   String>`: joins the upstream workbench contribution directories, the
+//!   contribution fact's built-in extension rows and workbench module graph
 //!   (`Store::Upstream::ContributionMeta`, `ContributionExtension`,
 //!   `ContributionWorkbenchModule`), the pinned `product.json` feature keys
 //!   (`builtInExtensions` pins, `defaultChatAgent`,
@@ -33,27 +33,20 @@
 //!   the generated coverage matrix are owned by `Maintain.FeatureCoverage`.
 
 /// Owner provenance of every derived feature area row.
-pub const Provenance:&str = "Rest.Fact.Upstream.FeatureArea";
+pub const Provenance: &str = "Rest.Fact.Upstream.FeatureArea";
 
 /// Upstream workbench contribution directory, relative to the Editor root.
-pub const Workbench_Contribution_Root:&str = "src/vs/workbench/contrib";
+pub const Workbench_Contribution_Root: &str = "src/vs/workbench/contrib";
 
 /// Upstream product configuration file, relative to the Editor root.
-pub const Product_File:&str = "product.json";
+pub const Product_File: &str = "product.json";
 
 /// Upstream extension host d.ts file, relative to the Editor root.
-pub const Dts_File:&str = "src/vscode-dts/vscode.d.ts";
+pub const Dts_File: &str = "src/vscode-dts/vscode.d.ts";
 
 /// Closed feature area kinds.
-pub const Kinds:&[&str] = &[
-	"WorkbenchArea",
-
-	"BuiltInExtension",
-
-	"ProductFeature",
-
-	"ApiNamespace",
-];
+pub const Kinds: &[&str] =
+	&["WorkbenchArea", "BuiltInExtension", "ProductFeature", "ApiNamespace"];
 
 /// Derive the feature area rows from the contribution facts, product.json and
 /// the workbench contribution directory tree.
@@ -64,14 +57,13 @@ pub const Kinds:&[&str] = &[
 /// built-in extension count disagrees with the scanned metadata or product.json
 /// cannot be read.
 pub fn Fn(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Root:&Path,
+	Root: &Path,
 ) -> Result<Vec<Store::Upstream::FeatureArea::Type>, String> {
-
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
-	let Meta:Vec<Store::Upstream::ContributionMeta::Type> =
+	let Meta: Vec<Store::Upstream::ContributionMeta::Type> =
 		Store::Upstream::ContributionMeta::Read(Store_Path)
 			.map_err(|Why| format!("contribution metadata: {Why}"))?;
 
@@ -81,15 +73,15 @@ pub fn Fn(
 		));
 	};
 
-	let Extensions:Vec<Store::Upstream::ContributionExtension::Type> =
+	let Extensions: Vec<Store::Upstream::ContributionExtension::Type> =
 		Store::Upstream::ContributionExtension::Read(Store_Path)
 			.map_err(|Why| format!("contribution extensions: {Why}"))?;
 
-	let Modules:Vec<Store::Upstream::ContributionWorkbenchModule::Type> =
+	let Modules: Vec<Store::Upstream::ContributionWorkbenchModule::Type> =
 		Store::Upstream::ContributionWorkbenchModule::Read(Store_Path)
 			.map_err(|Why| format!("contribution workbench modules: {Why}"))?;
 
-	let Surfaces:Vec<Store::Upstream::VSCodeDTSSurface::Type> =
+	let Surfaces: Vec<Store::Upstream::VSCodeDTSSurface::Type> =
 		Store::Upstream::VSCodeDTSSurface::Read(Store_Path)
 			.map_err(|Why| format!("vscode dts surfaces: {Why}"))?;
 
@@ -101,18 +93,22 @@ pub fn Fn(
 
 	let Product = Product_Value(&Editor)?;
 
-	let mut Rows:Vec<Store::Upstream::FeatureArea::Type> = Vec::new();
+	let mut Rows: Vec<Store::Upstream::FeatureArea::Type> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	// --- workbench contribution areas ----------------------------------
 	let Contribution_Directory = Editor.join(Workbench_Contribution_Root);
 
-	let Entries = std::fs::read_dir(&Contribution_Directory).map_err(|Why| {
-		format!("workbench contributions {}: {Why}", Contribution_Directory.display())
-	})?;
+	let Entries =
+		std::fs::read_dir(&Contribution_Directory).map_err(|Why| {
+			format!(
+				"workbench contributions {}: {Why}",
+				Contribution_Directory.display()
+			)
+		})?;
 
-	let mut Areas:Vec<String> = Entries
+	let mut Areas: Vec<String> = Entries
 		.flatten()
 		.filter(|Each| Each.path().is_dir())
 		.filter_map(|Each| Each.file_name().to_str().map(str::to_string))
@@ -124,7 +120,6 @@ pub fn Fn(
 	if Areas.is_empty() {
 		return Err(format!(
 			"workbench contribution directory {} holds no area",
-
 			Contribution_Directory.display()
 		));
 	}
@@ -132,7 +127,7 @@ pub fn Fn(
 	for Area in &Areas {
 		let Prefix = format!("vs/workbench/contrib/{Area}/");
 
-		let mut Sides:BBTreeSet<String> = BBTreeSet::new();
+		let mut Sides: BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Module_Count = 0usize;
 
@@ -150,31 +145,29 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
-
 			&mut Seen,
-
 			Store::Upstream::FeatureArea::Type {
-				ID:format!("workbench:{Area}"),
+				ID: format!("workbench:{Area}"),
 
-				Kind:String::from("WorkbenchArea"),
+				Kind: String::from("WorkbenchArea"),
 
-				Name:Area.clone(),
+				Name: Area.clone(),
 
-				Path:format!("{Workbench_Contribution_Root}/{Area}"),
+				Path: format!("{Workbench_Contribution_Root}/{Area}"),
 
-				Module:format!("vs/workbench/contrib/{Area}"),
+				Module: format!("vs/workbench/contrib/{Area}"),
 
-				Extension:String::new(),
+				Extension: String::new(),
 
-				ReachableIn:Sides.into_iter().collect(),
+				ReachableIn: Sides.into_iter().collect(),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				Evidence:format!(
+				Evidence: format!(
 					"directory={Workbench_Contribution_Root}/{Area}; modules={Module_Count}"
 				),
 
-				Provenance:String::from(Provenance),
+				Provenance: String::from(Provenance),
 			},
 		)?;
 	}
@@ -191,33 +184,30 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
-
 			&mut Seen,
-
 			Store::Upstream::FeatureArea::Type {
-				ID:format!("extension:{Directory}"),
+				ID: format!("extension:{Directory}"),
 
-				Kind:String::from("BuiltInExtension"),
+				Kind: String::from("BuiltInExtension"),
 
-				Name:Directory.clone(),
+				Name: Directory.clone(),
 
-				Path:format!("extensions/{Directory}"),
+				Path: format!("extensions/{Directory}"),
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Extension:Extension.ID.clone(),
+				Extension: Extension.ID.clone(),
 
-				ReachableIn:Vec::new(),
+				ReachableIn: Vec::new(),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				Evidence:format!(
+				Evidence: format!(
 					"manifest=extensions/{Directory}/package.json; version={}",
-
 					Extension.Version
 				),
 
-				Provenance:String::from(Provenance),
+				Provenance: String::from(Provenance),
 			},
 		)?;
 
@@ -227,31 +217,29 @@ pub fn Fn(
 	for Directory in &Meta_Row.SkippedDirectories {
 		Push(
 			&mut Rows,
-
 			&mut Seen,
-
 			Store::Upstream::FeatureArea::Type {
-				ID:format!("extension:{Directory}"),
+				ID: format!("extension:{Directory}"),
 
-				Kind:String::from("BuiltInExtension"),
+				Kind: String::from("BuiltInExtension"),
 
-				Name:Directory.clone(),
+				Name: Directory.clone(),
 
-				Path:format!("extensions/{Directory}"),
+				Path: format!("extensions/{Directory}"),
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Extension:String::new(),
+				Extension: String::new(),
 
-				ReachableIn:Vec::new(),
+				ReachableIn: Vec::new(),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				Evidence:format!(
+				Evidence: format!(
 					"manifest=extensions/{Directory}/package.json; missing"
 				),
 
-				Provenance:String::from(Provenance),
+				Provenance: String::from(Provenance),
 			},
 		)?;
 
@@ -261,7 +249,6 @@ pub fn Fn(
 	if Builtin_Count != Meta_Row.Scanned as usize {
 		return Err(format!(
 			"feature area built-in extensions ({Builtin_Count}) disagree with the contribution metadata scanned count ({})",
-
 			Meta_Row.Scanned
 		));
 	}
@@ -274,7 +261,8 @@ pub fn Fn(
 		.unwrap_or_default();
 
 	for (Index, Pin) in Pins.iter().enumerate() {
-		let Some(Name) = Pin.get("name").and_then(serde_json::Value::as_str) else {
+		let Some(Name) = Pin.get("name").and_then(serde_json::Value::as_str)
+		else {
 			return Err(format!(
 				"product.json builtInExtensions[{Index}] has no name"
 			));
@@ -282,29 +270,27 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
-
 			&mut Seen,
-
 			Store::Upstream::FeatureArea::Type {
-				ID:format!("product:pin:{Name}"),
+				ID: format!("product:pin:{Name}"),
 
-				Kind:String::from("ProductFeature"),
+				Kind: String::from("ProductFeature"),
 
-				Name:String::from("builtInExtensions"),
+				Name: String::from("builtInExtensions"),
 
-				Path:String::from(Product_File),
+				Path: String::from(Product_File),
 
-				Module:String::from("product"),
+				Module: String::from("product"),
 
-				Extension:String::from(Name),
+				Extension: String::from(Name),
 
-				ReachableIn:Vec::new(),
+				ReachableIn: Vec::new(),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				Evidence:format!("product.json#builtInExtensions[{Index}]"),
+				Evidence: format!("product.json#builtInExtensions[{Index}]"),
 
-				Provenance:String::from(Provenance),
+				Provenance: String::from(Provenance),
 			},
 		)?;
 	}
@@ -317,31 +303,29 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
-
 		&mut Seen,
-
 		Store::Upstream::FeatureArea::Type {
-			ID:String::from("product:chat"),
+			ID: String::from("product:chat"),
 
-			Kind:String::from("ProductFeature"),
+			Kind: String::from("ProductFeature"),
 
-			Name:String::from("defaultChatAgent"),
+			Name: String::from("defaultChatAgent"),
 
-			Path:String::from(Product_File),
+			Path: String::from(Product_File),
 
-			Module:String::from("product"),
+			Module: String::from("product"),
 
-			Extension:String::from(Chat_Extension),
+			Extension: String::from(Chat_Extension),
 
-			ReachableIn:Vec::new(),
+			ReachableIn: Vec::new(),
 
-			Capability:String::new(),
+			Capability: String::new(),
 
-			Evidence:format!(
+			Evidence: format!(
 				"product.json#defaultChatAgent; extensionId={Chat_Extension}"
 			),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 		},
 	)?;
 
@@ -351,33 +335,30 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
-
 		&mut Seen,
-
 		Store::Upstream::FeatureArea::Type {
-			ID:String::from("product:auto-update"),
+			ID: String::from("product:auto-update"),
 
-			Kind:String::from("ProductFeature"),
+			Kind: String::from("ProductFeature"),
 
-			Name:String::from("builtInExtensionsEnabledWithAutoUpdates"),
+			Name: String::from("builtInExtensionsEnabledWithAutoUpdates"),
 
-			Path:String::from(Product_File),
+			Path: String::from(Product_File),
 
-			Module:String::from("product"),
+			Module: String::from("product"),
 
-			Extension:Auto_Names.join(","),
+			Extension: Auto_Names.join(","),
 
-			ReachableIn:Vec::new(),
+			ReachableIn: Vec::new(),
 
-			Capability:String::new(),
+			Capability: String::new(),
 
-			Evidence:format!(
+			Evidence: format!(
 				"product.json#builtInExtensionsEnabledWithAutoUpdates; count={}",
-
 				Auto_Names.len()
 			),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 		},
 	)?;
 
@@ -387,40 +368,37 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
-
 		&mut Seen,
-
 		Store::Upstream::FeatureArea::Type {
-			ID:String::from("product:sessions"),
+			ID: String::from("product:sessions"),
 
-			Kind:String::from("ProductFeature"),
+			Kind: String::from("ProductFeature"),
 
-			Name:String::from("sessionsWindowAllowedExtensions"),
+			Name: String::from("sessionsWindowAllowedExtensions"),
 
-			Path:String::from(Product_File),
+			Path: String::from(Product_File),
 
-			Module:String::from("product"),
+			Module: String::from("product"),
 
-			Extension:Session_Names.join(","),
+			Extension: Session_Names.join(","),
 
-			ReachableIn:Vec::new(),
+			ReachableIn: Vec::new(),
 
-			Capability:String::new(),
+			Capability: String::new(),
 
-			Evidence:format!(
+			Evidence: format!(
 				"product.json#sessionsWindowAllowedExtensions; count={}",
-
 				Session_Names.len()
 			),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 		},
 	)?;
 
 	// --- vscode.d.ts namespace inventory --------------------------------
-	let mut Namespaces:Vec<String> = Vec::new();
+	let mut Namespaces: Vec<String> = Vec::new();
 
-	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Pair in &Surfaces {
 		let Namespace = Pair.Namespace.trim();
@@ -441,31 +419,29 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
-
 			&mut Seen,
-
 			Store::Upstream::FeatureArea::Type {
-				ID:format!("api:{Namespace}"),
+				ID: format!("api:{Namespace}"),
 
-				Kind:String::from("ApiNamespace"),
+				Kind: String::from("ApiNamespace"),
 
-				Name:Namespace.clone(),
+				Name: Namespace.clone(),
 
-				Path:String::from(Dts_File),
+				Path: String::from(Dts_File),
 
-				Module:String::from("vscode"),
+				Module: String::from("vscode"),
 
-				Extension:String::new(),
+				Extension: String::new(),
 
-				ReachableIn:Vec::new(),
+				ReachableIn: Vec::new(),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				Evidence:format!(
+				Evidence: format!(
 					"vscode.d.ts namespace={Namespace}; members={Count}"
 				),
 
-				Provenance:String::from(Provenance),
+				Provenance: String::from(Provenance),
 			},
 		)?;
 	}
@@ -476,13 +452,12 @@ pub fn Fn(
 }
 
 fn Push(
-	Rows:&mut Vec<Store::Upstream::FeatureArea::Type>,
+	Rows: &mut Vec<Store::Upstream::FeatureArea::Type>,
 
-	Seen:&mut BBTreeSet<String>,
+	Seen: &mut BBTreeSet<String>,
 
-	Row:Store::Upstream::FeatureArea::Type,
+	Row: Store::Upstream::FeatureArea::Type,
 ) -> Result<(), String> {
-
 	if !Seen.insert(Row.ID.clone()) {
 		return Err(format!("feature area id `{}` repeats", Row.ID));
 	}
@@ -492,8 +467,7 @@ fn Push(
 	Ok(())
 }
 
-fn Product_Value(Editor:&Path) -> Result<serde_json::Value, String> {
-
+fn Product_Value(Editor: &Path) -> Result<serde_json::Value, String> {
 	let Path = Editor.join(Product_File);
 
 	let Text = Hosted::Scan::File::Text(&Path)
@@ -503,8 +477,7 @@ fn Product_Value(Editor:&Path) -> Result<serde_json::Value, String> {
 		.map_err(|Why| format!("product.json {}: {Why}", Path.display()))
 }
 
-fn Names_Of(Value:Option<&serde_json::Value>) -> Vec<String> {
-
+fn Names_Of(Value: Option<&serde_json::Value>) -> Vec<String> {
 	match Value {
 		Some(serde_json::Value::String(Name)) => {
 			if Name.is_empty() {
@@ -512,13 +485,15 @@ fn Names_Of(Value:Option<&serde_json::Value>) -> Vec<String> {
 			} else {
 				vec![Name.clone()]
 			}
-		}
+		},
 
-		Some(serde_json::Value::Array(Items)) => Items
-			.iter()
-			.filter_map(serde_json::Value::as_str)
-			.map(str::to_string)
-			.collect(),
+		Some(serde_json::Value::Array(Items)) => {
+			Items
+				.iter()
+				.filter_map(serde_json::Value::as_str)
+				.map(str::to_string)
+				.collect()
+		},
 
 		_ => Vec::new(),
 	}

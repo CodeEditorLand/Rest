@@ -10,8 +10,7 @@
 //! - Names are emitted in sorted set order, one per line.
 
 /// The names as the JSON array upstream commits.
-pub fn Fn(Names:&bbtree::unsync::BBTreeSet<String>, Eol:&str) -> String {
-
+pub fn Fn(Names: &bbtree::unsync::BBTreeSet<String>, Eol: &str) -> String {
 	let Body = Names
 		.iter()
 		.map(|Each| format!("\t\"{}\"", Each))

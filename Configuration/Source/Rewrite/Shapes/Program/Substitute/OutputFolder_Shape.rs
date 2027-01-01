@@ -2,12 +2,9 @@
 
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn Fn() -> String {
-
 	Render(
 		&Live("OutputFolder/Shape", Program!("OutputFolder/Shape")),
-
 		"",
-
 		&[("__LAND_UNDEFINED__", "undefined")],
 	)
 }

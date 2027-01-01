@@ -8,17 +8,14 @@
 /// the shared parse-once `Syntactic::TypeScript::Rewrite::Fn::Fn` pass and
 /// `Syntactic::TypeScript::Rewrite::Edits`. The surrounding template text is
 /// preserved byte for byte.
-pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
-
+pub(crate) fn Fn(Program: &str, Lines: &str) -> String {
 	let Text = Program.trim_end();
 
 	Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
-
 		"bootstrap.cts",
-
 		|Program, Edits| {
-			let mut Finder = Finder { Found:None };
+			let mut Finder = Finder { Found: None };
 
 			Syntactic::TypeScript::Traverse::Fn(Program, &mut Finder);
 
@@ -33,16 +30,14 @@ pub(crate) fn Fn(Program:&str, Lines:&str) -> String {
 }
 
 struct Finder {
-
-	Found:Option<Syntactic::TypeScript::Oxc::Span>,
+	Found: Option<Syntactic::TypeScript::Oxc::Span>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Finder {
-
 	fn visit_expression_statement(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::ExpressionStatement<'a>,
 	) {
 		if self.Found.is_none() {
 			if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) = &It.expression

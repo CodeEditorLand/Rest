@@ -1,24 +1,23 @@
 /// A candidate pointing at a file.
 pub fn Fn(
-	From:&Path,
+	From: &Path,
 
-	To:&Path,
+	To: &Path,
 
-	Recursive:bool,
+	Recursive: bool,
 
-	Force:bool,
+	Force: bool,
 ) -> Artifact::Model::Candidate::ModelCandidateRow {
-
 	Artifact::Model::Candidate::ModelCandidateRow {
-		Exclude:vec![],
+		Exclude: vec![],
 
 		Force,
 
-		From:From.to_string_lossy().to_string(),
+		From: From.to_string_lossy().to_string(),
 
 		Recursive,
 
-		To:To.to_string_lossy().to_string(),
+		To: To.to_string_lossy().to_string(),
 	}
 }
 

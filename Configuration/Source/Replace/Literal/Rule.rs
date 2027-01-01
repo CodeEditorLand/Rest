@@ -3,10 +3,9 @@
 /// One literal rewrite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LiteralRuleRow {
-
 	/// The exact text to find.
-	pub Find:String,
+	pub Find: String,
 
 	/// The text that replaces it.
-	pub With:String,
+	pub With: String,
 }

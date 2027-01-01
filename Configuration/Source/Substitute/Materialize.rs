@@ -9,8 +9,9 @@
 //! - `Source(<Substitution>, <Specifier>) -> String`: the ESM text that
 //!   re-exports each provider name under the original name, plus `default` when
 //!   `IncludeDefault` is set.
-//! - `Fn(<Type::Substitution::TypeSubstitution>) -> Type::Materialization::TypeMaterialization`:
-//!   materialises one substitution or returns `Refused` with the reason.
+//! - `Fn(<Type::Substitution::TypeSubstitution>) ->
+//!   Type::Materialization::TypeMaterialization`: materialises one substitution
+//!   or returns `Refused` with the reason.
 //! - Refuses a `Registration` surface, an empty original or provider module, no
 //!   exports and no default, an invalid module identity, the same module on
 //!   both sides, a duplicate original export name, and an unreachable provider
@@ -39,8 +40,9 @@ pub mod Source;
 ///
 /// Returns `Refused` with a reason rather than an error; the reason names the
 /// rule the contract breaks.
-pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::TypeMaterialization {
-
+pub fn Fn(
+	Each: &Type::Substitution::TypeSubstitution,
+) -> Type::Materialization::TypeMaterialization {
 	match Each.Surface {
 		crate::Substitute::Type::Surface::TypeSurfaceEnum::Registration => {
 			return crate::Substitute::Type::Materialization::TypeMaterialization::Refused {
@@ -57,7 +59,7 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 
 	if Each.OriginalModule.is_empty() || Each.ProviderModule.is_empty() {
 		return Type::Materialization::TypeMaterialization::Refused {
-			Reason:"a substitution needs both an original module and a \
+			Reason: "a substitution needs both an original module and a \
 			        provider"
 				.to_string(),
 		};
@@ -65,7 +67,7 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 
 	if Each.Exports.is_empty() && !Each.IncludeDefault {
 		return Type::Materialization::TypeMaterialization::Refused {
-			Reason:"a substitution with no exports would erase the module"
+			Reason: "a substitution with no exports would erase the module"
 				.to_string(),
 		};
 	}
@@ -75,19 +77,21 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 			Ok(_) => {},
 
 			Err(Reason) => {
-				return Type::Materialization::TypeMaterialization::Refused { Reason };
+				return Type::Materialization::TypeMaterialization::Refused {
+					Reason,
+				};
 			},
 		}
 	}
 
 	if Normalised(&Each.OriginalModule) == Normalised(&Each.ProviderModule) {
 		return Type::Materialization::TypeMaterialization::Refused {
-			Reason:"a substitution must replace one module with another"
+			Reason: "a substitution must replace one module with another"
 				.to_string(),
 		};
 	}
 
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Binding in &Each.Exports {
 		match Seen.insert(Binding.Original.as_str()) {
@@ -95,7 +99,7 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 
 			false => {
 				return Type::Materialization::TypeMaterialization::Refused {
-					Reason:"a substitution must not forward one export name \
+					Reason: "a substitution must not forward one export name \
 					        twice"
 						.to_string(),
 				};
@@ -105,12 +109,10 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 
 	let Relative = R!(Take_Some_Or(
 		Specifier(&Each.OriginalModule, &Each.ProviderModule),
-
 		Each,
-
 		{
 			return Type::Materialization::TypeMaterialization::Refused {
-				Reason:"the provider is not reachable from the original \
+				Reason: "the provider is not reachable from the original \
 				        module's root"
 					.to_string(),
 			};
@@ -118,9 +120,9 @@ pub fn Fn(Each:&Type::Substitution::TypeSubstitution) -> Type::Materialization::
 	));
 
 	Type::Materialization::TypeMaterialization::Ok {
-		Source:Source(Each, &Relative),
+		Source: Source(Each, &Relative),
 
-		Specifier:Relative.clone(),
+		Specifier: Relative.clone(),
 	}
 }
 

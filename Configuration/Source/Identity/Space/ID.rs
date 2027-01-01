@@ -1,9 +1,8 @@
 //! # Identity::Space::ID: the handle for a name, minting one on first sight
 
 impl Space {
-
 	/// The handle for a name, minting one on first sight.
-	pub fn ID(&mut self, Name:&str) -> u32 {
+	pub fn ID(&mut self, Name: &str) -> u32 {
 		match self.ByName.get(Name) {
 			Some(Each) => *Each,
 

@@ -2,7 +2,6 @@
 /// and appends the `sourceMappingURL` comment.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -11,12 +10,13 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const Answer = 42;\n").expect("write");
 
-	let Compiler =
-		Compiler::RestCompiler::Fn(Configuration::Request::Compiler::RequestCompilerRow {
-			SourceMap:true,
+	let Compiler = Compiler::RestCompiler::Fn(
+		Configuration::Request::Compiler::RequestCompilerRow {
+			SourceMap: true,
 
 			..Configuration::Request::Compiler::RequestCompilerRow::default()
-		});
+		},
+	);
 
 	let Text = std::fs::read_to_string(&Source).expect("read");
 
@@ -28,7 +28,6 @@ pub fn Fn() {
 
 	assert!(
 		Produced.contains("//# sourceMappingURL=sample.js.map"),
-
 		"the comment points at the map: {Produced}"
 	);
 
@@ -37,14 +36,13 @@ pub fn Fn() {
 
 	assert!(Map.contains("\"mappings\""), "the map carries mappings");
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&Map).expect("the map is JSON");
 
 	let SourcePath = Parsed["sources"][0].as_str().unwrap_or("");
 
 	assert!(
 		SourcePath.ends_with("out/sample.js.map") && !SourcePath.contains('\\'),
-
 		"the map's source path uses `/` separators: {SourcePath}"
 	);
 }

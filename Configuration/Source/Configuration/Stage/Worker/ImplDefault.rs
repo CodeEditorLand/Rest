@@ -10,22 +10,20 @@
 //! - It is the standalone default.
 
 impl Default for StageWorker {
-
 	fn default() -> Self {
 		Self {
-			BootstrapScripts:Vec::new(),
+			BootstrapScripts: Vec::new(),
 
-			Enabled:false,
+			Enabled: false,
 
-			InlineDependencies:true,
+			InlineDependencies: true,
 
-			Kind:Kind::WorkerKindEnum::Module,
+			Kind: Kind::WorkerKindEnum::Module,
 
-			OutputDir:"out/workers".to_string(),
+			OutputDir: "out/workers".to_string(),
 		}
 	}
 }
 
 use crate::Worker::Kind;
-
 use super::StageWorker;

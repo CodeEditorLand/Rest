@@ -16,9 +16,8 @@
 //!   arm. Only files named `CreateEffect.rs` are read.
 
 /// The current literal `CreateEffect` arms of one domain directory.
-pub fn Fn(Directory:&Path) -> Result<Vec<String>, String> {
-
-	let mut Methods:Vec<String> = Vec::new();
+pub fn Fn(Directory: &Path) -> Result<Vec<String>, String> {
+	let mut Methods: Vec<String> = Vec::new();
 
 	Walk(Directory, &mut Methods)?;
 
@@ -26,15 +25,13 @@ pub fn Fn(Directory:&Path) -> Result<Vec<String>, String> {
 }
 
 /// Visit one directory and its nested family directories in sorted order.
-fn Walk(Directory:&Path, Methods:&mut Vec<String>) -> Result<(), String> {
-
+fn Walk(Directory: &Path, Methods: &mut Vec<String>) -> Result<(), String> {
 	let EffectPath = Directory.join("CreateEffect.rs");
 
 	if EffectPath.is_file() {
 		let Text = Hosted::Scan::File::Text(&EffectPath).map_err(|Cause| {
 			format!(
 				"effect claims constructor {}: {Cause}",
-
 				EffectPath.display()
 			)
 		})?;
@@ -42,14 +39,12 @@ fn Walk(Directory:&Path, Methods:&mut Vec<String>) -> Result<(), String> {
 		let Source = syn::parse_file(&Text).map_err(|Cause| {
 			format!(
 				"effect claims constructor {}: {Cause}",
-
 				EffectPath.display()
 			)
 		})?;
 
 		if let Some(Effect) = Function::Fn(&Source, "Fn")
 			.or_else(|| Function::Fn(&Source, "CreateEffect"))
-
 		{
 			for Arm in Arms::Fn(&Effect.block.stmts) {
 				if !Methods.contains(&Arm) {
@@ -62,18 +57,16 @@ fn Walk(Directory:&Path, Methods:&mut Vec<String>) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Directory).map_err(|Cause| {
 		format!(
 			"effect claims domain directory {}: {Cause}",
-
 			Directory.display()
 		)
 	})?;
 
-	let mut Children:Vec<PathBuf> = Vec::new();
+	let mut Children: Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
 		let Entry = Entry.map_err(|Cause| {
 			format!(
 				"effect claims domain directory {}: {Cause}",
-
 				Directory.display()
 			)
 		})?;

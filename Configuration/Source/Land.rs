@@ -4,8 +4,8 @@
 //!
 //! - `Fn() -> anyhow::Result<()>`: walks Land's own `Element/` tree, compiles
 //!   it into `Element/Rest/Target/Land` with
-//!   `Configuration::Request::Profile::RequestProfile` options and applies the store's
-//!   `Freeze` defines to the emitted JavaScript.
+//!   `Configuration::Request::Profile::RequestProfile` options and applies the
+//!   store's `Freeze` defines to the emitted JavaScript.
 //! - `MUST` use `Layout::Land` for the paths and `Flag!("SourceMaps")` for the
 //!   source-map gate (mechanism: single call each).
 //! - `MUST` exclude `node_modules`, `/Target/`, `/Dependency/`,
@@ -30,7 +30,6 @@
 
 /// Compile Land's own Element TypeScript into `Element/Rest/Target/Land`.
 pub async fn Fn() -> anyhow::Result<()> {
-
 	let Paths = Layout::Land::Fn();
 
 	let SourceMaps = Flag!("SourceMaps");
@@ -47,13 +46,9 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	let Profile = Configuration::Request::Profile::Fn::Fn(
 		Paths.Dependency,
-
 		SourceMaps,
-
 		Minify,
-
 		StripComments,
-
 		Mangle,
 	);
 
@@ -61,7 +56,6 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 	println!(
 		"land\troot={Root}\toutput={Output}\tsourceMap={}",
-
 		Profile.Config.SourceMap
 	);
 
@@ -86,7 +80,6 @@ pub async fn Fn() -> anyhow::Result<()> {
 
 			..Configuration::Request::Compile::RequestCompileRow::default()
 		},
-
 		true,
 	)
 	.await?;

@@ -10,7 +10,6 @@
 //! - The builder starts with an empty module graph and no processed files.
 
 impl BundleBuilder {
-
 	/// Create a builder with the given options.
 	pub fn Fn(Config: Configuration::Stage::Bundle::StageBundleRow) -> Self {
 		Self { Config, ModuleGraph: BBTreeMap::new(), Processed: Vec::new() }
@@ -20,5 +19,4 @@ impl BundleBuilder {
 use bbtree::unsync::BBTreeMap;
 
 use crate::Configuration;
-
 use super::super::BundleBuilder;

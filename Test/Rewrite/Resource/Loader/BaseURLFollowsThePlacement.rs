@@ -1,20 +1,18 @@
 /// The loader replacement follows the supplied placement's application path.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::Loader::ReplacementFor::Fn(
 			&Rewrite::Contract::Placement::ContractPlacementRow {
-				Application:"/App/",
+				Application: "/App/",
 
-				Extension:"/Ext/",
+				Extension: "/Ext/",
 
-				Scheme:"vscode-file://vscode-app/",
+				Scheme: "vscode-file://vscode-app/",
 
-				FileScheme:"file:///",
+				FileScheme: "file:///",
 			}
 		),
-
 		"new URL(location.origin + \"/App/\")"
 	);
 }

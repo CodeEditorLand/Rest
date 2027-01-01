@@ -2,15 +2,14 @@
 
 /// The programs and shapes for the titlebar parts: one module-level program
 /// that stamps the Tauri drag region as the workbench mounts its titlebar.
-pub(crate) const Const:[Step; 1] = [Step {
+pub(crate) const Const: [Step; 1] = [Step {
+	Find: Find::Module,
 
-	Find:Find::Module,
+	Place: Place::Prepend,
 
-	Place:Place::Prepend,
+	Path: "Drag/Titlebar",
 
-	Path:"Drag/Titlebar",
-
-	Program:Drag_Titlebar,
+	Program: Drag_Titlebar,
 }];
 
 use Syntactic::{

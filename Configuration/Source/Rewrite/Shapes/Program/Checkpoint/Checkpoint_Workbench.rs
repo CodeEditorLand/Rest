@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_Workbench
 
-pub(crate) const Const:&str = Program!("Checkpoint/Workbench");
+pub(crate) const Const: &str = Program!("Checkpoint/Workbench");
 
 use Syntactic::{
 	Text::Patch,

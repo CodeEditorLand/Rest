@@ -1,10 +1,9 @@
 //! # Rewrite::Resource::Worker::Workers::Match_Call: Match_Call
 
 impl<'a> WorkerWorkers<'a> {
-
 	/// Record one `FileAccess.asBrowserUri("<worker entry>")` descriptor call
 	/// when it names a worker entry or the extension-host iframe.
-	pub(crate) fn Match_Call(&mut self, Node:&CallExpression) {
+	pub(crate) fn Match_Call(&mut self, Node: &CallExpression) {
 		let Member = match &Node.callee {
 			Expression::StaticMemberExpression(Each) => Each,
 
@@ -92,12 +91,9 @@ impl<'a> WorkerWorkers<'a> {
 
 		self.Found.push((
 			Span.start as usize,
-
 			Span.end as usize,
-
 			crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 				Witness().Application,
-
 				&Entry,
 			),
 		));
@@ -117,11 +113,13 @@ use Syntactic::{
 };
 
 use crate::Rewrite::{
-	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Witness::Fn as Witness},
+	Contract::{
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Witness::Fn as Witness,
+	},
 	Resource::Worker::{
 		IsWorkerEntry::Fn as IsWorkerEntry,
 		Resolve::Fn as Resolve,
 	},
 };
-
 use super::WorkerWorkers;

@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<()>`: resolves the dependency
-//!   closure of the shipped built-ins from the store's `Extension` rows (or the
-//!   live `Extension::Catalog::Fn` derivation when the store is absent or
-//!   empty) and places it under `<Target>/<Extension>`: the hoisted packages in
-//!   `<Target>/<Extension>/node_modules`, a compatible conflicting version in
-//!   the requiring package's or extension's own `node_modules`, adding the
-//!   pinned alias packages. Packages that load the extension API (`vscode`)
-//!   from runtime JavaScript, and packages that transitively depend on one, are
-//!   always placed inside each consuming extension's own `node_modules` so the
-//!   extension host attributes their API calls to that extension.
+//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<()>`: resolves the
+//!   dependency closure of the shipped built-ins from the store's `Extension`
+//!   rows (or the live `Extension::Catalog::Fn` derivation when the store is
+//!   absent or empty) and places it under `<Target>/<Extension>`: the hoisted
+//!   packages in `<Target>/<Extension>/node_modules`, a compatible conflicting
+//!   version in the requiring package's or extension's own `node_modules`,
+//!   adding the pinned alias packages. Packages that load the extension API
+//!   (`vscode`) from runtime JavaScript, and packages that transitively depend
+//!   on one, are always placed inside each consuming extension's own
+//!   `node_modules` so the extension host attributes their API calls to that
+//!   extension.
 //! - `MUST` exclude packages of excluded built-ins: `Dependency_Names` filters
 //!   rows whose directory is in `Artifact::Server::Candidate::Excluded()`
 //!   (mechanism: `Excluded` list).
@@ -89,8 +90,7 @@
 ///
 /// Returns an error when the store cannot be read or `Modules::Place::Fn`
 /// cannot place a dependency.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
-
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> anyhow::Result<()> {
 	// The store path is the build's declared one
 	// (`CLI::Run::Service::Store::Path`); a failed read is an error, never an
 	// empty row list. Only an absent store file falls back to the live
@@ -121,13 +121,9 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
 
 	let (Requirements, Shared) = Plan_Requirements(
 		&Rows,
-
 		&Excluded,
-
 		&Runtime,
-
 		&Shared,
-
 		crate::Modules::Resolves::Fn,
 	);
 
@@ -135,11 +131,8 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
 
 	Place(
 		&Requirements,
-
 		&Root,
-
 		&Shared,
-
 		Rest_Cache::Context::For_Target(Path::new(Paths.Target)).as_ref(),
 	)?;
 
@@ -154,18 +147,17 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<()> {
 /// `Installed` answers whether a package name resolves from the workspace
 /// `node_modules` roots (the alias preference rule).
 pub(crate) fn Plan_Requirements(
-	Rows:&[Store::Interface::Extension::Type],
+	Rows: &[Store::Interface::Extension::Type],
 
-	Excluded:&[String],
+	Excluded: &[String],
 
-	Runtime:&[(String, String)],
+	Runtime: &[(String, String)],
 
-	Shared:&[(String, String)],
+	Shared: &[(String, String)],
 
-	Installed:impl Fn(&str) -> bool,
+	Installed: impl Fn(&str) -> bool,
 ) -> (Vec<crate::Modules::Place::Requirement>, Vec<(String, String)>) {
-
-	let mut Requirements:Vec<crate::Modules::Place::Requirement> = Vec::new();
+	let mut Requirements: Vec<crate::Modules::Place::Requirement> = Vec::new();
 
 	for Row in Rows {
 		if Excluded.iter().any(|Each| Each == &Row.Directory) {
@@ -216,7 +208,7 @@ pub(crate) fn Plan_Requirements(
 	// for Land's own tooling (for example `typescript@7`, the native compiler
 	// without the classic compiler API), so a distribution under the placed
 	// name wins only when the pinned target is not installed.
-	let mut Aliases:Vec<(String, String)> = Vec::new();
+	let mut Aliases: Vec<(String, String)> = Vec::new();
 
 	for (Package, Alias) in Shared {
 		match Installed(Package) || !Installed(Alias) {
@@ -224,14 +216,13 @@ pub(crate) fn Plan_Requirements(
 				if !Requirements
 					.iter()
 					.any(|Each| &Each.Name == Alias && Each.Scope.is_none())
-
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
-						Name:Alias.clone(),
+						Name: Alias.clone(),
 
-						Range:String::from("*"),
+						Range: String::from("*"),
 
-						Scope:None,
+						Scope: None,
 					});
 				}
 			},
@@ -240,14 +231,13 @@ pub(crate) fn Plan_Requirements(
 				if !Requirements
 					.iter()
 					.any(|Each| &Each.Name == Package && Each.Scope.is_none())
-
 				{
 					Requirements.push(crate::Modules::Place::Requirement {
-						Name:Package.clone(),
+						Name: Package.clone(),
 
-						Range:String::from("*"),
+						Range: String::from("*"),
 
-						Scope:None,
+						Scope: None,
 					});
 				}
 
@@ -266,15 +256,14 @@ pub(crate) fn Plan_Requirements(
 /// Add one requirement unless the exact `(name, range, scope)` is already
 /// present.
 fn Add_Exact(
-	Requirements:&mut Vec<crate::Modules::Place::Requirement>,
+	Requirements: &mut Vec<crate::Modules::Place::Requirement>,
 
-	Name:String,
+	Name: String,
 
-	Range:String,
+	Range: String,
 
-	Scope:Option<String>,
+	Scope: Option<String>,
 ) {
-
 	if Requirements.iter().any(|Each| {
 		Each.Name == Name && Each.Range == Range && Each.Scope == Scope
 	}) {
@@ -293,15 +282,14 @@ fn Add_Exact(
 /// range-aware placement path. `Root` is the extensions directory that
 /// contains `node_modules` and each scoped extension directory.
 pub(crate) fn Place(
-	Requirements:&[crate::Modules::Place::Requirement],
+	Requirements: &[crate::Modules::Place::Requirement],
 
-	Root:&Path,
+	Root: &Path,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 
-	Context:Option<&Rest_Cache::Context>,
+	Context: Option<&Rest_Cache::Context>,
 ) -> anyhow::Result<()> {
-
 	match Context {
 		Some(Context) => {
 			Incremental::Place(Requirements, Root, Aliases, Context)
@@ -320,8 +308,7 @@ pub(crate) fn Place(
 /// and parsed once per process; browser bundling reads the same table, so pnpm
 /// install and placement share one source of truth.
 pub fn Runtime_Dependencies() -> Vec<(String, String)> {
-
-	static CACHED:OnceLock<Vec<(String, String)>> = OnceLock::new();
+	static CACHED: OnceLock<Vec<(String, String)>> = OnceLock::new();
 
 	CACHED.get_or_init(Read_Runtime_Dependencies).clone()
 }

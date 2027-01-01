@@ -24,22 +24,17 @@
 
 /// Read `LandTestJobs` and return the bounded worker count.
 pub fn Fn() -> usize {
-
 	Hosted::Execution::Worker::Resolve_Environment(
 		Hosted::Execution::Worker::Workload::Compiler,
-
 		Hosted::Environment::Typed::ReadLandTestJobs(),
 	)
 }
 
 /// Pure bounded worker count from an optional raw value.
-pub fn Fn_From(Raw:Option<&str>) -> usize {
-
+pub fn Fn_From(Raw: Option<&str>) -> usize {
 	Hosted::Execution::Worker::Resolve_Raw(
 		Hosted::Execution::Worker::Workload::Compiler,
-
 		Hosted::Execution::Worker::Resources::Read(),
-
 		Raw,
 	)
 }

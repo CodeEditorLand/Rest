@@ -11,11 +11,10 @@
 
 /// The cache key of one request over its source digest and bundle options.
 pub(in crate::Bundle::Workbench) fn Fn(
-	Request:&Request,
+	Request: &Request,
 
-	Source_Digest:&str,
+	Source_Digest: &str,
 ) -> String {
-
 	let Defines = Request
 		.Defines
 		.iter()
@@ -25,27 +24,16 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	let Text = [
 		Source_Digest.to_string(),
-
 		Request.BuildID.clone(),
-
 		Request.Profile.clone(),
-
 		Request.Route.clone(),
-
 		Request.Variant.clone(),
-
 		Request.Mode.clone(),
-
 		Request.Entry.clone(),
-
 		Request.BaseURL.clone(),
-
 		Request.Minify.unwrap_or(false).to_string(),
-
 		Request.Shims.join(","),
-
 		Request.Overlays.join(","),
-
 		Defines,
 	]
 	.join("\u{1f}");
@@ -53,4 +41,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	Bytes::Fn(Text.as_bytes())
 }
 
-use crate::Bundle::Manifest::{Hash::Bytes, Model::Request::ModelRequestRow as Request};
+use crate::Bundle::Manifest::{
+	Hash::Bytes,
+	Model::Request::ModelRequestRow as Request,
+};

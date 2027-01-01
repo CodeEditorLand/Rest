@@ -10,71 +10,64 @@
 /// stub: Land reaches the gallery through Mountain, not through a direct
 /// marketplace request.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:vec![
+		Exports: vec![
 			Type::ExportBinding::TypeExportBinding {
-				Original:"AbstractExtensionGalleryService".to_string(),
+				Original: "AbstractExtensionGalleryService".to_string(),
 
-				Replacement:"AbstractExtensionGalleryService".to_string(),
+				Replacement: "AbstractExtensionGalleryService".to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"ExtensionGalleryService".to_string(),
+				Original: "ExtensionGalleryService".to_string(),
 
-				Replacement:"ExtensionGalleryService".to_string(),
+				Replacement: "ExtensionGalleryService".to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"ExtensionGalleryServiceWithNoStorageService"
+				Original: "ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
 
-				Replacement:"ExtensionGalleryServiceWithNoStorageService"
+				Replacement: "ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"getBlockingInfo".to_string(),
+				Original: "getBlockingInfo".to_string(),
 
-				Replacement:"getBlockingInfo".to_string(),
+				Replacement: "getBlockingInfo".to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"sortExtensionVersions".to_string(),
+				Original: "sortExtensionVersions".to_string(),
 
-				Replacement:"sortExtensionVersions".to_string(),
+				Replacement: "sortExtensionVersions".to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"filterLatestExtensionVersionsForTargetPlatform"
+				Original: "filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
 
-				Replacement:"filterLatestExtensionVersionsForTargetPlatform"
+				Replacement: "filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
 			},
-
 			Type::ExportBinding::TypeExportBinding {
-				Original:"getGalleryLinkTemplate".to_string(),
+				Original: "getGalleryLinkTemplate".to_string(),
 
-				Replacement:"getGalleryLinkTemplate".to_string(),
+				Replacement: "getGalleryLinkTemplate".to_string(),
 			},
 		],
 
-		Identity:"Rest.ExtensionGalleryService".to_string(),
+		Identity: "Rest.ExtensionGalleryService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/platform/extensionManagement/common/\
+		OriginalModule: "vs/platform/extensionManagement/common/\
 		                extensionGalleryService.js"
 			.to_string(),
 
-		ProviderModule:"vs/platform/extensionManagement/common/\
+		ProviderModule: "vs/platform/extensionManagement/common/\
 		                CELGalleryService.js"
 			.to_string(),
 
-		Service:"extensionGalleryService",
+		Service: "extensionGalleryService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

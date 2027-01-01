@@ -7,24 +7,22 @@
 /// Returns an `Err` under the same conditions as `Fn`, plus a missing,
 /// unparsable or module-less `VSCodeDts`.
 pub fn Fn(
-	LanguageFeatures:&Path,
+	LanguageFeatures: &Path,
 
-	ExtHost:&Path,
+	ExtHost: &Path,
 
-	VSCodeDts:&Path,
+	VSCodeDts: &Path,
 ) -> Result<Model, String> {
-
 	let (Interfaces, Methods) = Parse_Pair(LanguageFeatures, ExtHost)?;
 
 	let API = API(VSCodeDts)?;
 
-	Ok(Model { Interfaces, Methods, API, Types:Types(VSCodeDts)? })
+	Ok(Model { Interfaces, Methods, API, Types: Types(VSCodeDts)? })
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -65,7 +63,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

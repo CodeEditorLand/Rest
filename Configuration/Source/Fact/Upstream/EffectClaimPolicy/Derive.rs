@@ -17,17 +17,17 @@
 //!
 //! ## Limits
 //!
-//! - Reads only top-level domain entries; a leaf directory and a same-named thin
-//!   legacy router contribute one domain, never duplicate rows.
+//! - Reads only top-level domain entries; a leaf directory and a same-named
+//!   thin legacy router contribute one domain, never duplicate rows.
 //! - `CreateEffect` arm scanning reads only literal patterns at the outer
 //!   `match MethodName`; a guard or binding arm is not a claim.
 
 /// Relative path of the Land effect-claim policy domains directory.
-pub const Domains_Relative:&str =
+pub const Domains_Relative: &str =
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest";
 
 /// Relative path of the channel wire vocabulary source.
-pub const Channel_Relative:&str =
+pub const Channel_Relative: &str =
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs";
 
 /// Derive every Land policy domain's current claim rows.
@@ -37,9 +37,11 @@ pub const Channel_Relative:&str =
 /// Returns a message when the domain directory, a leaf or legacy domain source,
 /// a constructor file or the channel file cannot be read, or when a leaf or
 /// legacy domain source or the channel file does not parse.
-pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, String> {
-
-	let Wires:BBTreeSet<String> = Wires::Fn(Channel)?
+pub fn Fn(
+	Domains: &Path,
+	Channel: &Path,
+) -> Result<Vec<Row::ContractRowRow>, String> {
+	let Wires: BBTreeSet<String> = Wires::Fn(Channel)?
 		.into_iter()
 		.map(|Each| Normalise::Fn(&Each))
 		.collect();
@@ -49,13 +51,12 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 	})?;
 
 	// (domain name, leaf directory or legacy file path, is leaf directory)
-	let mut Sources:Vec<(String, PathBuf, bool)> = Vec::new();
+	let mut Sources: Vec<(String, PathBuf, bool)> = Vec::new();
 
 	for Entry in Entries {
 		let Entry = Entry.map_err(|Cause| {
 			format!(
 				"effect claims domain directory {}: {Cause}",
-
 				Domains.display()
 			)
 		})?;
@@ -68,7 +69,6 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 					.file_name()
 					.and_then(|Each| Each.to_str())
 					.map(str::to_owned)
-
 				else {
 					continue;
 				};
@@ -84,14 +84,12 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 		}
 
 		if Path.file_stem().and_then(|Each| Each.to_str()) == Some("Utilities")
-
 		{
 			continue;
 		}
 
 		let Some(Domain) =
 			Path.file_stem().and_then(|Each| Each.to_str()).map(str::to_owned)
-
 		else {
 			continue;
 		};
@@ -105,26 +103,28 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 		A.0.cmp(&B.0).then_with(|| B.2.cmp(&A.2)).then_with(|| A.1.cmp(&B.1))
 	});
 
-	let Outcomes:Vec<Result<(String, bool, Vec<Row::ContractRowRow>), String>> =
-		super::super::Contribution::Parallel_Map(&Sources, |(Domain, Path, Leaf)| {
+	let Outcomes: Vec<
+		Result<(String, bool, Vec<Row::ContractRowRow>), String>,
+	> = super::super::Contribution::Parallel_Map(
+		&Sources,
+		|(Domain, Path, Leaf)| {
 			let Leaf = *Leaf;
 
 			let Rows = if Leaf {
 				let MatchesPath = Path.join("Matches.rs");
 
-				let Text = Hosted::Scan::File::Text(&MatchesPath)
-					.map_err(|Cause| {
+				let Text = Hosted::Scan::File::Text(&MatchesPath).map_err(
+					|Cause| {
 						format!(
 							"effect claims leaf {}: {Cause}",
-
 							MatchesPath.display()
 						)
-					})?;
+					},
+				)?;
 
 				let Source = syn::parse_file(&Text).map_err(|Cause| {
 					format!(
 						"effect claims leaf {}: {Cause}",
-
 						MatchesPath.display()
 					)
 				})?;
@@ -157,11 +157,12 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 			};
 
 			Ok((Domain.clone(), Leaf, Rows))
-		});
+		},
+	);
 
-	let mut Out:Vec<Row::ContractRowRow> = Vec::new();
+	let mut Out: Vec<Row::ContractRowRow> = Vec::new();
 
-	let mut Handled:BBTreeSet<String> = BBTreeSet::new();
+	let mut Handled: BBTreeSet<String> = BBTreeSet::new();
 
 	for Outcome in Outcomes {
 		let (Domain, Leaf, Rows) = Outcome?;
@@ -183,14 +184,13 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 }
 
 /// Semantic digest of the declared Land policy inputs the derivation reads.
-pub fn Input_Digest(Root:&Path) -> String {
-
-	let mut Parts:Vec<String> = Vec::new();
+pub fn Input_Digest(Root: &Path) -> String {
+	let mut Parts: Vec<String> = Vec::new();
 
 	match Hosted::Digest::Tree::Directory(&Root.join(Domains_Relative)) {
-		Ok((Digest, Bytes)) => Parts.push(format!(
-			"directory={Domains_Relative}:{Digest}:{Bytes}"
-		)),
+		Ok((Digest, Bytes)) => {
+			Parts.push(format!("directory={Domains_Relative}:{Digest}:{Bytes}"))
+		},
 
 		Err(_) => Parts.push(format!("directory={Domains_Relative}:missing")),
 	}
@@ -203,7 +203,7 @@ pub fn Input_Digest(Root:&Path) -> String {
 		Err(_) => Parts.push(format!("file={Channel_Relative}:missing")),
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
@@ -212,8 +212,8 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 
-use super::super::EffectClaims::Contract::{Normalise, Row, Wires};
-
-use super::Claims;
-
-use super::Source::{Arms, CurrentArms, Function};
+use super::{
+	super::EffectClaims::Contract::{Normalise, Row, Wires},
+	Claims,
+	Source::{Arms, CurrentArms, Function},
+};

@@ -4,8 +4,8 @@
 ///
 /// `Rewrite::Pass::Search` rewrites the browser module
 /// (`vs/workbench/services/search/browser/searchService.js`) with the same
-/// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module on a
-/// `LandHost` build (`Flavor::ServiceOwner::Of_Process`: the Tauri-rendered
+/// compiled `Rewrite/Search/Service.ts` shim as the electron-browser module on
+/// a `LandHost` build (`Flavor::ServiceOwner::Of_Process`: the Tauri-rendered
 /// Static/IPC/embedded workbench), so that workbench registers the
 /// Mountain-backed provider instead of the upstream web-worker and File System
 /// Access provider. The Node server, the server-served `Remote` and `Headless`
@@ -17,24 +17,23 @@
 /// single owner there. Rest ships no `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:SearchBindings(),
+		Exports: SearchBindings(),
 
-		Identity:"Rest.BrowserSearchService".to_string(),
+		Identity: "Rest.BrowserSearchService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/search/browser/searchService.js"
+		OriginalModule: "vs/workbench/services/search/browser/searchService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/search/common/CELSearchService.\
+		ProviderModule: "vs/workbench/services/search/common/CELSearchService.\
 		                js"
 		.to_string(),
 
-		Service:"searchService",
+		Service: "searchService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

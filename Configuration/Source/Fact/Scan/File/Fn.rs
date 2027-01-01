@@ -7,8 +7,9 @@
 //!   fixture is skipped because test fixtures are not product facts.
 //! - `MUST` normalise path separators in the relative name to `/` (mechanism:
 //!   `replace`).
-//! - Refuses a non-candidate entry through `Fact::Scan::File::Is_Candidate::Fn`:
-//!   only `.ts`/`.tsx` product files that are not test fixtures are candidates.
+//! - Refuses a non-candidate entry through
+//!   `Fact::Scan::File::Is_Candidate::Fn`: only `.ts`/`.tsx` product files that
+//!   are not test fixtures are candidates.
 //! - Refuses a walk entry error as a panic: a failed entry is skipped
 //!   (mechanism: `Take_Ok_Or` + `continue`).
 //!
@@ -22,9 +23,8 @@
 
 /// Every `.ts` / `.tsx` product file under `Root`, as `(path, relative)` in
 /// walk order.
-pub fn Fn(Root:&Path) -> Vec<(PathBuf, String)> {
-
-	let mut Paths:Vec<(PathBuf, String)> = Vec::new();
+pub fn Fn(Root: &Path) -> Vec<(PathBuf, String)> {
+	let mut Paths: Vec<(PathBuf, String)> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
 		let Entry = R!(Take_Ok_Or(Each, Each, _, continue));

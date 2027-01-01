@@ -20,25 +20,24 @@
 /// `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:SearchBindings(),
+		Exports: SearchBindings(),
 
-		Identity:"Rest.SearchService".to_string(),
+		Identity: "Rest.SearchService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/search/electron-browser/\
+		OriginalModule: "vs/workbench/services/search/electron-browser/\
 		                searchService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/search/common/CELSearchService.\
+		ProviderModule: "vs/workbench/services/search/common/CELSearchService.\
 		                js"
 		.to_string(),
 
-		Service:"searchService",
+		Service: "searchService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Registration,
+		Surface: Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

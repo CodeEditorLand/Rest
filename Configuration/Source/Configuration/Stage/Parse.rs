@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `StageParse`: what the parser is told before it reads a file: `Target`, `JSX`,
-//!   `Decorators` and `TypeScript`.
-//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and `JSX` (from
-//!   `Compiler::RequestCompilerRow::JSX`) from the compiler options and sets `Decorators`
-//!   and `TypeScript` true.
+//! - `StageParse`: what the parser is told before it reads a file: `Target`,
+//!   `JSX`, `Decorators` and `TypeScript`.
+//! - `Struct::Fn(&Compiler::RequestCompilerRow) -> Self`: copies `Target` and
+//!   `JSX` (from `Compiler::RequestCompilerRow::JSX`) from the compiler options
+//!   and sets `Decorators` and `TypeScript` true.
 //! - `MUST` derive the options from the compiler options, never assemble them
 //!   by hand (mechanism: `Struct::Fn`).
 //! - Refuses an inferred language: the file extension decides the `SourceType`;
@@ -26,16 +26,15 @@ pub mod ImplDefault;
 /// The parser options.
 #[derive(Debug, Clone)]
 pub struct StageParse {
-
 	/// Target ECMAScript version.
-	pub Target:String,
+	pub Target: String,
 
 	/// Accept JSX syntax.
-	pub JSX:bool,
+	pub JSX: bool,
 
 	/// Accept decorators.
-	pub Decorators:bool,
+	pub Decorators: bool,
 
 	/// Accept TypeScript syntax.
-	pub TypeScript:bool,
+	pub TypeScript: bool,
 }

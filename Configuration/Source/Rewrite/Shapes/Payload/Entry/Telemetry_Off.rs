@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Telemetry_Off
 
-pub(crate) const Const:&str = Payload!("TelemetryConsentOff");
+pub(crate) const Const: &str = Payload!("TelemetryConsentOff");
 
 use std::{
 	borrow::Cow,

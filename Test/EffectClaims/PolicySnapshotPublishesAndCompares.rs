@@ -3,7 +3,6 @@
 /// extra and changed members; parity counts are caller-supplied.
 #[test]
 pub fn Fn() {
-
 	let Base = Scratch::Dir::Fn("effect-claims", "snapshot");
 
 	let Domains = Base.join(
@@ -16,7 +15,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("Matches.rs"),
-
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Probe").contains(&MethodName)
 }
@@ -26,7 +24,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("CreateEffect.rs"),
-
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Probe.Read" | "Probe.Write" => Some(1),
@@ -41,19 +38,19 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
-
 		"DefineChannels! {\n\tProbeRead => \"probe:read\",\n}\n",
 	)
 	.expect("fixture channel");
 
-	let Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
-		.expect("policy derives");
+	let Rows =
+		EffectClaims::Fn::Fn(&Domains, &Channel).expect("policy derives");
 
-	let Wires: bbtree::unsync::BBTreeSet<String> = Contract::Wires::Fn(&Channel)
-		.expect("wires read")
-		.into_iter()
-		.map(|Each| Contract::Normalise::Fn(&Each))
-		.collect();
+	let Wires: bbtree::unsync::BBTreeSet<String> =
+		Contract::Wires::Fn(&Channel)
+			.expect("wires read")
+			.into_iter()
+			.map(|Each| Contract::Normalise::Fn(&Each))
+			.collect();
 
 	let Before = Parity::Observe(&Rows, &[], &[], &Wires, "1.0.0", "digest");
 
@@ -71,9 +68,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Before.Findings.len(),
-
 		1,
-
 		"Probe.Write is an unknown exact claim"
 	);
 
@@ -87,25 +82,17 @@ pub fn Fn() {
 
 	assert_eq!(
 		Classify::Parity(&Report, &Wrong).len(),
-
 		1,
-
 		"a mismatched caller-supplied parity target is a typed finding"
 	);
 
 	let Snapshot = EffectClaimPolicy::Snapshot::Observe(
 		&Rows,
-
 		&[],
-
 		&[],
-
 		&Wires,
-
 		"1.0.0",
-
 		"digest",
-
 		"source-digest",
 	);
 
@@ -124,7 +111,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Read.Key.as_str(),
-
 		Store::Upstream::EffectClaimSnapshot::Active_Key
 	);
 
@@ -148,7 +134,6 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("CreateEffect.rs"),
-
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Probe.Read" | "Probe.Call" => Some(1),
@@ -161,13 +146,12 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
-
 		"DefineChannels! {\n\tProbeOther => \"probe:other\",\n}\n",
 	)
 	.expect("changed channel");
 
-	let After_Rows = EffectClaims::Fn::Fn(&Domains, &Channel)
-		.expect("policy derives after");
+	let After_Rows =
+		EffectClaims::Fn::Fn(&Domains, &Channel).expect("policy derives after");
 
 	let After_Wires: bbtree::unsync::BBTreeSet<String> =
 		Contract::Wires::Fn(&Channel)
@@ -176,36 +160,32 @@ pub fn Fn() {
 			.map(|Each| Contract::Normalise::Fn(&Each))
 			.collect();
 
-	let After = Parity::Observe(&After_Rows, &[], &[], &After_Wires, "1.0.0", "digest");
+	let After =
+		Parity::Observe(&After_Rows, &[], &[], &After_Wires, "1.0.0", "digest");
 
-	let Codes: Vec<&str> = Parity::Compare(&Before, &After)
-		.iter()
-		.map(|Each| Each.Code)
-		.collect();
+	let Codes: Vec<&str> =
+		Parity::Compare(&Before, &After).iter().map(|Each| Each.Code).collect();
 
 	assert!(
 		Codes.contains(&"effect-claim-missing"),
-
 		"Probe.Write is missing after the change: {Codes:?}"
 	);
 
 	assert!(
 		Codes.contains(&"effect-claim-extra"),
-
 		"Probe.Call is extra after the change: {Codes:?}"
 	);
 
 	assert!(
 		Codes.contains(&"effect-claim-changed"),
-
 		"Probe.Read Known/Origin drifted: {Codes:?}"
 	);
 
 	Scratch::Clean::Fn(&Base);
 }
 
-use LibraryRest::Fact::Upstream::EffectClaimPolicy;
-
-use LibraryRest::Fact::Upstream::EffectClaims::{self, Classify, Contract, Parity};
-
+use LibraryRest::Fact::Upstream::{
+	EffectClaimPolicy,
+	EffectClaims::{self, Classify, Contract, Parity},
+};
 use TestSupport::Scratch;

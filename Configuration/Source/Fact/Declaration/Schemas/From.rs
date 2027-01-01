@@ -13,15 +13,17 @@
 
 /// Collect the declaration schemas from one parsed program.
 pub(crate) fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Schema::Type> {
-
 	let mut Collector = Collector {
-		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
+		Lines:
+			crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+				Text,
+			),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Text,
 	};

@@ -6,8 +6,7 @@
 /// The watch writes a changed `.ts` under `Rewrite/` to
 /// `<RestPayloadDir>/Program/<Module>/<Path>.js` (`Program/` stripped, so
 /// `Program` module sources land at `<RestPayloadDir>/Program/<Path>.js`).
-pub fn Fn(Module:&str, Path:&str, Embedded:&'static str) -> String {
-
+pub fn Fn(Module: &str, Path: &str, Embedded: &'static str) -> String {
 	if let Some(Dir) = Payload::Live::Live_Dir::Fn() {
 		let At = Dir.join("Program").join(match Module {
 			"Program" => format!("{Path}.js"),

@@ -2,21 +2,20 @@
 /// destination mtime.
 #[test]
 pub fn Fn() {
-
 	let Root = Root("InlineSame");
 
 	let Destination = Root.join("Module.js");
 
 	let Candidate = Artifact::Model::Candidate::ModelCandidateRow {
-		Exclude:vec![],
+		Exclude: vec![],
 
-		Force:true,
+		Force: true,
 
-		From:"data:text/javascript,export const A = 1;\n".to_string(),
+		From: "data:text/javascript,export const A = 1;\n".to_string(),
 
-		Recursive:false,
+		Recursive: false,
 
-		To:Destination.to_string_lossy().to_string(),
+		To: Destination.to_string_lossy().to_string(),
 	};
 
 	Artifact::Operation::Fn::Fn(&[Candidate.clone()]);
@@ -30,12 +29,10 @@ pub fn Fn() {
 
 	assert_eq!(
 		Before,
-
 		std::fs::metadata(&Destination)
 			.expect("the destination exists")
 			.modified()
 			.expect("the destination has a time"),
-
 		"an identical inline body must not be rewritten"
 	);
 }

@@ -4,12 +4,12 @@
 //!
 //! - `Entry`: one file's persisted scan index: the file's metadata `Stamp`
 //!   (`Hosted::Derivation::Incremental::Stamp`: size, modification time
-//!   nanoseconds, change/ctime time, creation time, file id/inode, volume/device,
-//!   attributes, `Is_File` and `Trusted`), whether the file needs the symbol
-//!   pre-pass, and its coverage summary (`Scanned` or `Skipped`). The content
-//!   SHA-256 is the record envelope's `Content_SHA256`; the parsed fact rows are
-//!   the content-addressed contribution record that hash addresses (one owner,
-//!   no duplicate rows).
+//!   nanoseconds, change/ctime time, creation time, file id/inode,
+//!   volume/device, attributes, `Is_File` and `Trusted`), whether the file
+//!   needs the symbol pre-pass, and its coverage summary (`Scanned` or
+//!   `Skipped`). The content SHA-256 is the record envelope's `Content_SHA256`;
+//!   the parsed fact rows are the content-addressed contribution record that
+//!   hash addresses (one owner, no duplicate rows).
 //! - `Of_Partial(<Stamp>, <Needs_Symbols>, <Partial>) -> Entry`: builds the
 //!   entry of one collected file.
 //! - `Entry::Is_Valid`: true only when exactly one of `Scanned` and `Skipped`
@@ -36,41 +36,39 @@
 //!   to reading, hashing and collecting the file.
 
 /// One file's persisted scan index entry.
-#[derive(
-	Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize,
-)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Entry {
 	/// Metadata stamp of the file the entry describes.
-	pub Stamp:Hosted::Derivation::Incremental::Stamp,
+	pub Stamp: Hosted::Derivation::Incremental::Stamp,
 
 	/// Whether the file text mentions `enum ` or a quoted `const ` and needs
 	/// the symbol pre-pass.
-	pub Needs_Symbols:bool,
+	pub Needs_Symbols: bool,
 
 	/// Whether the file was read, parsed and collected.
-	pub Scanned:bool,
+	pub Scanned: bool,
 
 	/// Whether the file was skipped because the read or parse failed.
-	pub Skipped:bool,
+	pub Skipped: bool,
 }
 
 impl Entry {
 	/// Build the entry of one collected file.
 	pub fn Of_Partial(
-		Stamp:Hosted::Derivation::Incremental::Stamp,
+		Stamp: Hosted::Derivation::Incremental::Stamp,
 
-		Needs_Symbols:bool,
+		Needs_Symbols: bool,
 
-		Partial:&super::super::Partial::ScanPartial,
+		Partial: &super::super::Partial::ScanPartial,
 	) -> Self {
 		Entry {
 			Stamp,
 
 			Needs_Symbols,
 
-			Scanned:Partial.Scanned == 1,
+			Scanned: Partial.Scanned == 1,
 
-			Skipped:Partial.Skipped == 1,
+			Skipped: Partial.Skipped == 1,
 		}
 	}
 

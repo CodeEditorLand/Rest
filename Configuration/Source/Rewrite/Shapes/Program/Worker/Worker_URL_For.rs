@@ -2,13 +2,10 @@
 
 /// One worker entry URL for one application path and resolved entry (from
 /// `Worker/URL.ts`).
-pub fn Fn(Application:&str, Entry:&str) -> String {
-
+pub fn Fn(Application: &str, Entry: &str) -> String {
 	Render(
 		&Live("Worker/URL", Program!("Worker/URL")),
-
 		"",
-
 		&[("__LAND_APPLICATION__", Application), ("__LAND_ENTRY__", Entry)],
 	)
 }

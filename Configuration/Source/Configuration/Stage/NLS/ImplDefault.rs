@@ -10,18 +10,17 @@
 //! - `OutputDir` is a plain string.
 
 impl Default for StageNLS {
-
 	fn default() -> Self {
 		Self {
-			Inline:false,
+			Inline: false,
 
-			KeyPattern:"*.nls.*".to_string(),
+			KeyPattern: "*.nls.*".to_string(),
 
-			Languages:vec!["en".to_string()],
+			Languages: vec!["en".to_string()],
 
-			OutputDir:"out/nls".to_string(),
+			OutputDir: "out/nls".to_string(),
 
-			SourceLang:"en".to_string(),
+			SourceLang: "en".to_string(),
 		}
 	}
 }

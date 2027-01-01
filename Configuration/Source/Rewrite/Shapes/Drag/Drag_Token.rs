@@ -2,7 +2,7 @@
 
 /// The placeholder `Rewrite::Shapes::Program` renders the drag selector list
 /// into.
-pub const Const:&str = "__LAND_DRAG_SELECTORS__";
+pub const Const: &str = "__LAND_DRAG_SELECTORS__";
 
 use std::path::{Path, PathBuf};
 

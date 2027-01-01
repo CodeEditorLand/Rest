@@ -11,7 +11,6 @@ pub(super) fn Fn(
 
 	Target: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	// Watch each walked directory as well as every compiled file: per-file
 	// triggers alone cannot see a newly added `.ts`/`.cts` payload (or a
 	// removed one), so the script would not rerun and its output would stay
@@ -27,9 +26,7 @@ pub(super) fn Fn(
 			let Relative = Path.strip_prefix(Root)?;
 
 			if Relative == std::path::Path::new("Inline")
-
 				|| Relative == std::path::Path::new("Rewrite/Polyfill")
-
 			{
 				continue;
 			}

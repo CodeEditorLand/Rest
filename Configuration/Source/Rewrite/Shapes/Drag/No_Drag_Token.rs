@@ -2,7 +2,7 @@
 
 /// The placeholder `Rewrite::Shapes::Program` renders the no-drag selector list
 /// into.
-pub const Const:&str = "__LAND_NO_DRAG_SELECTORS__";
+pub const Const: &str = "__LAND_NO_DRAG_SELECTORS__";
 
 use std::path::{Path, PathBuf};
 

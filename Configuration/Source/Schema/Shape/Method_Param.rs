@@ -4,30 +4,28 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeMethod_Param {
-
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	#[serde(default)]
-	pub Name:String,
+	pub Name: String,
 
 	/// Exact type text from the AST (`vscode.DocumentSelector`, `string[]`).
 	#[serde(default)]
-	pub Type:String,
+	pub Type: String,
 
 	/// Whether the parameter can be omitted: `?` on a formal parameter, or a
 	/// trailing rest parameter.
 	#[serde(default)]
-	pub Optional:bool,
+	pub Optional: bool,
 
 	/// Whether the parameter is a trailing rest parameter (`...items`).
 	#[serde(default)]
-	pub Rest:bool,
+	pub Rest: bool,
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -68,5 +66,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

@@ -2,7 +2,6 @@
 
 /// One step of a patch pipeline.
 pub(crate) enum ServiceWorkerStepEnum {
-
 	/// The marker was already present; nothing changed.
 	Skipped,
 

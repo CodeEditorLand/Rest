@@ -2,13 +2,12 @@
 
 /// The modules reachable from a set of entry paths, and how many relative
 /// specifiers resolved nowhere.
-pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
+pub fn Fn(Base: &Path, Roots: &[&str]) -> (BBTreeSet<PathBuf>, usize) {
+	let mut Seen: BBTreeSet<PathBuf> = BBTreeSet::new();
 
-	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Frontier: Vec<PathBuf> = Vec::new();
 
-	let mut Frontier:Vec<PathBuf> = Vec::new();
-
-	let mut Unresolved:usize = 0;
+	let mut Unresolved: usize = 0;
 
 	for Each in Roots {
 		let Start = Base.join(Each);
@@ -23,20 +22,17 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 	// the next frontier is merged in the parent's order. The reachable set
 	// and the unresolved count are identical to a sequential BFS.
 	while !Frontier.is_empty() {
-		let Expanded:Vec<(Vec<PathBuf>, usize)> = Frontier
+		let Expanded: Vec<(Vec<PathBuf>, usize)> = Frontier
 			.par_iter()
-			.map(|File:&PathBuf| -> (Vec<PathBuf>, usize) {
-				let mut Next:Vec<PathBuf> = Vec::new();
+			.map(|File: &PathBuf| -> (Vec<PathBuf>, usize) {
+				let mut Next: Vec<PathBuf> = Vec::new();
 
 				let mut Missing = 0usize;
 
 				let Text = R!(Take_Ok_Or(
 					Hosted::Scan::File::Text(File),
-
 					Each,
-
 					_,
-
 					return (Next, Missing)
 				));
 
@@ -59,7 +55,7 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 			})
 			.collect();
 
-		let mut NextFrontier:Vec<PathBuf> = Vec::new();
+		let mut NextFrontier: Vec<PathBuf> = Vec::new();
 
 		for (Next, Missing) in Expanded {
 			Unresolved += Missing;
@@ -80,7 +76,6 @@ pub fn Fn(Base:&Path, Roots:&[&str]) -> (BBTreeSet<PathBuf>, usize) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use rayon::prelude::*;
 
 use crate::Reach::{

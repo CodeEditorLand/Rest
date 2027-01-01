@@ -1,8 +1,7 @@
 //! # Server::Product::Fn
 
 /// Resolve the policy for `Out` under the caller's gates.
-pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> ServerProduct {
-
+pub fn Fn(Out: &Path, Disable: bool, DisableUIFixes: bool) -> ServerProduct {
 	let Variant = crate::Define::Variant::Fn();
 
 	let Store = crate::CLI::Run::Service::Store::Path();
@@ -34,7 +33,7 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> ServerProduct {
 	ServerProduct {
 		Bundled,
 
-		Defines:match crate::Define::Rules::Fn(Store, Variant.as_deref()) {
+		Defines: match crate::Define::Rules::Fn(Store, Variant.as_deref()) {
 			Ok(Each) => Each,
 
 			Err(Cause) => {
@@ -44,19 +43,19 @@ pub fn Fn(Out:&Path, Disable:bool, DisableUIFixes:bool) -> ServerProduct {
 			},
 		},
 
-		Drag:crate::Rewrite::Shapes::Drag::Extract::Fn(Out),
+		Drag: crate::Rewrite::Shapes::Drag::Extract::Fn(Out),
 
 		Disable,
 
 		DisableUIFixes,
 
-		Contracts:Resolved.Contracts,
+		Contracts: Resolved.Contracts,
 
-		Disabled:Resolved.Disabled,
+		Disabled: Resolved.Disabled,
 
-		Configure_Selections:Resolved.Configure,
+		Configure_Selections: Resolved.Configure,
 
-		Sequential_Selections:Resolved.Sequential,
+		Sequential_Selections: Resolved.Sequential,
 	}
 }
 

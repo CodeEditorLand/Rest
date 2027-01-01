@@ -1,8 +1,7 @@
 //! # Schema::Inventory::Parse::Dts_Body
 
 /// Walks the statements of `declare module 'vscode'`.
-pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Dts) {
-
+pub(crate) fn Fn(Body: &TSModuleBlock<'_>, Text: &str, Out: &mut Dts) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
@@ -12,19 +11,14 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Dts) {
 					},
 
 					Declaration::TSInterfaceDeclaration(_)
-
 					| Declaration::ClassDeclaration(_)
-
 					| Declaration::TSEnumDeclaration(_)
-
 					| Declaration::TSTypeAliasDeclaration(_)
-
 					| Declaration::FunctionDeclaration(_) => {
 						Out.Declarations += 1;
 					},
 
 					Declaration::VariableDeclaration(Variable)
-
 						if Variable.kind == VariableDeclarationKind::Const =>
 					{
 						Out.Declarations += 1;
@@ -46,8 +40,11 @@ pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Dts) {
 /// Counts one top-level namespace and walks its exported members. A bare
 /// `namespace` inside `declare module 'vscode'` is an ambient export, so it
 /// contributes a namespace and typed member rows like an `export namespace`.
-fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Text:&str, Out:&mut Dts) {
-
+fn Walk_Namespace(
+	Namespace: &TSNamespaceDeclaration<'_>,
+	Text: &str,
+	Out: &mut Dts,
+) {
 	let Name = Namespace.id.name.to_string();
 
 	if Name.is_empty() {
@@ -62,7 +59,6 @@ fn Walk_Namespace(Namespace:&TSNamespaceDeclaration<'_>, Text:&str, Out:&mut Dts
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -81,7 +77,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

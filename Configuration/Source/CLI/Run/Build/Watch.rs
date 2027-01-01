@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BuildWatch`: the parsed arguments of one `Watch` run - the single-root mode
-//!   (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
+//! - `BuildWatch`: the parsed arguments of one `Watch` run - the single-root
+//!   mode (`Input`, `Output`, `Target`, `Module`, `SourceMaps`,
 //!   `UseDefineForClassFields`, `JSX`, `Minify`, `Mangle`, `StripComments`,
 //!   `Generated`) and the live workspace mode (`Live`, `Port`, `Variant`).
 //! - `Fn(&Struct) -> anyhow::Result<()>`: with `--Input` and `--Output` (and no
@@ -39,47 +39,46 @@ pub mod Root;
 
 /// The arguments of one `Watch` run.
 pub struct BuildWatch {
-
 	/// Directory to watch for TypeScript files (single-root mode).
-	pub Input:Option<String>,
+	pub Input: Option<String>,
 
 	/// Output directory for compiled JavaScript files (single-root mode).
-	pub Output:Option<String>,
+	pub Output: Option<String>,
 
 	/// ECMAScript target.
-	pub Target:String,
+	pub Target: String,
 
 	/// Module system.
-	pub Module:String,
+	pub Module: String,
 
 	/// Whether to emit source maps.
-	pub SourceMaps:bool,
+	pub SourceMaps: bool,
 
 	/// Whether to use `defineForClassFields`.
-	pub UseDefineForClassFields:bool,
+	pub UseDefineForClassFields: bool,
 
 	/// Accept JSX syntax in any file, not only `.tsx`/`.jsx`.
-	pub JSX:bool,
+	pub JSX: bool,
 
 	/// Whether to minify the generated JavaScript.
-	pub Minify:bool,
+	pub Minify: bool,
 
 	/// Whether to rename `#private` class members to short names.
-	pub Mangle:bool,
+	pub Mangle: bool,
 
 	/// Whether to drop comments from the generated JavaScript.
-	pub StripComments:bool,
+	pub StripComments: bool,
 
 	/// Whether the emitted modules are generated output: format and stamp
 	/// them.
-	pub Generated:bool,
+	pub Generated: bool,
 
 	/// Watch the whole workspace and reload the page.
-	pub Live:bool,
+	pub Live: bool,
 
 	/// Live-reload port (`LiveReloadPort` env when unset).
-	pub Port:Option<u16>,
+	pub Port: Option<u16>,
 
 	/// Sky shell variant the live loop builds (`Mountain` for the Tauri app).
-	pub Variant:Option<String>,
+	pub Variant: Option<String>,
 }

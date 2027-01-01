@@ -20,12 +20,11 @@
 ///
 /// Returns a message naming the table when the store reader refuses.
 pub fn Fn<T>(
-	Name:&str,
+	Name: &str,
 
-	Store:&std::path::Path,
+	Store: &std::path::Path,
 
-	From_Store:fn(&std::path::Path) -> Result<Vec<T>, String>,
+	From_Store: fn(&std::path::Path) -> Result<Vec<T>, String>,
 ) -> Result<Vec<T>, String> {
-
 	From_Store(Store).map_err(|Why| format!("fact table {Name}: {Why}"))
 }

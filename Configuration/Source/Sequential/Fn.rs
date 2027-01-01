@@ -5,8 +5,7 @@
 /// # Errors
 ///
 /// Returns the parse diagnostics when `<Text>` fails to parse.
-pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str, Bundled: bool) -> Result<Outcome, Vec<String>> {
 	match Bundled {
 		true => {
 			return Ok(Outcome::Unchanged);
@@ -19,13 +18,11 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -36,7 +33,7 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Imports:Vec<String> = Vec::new();
+	let mut Imports: Vec<String> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Declaration = match Each {
@@ -52,7 +49,6 @@ pub fn Fn(Text:&str, Bundled:bool) -> Result<Outcome, Vec<String>> {
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
-
 		{
 			true => {},
 

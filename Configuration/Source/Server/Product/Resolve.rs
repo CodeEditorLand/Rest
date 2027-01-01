@@ -12,24 +12,26 @@
 /// `Substitute` rows are present. `Disable` selections that would blank the
 /// issue contribution modules are dropped (`Retained`): those modules own the
 /// workbench issue service registrations that retained contributions inject.
-pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
-
+pub(crate) fn Fn(Store: &Path, Variant: Option<&str>) -> Resolved {
 	let mut Out = Resolved {
-		Contracts:Default_Contracts(),
+		Contracts: Default_Contracts(),
 
-		Disabled:Disable::Witness::Fn()
+		Disabled: Disable::Witness::Fn()
 			.into_iter()
 			.filter(|Each| !Disable::Retained::Fn(Each))
 			.collect(),
 
-		Configure:Vec::new(),
+		Configure: Vec::new(),
 
-		Sequential:Sequential::Witness::Fn(),
+		Sequential: Sequential::Witness::Fn(),
 	};
 
-	let mut Disable_Rows:Vec<Disable::Selection::DisableSelectionRow> = Vec::new();
+	let mut Disable_Rows: Vec<Disable::Selection::DisableSelectionRow> =
+		Vec::new();
 
-	let mut Sequential_Rows:Vec<Sequential::Selection::SequentialSelectionRow> = Vec::new();
+	let mut Sequential_Rows: Vec<
+		Sequential::Selection::SequentialSelectionRow,
+	> = Vec::new();
 
 	let mut Saw_Disable = false;
 
@@ -68,8 +70,9 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 		},
 	};
 
-	let mut Freeze_Contracts:Vec<Substitute::Type::Substitution::TypeSubstitution> =
-		Vec::new();
+	let mut Freeze_Contracts: Vec<
+		Substitute::Type::Substitution::TypeSubstitution,
+	> = Vec::new();
 
 	let mut Saw_Substitute = false;
 
@@ -90,7 +93,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					_ => {
 						println!(
 							"skipped\tconfigure freeze {}: value `{}` is neither a boolean nor a string literal",
-
 							Each.ID, Each.Value
 						);
 
@@ -109,7 +111,7 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 				Out.Configure.push(Configure::Selection::ConfigureSelection {
 					Subject,
 
-					Property:Each.Key.clone(),
+					Property: Each.Key.clone(),
 
 					Module,
 				});
@@ -124,7 +126,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tsubstitute freeze {}: target `{}`, key `{}` and value `{}` name no registered substitution contract",
-
 							Each.ID, Each.Target, Each.Key, Each.Value
 						);
 					},
@@ -140,7 +141,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tdisable freeze {}: target `{}`, key `{}` and value `{}` name no disable selection (expected a `Capability` or `Contribution` value)",
-
 							Each.ID, Each.Target, Each.Key, Each.Value
 						);
 					},
@@ -156,7 +156,6 @@ pub(crate) fn Fn(Store:&Path, Variant:Option<&str>) -> Resolved {
 					None => {
 						println!(
 							"skipped\tsequential freeze {}: value `{}` is not a JSON literal",
-
 							Each.ID, Each.Value
 						);
 					},

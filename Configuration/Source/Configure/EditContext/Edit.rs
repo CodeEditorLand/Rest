@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `EditContextEdit`: one replacement of a boolean default - `Start`, `End` and the
-//!   `Expected` text.
+//! - `EditContextEdit`: one replacement of a boolean default - `Start`, `End`
+//!   and the `Expected` text.
 //!
 //! ## Limits
 //!
@@ -11,10 +11,9 @@
 
 /// One replacement of a boolean default.
 pub(super) struct EditContextEdit {
+	pub(super) Start: usize,
 
-	pub(super) Start:usize,
+	pub(super) End: usize,
 
-	pub(super) End:usize,
-
-	pub(super) Expected:String,
+	pub(super) Expected: String,
 }

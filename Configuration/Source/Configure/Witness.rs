@@ -13,13 +13,12 @@
 
 /// The one historic selection, kept as a differential witness.
 pub fn Fn() -> Vec<Selection> {
-
 	vec![Selection {
-		Subject:Subject::Boolean,
+		Subject: Subject::Boolean,
 
-		Property:EditContext::Property::Const.to_string(),
+		Property: EditContext::Property::Const.to_string(),
 
-		Module:"vs/editor/common/config/editorOptions.js".to_string(),
+		Module: "vs/editor/common/config/editorOptions.js".to_string(),
 	}]
 }
 

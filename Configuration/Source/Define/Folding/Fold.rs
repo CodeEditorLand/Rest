@@ -2,11 +2,10 @@
 
 /// Fold constant-tested branches and constant expressions to a fixed point.
 pub(in crate::Define) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Path:&str,
+	Path: &str,
 ) -> Result<Option<String>, Vec<String>> {
-
 	let mut Current = Text.to_string();
 
 	let mut Changed = false;

@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Enablement::Enablement_Store
 
-pub(crate) const Const:&str = Program!("Enablement/Store");
+pub(crate) const Const: &str = Program!("Enablement/Store");
 
 use Syntactic::{
 	Text::Patch,

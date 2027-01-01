@@ -2,7 +2,7 @@
 
 /// Keep the otherwise unused `MemberExpression` import referenced.
 #[allow(dead_code)]
-fn Fn(_Each:&MemberExpression<'_>) {}
+fn Fn(_Each: &MemberExpression<'_>) {}
 
 use Syntactic::{
 	Text::Patch,

@@ -6,20 +6,20 @@
 //!   `Hosted::Debounce::Timer`, waits for the shared `Hosted::Watch::Session`
 //!   wake signal, ticks the session with the armed generation, and rebuilds
 //!   once per ready TypeScript path the notify adapter says to rebuild.
-//! - `MUST` use the shared `Hosted::Watch::Session` for pending work,
-//!   per-path coalescing, bounded capacity (drop-newest, no eviction), the
-//!   shared skip predicate and generation-checked ticks, and
-//!   `Hosted::Debounce::Timer` for the tick timer; this module owns no second
-//!   queue, slot, channel or timer.
-//! - `MUST` keep listening after a compile error: `Failure::RunFailure::Diagnostic`
-//!   is logged per diagnostic and the loop continues (mechanism: `match`).
+//! - `MUST` use the shared `Hosted::Watch::Session` for pending work, per-path
+//!   coalescing, bounded capacity (drop-newest, no eviction), the shared skip
+//!   predicate and generation-checked ticks, and `Hosted::Debounce::Timer` for
+//!   the tick timer; this module owns no second queue, slot, channel or timer.
+//! - `MUST` keep listening after a compile error:
+//!   `Failure::RunFailure::Diagnostic` is logged per diagnostic and the loop
+//!   continues (mechanism: `match`).
 //! - `MUST` end when the shared session is disposed (`Is_Closed`/`Tick`
 //!   returning `Closed`), returning `Ok(())`; `Scope::Dispose` wakes the loop.
 //! - `MUST` drain every ready event in the session's ascending path order
 //!   before re-arming, and re-arm from `Session::Arm_After` after every
 //!   accepted tick or wake so pending paths are never left without a timer.
-//! - Refuses a build that cannot run: `Failure::RunFailure::Pipeline` is logged once
-//!   and returned as `Err` (mechanism: `match`/`Result`).
+//! - Refuses a build that cannot run: `Failure::RunFailure::Pipeline` is logged
+//!   once and returned as `Err` (mechanism: `match`/`Result`).
 //!
 //! ## Limits
 //!
@@ -27,8 +27,8 @@
 //!   rename path is rebuilt only while it is a file on disk (mechanism:
 //!   `Adapter::Rebuilds`), so the old name of a rename is not compiled and a
 //!   remove does not delete compiled output.
-//! - A watcher error is logged by the notify adapter callback and does not
-//!   end the loop.
+//! - A watcher error is logged by the notify adapter callback and does not end
+//!   the loop.
 //! - Rebuild order within one ready batch is the session's ascending path
 //!   order; rebuilds are sequential (`Builder.Fn(...).await`).
 
@@ -38,16 +38,15 @@
 /// # Errors
 ///
 /// Returns the pipeline cause when a rebuild fails with
-/// `Failure::RunFailure::Pipeline`; compile diagnostics are logged and do not end
-/// the loop.
-pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
-	Scope:super::Scope::WatchScopeRow,
+/// `Failure::RunFailure::Pipeline`; compile diagnostics are logged and do not
+/// end the loop.
+pub(crate) async fn Fn<Build: Rebuild::WatchRebuild>(
+	Scope: super::Scope::WatchScopeRow,
 
-	Options:Configuration::Request::Compile::RequestCompileRow,
+	Options: Configuration::Request::Compile::RequestCompileRow,
 
-	Builder:&Build,
+	Builder: &Build,
 ) -> anyhow::Result<()> {
-
 	let Wake = Scope.Wake();
 
 	let mut Timer = Hosted::Debounce::Timer::New();
@@ -87,13 +86,15 @@ pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 			}
 
 			match Arm {
-				Some(Arm) => match Session.Tick(Arm.Generation) {
-					Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
+				Some(Arm) => {
+					match Session.Tick(Arm.Generation) {
+						Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
 
-					Hosted::Watch::Tick_Outcome::Pending
-					| Hosted::Watch::Tick_Outcome::Stale => continue,
+						Hosted::Watch::Tick_Outcome::Pending
+						| Hosted::Watch::Tick_Outcome::Stale => continue,
 
-					Hosted::Watch::Tick_Outcome::Closed => break,
+						Hosted::Watch::Tick_Outcome::Closed => break,
+					}
 				},
 
 				None => continue,
@@ -106,7 +107,7 @@ pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 			}
 
 			let Options = Configuration::Request::Compile::RequestCompileRow {
-				Entry:vec![vec![R!(Event.Path |> Lossy)]],
+				Entry: vec![vec![R!(Event.Path |> Lossy)]],
 
 				..Options.clone()
 			};
@@ -143,5 +144,4 @@ pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 }
 
 use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
-
 use super::{Adapter, Rebuild};

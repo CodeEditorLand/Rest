@@ -14,4 +14,4 @@
 /// The old tree is renamed here before the staging tree takes its place, and is
 /// removed once the swap succeeds - so an interrupted swap can always put the
 /// previous tree back.
-pub const Const:&str = "../Rest/Target/Microsoft/VSCode.previous";
+pub const Const: &str = "../Rest/Target/Microsoft/VSCode.previous";

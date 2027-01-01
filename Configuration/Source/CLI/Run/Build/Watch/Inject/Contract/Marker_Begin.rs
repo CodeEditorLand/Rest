@@ -9,4 +9,4 @@
 //! - It is an HTML comment; the paired end marker must follow it.
 
 /// Opening marker of the injected block.
-pub const Const:&str = "<!-- __LAND_LIVE_RELOAD_BEGIN__ -->";
+pub const Const: &str = "<!-- __LAND_LIVE_RELOAD_BEGIN__ -->";

@@ -26,49 +26,45 @@
 
 /// One named side-pass write closure.
 pub struct Pass<'a> {
-
 	/// Diagnostic pass name (`routeShell`, `lifecyclePhase`, ...).
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// The write closure returning the written row count.
-	pub Run:Box<dyn FnMut() -> Result<usize, String> + 'a>,
+	pub Run: Box<dyn FnMut() -> Result<usize, String> + 'a>,
 }
 
 impl<'a> Pass<'a> {
-
 	/// Build one named pass.
 	pub fn New(
-		Name:&'static str,
+		Name: &'static str,
 
-		Run:impl FnMut() -> Result<usize, String> + 'a,
+		Run: impl FnMut() -> Result<usize, String> + 'a,
 	) -> Self {
-		Pass { Name, Run:Box::new(Run) }
+		Pass { Name, Run: Box::new(Run) }
 	}
 }
 
 /// Result of one batched side-pass publish.
 pub struct Outcome {
-
 	/// Each pass's name and result in call order.
-	pub Results:Vec<(&'static str, Result<usize, String>)>,
+	pub Results: Vec<(&'static str, Result<usize, String>)>,
 
 	/// Whether every pass succeeded and the group transaction committed.
-	pub Committed:bool,
+	pub Committed: bool,
 
 	/// The joined pass failure or group/seal error when not committed.
-	pub Error:Option<String>,
+	pub Error: Option<String>,
 }
 
 /// Run all side-pass writes in one shard-group transaction.
 pub fn Publish(
-	Store:&std::path::Path,
+	Store: &std::path::Path,
 
-	Shards:&[Store::Shard::Enum::StoreShardEnum],
+	Shards: &[Store::Shard::Enum::StoreShardEnum],
 
-	Passes:&mut [Pass<'_>],
+	Passes: &mut [Pass<'_>],
 ) -> Outcome {
-
-	let mut Results:Vec<(&'static str, Result<usize, String>)> =
+	let mut Results: Vec<(&'static str, Result<usize, String>)> =
 		Vec::with_capacity(Passes.len());
 
 	let Batch = Store::Shard::Publish::Group::Fn(Store, Shards, || {
@@ -78,26 +74,19 @@ pub fn Publish(
 			Results.push((Each.Name, Result));
 		}
 
-		let Failed:Vec<String> = Results
+		let Failed: Vec<String> = Results
 			.iter()
 			.filter_map(|(Name, Result)| {
-				Result
-					.as_ref()
-					.err()
-					.map(|Why| format!("{Name}: {Why}"))
+				Result.as_ref().err().map(|Why| format!("{Name}: {Why}"))
 			})
 			.collect();
 
-		if Failed.is_empty() {
-			Ok(())
-		} else {
-			Err(Failed.join("; "))
-		}
+		if Failed.is_empty() { Ok(()) } else { Err(Failed.join("; ")) }
 	});
 
 	let Error = Batch.err();
 
-	Outcome { Results, Committed:Error.is_none(), Error }
+	Outcome { Results, Committed: Error.is_none(), Error }
 }
 
 use std::path::Path;

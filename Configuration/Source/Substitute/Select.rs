@@ -6,8 +6,8 @@
 //!   normalised `OriginalModule` equals the normalised `<Module>` or is a
 //!   segment-boundary suffix of it.
 //! - `ForServices::Fn(<Contracts>, <Services>) ->
-//!   Vec<Type::Substitution::TypeSubstitution>`: an empty `<Services>` returns every
-//!   contract; a non-empty one filters by `Service` token.
+//!   Vec<Type::Substitution::TypeSubstitution>`: an empty `<Services>` returns
+//!   every contract; a non-empty one filters by `Service` token.
 //! - `MUST` normalise backslashes and a leading `./` before comparison
 //!   (mechanism: `Normalise`).
 //! - Refuses a first-match-wins ambiguity: more than one matching contract is
@@ -28,14 +28,13 @@ pub mod ForServices;
 
 /// Select the contract that owns `Module`, or report why none does.
 pub fn Fn<'a>(
-	Contracts:&'a [Type::Substitution::TypeSubstitution],
+	Contracts: &'a [Type::Substitution::TypeSubstitution],
 
-	Module:&str,
+	Module: &str,
 ) -> Selection::SelectSelectionEnum<'a> {
-
 	let Candidate = Normalise(Module);
 
-	let Matches:Vec<&Type::Substitution::TypeSubstitution> = Contracts
+	let Matches: Vec<&Type::Substitution::TypeSubstitution> = Contracts
 		.iter()
 		.filter(|Each| {
 			let Original = Normalise(&Each.OriginalModule);
@@ -62,7 +61,7 @@ pub fn Fn<'a>(
 
 		_ => {
 			Selection::SelectSelectionEnum::Ambiguous {
-				Identities:Matches
+				Identities: Matches
 					.iter()
 					.map(|Each| Each.Identity.clone())
 					.collect(),

@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Literal::Fn::Fn(Text: &str, Rules: &[Literal::Rule::LiteralRuleRow], Marker:
-//!   Option<&str>) -> Literal::Outcome::LiteralOutcomeEnum`: applies each rule at most once,
-//!   replaces the first occurrence of its `Find`, and prepends `<Marker>` when
-//!   the text changed.
+//! - `Literal::Fn::Fn(Text: &str, Rules: &[Literal::Rule::LiteralRuleRow],
+//!   Marker: Option<&str>) -> Literal::Outcome::LiteralOutcomeEnum`: applies
+//!   each rule at most once, replaces the first occurrence of its `Find`, and
+//!   prepends `<Marker>` when the text changed.
 //! - `MUST` return `Unchanged` when a supplied marker is already present
 //!   (mechanism: `Text.contains` + early `return`).
-//! - Refuses an absent literal: reported in `Literal::Outcome::LiteralOutcomeEnum::Absent` or
-//!   `Literal::Outcome::LiteralOutcomeEnum::Changed { Absent, .. }`, never counted as applied
-//!   (mechanism: `contains`/`match`).
+//! - Refuses an absent literal: reported in
+//!   `Literal::Outcome::LiteralOutcomeEnum::Absent` or
+//!   `Literal::Outcome::LiteralOutcomeEnum::Changed { Absent, .. }`, never
+//!   counted as applied (mechanism: `contains`/`match`).
 //! - Refuses a second application: the marker is the evidence and the text is
 //!   returned unchanged.
 //!

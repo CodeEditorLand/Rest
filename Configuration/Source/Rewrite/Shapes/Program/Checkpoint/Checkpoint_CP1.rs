@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP1
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	Program!("Checkpoint/ElectronIPCMainProcessService");
 
 use Syntactic::{

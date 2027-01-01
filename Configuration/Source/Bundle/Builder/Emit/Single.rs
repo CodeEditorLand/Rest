@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Single(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles each
-//!   existing entry to its own output file, records the first source map path
-//!   and returns the bundled file list and digest.
+//! - `Single(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles
+//!   each existing entry to its own output file, records the first source map
+//!   path and returns the bundled file list and digest.
 //! - `MUST` list only files actually written in the returned outcome.
 //!
 //! ## Limits
@@ -12,7 +12,6 @@
 //! - Missing entries are skipped silently.
 
 impl BundleBuilder {
-
 	/// Build each entry on its own.
 	pub(in crate::Bundle::Builder) fn Single(
 		&mut self,
@@ -38,9 +37,7 @@ impl BundleBuilder {
 
 			Compiler::Output::Write::Fn(
 				&Destination,
-
 				&Emitted.Code,
-
 				&Emitted.Map,
 			)?;
 
@@ -79,5 +76,4 @@ impl BundleBuilder {
 use std::path::Path;
 
 use crate::{Bundle::Outcome, Compiler};
-
 use super::super::BundleBuilder;

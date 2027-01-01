@@ -37,13 +37,12 @@ pub mod Struct;
 /// Returns one message when the stylesheet cannot be parsed, minified or
 /// printed.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Minify:bool,
+	Minify: bool,
 
-	Targets:Targets,
+	Targets: Targets,
 ) -> Result<Struct::StyleCompileRow, Vec<String>> {
-
 	let mut Sheet = StyleSheet::parse(Text, ParserOptions::default())
 		.map_err(|Cause| vec![format!("CSS parse error: {}", Cause)])?;
 
@@ -55,9 +54,9 @@ pub fn Fn(
 
 	let Printed = Sheet
 		.to_css(PrinterOptions {
-			minify:Minify,
+			minify: Minify,
 
-			targets:Targets,
+			targets: Targets,
 
 			..PrinterOptions::default()
 		})
@@ -67,7 +66,7 @@ pub fn Fn(
 	// enabled; without it the printer returns code, CSS-module exports and
 	// references, and nothing else. The field stays in the record so enabling
 	// the feature later is a one-line change here rather than a new shape.
-	Ok(Struct::StyleCompileRow { Code:Printed.code, Map:None })
+	Ok(Struct::StyleCompileRow { Code: Printed.code, Map: None })
 }
 
 use Syntactic::TypeScript::Oxc::CSS::{

@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Constructs `Partial::ScanPartial` values directly; the scratch scan path is
-//!   covered by the other FactScanCache modules.
+//! - Constructs `Partial::ScanPartial` values directly; the scratch scan path
+//!   is covered by the other FactScanCache modules.
 
 use LibraryRest::Fact::{
 	Analysis::Mine::Hit::MineHitRow as Hit,
@@ -21,7 +21,6 @@ use LibraryRest::Fact::{
 
 #[test]
 pub fn Fn() {
-
 	let Declaring = String::from("vs/platform/terminal/common/terminal.ts");
 
 	let First_Referrer =
@@ -112,7 +111,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Merged.Consumers[0].Service,
-
 		"terminalService@vs/platform/terminal/common/terminal.ts"
 	);
 
@@ -124,7 +122,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Merged.Consumers[1].Service,
-
 		"terminalService@vs/platform/terminal/common/terminal.ts"
 	);
 
@@ -140,7 +137,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Merged.Mined[0].Sample,
-
 		"vs/platform/terminal/common/terminal.ts:10"
 	);
 }

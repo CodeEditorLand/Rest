@@ -2,12 +2,11 @@
 
 /// The visitor that collects the spans of the nodes matching one shape.
 pub(crate) struct MatchMatcher {
-
 	/// The shape to match.
-	pub(crate) Find:Find,
+	pub(crate) Find: Find,
 
 	/// The byte spans recorded so far.
-	pub(crate) Hits:Vec<(usize, usize)>,
+	pub(crate) Hits: Vec<(usize, usize)>,
 }
 
 pub mod ImplVisit;

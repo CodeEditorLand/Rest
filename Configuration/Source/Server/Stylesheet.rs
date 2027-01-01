@@ -6,9 +6,9 @@
 //!   `<Target>/workbench.css` (a sibling of the compiled tree, never inside it,
 //!   so the browser unit-test renderer's `**/*.css` preload does not load the
 //!   generated bundle beside the individual module stylesheets).
-//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<usize>`: collects every `.css` file
-//!   under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes the bundle
-//!   itself, a stale in-tree copy at the legacy path
+//! - `Fn(&Layout::RestLayoutRow) -> anyhow::Result<usize>`: collects every
+//!   `.css` file under `<Target>/<Out>/vs` through `Server::File::Fn`, excludes
+//!   the bundle itself, a stale in-tree copy at the legacy path
 //!   `<Target>/<Out>/vs/code/browser/workbench/workbench.css` (removed so an
 //!   additive rebuild does not keep a duplicate product stylesheet), and
 //!   test-directory fixtures (upstream tests may carry binary or non-product
@@ -58,8 +58,7 @@ pub mod Prefixer;
 ///
 /// Returns an error when a sheet cannot be read, the bundle cannot be written,
 /// or a sheet cannot be parsed, visited or printed.
-pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<usize> {
-
+pub fn Fn(Paths: &Layout::RestLayoutRow) -> anyhow::Result<usize> {
 	let Out = Join!(Paths.Target, Paths.Out);
 
 	// A previous Rest stage wrote the bundle into `out`, where the browser
@@ -70,14 +69,12 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<usize> {
 
 	let _ = std::fs::remove_file(&Legacy);
 
-	let mut Sheets:Vec<std::path::PathBuf> = File::Fn(&Out, "css")
+	let mut Sheets: Vec<std::path::PathBuf> = File::Fn(&Out, "css")
 		.map(|Each| Each.path().to_path_buf())
-
 		// The bundle now lives outside `out`; the legacy in-tree path is
 		// filtered too in case a read-only or concurrently held file could
 		// not be removed above.
 		.filter(|Each| Each != &BundlePath(&Out) && Each != &Legacy)
-
 		// Test fixtures are data, not product styles. Upstream can carry
 		// non-UTF-8 fixtures (for example a UTF-16LE CSS file), which must
 		// never enter the workbench stylesheet bundle.
@@ -116,14 +113,12 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> anyhow::Result<usize> {
 
 /// The retired in-tree bundle path
 /// (`<Out>/vs/code/browser/workbench/workbench.css`).
-fn Legacy_BundlePath(Out:&str) -> std::path::PathBuf {
-
+fn Legacy_BundlePath(Out: &str) -> std::path::PathBuf {
 	std::path::Path::new(Out).join("vs/code/browser/workbench/workbench.css")
 }
 
 /// Whether a stylesheet lives under an upstream `test` directory.
-fn Is_Test_Path(Path:&std::path::Path) -> bool {
-
+fn Is_Test_Path(Path: &std::path::Path) -> bool {
 	Path.components().any(|Each| {
 		match Each {
 			std::path::Component::Normal(Name) => {
@@ -185,19 +180,16 @@ mod Tests {
 
 		assert_eq!(
 			Bundle,
-
 			std::path::Path::new("Target").join("workbench.css")
 		);
 
 		assert!(
 			!Bundle.starts_with(&Out),
-
 			"the generated bundle must not be a `**/*.css` module under out"
 		);
 
 		assert_eq!(
 			Legacy_BundlePath(&Out.to_string_lossy()),
-
 			Out.join("vs/code/browser/workbench/workbench.css")
 		);
 	}

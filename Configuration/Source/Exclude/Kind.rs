@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ExcludeKindEnum`: how a family matches - `Path` (path glob), `Entry` (file name) or
-//!   `Content` (text in the module).
+//! - `ExcludeKindEnum`: how a family matches - `Path` (path glob), `Entry`
+//!   (file name) or `Content` (text in the module).
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// How a family matches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExcludeKindEnum {
-
 	/// Patterns are paths inside the module root.
 	Path,
 

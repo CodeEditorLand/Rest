@@ -1,12 +1,10 @@
 /// `Apply` owns both titlebar-part module suffixes and no other module.
 #[test]
 pub fn Fn() {
-
 	let Module = "export class TitlebarPart {\n}\n";
 
 	for Path in [
 		"vs/workbench/browser/parts/titlebar/titlebarPart.js",
-
 		"vs/sessions/browser/parts/titlebarPart.js",
 	] {
 		match Rewrite::Shapes::Program::Apply::Apply::Fn(Path, Module, None)
@@ -32,12 +30,9 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Shapes::Program::Apply::Apply::Fn(
 			"vs/workbench/browser/parts/editor/editorPart.js",
-
 			Module,
-
 			None
 		),
-
 		None
 	);
 }

@@ -6,8 +6,7 @@
 ///
 /// Returns the parser diagnostics when the source does not parse, or an error
 /// string when a declaration span is outside the source or a patch conflicts.
-pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -20,13 +19,11 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -37,9 +34,9 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		},
 	}
 
-	let mut Declarations:Vec<String> = Vec::new();
+	let mut Declarations: Vec<String> = Vec::new();
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Function = match Each {
@@ -62,7 +59,6 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a declaration span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -73,9 +69,9 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		Edits.push(Patch::Edit::PatchEdit {
 			End,
 
-			Expected:Source,
+			Expected: Source,
 
-			Replacement:String::new(),
+			Replacement: String::new(),
 
 			Start,
 		});

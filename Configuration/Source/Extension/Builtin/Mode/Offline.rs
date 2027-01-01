@@ -13,14 +13,12 @@
 
 /// Whether `LandBuiltinExtensionOffline` disables gallery requests.
 pub fn Fn() -> bool {
-
 	matches!(
 		Hosted::Environment::Read::String("LandBuiltinExtensionOffline")
 			.unwrap_or_default()
 			.trim()
 			.to_ascii_lowercase()
 			.as_str(),
-
 		"1" | "on" | "true" | "yes"
 	)
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkerInfo`: the source path, output path, name, kind, named dependencies and
-//!   shared flag of one detected worker.
+//! - `WorkerInfo`: the source path, output path, name, kind, named dependencies
+//!   and shared flag of one detected worker.
 //! - `Struct::Fn(<SourcePath>, <Kind>) -> Struct`: derives `Name` from the
 //!   source file stem, falls back to `"worker"`, and starts with `OutputPath ==
 //!   SourcePath`, no dependencies and `Shared == false`.
@@ -24,24 +24,23 @@ pub mod Fn;
 /// One detected worker file.
 #[derive(Debug, Clone)]
 pub struct WorkerInfo {
-
 	/// The path to the worker source.
-	pub SourcePath:String,
+	pub SourcePath: String,
 
 	/// The path to the worker output.
-	pub OutputPath:String,
+	pub OutputPath: String,
 
 	/// The worker's name, derived from its file stem.
-	pub Name:String,
+	pub Name: String,
 
 	/// The context the worker runs in.
-	pub Kind:Kind::WorkerKindEnum,
+	pub Kind: Kind::WorkerKindEnum,
 
 	/// The dependencies the worker named.
-	pub Dependencies:Vec<String>,
+	pub Dependencies: Vec<String>,
 
 	/// Whether this is a shared worker.
-	pub Shared:bool,
+	pub Shared: bool,
 }
 
 use crate::Worker::Kind;

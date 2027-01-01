@@ -5,7 +5,8 @@
 //! - `Fn(<Options>, <Parallel>) -> anyhow::Result<()>`: calls `Attempt` with a
 //!   stderr reporter and converts its failure to an `anyhow` error.
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
-//!   `Failure::RunFailure::Diagnostic` and `Fn` return `Err` (mechanism: `Result`).
+//!   `Failure::RunFailure::Diagnostic` and `Fn` return `Err` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -18,11 +19,10 @@
 ///
 /// Returns an error when `Attempt` returns a diagnostic or pipeline failure.
 pub async fn Fn(
-	Options:Configuration::Request::Compile::RequestCompileRow,
+	Options: Configuration::Request::Compile::RequestCompileRow,
 
-	Parallel:bool,
+	Parallel: bool,
 ) -> anyhow::Result<()> {
-
 	match Attempt::Fn(Options, Parallel, |Each| eprintln!("{}", Each)).await {
 		Ok(()) => Ok(()),
 
@@ -39,5 +39,4 @@ pub async fn Fn(
 }
 
 use crate::Configuration;
-
 use super::{Attempt, Failure};

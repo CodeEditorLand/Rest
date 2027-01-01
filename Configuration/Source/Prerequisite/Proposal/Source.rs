@@ -14,4 +14,4 @@
 //! directory.
 
 /// The declarations directory relative to the upstream repository root.
-pub const Const:&str = "src/vscode-dts";
+pub const Const: &str = "src/vscode-dts";

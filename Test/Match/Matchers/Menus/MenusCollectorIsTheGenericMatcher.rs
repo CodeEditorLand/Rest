@@ -2,7 +2,6 @@
 /// `when` properties.
 #[test]
 pub fn Fn() {
-
 	let Source = "MenuRegistry.appendMenuItem(MenuId.EditorContext, { \
 	              command: 'my.command', group: '1_modification', when: \
 	              'editorHasSelection' });";
@@ -11,9 +10,7 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
@@ -21,14 +18,14 @@ pub fn Fn() {
 
 	let Kinds = LibraryRest::Fact::Analysis::Kinds::Defaults::Fn();
 
-	let Hits:Vec<_> = Match::Entry::From::Fn(Source, &Parsed.program, &Kinds)
+	let Hits: Vec<_> = Match::Entry::From::Fn(Source, &Parsed.program, &Kinds)
 		.into_iter()
 		.filter(|Each| Each.ID == "Menus")
 		.collect();
 
 	assert_eq!(Hits.len(), 1, "one menu hit");
 
-	let Prop = |Name:&str| {
+	let Prop = |Name: &str| {
 		R!(Hits[0]
 			.Props
 			.iter()
@@ -45,7 +42,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
-
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;

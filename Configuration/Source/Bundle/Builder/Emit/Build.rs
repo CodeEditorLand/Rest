@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: creates `OutputDir`
-//!   and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
+//! - `Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: creates
+//!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
 //!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
 //! - Refuses a missing `OutputDir` by creating it (mechanism:
 //!   `create_dir_all`).
@@ -13,7 +13,6 @@
 //! - `Mode::Watch` runs `Whole` once; this layer drives no watcher loop.
 
 impl BundleBuilder {
-
 	/// Build the bundle according to the configured mode.
 	pub fn Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow> {
 		std::fs::create_dir_all(&self.Config.OutputDir)?;
@@ -31,5 +30,4 @@ impl BundleBuilder {
 }
 
 use crate::Bundle::{Mode, Outcome};
-
 use super::super::BundleBuilder;

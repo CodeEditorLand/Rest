@@ -10,16 +10,15 @@
 //! - `JSX` defaults to `false`; a `.tsx`/`.jsx` path is still JSX.
 
 impl Default for StageParse {
-
 	fn default() -> Self {
 		Self {
-			Decorators:true,
+			Decorators: true,
 
-			JSX:false,
+			JSX: false,
 
-			Target:"esnext".to_string(),
+			Target: "esnext".to_string(),
 
-			TypeScript:true,
+			TypeScript: true,
 		}
 	}
 }

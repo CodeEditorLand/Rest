@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `CacheRecordRow`: `Hosted::FactScan::Record::CacheRecordRow<Data>` - the shared envelope
-//!   (`Schema`, `Key`, `Version`, `Relative`, `Content_SHA256`, `Kinds_SHA256`,
-//!   `Enums_SHA256`, `Data`).
+//! - `CacheRecordRow`: `Hosted::FactScan::Record::CacheRecordRow<Data>` - the
+//!   shared envelope (`Schema`, `Key`, `Version`, `Relative`, `Content_SHA256`,
+//!   `Kinds_SHA256`, `Enums_SHA256`, `Data`).
 //! - `Codec`: the compact binary payload codec for `Data` (postcard with an
 //!   explicit payload tag byte; no JSON intermediate).
-//! - `Data`: `Contribution(Partial::ScanPartial)` for one file's collected rows,
-//!   `Symbols { Enums, Consts }` for one file's enum/const pairs,
+//! - `Data`: `Contribution(Partial::ScanPartial)` for one file's collected
+//!   rows, `Symbols { Enums, Consts }` for one file's enum/const pairs,
 //!   `Index(Index::Entry)` for one file's path-keyed scan index entry, or
 //!   `Index_Manifest(Vec<String>)` for the sorted indexed-path manifest.
 //! - `Contribution`/`Symbols`/`Index`/`Index_Manifest`: build a contribution,
@@ -40,12 +40,11 @@ pub mod Codec;
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "Kind", content = "Value")]
 pub enum Data {
-
 	/// One file's collected contributions.
 	Contribution(super::super::Partial::ScanPartial),
 
 	/// One file's extracted enum and const pairs.
-	Symbols { Enums:Vec<(String, String)>, Consts:Vec<(String, String)> },
+	Symbols { Enums: Vec<(String, String)>, Consts: Vec<(String, String)> },
 
 	/// One file's persisted scan index entry (path-keyed).
 	Index(super::Index::Entry),
@@ -59,135 +58,119 @@ pub type CacheRecordRow = Hosted::FactScan::Record::FactScanRecordRow<Data>;
 
 /// A contribution record for one file.
 pub fn Contribution(
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content_SHA256:&str,
+	Content_SHA256: &str,
 
-	Kinds_SHA256:&str,
+	Kinds_SHA256: &str,
 
-	Enums_SHA256:&str,
+	Enums_SHA256: &str,
 
-	Payload:super::super::Partial::ScanPartial,
+	Payload: super::super::Partial::ScanPartial,
 ) -> CacheRecordRow {
-
 	CacheRecordRow::New(
 		Key,
-
 		Version,
-
 		Relative,
-
 		Content_SHA256,
-
 		Kinds_SHA256,
-
 		Enums_SHA256,
-
 		Data::Contribution(Payload),
 	)
 }
 
 /// A symbol record for one file.
 pub fn Symbols(
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content_SHA256:&str,
+	Content_SHA256: &str,
 
-	Enums:Vec<(String, String)>,
+	Enums: Vec<(String, String)>,
 
-	Consts:Vec<(String, String)>,
+	Consts: Vec<(String, String)>,
 ) -> CacheRecordRow {
-
 	CacheRecordRow::New(
 		Key,
-
 		Version,
-
 		Relative,
-
 		Content_SHA256,
-
 		"",
-
 		"",
-
 		Data::Symbols { Enums, Consts },
 	)
 }
 
 /// A per-file scan index record for one file.
 pub fn Index(
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content_SHA256:&str,
+	Content_SHA256: &str,
 
-	Entry:super::Index::Entry,
+	Entry: super::Index::Entry,
 ) -> CacheRecordRow {
-
 	CacheRecordRow::New(
 		Key,
-
 		Version,
-
 		Relative,
-
 		Content_SHA256,
-
 		"",
-
 		"",
-
 		Data::Index(Entry),
 	)
 }
 
 /// The indexed-path manifest record.
-pub fn Index_Manifest(Key:&str, Version:&str, Paths:Vec<String>) -> CacheRecordRow {
-
-	CacheRecordRow::New(Key, Version, "", "", "", "", Data::Index_Manifest(Paths))
+pub fn Index_Manifest(
+	Key: &str,
+	Version: &str,
+	Paths: Vec<String>,
+) -> CacheRecordRow {
+	CacheRecordRow::New(
+		Key,
+		Version,
+		"",
+		"",
+		"",
+		"",
+		Data::Index_Manifest(Paths),
+	)
 }
 
 /// Accept a decoded record as the contribution of `Relative` at `Key` and the
 /// given identity digests, or reject it as a miss.
 pub fn Into_Contribution(
-	Record:CacheRecordRow,
+	Record: CacheRecordRow,
 
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content_SHA256:&str,
+	Content_SHA256: &str,
 
-	Kinds_SHA256:&str,
+	Kinds_SHA256: &str,
 
-	Enums_SHA256:&str,
+	Enums_SHA256: &str,
 ) -> Option<super::super::Partial::ScanPartial> {
-
 	let Data::Contribution(Payload) = Record.Into_Data(
 		Key,
-
 		Version,
-
 		Relative,
-
 		Content_SHA256,
-
 		Kinds_SHA256,
-
 		Enums_SHA256,
 	)?
 	else {
@@ -208,17 +191,16 @@ pub fn Into_Contribution(
 /// Accept a decoded record as the symbol pairs of `Relative` at `Key` and the
 /// given identity, or reject it as a miss.
 pub fn Into_Symbols(
-	Record:CacheRecordRow,
+	Record: CacheRecordRow,
 
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 
-	Content_SHA256:&str,
+	Content_SHA256: &str,
 ) -> Option<(Vec<(String, String)>, Vec<(String, String)>)> {
-
 	if !Record.Matches_Content(Key, Version, Relative, Content_SHA256) {
 		return None;
 	}
@@ -234,19 +216,16 @@ pub fn Into_Symbols(
 /// `Version`, returning the entry and its indexed content SHA-256, or reject
 /// it as a miss.
 pub fn Into_Index(
-	Record:CacheRecordRow,
+	Record: CacheRecordRow,
 
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Option<(super::Index::Entry, String)> {
-
 	if !Record.Matches_Path(Key, Version, Relative)
-
 		|| Record.Content_SHA256.is_empty()
-
 	{
 		return None;
 	}
@@ -267,20 +246,17 @@ pub fn Into_Index(
 /// Accept a decoded record as the indexed-path manifest at `Key` and
 /// `Version`, or reject it as a miss.
 pub fn Into_Index_Manifest(
-	Record:CacheRecordRow,
+	Record: CacheRecordRow,
 
-	Key:&str,
+	Key: &str,
 
-	Version:&str,
+	Version: &str,
 ) -> Option<Vec<String>> {
-
 	if Record.Schema != super::Schema
 		|| Record.Key != Key
 		|| Record.Version != Version
 		|| !Record.Relative.is_empty()
-
 		|| !Record.Content_SHA256.is_empty()
-
 	{
 		return None;
 	}

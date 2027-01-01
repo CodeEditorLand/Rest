@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Mac_Titlebar
 
-pub(crate) const Const:&str = Payload!("MacTitlebarOffset");
+pub(crate) const Const: &str = Payload!("MacTitlebarOffset");
 
 use std::{
 	borrow::Cow,

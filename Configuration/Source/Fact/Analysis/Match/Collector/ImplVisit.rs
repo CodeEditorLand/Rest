@@ -14,8 +14,7 @@
 //! - Only `CallExpression` and `VariableDeclarator` nodes are matched.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
-	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
+	fn visit_function(&mut self, It: &Function<'a>, Flags: ScopeFlags) {
 		let Previous = self.Current.take();
 
 		let Was_Top = self.Depth == 0;
@@ -25,7 +24,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 		if Was_Top {
 			if let Some(ID) = &It.id {
 				if let Some(Params) = self.Helpers.Params.get(ID.name.as_str())
-
 				{
 					self.Current = Some((ID.name.to_string(), Params.clone()));
 				}
@@ -39,7 +37,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 		self.Current = Previous;
 	}
 
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		match Callee::Fn(&It.callee) {
 			Some(Callee) => {
 				match self.Find("CallExpression", &Callee, &It.callee) {
@@ -56,13 +54,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						match Extract::Key::Fn(
 							self.Text,
-
 							It,
-
 							&Arg,
-
 							&Kind.Value.clone(),
-
 							&self.Consts,
 						) {
 							Some((Key, Start)) => {
@@ -84,14 +78,14 @@ impl<'a> Visit<'a> for Collector<'a> {
 								);
 
 								self.Out.push(Hit::MatchHit {
-									Call_Line:self.Lines.Line(It.span.start),
+									Call_Line: self.Lines.Line(It.span.start),
 									ID,
 									Interface,
 									Key,
-									Line:self.Lines.Line(Start),
+									Line: self.Lines.Line(Start),
 									Props,
 									Service,
-									Symbol:String::new(),
+									Symbol: String::new(),
 									Target,
 								});
 							},
@@ -102,12 +96,10 @@ impl<'a> Visit<'a> for Collector<'a> {
 								if let Some((Enclosing, Params)) = Current {
 									if let Some(Param) =
 										Extract::Key::Identifier::Fn(It, &Arg)
-
 									{
 										if let Some(Position) = Params
 											.iter()
 											.position(|Each| *Each == Param)
-
 										{
 											let Target =
 												Target::Fn(self.Text, It);
@@ -133,7 +125,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 												let Some(Some(Key)) =
 													Site.Args.get(Position)
-
 												else {
 													continue;
 												};
@@ -143,15 +134,16 @@ impl<'a> Visit<'a> for Collector<'a> {
 												}
 
 												self.Out.push(Hit::MatchHit {
-													Call_Line:Site.Line,
-													ID:ID.clone(),
-													Interface:Interface.clone(),
-													Key:Key.clone(),
-													Line:Site.Line,
-													Props:Props.clone(),
-													Service:Service.clone(),
-													Symbol:String::new(),
-													Target:Target.clone(),
+													Call_Line: Site.Line,
+													ID: ID.clone(),
+													Interface: Interface
+														.clone(),
+													Key: Key.clone(),
+													Line: Site.Line,
+													Props: Props.clone(),
+													Service: Service.clone(),
+													Symbol: String::new(),
+													Target: Target.clone(),
 												});
 											}
 										}
@@ -174,7 +166,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 	fn visit_variable_declarator(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclarator<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclarator<'a>,
 	) {
 		match &It.id {
 			BindingPattern::BindingIdentifier(Ident) => {
@@ -184,7 +176,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 							Some(Value) => {
 								self.Consts.insert(
 									Ident.name.to_string(),
-
 									Value.to_string(),
 								);
 							},
@@ -219,7 +210,6 @@ impl<'a> Visit<'a> for Collector<'a> {
 								Some(Value) => {
 									self.Consts.insert(
 										format!("{}.{}", Ident.name, Name),
-
 										Value.to_string(),
 									);
 								},
@@ -242,9 +232,7 @@ impl<'a> Visit<'a> for Collector<'a> {
 					Some(Callee) => {
 						match self.Find(
 							"VariableDeclarator",
-
 							&Callee,
-
 							&Call.callee,
 						) {
 							Some(Kind) => {
@@ -252,13 +240,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								match Extract::Key::Fn(
 									self.Text,
-
 									Call,
-
 									&Kind.Arg.clone(),
-
 									&Kind.Value.clone(),
-
 									&self.Consts,
 								) {
 									Some((Key, _Start)) => {
@@ -279,19 +263,21 @@ impl<'a> Visit<'a> for Collector<'a> {
 										};
 
 										self.Out.push(Hit::MatchHit {
-											Call_Line:self
+											Call_Line: self
 												.Lines
 												.Line(It.span.start),
 											ID,
-											Interface:Target::Interface::Fn(
+											Interface: Target::Interface::Fn(
 												self.Text, Call,
 											),
 											Key,
-											Line:self.Lines.Line(It.span.start),
-											Props:Vec::new(),
-											Service:String::new(),
+											Line: self
+												.Lines
+												.Line(It.span.start),
+											Props: Vec::new(),
+											Service: String::new(),
 											Symbol,
-											Target:String::new(),
+											Target: String::new(),
 										});
 									},
 

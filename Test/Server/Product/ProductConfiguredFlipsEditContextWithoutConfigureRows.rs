@@ -3,7 +3,6 @@
 /// `editorOptions.js` registration and writes the marker.
 #[test]
 pub fn Fn() {
-
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Out = Temp.path().join("out");
@@ -15,10 +14,8 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Module,
-
 		concat!(
 			"register(new EditorBooleanOption(EditorOption.editContext, ",
-
 			"\"editContext\", true, { description: \"x\" }));\n",
 		),
 	)
@@ -32,7 +29,6 @@ pub fn Fn() {
 	unsafe {
 		std::env::set_var(
 			"LAND_STORE",
-
 			Temp.path().join("absent-Knowledge.redb"),
 		);
 
@@ -57,9 +53,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Product.Configure_Selections,
-
 		LibraryRest::Configure::Witness::Fn(),
-
 		"the source-derived editContext witness is the default"
 	);
 
@@ -71,9 +65,7 @@ pub fn Fn() {
 			.Refused
 			.iter()
 			.any(|Each| Each.Module.contains("editorOptions")),
-
 		"editorOptions is not refused: {:?}",
-
 		Report.Refused
 	);
 
@@ -82,19 +74,16 @@ pub fn Fn() {
 
 	assert!(
 		Flipped.starts_with(LibraryRest::Configure::EditContext::Marker::Const),
-
 		"the flip marker is written: {Flipped}"
 	);
 
 	assert!(
 		Flipped.contains("\"editContext\", false"),
-
 		"the editContext default is false: {Flipped}"
 	);
 
 	assert!(
 		!Flipped.contains("\"editContext\", true"),
-
 		"the editContext default is no longer true: {Flipped}"
 	);
 }

@@ -7,19 +7,18 @@
 /// Returns an `Err` naming the file when `MainContext` proxy identifiers are
 /// absent or when a channel's shape interface is missing.
 pub fn Fn<'a>(
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Text:&'a str,
+	Text: &'a str,
 
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 ) -> Result<Protocol, String> {
-
 	let mut Collector = Protocol_Collector {
 		Text,
 
-		Shapes:BBTreeMap::new(),
+		Shapes: BBTreeMap::new(),
 
-		Entries:Vec::new(),
+		Entries: Vec::new(),
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
@@ -27,7 +26,6 @@ pub fn Fn<'a>(
 	if Collector.Entries.is_empty() {
 		return Err(format!(
 			"MainContext proxy identifiers not found in {}",
-
 			Path.display()
 		));
 	}
@@ -41,7 +39,7 @@ pub fn Fn<'a>(
 		.collect();
 
 	// Canonical runtime channel per shape (only `MainThread` entries).
-	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Canonical: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (_, Shape_Name, Name) in Collector.Entries.iter() {
 		Canonical.entry(Shape_Name.clone()).or_insert_with(|| Name.clone());
@@ -54,7 +52,8 @@ pub fn Fn<'a>(
 			.cloned()
 			.unwrap_or_else(|| Shape_Name.clone());
 
-		let mut Shape_Methods:BBTreeMap<String, Host_Method> = BBTreeMap::new();
+		let mut Shape_Methods: BBTreeMap<String, Host_Method> =
+			BBTreeMap::new();
 
 		for (Method_Name, mut Signature) in Found.Methods.clone() {
 			Signature.Channel = Channel_Name.clone();
@@ -66,11 +65,10 @@ pub fn Fn<'a>(
 
 		Protocol.Shapes.insert(
 			Shape_Name.clone(),
-
 			Shape {
-				Name:Shape_Name.clone(),
-				Extends:Found.Extends.clone(),
-				Methods:Shape_Methods,
+				Name: Shape_Name.clone(),
+				Extends: Found.Extends.clone(),
+				Methods: Shape_Methods,
 			},
 		);
 	}
@@ -83,11 +81,8 @@ pub fn Fn<'a>(
 			.ok_or_else(|| {
 				format!(
 					"{}: shape interface {} for channel {} not found",
-
 					Path.display(),
-
 					Shape_Name,
-
 					Name
 				)
 			})?;
@@ -104,15 +99,14 @@ pub fn Fn<'a>(
 
 		Protocol.Channels.insert(
 			Name.clone(),
-
 			Channel {
-				Name:Name.clone(),
+				Name: Name.clone(),
 
-				Context_Key:Context_Key.clone(),
+				Context_Key: Context_Key.clone(),
 
-				Shape:Shape_Name,
+				Shape: Shape_Name,
 
-				Methods:Channel_Methods,
+				Methods: Channel_Methods,
 			},
 		);
 
@@ -125,7 +119,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -157,7 +150,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{
@@ -165,11 +157,11 @@ use crate::Schema::Protocol::{
 		Protocol_Collector::ParseProtocol_Collector as Protocol_Collector,
 		Shape_Methods::Fn as Shape_Methods,
 	},
+	SchemaProtocolRow as Protocol,
 	Shape::{
 		Channel::ShapeChannelRow as Channel,
 		Host_Method::ShapeHost_Method as Host_Method,
 		Shape::ShapeShapeRow as Shape,
 	},
 	Signature::Signature::Fn as Signature,
-	SchemaProtocolRow as Protocol,
 };

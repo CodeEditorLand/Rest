@@ -14,21 +14,20 @@
 //!
 //! - A failed accept is skipped; the loop keeps listening.
 //! - The connection bound is the process-wide Normal lane capacity
-//!   (`LAND_REACTOR_LANES_NORMAL_CAPACITY`, default 128); a saturated lane drops
-//!   excess loopback connections.
+//!   (`LAND_REACTOR_LANES_NORMAL_CAPACITY`, default 128); a saturated lane
+//!   drops excess loopback connections.
 
 /// Bind the loopback listener and serve connections, TLS when an acceptor is
 /// given.
 pub(crate) async fn Fn(
-	Port:u16,
+	Port: u16,
 
-	Mounts:Vec<Mount_Entry>,
+	Mounts: Vec<Mount_Entry>,
 
-	State:Arc<Mutex<State>>,
+	State: Arc<Mutex<State>>,
 
-	Acceptor:Option<TlsAcceptor>,
+	Acceptor: Option<TlsAcceptor>,
 ) -> anyhow::Result<Server> {
-
 	let Listener = TcpListener::bind(("127.0.0.1", Port)).await?;
 
 	let Bound = Listener.local_addr()?.port();
@@ -47,7 +46,6 @@ pub(crate) async fn Fn(
 
 	let _Accept = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		async move {
 			loop {
 				let Ok((mut Stream, _)) = Listener.accept().await else {
@@ -67,7 +65,6 @@ pub(crate) async fn Fn(
 				// the stream) instead of spawning unbounded tasks.
 				let _ = Hosted::Execution::Spawn::Detached(
 					Hosted::Execution::Lane::ExecutionLane::Normal,
-
 					async move {
 						match Acceptor {
 							Some(Acceptor) => {
@@ -79,13 +76,9 @@ pub(crate) async fn Fn(
 
 								let _ = Serve::Fn(
 									&mut TLS_Stream,
-
 									Bound,
-
 									Sender,
-
 									&Mounts,
-
 									&State,
 								)
 								.await;
@@ -94,13 +87,9 @@ pub(crate) async fn Fn(
 							None => {
 								let _ = Serve::Fn(
 									&mut Stream,
-
 									Bound,
-
 									Sender,
-
 									&Mounts,
-
 									&State,
 								)
 								.await;
@@ -115,18 +104,19 @@ pub(crate) async fn Fn(
 		anyhow::anyhow!("watch reload HTTP server requires a Tokio runtime")
 	})?;
 
-	Ok(Server { Port:Bound, Sender, Mounts:Mounted, State, TLS })
+	Ok(Server { Port: Bound, Sender, Mounts: Mounted, State, TLS })
 }
 
 use std::sync::{Arc, Mutex};
 
 use tokio::{net::TcpListener, sync::broadcast};
-
 use tokio_rustls::TlsAcceptor;
 
 use super::{
-	super::Session::{Server::SessionServer as Server, State::SessionStateRow as State},
+	super::Session::{
+		Server::SessionServer as Server,
+		State::SessionStateRow as State,
+	},
 	Serve,
 };
-
 use crate::CLI::Run::Build::Watch::Mount::WatchMount as Mount_Entry;

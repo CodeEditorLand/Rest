@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Enablement::Enablement_Remove
 
-pub(crate) const Const:&str = Program!("Enablement/Remove");
+pub(crate) const Const: &str = Program!("Enablement/Remove");
 
 use Syntactic::{
 	Text::Patch,

@@ -1,7 +1,6 @@
 /// A selected service decides, not the contract's module path.
 #[test]
 pub fn Fn() {
-
 	let Contracts = LibraryRest::Substitute::Contract::Registry::Registry::Fn();
 
 	let Module = "vs/platform/ipc/electron-browser/mainProcessService.js";
@@ -9,74 +8,66 @@ pub fn Fn() {
 	assert_eq!(
 		Realize::Fn::Fn(
 			Module,
-
 			"export class ElectronIPCMainProcessService {}\n",
-
 			&Realize::Context::RealizeContextRow {
-				Bundled:false,
+				Bundled: false,
 
-				Configure:&LibraryRest::Configure::Witness::Fn(),
+				Configure: &LibraryRest::Configure::Witness::Fn(),
 
-				Contracts:&Contracts,
+				Contracts: &Contracts,
 
-				Defines:&[],
+				Defines: &[],
 
-				Disable:&LibraryRest::Disable::Witness::Fn(),
+				Disable: &LibraryRest::Disable::Witness::Fn(),
 
-				Drag:None,
+				Drag: None,
 
-				MapExists:false,
+				MapExists: false,
 
-				Sequential:&LibraryRest::Sequential::Witness::Fn(),
+				Sequential: &LibraryRest::Sequential::Witness::Fn(),
 
-				Services:&["telemetryService"],
+				Services: &["telemetryService"],
 
-				Skip:false,
+				Skip: false,
 
-				SkipUI:false,
+				SkipUI: false,
 			},
 		),
-
 		Realize::Outcome::RealizeOutcomeEnum::NotOwned,
-
 		"the module belongs to a service this product did not select"
 	);
 
 	let Selected = Realize::Fn::Fn(
 		Module,
-
 		"export class ElectronIPCMainProcessService {}\n",
-
 		&Realize::Context::RealizeContextRow {
-			Bundled:false,
+			Bundled: false,
 
-			Configure:&LibraryRest::Configure::Witness::Fn(),
+			Configure: &LibraryRest::Configure::Witness::Fn(),
 
-			Contracts:&Contracts,
+			Contracts: &Contracts,
 
-			Defines:&[],
+			Defines: &[],
 
-			Disable:&LibraryRest::Disable::Witness::Fn(),
+			Disable: &LibraryRest::Disable::Witness::Fn(),
 
-			Drag:None,
+			Drag: None,
 
-			MapExists:false,
+			MapExists: false,
 
-			Sequential:&LibraryRest::Sequential::Witness::Fn(),
+			Sequential: &LibraryRest::Sequential::Witness::Fn(),
 
-			Services:&["mainProcessService"],
+			Services: &["mainProcessService"],
 
-			Skip:false,
+			Skip: false,
 
-			SkipUI:false,
+			SkipUI: false,
 		},
 	);
 
 	assert!(
 		matches!(Selected, Realize::Outcome::RealizeOutcomeEnum::Realized(_)),
-
 		"the selected service is realised: {:?}",
-
 		Selected
 	);
 }

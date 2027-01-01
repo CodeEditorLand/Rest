@@ -5,10 +5,10 @@
 //! - Declares the parser (`Parser::Root`, `Parser::Verb`, `Parser::Version`)
 //!   and the walk the default path runs (`Path::Entry`, `Path::Options`,
 //!   `Path::Parallel`, `Path::Sequential`, `Path::Summary`, `Path::Walk`).
-//!   `Verb::ParserVerbEnum` lists the verb surface (`Walk`, `Compile`, `Bundle`, `Watch`,
-//!   `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`, `Server`,
-//!   `Artifact`, `Provider`, `WorkbenchBundle`, `Completions`), which clap
-//!   prints in `Rest --help`.
+//!   `Verb::ParserVerbEnum` lists the verb surface (`Walk`, `Compile`,
+//!   `Bundle`, `Watch`, `Land`, `Reach`, `Explore`, `Model`, `Fact`, `History`,
+//!   `Server`, `Artifact`, `Provider`, `WorkbenchBundle`, `Completions`), which
+//!   clap prints in `Rest --help`.
 //! - `Parser::Registry` is the typed verb/flag registry: every flag, short,
 //!   alias, default, closed value set, completion candidate and script contract
 //!   is one row; `Completions` prints shell completions from it.

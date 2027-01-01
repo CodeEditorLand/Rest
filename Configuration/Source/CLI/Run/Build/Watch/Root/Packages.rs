@@ -13,64 +13,60 @@
 //!   inputs (nothing watched).
 
 /// Every Element package that declares a `prepublishOnly` script.
-pub fn Fn(Land:&Path) -> Vec<Package> {
+pub fn Fn(Land: &Path) -> Vec<Package> {
+	let mut Out: Vec<Package> = Vec::new();
 
-	let mut Out:Vec<Package> = Vec::new();
+	let Inputs: Vec<String> =
+		match Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+			"watch-root-turbo-json",
+			&Land.join("turbo.json"),
+			|Text| {
+				serde_json::from_str::<serde_json::Value>(Text)
+					.map_err(|Cause| Cause.to_string())
+			},
+		) {
+			Ok(Scanned) => {
+				match Scanned.as_ref() {
+					Ok(Value) => {
+						let Value = Value.clone();
 
-	let Inputs:Vec<String> = match Hosted::Scan::File::Parsed::<
-		Result<serde_json::Value, String>,
-
-	>(
-		"watch-root-turbo-json",
-
-		&Land.join("turbo.json"),
-
-		|Text| {
-			serde_json::from_str::<serde_json::Value>(Text)
-				.map_err(|Cause| Cause.to_string())
-		},
-	) {
-		Ok(Scanned) => match Scanned.as_ref() {
-			Ok(Value) => {
-				let Value = Value.clone();
-
-				R!(Value
+						R!(Value
 					|> Key("tasks")
 					|> Child("prepublishOnly")
 					|> Child("inputs")
 					|> Listed)
-				.map(|Each| {
-					Each.iter()
-						.filter_map(|Each| Each.as_str().map(str::to_string))
-						.collect()
-				})
-				.unwrap_or_default()
+						.map(|Each| {
+							Each.iter()
+								.filter_map(|Each| {
+									Each.as_str().map(str::to_string)
+								})
+								.collect()
+						})
+						.unwrap_or_default()
+					},
+
+					Err(_) => Vec::new(),
+				}
 			},
 
 			Err(_) => Vec::new(),
-		},
-
-		Err(_) => Vec::new(),
-	};
+		};
 
 	for Dir in Hosted::Walk::Entries::Fn(&Land.join("Element")) {
 		if !Dir.is_dir() {
 			continue;
 		}
 
-		let Ok(Scanned) = Hosted::Scan::File::Parsed::<
-			Result<serde_json::Value, String>,
-
-		>(
-			"watch-root-package-json",
-
-			&Dir.join("package.json"),
-
-			|Text| {
-				serde_json::from_str::<serde_json::Value>(Text)
-					.map_err(|Cause| Cause.to_string())
-			},
-		) else {
+		let Ok(Scanned) =
+			Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+				"watch-root-package-json",
+				&Dir.join("package.json"),
+				|Text| {
+					serde_json::from_str::<serde_json::Value>(Text)
+						.map_err(|Cause| Cause.to_string())
+				},
+			)
+		else {
 			continue;
 		};
 
@@ -89,14 +85,13 @@ pub fn Fn(Land:&Path) -> Vec<Package> {
 			|> Child("prepublishOnly")
 			|> Texted)
 		.is_some()
-
 		{
 			Out.push(Package {
-				Name:Name.to_string(),
+				Name: Name.to_string(),
 
 				Dir,
 
-				Inputs:Inputs.clone(),
+				Inputs: Inputs.clone(),
 			});
 		}
 	}
@@ -112,11 +107,8 @@ mod Tests {
 
 	#[test]
 	fn scans_turbo_inputs_and_large_manifests_while_skipping_malformed() {
-		let Land = std::env::temp_dir().join(format!(
-			"land-watch-packages-{}",
-
-			std::process::id()
-		));
+		let Land = std::env::temp_dir()
+			.join(format!("land-watch-packages-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Land);
 
@@ -128,7 +120,6 @@ mod Tests {
 
 		std::fs::write(
 			Land.join("turbo.json"),
-
 			b"{\"tasks\":{\"prepublishOnly\":{\"inputs\":[\"src/**\"]}}}",
 		)
 		.expect("turbo write");

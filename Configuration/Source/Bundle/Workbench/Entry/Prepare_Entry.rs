@@ -15,11 +15,10 @@
 /// Prepare the entry Rolldown reads; Electron and Sessions need a literal
 /// import of their workbench main.
 pub(in crate::Bundle::Workbench) fn Fn(
-	Entry_Path:&Path,
+	Entry_Path: &Path,
 
-	Variant:&str,
+	Variant: &str,
 ) -> Result<(PathBuf, Option<PathBuf>)> {
-
 	let Target = match Variant {
 		"electron" => Some("../../../workbench/workbench.desktop.main.js"),
 
@@ -41,7 +40,6 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	let Temp = Entry_Path.with_file_name(format!(
 		".workbench.entry.{}.tmp.js",
-
 		std::process::id()
 	));
 

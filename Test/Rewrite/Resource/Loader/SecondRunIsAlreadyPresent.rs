@@ -1,7 +1,6 @@
 /// A second rewrite of the loader reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::Loader::Fn(
 			&(match Rewrite::Resource::Loader::Fn(

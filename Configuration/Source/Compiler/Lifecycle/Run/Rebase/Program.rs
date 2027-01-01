@@ -22,13 +22,12 @@
 
 /// Rewrite escaping relative specifiers on an already parsed program in place.
 pub fn Fn<'a>(
-	Allocator:&'a Allocator,
+	Allocator: &'a Allocator,
 
-	Program:&mut Program<'a>,
+	Program: &mut Program<'a>,
 
-	Context:&super::Context::RebaseContextRow<'_>,
+	Context: &super::Context::RebaseContextRow<'_>,
 ) -> usize {
-
 	let mut Rewritten = 0usize;
 
 	for Each in &mut Program.body {
@@ -56,11 +55,8 @@ pub fn Fn<'a>(
 
 		let Some(Rebased) = super::Rebased::Fn(
 			Specifier,
-
 			Context.File,
-
 			Context.Root,
-
 			Context.Destination,
 		) else {
 			continue;
@@ -94,21 +90,21 @@ mod Tests {
 	use std::path::Path;
 
 	use super::*;
-
 	use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 
 	/// Compile one sample twice: the default text-rebase path and the
 	/// single-parse AST-rebase path, and return both generated outputs.
 	fn Both(
-		Text:&str,
+		Text: &str,
 
-		File:&str,
+		File: &str,
 
-		Root:&str,
+		Root: &str,
 
-		Destination:&Path,
+		Destination: &Path,
 	) -> (String, String) {
-		let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
+		let mut Config =
+			Configuration::Request::Compiler::RequestCompilerRow::default();
 
 		// Keep comments so the parity check covers trivia as well as
 		// specifiers.
@@ -116,23 +112,20 @@ mod Tests {
 
 		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
+		let Options =
+			Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
+		let Generator =
+			Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Rebased = Rebase::Fn::Fn(Text, File, Root, Destination);
 
 		let Default = crate::Compiler::Stage::Parse::Compile(
 			&Rebased,
-
 			File,
-
 			&Parser,
-
 			&Options,
-
 			Destination,
-
 			&Generator,
 		)
 		.expect("default path compiles")
@@ -142,17 +135,11 @@ mod Tests {
 
 		let Feature = crate::Compiler::Stage::Parse::CompileRebased(
 			Text,
-
 			File,
-
 			&Parser,
-
 			&Options,
-
 			Destination,
-
 			&Generator,
-
 			&Context,
 		)
 		.expect("single-parse path compiles")
@@ -162,44 +149,31 @@ mod Tests {
 	}
 
 	/// The samples cover every specifier class the rebase distinguishes.
-	const Samples:[(&str, &str); 8] = [
+	const Samples: [(&str, &str); 8] = [
 		(
 			"escaping.ts",
-
 			"import { a } from '../shared/a';\nexport { b } from '../shared/b';\nexport * from '../../outside/c';\n",
 		),
-
 		(
 			"inside.ts",
-
 			"import { a } from './a';\nexport * from './b';\nexport { c } from '../sibling/c';\n",
 		),
-
 		("bare.ts", "import fs from 'node:fs';\nexport * from 'pkg';\n"),
-
 		(
 			"absolute.ts",
-
 			"import { a } from '/abs/a';\nexport * from '/abs/b';\n",
 		),
-
 		("plain.ts", "export const answer = 40 + 2;\n"),
-
 		(
 			"comments.ts",
-
 			"// lead\nimport { a } from '../shared/a'; // trail\n/* block */\nexport { a };\n",
 		),
-
 		(
 			"escaped.ts",
-
 			"import { a } from \"../shared/\\x61\";\nexport * from '../shared/\\u0062';\n",
 		),
-
 		(
 			"multi.ts",
-
 			"import { a } from '../a';\nimport { b } from './b';\nimport { c } from '../../c';\nexport * from '../d';\n",
 		),
 	];
@@ -245,7 +219,7 @@ mod Tests {
 
 		assert_eq!(Count, 1);
 
-		let Specifiers:Vec<String> = Return
+		let Specifiers: Vec<String> = Return
 			.program
 			.body
 			.iter()
@@ -269,7 +243,6 @@ mod Tests {
 
 		assert_eq!(
 			Specifiers,
-
 			vec!["../../shared/a", "./local", "pkg", "/abs"]
 		);
 	}
@@ -288,29 +261,26 @@ mod Tests {
 		// compiler can report the parse error.
 		assert_eq!(Rebase::Fn::Fn(Text, File, Root, Destination), Text);
 
-		let Config = Configuration::Request::Compiler::RequestCompilerRow::default();
+		let Config =
+			Configuration::Request::Compiler::RequestCompilerRow::default();
 
 		let Parser = Configuration::Stage::Parse::StageParse::Fn(&Config);
 
-		let Options = Configuration::Stage::Transform::StageTransform::Fn(&Config);
+		let Options =
+			Configuration::Stage::Transform::StageTransform::Fn(&Config);
 
-		let Generator = Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
+		let Generator =
+			Configuration::Stage::Generate::StageGenerateRowType::Fn(&Config);
 
 		let Context = Rebase::Context::Fn(File, Root, Destination);
 
 		let Feature = crate::Compiler::Stage::Parse::CompileRebased(
 			Text,
-
 			File,
-
 			&Parser,
-
 			&Options,
-
 			Destination,
-
 			&Generator,
-
 			&Context,
 		);
 
@@ -322,7 +292,6 @@ mod Tests {
 
 		assert!(
 			Error.to_string().starts_with("Parse errors:"),
-
 			"unexpected error: {Error}"
 		);
 	}

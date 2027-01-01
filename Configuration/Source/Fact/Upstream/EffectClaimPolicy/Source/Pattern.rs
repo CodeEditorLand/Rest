@@ -13,8 +13,7 @@
 //!   nothing. Does not deduplicate.
 
 /// The string literals one pattern names.
-pub fn Fn(Pattern:&Pat) -> Vec<String> {
-
+pub fn Fn(Pattern: &Pat) -> Vec<String> {
 	match Pattern {
 		Pat::Lit(Each) => {
 			match &Each.lit {

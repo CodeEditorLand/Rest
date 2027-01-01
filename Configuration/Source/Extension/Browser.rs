@@ -58,8 +58,7 @@
 /// Map a declared `dist/browser/...` browser entry to its compiled per-file
 /// module under `out/` (or `<prefix>/out/`), or `None` when the entry is not a
 /// bundle target or no compiled module exists for it.
-pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
-
+pub fn Entry(Directory: &Path, Entry: &str) -> Option<PathBuf> {
 	let Relative = Hosted::Path::Module::Fn(Entry);
 
 	let Name =
@@ -95,9 +94,7 @@ pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 	let Tail = Tail.strip_suffix(".js").unwrap_or(Tail);
 
 	if Tail.is_empty()
-
 		|| Tail.split('/').any(|Each| Each.is_empty() || Each == "..")
-
 	{
 		return None;
 	}
@@ -123,8 +120,7 @@ pub fn Entry(Directory:&Path, Entry:&str) -> Option<PathBuf> {
 
 /// The file a declared browser entry names: `<entry>.js` when the manifest
 /// omits the suffix, otherwise the declared path.
-pub fn Target(Directory:&Path, Entry:&str) -> PathBuf {
-
+pub fn Target(Directory: &Path, Entry: &str) -> PathBuf {
 	let Relative = Hosted::Path::Module::Fn(Entry);
 
 	let Relative = match Relative.ends_with(".js") {
@@ -143,8 +139,7 @@ pub fn Target(Directory:&Path, Entry:&str) -> PathBuf {
 ///
 /// Returns an error when an extension manifest cannot be read, when no
 /// `path-browserify` is installed, or when Rolldown fails or writes no output.
-pub async fn Fn(Base:&Path) -> Result<usize> {
-
+pub async fn Fn(Base: &Path) -> Result<usize> {
 	// `Paths.Target` is relative to the Rest run's working directory; Rolldown
 	// resolves entries relative to `CWD`, so a relative `CWD` joined with a
 	// relative entry repeats the prefix and cannot be resolved. Canonicalize
@@ -154,7 +149,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 	let mut Written = 0usize;
 
-	let mut Aliases:Option<Vec<(String, String)>> = None;
+	let mut Aliases: Option<Vec<(String, String)>> = None;
 
 	for Each in std::fs::read_dir(&Base)? {
 		let Directory = Each?.path();
@@ -165,24 +160,23 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		let Manifest = Directory.join("package.json");
 
-		let Scanned = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
-			"extension-browser-manifest-json",
-
-			&Manifest,
-
-			|Text| {
-				serde_json::from_str::<serde_json::Value>(Text)
-					.map_err(|Cause| Cause.to_string())
-			},
-		)
-		.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
+		let Scanned =
+			Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+				"extension-browser-manifest-json",
+				&Manifest,
+				|Text| {
+					serde_json::from_str::<serde_json::Value>(Text)
+						.map_err(|Cause| Cause.to_string())
+				},
+			)
+			.map_err(|Cause| anyhow!("read {}: {Cause}", Manifest.display()))?;
 
 		let Ok(Parsed) = Scanned.as_ref() else {
 			continue;
 		};
 
-		let Some(Entry_Text) = Parsed.get("browser").and_then(|Each| Each.as_str())
-
+		let Some(Entry_Text) =
+			Parsed.get("browser").and_then(|Each| Each.as_str())
 		else {
 			continue;
 		};
@@ -220,9 +214,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 
 		println!(
 			"extensions\tbrowser bundle {Name}: {} -> {}",
-
 			Module.strip_prefix(&Directory).unwrap_or(&Module).display(),
-
 			Destination
 				.strip_prefix(&Directory)
 				.unwrap_or(&Destination)
@@ -244,8 +236,7 @@ pub async fn Fn(Base:&Path) -> Result<usize> {
 /// `packageExtensions` declares (the telemetry package's undeclared
 /// `@microsoft/applicationinsights-common` edge among them) when it is
 /// present. The runtime table is the single source shared with placement.
-fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
-
+fn Find_Aliases(Directory: &Path) -> Result<Vec<(String, String)>> {
 	let Some(Path_Browserify) = Find_Entry(Directory, "path-browserify") else {
 		return Err(anyhow!(
 			"bundle {} browser entry: path-browserify is not \
@@ -257,7 +248,6 @@ fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
 
 	let mut Found = vec![(
 		"path".to_string(),
-
 		Path_Browserify.to_string_lossy().into_owned(),
 	)];
 
@@ -278,8 +268,7 @@ fn Find_Aliases(Directory:&Path) -> Result<Vec<(String, String)>> {
 /// the extension, then through the shared installed-package catalogue over
 /// the workspace `node_modules` roots and their pnpm virtual stores (the
 /// working directory and the extension ancestors).
-fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
-
+fn Find_Entry(Extension: &Path, Name: &str) -> Option<PathBuf> {
 	if let Some(Directory) = crate::Modules::ResolveFrom::Fn(Extension, Name) {
 		if let Some(Entry) = Package_Entry(&Directory) {
 			return Some(Entry);
@@ -305,7 +294,6 @@ fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 	for Root in Roots {
 		if let Some(Entry) =
 			Package_Entry(&Root.join(".pnpm").join("node_modules").join(Name))
-
 		{
 			return Some(Entry);
 		}
@@ -315,8 +303,7 @@ fn Find_Entry(Extension:&Path, Name:&str) -> Option<PathBuf> {
 }
 
 /// The package's declared `main` script (falling back to `index.js`).
-fn Package_Entry(Directory:&Path) -> Option<PathBuf> {
-
+fn Package_Entry(Directory: &Path) -> Option<PathBuf> {
 	let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
 
 	let Candidate = Directory.join(
@@ -336,30 +323,22 @@ fn Package_Entry(Directory:&Path) -> Option<PathBuf> {
 /// Bundle one compiled browser module into `Destination` through a temporary
 /// sibling, replacing the destination only after Rolldown wrote a full file.
 async fn Bundle(
-	Directory:&Path,
+	Directory: &Path,
 
-	Module:&Path,
+	Module: &Path,
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 ) -> Result<()> {
-
 	Bundle_With(
 		Directory,
-
 		Module,
-
 		Destination,
-
 		Some(rolldown::OutputFormat::Cjs),
-
 		Aliases,
-
 		&[],
-
 		false,
-
 		&[],
 	)
 	.await
@@ -369,27 +348,25 @@ async fn Bundle(
 /// output format, extra aliases, tree-shaking switch and extra externals
 /// (beyond the shared `vscode`/`@vscode/internal-github` pair).
 pub(super) async fn Bundle_With(
-	Directory:&Path,
+	Directory: &Path,
 
-	Module:&Path,
+	Module: &Path,
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Format:Option<rolldown::OutputFormat>,
+	Format: Option<rolldown::OutputFormat>,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 
-	Extra_Aliases:&[(String, String)],
+	Extra_Aliases: &[(String, String)],
 
-	TreeShaking:bool,
+	TreeShaking: bool,
 
-	Extra_External:&[&str],
+	Extra_External: &[&str],
 ) -> Result<()> {
-
 	let Some(Parent) = Destination.parent() else {
 		return Err(anyhow!(
 			"browser entry {} has no parent directory",
-
 			Destination.display()
 		));
 	};
@@ -404,37 +381,35 @@ pub(super) async fn Bundle_With(
 
 	let Temp = Parent.join(format!(
 		".{Stem}.tmp-{}-{}.js",
-
 		std::process::id(),
-
 		NEXT.fetch_add(1, Ordering::Relaxed)
 	));
 
 	let _ = std::fs::remove_file(&Temp);
 
 	let Options = crate::Bundler::Options::BundlerOptionsRow {
-		CWD:Some(Directory.to_path_buf()),
+		CWD: Some(Directory.to_path_buf()),
 
-		Entries:vec![Module.to_path_buf()],
+		Entries: vec![Module.to_path_buf()],
 
-		EntryNames:Vec::new(),
+		EntryNames: Vec::new(),
 
-		OutDir:None,
+		OutDir: None,
 
-		OutFile:Some(Temp.clone()),
+		OutFile: Some(Temp.clone()),
 
 		Format,
 
-		Platform:Some(rolldown::Platform::Browser),
+		Platform: Some(rolldown::Platform::Browser),
 
-		Target:None,
+		Target: None,
 
-		Minify:false,
+		Minify: false,
 
 		TreeShaking,
 
-		External:{
-			let mut Combined:Vec<String> =
+		External: {
+			let mut Combined: Vec<String> =
 				EXTERNAL.iter().map(|Each| (*Each).to_string()).collect();
 
 			Combined
@@ -443,11 +418,11 @@ pub(super) async fn Bundle_With(
 			Combined
 		},
 
-		ExternalBare:false,
+		ExternalBare: false,
 
-		SourceMap:None,
+		SourceMap: None,
 
-		Alias:{
+		Alias: {
 			let mut Combined = Aliases.to_vec();
 
 			Combined.extend(Extra_Aliases.iter().cloned());
@@ -455,50 +430,43 @@ pub(super) async fn Bundle_With(
 			Combined
 		},
 
-		EntryFileNames:None,
+		EntryFileNames: None,
 
-		Define:vec![
+		Define: vec![
 			("process.platform".to_string(), "\"web\"".to_string()),
-
 			("process.env".to_string(), "{}".to_string()),
-
 			("process.env.BROWSER_ENV".to_string(), "\"true\"".to_string()),
 		],
 
-		ModuleTypes:vec![(".wasm".to_string(), rolldown::ModuleType::Dataurl)],
+		ModuleTypes: vec![(".wasm".to_string(), rolldown::ModuleType::Dataurl)],
 
-		Banner:None,
+		Banner: None,
 
-		KeepNames:false,
+		KeepNames: false,
 
-		CodeSplitting:None,
+		CodeSplitting: None,
 
-		PreserveModules:false,
+		PreserveModules: false,
 
-		PreserveModulesRoot:None,
+		PreserveModulesRoot: None,
 	};
 
 	let Bundle_Task = Hosted::Execution::Spawn::Blocking(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		move || crate::Bundler::Run::Fn(Options),
 	)
 	.await;
 
-	if let Err(Cause) = Bundle_Task
-		.await
-		.map_err(|Cause| {
-			anyhow!(
-				"browser bundler task failed for {}: {Cause}",
-
-				Destination.display()
-			)
-		})? {
+	if let Err(Cause) = Bundle_Task.await.map_err(|Cause| {
+		anyhow!(
+			"browser bundler task failed for {}: {Cause}",
+			Destination.display()
+		)
+	})? {
 		let _ = std::fs::remove_file(&Temp);
 
 		return Err(anyhow!(
 			"bundle browser entry {}: {Cause}",
-
 			Destination.display()
 		));
 	}
@@ -508,7 +476,6 @@ pub(super) async fn Bundle_With(
 
 		return Err(anyhow!(
 			"bundle browser entry {}: Rolldown wrote no output",
-
 			Destination.display()
 		));
 	}
@@ -524,13 +491,10 @@ pub(super) async fn Bundle_With(
 			Ok(_) => {},
 
 			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-
 			| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-
 			| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
 				return Err(anyhow!(
 					"write {}: {Why} (rename failed: {Cause})",
-
 					Destination.display()
 				));
 			},
@@ -545,8 +509,10 @@ pub(super) async fn Bundle_With(
 /// Copy `Source` to `Destination` only when the bytes differ (or the
 /// destination is absent), streaming both files in bounded chunks through
 /// `Hosted::File::CopyChanged` and creating the destination's parent first.
-pub(super) fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
-
+pub(super) fn Copy_If_Changed(
+	Source: &Path,
+	Destination: &Path,
+) -> Result<bool> {
 	match Hosted::File::CopyChanged::Fn(Source, Destination) {
 		Ok(Changed) => Ok(Changed),
 
@@ -569,14 +535,13 @@ pub(super) fn Copy_If_Changed(Source:&Path, Destination:&Path) -> Result<bool> {
 /// the json/css/html language-server workers under `server/dist/browser/` and
 /// the markdown language-server worker copy under `dist/browser/`.
 async fn Workers(
-	Base:&Path,
+	Base: &Path,
 
-	Cached:&Option<Vec<(String, String)>>,
+	Cached: &Option<Vec<(String, String)>>,
 ) -> Result<usize> {
-
 	let mut Written = 0usize;
 
-	let mut Found:Option<Vec<(String, String)>> = None;
+	let mut Found: Option<Vec<(String, String)>> = None;
 
 	// Language servers whose browser build bundles a worker from the compiled
 	// per-file `server/out/browser/<name>ServerWorkerMain.js` entry into the
@@ -584,25 +549,17 @@ async fn Workers(
 	for (Name, Entry, Output) in [
 		(
 			"json-language-features",
-
 			"server/out/browser/jsonServerWorkerMain.js",
-
 			"server/dist/browser/jsonServerMain.js",
 		),
-
 		(
 			"css-language-features",
-
 			"server/out/browser/cssServerWorkerMain.js",
-
 			"server/dist/browser/cssServerMain.js",
 		),
-
 		(
 			"html-language-features",
-
 			"server/out/browser/htmlServerWorkerMain.js",
-
 			"server/dist/browser/htmlServerMain.js",
 		),
 	] {
@@ -632,9 +589,9 @@ async fn Workers(
 
 		let Destination = Directory.join(Output);
 
-		let mut Extra:Vec<(String, String)> = Vec::new();
+		let mut Extra: Vec<(String, String)> = Vec::new();
 
-		let mut Generated:Option<PathBuf> = None;
+		let mut Generated: Option<PathBuf> = None;
 
 		// Upstream's html browser build replaces `javascriptLibs.ts` with a
 		// generated module that carries the TypeScript libs and jQuery typings
@@ -648,9 +605,7 @@ async fn Workers(
 
 				let Temp = Parent.join(format!(
 					".land-javascriptLibs.tmp-{}-{}.js",
-
 					std::process::id(),
-
 					NEXT.fetch_add(1, Ordering::Relaxed)
 				));
 
@@ -670,19 +625,12 @@ async fn Workers(
 
 		let Bundled = Bundle_With(
 			&Directory,
-
 			&Module,
-
 			&Destination,
-
 			Some(rolldown::OutputFormat::Esm),
-
 			&Aliases,
-
 			&Extra,
-
 			false,
-
 			&[],
 		)
 		.await;
@@ -736,11 +684,10 @@ async fn Workers(
 /// server: the TypeScript libs reachable from `es2020.full` plus jQuery's
 /// typings, keyed by the names the server asks `loadLibrary` for.
 fn Inlined_Javascript_Libs(
-	Base:&Path,
+	Base: &Path,
 
-	Directory:&Path,
+	Directory: &Path,
 ) -> Result<Option<String>> {
-
 	let Libs = Base.join("node_modules/typescript/lib");
 
 	let JQuery = Directory.join("server/lib/jquery.d.ts");
@@ -749,11 +696,11 @@ fn Inlined_Javascript_Libs(
 		return Ok(None);
 	}
 
-	let mut Queue:Vec<String> = vec!["es2020.full".to_string()];
+	let mut Queue: Vec<String> = vec!["es2020.full".to_string()];
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Files:Vec<(String, String)> = Vec::new();
+	let mut Files: Vec<(String, String)> = Vec::new();
 
 	while let Some(Name) = Queue.pop() {
 		let FileName = match Name.is_empty() {
@@ -766,7 +713,8 @@ fn Inlined_Javascript_Libs(
 			continue;
 		}
 
-		let Ok(Content) = Hosted::Scan::File::Text(&Libs.join(&FileName)) else {
+		let Ok(Content) = Hosted::Scan::File::Text(&Libs.join(&FileName))
+		else {
 			continue;
 		};
 
@@ -783,7 +731,6 @@ fn Inlined_Javascript_Libs(
 
 	Files.push((
 		"jquery".to_string(),
-
 		Hosted::Scan::File::Text(&JQuery)
 			.map(|Text| Text.to_string())
 			.map_err(|Cause| anyhow!("read {}: {Cause}", JQuery.display()))?,
@@ -808,21 +755,20 @@ fn Inlined_Javascript_Libs(
 
 /// The modules upstream leaves external to every browser extension bundle; the
 /// Web Worker extension host supplies them through its require interceptor.
-const EXTERNAL:[&str; 2] = ["vscode", "@vscode/internal-github"];
+const EXTERNAL: [&str; 2] = ["vscode", "@vscode/internal-github"];
 
 /// Manifest `dist/browser/...` entries whose upstream esbuild script emits a
 /// bundle name that does not match the compiled source module's file name.
-pub(crate) const ENTRY_SOURCES:&[(&str, &str, &str)] = &[(
+pub(crate) const ENTRY_SOURCES: &[(&str, &str, &str)] = &[(
 	"vscode-test-resolver",
-
 	"dist/browser/testResolverMain.js",
-
 	"out/extension.browser.js",
 )];
 
 mod TypeScript;
 
-static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static NEXT: std::sync::atomic::AtomicU64 =
+	std::sync::atomic::AtomicU64::new(0);
 
 use std::{
 	path::{Path, PathBuf},
@@ -830,7 +776,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-
 use anyhow::{Result, anyhow};
 
 #[cfg(test)]
@@ -842,9 +787,7 @@ mod Tests {
 	fn Entry_Uses_Declared_Override_And_Heuristic() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-browser-entry-{}-{}",
-
 			std::process::id(),
-
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -862,20 +805,17 @@ mod Tests {
 
 		assert_eq!(
 			super::Entry(&Resolver, "./dist/browser/testResolverMain.js"),
-
 			Some(Compiled.clone())
 		);
 
 		// The upstream manifest spells the entry without the `.js` suffix.
 		assert_eq!(
 			super::Entry(&Resolver, "./dist/browser/testResolverMain"),
-
 			Some(Compiled.clone())
 		);
 
 		assert_eq!(
 			super::Entry(&Resolver, "./dist/browser/otherMain.js"),
-
 			None
 		);
 
@@ -891,7 +831,6 @@ mod Tests {
 
 		assert_eq!(
 			super::Entry(&Ordinary, "./dist/browser/extension.js"),
-
 			Some(Browser)
 		);
 

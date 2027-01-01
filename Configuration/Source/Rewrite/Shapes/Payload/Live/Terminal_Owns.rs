@@ -1,10 +1,8 @@
 //! # Rewrite::Shapes::Payload::Live::Terminal_Owns
 
 /// Whether `Module` is a terminal media stylesheet.
-pub(crate) fn Fn(Module:&str) -> bool {
-
+pub(crate) fn Fn(Module: &str) -> bool {
 	Module.contains("/workbench/contrib/terminal/browser/media/")
-
 		&& Module.ends_with(".css")
 }
 

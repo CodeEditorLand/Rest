@@ -16,15 +16,14 @@
 /// into the constant map: a cross-file enum member resolves like a file-local
 /// constant.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Kinds:&[Store::Knowledge::FactKind::Type],
+	Kinds: &[Store::Knowledge::FactKind::Type],
 
-	Enums:&bbtree::unsync::BBTreeMap<String, String>,
+	Enums: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<super::super::Hit::MatchHit> {
-
 	let mut Consts = bbtree::unsync::BBTreeMap::new();
 
 	for (Key, Value) in Enums.iter() {
@@ -38,9 +37,9 @@ pub fn Fn<'a>(
 	let mut Collector = Collector {
 		Consts,
 
-		Current:None,
+		Current: None,
 
-		Depth:0,
+		Depth: 0,
 
 		Helpers,
 
@@ -48,7 +47,7 @@ pub fn Fn<'a>(
 
 		Lines,
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Text,
 	};
@@ -60,4 +59,7 @@ pub fn Fn<'a>(
 
 use Syntactic::TypeScript::Traverse::Visit;
 
-use super::super::{Collector::MatchCollectorRow as Collector, Helper::Helpers_Of};
+use super::super::{
+	Collector::MatchCollectorRow as Collector,
+	Helper::Helpers_Of,
+};

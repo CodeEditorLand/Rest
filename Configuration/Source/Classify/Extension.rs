@@ -14,7 +14,6 @@
 //! - It does not validate that the extension is a known source extension.
 
 /// The extension the path names, without its dot.
-pub fn Fn(Path:&std::path::Path) -> Option<&str> {
-
+pub fn Fn(Path: &std::path::Path) -> Option<&str> {
 	Path.extension().and_then(|Each| Each.to_str())
 }

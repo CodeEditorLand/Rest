@@ -11,9 +11,8 @@
 //! - A non-string range is read as `*`.
 
 /// The declared runtime dependencies of one manifest as sorted `name@range`.
-pub(super) fn Fn(Parsed:&Value) -> Vec<String> {
-
-	let mut Out:Vec<String> =
+pub(super) fn Fn(Parsed: &Value) -> Vec<String> {
+	let mut Out: Vec<String> =
 		crate::Modules::Manifest::Entries(Parsed, "dependencies")
 			.into_iter()
 			.map(|(Name, Range)| crate::Modules::Manifest::Spec(&Name, &Range))

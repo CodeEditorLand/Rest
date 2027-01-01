@@ -6,8 +6,8 @@
 //!   Result<String>`: builds the import graph of the pinned
 //!   `Paths.Dependency/src/vs` TypeScript tree (prod files only) and renders
 //!   the report with header, digest and body.
-//! - `Output::Fn::Fn(Paths: &Layout::RestLayoutRow, Entries: &[&str]) -> Result<()>`:
-//!   prints the report lines and writes `Model/Explore.md` through
+//! - `Output::Fn::Fn(Paths: &Layout::RestLayoutRow, Entries: &[&str]) ->
+//!   Result<()>`: prints the report lines and writes `Model/Explore.md` through
 //!   `Projective::File::Write::Fn` when the bytes differ.
 //! - `MUST` exclude `.test.ts`, `/test/` and `test/` paths (mechanism:
 //!   suffix/contains/prefix checks in `Topology::Build::Fn`).

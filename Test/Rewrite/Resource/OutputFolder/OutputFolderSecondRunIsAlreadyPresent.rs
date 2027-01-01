@@ -1,7 +1,6 @@
 /// A second output-folder rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Rewrite::Resource::OutputFolder::Fn(
 			&(match Rewrite::Resource::OutputFolder::Fn(

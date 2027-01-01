@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkerKindEnum`: `Classic` (loaded with `importScripts`) or `Module` (ES modules,
-//!   the `#[default]`).
+//! - `WorkerKindEnum`: `Classic` (loaded with `importScripts`) or `Module` (ES
+//!   modules, the `#[default]`).
 //! - `As_str(&self) -> &'static str`: `"classic"` for `Classic`, `"module"` for
 //!   `Module`.
 //! - `MUST NOT` add a third kind: the browser has two, and a shared worker is a
@@ -20,7 +20,6 @@ pub mod As_str;
 /// The context a worker runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WorkerKindEnum {
-
 	/// A classic worker (`importScripts`).
 	Classic,
 

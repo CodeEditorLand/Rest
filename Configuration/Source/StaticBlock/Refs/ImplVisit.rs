@@ -1,8 +1,7 @@
 //! # StaticBlock::Refs::ImplVisit: collect class-name references in a static block
 
 impl<'a, 'ast> Visit<'ast> for Refs<'a> {
-
-	fn visit_expression(&mut self, Node:&Expression<'ast>) {
+	fn visit_expression(&mut self, Node: &Expression<'ast>) {
 		match Node {
 			Expression::Identifier(Each) => {
 				let Name = Each.name.as_str();
@@ -13,7 +12,6 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 
 				match Name == self.Name
 					&& self.Symbol.is_some()
-
 					&& Resolved == self.Symbol
 				{
 					true => {
@@ -33,7 +31,7 @@ impl<'a, 'ast> Visit<'ast> for Refs<'a> {
 		walk_expression(self, Node);
 	}
 
-	fn visit_function(&mut self, _Node:&Function<'ast>, _Flags:ScopeFlags) {
+	fn visit_function(&mut self, _Node: &Function<'ast>, _Flags: ScopeFlags) {
 		// A nested function has its own `this`; do not descend.
 	}
 }

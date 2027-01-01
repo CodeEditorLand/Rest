@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SchemasCollectorRow`: the full source text, its line index and the declarations
-//!   collected so far.
+//! - `SchemasCollectorRow`: the full source text, its line index and the
+//!   declarations collected so far.
 //!
 //! ## Limits
 //!
@@ -17,10 +17,10 @@ pub mod Walk;
 
 /// Collects top-level declarations and their members.
 pub(super) struct SchemasCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Lines:
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
 
-	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
-
-	pub(super) Out:Vec<Store::Contract::Schema::Type>,
+	pub(super) Out: Vec<Store::Contract::Schema::Type>,
 }

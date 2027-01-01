@@ -47,19 +47,18 @@ pub mod Pattern_Name;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchemaAPI {
-
 	/// Exact namespace name (`window`, `workspace`, `commands`, ...).
-	pub Namespace:String,
+	pub Namespace: String,
 
 	/// Exact function name (`showInformationMessage`, `openTextDocument`,
 	/// ...).
-	pub Name:String,
+	pub Name: String,
 
 	/// Parameters in source order, including a trailing rest parameter.
-	pub Params:Vec<crate::Schema::Shape::API_Param::ShapeAPI_Param>,
+	pub Params: Vec<crate::Schema::Shape::API_Param::ShapeAPI_Param>,
 
 	/// Exact return type text from the AST (`Thenable<T | undefined>`).
-	pub Returns:String,
+	pub Returns: String,
 }
 
 use serde::{Deserialize, Serialize};

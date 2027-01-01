@@ -2,17 +2,16 @@
 
 /// Walks one top-level namespace's immediate exported declarations.
 pub(crate) fn Fn(
-	Namespace:&TSNamespaceDeclaration<'_>,
+	Namespace: &TSNamespaceDeclaration<'_>,
 
-	Current:&str,
+	Current: &str,
 
-	Surface:bool,
+	Surface: bool,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut Dts,
+	Out: &mut Dts,
 ) {
-
 	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = &Namespace.body
 	else {
 		return;
@@ -31,13 +30,16 @@ pub(crate) fn Fn(
 
 		if Surface {
 			Out.Surface.push(SurfaceMember {
-				Namespace:Current.to_string(),
+				Namespace: Current.to_string(),
 
 				Name,
 
-				Kind:super::Decl_Kind::Fn(&Export.declaration).to_string(),
+				Kind: super::Decl_Kind::Fn(&Export.declaration).to_string(),
 
-				Documentation:super::Leading_Doc::Fn(Text, Export.span.start as usize),
+				Documentation: super::Leading_Doc::Fn(
+					Text,
+					Export.span.start as usize,
+				),
 			});
 		}
 	}
@@ -46,7 +48,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -65,7 +66,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

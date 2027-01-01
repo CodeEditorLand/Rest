@@ -10,7 +10,6 @@
 //! - It ignores send errors (no connected clients) and lock poisoning.
 
 impl Server {
-
 	/// Send one reload to every connected client and count it.
 	pub fn Broadcast(&self) {
 		let _ = self.Sender.send(());

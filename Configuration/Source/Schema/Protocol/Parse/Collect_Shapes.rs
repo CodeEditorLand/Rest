@@ -3,17 +3,16 @@
 /// Collects every `*Shape` interface and its method signatures without
 /// requiring `MainContext` entries.
 pub fn Fn<'a>(
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Text:&'a str,
+	Text: &'a str,
 ) -> BBTreeMap<String, Shape> {
-
 	let mut Collector = Protocol_Collector {
 		Text,
 
-		Shapes:BBTreeMap::new(),
+		Shapes: BBTreeMap::new(),
 
-		Entries:Vec::new(),
+		Entries: Vec::new(),
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(Program, &mut Collector);
@@ -22,7 +21,6 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -54,7 +52,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

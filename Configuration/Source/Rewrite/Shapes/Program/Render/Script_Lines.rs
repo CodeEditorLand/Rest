@@ -1,9 +1,8 @@
 //! # Rewrite::Shapes::Program::Render::Script_Lines
 
 /// One line per script, then the entry, rendered from an import program.
-pub(crate) fn Fn(Program:&str, Entry:&str, Scripts:&[String]) -> String {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub(crate) fn Fn(Program: &str, Entry: &str, Scripts: &[String]) -> String {
+	let mut Lines: Vec<String> = Vec::new();
 
 	for Each in Scripts {
 		Lines.push(

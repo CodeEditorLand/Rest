@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Configure::Drag_Titlebar
 
-pub(crate) const Const:&str = Program!("Drag/Titlebar");
+pub(crate) const Const: &str = Program!("Drag/Titlebar");
 
 use Syntactic::{
 	Text::Patch,

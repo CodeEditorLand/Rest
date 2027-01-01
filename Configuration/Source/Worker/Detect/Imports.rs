@@ -1,15 +1,11 @@
 //! # Worker::Detect::Imports
 
 /// The dependencies one worker names.
-pub(crate) fn Fn(Path:&Path) -> Vec<String> {
-
+pub(crate) fn Fn(Path: &Path) -> Vec<String> {
 	let Text = R!(Take_Ok_Or(
 		Hosted::Scan::File::Text(Path),
-
 		Text,
-
 		_,
-
 		return Vec::new()
 	));
 
@@ -57,7 +53,6 @@ pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 							Some(Close) => {
 								for Each in Trimmed[Open + 1..Open + 1 + Close]
 									.split(',')
-
 								{
 									let Each = Each
 										.trim()
@@ -92,7 +87,6 @@ pub(crate) fn Fn(Path:&Path) -> Vec<String> {
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-
 use walkdir::WalkDir;
 
 use crate::{Configuration, Worker::Info};

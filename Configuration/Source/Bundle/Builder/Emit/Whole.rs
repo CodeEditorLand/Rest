@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Whole(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles every
-//!   existing entry, optionally shakes it, concatenates the emitted text under
-//!   the configured output file name, combines the per-entry source maps into
-//!   one `<output>.map` when any entry produced a map, appends one
+//! - `Whole(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: compiles
+//!   every existing entry, optionally shakes it, concatenates the emitted text
+//!   under the configured output file name, combines the per-entry source maps
+//!   into one `<output>.map` when any entry produced a map, appends one
 //!   `sourceMappingURL` comment for it, and returns the bundled file list.
 //! - `MUST` remove each entry's own map comment before concatenation and emit a
 //!   single comment for the concatenated map (mechanism: `Strip::SourceMap` and
@@ -29,7 +29,6 @@
 //!   to extra lines keeps the compiler's original generated line positions.
 
 impl BundleBuilder {
-
 	/// Concatenate every entry into one output file.
 	pub(in crate::Bundle::Builder) fn Whole(
 		&mut self,
@@ -158,5 +157,4 @@ mod Tests;
 use std::{fmt::Write as _, path::Path};
 
 use crate::Bundle::Outcome;
-
 use super::super::BundleBuilder;

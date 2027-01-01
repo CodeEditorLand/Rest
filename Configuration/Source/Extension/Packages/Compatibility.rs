@@ -42,8 +42,7 @@
 /// Returns an error when the facade cannot be written or when `github` is
 /// staged but no installed `@vscode/extension-telemetry` package exists to
 /// vendor.
-pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
-
+pub(super) fn Apply(Root: &Path) -> anyhow::Result<()> {
 	let Extension = Root.join("github");
 
 	if !Extension.join("package.json").is_file() {
@@ -67,7 +66,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		std::fs::remove_dir_all(&Target).map_err(|Cause| {
 			anyhow::anyhow!(
 				"remove stale compatibility facade {}: {Cause}",
-
 				Target.display()
 			)
 		})?;
@@ -75,7 +73,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 		std::fs::remove_file(&Target).map_err(|Cause| {
 			anyhow::anyhow!(
 				"remove stale compatibility facade {}: {Cause}",
-
 				Target.display()
 			)
 		})?;
@@ -84,7 +81,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 	std::fs::create_dir_all(&Target).map_err(|Cause| {
 		anyhow::anyhow!(
 			"create compatibility facade {}: {Cause}",
-
 			Target.display()
 		)
 	})?;
@@ -95,13 +91,11 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	Hosted::File::WriteChanged::Fn(
 		&Manifest_Path,
-
 		include_str!("Compatibility/Manifest.json"),
 	)
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"write compatibility manifest {}: {Cause}",
-
 			Manifest_Path.display()
 		)
 	})?;
@@ -112,13 +106,11 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	Hosted::File::WriteChanged::Fn(
 		&Index_Path,
-
 		include_str!("Compatibility/Telemetry.cjs"),
 	)
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"write compatibility facade {}: {Cause}",
-
 			Index_Path.display()
 		)
 	})?;
@@ -127,7 +119,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 
 	println!(
 		"extensions	telemetry compatibility facade -> {}",
-
 		Target.display()
 	);
 
@@ -137,7 +128,6 @@ pub(super) fn Apply(Root:&Path) -> anyhow::Result<()> {
 /// Locate the installed `@vscode/extension-telemetry` package through the
 /// workspace `node_modules` roots, then the crate's own installed tree.
 fn Find_Installed() -> Option<PathBuf> {
-
 	let mut Roots = crate::Modules::Roots::Fn();
 
 	let Manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("node_modules");
@@ -159,21 +149,16 @@ fn Find_Installed() -> Option<PathBuf> {
 
 /// Copy one vendor file, streaming both files in bounded chunks through
 /// `Hosted::File::CopyChanged` and creating the destination parent first.
-fn Copy_File(Path:&Path, Target:&Path) -> anyhow::Result<()> {
-
+fn Copy_File(Path: &Path, Target: &Path) -> anyhow::Result<()> {
 	match Hosted::File::CopyChanged::Fn(Path, Target) {
 		Ok(_) => Ok(()),
 
 		Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-
 		| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-
 		| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
 			Err(anyhow::anyhow!(
 				"copy telemetry vendor {} to {}: {Why}",
-
 				Path.display(),
-
 				Target.display()
 			))
 		},
@@ -182,12 +167,10 @@ fn Copy_File(Path:&Path, Target:&Path) -> anyhow::Result<()> {
 
 /// Copy a package tree into the facade's vendor directory, skipping nested
 /// `node_modules` and following symlinked directories to their contents.
-fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
-
+fn Copy_Directory(Source: &Path, Destination: &Path) -> anyhow::Result<()> {
 	std::fs::create_dir_all(Destination).map_err(|Cause| {
 		anyhow::anyhow!(
 			"create compatibility vendor {}: {Cause}",
-
 			Destination.display()
 		)
 	})?;
@@ -195,14 +178,12 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 	for Entry in std::fs::read_dir(Source).map_err(|Cause| {
 		anyhow::anyhow!(
 			"read installed telemetry package {}: {Cause}",
-
 			Source.display()
 		)
 	})? {
 		let Entry = Entry.map_err(|Cause| {
 			anyhow::anyhow!(
 				"read installed telemetry entry in {}: {Cause}",
-
 				Source.display()
 			)
 		})?;
@@ -220,7 +201,6 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 		let File_Type = Entry.file_type().map_err(|Cause| {
 			anyhow::anyhow!(
 				"inspect installed telemetry entry {}: {Cause}",
-
 				Path.display()
 			)
 		})?;
@@ -234,12 +214,10 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> anyhow::Result<()> {
 				.map_err(|Cause| {
 					anyhow::anyhow!(
 						"follow installed telemetry symlink {}: {Cause}",
-
 						Path.display()
 					)
 				})?
 				.is_dir()
-
 			{
 				Copy_Directory(&Path, &Target)?;
 			} else {

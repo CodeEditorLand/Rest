@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractFoundRow`: what one pass found - the names it read and the descriptors it
-//!   saw but could not resolve.
+//! - `ContractFoundRow`: what one pass found - the names it read and the
+//!   descriptors it saw but could not resolve.
 //!
 //! ## Limits
 //!
@@ -11,10 +11,9 @@
 
 /// What one pass found.
 pub struct ContractFoundRow {
-
 	/// The names it read.
-	pub Names:bbtree::unsync::BBTreeSet<String>,
+	pub Names: bbtree::unsync::BBTreeSet<String>,
 
 	/// Descriptors it saw but could not resolve.
-	pub Unresolved:usize,
+	pub Unresolved: usize,
 }

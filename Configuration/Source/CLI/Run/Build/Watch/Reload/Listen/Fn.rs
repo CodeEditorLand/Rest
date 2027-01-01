@@ -14,8 +14,7 @@
 /// # Errors
 ///
 /// Returns an error when `127.0.0.1:Port` cannot be bound.
-pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
-
+pub async fn Fn(Port: u16) -> anyhow::Result<Server> {
 	Fn_Mounted::Fn(Port, Vec::new(), Arc::new(Mutex::new(State::default())))
 		.await
 }
@@ -23,6 +22,9 @@ pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
 use std::sync::{Arc, Mutex};
 
 use super::{
-	super::Session::{Server::SessionServer as Server, State::SessionStateRow as State},
+	super::Session::{
+		Server::SessionServer as Server,
+		State::SessionStateRow as State,
+	},
 	Fn_Mounted,
 };

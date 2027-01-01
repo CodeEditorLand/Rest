@@ -10,5 +10,5 @@
 //! - The order must match `Sources`.
 
 /// The helpers the emitter can import.
-pub(crate) const Const:[&str; 4] =
+pub(crate) const Const: [&str; 4] =
 	["decorate", "decorateParam", "decorateMetadata", "usingCtx"];

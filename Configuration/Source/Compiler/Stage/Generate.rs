@@ -24,10 +24,9 @@ pub mod Fn;
 /// What one code generation produced: the JavaScript text and the optional
 /// source map.
 pub struct StageGenerateRow {
-
 	/// The emitted JavaScript.
-	pub Code:String,
+	pub Code: String,
 
 	/// The source map, when one was requested.
-	pub Map:Option<String>,
+	pub Map: Option<String>,
 }

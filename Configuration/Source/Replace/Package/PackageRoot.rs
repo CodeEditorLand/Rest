@@ -8,10 +8,9 @@
 /// difference between two layouts, applied to four names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackagePackageRoot {
-
 	/// The layout the source was written for.
-	pub Original:&'static str,
+	pub Original: &'static str,
 
 	/// The layout the selected artifact uses.
-	pub Selected:&'static str,
+	pub Selected: &'static str,
 }

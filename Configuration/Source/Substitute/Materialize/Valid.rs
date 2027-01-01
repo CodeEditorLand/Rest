@@ -1,8 +1,7 @@
 //! # Substitute::Materialize::Valid
 
 /// Whether a logical module identity is root-relative and stays inside it.
-pub(crate) fn Fn(Module:&str) -> Result<(), String> {
-
+pub(crate) fn Fn(Module: &str) -> Result<(), String> {
 	match Module.trim().is_empty() {
 		true => {
 			return Err("a module identity is empty".to_string());
@@ -23,7 +22,7 @@ pub(crate) fn Fn(Module:&str) -> Result<(), String> {
 		false => {},
 	}
 
-	let Head:Vec<char> = Replaced.chars().take(2).collect();
+	let Head: Vec<char> = Replaced.chars().take(2).collect();
 
 	match Head.len() == 2 && Head[1] == ':' {
 		true => {

@@ -4,8 +4,8 @@
 //!
 //! - `Struct { Count, Elapsed, Waiting, Error }`: the running totals one build
 //!   reports; `Count`, `Elapsed` and `Waiting` are updated by
-//!   `Compiler::RestCompiler::Compile` for each successful compile, and `Error` for
-//!   each failed one.
+//!   `Compiler::RestCompiler::Compile` for each successful compile, and `Error`
+//!   for each failed one.
 //! - `MUST` keep `Waiting` separate from `Elapsed`: `Elapsed` is compile work
 //!   and `Waiting` is time waiting for the shared counter.
 //!
@@ -18,18 +18,17 @@
 /// The running totals one build reports.
 #[derive(Debug, Default)]
 pub struct CompilerMetric {
-
 	/// Files compiled.
-	pub Count:usize,
+	pub Count: usize,
 
 	/// Time spent compiling.
-	pub Elapsed:Duration,
+	pub Elapsed: Duration,
 
 	/// Time spent waiting to record it, on the shared counter.
-	pub Waiting:Duration,
+	pub Waiting: Duration,
 
 	/// Files that failed; incremented once per failed compile.
-	pub Error:usize,
+	pub Error: usize,
 }
 
 use std::time::Duration;

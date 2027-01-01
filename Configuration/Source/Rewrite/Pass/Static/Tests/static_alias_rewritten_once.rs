@@ -4,7 +4,6 @@
 /// module unchanged.
 #[test]
 fn static_alias_rewritten_once() {
-
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-static-alias-rewrite-{}", std::process::id()));
 
@@ -16,7 +15,6 @@ fn static_alias_rewritten_once() {
 
 	std::fs::write(
 		&Path,
-
 		"export const STATIC_PATH = `/static`;\n\
 		 let WebClientServer = class {\n\
 		 \tasync handle(req, res, parsedUrl, pathname) {\n\
@@ -45,19 +43,16 @@ fn static_alias_rewritten_once() {
 
 	assert!(
 		Text.contains("const LandStaticPath = ResolveStaticPath(pathname);"),
-
 		"the handle method resolves the `/Static/*` pathname first"
 	);
 
 	assert!(
 		Text.contains("return this._handleStatic(req, res, LandStaticPath);"),
-
 		"a mapped pathname is served by the upstream static handler"
 	);
 
 	assert!(
 		Text.contains("ResolveStaticPath ="),
-
 		"the compiled alias resolver is appended to the server module"
 	);
 

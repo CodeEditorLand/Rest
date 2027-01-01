@@ -11,9 +11,8 @@
 //! - A missing module is skipped; a poisoned product lock is an error.
 
 impl Runner {
-
 	/// Realise one module in the Rest tree and write the result when changed.
-	pub(crate) fn Realize_File(&self, Module:&str) -> Result<(), String> {
+	pub(crate) fn Realize_File(&self, Module: &str) -> Result<(), String> {
 		let At = self.Out().join(Module);
 
 		let Ok(Text) = Hosted::Scan::File::Text(&At) else {
@@ -25,7 +24,6 @@ impl Runner {
 			.read()
 			.map_err(|_| String::from("product lock poisoned"))?
 			.Realize(Module, &Text)
-
 		{
 			crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Next) => {
 				let Changed = Hosted::File::WriteChanged::Fn(&At, &Next)

@@ -1,8 +1,7 @@
 //! # Rewrite::Resource::Worker::Resolve
 
 /// Resolve a relative worker entry against the module that names it.
-pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
-
+pub(crate) fn Fn(File: &str, Relative: &str) -> Option<String> {
 	let Path = Relative.split('?').next().unwrap_or("");
 
 	let Path = match Path.strip_suffix(".ts") {
@@ -25,7 +24,7 @@ pub(crate) fn Fn(File:&str, Relative:&str) -> Option<String> {
 		None => String::new(),
 	};
 
-	let mut Segments:Vec<&str> = Vec::new();
+	let mut Segments: Vec<&str> = Vec::new();
 
 	// `Join!` renders the host separator; the segments below are split on
 	// `/`, so normalise the joined text before splitting.

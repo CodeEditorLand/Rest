@@ -9,4 +9,4 @@
 //! - It is the exact upstream spelling.
 
 /// The object key of a row's path.
-pub(crate) const Const:&str = "path";
+pub(crate) const Const: &str = "path";

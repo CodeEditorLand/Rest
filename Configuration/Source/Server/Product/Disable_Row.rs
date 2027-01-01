@@ -4,12 +4,10 @@
 /// `Key` the subject name and `Value` the JSON string `Capability` or
 /// `Contribution` (the kind and name may be swapped).
 pub(crate) fn Fn(
-	Row:&Store::Build::Freeze::Type,
+	Row: &Store::Build::Freeze::Type,
 ) -> Option<Disable::Selection::DisableSelectionRow> {
-
 	let Kind = match Hosted::Boundary::Decode::Fn(
 		&Row.Value,
-
 		&Hosted::Boundary::Limit::Default(),
 	) {
 		Ok(serde_json::Value::String(Text)) => Text,
@@ -35,14 +33,18 @@ pub(crate) fn Fn(
 	};
 
 	Some(Disable::Selection::DisableSelectionRow {
-		Subject:match Kind.as_str() {
-			"Capability" => Disable::Subject::DisableSubjectEnum::Capability(Name),
+		Subject: match Kind.as_str() {
+			"Capability" => {
+				Disable::Subject::DisableSubjectEnum::Capability(Name)
+			},
 
-			"Contribution" => Disable::Subject::DisableSubjectEnum::Contribution(Name),
+			"Contribution" => {
+				Disable::Subject::DisableSubjectEnum::Contribution(Name)
+			},
 
 			_ => return None,
 		},
-		Module:Row.Target.clone(),
+		Module: Row.Target.clone(),
 	})
 }
 

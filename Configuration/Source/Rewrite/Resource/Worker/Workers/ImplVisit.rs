@@ -1,20 +1,19 @@
 //! # Rewrite::Resource::Worker::Workers::ImplVisit: Visit for Struct
 
 impl<'a, 'ast> Visit<'ast> for WorkerWorkers<'a> {
-
-	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
+	fn visit_new_expression(&mut self, Node: &NewExpression<'ast>) {
 		self.Match(Node);
 
 		walk_new_expression(self, Node);
 	}
 
-	fn visit_call_expression(&mut self, Node:&CallExpression<'ast>) {
+	fn visit_call_expression(&mut self, Node: &CallExpression<'ast>) {
 		self.Match_Call(Node);
 
 		walk_call_expression(self, Node);
 	}
 
-	fn visit_variable_declarator(&mut self, Node:&VariableDeclarator<'ast>) {
+	fn visit_variable_declarator(&mut self, Node: &VariableDeclarator<'ast>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &Node.id {
 			if let Some(Value) = match &Node.init {
 				Some(Expression::StringLiteral(Each)) => {
@@ -71,5 +70,4 @@ use crate::Rewrite::Contract::{
 	Outcome::ContractOutcomeEnumType as Outcome,
 	Witness::Fn as Witness,
 };
-
 use super::WorkerWorkers;

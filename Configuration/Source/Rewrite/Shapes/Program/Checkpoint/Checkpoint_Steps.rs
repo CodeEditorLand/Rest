@@ -2,71 +2,60 @@
 
 /// The programs and shapes for
 /// `workbench/electron-browser/desktop.main.js`.
-pub(crate) const Const:[Step; 6] = [
+pub(crate) const Const: [Step; 6] = [
 	Step {
+		Find: Find::New_Expression("ElectronIPCMainProcessService"),
 
-		Find:Find::New_Expression("ElectronIPCMainProcessService"),
+		Place: Place::Wrap,
 
-		Place:Place::Wrap,
+		Path: "Checkpoint/ElectronIPCMainProcessService",
 
-		Path:"Checkpoint/ElectronIPCMainProcessService",
-
-		Program:Checkpoint_CP1,
+		Program: Checkpoint_CP1,
 	},
-
 	Step {
+		Find: Find::New_Expression("NativeWorkbenchEnvironmentService"),
 
-		Find:Find::New_Expression("NativeWorkbenchEnvironmentService"),
+		Place: Place::Wrap,
 
-		Place:Place::Wrap,
+		Path: "Checkpoint/NativeWorkbenchEnvironmentService",
 
-		Path:"Checkpoint/NativeWorkbenchEnvironmentService",
-
-		Program:Checkpoint_CP2,
+		Program: Checkpoint_CP2,
 	},
-
 	Step {
+		Find: Find::New_Expression("SharedProcessService"),
 
-		Find:Find::New_Expression("SharedProcessService"),
+		Place: Place::Wrap,
 
-		Place:Place::Wrap,
+		Path: "Checkpoint/SharedProcessService",
 
-		Path:"Checkpoint/SharedProcessService",
-
-		Program:Checkpoint_CP3,
+		Program: Checkpoint_CP3,
 	},
-
 	Step {
+		Find: Find::New_Expression("FileService"),
 
-		Find:Find::New_Expression("FileService"),
+		Place: Place::Wrap,
 
-		Place:Place::Wrap,
+		Path: "Checkpoint/FileService",
 
-		Path:"Checkpoint/FileService",
-
-		Program:Checkpoint_CP4,
+		Program: Checkpoint_CP4,
 	},
-
 	Step {
+		Find: Find::Variable_Promise("agentsModeService"),
 
-		Find:Find::Variable_Promise("agentsModeService"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Checkpoint/PromiseAll",
 
-		Path:"Checkpoint/PromiseAll",
-
-		Program:Checkpoint_PromiseAll,
+		Program: Checkpoint_PromiseAll,
 	},
-
 	Step {
+		Find: Find::Variable_New("workbench", "Workbench"),
 
-		Find:Find::Variable_New("workbench", "Workbench"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Checkpoint/Workbench",
 
-		Path:"Checkpoint/Workbench",
-
-		Program:Checkpoint_Workbench,
+		Program: Checkpoint_Workbench,
 	},
 ];
 

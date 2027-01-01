@@ -7,8 +7,7 @@
 /// Returns the parser diagnostics when `<Text>` does not parse, and one
 /// message when a found span lies outside the source or `Patch::Fn::Fn` refuses
 /// the edit.
-pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
-
+pub fn Fn(Text: &str) -> Result<Outcome, Vec<String>> {
 	match Text.contains(Marker) {
 		true => {
 			return Ok(Outcome::AlreadyPresent);
@@ -21,13 +20,11 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		SourceType::unambiguous(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -44,7 +41,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 	let Scoping = Semantic.scoping();
 
-	let mut Found:Vec<(usize, usize)> = Vec::new();
+	let mut Found: Vec<(usize, usize)> = Vec::new();
 
 	for Each in &Return.program.body {
 		let Class = match Each {
@@ -85,7 +82,8 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			};
 
 			for Statement in &Block.body {
-				let mut Refs = Refs { Found:Vec::new(), Name, Scoping, Symbol };
+				let mut Refs =
+					Refs { Found: Vec::new(), Name, Scoping, Symbol };
 
 				Refs.visit_statement(Statement);
 
@@ -102,7 +100,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 		false => {},
 	}
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	for (Start, End) in Found {
 		let Expected = match Text.get(Start..End) {
@@ -111,7 +109,6 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 			None => {
 				return Err(vec![format!(
 					"a reference span {}..{} is outside the source",
-
 					Start, End
 				)]);
 			},
@@ -122,7 +119,7 @@ pub fn Fn(Text:&str) -> Result<Outcome, Vec<String>> {
 
 			Expected,
 
-			Replacement:"this".to_string(),
+			Replacement: "this".to_string(),
 
 			Start,
 		});

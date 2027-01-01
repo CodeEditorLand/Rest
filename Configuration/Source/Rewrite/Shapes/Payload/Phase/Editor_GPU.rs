@@ -1,6 +1,7 @@
 //! # Rewrite::Shapes::Payload::Phase::Editor_GPU
 
-pub(crate) const Const:&str = include_str!("../../../Style/EditorGPULayer.css");
+pub(crate) const Const: &str =
+	include_str!("../../../Style/EditorGPULayer.css");
 
 use std::{
 	borrow::Cow,

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelCandidateRow`: one source for one destination (`From`, `To`, `Recursive`,
-//!   `Force`, `Exclude`).
+//! - `ModelCandidateRow`: one source for one destination (`From`, `To`,
+//!   `Recursive`, `Force`, `Exclude`).
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// One source for one destination.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct ModelCandidateRow {
-
 	/// A filesystem path, or a `data:text/javascript,` body.
 	pub From: String,
 

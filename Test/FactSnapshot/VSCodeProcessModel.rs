@@ -14,50 +14,47 @@
 //! - `MUST` use temporary directories only; no repository store or cache is
 //!   touched.
 
-fn Write_File(Path:&Path, Text:&str) {
-
-	std::fs::create_dir_all(Path.parent().expect("file parent")).expect("create parent");
+fn Write_File(Path: &Path, Text: &str) {
+	std::fs::create_dir_all(Path.parent().expect("file parent"))
+		.expect("create parent");
 
 	std::fs::write(Path, Text).expect("write file");
 }
 
-fn Seed_Upstream(Root:&Path) -> PathBuf {
-
+fn Seed_Upstream(Root: &Path) -> PathBuf {
 	let Editor = Root.join("Dependency/Microsoft/Dependency/Editor");
 
 	Write_File(
-		&Editor.join("src/vs/platform/terminal/electron-main/electronPtyHostStarter.ts"),
-
+		&Editor.join(
+			"src/vs/platform/terminal/electron-main/electronPtyHostStarter.ts",
+		),
 		"export const Starter = { entryPoint: 'vs/platform/terminal/node/ptyHostMain' };\n",
 	);
 
 	Write_File(
 		&Editor.join("src/vs/platform/terminal/node/ptyHostMain.ts"),
-
 		"export function main() {}\n",
 	);
 
 	Write_File(
-		&Editor.join("src/vs/platform/sharedProcess/electron-main/sharedProcess.ts"),
-
+		&Editor.join(
+			"src/vs/platform/sharedProcess/electron-main/sharedProcess.ts",
+		),
 		"export const Host = { entryPoint: 'vs/code/electron-utility/sharedProcess/sharedProcessMain' };\n",
 	);
 
 	Write_File(
 		&Editor.join("src/vs/platform/sharedProcess/node/sharedProcess.ts"),
-
 		"export interface ISharedProcessConfiguration { readonly machineId: string; }\n",
 	);
 
 	Write_File(
 		&Editor.join("src/server-main.ts"),
-
 		"export const Start = () => import('./vs/server/node/server.main.js');\n",
 	);
 
 	Write_File(
 		&Editor.join("src/vs/server/node/server.main.ts"),
-
 		"export function start() {}\n",
 	);
 
@@ -68,8 +65,9 @@ fn Seed_Upstream(Root:&Path) -> PathBuf {
 	);
 
 	Write_File(
-		&Root.join("Element/Rest/Configuration/Source/Fact/Upstream/Identity.rs"),
-
+		&Root.join(
+			"Element/Rest/Configuration/Source/Fact/Upstream/Identity.rs",
+		),
 		"let Specification = Hosted::Process::Specification::New(\"git\").With_Arguments([\"rev-parse\", \"HEAD\"]);\n",
 	);
 
@@ -78,14 +76,16 @@ fn Seed_Upstream(Root:&Path) -> PathBuf {
 
 #[test]
 fn Process_Model_Derives_From_Scanned_Entry_Points_And_Runtime_Descriptors() {
-
-	let Root = TestSupport::Scratch::Dir::Fn("land-rest-process-model-test", "derive");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("land-rest-process-model-test", "derive");
 
 	let _Editor = Seed_Upstream(&Root);
 
-	let Rows = LibraryRest::Fact::Upstream::VSCodeProcessModel::Fn(&Root).expect("derive rows");
+	let Rows = LibraryRest::Fact::Upstream::VSCodeProcessModel::Fn(&Root)
+		.expect("derive rows");
 
-	let Find = |Name:&str| Rows.iter().find(|Row| Row.Process == Name).expect(Name);
+	let Find =
+		|Name: &str| Rows.iter().find(|Row| Row.Process == Name).expect(Name);
 
 	let Pty = Find("VSCodePtyHost");
 
@@ -113,7 +113,11 @@ fn Process_Model_Derives_From_Scanned_Entry_Points_And_Runtime_Descriptors() {
 
 	assert_eq!(Cocoon.Host, "Mountain");
 
-	assert!(Cocoon.Source.starts_with("runtime-child-specification:cocoon@"), "{}", Cocoon.Source);
+	assert!(
+		Cocoon.Source.starts_with("runtime-child-specification:cocoon@"),
+		"{}",
+		Cocoon.Source
+	);
 
 	let Git = Find("Git");
 
@@ -125,31 +129,29 @@ fn Process_Model_Derives_From_Scanned_Entry_Points_And_Runtime_Descriptors() {
 
 	assert!(
 		!Rows.iter().any(|Row| Row.Process == "VSCodeSharedProcess"),
-
 		"a declared entry point with a missing upstream target derives no row"
 	);
 
 	assert!(
 		!Rows.iter().any(|Row| Row.Process.contains("ISharedProcess")),
-
 		"a layout file without a descriptor derives no row"
 	);
 
 	assert!(
 		Rows.iter().enumerate().all(|(Index, Row)| Row.Index as usize == Index),
-
 		"row indices are sequential"
 	);
 }
 
 #[test]
 fn Process_Model_Digest_Tracks_Scanned_Inputs_And_Publishes() {
-
-	let Root = TestSupport::Scratch::Dir::Fn("land-rest-process-model-test", "digest");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("land-rest-process-model-test", "digest");
 
 	let _Editor = Seed_Upstream(&Root);
 
-	let Before = LibraryRest::Fact::Upstream::VSCodeProcessModel::Input_Digest(&Root);
+	let Before =
+		LibraryRest::Fact::Upstream::VSCodeProcessModel::Input_Digest(&Root);
 
 	Write_File(
 		&Root.join("Element/Mountain/Configuration/Source/ProcessManagement/GroveManagement/Launch/LaunchAndManageGroveSideCar.rs"),
@@ -157,21 +159,29 @@ fn Process_Model_Digest_Tracks_Scanned_Inputs_And_Publishes() {
 		"let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New(\"grove\", Command);\n",
 	);
 
-	let After = LibraryRest::Fact::Upstream::VSCodeProcessModel::Input_Digest(&Root);
+	let After =
+		LibraryRest::Fact::Upstream::VSCodeProcessModel::Input_Digest(&Root);
 
-	assert_ne!(Before, After, "a new runtime descriptor source changes the side-pass digest");
+	assert_ne!(
+		Before, After,
+		"a new runtime descriptor source changes the side-pass digest"
+	);
 
 	let Store = Root.join("Knowledge.redb");
 
-	let Count = LibraryRest::Fact::Upstream::VSCodeProcessModel::Publish(&Store, &Root).expect("publish rows");
+	let Count =
+		LibraryRest::Fact::Upstream::VSCodeProcessModel::Publish(&Store, &Root)
+			.expect("publish rows");
 
 	assert_eq!(
 		Count,
-
-		LibraryRest::Fact::Upstream::VSCodeProcessModel::Fn(&Root).expect("derive rows").len()
+		LibraryRest::Fact::Upstream::VSCodeProcessModel::Fn(&Root)
+			.expect("derive rows")
+			.len()
 	);
 
-	let Read = Store::Upstream::VSCodeProcessModel::Read(&Store).expect("read rows");
+	let Read =
+		Store::Upstream::VSCodeProcessModel::Read(&Store).expect("read rows");
 
 	assert_eq!(Read.len(), Count);
 

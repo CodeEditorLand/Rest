@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Interfaces, classes, enums and aliases become declared schema rows keyed by
-//!   `vscode.d.ts#<Name>` with Kind interface/class/enum/type respectively.
-//! - Row count equals the sum of declared interfaces, classes, enums and aliases.
+//! - Interfaces, classes, enums and aliases become declared schema rows keyed
+//!   by `vscode.d.ts#<Name>` with Kind interface/class/enum/type respectively.
+//! - Row count equals the sum of declared interfaces, classes, enums and
+//!   aliases.
 //! - Events, namespaces, variables and functions are not emitted as declared
 //!   type rows (absence law: no invented rows).
 //! - Every row carries the vscode.d.ts module, a non-empty derivation and no
@@ -12,7 +13,6 @@
 
 #[test]
 pub fn Fn() {
-
 	let Types = LibraryRest::Schema::Types::SchemaTypes {
 		Interfaces: vec![String::from("TextDocument")],
 
@@ -35,7 +35,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows.len(),
-
 		Types.Interfaces.len()
 			+ Types.Classes.len()
 			+ Types.Enums.len()
@@ -44,34 +43,31 @@ pub fn Fn() {
 
 	for (Kind, Names) in [
 		("interface", &Types.Interfaces),
-
 		("class", &Types.Classes),
-
 		("enum", &Types.Enums),
-
 		("type", &Types.Aliases),
 	] {
 		for Name in Names {
 			assert!(
-				Rows.iter().any(|Each| Each.Kind == Kind
-					&& Each.Name == *Name
-					&& Each.ID == format!("vscode.d.ts#{Name}")),
-
+				Rows.iter().any(|Each| {
+					Each.Kind == Kind
+						&& Each.Name == *Name
+						&& Each.ID == format!("vscode.d.ts#{Name}")
+				}),
 				"declared {Kind} {Name} must be emitted"
 			);
 		}
 	}
 
-	for Name in Types.Events
+	for Name in Types
+		.Events
 		.iter()
 		.chain(Types.Namespaces.iter())
 		.chain(Types.Variables.iter())
 		.chain(Types.Functions.iter())
-
 	{
 		assert!(
 			!Rows.iter().any(|Each| Each.Name == *Name),
-
 			"non-type declaration {Name} must not become a type row"
 		);
 	}
@@ -90,7 +86,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

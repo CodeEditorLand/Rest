@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Entry::Interactivity
 
-pub(crate) const Const:&str = Payload!("WorkbenchInteractivity");
+pub(crate) const Const: &str = Payload!("WorkbenchInteractivity");
 
 use std::{
 	borrow::Cow,

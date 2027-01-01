@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Enablement::Enablement_Get
 
-pub(crate) const Const:&str = Program!("Enablement/Get");
+pub(crate) const Const: &str = Program!("Enablement/Get");
 
 use Syntactic::{
 	Text::Patch,

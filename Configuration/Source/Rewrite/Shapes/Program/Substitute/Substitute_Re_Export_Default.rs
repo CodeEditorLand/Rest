@@ -1,17 +1,13 @@
 //! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Default
 
 /// The default re-export statement (from `Substitute/ReExportDefault.ts`).
-pub fn Fn(Specifier:&str) -> String {
-
+pub fn Fn(Specifier: &str) -> String {
 	Render_Program(
 		&Live(
 			"Substitute/ReExportDefault",
-
 			Program!("Substitute/ReExportDefault"),
 		),
-
 		"",
-
 		&[("__LAND_SPECIFIER__", Specifier)],
 	)
 }

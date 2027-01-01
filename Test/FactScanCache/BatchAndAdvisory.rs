@@ -29,7 +29,6 @@ use super::Support::{
 
 #[test]
 pub fn Batch_Commit() {
-
 	let Scratch = Scratch::New("batch");
 
 	Populate(&Scratch);
@@ -99,7 +98,6 @@ pub fn Batch_Commit() {
 
 #[test]
 pub fn Advisory_Read_Only_Fallback() {
-
 	let Scratch = Scratch::New("advisory");
 
 	Populate(&Scratch);
@@ -157,9 +155,7 @@ pub fn Advisory_Read_Only_Fallback() {
 
 	assert_eq!(
 		Record_Count(&Scratch),
-
 		RECORDS,
-
 		"read-only prune removed nothing"
 	);
 

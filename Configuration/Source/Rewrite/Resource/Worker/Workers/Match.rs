@@ -1,9 +1,8 @@
 //! # Rewrite::Resource::Worker::Workers::Match: Match
 
 impl<'a> WorkerWorkers<'a> {
-
 	/// Record one construction when it names a worker entry.
-	pub(crate) fn Match(&mut self, Node:&NewExpression) {
+	pub(crate) fn Match(&mut self, Node: &NewExpression) {
 		match match &Node.callee {
 			Expression::Identifier(Each) => Each.name == "URL",
 
@@ -66,12 +65,9 @@ impl<'a> WorkerWorkers<'a> {
 			Some(Each) => {
 				self.Found.push((
 					Span.start as usize,
-
 					Span.end as usize,
-
 					crate::Rewrite::Shapes::Program::Worker::Worker_URL_For::Fn(
 						Witness().Application,
-
 						&Each,
 					),
 				))
@@ -95,11 +91,13 @@ use Syntactic::{
 };
 
 use crate::Rewrite::{
-	Contract::{Outcome::ContractOutcomeEnumType as Outcome, Witness::Fn as Witness},
+	Contract::{
+		Outcome::ContractOutcomeEnumType as Outcome,
+		Witness::Fn as Witness,
+	},
 	Resource::Worker::{
 		IsWorkerEntry::Fn as IsWorkerEntry,
 		Resolve::Fn as Resolve,
 	},
 };
-
 use super::WorkerWorkers;

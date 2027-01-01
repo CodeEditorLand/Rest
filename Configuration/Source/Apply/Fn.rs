@@ -6,10 +6,8 @@ pub fn Fn(
 
 	Contracts: &[Type::Substitution::TypeSubstitution],
 ) -> Report {
-
 	Configured(
 		Root,
-
 		&Policy {
 			Bundled: false,
 
@@ -37,7 +35,6 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Substitute::Type;
-
 use super::{
 	Configured::Fn as Configured,
 	Policy::ApplyPolicy as Policy,

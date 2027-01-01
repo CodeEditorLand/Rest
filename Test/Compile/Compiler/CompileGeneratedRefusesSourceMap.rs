@@ -2,7 +2,6 @@
 /// would leave every mapping stale.
 #[test]
 pub fn Fn() {
-
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -11,7 +10,8 @@ pub fn Fn() {
 
 	std::fs::write(&Source, "export const A = 1;\n").expect("write");
 
-	let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
+	let mut Config =
+		Configuration::Request::Compiler::RequestCompilerRow::default();
 
 	Config.Generated = true;
 

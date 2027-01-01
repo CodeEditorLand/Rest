@@ -1,13 +1,13 @@
 /// The stylesheet join expression receives the marker and URL chain.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Icon::Fn(
 		"function getCSS() {\n    return rules.join(\"\\n\");\n}\n",
-
 		"vs/platform/theme/browser/iconsStyleSheet.js",
 	) {
-		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(
+			Each,
+		) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);

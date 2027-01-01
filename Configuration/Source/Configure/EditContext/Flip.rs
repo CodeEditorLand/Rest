@@ -25,8 +25,7 @@
 ///
 /// Returns the parser or patch diagnostics when the text cannot be parsed or
 /// patched, or one message when the default is not a boolean literal.
-pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
-
+pub fn Fn(Text: &str, Name: &str) -> Result<Option<String>, Vec<String>> {
 	match Text.contains(Marker::Const) {
 		true => {
 			return Ok(None);
@@ -42,13 +41,11 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 	// same answer the other path-less call sites give.
 	let Return = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Text,
-
 		Syntactic::TypeScript::Oxc::SourceType::ts(),
 	);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -59,7 +56,7 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		},
 	}
 
-	let mut Collector = Collector { Found:Vec::new(), Property:Name, Text };
+	let mut Collector = Collector { Found: Vec::new(), Property: Name, Text };
 
 	Syntactic::TypeScript::Traverse::Fn(&Return.program, &mut Collector);
 
@@ -77,20 +74,19 @@ pub fn Fn(Text:&str, Name:&str) -> Result<Option<String>, Vec<String>> {
 		_ => {
 			return Err(vec![format!(
 				"{}: the default is `{}`, not a boolean literal",
-
 				Name, Edit.Expected
 			)]);
 		},
 	}
 
 	let Edits = vec![Patch::Edit::PatchEdit {
-		Start:Edit.Start,
+		Start: Edit.Start,
 
-		End:Edit.End,
+		End: Edit.End,
 
-		Expected:Edit.Expected.clone(),
+		Expected: Edit.Expected.clone(),
 
-		Replacement:"false".to_string(),
+		Replacement: "false".to_string(),
 	}];
 
 	match Patch::Fn::Fn(Text, &Edits) {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<GitRoot>, <Path>, <Rev>, <Date>) -> Result<Receipt::ContractReceipt, String>`:
-//!   reads the blob at `<Rev>` (`Blob::Fn`) and replays its text
+//! - `Fn(<GitRoot>, <Path>, <Rev>, <Date>) -> Result<Receipt::ContractReceipt,
+//!   String>`: reads the blob at `<Rev>` (`Blob::Fn`) and replays its text
 //!   (`ReplayText::Fn`).
 //! - Refuses a failed blob read with the git error (mechanism: `Result`/`?`).
 //!
@@ -14,15 +14,14 @@
 
 /// Replay one revision of `Path`.
 pub fn Fn(
-	GitRoot:&Path,
+	GitRoot: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Rev:&str,
+	Rev: &str,
 
-	Date:&str,
+	Date: &str,
 ) -> Result<super::super::Contract::Receipt::ContractReceipt, String> {
-
 	let (Text, Blob) = super::super::Git::Blob::Fn(GitRoot, Path, Rev)?;
 
 	Ok(super::ReplayText::Fn(Path, Rev, Date, &Text, &Blob))

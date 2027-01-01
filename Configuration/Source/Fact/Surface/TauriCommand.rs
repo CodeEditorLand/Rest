@@ -25,9 +25,11 @@
 //! scanning the attribute gives the declared command list directly.
 
 /// Collect the `#[tauri::command]` functions from one Rust source string.
-pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
-
-	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
+pub fn From(
+	Text: &str,
+	Relative: &str,
+) -> Vec<Store::Inventory::Surface::Type> {
+	let mut Out: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let mut Pending = false;
 
@@ -50,7 +52,7 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
 
 		let Rest = &Trim[Position + 3..];
 
-		let Name:String = Rest
+		let Name: String = Rest
 			.chars()
 			.take_while(|Each| Each.is_alphanumeric() || *Each == '_')
 			.collect();
@@ -64,29 +66,29 @@ pub fn From(Text:&str, Relative:&str) -> Vec<Store::Inventory::Surface::Type> {
 		let Mechanism = String::from("tauri-command");
 
 		Out.push(Store::Inventory::Surface::Type {
-			Derivation:String::from("rust:tauri-command"),
+			Derivation: String::from("rust:tauri-command"),
 
-			ID:Store::Inventory::Surface::ID_Of::Fn(
+			ID: Store::Inventory::Surface::ID_Of::Fn(
 				&Plane, &Mechanism, &Name, "",
 			),
 
-			Key:Name,
+			Key: Name,
 
 			Mechanism,
 
-			Method:String::new(),
+			Method: String::new(),
 
-			Owner:String::from("Mountain"),
+			Owner: String::from("Mountain"),
 
 			Plane,
 
-			Provider:String::from("Native"),
+			Provider: String::from("Native"),
 
-			Signature:String::new(),
+			Signature: String::new(),
 
-			Source:format!("{Relative}:{}", Index + 1),
+			Source: format!("{Relative}:{}", Index + 1),
 
-			Status:String::from("Derived"),
+			Status: String::from("Derived"),
 		});
 
 		Pending = false;

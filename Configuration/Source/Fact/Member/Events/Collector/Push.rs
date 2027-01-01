@@ -12,14 +12,11 @@
 //!   filled.
 
 impl<'a> EventsCollectorRow<'a> {
-
 	/// Record one event row when the name is an event, a service is open and
 	/// the member is a direct interface/class member (`Depth == 0`).
-	pub(super) fn Push(&mut self, Name:&str, At:Span, Name_At:u32) {
+	pub(super) fn Push(&mut self, Name: &str, At: Span, Name_At: u32) {
 		if !(Name.starts_with("onDid") || Name.starts_with("onWill"))
-
 			|| self.Service.is_empty()
-
 			|| self.Depth > 0
 		{
 			return;
@@ -28,15 +25,15 @@ impl<'a> EventsCollectorRow<'a> {
 		self.Out.push(Store::Lifecycle::Event::Type {
 			// The member's own line: a decorator on the line above belongs to
 			// the member's span, not to its declaration line.
-			Line:self.Line(Name_At),
+			Line: self.Line(Name_At),
 
-			Module:String::new(),
+			Module: String::new(),
 
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Service:self.Service.clone(),
+			Service: self.Service.clone(),
 
-			Signature:self.Slice(At.start, At.end).to_string(),
+			Signature: self.Slice(At.start, At.end).to_string(),
 		});
 	}
 }

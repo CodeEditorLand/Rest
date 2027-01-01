@@ -2,7 +2,6 @@
 /// `FileAccess.asBrowserUri` rewrites.
 #[test]
 pub fn Fn() {
-
 	let Text = match Rewrite::Resource::Worker::Fn(
 		concat!(
 		"const Bundler = new URL(\"../../../api/worker/textMateTokenizationWorker.workerMain.ts?esm\", import.meta.url);\n",
@@ -24,15 +23,12 @@ pub fn Fn() {
 
 	let Expected = concat!(
 		"\"/Static/Application/vs/workbench/services/textMate/browser/backgroundTokenization/worker/",
-
 		"textMateTokenizationWorker.workerMain.js\""
 	);
 
 	assert_eq!(
 		Text.matches(Expected).count(),
-
 		2,
-
 		"both descriptor forms resolve to the same Static/Application entry"
 	);
 

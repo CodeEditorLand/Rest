@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `EventsCollectorRow`: the full source text, the events collected so far, the open
-//!   service and the member nesting depth.
+//! - `EventsCollectorRow`: the full source text, the events collected so far,
+//!   the open service and the member nesting depth.
 //!
 //! ## Limits
 //!
@@ -21,12 +21,11 @@ pub mod Slice;
 
 /// Collects event members from one parsed program.
 pub(super) struct EventsCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Out: Vec<Store::Lifecycle::Event::Type>,
 
-	pub(super) Out:Vec<Store::Lifecycle::Event::Type>,
+	pub(super) Service: String,
 
-	pub(super) Service:String,
-
-	pub(super) Depth:u32,
+	pub(super) Depth: u32,
 }

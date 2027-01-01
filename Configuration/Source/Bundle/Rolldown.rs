@@ -4,9 +4,9 @@
 //!
 //! - `Struct::Fn() -> Self`: a Rolldown bundler wrapper.
 //! - `Struct::Build(&self, &Configuration::Stage::Bundle::Struct) ->
-//!   anyhow::Result<Outcome::BundleOutcomeRow>`: maps the bundle configuration (entries,
-//!   output directory, file pattern, format, platform, minification, tree
-//!   shaking, source maps, target, externals, aliases, defines, banner,
+//!   anyhow::Result<Outcome::BundleOutcomeRow>`: maps the bundle configuration
+//!   (entries, output directory, file pattern, format, platform, minification,
+//!   tree shaking, source maps, target, externals, aliases, defines, banner,
 //!   keep-names and chunk splitting) to `Bundler::Options::Struct`, runs
 //!   Rolldown, and returns the bundled file list and output directory.
 //! - Refuses a Rolldown build or write failure as `anyhow::Error` naming the

@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Boot::Boot_Listeners
 
-pub(crate) const Const:&str = Program!("Boot/Listeners");
+pub(crate) const Const: &str = Program!("Boot/Listeners");
 
 use Syntactic::{
 	Text::Patch,

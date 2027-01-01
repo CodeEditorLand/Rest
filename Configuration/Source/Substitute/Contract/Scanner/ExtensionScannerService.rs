@@ -9,25 +9,24 @@
 /// `extensions.manifest.json`; Rest ships no `CELExtensionsScannerService.js`,
 /// so `Substitute::Install` does not apply this contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:ScannerBindings(),
+		Exports: ScannerBindings(),
 
-		Identity:"Rest.ExtensionScannerService".to_string(),
+		Identity: "Rest.ExtensionScannerService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/extensions/electron-browser/\
+		OriginalModule: "vs/workbench/services/extensions/electron-browser/\
 		                extensionsScannerService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/extensions/common/\
+		ProviderModule: "vs/workbench/services/extensions/common/\
 		                CELExtensionsScannerService.js"
 			.to_string(),
 
-		Service:"IExtensionsScannerService",
+		Service: "IExtensionsScannerService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

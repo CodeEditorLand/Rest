@@ -1,12 +1,12 @@
 /// A second worker rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {
-
 	let First = match Rewrite::Resource::Worker::Fn(Worker, WorkerModule)
 		.expect("the module parses")
-
 	{
-		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(Each) => Each,
+		Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(
+			Each,
+		) => Each,
 
 		Other => {
 			Compositional::Panicked!("expected a rewrite, got {:?}", Other);
@@ -16,7 +16,6 @@ pub fn Fn() {
 	assert_eq!(
 		Rewrite::Resource::Worker::Fn(&First, WorkerModule)
 			.expect("the module parses"),
-
 		Rewrite::Contract::Outcome::ContractOutcomeEnumType::AlreadyPresent
 	);
 }

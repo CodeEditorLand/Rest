@@ -16,8 +16,7 @@
 //!   `Namespace_Members` and `Dts`.
 
 /// Reads the declared member kind of one exported namespace member.
-pub(crate) fn Fn(Declaration:&Declaration<'_>) -> &'static str {
-
+pub(crate) fn Fn(Declaration: &Declaration<'_>) -> &'static str {
 	match Declaration {
 		Declaration::FunctionDeclaration(_) => "function",
 
@@ -41,7 +40,9 @@ pub(crate) fn Fn(Declaration:&Declaration<'_>) -> &'static str {
 				.first()
 				.and_then(|Each| Each.type_annotation.as_deref())
 				.is_some_and(|Annotation| {
-					crate::Schema::Types::Parse::Is_Event::Fn(&Annotation.type_annotation)
+					crate::Schema::Types::Parse::Is_Event::Fn(
+						&Annotation.type_annotation,
+					)
 				});
 
 			match Event {
@@ -55,4 +56,7 @@ pub(crate) fn Fn(Declaration:&Declaration<'_>) -> &'static str {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{Declaration, VariableDeclarationKind};
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Declaration,
+	VariableDeclarationKind,
+};

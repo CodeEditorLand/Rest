@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `NLSEntryRow`: a key, its value in one language, and an optional translator
-//!   comment.
+//! - `NLSEntryRow`: a key, its value in one language, and an optional
+//!   translator comment.
 //! - `MUST` carry a non-optional `Key` and `Value`; the type has no language
 //!   field, so the language belongs to the owning bundle.
 //! - Refuses a nested structure: the entry is three flat fields (mechanism:
@@ -20,13 +20,12 @@
 /// One localizable string.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NLSEntryRow {
-
 	/// The key that identifies this string.
-	pub Key:String,
+	pub Key: String,
 
 	/// The string in this bundle's language.
-	pub Value:String,
+	pub Value: String,
 
 	/// A note for translators.
-	pub Comment:Option<String>,
+	pub Comment: Option<String>,
 }

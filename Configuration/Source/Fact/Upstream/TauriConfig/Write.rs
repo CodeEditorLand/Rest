@@ -18,31 +18,28 @@
 ///
 /// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Rows:&[Common::TauriConfig::Row::Row],
+	Rows: &[Common::TauriConfig::Row::Row],
 ) -> Result<usize, String> {
-
-	let Typed:Vec<Store::Upstream::TauriConfig::Type> = Rows
+	let Typed: Vec<Store::Upstream::TauriConfig::Type> = Rows
 		.iter()
 		.map(|Each| {
 			Store::Upstream::TauriConfig::Type {
-				Key:Each.Key.clone(),
+				Key: Each.Key.clone(),
 
-				Value:Each.Value.clone(),
+				Value: Each.Value.clone(),
 
-				Kind:Each.Kind.clone(),
+				Kind: Each.Kind.clone(),
 
-				Origin:Each.Origin.clone(),
+				Origin: Each.Origin.clone(),
 			}
 		})
 		.collect();
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
 		|| Store::Upstream::TauriConfig::Write(Store_Path, &Typed),
 	)?;
 

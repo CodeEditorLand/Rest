@@ -18,14 +18,16 @@
 
 /// Build the rows of one enum body in declaration order.
 pub fn Fn(
-	Decl:&TSEnumDeclaration<'_>,
+	Decl: &TSEnumDeclaration<'_>,
 
-	Text:&str,
+	Text: &str,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
+	let mut Out: Vec<Common::LifecyclePhase::Row::Row> = Vec::new();
 
-	let mut Out:Vec<Common::LifecyclePhase::Row::Row> = Vec::new();
-
-	let Lines = crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text);
+	let Lines =
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+			Text,
+		);
 
 	for Member in &Decl.body.members {
 		let Name = match &Member.id {
@@ -58,13 +60,11 @@ pub fn Fn(
 		Out.push(Common::LifecyclePhase::Row::Row {
 			Name,
 
-			Value:Lit.value as u32,
+			Value: Lit.value as u32,
 
-			Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
+			Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
 				&Lines,
-
 				super::Pointer::Const,
-
 				Member.span().start,
 			),
 		});

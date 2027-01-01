@@ -26,8 +26,7 @@ pub mod Interface;
 pub mod Service;
 
 /// The second argument's source text, whitespace-normalised and capped.
-pub fn Fn(Text:&str, Call:&CallExpression<'_>) -> String {
-
+pub fn Fn(Text: &str, Call: &CallExpression<'_>) -> String {
 	match Call.arguments.get(1) {
 		Some(Arg) => {
 			let Span = Arg.span();

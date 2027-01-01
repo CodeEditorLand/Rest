@@ -1,16 +1,11 @@
 /// `Terminal::Default` prepends its marker and rewrites the string default.
 #[test]
 pub fn Fn() {
-
 	let Outcome = Configure::Terminal::Default::Fn(
 		Schema,
-
 		Configure::Terminal::Property::Const,
-
 		"auto",
-
 		"off",
-
 		Configure::Terminal::Marker::Const,
 	)
 	.expect("the module parses")

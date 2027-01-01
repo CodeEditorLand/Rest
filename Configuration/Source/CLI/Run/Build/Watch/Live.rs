@@ -43,10 +43,9 @@ pub mod Fn;
 
 /// The live loop's arguments.
 pub struct WatchLive {
-
 	/// The dev-server port.
-	pub Port:u16,
+	pub Port: u16,
 
 	/// Sky shell variant the turbo `prepublishOnly` env carries.
-	pub Variant:Option<String>,
+	pub Variant: Option<String>,
 }

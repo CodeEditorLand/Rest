@@ -12,8 +12,7 @@
 /// the guard existed is still repaired. The marker is then prepended to the
 /// rewritten module (unless it already carries it, so a repair of an older
 /// marked module does not double the marker).
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -27,19 +26,19 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	let Marker_Present = Text.contains(Marker);
 
 	let Legacy_Bundles = Text.contains("bundle/ms.core.min.js")
-
 		|| Text.contains("bundle/ms.post.min.js");
 
 	let Appender = crate::Rewrite::Pass::Telemetry::Appender::Guard(&Text);
 
 	let Appender_Changed = matches!(
 		&Appender,
-
-		crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(_)
+		crate::Rewrite::Contract::Outcome::ContractOutcomeEnumType::Rewritten(
+			_
+		)
 	);
 
 	if Marker_Present && !Legacy_Bundles && !Appender_Changed {
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let mut Current = match Appender {
@@ -52,24 +51,21 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		&Current,
-
 		"1dsAppender.js",
 	);
 
 	if Parsed.diagnostics.has_errors() {
 		println!(
 			"warn\ttelemetry: {} does not parse; no telemetry rewrite was applied",
-
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	let Edits = {
-		let mut Collector = Collector { Text:&Current, Edits:Vec::new() };
+		let mut Collector = Collector { Text: &Current, Edits: Vec::new() };
 
 		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -83,7 +79,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Path.display()
 		);
 
-		return Report { Unchanged:1, ..Report::default() };
+		return Report { Unchanged: 1, ..Report::default() };
 	}
 
 	if !Edits.is_empty() {
@@ -100,15 +96,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		false => {
 			let Ok(Marked) = Patch::Fn::Fn(
 				&Current,
-
 				&[Patch::Edit::PatchEdit {
-					End:0,
+					End: 0,
 
-					Expected:String::new(),
+					Expected: String::new(),
 
-					Replacement:format!("{Marker}\n"),
+					Replacement: format!("{Marker}\n"),
 
-					Start:0,
+					Start: 0,
 				}],
 			) else {
 				return Report::default();
@@ -122,14 +117,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
-			Report { Written:vec![Path], Unchanged:0, Refused:Vec::new() }
+			Report { Written: vec![Path], Unchanged: 0, Refused: Vec::new() }
 		},
 
-		Ok(false) => Report { Unchanged:1, ..Report::default() },
+		Ok(false) => Report { Unchanged: 1, ..Report::default() },
 
 		Err(Cause) => {
 			Report {
-				Refused:vec![format!("{}: {Cause}", Path.display())],
+				Refused: vec![format!("{}: {Cause}", Path.display())],
 				..Report::default()
 			}
 		},
@@ -137,20 +132,18 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 struct Collector<'a> {
+	Text: &'a str,
 
-	Text:&'a str,
-
-	Edits:Vec<Patch::Edit::PatchEdit>,
+	Edits: Vec<Patch::Edit::PatchEdit>,
 }
 
 impl<'a> Collector<'a> {
-
-	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
+	fn Push(&mut self, Start: usize, End: usize, Replacement: String) {
 		if let Some(Expected) = self.Text.get(Start..End) {
 			self.Edits.push(Patch::Edit::PatchEdit {
 				End,
 
-				Expected:Expected.to_string(),
+				Expected: Expected.to_string(),
 
 				Replacement,
 
@@ -159,7 +152,7 @@ impl<'a> Collector<'a> {
 		}
 	}
 
-	fn Replace(Value:&str) -> Option<String> {
+	fn Replace(Value: &str) -> Option<String> {
 		let mut Next = Value.to_string();
 
 		let mut Changed = false;
@@ -177,11 +170,10 @@ impl<'a> Collector<'a> {
 }
 
 impl<'a, 'b> Visit<'a> for Collector<'b> {
-
 	fn visit_string_literal(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::StringLiteral<'a>,
 	) {
 		let Some(Value) = It.value.as_str() else {
 			return;
@@ -195,9 +187,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 		self.Push(
 			Span.start as usize,
-
 			Span.end as usize,
-
 			Syntactic::TypeScript::Emit::String::Fn(&Next),
 		);
 	}
@@ -205,7 +195,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 	fn visit_template_literal(
 		&mut self,
 
-		It:&Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral<'a>,
+		It: &Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral<'a>,
 	) {
 		if It.expressions.is_empty() && It.quasis.len() == 1 {
 			let Value = It.quasis[0].value.raw.as_str();
@@ -215,9 +205,7 @@ impl<'a, 'b> Visit<'a> for Collector<'b> {
 
 				self.Push(
 					Span.start as usize,
-
 					Span.end as usize,
-
 					Syntactic::TypeScript::Emit::String::Fn(&Next),
 				);
 			}

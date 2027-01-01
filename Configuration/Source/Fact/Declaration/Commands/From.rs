@@ -24,11 +24,10 @@
 
 /// Collect the registered commands from one parsed program.
 pub fn Fn<'a>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Command::Type> {
-
 	let Enums = BBTreeMap::new();
 
 	With(Text, Program, &Enums)
@@ -37,21 +36,20 @@ pub fn Fn<'a>(
 /// Collect the registered commands from one parsed program and the cross-file
 /// constant/enum table.
 pub fn With<'a, 'e>(
-	Text:&'a str,
+	Text: &'a str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 
-	Enums:&'e BBTreeMap<String, String>,
+	Enums: &'e BBTreeMap<String, String>,
 ) -> Vec<Store::Contract::Command::Type> {
-
 	let mut Collector = Collector {
-		Action_Depth:0,
+		Action_Depth: 0,
 
-		Consts:BBTreeMap::new(),
+		Consts: BBTreeMap::new(),
 
 		Enums,
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Text,
 	};
@@ -62,7 +60,6 @@ pub fn With<'a, 'e>(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Traverse::Visit;
 
 use super::Collector::CommandsCollectorRow as Collector;

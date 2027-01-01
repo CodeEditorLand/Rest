@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[Receipt::ContractReceipt]) -> Vec<Change::ContractChangeRow>`: per revision (oldest
-//!   first) the ids added and removed relative to the previous revision; the
-//!   first revision lists every id as added.
+//! - `Fn(&[Receipt::ContractReceipt]) -> Vec<Change::ContractChangeRow>`: per
+//!   revision (oldest first) the ids added and removed relative to the previous
+//!   revision; the first revision lists every id as added.
 //! - `MUST` sort the receipts by `Date` before folding (mechanism: `sort_by`).
 //!
 //! ## Limits
@@ -16,17 +16,19 @@
 /// Per revision the ids added and removed relative to the previous (older)
 /// revision, oldest-first.
 pub fn Fn(
-	Receipts:&[super::super::Contract::Receipt::ContractReceipt],
+	Receipts: &[super::super::Contract::Receipt::ContractReceipt],
 ) -> Vec<super::super::Contract::Change::ContractChangeRow> {
-
-	let mut Order:Vec<&super::super::Contract::Receipt::ContractReceipt> =
+	let mut Order: Vec<&super::super::Contract::Receipt::ContractReceipt> =
 		Receipts.iter().collect();
 
 	Order.sort_by(|Left, Right| Left.Date.cmp(&Right.Date));
 
-	let mut Out:Vec<super::super::Contract::Change::ContractChangeRow> = Vec::new();
+	let mut Out: Vec<super::super::Contract::Change::ContractChangeRow> =
+		Vec::new();
 
-	let mut Previous:Option<&super::super::Contract::Receipt::ContractReceipt> = None;
+	let mut Previous: Option<
+		&super::super::Contract::Receipt::ContractReceipt,
+	> = None;
 
 	for Each in Order {
 		let (Added, Removed) = match Previous {
@@ -35,7 +37,7 @@ pub fn Fn(
 			Some(Before) => {
 				(
 					{
-						let Eliminated:Vec<String> = Each
+						let Eliminated: Vec<String> = Each
 							.IDs
 							.iter()
 							.filter(|ID| !Before.IDs.contains(ID))
@@ -44,9 +46,8 @@ pub fn Fn(
 
 						Eliminated
 					},
-
 					{
-						let Eliminated:Vec<String> = Before
+						let Eliminated: Vec<String> = Before
 							.IDs
 							.iter()
 							.filter(|ID| !Each.IDs.contains(ID))
@@ -60,9 +61,9 @@ pub fn Fn(
 		};
 
 		Out.push(super::super::Contract::Change::ContractChangeRow {
-			Rev:Each.Rev.clone(),
+			Rev: Each.Rev.clone(),
 
-			Date:Each.Date.clone(),
+			Date: Each.Date.clone(),
 
 			Added,
 

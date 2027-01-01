@@ -1,75 +1,63 @@
 //! # Rewrite::Shapes::Program::Boot::Boot_Steps
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
-pub(crate) const Const:[Step; 6] = [
+pub(crate) const Const: [Step; 6] = [
 	Step {
+		Find: Find::Module,
 
-		Find:Find::Module,
+		Place: Place::Prepend,
 
-		Place:Place::Prepend,
+		Path: "Boot/Listeners",
 
-		Path:"Boot/Listeners",
-
-		Program:Boot_Listeners,
+		Program: Boot_Listeners,
 	},
-
 	Step {
-
-		Find:Find::Variable_Await_Call(
+		Find: Find::Variable_Await_Call(
 			"configuration",
-
 			"resolveWindowConfiguration",
 		),
 
-		Place:Place::Before,
+		Place: Place::Before,
 
-		Path:"Boot/ResolveConfig",
+		Path: "Boot/ResolveConfig",
 
-		Program:Boot_ResolveConfig,
+		Program: Boot_ResolveConfig,
 	},
-
 	Step {
+		Find: Find::Call_Statement("setupNLS"),
 
-		Find:Find::Call_Statement("setupNLS"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Boot/Backfill",
 
-		Path:"Boot/Backfill",
-
-		Program:Boot_Backfill,
+		Program: Boot_Backfill,
 	},
-
 	Step {
+		Find: Find::Variable_Await_Import("result"),
 
-		Find:Find::Variable_Await_Import("result"),
+		Place: Place::Before,
 
-		Place:Place::Before,
+		Path: "Boot/ImportModule",
 
-		Path:"Boot/ImportModule",
-
-		Program:Boot_ImportModule,
+		Program: Boot_ImportModule,
 	},
-
 	Step {
+		Find: Find::Variable_Await_Import("result"),
 
-		Find:Find::Variable_Await_Import("result"),
+		Place: Place::After,
 
-		Place:Place::After,
+		Path: "Boot/ImportDone",
 
-		Path:"Boot/ImportDone",
-
-		Program:Boot_ImportDone,
+		Program: Boot_ImportDone,
 	},
-
 	Step {
+		Find: Find::Member_Call_Statement("result", "main"),
 
-		Find:Find::Member_Call_Statement("result", "main"),
+		Place: Place::Replace,
 
-		Place:Place::Replace,
+		Path: "Boot/Main",
 
-		Path:"Boot/Main",
-
-		Program:Boot_Main,
+		Program: Boot_Main,
 	},
 ];
 

@@ -206,7 +206,6 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 			("opt-other", "1.0.0"),
 			("opt-absent", "1.0.0"),
 		],
-
 		None,
 	);
 
@@ -215,30 +214,20 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 	// Present beside the real package and compatible with every host.
 	PackageOptional(
 		&VirtualStore.join("a@1.0.0/node_modules/opt-host"),
-
 		"opt-host",
-
 		"1.0.0",
-
 		&[],
-
 		&[],
-
 		None,
 	);
 
 	// Present beside the real package but built for another platform.
 	PackageOptional(
 		&VirtualStore.join("a@1.0.0/node_modules/opt-other"),
-
 		"opt-other",
-
 		"1.0.0",
-
 		&[],
-
 		&[],
-
 		Some("not-a-real-os"),
 	);
 
@@ -250,7 +239,6 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	assert!(
 		!Work.join("node_modules/b").exists(),
-
 		"the fixture keeps b out of the workspace node_modules root"
 	);
 
@@ -267,13 +255,11 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 
 	assert!(
 		Destination.join("a/package.json").is_file(),
-
 		"the direct dependency is placed"
 	);
 
 	assert!(
 		Destination.join("b/package.json").is_file(),
-
 		"the transitive virtual-store dependency is placed"
 	);
 
@@ -281,32 +267,27 @@ fn PlacesTransitiveDependencyFromVirtualStore() {
 		std::fs::read_to_string(Destination.join("b/package.json"))
 			.expect("the transitive manifest is readable")
 			.contains("\"name\": \"b\""),
-
 		"the placed manifest belongs to b"
 	);
 
 	assert!(
 		Destination.join("opt-host/package.json").is_file(),
-
 		"a host-compatible optional dependency is placed"
 	);
 
 	assert!(
 		!Destination.join("opt-other").exists(),
-
 		"an optional dependency for another platform is skipped"
 	);
 
 	assert!(
 		!Destination.join("opt-absent").exists(),
-
 		"an absent optional dependency is skipped silently"
 	);
 }
 
 /// One range-bearing requirement for a fixture package.
 fn Need(Name: &str, Range: &str) -> Modules::Place::Requirement {
-
 	Modules::Place::Requirement {
 		Name: Name.to_string(),
 
@@ -318,7 +299,6 @@ fn Need(Name: &str, Range: &str) -> Modules::Place::Requirement {
 
 /// The version declared by a placed package's manifest.
 fn Placed_Version(At: &Path) -> String {
-
 	let Raw = std::fs::read_to_string(At.join("package.json"))
 		.expect("the placed manifest is readable");
 
@@ -338,7 +318,6 @@ fn Placed_Version(At: &Path) -> String {
 /// compatible transitive version under its requiring package.
 #[test]
 fn PlacesRangeCompatibleVersionsHoistedAndNested() {
-
 	let Root = Fixture("PlaceRanges");
 
 	let Work = Root.join("work");
@@ -350,32 +329,23 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 	// Workspace-root hoisted version, incompatible with every declared range.
 	Package(
 		&NodeModules.join("jsonc-parser"),
-
 		"jsonc-parser",
-
 		"4.0.0-next.2",
-
 		&[],
 	);
 
 	// Compatible versions exist only in the pnpm virtual store.
 	Package(
 		&VirtualStore.join("jsonc-parser@2.3.1/node_modules/jsonc-parser"),
-
 		"jsonc-parser",
-
 		"2.3.1",
-
 		&[],
 	);
 
 	Package(
 		&VirtualStore.join("jsonc-parser@3.3.1/node_modules/jsonc-parser"),
-
 		"jsonc-parser",
-
 		"3.3.1",
-
 		&[],
 	);
 
@@ -386,22 +356,16 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 
 	Package(
 		&Emmet,
-
 		"@vscode/emmet-helper",
-
 		"2.11.0",
-
 		&[("jsonc-parser", "^2.3.0")],
 	);
 
 	Package(
 		&VirtualStore
 			.join("@vscode+emmet-helper@2.11.0/node_modules/jsonc-parser"),
-
 		"jsonc-parser",
-
 		"2.3.1",
-
 		&[],
 	);
 
@@ -416,7 +380,6 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 
 	let Requirements = vec![
 		Need("jsonc-parser", "^3.2.0"),
-
 		Need("@vscode/emmet-helper", "^2.8.8"),
 	];
 
@@ -433,9 +396,7 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 
 	assert_eq!(
 		Placed_Version(&Placed.join("jsonc-parser")),
-
 		"3.3.1",
-
 		"the top-level compatible version is hoisted over the incompatible root one"
 	);
 
@@ -445,9 +406,7 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 		Placed_Version(
 			&Placed.join("@vscode/emmet-helper/node_modules/jsonc-parser")
 		),
-
 		"2.3.1",
-
 		"the requiring package gets the version its declared range accepts"
 	);
 }
@@ -456,7 +415,6 @@ fn PlacesRangeCompatibleVersionsHoistedAndNested() {
 /// satisfy gets its own compatible copy under the extension directory.
 #[test]
 fn PlacesScopedConflictUnderTheExtension() {
-
 	let Root = Fixture("PlaceScoped");
 
 	let Work = Root.join("work");
@@ -469,11 +427,8 @@ fn PlacesScopedConflictUnderTheExtension() {
 		&NodeModules
 			.join(".pnpm")
 			.join("scoped-lib@1.5.0/node_modules/scoped-lib"),
-
 		"scoped-lib",
-
 		"1.5.0",
-
 		&[],
 	);
 
@@ -489,7 +444,6 @@ fn PlacesScopedConflictUnderTheExtension() {
 
 			Scope: Some("ext-a".to_string()),
 		},
-
 		Modules::Place::Requirement {
 			Name: "scoped-lib".to_string(),
 
@@ -510,23 +464,18 @@ fn PlacesScopedConflictUnderTheExtension() {
 
 	assert_eq!(
 		Placed_Version(&Staging.join("node_modules/scoped-lib")),
-
 		"2.1.0",
-
 		"the hoisted copy serves the extension whose range it satisfies"
 	);
 
 	assert_eq!(
 		Placed_Version(&Staging.join("ext-a/node_modules/scoped-lib")),
-
 		"1.5.0",
-
 		"the conflicting extension gets its own compatible copy"
 	);
 
 	assert!(
 		!Staging.join("ext-b/node_modules/scoped-lib").exists(),
-
 		"the extension satisfied by the hoisted copy gets no duplicate"
 	);
 }
@@ -536,7 +485,6 @@ fn PlacesScopedConflictUnderTheExtension() {
 /// dependency nested inside the extension.
 #[test]
 fn ScopesVSCodeAPIConsumersUnderTheExtension() {
-
 	let Root = Fixture("PlaceVSCodeScope");
 
 	let Work = Root.join("work");
@@ -549,7 +497,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 	std::fs::write(
 		APIUser.join("index.js"),
-
 		"module.exports = require(\"vscode\");\n",
 	)
 	.expect("the api consumer is written");
@@ -560,7 +507,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 	std::fs::write(
 		Wrapper.join("index.js"),
-
 		"module.exports = require(\"api-user\");\n",
 	)
 	.expect("the wrapper is written");
@@ -577,7 +523,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 			Scope: Some("ext-a".to_string()),
 		},
-
 		Modules::Place::Requirement {
 			Name: "api-user".to_string(),
 
@@ -585,7 +530,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 			Scope: Some("ext-b".to_string()),
 		},
-
 		Modules::Place::Requirement {
 			Name: "api-wrapper".to_string(),
 
@@ -606,13 +550,11 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 
 	assert!(
 		Staging.join("ext-a/node_modules/api-user/index.js").is_file(),
-
 		"a vscode consumer is copied under its first extension"
 	);
 
 	assert!(
 		Staging.join("ext-b/node_modules/api-user/index.js").is_file(),
-
 		"a vscode consumer is copied under every consuming extension"
 	);
 
@@ -622,7 +564,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 				"ext-c/node_modules/api-wrapper/node_modules/api-user/index.js"
 			)
 			.is_file(),
-
 		"a transitive vscode consumer is nested inside the extension"
 	);
 }
@@ -631,7 +572,6 @@ fn ScopesVSCodeAPIConsumersUnderTheExtension() {
 /// suffix with the same numeric core.
 #[test]
 fn PrefersExactPrereleasePin() {
-
 	let Root = Fixture("PlaceExactPin");
 
 	let Work = Root.join("work");
@@ -644,21 +584,15 @@ fn PrefersExactPrereleasePin() {
 
 	Package(
 		&VirtualStore.join("pinned@0.0.2-205/node_modules/pinned"),
-
 		"pinned",
-
 		"0.0.2-205",
-
 		&[],
 	);
 
 	Package(
 		&VirtualStore.join("pinned@0.0.2-206/node_modules/pinned"),
-
 		"pinned",
-
 		"0.0.2-206",
-
 		&[],
 	);
 
@@ -679,7 +613,6 @@ fn PrefersExactPrereleasePin() {
 
 	assert_eq!(
 		Placed_Version(&Staging.join("node_modules/pinned")),
-
 		"0.0.2-205"
 	);
 }

@@ -8,20 +8,17 @@
 /// Returns the first source refusal from `Schema::Parse` or
 /// `Protocol::Parse`.
 pub fn Fn(
-	LanguageFeatures:&std::path::Path,
+	LanguageFeatures: &std::path::Path,
 
-	ExtHost:&std::path::Path,
+	ExtHost: &std::path::Path,
 
-	VSCodeDts:&std::path::Path,
+	VSCodeDts: &std::path::Path,
 
-	ProtocolPath:&std::path::Path,
+	ProtocolPath: &std::path::Path,
 ) -> Result<SchemaUnified, String> {
-
 	let Model = crate::Schema::Parse::Fn_With_API::Fn(
 		LanguageFeatures,
-
 		ExtHost,
-
 		VSCodeDts,
 	)?;
 
@@ -29,9 +26,8 @@ pub fn Fn(
 
 	Ok(SchemaUnified {
 		Model,
-		Protocol:crate::Schema::Protocol::Parse::Parse::Fn(
+		Protocol: crate::Schema::Protocol::Parse::Parse::Fn(
 			&Text,
-
 			ProtocolPath,
 		)?,
 	})

@@ -25,7 +25,6 @@
 
 /// Project the canonical shell table rows.
 pub fn Fn() -> Result<Vec<Common::RouteShell::Row::Row>, String> {
-
 	Common::Domain::Route::Routes::Validate()?;
 
 	Common::Domain::RouteShell::Table::Validate()?;
@@ -43,21 +42,28 @@ pub fn Fn() -> Result<Vec<Common::RouteShell::Row::Row>, String> {
 			};
 
 			Common::RouteShell::Row::Row {
-				Variant:Row.Variant.to_string(),
+				Variant: Row.Variant.to_string(),
 
-				Page:Row.Page.to_string(),
+				Page: Row.Page.to_string(),
 
-				RouteID:Row.RouteID.to_string(),
+				RouteID: Row.RouteID.to_string(),
 
-				Routes:Row.Routes.iter().map(|Each| (*Each).to_string()).collect(),
+				Routes: Row
+					.Routes
+					.iter()
+					.map(|Each| (*Each).to_string())
+					.collect(),
 
-				Boot:Row.Boot,
+				Boot: Row.Boot,
 
-				PackName:Row.PackName.to_string(),
+				PackName: Row.PackName.to_string(),
 
 				Desktop,
 
-				Origin:format!("Common::Domain::RouteShell::Table::Const#{}", Row.Variant),
+				Origin: format!(
+					"Common::Domain::RouteShell::Table::Const#{}",
+					Row.Variant
+				),
 			}
 		})
 		.collect())

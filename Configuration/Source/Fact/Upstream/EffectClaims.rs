@@ -18,15 +18,16 @@
 //!   or count is listed here. `Store::Upstream::EffectClaim` rows are the one
 //!   published claim table; `Store::Upstream::EffectClaimSnapshot` carries the
 //!   parity/provenance summary.
-//! - A domain is a leaf directory `<Name>/` with `Matches.rs` (predicate
-//!   `Fn`) and normally `CreateEffect.rs` (constructor `Fn`), or a legacy flat
+//! - A domain is a leaf directory `<Name>/` with `Matches.rs` (predicate `Fn`)
+//!   and normally `CreateEffect.rs` (constructor `Fn`), or a legacy flat
 //!   `<Name>.rs` with `Matches` and `CreateEffect`. The domain name is the
 //!   directory name or file stem; only top-level entries are read.
 //! - `CreateEffect` literal arms are the `Exact` claim source for a domain
-//!   whose predicate carries no literal; literal predicate forms
-//!   (`==`, `starts_with`, `ends_with`, boolean combinations and plain match
+//!   whose predicate carries no literal; literal predicate forms (`==`,
+//!   `starts_with`, `ends_with`, boolean combinations and plain match
 //!   predicates) are the pattern claim source; a domain with no claim is the
-//!   `Gate` wildcard. Exact claims resolve against `Common::IPC::Channel` wires.
+//!   `Gate` wildcard. Exact claims resolve against `Common::IPC::Channel`
+//!   wires.
 //! - `MUST` derive every claim from the parsed module AST (`syn::File`), never
 //!   by byte or line scanning; no wire name is listed here.
 //! - Refuses an unreadable domain directory, leaf/legacy module or channel
@@ -39,9 +40,9 @@
 //! - `CreateEffect` arm scanning reads only literal patterns at the outer
 //!   `match MethodName`; a guard or binding arm is not a claim.
 //! - Vocabulary resolution is a normalised comparison (case, `.` and `:` folded
-//!   to `:`); a domain prefix that differs from the wire prefix resolves through
-//!   wire-derived prefix compatibility (equal, plural, or prefix-of), with no
-//!   hand alias table.
+//!   to `:`); a domain prefix that differs from the wire prefix resolves
+//!   through wire-derived prefix compatibility (equal, plural, or prefix-of),
+//!   with no hand alias table.
 //!
 //! Because: the claim table was hand-listed in every domain's `Matches` and
 //! duplicated the IPC vocabulary; reflecting it through one pure Land policy

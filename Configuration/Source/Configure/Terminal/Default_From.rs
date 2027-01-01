@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The schema default the flip replaces.
-pub const Const:&str = "auto";
+pub const Const: &str = "auto";

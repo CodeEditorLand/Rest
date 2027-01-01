@@ -20,17 +20,15 @@
 //!   rather than guess.
 
 impl RequestCompilerRow {
-
 	/// Whether JSX is enabled for every file.
 	pub fn JSX(&self) -> bool { self.JSX }
 
 	/// Whether a declared `compilerOptions.jsx` spelling enables JSX.
-	pub fn JSX_Declared(Spelling:Option<&str>) -> bool {
+	pub fn JSX_Declared(Spelling: Option<&str>) -> bool {
 		match Spelling.map(|Each| Each.trim().to_ascii_lowercase()) {
 			Some(Each) => {
 				matches!(
 					Each.as_str(),
-
 					"react"
 						| "react-jsx"
 						| "react-jsxdev"
@@ -45,7 +43,7 @@ impl RequestCompilerRow {
 
 	/// Whether a path is parsed as JSX: the compiler-wide gate or a
 	/// `.tsx`/`.jsx` extension.
-	pub fn JSX_For(&self, FilePath:&str) -> bool {
+	pub fn JSX_For(&self, FilePath: &str) -> bool {
 		self.JSX || crate::Classify::SourceType::Fn(FilePath).is_jsx()
 	}
 }
@@ -68,28 +66,18 @@ mod Tests {
 	fn declared_jsx_spellings_enable_the_gate() {
 		for (Spelling, Expected) in [
 			("react", true),
-
 			("react-jsx", true),
-
 			("react-jsxdev", true),
-
 			("react-native", true),
-
 			("preserve", true),
-
 			("React", true),
-
 			("none", false),
-
 			("", false),
-
 			("unknown", false),
 		] {
 			assert_eq!(
 				Compiler::JSX_Declared(Some(Spelling)),
-
 				Expected,
-
 				"jsx={Spelling}"
 			);
 		}
@@ -102,7 +90,7 @@ mod Tests {
 	#[test]
 	fn declared_jsx_is_threaded_through_compiler_and_stages() {
 		let Declared = Declared {
-			JSX:Some("react-jsx".to_string()),
+			JSX: Some("react-jsx".to_string()),
 			..Declared::default()
 		};
 
@@ -112,7 +100,10 @@ mod Tests {
 
 		assert!(Stage::Parse::StageParse::Fn(&Config).JSX, "parser gate");
 
-		assert!(Stage::Transform::StageTransform::Fn(&Config).JSX, "transform gate");
+		assert!(
+			Stage::Transform::StageTransform::Fn(&Config).JSX,
+			"transform gate"
+		);
 
 		let None_Declared = Declared::default();
 
@@ -158,7 +149,6 @@ mod Tests {
 
 		std::fs::write(
 			Source.join("tsconfig.base.json"),
-
 			"{\"compilerOptions\":{\"target\":\"es2022\",\"jsx\":\"react\"}}",
 		)
 		.expect("write tsconfig");

@@ -7,8 +7,8 @@
 //!   `Land.VSCodeContributions/1` fact into one key-sorted model carrying each
 //!   key's type, default (canonical JSON text), scope, description, enum
 //!   (canonical JSON texts), declaring extension, resolved upstream symbol and
-//!   provenance. Source rows whose resolved symbol is classified unsupported
-//!   by `Fact::Upstream::Compatibility` are skipped rather than failing.
+//!   provenance. Source rows whose resolved symbol is classified unsupported by
+//!   `Fact::Upstream::Compatibility` are skipped rather than failing.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift and exhaustiveness check.
 //!   `Error` findings fail the generator: manifest rows that did not reach the
 //!   model, missing or wrong CSS lint defaults/enums/scopes, missing CSS
@@ -19,18 +19,17 @@
 //! - `Render(&Model) -> String`: emits one Rust artifact with a provenance
 //!   header, schema tag, digest and `'static` tables (`PROPERTIES`, `DEFAULTS`)
 //!   decoded from direct key arrays, shared string pools and index columns by
-//!   const builders, plus `Find`/`Find_By_Symbol`/`Resolve_Setting`
-//!   helpers keyed by the derived key or upstream symbol. The artifact is
-//!   composed as `quote!` tokens over `Hosted::Code::{Literal,Pool}` pools and
-//!   columns and rendered through `Hosted::Code::Try_Pretty`; the provenance
-//!   line comes from `Hosted::Provenance::Line`, never manual string emission.
+//!   const builders, plus `Find`/`Find_By_Symbol`/`Resolve_Setting` helpers
+//!   keyed by the derived key or upstream symbol. The artifact is composed as
+//!   `quote!` tokens over `Hosted::Code::{Literal,Pool}` pools and columns and
+//!   rendered through `Hosted::Code::Try_Pretty`; the provenance line comes
+//!   from `Hosted::Provenance::Line`, never manual string emission.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::DerivedRowType>`: projects every
 //!   configuration key into one typed `Kind::ConfigurationModel` row (key =
 //!   setting; columns `Type`, `Default`, `HasDefault`, `Scope` (text list),
 //!   `Description`, `Owner`, `Enum`, `Source`, `Symbol`, `Module`, `Line`;
-//!   provenance
-//!   `Rest.Fact.Upstream.Contribution.ConfigurationModel`, source digest =
-//!   `Model.Digest`).
+//!   provenance `Rest.Fact.Upstream.Contribution.ConfigurationModel`, source
+//!   digest = `Model.Digest`).
 //! - `Publish_To(&Path, &Model) -> Result<usize, String>`: replaces the
 //!   `ConfigurationModel` table in the shared redb derived-knowledge store
 //!   through `Store::Derived::Publish::Fn`.
@@ -45,138 +44,131 @@
 //! ## Limits
 //!
 //! - The source-declared key scan (`Contribution::Source`) records key, type,
-//!   module, line and the resolved upstream symbol expression; defaults,
-//!   scopes and enums for source-only keys stay `None`/empty and are reported
-//!   as `SchemaIncomplete` warnings until the source scan captures their
-//!   object literals.
+//!   module, line and the resolved upstream symbol expression; defaults, scopes
+//!   and enums for source-only keys stay `None`/empty and are reported as
+//!   `SchemaIncomplete` warnings until the source scan captures their object
+//!   literals.
 //! - `configurationDefaults` rows are language-scoped defaults (`[css]`,
 //!   `[scss]`, ...) projected verbatim; Mountain owns the runtime merge.
 //! - The `ConfigurationModel` rows cover the configuration keys (`PROPERTIES`);
 //!   language-scoped `configurationDefaults` stay in the typed Rust projection.
 
 /// Schema tag of the generated Rust configuration model.
-pub const Schema:&str = "Land.ConfigurationModel/1";
+pub const Schema: &str = "Land.ConfigurationModel/1";
 
 /// Repository-relative path of the generated Rust artifact.
-pub const Artifact_Path:&str =
+pub const Artifact_Path: &str =
 	"Element/Mountain/Configuration/Generated/ConfigurationModel.rs";
 
 /// Repository-relative path of the shared knowledge store whose typed
 /// `Store::Upstream::Contribution*` rows the model reads.
-pub const Contribution_Path:&str = "Target/Knowledge.redb";
+pub const Contribution_Path: &str = "Target/Knowledge.redb";
 
 /// Provenance stamped into every `Kind::ConfigurationModel` derived row.
-pub const Derived_Provenance:&str =
+pub const Derived_Provenance: &str =
 	"Rest.Fact.Upstream.Contribution.ConfigurationModel";
 
 /// One configuration key in the typed model.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Property {
+	pub Key: String,
 
-	pub Key:String,
-
-	pub Type:String,
+	pub Type: String,
 
 	/// Canonical JSON text of the manifest `default`; `None` when absent.
-	pub Default:Option<String>,
+	pub Default: Option<String>,
 
-	pub Scope:String,
+	pub Scope: String,
 
-	pub Description:String,
+	pub Description: String,
 
 	/// Canonical JSON texts of the manifest `enum` values.
-	pub Enum:Vec<String>,
+	pub Enum: Vec<String>,
 
 	/// Declaring extension id, or `"source"` for source-declared keys.
-	pub Extension:String,
+	pub Extension: String,
 
 	/// `"manifest"` or `"source"`.
-	pub Source:String,
+	pub Source: String,
 
-	/// The resolved upstream constant expression when the key was computed from
-	/// one; empty for a literal key or manifest row.
-	pub Symbol:String,
+	/// The resolved upstream constant expression when the key was computed
+	/// from one; empty for a literal key or manifest row.
+	pub Symbol: String,
 
-	pub Module:String,
+	pub Module: String,
 
-	pub Line:u64,
+	pub Line: u64,
 }
 
 /// One `contributes.configurationDefaults` entry.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DefaultRow {
-
-	pub Key:String,
+	pub Key: String,
 
 	/// Canonical JSON text of the default value.
-	pub Value:String,
+	pub Value: String,
 
-	pub Extension:String,
+	pub Extension: String,
 }
 
 /// One drift or exhaustiveness finding.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
+	pub Severity: String,
 
-	pub Severity:String,
+	pub Code: String,
 
-	pub Code:String,
+	pub Message: String,
 
-	pub Message:String,
-
-	pub Subject:Option<String>,
+	pub Subject: Option<String>,
 }
 
 /// The typed configuration model.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Model {
+	pub Schema: String,
 
-	pub Schema:String,
+	pub Digest: String,
 
-	pub Digest:String,
+	pub Properties: Vec<Property>,
 
-	pub Properties:Vec<Property>,
-
-	pub Defaults:Vec<DefaultRow>,
+	pub Defaults: Vec<DefaultRow>,
 
 	/// Number of distinct manifest-declared property keys read from the fact.
-	pub ManifestProperties:usize,
+	pub ManifestProperties: usize,
 
 	/// Number of `configurationDefaults` rows read from the fact.
-	pub ManifestDefaults:usize,
+	pub ManifestDefaults: usize,
 
 	/// Number of source-declared configuration keys read from the fact.
-	pub SourceKeys:usize,
+	pub SourceKeys: usize,
 
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 }
 
-fn Text(Value:&Value, Key:&str) -> String {
-
+fn Text(Value: &Value, Key: &str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-fn JSON_Text(Value:&Value) -> String {
-
+fn JSON_Text(Value: &Value) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
 }
 
 fn Push(
-	Findings:&mut Vec<Finding>,
+	Findings: &mut Vec<Finding>,
 
-	Severity:&str,
+	Severity: &str,
 
-	Code:&str,
+	Code: &str,
 
-	Message:String,
+	Message: String,
 
-	Subject:Option<String>,
+	Subject: Option<String>,
 ) {
-
 	Findings.push(Finding {
-		Severity:Severity.to_string(),
+		Severity: Severity.to_string(),
 
-		Code:Code.to_string(),
+		Code: Code.to_string(),
 
 		Message,
 
@@ -185,8 +177,7 @@ fn Push(
 }
 
 /// Fold the contribution fact into the typed configuration model.
-pub fn Derive(Contributions:&Value) -> Result<Model, String> {
-
+pub fn Derive(Contributions: &Value) -> Result<Model, String> {
 	let Fact_Schema = Text(Contributions, "Schema");
 
 	if Fact_Schema != "Land.VSCodeContributions/1" {
@@ -195,18 +186,17 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 		));
 	}
 
-	let mut Properties:BBTreeMap<String, Property> = BBTreeMap::new();
+	let mut Properties: BBTreeMap<String, Property> = BBTreeMap::new();
 
-	let mut Manifest_Keys:BBTreeSet<String> = BBTreeSet::new();
+	let mut Manifest_Keys: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Defaults:Vec<DefaultRow> = Vec::new();
+	let mut Defaults: Vec<DefaultRow> = Vec::new();
 
 	for Extension in Contributions
 		.get("Extensions")
 		.and_then(Value::as_array)
 		.map(Vec::as_slice)
 		.unwrap_or(&[])
-
 	{
 		let ID = Text(Extension, "ID");
 
@@ -215,7 +205,6 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 			.and_then(Value::as_array)
 			.map(Vec::as_slice)
 			.unwrap_or(&[])
-
 		{
 			let Key = Text(Row, "Key");
 
@@ -225,7 +214,7 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 			Manifest_Keys.insert(Key.clone());
 
-			let Enum:Vec<String> = Row
+			let Enum: Vec<String> = Row
 				.get("Enum")
 				.and_then(Value::as_array)
 				.map(|Items| Items.iter().map(JSON_Text).collect())
@@ -241,29 +230,28 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 			Properties.insert(
 				Key.clone(),
-
 				Property {
 					Key,
 
-					Type:Text(Row, "Type"),
+					Type: Text(Row, "Type"),
 
-					Default:Row.get("Default").map(JSON_Text),
+					Default: Row.get("Default").map(JSON_Text),
 
-					Scope:Text(Row, "Scope"),
+					Scope: Text(Row, "Scope"),
 
 					Description,
 
 					Enum,
 
-					Extension:ID.clone(),
+					Extension: ID.clone(),
 
-					Source:String::from("manifest"),
+					Source: String::from("manifest"),
 
-					Symbol:String::new(),
+					Symbol: String::new(),
 
-					Module:String::new(),
+					Module: String::new(),
 
-					Line:0,
+					Line: 0,
 				},
 			);
 		}
@@ -273,7 +261,6 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 			.and_then(Value::as_array)
 			.map(Vec::as_slice)
 			.unwrap_or(&[])
-
 		{
 			let Key = Text(Row, "Key");
 
@@ -284,12 +271,12 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 			Defaults.push(DefaultRow {
 				Key,
 
-				Value:Row
+				Value: Row
 					.get("Value")
 					.map(JSON_Text)
 					.unwrap_or_else(|| String::from("null")),
 
-				Extension:ID.clone(),
+				Extension: ID.clone(),
 			});
 		}
 	}
@@ -303,7 +290,6 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 		.and_then(Value::as_array)
 		.map(Vec::as_slice)
 		.unwrap_or(&[])
-
 	{
 		let Key = Text(Row, "Key");
 
@@ -316,22 +302,15 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 		let Symbol = Text(Row, "Symbol");
 
 		if !Symbol.is_empty()
-
 			&& !matches!(
 				super::super::Compatibility::Evaluate_Setting(
 					&Symbol,
-
 					Some(&Key),
-
 					&[],
-
 					&[],
 				),
-
 				super::super::Compatibility::Decision::Supported
-			)
-
-		{
+			) {
 			continue;
 		}
 
@@ -341,29 +320,28 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 
 		Properties.insert(
 			Key.clone(),
-
 			Property {
 				Key,
 
-				Type:Text(Row, "Type"),
+				Type: Text(Row, "Type"),
 
-				Default:None,
+				Default: None,
 
-				Scope:String::new(),
+				Scope: String::new(),
 
-				Description:String::new(),
+				Description: String::new(),
 
-				Enum:Vec::new(),
+				Enum: Vec::new(),
 
-				Extension:String::from("source"),
+				Extension: String::from("source"),
 
-				Source:String::from("source"),
+				Source: String::from("source"),
 
 				Symbol,
 
-				Module:Text(Row, "Module"),
+				Module: Text(Row, "Module"),
 
-				Line:Row.get("Line").and_then(Value::as_u64).unwrap_or(0),
+				Line: Row.get("Line").and_then(Value::as_u64).unwrap_or(0),
 			},
 		);
 	}
@@ -373,21 +351,21 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 	});
 
 	let mut Model = Model {
-		Schema:String::from(Schema),
+		Schema: String::from(Schema),
 
-		Digest:String::new(),
+		Digest: String::new(),
 
-		Properties:Properties.into_values().collect(),
+		Properties: Properties.into_values().collect(),
 
 		Defaults,
 
-		ManifestProperties:Manifest_Keys.len(),
+		ManifestProperties: Manifest_Keys.len(),
 
 		ManifestDefaults,
 
 		SourceKeys,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	Model.Findings = Findings(&Model);
@@ -398,9 +376,8 @@ pub fn Derive(Contributions:&Value) -> Result<Model, String> {
 }
 
 /// Compute the drift and exhaustiveness findings of a model.
-pub fn Findings(Model:&Model) -> Vec<Finding> {
-
-	let mut Out:Vec<Finding> = Vec::new();
+pub fn Findings(Model: &Model) -> Vec<Finding> {
+	let mut Out: Vec<Finding> = Vec::new();
 
 	let Manifest_Rows = Model
 		.Properties
@@ -411,17 +388,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 	if Model.ManifestProperties != Manifest_Rows {
 		Push(
 			&mut Out,
-
 			"Error",
-
 			"Exhaustiveness",
-
 			format!(
 				"manifest declared {} distinct configuration keys but the model holds {} manifest rows",
-
 				Model.ManifestProperties, Manifest_Rows
 			),
-
 			None,
 		);
 	}
@@ -429,19 +401,13 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 	if Model.ManifestDefaults != Model.Defaults.len() {
 		Push(
 			&mut Out,
-
 			"Error",
-
 			"Exhaustiveness",
-
 			format!(
 				"manifest declared {} configurationDefaults rows but the model holds {}",
-
 				Model.ManifestDefaults,
-
 				Model.Defaults.len()
 			),
-
 			None,
 		);
 	}
@@ -450,17 +416,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Row.Source == "manifest" && Row.Default.is_none() {
 			Push(
 				&mut Out,
-
 				"Warning",
-
 				"MissingDefault",
-
 				format!(
 					"`{}` from {} declares no default; consumers must not invent one",
-
 					Row.Key, Row.Extension
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -468,23 +429,18 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Row.Source == "source" {
 			Push(
 				&mut Out,
-
 				"Warning",
-
 				"SchemaIncomplete",
-
 				format!(
 					"`{}` is declared only in TypeScript source at {}:{}; default, scope and enum are not captured",
-
 					Row.Key, Row.Module, Row.Line
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
 	}
 
-	let Severity_Enum:Vec<String> = ["ignore", "warning", "error"]
+	let Severity_Enum: Vec<String> = ["ignore", "warning", "error"]
 		.iter()
 		.map(|Each| format!("\"{Each}\""))
 		.collect();
@@ -493,7 +449,6 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 
 	for Row in
 		Model.Properties.iter().filter(|Each| Each.Key.starts_with("css.lint."))
-
 	{
 		Lint_Count += 1;
 
@@ -502,17 +457,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		{
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSLintProvenance",
-
 				format!(
 					"`{}` must come from vscode.css-language-features, found source={} extension={}",
-
 					Row.Key, Row.Source, Row.Extension
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -521,21 +471,15 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 			if Row.Type != "array"
 				|| Row.Scope != "resource"
 				|| Row.Default.as_deref() != Some("[]")
-
 			{
 				Push(
 					&mut Out,
-
 					"Error",
-
 					"CSSLintValidProperties",
-
 					format!(
 						"`{}` must be array/resource with default [], found type={} scope={} default={:?}",
-
 						Row.Key, Row.Type, Row.Scope, Row.Default
 					),
-
 					Some(Row.Key.clone()),
 				);
 			}
@@ -546,13 +490,9 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Row.Type != "string" {
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSLintType",
-
 				format!("`{}` must be string, found {}", Row.Key, Row.Type),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -560,17 +500,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Row.Scope != "resource" {
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSLintScope",
-
 				format!(
 					"`{}` must be resource-scoped, found {}",
-
 					Row.Key, Row.Scope
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -578,17 +513,12 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Row.Enum != Severity_Enum {
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSLintEnum",
-
 				format!(
 					"`{}` must allow ignore/warning/error, found {:?}",
-
 					Row.Key, Row.Enum
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -598,21 +528,15 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 			.as_deref()
 			.map(|Each| Severity_Enum.iter().any(|Allowed| Allowed == Each))
 			.unwrap_or(false)
-
 		{
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSLintDefault",
-
 				format!(
 					"`{}` must default to ignore/warning/error, found {:?}",
-
 					Row.Key, Row.Default
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -621,18 +545,14 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 	if Lint_Count != 20 {
 		Push(
 			&mut Out,
-
 			"Error",
-
 			"CSSLintExhaustiveness",
-
 			format!("expected 20 css.lint.* keys, found {Lint_Count}"),
-
 			None,
 		);
 	}
 
-	let CSS_Defaults:Vec<&DefaultRow> = Model
+	let CSS_Defaults: Vec<&DefaultRow> = Model
 		.Defaults
 		.iter()
 		.filter(|Each| Each.Extension == "vscode.css-language-features")
@@ -647,15 +567,11 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		if Found != Some("{\"editor.suggest.insertMode\":\"replace\"}") {
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"CSSConfigurationDefault",
-
 				format!(
 					"`{Language}` must default editor.suggest.insertMode to replace, found {Found:?}"
 				),
-
 				Some(Language.to_string()),
 			);
 		}
@@ -663,25 +579,18 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 
 	for Anchor in [
 		"extensions.autoUpdate",
-
 		"extensions.autoUpdateDelay",
-
 		"extensions.autoCheckUpdates",
-
 		"extensions.ignoreRecommendations",
 	] {
 		if !Model.Properties.iter().any(|Each| Each.Key == Anchor) {
 			Push(
 				&mut Out,
-
 				"Error",
-
 				"ExtensionSettingMissing",
-
 				format!(
 					"extension setting `{Anchor}` is missing from the model"
 				),
-
 				Some(Anchor.to_string()),
 			);
 		}
@@ -691,38 +600,27 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 		.Properties
 		.iter()
 		.filter(|Each| Each.Key.starts_with("extensions."))
-
 	{
 		if Row.Source == "source" {
 			Push(
 				&mut Out,
-
 				"Warning",
-
 				"ExtensionSettingSchemaGap",
-
 				format!(
 					"`{}` is source-declared only; its default, scope and enum are not captured by the fact scan",
-
 					Row.Key
 				),
-
 				Some(Row.Key.clone()),
 			);
 		} else if Row.Default.is_none() || Row.Scope.is_empty() {
 			Push(
 				&mut Out,
-
 				"Warning",
-
 				"ExtensionSettingSchemaGap",
-
 				format!(
 					"`{}` from {} lacks default or scope in the manifest fact",
-
 					Row.Key, Row.Extension
 				),
-
 				Some(Row.Key.clone()),
 			);
 		}
@@ -733,8 +631,7 @@ pub fn Findings(Model:&Model) -> Vec<Finding> {
 
 /// Canonical text hashed into `Model.Digest`; deterministic and
 /// language-neutral.
-pub fn Canonical(Model:&Model) -> String {
-
+pub fn Canonical(Model: &Model) -> String {
 	let mut Out = String::new();
 
 	let _ = writeln!(Out, "schema\t{}", Model.Schema);
@@ -742,27 +639,16 @@ pub fn Canonical(Model:&Model) -> String {
 	for Row in &Model.Properties {
 		let _ = writeln!(
 			Out,
-
 			"property\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-
 			Row.Key,
-
 			Row.Type,
-
 			Row.Default.as_deref().unwrap_or(""),
-
 			Row.Scope,
-
 			Hosted::Escape::Record::Fn(&Row.Description),
-
 			Row.Enum.join(","),
-
 			Row.Extension,
-
 			Row.Source,
-
 			Row.Symbol,
-
 			format!("{}:{}", Row.Module, Row.Line)
 		);
 	}
@@ -770,9 +656,7 @@ pub fn Canonical(Model:&Model) -> String {
 	for Row in &Model.Defaults {
 		let _ = writeln!(
 			Out,
-
 			"default\t{}\t{}\t{}",
-
 			Row.Key, Row.Value, Row.Extension
 		);
 	}
@@ -781,22 +665,19 @@ pub fn Canonical(Model:&Model) -> String {
 }
 
 /// Quote one Rust string literal through the canonical literal owner.
-fn Rust_Literal(Value:&str) -> syn::LitStr {
-
+fn Rust_Literal(Value: &str) -> syn::LitStr {
 	syn::parse_str::<syn::LitStr>(&Hosted::Code::Literal::Fn(Value))
 		.expect("Hosted::Code::Literal produces one Rust string literal")
 }
 
 /// Parse one unsigned count into a Rust literal token.
-fn Unsigned_Literal(Value:usize) -> syn::LitInt {
-
+fn Unsigned_Literal(Value: usize) -> syn::LitInt {
 	syn::parse_str::<syn::LitInt>(&Value.to_string())
 		.expect("unsigned count parses as one Rust literal")
 }
 
 /// Intern one small-pool string and return its `u8` index.
-fn Byte_Index(Pool:&mut Hosted::Code::Pool::Pool, Value:&str) -> u8 {
-
+fn Byte_Index(Pool: &mut Hosted::Code::Pool::Pool, Value: &str) -> u8 {
 	let Index = Pool.Intern(Value);
 
 	u8::try_from(Index)
@@ -804,11 +685,9 @@ fn Byte_Index(Pool:&mut Hosted::Code::Pool::Pool, Value:&str) -> u8 {
 }
 
 /// Render the provenance and contract header comment lines.
-fn Header(Model:&Model) -> String {
-
+fn Header(Model: &Model) -> String {
 	let Producer = format!(
 		"Rest Fact from {} (Store::Upstream::Contribution* rows)",
-
 		Contribution_Path
 	);
 
@@ -845,45 +724,44 @@ fn Header(Model:&Model) -> String {
 }
 
 /// Render the generated Rust configuration model.
-pub fn Render(Model:&Model) -> String {
-
+pub fn Render(Model: &Model) -> String {
 	let Property_Count = Unsigned_Literal(Model.Properties.len());
 
 	let Default_Count = Unsigned_Literal(Model.Defaults.len());
 
 	let mut Description_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Description_Column:Vec<u16> = Vec::new();
+	let mut Description_Column: Vec<u16> = Vec::new();
 
 	let mut Default_Pool = Hosted::Code::Pool::Pool::New();
 
-	let mut Default_Column:Vec<u16> = Vec::new();
+	let mut Default_Column: Vec<u16> = Vec::new();
 
 	let mut Enum_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Enum_Item_Column:Vec<u16> = Vec::new();
+	let mut Enum_Item_Column: Vec<u16> = Vec::new();
 
-	let mut Enum_Start:Vec<u16> = Vec::new();
+	let mut Enum_Start: Vec<u16> = Vec::new();
 
 	let mut Type_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Type_Column:Vec<u8> = Vec::new();
+	let mut Type_Column: Vec<u8> = Vec::new();
 
 	let mut Scope_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Scope_Column:Vec<u8> = Vec::new();
+	let mut Scope_Column: Vec<u8> = Vec::new();
 
 	let mut Extension_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Extension_Column:Vec<u8> = Vec::new();
+	let mut Extension_Column: Vec<u8> = Vec::new();
 
 	let mut Source_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Source_Column:Vec<u8> = Vec::new();
+	let mut Source_Column: Vec<u8> = Vec::new();
 
 	let mut Symbol_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Symbol_Column:Vec<u16> = Vec::new();
+	let mut Symbol_Column: Vec<u16> = Vec::new();
 
 	for Row in &Model.Properties {
 		Description_Column.push(Description_Pool.Intern(&Row.Description));
@@ -915,22 +793,23 @@ pub fn Render(Model:&Model) -> String {
 
 	let mut Default_Key_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Default_Key_Column:Vec<u16> = Vec::new();
+	let mut Default_Key_Column: Vec<u16> = Vec::new();
 
 	let mut Default_Value_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Default_Value_Column:Vec<u16> = Vec::new();
+	let mut Default_Value_Column: Vec<u16> = Vec::new();
 
 	let mut Default_Extension_Pool = Hosted::Code::Pool::Pool::Empty();
 
-	let mut Default_Extension_Column:Vec<u16> = Vec::new();
+	let mut Default_Extension_Column: Vec<u16> = Vec::new();
 
 	for Row in &Model.Defaults {
 		Default_Key_Column.push(Default_Key_Pool.Intern(&Row.Key));
 
 		Default_Value_Column.push(Default_Value_Pool.Intern(&Row.Value));
 
-		Default_Extension_Column.push(Default_Extension_Pool.Intern(&Row.Extension));
+		Default_Extension_Column
+			.push(Default_Extension_Pool.Intern(&Row.Extension));
 	}
 
 	let Enum_Item_Count = Unsigned_Literal(Enum_Item_Column.len());
@@ -941,57 +820,101 @@ pub fn Render(Model:&Model) -> String {
 
 	let Source_Literal = Rust_Literal(Contribution_Path);
 
-	let Keys:Vec<syn::LitStr> = Model
-		.Properties
-		.iter()
-		.map(|Row| Rust_Literal(&Row.Key))
-		.collect();
+	let Keys: Vec<syn::LitStr> =
+		Model.Properties.iter().map(|Row| Rust_Literal(&Row.Key)).collect();
 
-	let Property_Description_Strings = Description_Pool.Render_Strings("PROPERTY_DESCRIPTION_STRINGS");
+	let Property_Description_Strings =
+		Description_Pool.Render_Strings("PROPERTY_DESCRIPTION_STRINGS");
 
-	let Property_Description = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_DESCRIPTION", &Description_Column);
+	let Property_Description = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"PROPERTY_DESCRIPTION",
+		&Description_Column,
+	);
 
-	let Property_Default_Strings = Default_Pool.Render_Strings("PROPERTY_DEFAULT_STRINGS");
+	let Property_Default_Strings =
+		Default_Pool.Render_Strings("PROPERTY_DEFAULT_STRINGS");
 
-	let Property_Default = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_DEFAULT", &Default_Column);
+	let Property_Default = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"PROPERTY_DEFAULT",
+		&Default_Column,
+	);
 
-	let Property_Enum_Strings = Enum_Pool.Render_Strings("PROPERTY_ENUM_STRINGS");
+	let Property_Enum_Strings =
+		Enum_Pool.Render_Strings("PROPERTY_ENUM_STRINGS");
 
-	let Property_Enum_Item = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_ENUM_ITEM", &Enum_Item_Column);
+	let Property_Enum_Item = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"PROPERTY_ENUM_ITEM",
+		&Enum_Item_Column,
+	);
 
-	let Property_Enum_Start = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_ENUM_START", &Enum_Start);
+	let Property_Enum_Start = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"PROPERTY_ENUM_START",
+		&Enum_Start,
+	);
 
-	let Property_Type_Strings = Type_Pool.Render_Strings("PROPERTY_TYPE_STRINGS");
+	let Property_Type_Strings =
+		Type_Pool.Render_Strings("PROPERTY_TYPE_STRINGS");
 
-	let Property_Type = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_TYPE", &Type_Column);
+	let Property_Type = Hosted::Code::Pool::Pool::Render_Column_u8(
+		"PROPERTY_TYPE",
+		&Type_Column,
+	);
 
-	let Property_Scope_Strings = Scope_Pool.Render_Strings("PROPERTY_SCOPE_STRINGS");
+	let Property_Scope_Strings =
+		Scope_Pool.Render_Strings("PROPERTY_SCOPE_STRINGS");
 
-	let Property_Scope = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_SCOPE", &Scope_Column);
+	let Property_Scope = Hosted::Code::Pool::Pool::Render_Column_u8(
+		"PROPERTY_SCOPE",
+		&Scope_Column,
+	);
 
-	let Property_Extension_Strings = Extension_Pool.Render_Strings("PROPERTY_EXTENSION_STRINGS");
+	let Property_Extension_Strings =
+		Extension_Pool.Render_Strings("PROPERTY_EXTENSION_STRINGS");
 
-	let Property_Extension = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_EXTENSION", &Extension_Column);
+	let Property_Extension = Hosted::Code::Pool::Pool::Render_Column_u8(
+		"PROPERTY_EXTENSION",
+		&Extension_Column,
+	);
 
-	let Property_Source_Strings = Source_Pool.Render_Strings("PROPERTY_SOURCE_STRINGS");
+	let Property_Source_Strings =
+		Source_Pool.Render_Strings("PROPERTY_SOURCE_STRINGS");
 
-	let Property_Source = Hosted::Code::Pool::Pool::Render_Column_u8("PROPERTY_SOURCE", &Source_Column);
+	let Property_Source = Hosted::Code::Pool::Pool::Render_Column_u8(
+		"PROPERTY_SOURCE",
+		&Source_Column,
+	);
 
-	let Property_Symbol_Strings = Symbol_Pool.Render_Strings("PROPERTY_SYMBOL_STRINGS");
+	let Property_Symbol_Strings =
+		Symbol_Pool.Render_Strings("PROPERTY_SYMBOL_STRINGS");
 
-	let Property_Symbol = Hosted::Code::Pool::Pool::Render_Column_u16("PROPERTY_SYMBOL", &Symbol_Column);
+	let Property_Symbol = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"PROPERTY_SYMBOL",
+		&Symbol_Column,
+	);
 
-	let Default_Key_Strings = Default_Key_Pool.Render_Strings("DEFAULT_KEY_STRINGS");
+	let Default_Key_Strings =
+		Default_Key_Pool.Render_Strings("DEFAULT_KEY_STRINGS");
 
-	let Default_Key = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_KEY", &Default_Key_Column);
+	let Default_Key = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"DEFAULT_KEY",
+		&Default_Key_Column,
+	);
 
-	let Default_Value_Strings = Default_Value_Pool.Render_Strings("DEFAULT_VALUE_STRINGS");
+	let Default_Value_Strings =
+		Default_Value_Pool.Render_Strings("DEFAULT_VALUE_STRINGS");
 
-	let Default_Value = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_VALUE", &Default_Value_Column);
+	let Default_Value = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"DEFAULT_VALUE",
+		&Default_Value_Column,
+	);
 
-	let Default_Extension_Strings = Default_Extension_Pool.Render_Strings("DEFAULT_EXTENSION_STRINGS");
+	let Default_Extension_Strings =
+		Default_Extension_Pool.Render_Strings("DEFAULT_EXTENSION_STRINGS");
 
-	let Default_Extension = Hosted::Code::Pool::Pool::Render_Column_u16("DEFAULT_EXTENSION", &Default_Extension_Column);
+	let Default_Extension = Hosted::Code::Pool::Pool::Render_Column_u16(
+		"DEFAULT_EXTENSION",
+		&Default_Extension_Column,
+	);
 
 	let Tokens = quote! {
 		/// Schema tag of the generated configuration model.
@@ -1246,20 +1169,17 @@ pub fn Render(Model:&Model) -> String {
 	format!("{}\n{}", Header(Model), Body)
 }
 
-
 /// One typed column for a derived ConfigurationModel row.
 fn Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Store::Derived::Value::DerivedValueEnum,
+	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-
-	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
 /// Split a manifest scope string into the typed scope list.
-fn Scope_List(Scope:&str) -> Vec<String> {
-
+fn Scope_List(Scope: &str) -> Vec<String> {
 	Scope
 		.split(',')
 		.map(str::trim)
@@ -1269,8 +1189,7 @@ fn Scope_List(Scope:&str) -> Vec<String> {
 }
 
 /// Build the typed `Derived::ConfigurationModel` rows for the redb store.
-pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
-
+pub fn Rows(Model: &Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Model
 		.Properties
 		.iter()
@@ -1278,91 +1197,89 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 			let Values = vec![
 				Column(
 					"Type",
-
-					Store::Derived::Value::DerivedValueEnum::Text(Property.Type.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Property.Type.clone(),
+					),
 				),
 				Column(
 					"Default",
-
 					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Default.clone().unwrap_or_default(),
 					),
 				),
 				Column(
 					"HasDefault",
-
 					Store::Derived::Value::DerivedValueEnum::Flag(
 						Property.Default.is_some(),
 					),
 				),
 				Column(
 					"Scope",
-
-					Store::Derived::Value::DerivedValueEnum::TextList(Scope_List(
-						&Property.Scope,
-					)),
+					Store::Derived::Value::DerivedValueEnum::TextList(
+						Scope_List(&Property.Scope),
+					),
 				),
 				Column(
 					"Description",
-
 					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Description.clone(),
 					),
 				),
 				Column(
 					"Owner",
-
 					Store::Derived::Value::DerivedValueEnum::Text(
 						Property.Extension.clone(),
 					),
 				),
 				Column(
 					"Enum",
-
 					Store::Derived::Value::DerivedValueEnum::TextList(
 						Property.Enum.clone(),
 					),
 				),
 				Column(
 					"Source",
-
-					Store::Derived::Value::DerivedValueEnum::Text(Property.Source.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Property.Source.clone(),
+					),
 				),
 				Column(
 					"Symbol",
-
-					Store::Derived::Value::DerivedValueEnum::Text(Property.Symbol.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Property.Symbol.clone(),
+					),
 				),
 				Column(
 					"Module",
-
-					Store::Derived::Value::DerivedValueEnum::Text(Property.Module.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Property.Module.clone(),
+					),
 				),
 				Column(
 					"Line",
-
-					Store::Derived::Value::DerivedValueEnum::Unsigned(Property.Line),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(
+						Property.Line,
+					),
 				),
 			];
 
 			Store::Derived::Row::DerivedRowType {
-				Kind:Store::Derived::Kind::DerivedKindEnum::ConfigurationModel,
+				Kind: Store::Derived::Kind::DerivedKindEnum::ConfigurationModel,
 
-				Key:Property.Key.clone(),
+				Key: Property.Key.clone(),
 
 				Values,
 
-				Provenance:Derived_Provenance.to_string(),
+				Provenance: Derived_Provenance.to_string(),
 
-				Source_Digest:Model.Digest.clone(),
+				Source_Digest: Model.Digest.clone(),
 			}
 		})
 		.collect()
 }
 
 /// Publish typed ConfigurationModel rows to an explicit store path.
-pub fn Publish_To(StorePath:&Path, Model:&Model) -> Result<usize, String> {
-
+pub fn Publish_To(StorePath: &Path, Model: &Model) -> Result<usize, String> {
 	let Rows = Rows(Model);
 
 	Store::Derived::Publish::Fn(StorePath, &Rows)
@@ -1371,22 +1288,19 @@ pub fn Publish_To(StorePath:&Path, Model:&Model) -> Result<usize, String> {
 /// Write `ConfigurationModel.rs` into `Dir` when its bytes changed and publish
 /// the typed rows into `StorePath` (`Target/Knowledge.redb`).
 pub fn Write(
-	Dir:&Path,
+	Dir: &Path,
 
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Contributions:&Value,
+	Contributions: &Value,
 ) -> Result<usize, String> {
-
 	let Model = Derive(Contributions)?;
 
 	if let Some(Error) =
 		Model.Findings.iter().find(|Each| Each.Severity == "Error")
-
 	{
 		return Err(format!(
 			"configuration model finding {}: {}",
-
 			Error.Code, Error.Message
 		));
 	}
@@ -1411,28 +1325,22 @@ pub fn Write(
 }
 
 /// Refuse any error finding and any stale committed artifact.
-pub fn Check(Contributions:&Value, Committed:&str) -> Result<(), String> {
-
+pub fn Check(Contributions: &Value, Committed: &str) -> Result<(), String> {
 	let Model = Derive(Contributions)?;
 
 	if let Some(Error) =
 		Model.Findings.iter().find(|Each| Each.Severity == "Error")
-
 	{
 		return Err(format!(
 			"configuration model finding {}: {}",
-
 			Error.Code, Error.Message
 		));
 	}
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Artifact_Path,
-
 		Committed,
-
 		&Render(&Model),
-
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -1485,7 +1393,8 @@ mod Tests {
 		assert_eq!(Rows.len(), 2);
 
 		assert!(Rows.iter().all(|Row| {
-			Row.Kind == Store::Derived::Kind::DerivedKindEnum::ConfigurationModel
+			Row.Kind
+				== Store::Derived::Kind::DerivedKindEnum::ConfigurationModel
 		}));
 
 		let Manifest = Rows
@@ -1497,7 +1406,7 @@ mod Tests {
 
 		assert!(Manifest.Source_Digest == Model.Digest);
 
-		let Column = |Name:&str| {
+		let Column = |Name: &str| {
 			Manifest
 				.Values
 				.iter()
@@ -1507,19 +1416,18 @@ mod Tests {
 
 		assert_eq!(
 			Column("Type"),
-
-			Some(Store::Derived::Value::DerivedValueEnum::Text("string".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"string".into()
+			))
 		);
 
 		assert_eq!(
 			Column("Default"),
-
 			Some(Store::Derived::Value::DerivedValueEnum::Text("hello".into()))
 		);
 
 		assert_eq!(
 			Column("Scope"),
-
 			Some(Store::Derived::Value::DerivedValueEnum::TextList(vec![
 				"resource".into()
 			]))
@@ -1527,8 +1435,9 @@ mod Tests {
 
 		assert_eq!(
 			Column("Owner"),
-
-			Some(Store::Derived::Value::DerivedValueEnum::Text("publisher.sample".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"publisher.sample".into()
+			))
 		);
 
 		for Row in &Rows {
@@ -1538,52 +1447,52 @@ mod Tests {
 
 			assert_eq!(
 				&Store::Derived::Codec::Decode(&Bytes).expect("decode row"),
-
 				Row
 			);
 		}
 
-			assert!(
-				Rows.iter()
-					.find(|Row| Row.Key == "sample.sourceOnly")
+		assert!(
+			Rows.iter()
+				.find(|Row| Row.Key == "sample.sourceOnly")
 				.expect("source-only setting row")
 				.Values
 				.iter()
 				.any(|Each| {
 					Each.Name == "HasDefault"
 						&& Each.Value
-							== Store::Derived::Value::DerivedValueEnum::Flag(false)
-					})
-			);
+							== Store::Derived::Value::DerivedValueEnum::Flag(
+								false,
+							)
+				})
+		);
 
-			let Source = Rows
-				.iter()
-				.find(|Row| Row.Key == "sample.sourceOnly")
-				.expect("source-only setting row");
+		let Source = Rows
+			.iter()
+			.find(|Row| Row.Key == "sample.sourceOnly")
+			.expect("source-only setting row");
 
-			assert!(Source.Values.iter().any(|Each| {
-				Each.Name == "Symbol"
-					&& Each.Value
-						== Store::Derived::Value::DerivedValueEnum::Text(
-							"SampleSettingId".into(),
-						)
-			}));
+		assert!(Source.Values.iter().any(|Each| {
+			Each.Name == "Symbol"
+				&& Each.Value
+					== Store::Derived::Value::DerivedValueEnum::Text(
+						"SampleSettingId".into(),
+					)
+		}));
 
-			let Model = Derive(&Sample()).expect("derive configuration model");
+		let Model = Derive(&Sample()).expect("derive configuration model");
 
-			assert!(Model.Properties.iter().any(|Each| {
-				Each.Key == "sample.sourceOnly"
-					&& Each.Symbol == "SampleSettingId"
-			}));
+		assert!(Model.Properties.iter().any(|Each| {
+			Each.Key == "sample.sourceOnly" && Each.Symbol == "SampleSettingId"
+		}));
 
-			let Rendered = Render(&Model);
+		let Rendered = Render(&Model);
 
-			assert!(Rendered.contains("pub Symbol: &'static str"));
+		assert!(Rendered.contains("pub Symbol: &'static str"));
 
-			assert!(Rendered.contains("pub fn Find_By_Symbol("));
+		assert!(Rendered.contains("pub fn Find_By_Symbol("));
 
-			assert!(Rendered.contains("pub fn Resolve_Setting("));
-		}
+		assert!(Rendered.contains("pub fn Resolve_Setting("));
+	}
 
 	#[test]
 	fn Publish_To_Replaces_The_ConfigurationModel_Kind() {
@@ -1591,7 +1500,6 @@ mod Tests {
 
 		let Path = std::env::temp_dir().join(format!(
 			"land-configuration-model-derived-{}.redb",
-
 			std::process::id()
 		));
 
@@ -1599,13 +1507,11 @@ mod Tests {
 
 		assert_eq!(
 			Publish_To(&Path, &Model).expect("publish configuration model"),
-
 			2
 		);
 
 		let Read = Store::Derived::Read::Fn(
 			&Path,
-
 			Store::Derived::Kind::DerivedKindEnum::ConfigurationModel,
 		)
 		.expect("read configuration model rows");
@@ -1617,38 +1523,33 @@ mod Tests {
 		let _ = std::fs::remove_file(&Path);
 	}
 
-
-
 	#[test]
 	fn Parallel_Render_And_Rows_Match_Sequential() {
 		let Model = Derive(&Sample()).expect("derive configuration model");
 
 		let Sequential = (Render(&Model), Rows(&Model));
 
-		let Concurrent:Vec<(String, Vec<Store::Derived::Row::DerivedRowType>)> =
-			std::thread::scope(|Scope| {
-				let Handles:Vec<_> = (0..4)
-					.map(|_| {
-						Scope.spawn(|| {
-							rayon::join(
-								|| Render(&Model),
-
-								|| Rows(&Model),
-							)
-						})
+		let Concurrent: Vec<(
+			String,
+			Vec<Store::Derived::Row::DerivedRowType>,
+		)> = std::thread::scope(|Scope| {
+			let Handles: Vec<_> = (0..4)
+				.map(|_| {
+					Scope.spawn(|| {
+						rayon::join(|| Render(&Model), || Rows(&Model))
 					})
-					.collect();
+				})
+				.collect();
 
-				Handles
-					.into_iter()
-					.map(|Handle| Handle.join().expect("render worker"))
-					.collect()
-			});
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("render worker"))
+				.collect()
+		});
 
 		for Each in Concurrent {
 			assert_eq!(
 				Each, Sequential,
-
 				"parallel render text and rows equal the sequential pass"
 			);
 		}
@@ -1658,7 +1559,5 @@ mod Tests {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use quote::quote;
-
 use serde_json::Value;

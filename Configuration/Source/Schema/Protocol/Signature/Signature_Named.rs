@@ -2,14 +2,17 @@
 
 /// Builds a host method signature with the exact method name, setting `Event`
 /// (`$on*`) and `Register` (`$register*`) flags.
-pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+pub fn Fn(
+	Name: &str,
+	Method: &TSMethodSignature<'_>,
+	Text: &str,
+) -> Host_Method {
+	let mut Params: Vec<Param_Signature> = Vec::new();
 
-	let mut Params:Vec<Param_Signature> = Vec::new();
-
-	let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
+	let mut Param_Types: BBTreeSet<String> = BBTreeSet::new();
 
 	for Param in &Method.params.items {
-		let mut Types:BBTreeSet<String> = BBTreeSet::new();
+		let mut Types: BBTreeSet<String> = BBTreeSet::new();
 
 		let Type = match Param.type_annotation.as_deref() {
 			Some(Annotation) => {
@@ -17,7 +20,6 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
-
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -28,18 +30,18 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Param_Types.extend(Types);
 
 		Params.push(Param_Signature {
-			Name:crate::Schema::API::Pattern_Name::Fn(&Param.pattern, Text),
+			Name: crate::Schema::API::Pattern_Name::Fn(&Param.pattern, Text),
 
 			Type,
 
-			Optional:Param.optional,
+			Optional: Param.optional,
 
-			Rest:false,
+			Rest: false,
 		});
 	}
 
 	if let Some(Rest) = &Method.params.rest {
-		let mut Types:BBTreeSet<String> = BBTreeSet::new();
+		let mut Types: BBTreeSet<String> = BBTreeSet::new();
 
 		let Type = match Rest.type_annotation.as_deref() {
 			Some(Annotation) => {
@@ -47,7 +49,6 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
-
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -58,21 +59,20 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Param_Types.extend(Types);
 
 		Params.push(Param_Signature {
-			Name:crate::Schema::API::Pattern_Name::Fn(
+			Name: crate::Schema::API::Pattern_Name::Fn(
 				&Rest.rest.argument,
-
 				Text,
 			),
 
 			Type,
 
-			Optional:true,
+			Optional: true,
 
-			Rest:true,
+			Rest: true,
 		});
 	}
 
-	let Type_Params:Vec<String> = Method
+	let Type_Params: Vec<String> = Method
 		.type_parameters
 		.as_ref()
 		.map(|Declaration| {
@@ -90,9 +90,9 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Return_Signature(Method.return_type.as_deref(), Text);
 
 	Host_Method {
-		Channel:String::new(),
+		Channel: String::new(),
 
-		Method:Name.to_string(),
+		Method: Name.to_string(),
 
 		Params,
 
@@ -108,14 +108,13 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 		Type_Params,
 
-		Event:Name.starts_with("$on"),
+		Event: Name.starts_with("$on"),
 
-		Register:Name.starts_with("$register"),
+		Register: Name.starts_with("$register"),
 	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -147,7 +146,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

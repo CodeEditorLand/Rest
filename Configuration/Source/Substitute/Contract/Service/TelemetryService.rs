@@ -11,28 +11,27 @@
 /// is disabled. `Substitute::Install` copies the upstream module beside the
 /// provider, places the provider and writes the re-export.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:vec![Type::ExportBinding::TypeExportBinding {
-			Original:"TelemetryService".to_string(),
+		Exports: vec![Type::ExportBinding::TypeExportBinding {
+			Original: "TelemetryService".to_string(),
 
-			Replacement:"TelemetryService".to_string(),
+			Replacement: "TelemetryService".to_string(),
 		}],
 
-		Identity:"Rest.TelemetryService".to_string(),
+		Identity: "Rest.TelemetryService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/platform/telemetry/common/telemetryService.js"
+		OriginalModule: "vs/platform/telemetry/common/telemetryService.js"
 			.to_string(),
 
-		ProviderModule:"vs/platform/telemetry/common/CELTelemetryService.\
+		ProviderModule: "vs/platform/telemetry/common/CELTelemetryService.\
 		                js"
 		.to_string(),
 
-		Service:"telemetryService",
+		Service: "telemetryService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Export,
+		Surface: Type::Surface::TypeSurfaceEnum::Export,
 	}
 }
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MineCollectorRow`: the full source text, its line index and the motifs collected so
-//!   far.
+//! - `MineCollectorRow`: the full source text, its line index and the motifs
+//!   collected so far.
 //!
 //! ## Limits
 //!
@@ -13,10 +13,10 @@ pub mod ImplVisit;
 
 /// Collects call motifs from one program.
 pub(super) struct MineCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Lines:
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
 
-	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
-
-	pub(super) Out:Vec<super::Hit::MineHitRow>,
+	pub(super) Out: Vec<super::Hit::MineHitRow>,
 }

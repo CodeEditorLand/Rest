@@ -7,9 +7,9 @@
 //!   does not state.
 //! - `MUST` derive `ModuleFormat` from the `Module` spelling, never leave it at
 //!   a default that disagrees with it (mechanism: `ModuleFormat::Parse`).
-//! - Refuses a free-form module format: `ModuleFormat::ConfigurationModuleFormat` is the only
-//!   accepted type, and an unknown string parses to CommonJS (mechanism:
-//!   `match`).
+//! - Refuses a free-form module format:
+//!   `ModuleFormat::ConfigurationModuleFormat` is the only accepted type, and
+//!   an unknown string parses to CommonJS (mechanism: `match`).
 //!
 //! ## Limits
 //!
@@ -17,14 +17,13 @@
 //!   transformer, not here.
 
 impl RequestCompilerRow {
-
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land
 	/// construction has no upstream to inherit from. A construction does, and
 	/// this is how it says so - the value comes from the source, not from this
 	/// module's opinion.
-	pub fn From(Declared:&Declared) -> Self {
+	pub fn From(Declared: &Declared) -> Self {
 		let mut Each = Self::default();
 
 		match &Declared.Target {
@@ -45,7 +44,8 @@ impl RequestCompilerRow {
 
 		// The format is derived from the module spelling, never left at a
 		// default that disagrees with it.
-		Each.ModuleFormat = ModuleFormat::ConfigurationModuleFormat::Parse(&Each.Module);
+		Each.ModuleFormat =
+			ModuleFormat::ConfigurationModuleFormat::Parse(&Each.Module);
 
 		match &Declared.ExperimentalDecorators {
 			Some(Enabled) => {
@@ -90,5 +90,4 @@ use crate::Configuration::{
 	ModuleFormat,
 	Request::Effective::Model::Declared::ModelDeclaredRow as Declared,
 };
-
 use super::RequestCompilerRow;

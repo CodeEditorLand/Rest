@@ -1,8 +1,7 @@
 //! # Realize::Fn: realise one module through every operation that applies to it
 
 /// Realise one module through every operation that applies to it.
-pub fn Fn(Module:&str, Text:&str, Context:&Context) -> Outcome {
-
+pub fn Fn(Module: &str, Text: &str, Context: &Context) -> Outcome {
 	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	match Replacing(&Normalised, Text, Context) {

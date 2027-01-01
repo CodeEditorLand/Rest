@@ -12,11 +12,10 @@
 
 /// The public base URL, defaulting to `/RestBundle/<variant>/`.
 pub(in crate::Bundle::Workbench) fn Fn(
-	Base:&str,
+	Base: &str,
 
-	Variant:&str,
+	Variant: &str,
 ) -> Result<String> {
-
 	let mut Value = match Base.trim() {
 		"" => format!("/RestBundle/{Variant}/"),
 

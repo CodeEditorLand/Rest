@@ -12,6 +12,5 @@ pub mod ImplVisit;
 
 /// Collects `(NAME, value)` pairs from one parsed program.
 pub(super) struct ConstsCollectorRow {
-
-	pub(super) Out:Vec<(String, String)>,
+	pub(super) Out: Vec<(String, String)>,
 }

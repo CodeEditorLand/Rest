@@ -13,10 +13,9 @@
 //!   counted as unresolved.
 
 impl<'a> Visit<'a> for Collector {
-
-	fn visit_function(&mut self, It:&ast::Function<'a>, Flags:ScopeFlags) {
+	fn visit_function(&mut self, It: &ast::Function<'a>, Flags: ScopeFlags) {
 		self.Stack.push((It.id.as_ref().map(|Each| Each.name.to_string()), {
-			let Eliminated:Vec<String> = It
+			let Eliminated: Vec<String> = It
 				.params
 				.items
 				.iter()
@@ -39,12 +38,12 @@ impl<'a> Visit<'a> for Collector {
 		self.Stack.pop();
 	}
 
-	fn visit_call_expression(&mut self, It:&ast::CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &ast::CallExpression<'a>) {
 		// Every call to a named function is recorded, because a registration
 		// may take its name from a parameter supplied here.
 		match &It.callee {
 			ast::Expression::Identifier(Callee) => {
-				let Args:Vec<String> =
+				let Args: Vec<String> =
 					It.arguments.iter().map(Argument::Fn).collect();
 
 				self.Calls

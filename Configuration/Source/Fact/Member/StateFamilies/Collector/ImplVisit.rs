@@ -10,13 +10,12 @@
 //! - Only const enums with a state suffix are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Record a const enum whose name has a state suffix.
-	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
+	fn visit_ts_enum_declaration(&mut self, It: &TSEnumDeclaration<'a>) {
 		let Name = It.id.name.as_str();
 
 		if It.r#const && Wanted::Fn(Name) {
-			let Members:Vec<String> = It
+			let Members: Vec<String> = It
 				.body
 				.members
 				.iter()
@@ -34,13 +33,13 @@ impl<'a> Visit<'a> for Collector<'a> {
 				.collect();
 
 			self.Out.push(Store::Lifecycle::StateFamily::Type {
-				Line:self.Line(It.span.start),
+				Line: self.Line(It.span.start),
 
 				Members,
 
-				Module:String::new(),
+				Module: String::new(),
 
-				Name:Name.to_string(),
+				Name: Name.to_string(),
 			});
 		}
 

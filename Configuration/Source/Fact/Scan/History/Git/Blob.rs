@@ -15,13 +15,12 @@
 
 /// The blob text of `Path` at `Rev` and its SHA-256.
 pub fn Fn(
-	GitRoot:&Path,
+	GitRoot: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Rev:&str,
+	Rev: &str,
 ) -> Result<(String, String), String> {
-
 	let Out = R!((Command::new("git")
 		.args(["show", &format!("{Rev}:{Path}")])
 		.current_dir(GitRoot)
@@ -30,7 +29,6 @@ pub fn Fn(
 	if !Out.status.success() {
 		return Err(format!(
 			"git show {Rev}:{Path} failed: {}",
-
 			String::from_utf8_lossy(&Out.stderr).trim()
 		));
 	}

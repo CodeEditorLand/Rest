@@ -15,21 +15,23 @@
 
 /// Collect the `ipcRenderer` callers from one parsed program.
 pub fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
+	Program: &Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
 
-	Relative:&str,
+	Relative: &str,
 
-	Enums:&bbtree::unsync::BBTreeMap<String, String>,
+	Enums: &bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let mut Collector = Collector {
 		Enums,
 
-		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
+		Lines:
+			crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
+				Text,
+			),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 
 		Relative,
 

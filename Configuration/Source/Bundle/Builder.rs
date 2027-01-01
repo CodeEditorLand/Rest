@@ -5,11 +5,11 @@
 //! - `BundleBuilder`: the bundler state (`Config`, `ModuleGraph`, `Processed`).
 //! - `Struct::Fn(Configuration::Stage::Bundle::Struct) -> Self`: creates a
 //!   builder with the given options.
-//! - `Struct::Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source when it
-//!   is an entry point and not already listed.
-//! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`: creates
-//!   `OutputDir` and dispatches on `Config.Mode` (`SingleFile` -> `Single`,
-//!   `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
+//! - `Struct::Add(&mut self, Entry::BundleEntryRow)`: adds the entry's source
+//!   when it is an entry point and not already listed.
+//! - `Struct::Build(&mut self) -> anyhow::Result<Outcome::BundleOutcomeRow>`:
+//!   creates `OutputDir` and dispatches on `Config.Mode` (`SingleFile` ->
+//!   `Single`, `Bundle`/`Watch` -> `Whole`, `Rolldown` -> `Fallback`).
 //! - `Struct::Graph(&self) -> &BBTreeMap<String, Vec<String>>`: the module
 //!   graph collected so far.
 //! - `Struct::Processed(&self) -> &[String]`: the files the build processed.
@@ -44,7 +44,6 @@ mod Tests;
 
 /// Builds bundles from the configured entries.
 pub struct BundleBuilder {
-
 	/// The bundler options.
 	Config: Configuration::Stage::Bundle::StageBundleRow,
 

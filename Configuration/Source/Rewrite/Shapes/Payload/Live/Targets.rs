@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Payload::Live::Targets
 
 /// Whether one payload entry targets `Module`.
-pub(crate) fn Fn(Entry:&Entry, Module:&str) -> bool {
-
+pub(crate) fn Fn(Entry: &Entry, Module: &str) -> bool {
 	Entry.Modules.iter().any(|Suffix| Module.ends_with(*Suffix))
 }
 

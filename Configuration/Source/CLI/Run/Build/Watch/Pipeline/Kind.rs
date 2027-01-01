@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `PipelineKindEnum`: the owner of a changed path - `VSCode(File)`, `Rewrite(File)`,
-//!   `Rest(File)`, `Package(Name)` or `Rust`.
+//! - `PipelineKindEnum`: the owner of a changed path - `VSCode(File)`,
+//!   `Rewrite(File)`, `Rest(File)`, `Package(Name)` or `Rust`.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,6 @@
 
 /// The owner of one changed path.
 pub enum PipelineKindEnum {
-
 	/// A pinned Editor TypeScript module.
 	VSCode(PathBuf),
 

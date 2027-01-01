@@ -12,8 +12,7 @@
 //! - A malformed or empty-key entry is skipped silently.
 
 /// Turn `KEY=VALUE` define arguments into fold rules.
-pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::DefineRuleRow> {
-
+pub(super) fn Fn(Define: &[String]) -> Vec<crate::Define::Rule::DefineRuleRow> {
 	Define
 		.iter()
 		.filter_map(|Each| {
@@ -30,15 +29,15 @@ pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::DefineRuleRow> {
 			match Key.rsplit_once('.') {
 				Some((Object, Member)) if !Object.is_empty() => {
 					Some(crate::Define::Rule::DefineRuleRow {
-						Source:String::new(),
+						Source: String::new(),
 
-						Export:String::new(),
+						Export: String::new(),
 
-						Member:Member.to_string(),
+						Member: Member.to_string(),
 
-						Object:Object.to_string(),
+						Object: Object.to_string(),
 
-						Global:String::new(),
+						Global: String::new(),
 
 						Literal,
 					})
@@ -46,15 +45,15 @@ pub(super) fn Fn(Define:&[String]) -> Vec<crate::Define::Rule::DefineRuleRow> {
 
 				_ => {
 					Some(crate::Define::Rule::DefineRuleRow {
-						Source:String::new(),
+						Source: String::new(),
 
-						Export:String::new(),
+						Export: String::new(),
 
-						Member:String::new(),
+						Member: String::new(),
 
-						Object:String::new(),
+						Object: String::new(),
 
-						Global:Key.to_string(),
+						Global: Key.to_string(),
 
 						Literal,
 					})

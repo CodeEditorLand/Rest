@@ -14,18 +14,17 @@
 
 /// Serve one HTTP connection: SSE stream, reload trigger, state or a mounted
 /// file.
-pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
-	Stream:&mut S,
+pub(super) async fn Fn<S: AsyncRead + AsyncWrite + Unpin>(
+	Stream: &mut S,
 
-	Port:u16,
+	Port: u16,
 
-	Sender:broadcast::Sender<()>,
+	Sender: broadcast::Sender<()>,
 
-	Mounts:&[Mount_Entry],
+	Mounts: &[Mount_Entry],
 
-	State:&Arc<Mutex<State>>,
+	State: &Arc<Mutex<State>>,
 ) -> std::io::Result<()> {
-
 	let mut Buffer = [0u8; 4096];
 
 	let Read = Stream.read(&mut Buffer).await?;
@@ -88,11 +87,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 		return Respond::Fn(
 			Stream,
-
 			200,
-
 			"application/json; charset=utf-8",
-
 			Body.as_bytes(),
 		)
 		.await;
@@ -101,11 +97,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 	if Method != "GET" && Method != "HEAD" {
 		return Respond::Fn(
 			Stream,
-
 			405,
-
 			"application/json; charset=utf-8",
-
 			b"{\"error\":\"method not allowed\"}",
 		)
 		.await;
@@ -114,11 +107,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 	let Some(File) = Resolve::Fn(Mounts, Path) else {
 		return Respond::Fn(
 			Stream,
-
 			404,
-
 			"application/json; charset=utf-8",
-
 			serde_json::json!({"error":"not found","path":Path})
 				.to_string()
 				.as_bytes(),
@@ -128,16 +118,13 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 
 	let Content_Type = MIME::Fn(&File);
 
-	let Body:Vec<u8> = match Content_Type.starts_with("text/html") {
+	let Body: Vec<u8> = match Content_Type.starts_with("text/html") {
 		true => {
 			let Ok(Text) = Hosted::Scan::File::Text(&File) else {
 				return Respond::Fn(
 					Stream,
-
 					404,
-
 					"application/json",
-
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;
@@ -150,11 +137,8 @@ pub(super) async fn Fn<S:AsyncRead + AsyncWrite + Unpin>(
 			let Ok(Bytes) = std::fs::read(&File) else {
 				return Respond::Fn(
 					Stream,
-
 					404,
-
 					"application/json",
-
 					b"{\"error\":\"unreadable\"}",
 				)
 				.await;
@@ -181,7 +165,6 @@ use tokio::{
 };
 
 use super::{super::Session::State::SessionStateRow as State, MIME, Respond};
-
 use crate::CLI::Run::Build::Watch::{
 	Inject::Patch_Text,
 	Mount::{Resolve, WatchMount as Mount_Entry},

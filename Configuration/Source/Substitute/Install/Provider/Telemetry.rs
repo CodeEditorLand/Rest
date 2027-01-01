@@ -2,8 +2,7 @@
 
 /// Install the telemetry provider, copying the upstream module beside it
 /// first, and re-export the provider from the upstream module.
-pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
-
+pub(crate) fn Fn(Root: &Path, Report: &mut Report) {
 	let TelemetryContract = Contract::Service::TelemetryService::Fn();
 
 	let Original = Root.join(&TelemetryContract.OriginalModule);
@@ -39,7 +38,6 @@ pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
 				"telemetry: {} is already substituted but the native copy {} \
 				 is missing",
 				Original.display(),
-
 				Native.display()
 			));
 

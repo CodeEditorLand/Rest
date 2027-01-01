@@ -11,25 +11,24 @@
 /// the pinned tree. The real browser registration surface is
 /// `vs/workbench/services/update/browser/updateService.js`.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
-
 	Type::Substitution::TypeSubstitution {
-		Exports:Vec::new(),
+		Exports: Vec::new(),
 
-		Identity:"Rest.AbstractUpdateService".to_string(),
+		Identity: "Rest.AbstractUpdateService".to_string(),
 
-		IncludeDefault:false,
+		IncludeDefault: false,
 
-		OriginalModule:"vs/workbench/services/update/browser/\
+		OriginalModule: "vs/workbench/services/update/browser/\
 		                updateService.js"
 			.to_string(),
 
-		ProviderModule:"vs/workbench/services/update/common/\
+		ProviderModule: "vs/workbench/services/update/common/\
 		                CELUpdateService.js"
 			.to_string(),
 
-		Service:"updateService",
+		Service: "updateService",
 
-		Surface:Type::Surface::TypeSurfaceEnum::Registration,
+		Surface: Type::Surface::TypeSurfaceEnum::Registration,
 	}
 }
 

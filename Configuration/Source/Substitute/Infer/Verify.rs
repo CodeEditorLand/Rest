@@ -6,14 +6,13 @@
 /// behave alike. A gap whose resolution is `Unresolved` is a demand for the
 /// re-export graph, not a refusal.
 pub fn Fn(
-	Each:&Type::Substitution::TypeSubstitution,
+	Each: &Type::Substitution::TypeSubstitution,
 
-	Original:&Surface,
+	Original: &Surface,
 
-	Provider:&Surface,
+	Provider: &Surface,
 ) -> Vec<Gap> {
-
-	let mut Gaps:Vec<Gap> = Vec::new();
+	let mut Gaps: Vec<Gap> = Vec::new();
 
 	for Binding in &Each.Exports {
 		Match(Original, "Original", &Binding.Original, &mut Gaps);
@@ -26,11 +25,11 @@ pub fn Fn(
 	match Each.IncludeDefault && !Provider.Default {
 		true => {
 			Gaps.push(Gap {
-				Name:"default".to_string(),
+				Name: "default".to_string(),
 
-				Resolution:Resolution::Absent,
+				Resolution: Resolution::Absent,
 
-				Side:"Provider",
+				Side: "Provider",
 			});
 		},
 
@@ -41,7 +40,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

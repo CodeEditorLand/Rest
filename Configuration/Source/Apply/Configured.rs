@@ -2,7 +2,6 @@
 
 /// Apply every moved family with an explicit representation policy.
 pub fn Fn(Root: &Path, Policy: &Policy) -> Report {
-
 	let Contracts = Policy.Contracts;
 
 	let Bundled = Policy.Bundled;
@@ -105,9 +104,7 @@ pub fn Fn(Root: &Path, Policy: &Policy) -> Report {
 
 			let Realised = crate::Realize::Fn::Fn(
 				&Module,
-
 				&Current,
-
 				&crate::Realize::Context::RealizeContextRow {
 					Bundled,
 
@@ -134,7 +131,6 @@ pub fn Fn(Root: &Path, Policy: &Policy) -> Report {
 			);
 
 			let Matched_Here = match Substitute::Select::Fn(Contracts, &Module)
-
 			{
 				Substitute::Select::Selection::SelectSelectionEnum::One(
 					Each,
@@ -295,5 +291,4 @@ use super::{
 	Report::ApplyReportRow as Report,
 	Source::Fn as Source,
 };
-
 use crate::Substitute;

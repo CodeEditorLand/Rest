@@ -1,7 +1,6 @@
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 pub fn Fn() {
-
 	let Text = match LibraryRest::Rewrite::Shapes::Program::Fn(
 		"class A {\n	store(key, value, scope, target, external = false) {\n		\
 		 return 1;\n	}\n	remove(key, scope, external = false) {\n		return \

@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Subject: &str, Payload: &str, Output: &str) ->
-//!   Option<Receipt::ReceiptReceiptRow>`: builds a receipt with the subject and the
-//!   fingerprints of the payload and output.
-//! - `Satisfied::Fn(Receipt: &Receipt::ReceiptReceiptRow, Text: &str) -> bool`: whether
-//!   `<Text>`'s fingerprint equals the receipt's `Output`.
-//! - `SatisfiedFor::Fn(Receipt: &Receipt::ReceiptReceiptRow, Payload: &str, Text: &str) ->
-//!   bool`: whether `<Text>` matches the receipt's `Output` and `<Payload>`
-//!   matches its `Payload` fingerprint.
+//!   Option<Receipt::ReceiptReceiptRow>`: builds a receipt with the subject and
+//!   the fingerprints of the payload and output.
+//! - `Satisfied::Fn(Receipt: &Receipt::ReceiptReceiptRow, Text: &str) -> bool`:
+//!   whether `<Text>`'s fingerprint equals the receipt's `Output`.
+//! - `SatisfiedFor::Fn(Receipt: &Receipt::ReceiptReceiptRow, Payload: &str,
+//!   Text: &str) -> bool`: whether `<Text>` matches the receipt's `Output` and
+//!   `<Payload>` matches its `Payload` fingerprint.
 //! - `Fingerprint::Fn(Value: &str) -> String`: the stable 64-bit FNV-1a
 //!   fingerprint of `<Value>` as 16 lowercase hex digits.
 //! - Refuses an empty or whitespace-only subject, or an empty payload: `Fn::Fn`

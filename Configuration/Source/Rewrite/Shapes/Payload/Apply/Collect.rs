@@ -1,28 +1,27 @@
 //! # Rewrite::Shapes::Payload::Apply::Collect
 
 /// Walk `Dir` collecting every `.css` and `.html` file.
-pub(crate) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
-
+pub(crate) fn Fn(Dir: &Path, Out: &mut Vec<PathBuf>) {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&[],
+		Extensions: &[],
 
-		Suffixes:&[".css", ".html"],
+		Suffixes: &[".css", ".html"],
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Out.extend(Hosted::Scan::Files::Fn(Dir, &Options));

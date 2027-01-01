@@ -18,17 +18,16 @@
 
 /// The layout Land's own Element TypeScript is compiled with.
 pub fn Fn() -> RestLayoutRow {
-
 	RestLayoutRow {
-		Dependency:"../..",
+		Dependency: "../..",
 
-		Extension:"extensions",
+		Extension: "extensions",
 
-		Out:"out",
+		Out: "out",
 
-		Source:"Element",
+		Source: "Element",
 
-		Target:"../Rest/Target/Land",
+		Target: "../Rest/Target/Land",
 	}
 }
 

@@ -17,9 +17,8 @@
 //! the driver's host choice (workbench iframe versus Node) keys on it.
 
 /// The upstream layer of a test module id.
-pub fn Fn(Module:&str) -> &'static str {
-
-	let Segments:Vec<&str> = Module.split('/').collect();
+pub fn Fn(Module: &str) -> &'static str {
+	let Segments: Vec<&str> = Module.split('/').collect();
 
 	let Some(Index) = Segments.iter().position(|Each| *Each == "test") else {
 		return "unknown";

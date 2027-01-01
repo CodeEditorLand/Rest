@@ -15,39 +15,36 @@
 //! ## Limits
 //!
 //! - Literal, same-file and imported `const`/`enum`/`namespace`/`object`
-//!   identifiers (including relative re-exports, `export *` and spread
-//!   property maps) resolve through `Symbols`; unresolved computed keys are
-//!   omitted rather than guessed.
+//!   identifiers (including relative re-exports, `export *` and spread property
+//!   maps) resolve through `Symbols`; unresolved computed keys are omitted
+//!   rather than guessed.
 
 use std::{collections::VecDeque, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};
 
 use super::Text as TextScan;
 
-fn Re(Pattern:&str) -> Result<std::sync::Arc<regex::Regex>, String> {
-
+fn Re(Pattern: &str) -> Result<std::sync::Arc<regex::Regex>, String> {
 	Hosted::Regex::Cache::Fn(Pattern)
 		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
 }
 
 pub(super) fn Resolve(
-	From:&str,
+	From: &str,
 
-	Spec:&str,
+	Spec: &str,
 
-	Known:&BBTreeMap<String, usize>,
+	Known: &BBTreeMap<String, usize>,
 ) -> Option<String> {
-
 	if !Spec.starts_with('.') {
 		return None;
 	}
 
 	let Parent = From.rsplit_once('/').map(|(Dir, _)| Dir).unwrap_or("");
 
-	let mut Segments:Vec<&str> =
+	let mut Segments: Vec<&str> =
 		Parent.split('/').filter(|Each| !Each.is_empty()).collect();
 
 	for Part in Spec.split('/') {
@@ -74,13 +71,9 @@ pub(super) fn Resolve(
 
 	for Candidate in [
 		format!("{Base}.ts"),
-
 		format!("{Base}.tsx"),
-
 		format!("{Base}/index.ts"),
-
 		format!("{Base}/index.tsx"),
-
 		Base,
 	] {
 		if Known.contains_key(&Candidate) {
@@ -92,11 +85,10 @@ pub(super) fn Resolve(
 }
 
 /// Extract the source-declared contribution rows.
-pub fn Fn(Editor:&Path) -> Result<Value, String> {
-
+pub fn Fn(Editor: &Path) -> Result<Value, String> {
 	let Source = Editor.join("src");
 
-	let Candidates:Vec<(std::path::PathBuf, String)> =
+	let Candidates: Vec<(std::path::PathBuf, String)> =
 		crate::Fact::Scan::File::Fn::Fn(&Source)
 			.into_iter()
 			.filter(|(_, Relative)| !Relative.ends_with(".d.ts"))
@@ -105,7 +97,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	// Candidate files are independent reads; read them concurrently on the
 	// shared Hosted Rayon pool and fold in candidate order so the first read
 	// failure and the file order match a sequential pass.
-	let Read_Results:Vec<Result<(String, String), String>> =
+	let Read_Results: Vec<Result<(String, String), String>> =
 		super::Parallel_Map(&Candidates, |(Path, Relative)| {
 			Hosted::Scan::File::Text(Path)
 				.map(|Text| (Relative.clone(), Text.to_string()))
@@ -114,13 +106,14 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				})
 		});
 
-	let mut Files:Vec<(String, String)> = Vec::with_capacity(Read_Results.len());
+	let mut Files: Vec<(String, String)> =
+		Vec::with_capacity(Read_Results.len());
 
 	for Each in Read_Results {
 		Files.push(Each?);
 	}
 
-	let Known:BBTreeMap<String, usize> = Files
+	let Known: BBTreeMap<String, usize> = Files
 		.iter()
 		.enumerate()
 		.map(|(Index, (Relative, _))| (Relative.clone(), Index))
@@ -135,15 +128,14 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	// Each module's resolved static and dynamic relative imports are
 	// independent; precompute the sorted target sets concurrently so the
 	// breadth-first reachability walk below only traverses them.
-	let Adjacency:Vec<Vec<String>> =
+	let Adjacency: Vec<Vec<String>> =
 		super::Parallel_Map(&Files, |(Relative, Text)| {
-			let mut Targets:BBTreeSet<String> = BBTreeSet::new();
+			let mut Targets: BBTreeSet<String> = BBTreeSet::new();
 
 			for Captures in Import.captures_iter(Text) {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(Relative, Spec.as_str(), &Known)
-
 					{
 						Targets.insert(Target);
 					}
@@ -154,7 +146,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(Relative, Spec.as_str(), &Known)
-
 					{
 						Targets.insert(Target);
 					}
@@ -164,21 +155,18 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			Targets.into_iter().collect()
 		});
 
-	let mut Reach:BBTreeMap<String, u8> = BBTreeMap::new();
+	let mut Reach: BBTreeMap<String, u8> = BBTreeMap::new();
 
-	let mut Importers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Importers: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Side, Entry) in [
 		("common", "vs/workbench/workbench.common.main.ts"),
-
 		("desktop", "vs/workbench/workbench.desktop.main.ts"),
-
 		("web", "vs/workbench/workbench.web.main.ts"),
 	] {
 		if !Known.contains_key(Entry) {
 			return Err(format!(
 				"contribution workbench entry {} is missing",
-
 				Source.join(Entry).display()
 			));
 		}
@@ -191,9 +179,9 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			_ => 4u8,
 		};
 
-		let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+		let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Queue:VecDeque<String> = VecDeque::new();
+		let mut Queue: VecDeque<String> = VecDeque::new();
 
 		Queue.push_back(Entry.to_string());
 
@@ -221,10 +209,10 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		}
 	}
 
-	let mut Modules:Vec<Value> = Vec::new();
+	let mut Modules: Vec<Value> = Vec::new();
 
 	for (Module, Bits) in &Reach {
-		let mut Sides:Vec<&str> = Vec::new();
+		let mut Sides: Vec<&str> = Vec::new();
 
 		if Bits & 1 != 0 {
 			Sides.push("common");
@@ -238,7 +226,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			Sides.push("web");
 		}
 
-		let Imported:Vec<String> = Importers
+		let Imported: Vec<String> = Importers
 			.get(Module)
 			.map(|Set| Set.iter().cloned().collect())
 			.unwrap_or_default();
@@ -271,37 +259,29 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 	// Each file's declared configuration keys, context keys, containers and
 	// views are independent; extract the files concurrently on the shared
 	// Hosted Rayon pool and fold in file order with first-wins inserts below.
-	let Extracted_Files:Vec<Extracted> =
+	let Extracted_Files: Vec<Extracted> =
 		super::Parallel_Map(&Files, |(Relative, Text)| {
 			Extract(
 				Relative,
-
 				Text,
-
 				&Properties,
-
 				&Properties_Ref,
-
 				&Context,
-
 				&View_Call,
-
 				&Container_Call,
-
 				&ID,
-
 				&Symbols,
 			)
 		});
 
-	let mut Configurations:BBTreeMap<(String, String), (String, u64, String)> =
+	let mut Configurations: BBTreeMap<(String, String), (String, u64, String)> =
 		BBTreeMap::new();
 
-	let mut Contexts:BBTreeMap<String, (String, u64)> = BBTreeMap::new();
+	let mut Contexts: BBTreeMap<String, (String, u64)> = BBTreeMap::new();
 
-	let mut Views:BBTreeMap<String, (String, u64)> = BBTreeMap::new();
+	let mut Views: BBTreeMap<String, (String, u64)> = BBTreeMap::new();
 
-	let mut Containers:BBTreeMap<String, (String, u64)> = BBTreeMap::new();
+	let mut Containers: BBTreeMap<String, (String, u64)> = BBTreeMap::new();
 
 	for Local in Extracted_Files {
 		for (Key, Value) in Local.Configurations {
@@ -321,28 +301,25 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		}
 	}
 
-	let mut Configuration_Rows:Vec<Value> = Configurations
+	let mut Configuration_Rows: Vec<Value> = Configurations
 		.into_iter()
-			.map(|((Module, Key), (Kind, Line, Symbol))| {
-				json!({
-					"Key": Key,
-					"Line": Line,
-					"Module": Module,
-					"Symbol": Symbol,
-					"Type": Kind
-				})
+		.map(|((Module, Key), (Kind, Line, Symbol))| {
+			json!({
+				"Key": Key,
+				"Line": Line,
+				"Module": Module,
+				"Symbol": Symbol,
+				"Type": Kind
 			})
+		})
 		.collect();
 
 	Configuration_Rows.sort_by(|A, B| {
-		let Key = |Each:&Value| {
+		let Key = |Each: &Value| {
 			format!(
 				"{}:{}:{}",
-
 				Each["Module"].as_str().unwrap_or(""),
-
 				Each["Line"].as_u64().unwrap_or(0),
-
 				Each["Key"].as_str().unwrap_or("")
 			)
 		};
@@ -357,7 +334,6 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		Hosted::Scan::File::Text(&Proposal_Path).map_err(|Why| {
 			format!(
 				"contribution api proposals {}: {Why}",
-
 				Proposal_Path.display()
 			)
 		})?;
@@ -366,7 +342,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		r#"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*\{\s*\n?\s*proposal\s*:\s*['"]([^'"]+)['"]"#,
 	)?;
 
-	let mut Proposals:Vec<Value> = Proposal
+	let mut Proposals: Vec<Value> = Proposal
 		.captures_iter(&Proposal_Text)
 		.filter_map(|Captures| {
 			Some(json!({
@@ -384,9 +360,9 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	// Context-key reference counts are additive across files; count each file
 	// concurrently on the shared Hosted Rayon pool and sum in file order.
-	let Uses_By_File:Vec<BBTreeMap<String, usize>> =
+	let Uses_By_File: Vec<BBTreeMap<String, usize>> =
 		super::Parallel_Map(&Files, |(_, Text)| {
-			let mut Local:BBTreeMap<String, usize> = BBTreeMap::new();
+			let mut Local: BBTreeMap<String, usize> = BBTreeMap::new();
 
 			for Matched in Token.find_iter(Text) {
 				let Word = Matched.as_str();
@@ -403,7 +379,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 			Local
 		});
 
-	let mut Uses:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Uses: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Local in Uses_By_File {
 		for (Word, Count) in Local {
@@ -411,7 +387,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		}
 	}
 
-	let Context_Rows:Vec<Value> = Contexts
+	let Context_Rows: Vec<Value> = Contexts
 		.into_iter()
 		.map(|(ID, (Module, Line))| {
 			let References = *Uses.get(&ID).unwrap_or(&0);
@@ -420,14 +396,14 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		})
 		.collect();
 
-	let View_Rows:Vec<Value> = Views
+	let View_Rows: Vec<Value> = Views
 		.into_iter()
 		.map(
 			|(ID, (Module, Line))| json!({"ID": ID, "Line": Line, "Module": Module}),
 		)
 		.collect();
 
-	let Container_Rows:Vec<Value> = Containers
+	let Container_Rows: Vec<Value> = Containers
 		.into_iter()
 		.map(
 			|(ID, (Module, Line))| json!({"ID": ID, "Line": Line, "Module": Module}),
@@ -447,46 +423,42 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 /// Per-file source-declared contribution extraction.
 #[derive(Default)]
 struct Extracted {
+	Configurations: BBTreeMap<(String, String), (String, u64, String)>,
 
-	Configurations:BBTreeMap<(String, String), (String, u64, String)>,
+	Contexts: BBTreeMap<String, (String, u64)>,
 
-	Contexts:BBTreeMap<String, (String, u64)>,
+	Containers: BBTreeMap<String, (String, u64)>,
 
-	Containers:BBTreeMap<String, (String, u64)>,
-
-	Views:BBTreeMap<String, (String, u64)>,
+	Views: BBTreeMap<String, (String, u64)>,
 }
 
 /// Extract one source file's configuration keys, context keys, containers and
 /// views from its text.
 fn Extract(
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Properties:&regex::Regex,
+	Properties: &regex::Regex,
 
-	Properties_Ref:&regex::Regex,
+	Properties_Ref: &regex::Regex,
 
-	Context:&regex::Regex,
+	Context: &regex::Regex,
 
-	View_Call:&regex::Regex,
+	View_Call: &regex::Regex,
 
-	Container_Call:&regex::Regex,
+	Container_Call: &regex::Regex,
 
-	ID:&regex::Regex,
+	ID: &regex::Regex,
 
-	Symbols:&super::Symbols::Index,
+	Symbols: &super::Symbols::Index,
 ) -> Extracted {
-
 	let mut Local = Extracted::default();
 
 	let Mutated = Text;
 
 	let Qualified = Mutated.contains("registerConfiguration(")
-
 		|| Relative.ends_with("ConfigurationSchema.ts")
-
 		|| Mutated.contains("IConfigurationNode");
 
 	if Qualified && Mutated.contains("properties") {
@@ -500,13 +472,12 @@ fn Extract(
 					continue;
 				}
 
-				Local.Configurations
+				Local
+					.Configurations
 					.entry((Relative.to_string(), Entry.Key.clone()))
 					.or_insert((
 						Entry.Type,
-
 						TextScan::Line(Mutated, Entry.Index),
-
 						Entry.Symbol,
 					));
 			}
@@ -521,24 +492,20 @@ fn Extract(
 
 			for Entry in super::Symbols::Extract_Properties_Reference(
 				Symbols,
-
 				Relative,
-
 				Expr.as_str(),
-
 				Start,
 			) {
 				if !Entry.Key.contains('.') {
 					continue;
 				}
 
-				Local.Configurations
+				Local
+					.Configurations
 					.entry((Relative.to_string(), Entry.Key.clone()))
 					.or_insert((
 						Entry.Type,
-
 						TextScan::Line(Mutated, Entry.Index),
-
 						Entry.Symbol,
 					));
 			}
@@ -553,7 +520,6 @@ fn Extract(
 
 				Local.Contexts.entry(Key.as_str().to_string()).or_insert((
 					Relative.to_string(),
-
 					TextScan::Line(Mutated, Start),
 				));
 			}
@@ -573,13 +539,12 @@ fn Extract(
 					.get(1)
 					.map(|Each| Each.as_str().to_string())
 					.or_else(|| {
-						Captures.get(2).and_then(|Each| {
-							Consts.get(Each.as_str()).cloned()
-						})
+						Captures
+							.get(2)
+							.and_then(|Each| Consts.get(Each.as_str()).cloned())
 					}) {
 					Local.Containers.entry(ID).or_insert((
 						Relative.to_string(),
-
 						TextScan::Line(Mutated, Matched.start()),
 					));
 				}
@@ -600,20 +565,18 @@ fn Extract(
 					.get(1)
 					.map(|Each| Each.as_str().to_string())
 					.or_else(|| {
-						Captures.get(2).and_then(|Each| {
-							Consts.get(Each.as_str()).cloned()
-						})
+						Captures
+							.get(2)
+							.and_then(|Each| Consts.get(Each.as_str()).cloned())
 					}) {
 					Local.Views.entry(ID).or_insert((
 						Relative.to_string(),
-
 						TextScan::Line(Mutated, Matched.start()),
 					));
 				}
 			}
 		}
 	}
-
 
 	Local
 }
@@ -622,9 +585,11 @@ fn Extract(
 mod Test {
 	use super::Fn;
 
-	fn Scratch(Name:&str) -> std::path::PathBuf {
-		let Editor = std::env::temp_dir()
-			.join(format!("land-contribution-source-{Name}-{}", std::process::id()));
+	fn Scratch(Name: &str) -> std::path::PathBuf {
+		let Editor = std::env::temp_dir().join(format!(
+			"land-contribution-source-{Name}-{}",
+			std::process::id()
+		));
 
 		let _ = std::fs::remove_dir_all(&Editor);
 
@@ -641,21 +606,19 @@ mod Test {
 		let Chat_Workbench_Common =
 			Editor.join("src/vs/workbench/contrib/chat/common");
 
-		let Chat_Browser =
-			Editor.join("src/vs/workbench/contrib/chat/browser");
+		let Chat_Browser = Editor.join("src/vs/workbench/contrib/chat/browser");
 
 		std::fs::create_dir_all(&Chat_Common).expect("create chat common dir");
 
 		std::fs::create_dir_all(&Chat_Workbench_Common)
 			.expect("create chat workbench common dir");
 
-		std::fs::create_dir_all(&Chat_Browser).expect("create chat browser dir");
+		std::fs::create_dir_all(&Chat_Browser)
+			.expect("create chat browser dir");
 
 		for Entry in [
 			"workbench.common.main.ts",
-
 			"workbench.desktop.main.ts",
-
 			"workbench.web.main.ts",
 		] {
 			std::fs::write(Workbench.join(Entry), "export {};\n")
@@ -664,7 +627,6 @@ mod Test {
 
 		std::fs::write(
 			Workbench.join("alpha.ts"),
-
 			"const K = new RawContextKey('alpha.key', true);\n",
 		)
 		.expect("write alpha");
@@ -678,21 +640,18 @@ mod Test {
 
 		std::fs::write(
 			Workbench.join("types.d.ts"),
-
 			"declare const K = new RawContextKey('ignored.key', true);\n",
 		)
 		.expect("write declarations");
 
 		std::fs::write(
 			Platform.join("extensionsApiProposals.ts"),
-
 			"export const proposals = {};\n",
 		)
 		.expect("write proposals");
 
 		std::fs::write(
 			Chat_Common.join("chatSettings.ts"),
-
 			"export const ChatAIDisabledSettingId = 'chat.disableAIFeatures';\n",
 		)
 		.expect("write chat settings");
@@ -724,11 +683,14 @@ mod Test {
 
 		assert_eq!(Sequential, Again, "repeated scans produce the same fact");
 
-		let Contexts = Sequential["ContextKeys"]
-			.as_array()
-			.expect("context key rows");
+		let Contexts =
+			Sequential["ContextKeys"].as_array().expect("context key rows");
 
-		assert_eq!(Contexts.len(), 2, "declarations file is skipped: {Contexts:?}");
+		assert_eq!(
+			Contexts.len(),
+			2,
+			"declarations file is skipped: {Contexts:?}"
+		);
 
 		let Alpha = Contexts
 			.iter()
@@ -737,15 +699,12 @@ mod Test {
 
 		assert_eq!(
 			Alpha["Module"], "vs/workbench/alpha.ts",
-
 			"first file in walk order wins a duplicate key"
 		);
 
 		assert_eq!(
 			Alpha["References"].as_u64(),
-
 			Some(2),
-
 			"both declaration tokens count as references"
 		);
 
@@ -758,7 +717,6 @@ mod Test {
 
 		assert!(
 			!Contexts.iter().any(|Each| Each["ID"] == "ignored.key"),
-
 			"declaration files are excluded"
 		);
 
@@ -773,10 +731,9 @@ mod Test {
 
 		assert_eq!(Chat["Symbol"], "ChatAIDisabledSettingId");
 
-		let Concurrent:Vec<_> = std::thread::scope(|Scope| {
-			let Handles:Vec<_> = (0..4)
-				.map(|_| Scope.spawn(|| Fn(&Editor)))
-				.collect();
+		let Concurrent: Vec<_> = std::thread::scope(|Scope| {
+			let Handles: Vec<_> =
+				(0..4).map(|_| Scope.spawn(|| Fn(&Editor))).collect();
 
 			Handles
 				.into_iter()
@@ -787,9 +744,7 @@ mod Test {
 		for Each in Concurrent {
 			assert_eq!(
 				Each.expect("concurrent source scan"),
-
 				Sequential,
-
 				"concurrent source scan equals the sequential pass"
 			);
 		}

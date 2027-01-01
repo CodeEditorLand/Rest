@@ -79,53 +79,50 @@
 /// One top-level runtime package requirement.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Requirement {
-
 	/// The package name as the requiring extension or caller spells it.
-	pub Name:String,
+	pub Name: String,
 
 	/// The declared npm-style version range (`*` when unconstrained).
-	pub Range:String,
+	pub Range: String,
 
 	/// The extension directory under the extensions root the requirement
 	/// belongs to when a conflicting version must be nested in that
 	/// extension's own `node_modules`. `None` for shared requirements every
 	/// extension resolves from the hoisted tree.
-	pub Scope:Option<String>,
+	pub Scope: Option<String>,
 }
 
 /// One resolved package copy to publish.
 #[derive(Clone, Debug)]
 pub(crate) struct Placement {
-
 	/// Absolute directory the package is copied to.
-	pub(crate) Target:PathBuf,
+	pub(crate) Target: PathBuf,
 
 	/// The installed package directory the files are copied from.
-	pub(crate) Directory:PathBuf,
+	pub(crate) Directory: PathBuf,
 
 	/// The package name the placement was resolved under.
-	pub(crate) Name:String,
+	pub(crate) Name: String,
 
 	/// The installed package's own manifest `name` (the real distribution,
 	/// even when placed under an alias or unwrapped from a re-export facade).
-	pub(crate) Package:String,
+	pub(crate) Package: String,
 
 	/// The installed version declared by the package manifest, when any.
-	pub(crate) Version:Option<String>,
+	pub(crate) Version: Option<String>,
 }
 
 /// The resolved closure: every copy to publish, the required packages that
 /// could not be resolved and the warnings to report.
 pub(crate) struct Resolved {
+	pub(crate) Packages: Vec<Placement>,
 
-	pub(crate) Packages:Vec<Placement>,
+	pub(crate) Missing: Vec<String>,
 
-	pub(crate) Missing:Vec<String>,
-
-	pub(crate) Warnings:Vec<String>,
+	pub(crate) Warnings: Vec<String>,
 
 	/// Whether two packages claimed the same destination path.
-	pub(crate) Ambiguous:bool,
+	pub(crate) Ambiguous: bool,
 }
 
 /// Place every package in the closure of range-bearing `Requirements` into
@@ -133,13 +130,12 @@ pub(crate) struct Resolved {
 /// range of each top-level requirement. `Destination` is the `node_modules`
 /// directory itself.
 pub fn Fn(
-	Requirements:&[Requirement],
+	Requirements: &[Requirement],
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 ) -> anyhow::Result<()> {
-
 	let Resolved = Plan(Requirements, Destination, None, Aliases);
 
 	Publish(Resolved, Destination)
@@ -151,13 +147,12 @@ pub fn Fn(
 /// may get its own compatible copy under `<Root>/<scope>/node_modules` when
 /// the hoisted version does not satisfy the extension's declared range.
 pub fn Scoped(
-	Requirements:&[Requirement],
+	Requirements: &[Requirement],
 
-	Root:&Path,
+	Root: &Path,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 ) -> anyhow::Result<()> {
-
 	let Destination = Root.join("node_modules");
 
 	Publish(Plan(Requirements, &Destination, Some(Root), Aliases), &Destination)
@@ -167,11 +162,10 @@ pub fn Scoped(
 /// the summary are printed here; `Destination` is the `node_modules`
 /// directory shown in the summary.
 pub(crate) fn Publish(
-	Resolved:Resolved,
+	Resolved: Resolved,
 
-	Destination:&Path,
+	Destination: &Path,
 ) -> anyhow::Result<()> {
-
 	for Warning in &Resolved.Warnings {
 		println!("modules\twarn: {Warning}");
 	}
@@ -183,34 +177,30 @@ pub(crate) fn Publish(
 	for Each in &Resolved.Packages {
 		match crate::Artifact::Operation::Fn::Fn(std::slice::from_ref(
 			&crate::Artifact::Model::Candidate::ModelCandidateRow {
-				Exclude:Exclusions(&Each.Package),
+				Exclude: Exclusions(&Each.Package),
 
-				Force:true,
+				Force: true,
 
-				From:R!(Each.Directory |> Lossy),
+				From: R!(Each.Directory |> Lossy),
 
-				Recursive:true,
+				Recursive: true,
 
-				To:R!(Each.Target |> Lossy),
+				To: R!(Each.Target |> Lossy),
 			},
 		)) {
 			crate::Artifact::Model::Outcome::ModelOutcomeEnum::Published(_)
-
 			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Unchanged(_) => {
 				Placed += 1;
 			},
 
 			crate::Artifact::Model::Outcome::ModelOutcomeEnum::Missing
 			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Conflict(_)
-
 			| crate::Artifact::Model::Outcome::ModelOutcomeEnum::Refused(_) => {
 				Failed += 1;
 
 				println!(
 					"modules\twarn: package {} did not place at {}",
-
 					Each.Name,
-
 					Each.Target.display()
 				);
 			},
@@ -226,13 +216,9 @@ pub(crate) fn Publish(
 
 	println!(
 		"modules\t{} package(s) placed at {}, {} missing, {} failed",
-
 		Placed,
-
 		Destination.display(),
-
 		Resolved.Missing.len(),
-
 		Failed
 	);
 
@@ -241,23 +227,22 @@ pub(crate) fn Publish(
 
 /// One package instance in the dependency graph.
 struct Node {
-
 	/// The name the instance was first requested under.
-	Name:String,
+	Name: String,
 
 	/// The installed package's own manifest `name`.
-	Package:String,
+	Package: String,
 
-	Directory:PathBuf,
+	Directory: PathBuf,
 
-	RealDirectory:PathBuf,
+	RealDirectory: PathBuf,
 
-	Version:Option<String>,
+	Version: Option<String>,
 
-	Root:bool,
+	Root: bool,
 
 	/// The manifest's declared runtime dependencies, deduplicated by name.
-	Dependencies:Vec<Edge>,
+	Dependencies: Vec<Edge>,
 }
 
 /// One dependency declaration of a package manifest (shared manifest reader).
@@ -266,50 +251,48 @@ type Edge = crate::Modules::Manifest::Declared;
 /// One resolved requirement edge: a top-level requirement (`Parent` is
 /// `None`, possibly scoped) or a dependency of a package instance.
 struct Demand {
+	Parent: Option<usize>,
 
-	Parent:Option<usize>,
+	Scope: Option<String>,
 
-	Scope:Option<String>,
+	Child: usize,
 
-	Child:usize,
+	Name: String,
 
-	Name:String,
-
-	Range:String,
+	Range: String,
 }
 
 /// Resolve the dependency closure of `Requirements` for the destination
 /// `NodeModules` and, when `Scope_Root` is present, its scoped extension
 /// copies. Pure resolution: prints nothing and writes nothing.
 pub(crate) fn Plan(
-	Requirements:&[Requirement],
+	Requirements: &[Requirement],
 
-	NodeModules:&Path,
+	NodeModules: &Path,
 
-	Scope_Root:Option<&Path>,
+	Scope_Root: Option<&Path>,
 
-	Aliases:&[(String, String)],
+	Aliases: &[(String, String)],
 ) -> Resolved {
-
 	let Roots = Roots();
 
 	let mut Catalog = Catalog::New(Roots.clone());
 
-	let mut Nodes:Vec<Node> = Vec::new();
+	let mut Nodes: Vec<Node> = Vec::new();
 
-	let mut Demands:Vec<Demand> = Vec::new();
+	let mut Demands: Vec<Demand> = Vec::new();
 
-	let mut Missing:Vec<String> = Vec::new();
+	let mut Missing: Vec<String> = Vec::new();
 
-	let mut Warnings:Vec<String> = Vec::new();
+	let mut Warnings: Vec<String> = Vec::new();
 
-	let mut Pending:Vec<usize> = Vec::new();
+	let mut Pending: Vec<usize> = Vec::new();
 
 	// Host tool versions are looked up at most once per placement, and only
 	// when a resolved package actually declares an engine constraint.
-	let mut Node_Version:Option<Option<String>> = None;
+	let mut Node_Version: Option<Option<String>> = None;
 
-	let mut Npm_Version:Option<Option<String>> = None;
+	let mut Npm_Version: Option<Option<String>> = None;
 
 	for Requirement in Requirements {
 		let Range = Semver::Normalize_Range(&Requirement.Range);
@@ -322,7 +305,6 @@ pub(crate) fn Plan(
 
 		if Demands.iter().any(|Each| {
 			Each.Parent.is_none()
-
 				&& Each.Name == Requirement.Name
 				&& Each.Range == Range
 				&& Each.Scope == Scope
@@ -341,7 +323,6 @@ pub(crate) fn Plan(
 				let Candidate = match Aliases
 					.iter()
 					.any(|(Package, _)| Package == &Requirement.Name)
-
 				{
 					true => {
 						super::Alias::Unwrap(&Candidate).unwrap_or(Candidate)
@@ -351,29 +332,22 @@ pub(crate) fn Plan(
 				};
 
 				Demands.push(Demand {
-					Parent:None,
+					Parent: None,
 
 					Scope,
 
-					Child:Intern(
+					Child: Intern(
 						Candidate,
-
 						&Requirement.Name,
-
 						&Roots,
-
 						&mut Nodes,
-
 						&mut Warnings,
-
 						&mut Pending,
-
 						&mut Node_Version,
-
 						&mut Npm_Version,
 					),
 
-					Name:Requirement.Name.clone(),
+					Name: Requirement.Name.clone(),
 
 					Range,
 				});
@@ -405,26 +379,18 @@ pub(crate) fn Plan(
 							.Manifest
 							.as_ref()
 							.is_some_and(|Parsed| !HostCompatible(Parsed))
-
 					{
 						continue;
 					}
 
 					let Child = Intern(
 						Candidate,
-
 						&Edge.Name,
-
 						&Roots,
-
 						&mut Nodes,
-
 						&mut Warnings,
-
 						&mut Pending,
-
 						&mut Node_Version,
-
 						&mut Npm_Version,
 					);
 
@@ -435,13 +401,13 @@ pub(crate) fn Plan(
 					}
 
 					Demands.push(Demand {
-						Parent:Some(Parent),
+						Parent: Some(Parent),
 
-						Scope:None,
+						Scope: None,
 
 						Child,
 
-						Name:Edge.Name.clone(),
+						Name: Edge.Name.clone(),
 
 						Range,
 					});
@@ -463,9 +429,9 @@ pub(crate) fn Plan(
 	// `nullExtensionDescription` (every notification then shows "Null
 	// Extension Description"). Mark packages that load `vscode` directly or
 	// through a dependency so placement can scope them per extension.
-	let mut Direct_VSCode:Vec<Option<bool>> = vec![None; Nodes.len()];
+	let mut Direct_VSCode: Vec<Option<bool>> = vec![None; Nodes.len()];
 
-	let mut Loads_VSCode:Vec<bool> = vec![false; Nodes.len()];
+	let mut Loads_VSCode: Vec<bool> = vec![false; Nodes.len()];
 
 	loop {
 		let mut Changed = false;
@@ -510,9 +476,9 @@ pub(crate) fn Plan(
 
 	// One hoisted version per package name: the one satisfying the most
 	// top-level requirements, then the most transitive demands.
-	let mut Hoisted:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Hoisted: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Names:Vec<String> =
+	let mut Names: Vec<String> =
 		Demands.iter().map(|Each| Each.Name.clone()).collect();
 
 	Names.sort();
@@ -520,7 +486,7 @@ pub(crate) fn Plan(
 	Names.dedup();
 
 	for Name in &Names {
-		let mut Children:Vec<usize> = Demands
+		let mut Children: Vec<usize> = Demands
 			.iter()
 			.filter(|Each| &Each.Name == Name)
 			.map(|Each| Each.Child)
@@ -530,7 +496,7 @@ pub(crate) fn Plan(
 
 		Children.dedup();
 
-		let mut Best:Option<usize> = None;
+		let mut Best: Option<usize> = None;
 
 		for Child in Children {
 			Best = match Best {
@@ -551,7 +517,7 @@ pub(crate) fn Plan(
 		}
 	}
 
-	let mut Placements:BBTreeMap<PathBuf, usize> = BBTreeMap::new();
+	let mut Placements: BBTreeMap<PathBuf, usize> = BBTreeMap::new();
 
 	let mut Ambiguous = false;
 
@@ -580,9 +546,9 @@ pub(crate) fn Plan(
 	// The extension directories that can own a scoped placement. Used both to
 	// place packages that load `vscode` and to check that a nested dependency
 	// of such a package stays inside the same extension.
-	let Scope_Roots:Vec<PathBuf> = match Scope_Root {
+	let Scope_Roots: Vec<PathBuf> = match Scope_Root {
 		Some(Root) => {
-			let mut Scopes:Vec<String> = Demands
+			let mut Scopes: Vec<String> = Demands
 				.iter()
 				.filter(|Each| Each.Parent.is_none())
 				.filter_map(|Each| Each.Scope.clone())
@@ -605,7 +571,7 @@ pub(crate) fn Plan(
 	// host can only attribute its API calls when it resolves from inside the
 	// extension directory.
 	if let Some(Root) = Scope_Root {
-		let mut Pairs:Vec<(String, String)> = Demands
+		let mut Pairs: Vec<(String, String)> = Demands
 			.iter()
 			.filter(|Each| Each.Parent.is_none())
 			.filter_map(|Each| {
@@ -622,27 +588,23 @@ pub(crate) fn Plan(
 		for (Scope, Name) in Pairs {
 			let HoistedChild = Hoisted.get(&Name).copied();
 
-			let Relevant:Vec<usize> = Demands
+			let Relevant: Vec<usize> = Demands
 				.iter()
 				.filter(|Each| {
 					Each.Parent.is_none()
-
 						&& Each.Scope.as_deref() == Some(Scope.as_str())
-
 						&& Each.Name == Name
 				})
 				.map(|Each| Each.Child)
 				.collect();
 
 			if !Relevant.iter().any(|Child| Loads_VSCode[*Child])
-
 				&& Relevant.iter().all(|Child| Some(*Child) == HoistedChild)
-
 			{
 				continue;
 			}
 
-			let mut Best:Option<usize> = None;
+			let mut Best: Option<usize> = None;
 
 			for Child in &Relevant {
 				let Count = R!(Counted(Relevant, |Each| *Each == Child));
@@ -663,7 +625,6 @@ pub(crate) fn Plan(
 										.Version
 										.as_deref()
 										.unwrap_or(""),
-
 									Nodes[Current]
 										.Version
 										.as_deref()
@@ -710,7 +671,7 @@ pub(crate) fn Plan(
 	// nested copies can shadow a hoisted copy for packages already placed
 	// beneath them, so iterate until nothing new is added.
 	loop {
-		let Snapshot:Vec<(PathBuf, usize)> = Placements
+		let Snapshot: Vec<(PathBuf, usize)> = Placements
 			.iter()
 			.map(|(Path, Child)| (Path.clone(), *Child))
 			.collect();
@@ -746,7 +707,6 @@ pub(crate) fn Plan(
 
 				if Same
 					&& (Owner.is_none() || !Loads_VSCode[Child] || Attributed)
-
 				{
 					continue;
 				}
@@ -774,7 +734,7 @@ pub(crate) fn Plan(
 
 	// Report every requirement whose declared range no chosen installed
 	// version satisfies; placement still uses the best available candidate.
-	let mut Reported:Vec<(usize, String)> = Vec::new();
+	let mut Reported: Vec<(usize, String)> = Vec::new();
 
 	for Demand in &Demands {
 		match Demand.Parent {
@@ -796,16 +756,12 @@ pub(crate) fn Plan(
 				} {
 					if !Semver::Accepts(
 						&Demand.Range,
-
 						Nodes[Child].Version.as_deref(),
 					) {
 						Warnings.push(Range_Warning(
 							&Demand.Name,
-
 							&Demand.Range,
-
 							&Nodes[Child].Version,
-
 							"a built-in extension",
 						));
 					}
@@ -816,7 +772,6 @@ pub(crate) fn Plan(
 				if Reported
 					.iter()
 					.any(|(Each, Name)| *Each == Parent && Name == &Demand.Name)
-
 				{
 					continue;
 				}
@@ -825,24 +780,18 @@ pub(crate) fn Plan(
 
 				if !Semver::Accepts(
 					&Demand.Range,
-
 					Nodes[Demand.Child].Version.as_deref(),
 				) {
 					let By = format!(
 						"{}@{}",
-
 						Nodes[Parent].Name,
-
 						Nodes[Parent].Version.as_deref().unwrap_or("?")
 					);
 
 					Warnings.push(Range_Warning(
 						&Demand.Name,
-
 						&Demand.Range,
-
 						&Nodes[Demand.Child].Version,
-
 						&By,
 					));
 				}
@@ -850,21 +799,21 @@ pub(crate) fn Plan(
 		}
 	}
 
-	let mut Packages:Vec<Placement> = Vec::with_capacity(Placements.len());
+	let mut Packages: Vec<Placement> = Vec::with_capacity(Placements.len());
 
 	for (Target, Child) in &Placements {
 		let Node = &Nodes[*Child];
 
 		Packages.push(Placement {
-			Target:Target.clone(),
+			Target: Target.clone(),
 
-			Directory:Node.Directory.clone(),
+			Directory: Node.Directory.clone(),
 
-			Name:Node.Name.clone(),
+			Name: Node.Name.clone(),
 
-			Package:Node.Package.clone(),
+			Package: Node.Package.clone(),
 
-			Version:Node.Version.clone(),
+			Version: Node.Version.clone(),
 		});
 	}
 
@@ -874,32 +823,30 @@ pub(crate) fn Plan(
 /// Intern one candidate as a package instance, reporting its engine and peer
 /// warnings once, and queue its dependencies for expansion.
 fn Intern(
-	Candidate:Candidate,
+	Candidate: Candidate,
 
-	Name:&str,
+	Name: &str,
 
-	Roots:&[PathBuf],
+	Roots: &[PathBuf],
 
-	Nodes:&mut Vec<Node>,
+	Nodes: &mut Vec<Node>,
 
-	Warnings:&mut Vec<String>,
+	Warnings: &mut Vec<String>,
 
-	Pending:&mut Vec<usize>,
+	Pending: &mut Vec<usize>,
 
-	Node_Version:&mut Option<Option<String>>,
+	Node_Version: &mut Option<Option<String>>,
 
-	Npm_Version:&mut Option<Option<String>>,
+	Npm_Version: &mut Option<Option<String>>,
 ) -> usize {
-
 	if let Some(Index) = Nodes
 		.iter()
 		.position(|Each| Each.RealDirectory == Candidate.RealDirectory)
-
 	{
 		return Index;
 	}
 
-	let mut Dependencies:Vec<Edge> = Vec::new();
+	let mut Dependencies: Vec<Edge> = Vec::new();
 
 	if let Some(Parsed) = &Candidate.Manifest {
 		// Engine mismatches and missing required peers are warnings, not
@@ -924,14 +871,12 @@ fn Intern(
 
 			for Warning in
 				Engines::Check(Parsed, Node.as_deref(), Npm.as_deref())
-
 			{
 				Warnings.push(format!("package {Name} {Warning}"));
 			}
 		}
 
 		for Warning in Peers::Warnings(Parsed, &Candidate.RealDirectory, Roots)
-
 		{
 			Warnings.push(format!("package {Name} {Warning}"));
 		}
@@ -954,17 +899,17 @@ fn Intern(
 		.unwrap_or_else(|| Name.to_string());
 
 	Nodes.push(Node {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
 		Package,
 
-		Directory:Candidate.Directory,
+		Directory: Candidate.Directory,
 
-		RealDirectory:Candidate.RealDirectory,
+		RealDirectory: Candidate.RealDirectory,
 
-		Version:Candidate.Version,
+		Version: Candidate.Version,
 
-		Root:Candidate.Root,
+		Root: Candidate.Root,
 
 		Dependencies,
 	});
@@ -982,18 +927,17 @@ fn Intern(
 /// workspace-root version, then the highest candidate is returned so the
 /// caller can still place something and report the mismatch.
 fn Choose(
-	Name:&str,
+	Name: &str,
 
-	Range:&str,
+	Range: &str,
 
-	Parent:Option<&Path>,
+	Parent: Option<&Path>,
 
-	Catalog:&mut Catalog,
+	Catalog: &mut Catalog,
 ) -> Option<Candidate> {
-
 	let Range = Semver::Normalize_Range(Range);
 
-	let mut Local:Option<Candidate> = None;
+	let mut Local: Option<Candidate> = None;
 
 	if let Some(Parent) = Parent {
 		if let Some(Directory) = ResolveFrom(Parent, Name) {
@@ -1009,7 +953,7 @@ fn Choose(
 
 	let All = Catalog.Of(Name);
 
-	let Satisfying:Vec<&Candidate> = All
+	let Satisfying: Vec<&Candidate> = All
 		.iter()
 		.filter(|Each| Semver::Accepts(&Range, Each.Version.as_deref()))
 		.collect();
@@ -1030,7 +974,6 @@ fn Choose(
 		.max_by(|A, B| {
 			Semver::Version_Order(
 				A.Version.as_deref().unwrap_or(""),
-
 				B.Version.as_deref().unwrap_or(""),
 			)
 		})
@@ -1039,8 +982,10 @@ fn Choose(
 
 /// Pick the best candidate among those that satisfy the range: an exact
 /// version pin first, then the workspace-root link, then the highest version.
-fn Pick<'a>(Range:&str, Candidates:&[&'a Candidate]) -> Option<&'a Candidate> {
-
+fn Pick<'a>(
+	Range: &str,
+	Candidates: &[&'a Candidate],
+) -> Option<&'a Candidate> {
 	if Candidates.is_empty() {
 		return None;
 	}
@@ -1062,7 +1007,6 @@ fn Pick<'a>(Range:&str, Candidates:&[&'a Candidate]) -> Option<&'a Candidate> {
 		.max_by(|A, B| {
 			Semver::Version_Order(
 				A.Version.as_deref().unwrap_or(""),
-
 				B.Version.as_deref().unwrap_or(""),
 			)
 		})
@@ -1073,41 +1017,35 @@ fn Pick<'a>(Range:&str, Candidates:&[&'a Candidate]) -> Option<&'a Candidate> {
 /// shared top-level requirements first, then scoped top-level requirements,
 /// then all demands, then the workspace-root link, then the higher version.
 fn Better(
-	A:usize,
+	A: usize,
 
-	B:usize,
+	B: usize,
 
-	Name:&str,
+	Name: &str,
 
-	Demands:&[Demand],
+	Demands: &[Demand],
 
-	Nodes:&[Node],
+	Nodes: &[Node],
 ) -> bool {
-
-	let Score = |Child:usize| -> (usize, usize, usize) {
+	let Score = |Child: usize| -> (usize, usize, usize) {
 		(
 			Demands
 				.iter()
 				.filter(|Each| {
 					Each.Name == Name
 						&& Each.Parent.is_none()
-
 						&& Each.Scope.is_none()
-
 						&& Each.Child == Child
 				})
 				.count(),
-
 			Demands
 				.iter()
 				.filter(|Each| {
 					Each.Name == Name
 						&& Each.Parent.is_none()
-
 						&& Each.Child == Child
 				})
 				.count(),
-
 			Demands
 				.iter()
 				.filter(|Each| Each.Name == Name && Each.Child == Child)
@@ -1137,7 +1075,6 @@ fn Better(
 
 	match Semver::Version_Order(
 		Nodes[A].Version.as_deref().unwrap_or(""),
-
 		Nodes[B].Version.as_deref().unwrap_or(""),
 	) {
 		std::cmp::Ordering::Greater => true,
@@ -1154,31 +1091,26 @@ fn Better(
 /// sibling when an ancestor is itself a `node_modules` directory). Returns the
 /// reached target path and node index.
 fn Resolve_Placed<'a>(
-	From:&Path,
+	From: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Placements:&'a BBTreeMap<PathBuf, usize>,
+	Placements: &'a BBTreeMap<PathBuf, usize>,
 ) -> Option<(&'a PathBuf, usize)> {
-
 	let mut Cursor = Some(From);
 
 	while let Some(Directory) = Cursor {
 		if let Some((Target, Node)) =
 			Placements.get_key_value(&Directory.join("node_modules").join(Name))
-
 		{
 			return Some((Target, *Node));
 		}
 
 		if Directory.file_name().and_then(|Each| Each.to_str())
-
 			== Some("node_modules")
-
 		{
 			if let Some((Target, Node)) =
 				Placements.get_key_value(&Directory.join(Name))
-
 			{
 				return Some((Target, *Node));
 			}
@@ -1195,9 +1127,8 @@ fn Resolve_Placed<'a>(
 /// placed inside each consuming extension's own directory: the extension host
 /// resolves the owning extension from the requiring file's path, and a hoisted
 /// shared copy is attributed to `nullExtensionDescription`.
-fn Requires_VSCode(Directory:&Path) -> bool {
-
-	fn Scan(Path:&Path, Depth:usize) -> bool {
+fn Requires_VSCode(Directory: &Path) -> bool {
+	fn Scan(Path: &Path, Depth: usize) -> bool {
 		if Depth > 12 {
 			return false;
 		}
@@ -1216,7 +1147,6 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 			if FileType.is_dir() {
 				if matches!(
 					Name.as_str(),
-
 					"node_modules" | ".git" | "test" | "tests" | "__tests__"
 				) {
 					continue;
@@ -1226,13 +1156,10 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 					return true;
 				}
 			} else if FileType.is_file()
-
 				&& (Name.ends_with(".js")
 					|| Name.ends_with(".cjs")
 					|| Name.ends_with(".mjs"))
-
 				&& !Name.ends_with(".d.ts")
-
 			{
 				let Ok(Text) = Hosted::Scan::File::Text(&Entry.path()) else {
 					continue;
@@ -1248,12 +1175,10 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 
 				if Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(
 					&Text,
-
 					&Entry.path(),
 				)
 				.iter()
 				.any(|Each| Each == "vscode")
-
 				{
 					return true;
 				}
@@ -1268,10 +1193,8 @@ fn Requires_VSCode(Directory:&Path) -> bool {
 
 /// Whether an extension scope is one safe path segment under the extensions
 /// root.
-fn Safe_Scope(Scope:&str) -> bool {
-
+fn Safe_Scope(Scope: &str) -> bool {
 	!Scope.is_empty()
-
 		&& Scope != "."
 		&& Scope != ".."
 		&& !Scope.contains(['/', '\\', ':', '\0'])
@@ -1279,15 +1202,14 @@ fn Safe_Scope(Scope:&str) -> bool {
 
 /// The warning for a requirement no installed version satisfies.
 fn Range_Warning(
-	Name:&str,
+	Name: &str,
 
-	Range:&str,
+	Range: &str,
 
-	Version:&Option<String>,
+	Version: &Option<String>,
 
-	By:&str,
+	By: &str,
 ) -> String {
-
 	let Installed = match Version {
 		Some(Version) => Version.clone(),
 
@@ -1301,21 +1223,16 @@ fn Range_Warning(
 }
 
 /// Whether a package's `os`/`cpu`/`libc` constraints accept the host.
-fn HostCompatible(Manifest:&serde_json::Value) -> bool {
-
+fn HostCompatible(Manifest: &serde_json::Value) -> bool {
 	Constraint(Manifest, "os", super::Host_Platform::OS())
-
 		&& Constraint(Manifest, "cpu", super::Host_Platform::Architecture())
-
 		&& Constraint(Manifest, "libc", super::Host_Platform::Libc())
 }
 
 /// Node's package constraint rule: a positive list must match at least one
 /// entry, and any `!`-prefixed entry that matches rejects the host.
-fn Constraint(Manifest:&serde_json::Value, Field:&str, Host:&str) -> bool {
-
+fn Constraint(Manifest: &serde_json::Value, Field: &str, Host: &str) -> bool {
 	let Some(List) = Manifest.get(Field).and_then(|Each| Each.as_array())
-
 	else {
 		return true;
 	};

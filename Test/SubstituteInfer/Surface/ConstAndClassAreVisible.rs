@@ -1,10 +1,8 @@
 /// Const and class exports appear in `Names`.
 #[test]
 pub fn Fn() {
-
 	assert_eq!(
 		Surface("export const B = 1;\nexport class C {}\n").Names,
-
 		Set(&["B", "C"])
 	);
 }

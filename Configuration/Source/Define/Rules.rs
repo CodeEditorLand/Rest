@@ -18,11 +18,10 @@
 ///
 /// Returns the store's error message when the `Freeze` rows cannot be read.
 pub fn Fn(
-	Store:&std::path::Path,
+	Store: &std::path::Path,
 
-	Variant:Option<&str>,
+	Variant: Option<&str>,
 ) -> Result<Vec<Rule>, String> {
-
 	if !Store.is_file() {
 		return Ok(Vec::new());
 	}
@@ -33,7 +32,7 @@ pub fn Fn(
 		None => Store::Build::Freeze::Read(Store)?,
 	};
 
-	let mut Out:Vec<Rule> = Vec::new();
+	let mut Out: Vec<Rule> = Vec::new();
 
 	for Each in Rows {
 		match Each.Kind.as_str() {
@@ -42,17 +41,17 @@ pub fn Fn(
 				// identifier (`__DEV__`) rather than a module export.
 				if Each.Kind == "Define" && Each.Target == "global" {
 					Out.push(Rule {
-						Export:String::new(),
+						Export: String::new(),
 
-						Global:Each.Key.clone(),
+						Global: Each.Key.clone(),
 
-						Literal:Each.Value.clone(),
+						Literal: Each.Value.clone(),
 
-						Member:String::new(),
+						Member: String::new(),
 
-						Object:String::new(),
+						Object: String::new(),
 
-						Source:String::new(),
+						Source: String::new(),
 					});
 				} else {
 					let Source = match Each.Target.ends_with(".js") {
@@ -64,15 +63,15 @@ pub fn Fn(
 					let Source = Source.trim_start_matches("vs/").to_string();
 
 					Out.push(Rule {
-						Export:Each.Key.clone(),
+						Export: Each.Key.clone(),
 
-						Global:String::new(),
+						Global: String::new(),
 
-						Literal:Each.Value.clone(),
+						Literal: Each.Value.clone(),
 
-						Member:String::new(),
+						Member: String::new(),
 
-						Object:String::new(),
+						Object: String::new(),
 
 						Source,
 					});
@@ -81,49 +80,49 @@ pub fn Fn(
 
 			"Product" | "Folder" => {
 				Out.push(Rule {
-					Export:String::from("default"),
+					Export: String::from("default"),
 
-					Global:String::new(),
+					Global: String::new(),
 
-					Literal:Each.Value.clone(),
+					Literal: Each.Value.clone(),
 
-					Member:Each.Key.clone(),
+					Member: Each.Key.clone(),
 
-					Object:String::new(),
+					Object: String::new(),
 
-					Source:String::from("product/common/product.js"),
+					Source: String::from("product/common/product.js"),
 				});
 
 				// The DI-injected service read: `this.productService.<Key>`.
 				Out.push(Rule {
-					Export:String::new(),
+					Export: String::new(),
 
-					Global:String::new(),
+					Global: String::new(),
 
-					Literal:Each.Value.clone(),
+					Literal: Each.Value.clone(),
 
-					Member:Each.Key.clone(),
+					Member: Each.Key.clone(),
 
-					Object:String::from("this.productService"),
+					Object: String::from("this.productService"),
 
-					Source:String::new(),
+					Source: String::new(),
 				});
 
 				// The parameter/local holding the same service: every
 				// `productService` declaration in the tree is either a DI
 				// parameter or `{ ...product }`, so the field is the same.
 				Out.push(Rule {
-					Export:String::new(),
+					Export: String::new(),
 
-					Global:String::new(),
+					Global: String::new(),
 
-					Literal:Each.Value.clone(),
+					Literal: Each.Value.clone(),
 
-					Member:Each.Key.clone(),
+					Member: Each.Key.clone(),
 
-					Object:String::from("productService"),
+					Object: String::from("productService"),
 
-					Source:String::new(),
+					Source: String::new(),
 				});
 			},
 
@@ -137,7 +136,6 @@ pub fn Fn(
 		(&A.Source, &A.Export, &A.Member, &A.Object, &A.Global, &A.Literal).cmp(
 			&(
 				&B.Source, &B.Export, &B.Member, &B.Object, &B.Global,
-
 				&B.Literal,
 			),
 		)

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `SubstitutionKind` implements `Common::Notice::Kind` with
-//!   `Body = Substitute::Type::Substitution::TypeSubstitution` (the existing typed contract
-//!   row; no parallel row type or table).
+//! - `SubstitutionKind` implements `Common::Notice::Kind` with `Body =
+//!   Substitute::Type::Substitution::TypeSubstitution` (the existing typed
+//!   contract row; no parallel row type or table).
 //! - `Containers()` wraps every `Registry::Registry::Fn()` contract as a
 //!   `Common::Notice::Container<SubstitutionKind>` with a `Declared` rule and
 //!   `Rest.Substitute.Contract.Registry` origin; `Realised_Containers()` wraps
@@ -13,16 +13,16 @@
 //!   declared and realised contract sets are one typed owner with typed slots.
 //! - `Validate(Row)` requires non-empty `Identity`, `OriginalModule`,
 //!   `ProviderModule` and `Service`, relative forward-slash module paths (no
-//!   leading `/` and no backslashes), and non-empty `Original`/`Replacement` on every
-//!   declared `ExportBinding` (a contract may declare zero exports, as the
-//!   browser workbench update registration does).
+//!   leading `/` and no backslashes), and non-empty `Original`/`Replacement` on
+//!   every declared `ExportBinding` (a contract may declare zero exports, as
+//!   the browser workbench update registration does).
 //! - `MUST NOT` read files, author rows or duplicate a registry: callers pass
 //!   the rows the existing `Contract::Registry` owners return.
 //!
 //! ## Limits
 //!
-//! - In-memory typed projection only; `Substitute::Select`,
-//!   `Materialize` and `Install` keep their existing behaviour and APIs.
+//! - In-memory typed projection only; `Substitute::Select`, `Materialize` and
+//!   `Install` keep their existing behaviour and APIs.
 //! - `Witness` file existence checks stay in `Contract::Registry::Witness`.
 
 /// One substitution contract row: an upstream module replaced by a provider.
@@ -30,7 +30,6 @@
 pub struct SubstitutionKind;
 
 impl Kind for SubstitutionKind {
-
 	type Body = crate::Substitute::Type::Substitution::TypeSubstitution;
 
 	type Status = NoticeStatus::Enum;
@@ -63,40 +62,30 @@ impl Kind for SubstitutionKind {
 
 	type Facets = NoFacets;
 
-	const Name:&'static str = "RestSubstitutionContract";
+	const Name: &'static str = "RestSubstitutionContract";
 
 	fn Columns() -> &'static [&'static str] {
 		&[
 			"Identity",
-
 			"OriginalModule",
-
 			"ProviderModule",
-
 			"Service",
-
 			"Exports",
-
 			"IncludeDefault",
-
 			"Surface",
 		]
 	}
 
-	fn Validate(Row:&Self::Body) -> Result<(), String> {
+	fn Validate(Row: &Self::Body) -> Result<(), String> {
 		for (Name, Value) in [
 			("Identity", Row.Identity.as_str()),
-
 			("OriginalModule", Row.OriginalModule.as_str()),
-
 			("ProviderModule", Row.ProviderModule.as_str()),
-
 			("Service", Row.Service),
 		] {
 			if Value.trim().is_empty() {
 				return Err(format!(
 					"substitution contract `{}`: {Name} must not be empty",
-
 					Row.Identity
 				));
 			}
@@ -104,13 +93,11 @@ impl Kind for SubstitutionKind {
 
 		for (Name, Value) in [
 			("OriginalModule", Row.OriginalModule.as_str()),
-
 			("ProviderModule", Row.ProviderModule.as_str()),
 		] {
 			if Value.starts_with('/') || Value.contains('\\') {
 				return Err(format!(
 					"substitution contract `{}`: {Name} `{Value}` must be a relative forward-slash module path",
-
 					Row.Identity
 				));
 			}
@@ -118,13 +105,10 @@ impl Kind for SubstitutionKind {
 
 		for Export in &Row.Exports {
 			if Export.Original.trim().is_empty()
-
 				|| Export.Replacement.trim().is_empty()
-
 			{
 				return Err(format!(
 					"substitution contract `{}`: every export binding needs an Original and Replacement name",
-
 					Row.Identity
 				));
 			}
@@ -136,25 +120,45 @@ impl Kind for SubstitutionKind {
 
 /// Wrap every declared contract as an `Container<SubstitutionKind>`.
 pub fn Containers() -> Vec<Container<SubstitutionKind>> {
-
 	crate::Substitute::Contract::Registry::Registry::Fn()
 		.into_iter()
-		.map(|Row| Common::NoticeSupport::Wrap_Preset::<SubstitutionKind, ContainersPreset>(format!("Substitution@{}", Row.Identity), Row))
+		.map(|Row| {
+			Common::NoticeSupport::Wrap_Preset::<
+				SubstitutionKind,
+				ContainersPreset,
+			>(format!("Substitution@{}", Row.Identity), Row)
+		})
 		.collect()
 }
 
 /// Wrap every contract `Substitute::Install` places a provider for.
 pub fn Realised_Containers() -> Vec<Container<SubstitutionKind>> {
-
 	crate::Substitute::Contract::Registry::Realised::Fn()
 		.into_iter()
-		.map(|Row| Common::NoticeSupport::Wrap_Preset::<SubstitutionKind, RealisedPreset>(format!("Substitution@{}", Row.Identity), Row))
+		.map(|Row| {
+			Common::NoticeSupport::Wrap_Preset::<SubstitutionKind, RealisedPreset>(
+				format!("Substitution@{}", Row.Identity),
+				Row,
+			)
+		})
 		.collect()
 }
 
-crate::Define_Rest_Preset!(ContainersPreset, "Substitute.Contract", "All", "Rest.Substitute.Contract.Registry", "Declared");
+crate::Define_Rest_Preset!(
+	ContainersPreset,
+	"Substitute.Contract",
+	"All",
+	"Rest.Substitute.Contract.Registry",
+	"Declared"
+);
 
-crate::Define_Rest_Preset!(RealisedPreset, "Substitute.Contract", "All", "Rest.Substitute.Contract.Registry.Realised", "Realised");
+crate::Define_Rest_Preset!(
+	RealisedPreset,
+	"Substitute.Contract",
+	"All",
+	"Rest.Substitute.Contract.Registry.Realised",
+	"Realised"
+);
 
 #[cfg(test)]
 mod Tests {
@@ -178,10 +182,10 @@ mod Tests {
 
 		for Row in &Realised {
 			assert!(
-				Declared.iter().any(|Each| Each.Body.Identity == Row.Body.Identity),
-
+				Declared
+					.iter()
+					.any(|Each| Each.Body.Identity == Row.Body.Identity),
 				"realised contract `{}` must also be declared",
-
 				Row.Body.Identity
 			);
 		}
@@ -224,10 +228,34 @@ mod Tests {
 		assert!(super::SubstitutionKind::Validate(&NoService).is_err());
 	}
 
-	crate::Define_Rest_Law_Test!(Law_Substitution_Declared, super::Containers, super::SubstitutionKind);
+	crate::Define_Rest_Law_Test!(
+		Law_Substitution_Declared,
+		super::Containers,
+		super::SubstitutionKind
+	);
 
-	crate::Define_Rest_Law_Test!(Law_Substitution_Realised, super::Realised_Containers, super::SubstitutionKind);
-
+	crate::Define_Rest_Law_Test!(
+		Law_Substitution_Realised,
+		super::Realised_Containers,
+		super::SubstitutionKind
+	);
 }
 
-use Common::Notice::{AbilityFields, Channel, Container, ContextFields, Kind, LayoutFields, LinkFields, ContainerMeasure, NoFacets, NoticeStatus, OriginFields, RuleFields, ShapeFields, StoreFields, ViewFields, WireFields};
+use Common::Notice::{
+	AbilityFields,
+	Channel,
+	Container,
+	ContainerMeasure,
+	ContextFields,
+	Kind,
+	LayoutFields,
+	LinkFields,
+	NoFacets,
+	NoticeStatus,
+	OriginFields,
+	RuleFields,
+	ShapeFields,
+	StoreFields,
+	ViewFields,
+	WireFields,
+};

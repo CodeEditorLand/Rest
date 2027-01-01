@@ -12,19 +12,16 @@
 //! - Parse diagnostics are ignored; a non-literal key or message is skipped.
 
 /// Extract every localization key and its default value.
-pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
-
+pub fn Fn(Source: &str) -> BBTreeMap<String, String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
-
 		Source,
-
 		SourceType::ts(),
 	);
 
-	let mut Collector = Keys::VisitKeys { Entries:BBTreeMap::new() };
+	let mut Collector = Keys::VisitKeys { Entries: BBTreeMap::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -32,7 +29,6 @@ pub fn Fn(Source:&str) -> BBTreeMap<String, String> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{Allocator, SourceType},
 	Traverse::Visit,

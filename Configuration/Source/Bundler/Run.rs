@@ -18,14 +18,13 @@
 //!   gate or when Rolldown would clean the output directory.
 
 /// Run one Rolldown bundle.
-pub fn Fn(Options:Options) -> Result<(), String> {
-
+pub fn Fn(Options: Options) -> Result<(), String> {
 	let Resolve = match Options.Alias.is_empty() {
 		true => None,
 
 		false => {
 			Some(ResolveOptions {
-				alias:Some(
+				alias: Some(
 					Options
 						.Alias
 						.iter()
@@ -49,11 +48,11 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 
 		false => {
 			Some(IsExternal::Fn(Some(std::sync::Arc::new(
-				move |Specifier:&str,
+				move |Specifier: &str,
 
-				      _Importer:Option<&str>,
+				      _Importer: Option<&str>,
 
-				      _Resolved:bool| {
+				      _Resolved: bool| {
 					let Patterns = External_List.clone();
 
 					let Specifier = Specifier.to_string();
@@ -69,7 +68,6 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 								Match_Pattern(Pattern, &Specifier)
 							}))
 					})
-
 						as std::pin::Pin<
 							Box<
 								dyn std::future::Future<
@@ -83,7 +81,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 		},
 	};
 
-	let Define:Option<BBTreeMap<String, String>> =
+	let Define: Option<BBTreeMap<String, String>> =
 		match Options.Define.is_empty() {
 			true => None,
 
@@ -94,11 +92,11 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	// An empty target is the default (`esnext`); any other spelling is handed
 	// to Rolldown, which refuses one it cannot resolve instead of silently
 	// emitting the default.
-	let Transform:Option<rolldown::BundlerTransformOptions> =
+	let Transform: Option<rolldown::BundlerTransformOptions> =
 		match Options.Target.as_deref().map(str::trim) {
 			Some(Target) if !Target.is_empty() => {
 				Some(rolldown::BundlerTransformOptions {
-					target:Some(rolldown::Either::Left(Target.to_string())),
+					target: Some(rolldown::Either::Left(Target.to_string())),
 
 					..Default::default()
 				})
@@ -117,7 +115,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	};
 
 	let mut Bundler = Bundler::new(BundlerOptions {
-		input:Some(
+		input: Some(
 			Options
 				.Entries
 				.iter()
@@ -126,67 +124,67 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 					let (Index, Each) = Each;
 
 					InputItem {
-						name:Options.EntryNames.get(Index).cloned().flatten(),
+						name: Options.EntryNames.get(Index).cloned().flatten(),
 
-						import:Each.to_string_lossy().to_string(),
+						import: Each.to_string_lossy().to_string(),
 					}
 				})
 				.collect(),
 		),
 
-		cwd:Options.CWD.clone(),
+		cwd: Options.CWD.clone(),
 
-		external:External,
+		external: External,
 
-		platform:Options.Platform,
+		platform: Options.Platform,
 
-		transform:Transform,
+		transform: Transform,
 
-		dir:Options
+		dir: Options
 			.OutDir
 			.as_ref()
 			.map(|Each| Each.to_string_lossy().to_string()),
 
-		file:Options
+		file: Options
 			.OutFile
 			.as_ref()
 			.map(|Each| Each.to_string_lossy().to_string()),
 
-		format:Options.Format,
+		format: Options.Format,
 
-		entry_filenames:Options.EntryFileNames.map(Into::into),
+		entry_filenames: Options.EntryFileNames.map(Into::into),
 
-		minify:match Options.Minify {
+		minify: match Options.Minify {
 			true => Some(RawMinifyOptions::Bool(true)),
 
 			false => None,
 		},
 
-		sourcemap:Options.SourceMap,
+		sourcemap: Options.SourceMap,
 
-		resolve:Resolve,
+		resolve: Resolve,
 
-		treeshake:TreeshakeOptions::Boolean(Options.TreeShaking),
+		treeshake: TreeshakeOptions::Boolean(Options.TreeShaking),
 
-		define:Define.map(|Each| Each.into_iter().collect()),
+		define: Define.map(|Each| Each.into_iter().collect()),
 
-		module_types:match Options.ModuleTypes.is_empty() {
+		module_types: match Options.ModuleTypes.is_empty() {
 			true => None,
 
 			false => Some(Options.ModuleTypes.into_iter().collect()),
 		},
 
-		banner:Options
+		banner: Options
 			.Banner
 			.map(|Each| rolldown::AddonOutputOption::String(Some(Each))),
 
-		keep_names:match Options.KeepNames {
+		keep_names: match Options.KeepNames {
 			true => Some(true),
 
 			false => None,
 		},
 
-		code_splitting:match Options.CodeSplitting {
+		code_splitting: match Options.CodeSplitting {
 			Some(Value) => Some(CodeSplittingMode::Bool(Value)),
 
 			// A single output file cannot hold the extra chunks dynamic
@@ -200,13 +198,13 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			},
 		},
 
-		preserve_modules:match Options.PreserveModules {
+		preserve_modules: match Options.PreserveModules {
 			true => Some(true),
 
 			false => None,
 		},
 
-		preserve_modules_root:Options.PreserveModulesRoot.clone(),
+		preserve_modules_root: Options.PreserveModulesRoot.clone(),
 
 		..BundlerOptions::default()
 	})
@@ -230,11 +228,8 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			Cache_Base.as_deref().and_then(|Base| {
 				let Identity = Cache::Identity(
 					Base,
-
 					&CWD,
-
 					&Out_Directory,
-
 					File.as_deref(),
 				);
 
@@ -288,13 +283,12 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 	if let Some(Session) = &Cache_Session {
 		let Dependencies = Cache::Dependencies(&Bundler, &Cache_CWD);
 
-		let Files:Vec<(String, Vec<u8>)> = Output
+		let Files: Vec<(String, Vec<u8>)> = Output
 			.assets
 			.iter()
 			.map(|Asset| {
 				(
 					Hosted::Path::Slash::Fn(Asset.filename()),
-
 					Asset.content_as_bytes().to_vec(),
 				)
 			})
@@ -311,7 +305,6 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use rolldown::{
 	Bundler,
 	BundlerOptions,

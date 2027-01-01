@@ -1,8 +1,12 @@
 //! # Rewrite::Shapes::Payload::Apply::Apply
 
 /// Prepend every matching payload to a workbench entry module.
-pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
-
+pub fn Fn(
+	Module: &str,
+	Text: &str,
+	Skip: bool,
+	SkipUI: bool,
+) -> Option<Effect> {
 	if Skip {
 		return None;
 	}
@@ -11,7 +15,7 @@ pub fn Fn(Module:&str, Text:&str, Skip:bool, SkipUI:bool) -> Option<Effect> {
 
 	let Table = Entries();
 
-	let Matching:Vec<&Entry> = Table
+	let Matching: Vec<&Entry> = Table
 		.iter()
 		.filter(|Entry| Targets(Entry, &Normalised))
 		.filter(|Entry| !(Entry.UI && SkipUI))

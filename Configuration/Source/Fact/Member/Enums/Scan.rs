@@ -19,10 +19,9 @@
 /// pair (a later file wins on the same key). Text that does not parse
 /// contributes nothing.
 pub fn Fn(
-	Sources:&[(&std::path::Path, &str)],
+	Sources: &[(&std::path::Path, &str)],
 ) -> bbtree::unsync::BBTreeMap<String, String> {
-
-	let mut Out:bbtree::unsync::BBTreeMap<String, String> =
+	let mut Out: bbtree::unsync::BBTreeMap<String, String> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for &(Path, Text) in Sources {
@@ -34,9 +33,7 @@ pub fn Fn(
 
 		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 			&Allocator,
-
 			Text,
-
 			&Path.to_string_lossy(),
 		);
 

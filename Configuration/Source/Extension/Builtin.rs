@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: reads `builtInExtensions` from the
-//!   pinned upstream `product.json`, resolves each pin from a verified local
-//!   cache archive or the configured gallery, verifies the archive SHA-256
-//!   against the pin, extracts `extension/**` into the staged extensions root
-//!   and injects the pin's `metadata` as `__metadata` in `package.json`.
+//! - `Fn(&Layout::RestLayoutRow) -> Result<()>`: reads `builtInExtensions` from
+//!   the pinned upstream `product.json`, resolves each pin from a verified
+//!   local cache archive or the configured gallery, verifies the archive
+//!   SHA-256 against the pin, extracts `extension/**` into the staged
+//!   extensions root and injects the pin's `metadata` as `__metadata` in
+//!   `package.json`.
 //! - `Stage_With(&Request) -> Result<Outcome>`: the same staging over explicit
 //!   pins, gallery, cache directories and mode, so tests never need the network
 //!   or the repository tree.

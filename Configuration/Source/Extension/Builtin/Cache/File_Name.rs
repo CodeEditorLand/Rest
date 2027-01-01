@@ -11,8 +11,7 @@
 //!   `Pin::Fn` enforces that before this is called.
 
 /// The archive file name for one pin.
-pub fn Fn(Pin:&Pin::BuiltinPin) -> String {
-
+pub fn Fn(Pin: &Pin::BuiltinPin) -> String {
 	format!("{}-{}.vsix", Pin.Name, Pin.Version)
 }
 

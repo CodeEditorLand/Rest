@@ -18,39 +18,36 @@
 ///
 /// Returns a message when the typed rows cannot be written to the store.
 pub fn Fn(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Rows:&[Common::RouteShell::Row::Row],
+	Rows: &[Common::RouteShell::Row::Row],
 ) -> Result<usize, String> {
-
-	let Typed:Vec<Store::Upstream::RouteShell::Type> = Rows
+	let Typed: Vec<Store::Upstream::RouteShell::Type> = Rows
 		.iter()
 		.map(|Each| {
 			Store::Upstream::RouteShell::Type {
-				Variant:Each.Variant.clone(),
+				Variant: Each.Variant.clone(),
 
-				Page:Each.Page.clone(),
+				Page: Each.Page.clone(),
 
-				RouteID:Each.RouteID.clone(),
+				RouteID: Each.RouteID.clone(),
 
-				Routes:Each.Routes.clone(),
+				Routes: Each.Routes.clone(),
 
-				Boot:Each.Boot,
+				Boot: Each.Boot,
 
-				PackName:Each.PackName.clone(),
+				PackName: Each.PackName.clone(),
 
-				Desktop:Each.Desktop.clone(),
+				Desktop: Each.Desktop.clone(),
 
-				Origin:Each.Origin.clone(),
+				Origin: Each.Origin.clone(),
 			}
 		})
 		.collect();
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
-
 		Store::Shard::Enum::StoreShardEnum::Upstream,
-
 		|| Store::Upstream::RouteShell::Write(Store_Path, &Typed),
 	)?;
 

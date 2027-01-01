@@ -11,10 +11,9 @@
 //! - Only an identifier or a static member property is recognised.
 
 impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
-
 	/// Whether a callee is `registerCommand` or `registerCommandAlias` (bare or
 	/// via a registry member).
-	pub(super) fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
+	pub(super) fn Is_Register(&self, Callee: &Expression<'a>) -> bool {
 		match Callee {
 			Expression::Identifier(One) => {
 				One.name == "registerCommand"

@@ -3,13 +3,12 @@
 /// One realisation, as evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReceiptReceiptRow {
-
 	/// What was realised: a module identity or a contract identity.
-	pub Subject:String,
+	pub Subject: String,
 
 	/// The payload's digest.
-	pub Payload:String,
+	pub Payload: String,
 
 	/// The output's digest.
-	pub Output:String,
+	pub Output: String,
 }

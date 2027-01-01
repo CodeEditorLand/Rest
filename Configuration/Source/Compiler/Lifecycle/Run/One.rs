@@ -26,15 +26,14 @@
 /// Returns a diagnostic with `Read: true` when the file cannot be read, or
 /// `Read: false` when compilation fails.
 pub fn Fn(
-	Compiler:&Compiler::RestCompiler,
+	Compiler: &Compiler::RestCompiler,
 
-	File:&str,
+	File: &str,
 
-	Root:&str,
+	Root: &str,
 
-	Output:&str,
+	Output: &str,
 ) -> Result<(), Diagnostic::RunDiagnostic> {
-
 	let Path = Path::new(File);
 
 	// A watched rebuild names one file as its root, and stripping that
@@ -62,11 +61,11 @@ pub fn Fn(
 
 	let Source = R!(Take_Ok(Hosted::Scan::File::Text(Path), Text, Cause, {
 		return Err(Diagnostic::RunDiagnostic {
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Cause:Cause.to_string(),
+			Cause: Cause.to_string(),
 
-			Read:true,
+			Read: true,
 		});
 	}));
 
@@ -83,16 +82,20 @@ pub fn Fn(
 	let Compiled = Compiler.Compile(File, Source, &Destination);
 
 	#[cfg(feature = "RestReactorBuild")]
-	let Compiled =
-		Compiler.CompileRebased(File, Source.to_string(), &Destination, &Rebase);
+	let Compiled = Compiler.CompileRebased(
+		File,
+		Source.to_string(),
+		&Destination,
+		&Rebase,
+	);
 
 	Compiled.map(|_| ()).map_err(|Cause| {
 		Diagnostic::RunDiagnostic {
-			Cause:Cause.to_string(),
+			Cause: Cause.to_string(),
 
-			File:File.to_string(),
+			File: File.to_string(),
 
-			Read:false,
+			Read: false,
 		}
 	})
 }

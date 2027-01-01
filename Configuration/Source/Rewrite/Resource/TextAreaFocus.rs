@@ -25,42 +25,38 @@
 //! against it instead of the active text editor.
 
 /// The marker the text-area input module carries after this rewrite.
-pub const Marker:&str = "/* __LAND_TEXTAREA_FOCUS_REFRESH__ */";
+pub const Marker: &str = "/* __LAND_TEXTAREA_FOCUS_REFRESH__ */";
 
 /// Reconcile `TextAreaInput.isFocused()` with the textarea's actual DOM focus.
-pub fn Fn(Text:&str) -> Outcome {
-
+pub fn Fn(Text: &str) -> Outcome {
 	let Find =
 		concat!("\tisFocused() {\n", "\t\treturn this._hasFocus;\n", "\t}\n",);
 
 	let With = concat!(
 		"\tisFocused() {\n",
-
 		"\t\tconst focused = this._textArea.hasFocus();\n",
-
 		"\t\tif (this._hasFocus !== focused) {\n",
-
 		"\t\t\tthis._setHasFocus(focused);\n",
-
 		"\t\t}\n",
-
 		"\t\treturn this._hasFocus;\n",
-
 		"\t}\n",
 	);
 
-	let Rules = [Rule { Find:Find.to_string(), With:With.to_string() }];
+	let Rules = [Rule { Find: Find.to_string(), With: With.to_string() }];
 
 	match crate::Replace::Literal::Fn::Fn(Text, &Rules, Some(Marker)) {
 		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Changed {
-			Text: Each, ..
+			Text: Each,
+			..
 		} => Outcome::Rewritten(Each),
 
 		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Unchanged => {
 			Outcome::AlreadyPresent
 		},
 
-		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Absent(_) => Outcome::Absent,
+		crate::Replace::Literal::Outcome::LiteralOutcomeEnum::Absent(_) => {
+			Outcome::Absent
+		},
 	}
 }
 

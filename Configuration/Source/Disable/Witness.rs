@@ -1,6 +1,7 @@
 //! # Disable::Witness: the authored disable selections, read from the one typed policy owner
 
-/// The authored disable selections, read from `Common::Disable::Policy::Witness`.
+/// The authored disable selections, read from
+/// `Common::Disable::Policy::Witness`.
 ///
 /// The typed policy module is the one place the product-capability selections
 /// live: `Retained::Fn` reads the same policy, and `Maintain::ServiceGraph::
@@ -20,8 +21,7 @@
 /// needs Electron's `INativeHostService`/`IProcessService` process-explorer
 /// surface, which the Tauri host does not provide.
 pub fn Fn() -> Vec<Selection> {
-
-	let mut Out:Vec<Selection> = Vec::new();
+	let mut Out: Vec<Selection> = Vec::new();
 
 	for Row in Policy::Witness {
 		if Row.Module.is_empty() {
@@ -38,7 +38,7 @@ pub fn Fn() -> Vec<Selection> {
 			},
 		};
 
-		Out.push(Selection { Subject, Module:Row.Module.to_string() });
+		Out.push(Selection { Subject, Module: Row.Module.to_string() });
 	}
 
 	Out
@@ -46,4 +46,7 @@ pub fn Fn() -> Vec<Selection> {
 
 use Common::Disable::Policy;
 
-use super::{Selection::DisableSelectionRow as Selection, Subject::DisableSubjectEnum as Subject};
+use super::{
+	Selection::DisableSelectionRow as Selection,
+	Subject::DisableSubjectEnum as Subject,
+};

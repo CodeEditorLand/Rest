@@ -4,21 +4,19 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeField {
-
 	/// Exact field name (`hoverProvider`, `completionProvider`, ...).
-	pub Name:String,
+	pub Name: String,
 
 	/// Exact field type text (`LanguageFeatureRegistry<HoverProvider>`).
-	pub Type:String,
+	pub Type: String,
 
 	/// Whether the source field is `readonly`.
-	pub Readonly:bool,
+	pub Readonly: bool,
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -59,5 +57,4 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};

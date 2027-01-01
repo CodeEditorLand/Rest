@@ -14,7 +14,6 @@
 
 #[test]
 pub fn Fn() {
-
 	let Dts = LibraryRest::Schema::Inventory::Dts::InventoryDts {
 		Namespaces: 7,
 
@@ -49,7 +48,6 @@ pub fn Fn() {
 
 	assert_eq!(
 		JSON["surface"][0]["documentation"].as_str(),
-
 		Some("/** Opens a document. */")
 	);
 
@@ -60,7 +58,6 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
-
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

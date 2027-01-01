@@ -2,7 +2,6 @@
 /// a no-op when it exists.
 #[test]
 pub fn Fn() {
-
 	let Fixture = Fixture::New("recover");
 
 	let Final = Fixture.At("tree");
@@ -32,4 +31,7 @@ pub fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use crate::Support::{Fixture::SupportFixtureRow as Fixture, Write::Fn as Write};
+use crate::Support::{
+	Fixture::SupportFixtureRow as Fixture,
+	Write::Fn as Write,
+};

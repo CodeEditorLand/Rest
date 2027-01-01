@@ -2,12 +2,11 @@
 
 /// The top entries of a count map, as `key=value` joined by spaces.
 pub(in crate::Reach::Explore) fn Fn(
-	Map:&BBTreeMap<String, usize>,
+	Map: &BBTreeMap<String, usize>,
 
-	Limit:usize,
+	Limit: usize,
 ) -> String {
-
-	let mut Item:Vec<(&String, &usize)> = Map.iter().collect();
+	let mut Item: Vec<(&String, &usize)> = Map.iter().collect();
 
 	// BBTreeMap iteration is already key-ascending; the stable sort keeps that
 	// key order for equal counts.

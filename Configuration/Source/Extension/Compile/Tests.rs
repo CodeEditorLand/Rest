@@ -1,22 +1,19 @@
 use super::{Incremental, *};
-
 use crate::Compiler::BuildCache::Cache as Rest_Cache;
 
 /// One isolated extension staging root and explicit cache directory.
 struct Fixture {
+	_Dir: tempfile::TempDir,
 
-	_Dir:tempfile::TempDir,
+	Target: PathBuf,
 
-	Target:PathBuf,
+	Paths: Layout::RestLayoutRow,
 
-	Paths:Layout::RestLayoutRow,
-
-	Context:Rest_Cache::Context,
+	Context: Rest_Cache::Context,
 }
 
 impl Fixture {
-
-	fn New(Name:&str, Package:&str, Sources:&[(&str, &str)]) -> Self {
+	fn New(Name: &str, Package: &str, Sources: &[(&str, &str)]) -> Self {
 		let Root = tempfile::tempdir().expect("tempdir");
 
 		let Target = Root.path().join("target");
@@ -41,16 +38,16 @@ impl Fixture {
 		}
 
 		let Paths = Layout::RestLayoutRow {
-			Dependency:"",
+			Dependency: "",
 
-			Extension:"extensions",
+			Extension: "extensions",
 
-			Out:"out",
+			Out: "out",
 
-			Source:"",
+			Source: "",
 
-			Target:{
-				let Eliminated:&'static str = Box::leak(
+			Target: {
+				let Eliminated: &'static str = Box::leak(
 					Target.to_string_lossy().into_owned().into_boxed_str(),
 				);
 
@@ -62,10 +59,10 @@ impl Fixture {
 
 		let Context = Rest_Cache::Context::Explicit(&Cache, &Target);
 
-		Self { _Dir:Root, Target, Paths, Context }
+		Self { _Dir: Root, Target, Paths, Context }
 	}
 
-	fn Extension(&self, Name:&str) -> PathBuf {
+	fn Extension(&self, Name: &str) -> PathBuf {
 		self.Target.join("extensions").join(Name)
 	}
 
@@ -76,8 +73,7 @@ impl Fixture {
 
 /// Assert emitted text is CommonJS: no top-level ESM statement and an exports
 /// assignment.
-fn Assert_CommonJs(Bytes:&[u8], Label:&str) {
-
+fn Assert_CommonJs(Bytes: &[u8], Label: &str) {
 	let Text = std::str::from_utf8(Bytes).expect("utf8 output");
 
 	assert!(
@@ -85,24 +81,17 @@ fn Assert_CommonJs(Bytes:&[u8], Label:&str) {
 			let Line = Line.trim_start();
 
 			Line.starts_with("import ")
-
 				|| Line.starts_with("import{")
-
 				|| Line.starts_with("import*")
-
 				|| Line.starts_with("export ")
-
 				|| Line.starts_with("export{")
-
 				|| Line.starts_with("export*")
 		}),
-
 		"{Label} is still ESM: {Text}"
 	);
 
 	assert!(
 		Text.contains("exports") || Text.contains("module.exports"),
-
 		"{Label} assigns CommonJS exports: {Text}"
 	);
 }
@@ -111,16 +100,11 @@ fn Assert_CommonJs(Bytes:&[u8], Label:&str) {
 /// version field, so a package-version bump alone keeps warm trees.
 #[test]
 fn Generator_Tag_Is_Semantic_Not_Package_Version() {
-
 	let First = Incremental::Generator_Tag().expect("generator tag");
 
 	assert_eq!(Some(First), Incremental::Generator_Tag());
 
-	assert!(
-		First.starts_with("land-rest-extension-tree/2\0lock="),
-
-		"{First}"
-	);
+	assert!(First.starts_with("land-rest-extension-tree/2\0lock="), "{First}");
 
 	assert!(!First.contains("crate="), "{First}");
 
@@ -131,15 +115,11 @@ fn Generator_Tag_Is_Semantic_Not_Package_Version() {
 
 #[tokio::test]
 async fn Miss_Then_Hit_Then_Source_Change_Miss() {
-
 	let F = Fixture::New(
 		"demo",
-
 		r#"{"name":"demo","main":"./out/main"}"#,
-
 		&[
 			("main.ts", "export const Value = 1;\n"),
-
 			("util.ts", "export const Helper = 2;\n"),
 		],
 	);
@@ -196,9 +176,7 @@ async fn Miss_Then_Hit_Then_Source_Change_Miss() {
 			.expect("main metadata")
 			.modified()
 			.expect("main mtime"),
-
 		Modified,
-
 		"hit leaves the output untouched"
 	);
 
@@ -226,7 +204,6 @@ async fn Miss_Then_Hit_Then_Source_Change_Miss() {
 
 	assert!(
 		String::from_utf8_lossy(&Main_Second).contains('3'),
-
 		"changed source value is emitted"
 	);
 
@@ -235,15 +212,11 @@ async fn Miss_Then_Hit_Then_Source_Change_Miss() {
 
 #[tokio::test]
 async fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
-
 	let F = Fixture::New(
 		"repair",
-
 		r#"{"name":"repair","main":"./out/main"}"#,
-
 		&[
 			("main.ts", "export const Value = 1;\n"),
-
 			("util.ts", "export const Helper = 2;\n"),
 		],
 	);
@@ -310,15 +283,11 @@ async fn Missing_Or_Altered_Output_Repairs_From_Tree_Object() {
 
 #[tokio::test]
 async fn Main_And_Browser_Share_One_Tree_Cache_Row() {
-
 	let F = Fixture::New(
 		"both",
-
 		r#"{"name":"both","main":"./out/main","browser":"./out/browser"}"#,
-
 		&[
 			("main.ts", "export const Main = 1;\n"),
-
 			("browser.ts", "export const Browser = 2;\n"),
 		],
 	);
@@ -344,12 +313,9 @@ async fn Main_And_Browser_Share_One_Tree_Cache_Row() {
 
 #[tokio::test]
 async fn Extra_Js_Falls_Back_To_Scan_And_Convert() {
-
 	let F = Fixture::New(
 		"extra",
-
 		r#"{"name":"extra","main":"./out/main"}"#,
-
 		&[("main.ts", "export const Value = 1;\n")],
 	);
 
@@ -369,9 +335,7 @@ async fn Extra_Js_Falls_Back_To_Scan_And_Convert() {
 
 	assert_eq!(
 		F.Context.Stats(),
-
 		Before,
-
 		"uncacheable tree bypasses the cache"
 	);
 
@@ -380,12 +344,9 @@ async fn Extra_Js_Falls_Back_To_Scan_And_Convert() {
 
 #[tokio::test]
 async fn Nested_Server_Subproject_Compiles_As_Esm() {
-
 	let F = Fixture::New(
 		"withserver",
-
 		r#"{"name":"withserver","main":"./out/main"}"#,
-
 		&[("main.ts", "export const Value = 1;\n")],
 	);
 
@@ -397,7 +358,6 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	std::fs::write(
 		Server.join("package.json"),
-
 		r#"{"name":"demo-server","type":"module","main":"./out/node/serverMain"}"#,
 	)
 	.expect("server package.json");
@@ -411,7 +371,6 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	std::fs::write(
 		Source.join("helper.ts"),
-
 		"export const helper = () => 1;\n",
 	)
 	.expect("server helper");
@@ -424,7 +383,6 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	assert!(
 		Server.join("out").join("helper.js").is_file(),
-
 		"nested server helper emitted"
 	);
 
@@ -432,13 +390,11 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	assert!(
 		Text.contains("import ") || Text.contains("from \"../helper.js\""),
-
 		"nested server stays ESM for its type-module package: {Text}"
 	);
 
 	assert!(
 		!Text.contains("require(\"../helper.js\")"),
-
 		"nested server is not passed through the CommonJS conversion: {Text}"
 	);
 
@@ -450,15 +406,12 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 
 	assert_eq!(
 		F.Context.Stats().Hits,
-
 		Before.Hits + 2,
-
 		"client and nested server trees both cached"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Entry).expect("reread server entry"),
-
 		Text
 	);
 }
@@ -469,22 +422,17 @@ async fn Nested_Server_Subproject_Compiles_As_Esm() {
 /// CommonJS tree instead of being repaired to CommonJS.
 #[tokio::test]
 async fn TypeModule_Extension_Keeps_Esm_Entry_With_Import_Meta() {
-
 	let F = Fixture::New(
 		"github",
-
 		r#"{"name":"github","publisher":"vscode","version":"0.0.1","type":"module","main":"./out/extension.js"}"#,
-
 		&[
 			(
 				"extension.ts",
-
 				"import { createRequire } from \"node:module\";\n\
 				 import { TelemetryReporter } from \"@vscode/extension-telemetry\";\n\
 				 export const GitHub = createRequire(import.meta.url)(\"@vscode/internal-github\");\n\
 				 export function activate() { return new TelemetryReporter(\"key\"); }\n",
 			),
-
 			("util.ts", "export const Helper = 1;\n"),
 		],
 	);
@@ -499,31 +447,26 @@ async fn TypeModule_Extension_Keeps_Esm_Entry_With_Import_Meta() {
 
 	assert!(
 		Text.contains("import.meta.url"),
-
 		"type-module entry keeps import.meta.url: {Text}"
 	);
 
 	assert!(
 		Text.contains("createRequire"),
-
 		"type-module entry keeps createRequire: {Text}"
 	);
 
 	assert!(
 		Text.contains("@vscode/extension-telemetry"),
-
 		"type-module entry keeps the named telemetry import: {Text}"
 	);
 
 	assert!(
 		Text.lines().any(|Line| Line.trim_start().starts_with("export ")),
-
 		"type-module entry stays ESM: {Text}"
 	);
 
 	assert!(
 		!Text.contains("require(\"./util") && !Text.contains("require('./util"),
-
 		"type-module sibling is not converted to CommonJS: {Text}"
 	);
 
@@ -531,7 +474,6 @@ async fn TypeModule_Extension_Keeps_Esm_Entry_With_Import_Meta() {
 
 	assert!(
 		!Out.join("_virtual/_rolldown/runtime.js").exists(),
-
 		"no CommonJS conversion helper is emitted for the ESM tree"
 	);
 
@@ -541,24 +483,19 @@ async fn TypeModule_Extension_Keeps_Esm_Entry_With_Import_Meta() {
 
 	assert_eq!(
 		F.Context.Stats().Hits,
-
 		Before.Hits + 1,
-
 		"the ESM tree is cached"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Entry).expect("reread ESM entry"),
-
 		Text,
-
 		"the cached ESM tree is left unchanged"
 	);
 }
 
 #[tokio::test]
 async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
-
 	let F =
 		Fixture::New("stale", r#"{"name":"stale","main":"./out/main"}"#, &[]);
 
@@ -571,7 +508,6 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 
 	std::fs::write(
 		Out.join("main.js"),
-
 		"export const Stale = 1;\nimport * as path from \"path\";\n",
 	)
 	.expect("stale main");
@@ -580,7 +516,6 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 
 	Assert_CommonJs(
 		&std::fs::read(Out.join("main.js")).expect("read stale main"),
-
 		"stale main",
 	);
 
@@ -595,15 +530,11 @@ async fn Stale_Prebuilt_Esm_Without_Source_Is_Still_Converted() {
 
 #[tokio::test]
 async fn JSON_Require_Stays_Native_In_CommonJs_Tree() {
-
 	let F = Fixture::New(
 		"withjson",
-
 		r#"{"name":"withjson","main":"./out/main"}"#,
-
 		&[(
 			"main.ts",
-
 			"const { name } = require('../package.json') as { name: string };\n\
 			 export const Value = name;\n",
 		)],
@@ -621,29 +552,24 @@ async fn JSON_Require_Stays_Native_In_CommonJs_Tree() {
 
 	assert!(
 		Text.contains("../package.json"),
-
 		"the relative JSON require keeps its original specifier: {Text}"
 	);
 
 	assert!(
 		!Text.contains("package.json.js"),
-
 		"no unemitted JSON shim is required: {Text}"
 	);
 
 	assert!(
 		!Out.join("package.json.js").exists(),
-
 		"no JSON shim is emitted beside the converted modules"
 	);
 }
 
 #[test]
 fn Archive_Round_Trip_And_Rejects_Unsafe_Paths() {
-
 	let Files = vec![
 		("a.js".to_string(), b"exports.A = 1;\n".to_vec()),
-
 		("sub/b.js".to_string(), b"exports.B = 2;\n".to_vec()),
 	];
 
@@ -660,11 +586,9 @@ fn Archive_Round_Trip_And_Rejects_Unsafe_Paths() {
 		assert!(
 			Incremental::Decode(&Incremental::Encode(&[(
 				Bad.to_string(),
-
 				b"x".to_vec()
 			)]))
 			.is_none(),
-
 			"rejects unsafe archive path {Bad:?}"
 		);
 	}
@@ -672,22 +596,17 @@ fn Archive_Round_Trip_And_Rejects_Unsafe_Paths() {
 
 #[test]
 fn Test_All_Harness_Is_Not_Expected_In_A_Cached_Tree() {
-
 	let F = Fixture::New(
 		"harness",
-
 		r#"{"name":"harness","main":"./out/main"}"#,
-
 		&[
 			("main.ts", "export const Value = 1;\n"),
-
 			("test-all.ts", "export const Harness = 2;\n"),
 		],
 	);
 
 	let Plan = Incremental::Plan::Of(
 		&F.Extension("harness").join("src"),
-
 		&F.Extension("harness").join("out"),
 	)
 	.expect("tree with a test-all.ts harness is keyed");
@@ -696,7 +615,6 @@ fn Test_All_Harness_Is_Not_Expected_In_A_Cached_Tree() {
 
 	assert!(
 		!Plan.Expected.iter().any(|Each| Each == "test-all.js"),
-
 		"the compile request excludes test-all.ts, so the tree cache must \
 		 not expect its output: {:?}",
 		Plan.Expected
@@ -705,15 +623,11 @@ fn Test_All_Harness_Is_Not_Expected_In_A_Cached_Tree() {
 
 #[tokio::test]
 async fn Tree_With_Test_All_Harness_Is_Cached() {
-
 	let F = Fixture::New(
 		"harnesscache",
-
 		r#"{"name":"harnesscache","main":"./out/main"}"#,
-
 		&[
 			("main.ts", "export const Value = 1;\n"),
-
 			("test-all.ts", "export const Harness = 2;\n"),
 		],
 	);
@@ -726,7 +640,6 @@ async fn Tree_With_Test_All_Harness_Is_Cached() {
 
 	assert!(
 		!Out.join("test-all.js").exists(),
-
 		"test-all.ts is excluded from the compile, so no output is emitted"
 	);
 
@@ -738,14 +651,12 @@ async fn Tree_With_Test_All_Harness_Is_Cached() {
 
 	assert_eq!(
 		Stats.Hits, 1,
-
 		"a tree containing test-all.ts hits its cache row on the second run"
 	);
 }
 
 #[test]
 fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
-
 	let Root = tempfile::tempdir().expect("tempdir");
 
 	let Out = Root.path().join("git").join("out");
@@ -756,7 +667,6 @@ fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
 
 	std::fs::write(
 		&File,
-
 		"async deleteWorktree(path, options) {\n\t\tconst args = \
 		[\"worktree\", \"remove\"];\n\t\tif (options?.force) {\n\t\t\t\
 		args.push(\"--force\");\n\t\t}\n\t\targs.push(path);\n\t\tawait \
@@ -787,13 +697,11 @@ fn Git_Worktree_Adaptation_Is_Applied_Once_And_Rejects_Missing_Anchor() {
 
 	assert!(
 		Adapt_Git_Worktree(Root.path()).is_err(),
-
 		"missing anchor fails loudly"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&File).expect("read unrelated"),
-
 		"export const Unrelated = true;\n"
 	);
 }

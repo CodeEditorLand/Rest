@@ -1,6 +1,5 @@
 #[test]
 pub fn Fn() {
-
 	Step("Idle", "Start", "Watching");
 
 	Step("Watching", "Change", "Classified");

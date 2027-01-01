@@ -2,12 +2,11 @@
 
 /// Reads the `register*Provider` methods out of the `languages` object.
 pub(crate) fn Fn(
-	Object:&ObjectExpression<'_>,
+	Object: &ObjectExpression<'_>,
 
-	Text:&str,
+	Text: &str,
 ) -> Result<Vec<Method>, String> {
-
-	let mut Methods:Vec<Method> = Vec::new();
+	let mut Methods: Vec<Method> = Vec::new();
 
 	for Property in &Object.properties {
 		match Property {
@@ -22,17 +21,13 @@ pub(crate) fn Fn(
 
 				let mut Each = Method_From(
 					&Name,
-
 					"languages",
-
 					&MethodProperty.value.params,
-
 					MethodProperty.value.return_type.as_deref(),
-
 					Text,
 				)?;
 
-				let mut Collector = Target_Collector { Target:Vec::new() };
+				let mut Collector = Target_Collector { Target: Vec::new() };
 
 				if let Some(Body) = &MethodProperty.value.body {
 					Collector.visit_function_body(Body);
@@ -56,18 +51,14 @@ pub(crate) fn Fn(
 					Expression::ArrowFunctionExpression(Arrow) => {
 						let mut Each = Method_From(
 							&Name,
-
 							"languages",
-
 							&Arrow.params,
-
 							Arrow.return_type.as_deref(),
-
 							Text,
 						)?;
 
 						let mut Collector =
-							Target_Collector { Target:Vec::new() };
+							Target_Collector { Target: Vec::new() };
 
 						Collector.visit_arrow_function_expression(Arrow);
 
@@ -79,18 +70,14 @@ pub(crate) fn Fn(
 					Expression::FunctionExpression(Function) => {
 						let mut Each = Method_From(
 							&Name,
-
 							"languages",
-
 							&Function.params,
-
 							Function.return_type.as_deref(),
-
 							Text,
 						)?;
 
 						let mut Collector =
-							Target_Collector { Target:Vec::new() };
+							Target_Collector { Target: Vec::new() };
 
 						if let Some(Body) = &Function.body {
 							Collector.visit_function_body(Body);
@@ -115,7 +102,6 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -156,7 +142,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

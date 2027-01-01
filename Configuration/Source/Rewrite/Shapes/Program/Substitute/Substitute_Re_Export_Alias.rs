@@ -1,18 +1,13 @@
 //! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Alias
 
 /// One aliased re-export statement (from `Substitute/ReExportAlias.ts`).
-pub fn Fn(Replacement:&str, Original:&str, Specifier:&str) -> String {
-
+pub fn Fn(Replacement: &str, Original: &str, Specifier: &str) -> String {
 	Render_Program(
 		&Live("Substitute/ReExportAlias", Program!("Substitute/ReExportAlias")),
-
 		"",
-
 		&[
 			("__LAND_REPLACEMENT__", Replacement),
-
 			("__LAND_ORIGINAL__", Original),
-
 			("__LAND_SPECIFIER__", Specifier),
 		],
 	)

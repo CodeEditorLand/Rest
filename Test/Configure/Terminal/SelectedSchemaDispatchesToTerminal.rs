@@ -2,21 +2,18 @@
 /// `Configure::Selected::Fn`.
 #[test]
 pub fn Fn() {
-
 	let Selections = [Configure::Selection::ConfigureSelection {
-		Subject:Configure::Subject::ConfigureSubject::Schema,
+		Subject: Configure::Subject::ConfigureSubject::Schema,
 
-		Property:Configure::Terminal::Property::Const.to_string(),
+		Property: Configure::Terminal::Property::Const.to_string(),
 
-		Module:"vs/workbench/contrib/terminal/common/terminalConfiguration.js"
+		Module: "vs/workbench/contrib/terminal/common/terminalConfiguration.js"
 			.to_string(),
 	}];
 
 	let Outcome = Configure::Selected::Fn(
 		&Selections,
-
 		"vs/workbench/contrib/terminal/common/terminalConfiguration.js",
-
 		Schema,
 	)
 	.expect("the module parses")

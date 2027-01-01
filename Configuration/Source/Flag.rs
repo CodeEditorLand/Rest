@@ -22,10 +22,8 @@
 /// Whether the named build gate is set to `true`.
 #[macro_export]
 macro_rules! Flag {
-
 	($Name:expr) => {
 		::Hosted::Environment::Read::String($Name).as_deref()
-
 			== ::std::option::Option::Some("true")
 	};
 }

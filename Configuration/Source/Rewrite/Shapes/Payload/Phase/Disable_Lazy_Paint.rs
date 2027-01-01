@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Disable_Lazy_Paint
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	include_str!("../../../Style/DisableLazyPaint.css");
 
 use std::{

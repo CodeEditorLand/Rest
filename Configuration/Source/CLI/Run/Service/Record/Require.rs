@@ -18,8 +18,7 @@
 /// # Errors
 ///
 /// Returns `<Name>: {why}` when the pass outcome is `Err`.
-pub fn Fn(Name:&str, Outcome:Result<usize, String>) -> Result<(), String> {
-
+pub fn Fn(Name: &str, Outcome: Result<usize, String>) -> Result<(), String> {
 	match Outcome {
 		Ok(Count) => {
 			println!("{Name}\t{Count} record(s) written");

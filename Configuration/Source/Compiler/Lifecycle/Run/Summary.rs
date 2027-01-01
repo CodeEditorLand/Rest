@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RunSummaryRow`: the counts, phase durations, wall duration, parallel flag and
-//!   `Console`-only telemetry fields one build reports.
+//! - `RunSummaryRow`: the counts, phase durations, wall duration, parallel flag
+//!   and `Console`-only telemetry fields one build reports.
 //! - `Fn(Each: &Struct)`: prints total processed, successful, failed, elapsed,
 //!   walk, compile, per-file sum, lock wait and wall times; under `Console` it
 //!   also emits the `rest.compile` span and log entry.
@@ -21,35 +21,34 @@ pub mod Fn;
 
 /// The numbers one build reports.
 pub struct RunSummaryRow {
-
 	/// Files compiled without a diagnostic.
-	pub Count:usize,
+	pub Count: usize,
 
 	/// Files that failed.
-	pub Failed:usize,
+	pub Failed: usize,
 
 	/// The compiler's own totals.
-	pub Totals:Metric::CompilerMetric,
+	pub Totals: Metric::CompilerMetric,
 
 	/// Time spent walking the roots.
-	pub Walked:std::time::Duration,
+	pub Walked: std::time::Duration,
 
 	/// Time spent compiling.
-	pub Compiled:std::time::Duration,
+	pub Compiled: std::time::Duration,
 
 	/// Total wall duration of the run on the compiler clock.
-	pub Wall:std::time::Duration,
+	pub Wall: std::time::Duration,
 
 	/// Whether the run used the concurrent driver.
-	pub Parallel:bool,
+	pub Parallel: bool,
 
 	/// Files the walk found.
 	#[cfg(feature = "Console")]
-	pub FileCount:usize,
+	pub FileCount: usize,
 
 	/// Telemetry timestamp taken when the run started.
 	#[cfg(feature = "Console")]
-	pub Telemetry_Start:u64,
+	pub Telemetry_Start: u64,
 }
 
 use crate::Compiler::Metric;

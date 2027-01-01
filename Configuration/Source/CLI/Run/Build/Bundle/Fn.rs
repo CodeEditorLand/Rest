@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> anyhow::Result<()>`: maps the request to
-//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown format or
-//!   platform, a malformed define, or a Rolldown failure (mechanism:
+//!   `Bundler::Options::PathOptionsRow` and runs Rolldown; refuses an unknown
+//!   format or platform, a malformed define, or a Rolldown failure (mechanism:
 //!   `anyhow::Result`).
 //!
 //! ## Limits
@@ -13,8 +13,7 @@
 //! - A define value is passed through as written (shell quotes JSON strings).
 
 /// Run one bundle.
-pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
-
+pub fn Fn(Options: &BuildBundle) -> anyhow::Result<()> {
 	let Format = match Options.Format.to_ascii_lowercase().as_str() {
 		"esm" | "esmodule" => OutputFormat::Esm,
 
@@ -47,12 +46,13 @@ pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
 
 	let mut Define = Vec::new();
 
-	let mut Raw:Vec<String> = Options.Define.clone();
+	let mut Raw: Vec<String> = Options.Define.clone();
 
 	if let Some(File) = &Options.DefineFile {
-		let Text = Hosted::Scan::File::Text(std::path::Path::new(File)).map_err(|Each| {
-			anyhow::anyhow!("read define file {File}: {Each}")
-		})?;
+		let Text = Hosted::Scan::File::Text(std::path::Path::new(File))
+			.map_err(|Each| {
+				anyhow::anyhow!("read define file {File}: {Each}")
+			})?;
 
 		for Line in Text.lines() {
 			let Line = Line.trim();
@@ -84,31 +84,31 @@ pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
 	}
 
 	Bundler::Run::Fn(Bundler::Options::BundlerOptionsRow {
-		CWD:std::env::current_dir().ok(),
+		CWD: std::env::current_dir().ok(),
 
-		Entries:vec![std::path::PathBuf::from(&Options.Entry)],
+		Entries: vec![std::path::PathBuf::from(&Options.Entry)],
 
-		EntryNames:Vec::new(),
+		EntryNames: Vec::new(),
 
-		OutDir:None,
+		OutDir: None,
 
-		OutFile:Some(std::path::PathBuf::from(&Options.Out)),
+		OutFile: Some(std::path::PathBuf::from(&Options.Out)),
 
-		Format:Some(Format),
+		Format: Some(Format),
 
-		Platform:Some(Platform),
+		Platform: Some(Platform),
 
-		Target:Some(Options.Target.clone()),
+		Target: Some(Options.Target.clone()),
 
-		Minify:Options.Minify,
+		Minify: Options.Minify,
 
-		TreeShaking:true,
+		TreeShaking: true,
 
-		External:Options.External.clone(),
+		External: Options.External.clone(),
 
-		ExternalBare:false,
+		ExternalBare: false,
 
-		SourceMap:match Options.SourceMaps {
+		SourceMap: match Options.SourceMaps {
 			true => Some(SourceMapType::File),
 
 			false => None,
@@ -116,21 +116,21 @@ pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
 
 		Alias,
 
-		EntryFileNames:None,
+		EntryFileNames: None,
 
 		Define,
 
-		ModuleTypes:Vec::new(),
+		ModuleTypes: Vec::new(),
 
-		Banner:Options.Banner.clone(),
+		Banner: Options.Banner.clone(),
 
-		KeepNames:Options.KeepNames,
+		KeepNames: Options.KeepNames,
 
-		CodeSplitting:None,
+		CodeSplitting: None,
 
-		PreserveModules:false,
+		PreserveModules: false,
 
-		PreserveModulesRoot:None,
+		PreserveModulesRoot: None,
 	})
 	.map_err(anyhow::Error::msg)
 }
@@ -138,5 +138,4 @@ pub fn Fn(Options:&BuildBundle) -> anyhow::Result<()> {
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::Bundler;
-
 use super::BuildBundle;

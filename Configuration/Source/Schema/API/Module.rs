@@ -13,8 +13,7 @@
 //! - Pure AST walk: no errors or refusals.
 
 /// Walks a module block and visits each namespace declaration.
-pub fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Vec<SchemaAPI>) {
-
+pub fn Fn(Body: &TSModuleBlock<'_>, Text: &str, Out: &mut Vec<SchemaAPI>) {
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {

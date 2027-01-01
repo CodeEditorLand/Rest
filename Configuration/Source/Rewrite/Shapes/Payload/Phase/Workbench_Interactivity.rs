@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Payload::Phase::Workbench_Interactivity
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	include_str!("../../../Style/WorkbenchInteractivity.css");
 
 use std::{

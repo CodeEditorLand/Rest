@@ -10,8 +10,7 @@
 //! - It builds a string; it does not check that the module exists.
 
 /// The module name OXC emits, per helper.
-pub(crate) fn Fn(Name:&str) -> String {
-
+pub(crate) fn Fn(Name: &str) -> String {
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Out.Text("@oxc-project/runtime/helpers/").Text(Name);

@@ -1,7 +1,7 @@
 # Changelog - [`Rest`][Rest] ⛱️
 
 [`Rest`][Rest] ⛱️ is our JS bundler - the Rust crate that compiles VS Code
-platform source into the bundled tree [Cocoon][Cocoon] 🦋 and [`Sky`][Sky] 🌌 load
+platform source into the bundled tree [`Cocoon`][Cocoon] 🦋 and [`Sky`][Sky] 🌌 load
 at runtime. We migrated from SWC to OXC in March 2026 and have been tracking the
 OXC API ever since. This file records what we built in our voice, version by
 version. Format adapted from [Keep a Changelog](https://keepachangelog.com/).
@@ -119,7 +119,7 @@ into the Land monorepo's Element layout.
 ## [v0.0] - Project Inception (September 2024)
 
 First commit (`31c95a1`, 2024-09-14). [`Rest`][Rest] ⛱️ started life as the JS
-bundler we needed to feed Output the VS Code platform code [Cocoon][Cocoon] 🦋
+bundler we needed to feed Output the VS Code platform code [`Cocoon`][Cocoon] 🦋
 would later consume. The implementation rode SWC for the first seventeen months
 before the OXC migration in v2.0.
 

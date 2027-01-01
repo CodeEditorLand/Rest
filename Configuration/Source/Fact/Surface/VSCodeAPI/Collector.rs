@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VSCodeAPICollectorRow`: the full source text, its line index, the relative module path
-//!   and the surfaces collected so far.
+//! - `VSCodeAPICollectorRow`: the full source text, its line index, the
+//!   relative module path and the surfaces collected so far.
 //!
 //! ## Limits
 //!
@@ -13,12 +13,12 @@ pub mod ImplVisit;
 
 /// Collects `vscode.<namespace>.<member>` reads as surface rows.
 pub(super) struct VSCodeAPICollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
+	pub(super) Lines:
+		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
 
-	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,
+	pub(super) Relative: &'a str,
 
-	pub(super) Relative:&'a str,
-
-	pub(super) Out:Vec<Store::Inventory::Surface::Type>,
+	pub(super) Out: Vec<Store::Inventory::Surface::Type>,
 }

@@ -15,19 +15,13 @@
 //!   the indexed path set changes (a write of identical bytes is a no-op).
 
 /// The cache key of the indexed-path manifest record.
-pub fn Fn(Version:&str) -> String {
-
+pub fn Fn(Version: &str) -> String {
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
-
 		"index-manifest",
-
 		Version,
-
 		"",
-
 		"",
-
 		&[],
 	)
 }

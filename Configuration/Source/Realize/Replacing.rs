@@ -1,8 +1,11 @@
 //! # Realize::Replacing: the operations that replace the module rather than edit it
 
 /// The operations that replace the module rather than edit it.
-pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
-
+pub(super) fn Fn(
+	Module: &str,
+	Text: &str,
+	Context: &Context,
+) -> Option<Outcome> {
 	match Disable::Fn::Fn(Context.Disable, Module, Text) {
 		Disable::Outcome::DisableOutcomeEnum::Disabled(Each) => {
 			return Some(Outcome::Realized(Each));
@@ -34,7 +37,6 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 			Eliminated
 		},
-
 		Module,
 	) {
 		Substitute::Select::Selection::SelectSelectionEnum::One(Each) => {
@@ -49,10 +51,11 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 			});
 		},
 
-		Substitute::Select::Selection::SelectSelectionEnum::Ambiguous { Identities } => {
+		Substitute::Select::Selection::SelectSelectionEnum::Ambiguous {
+			Identities,
+		} => {
 			return Some(Outcome::Refused(format!(
 				"more than one contract owns this module: {}",
-
 				Identities.join(", ")
 			)));
 		},
@@ -62,24 +65,23 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 
 	match Sequential::Selected::Fn(
 		Context.Sequential,
-
 		Module,
-
 		Text,
-
 		Context.Bundled,
 	) {
 		Some(Result) => {
 			return Some(match Result {
-				Ok(Sequential::Outcome::SequentialOutcomeEnum::Rewritten(Each)) => {
-					Outcome::Realized(Each)
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Rewritten(
+					Each,
+				)) => Outcome::Realized(Each),
+
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Unchanged) => {
+					Outcome::Unchanged
 				},
 
-				Ok(Sequential::Outcome::SequentialOutcomeEnum::Unchanged) => Outcome::Unchanged,
-
-				Ok(Sequential::Outcome::SequentialOutcomeEnum::Refused(Reason)) => {
-					Outcome::Refused(Reason)
-				},
+				Ok(Sequential::Outcome::SequentialOutcomeEnum::Refused(
+					Reason,
+				)) => Outcome::Refused(Reason),
 
 				Err(Each) => Outcome::Refused(Each.join("; ")),
 			});
@@ -173,5 +175,7 @@ pub(super) fn Fn(Module:&str, Text:&str, Context:&Context) -> Option<Outcome> {
 }
 
 use crate::{Disable, Rewrite, Sequential, Substitute};
-
-use super::{Context::RealizeContextRow as Context, Outcome::RealizeOutcomeEnum as Outcome};
+use super::{
+	Context::RealizeContextRow as Context,
+	Outcome::RealizeOutcomeEnum as Outcome,
+};

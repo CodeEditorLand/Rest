@@ -35,15 +35,14 @@
 //! one declaration of which inputs feed which fact family.
 
 /// Schema tag of the fact-family declaration.
-pub const Schema:&str = "Land.FactFamily/1";
+pub const Schema: &str = "Land.FactFamily/1";
 
 /// The upstream source root Land scans for product facts.
-pub const Upstream_Source:&str = "Dependency/Microsoft/Dependency/Editor/src";
+pub const Upstream_Source: &str = "Dependency/Microsoft/Dependency/Editor/src";
 
 /// How one declared family input matches a root-relative changed path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source_Kind {
-
 	/// One root-relative file path (or a directory containing it).
 	File,
 
@@ -63,601 +62,507 @@ pub enum Source_Kind {
 /// One declared input of a fact family.
 #[derive(Clone, Copy, Debug)]
 pub struct Source {
-
 	/// How `Value` matches a changed path.
-	pub Kind:Source_Kind,
+	pub Kind: Source_Kind,
 
 	/// The path, directory, suffix, glob or scan root.
-	pub Value:&'static str,
+	pub Value: &'static str,
 }
 
 /// One fact family Rest derives.
 #[derive(Clone, Copy, Debug)]
 pub struct Family {
-
 	/// Canonical family name (`Service`, `VSCodeSchema`, ...).
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// `Store` sections the family feeds (`Contract.Service`, ...).
-	pub Sections:&'static [&'static str],
+	pub Sections: &'static [&'static str],
 
 	/// Generated files the fact pass writes for the family.
-	pub Outputs:&'static [&'static str],
+	pub Outputs: &'static [&'static str],
 
 	/// Data inputs the family reads.
-	pub Sources:&'static [Source],
+	pub Sources: &'static [Source],
 
 	/// Collector source paths that implement the family.
-	pub Code:&'static [&'static str],
+	pub Code: &'static [&'static str],
 }
 
-const Scan_Source:Source =
-	Source { Kind:Source_Kind::Scan, Value:Upstream_Source };
+const Scan_Source: Source =
+	Source { Kind: Source_Kind::Scan, Value: Upstream_Source };
 
-const Shell_Table:Source = Source {
+const Shell_Table: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
+	Value: "Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
 };
 
-const Route_Catalog:Source = Source {
+const Route_Catalog: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
+	Value: "Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 };
 
-const Lifecycle_File:Source = Source {
+const Lifecycle_File: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 };
 
-const Effect_Domains:Source = Source {
+const Effect_Domains: Source = Source {
+	Kind: Source_Kind::Directory,
 
-	Kind:Source_Kind::Directory,
-
-	Value:"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+	Value: "Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 };
 
-const Effect_Channel:Source = Source {
+const Effect_Channel: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+	Value: "Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 };
 
-const Tauri_File:Source = Source {
+const Tauri_File: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:Common::Profile::Layout::Manifest::TauriConfiguration::Const,
+	Value: Common::Profile::Layout::Manifest::TauriConfiguration::Const,
 };
 
-const Language_Features:Source = Source {
+const Language_Features: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
 };
 
-const ExtHost_API:Source = Source {
+const ExtHost_API: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
 };
 
-const ExtHost_Protocol:Source = Source {
+const ExtHost_Protocol: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 };
 
-const VSCode_DTS:Source = Source {
+const VSCode_DTS: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
 };
 
-const Extension_Manifests:Source = Source {
+const Extension_Manifests: Source = Source {
+	Kind: Source_Kind::Glob,
 
-	Kind:Source_Kind::Glob,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/extensions/*/package.json",
+	Value: "Dependency/Microsoft/Dependency/Editor/extensions/*/package.json",
 };
 
-const Contribution_Proposals:Source = Source {
+const Contribution_Proposals: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/platform/extensions/common/extensionsApiProposals.ts",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/platform/extensions/common/extensionsApiProposals.ts",
 };
 
-const Product_Configuration:Source = Source {
+const Product_Configuration: Source = Source {
+	Kind: Source_Kind::File,
 
-	Kind:Source_Kind::File,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/product.json",
+	Value: "Dependency/Microsoft/Dependency/Editor/product.json",
 };
 
-const Workbench_Contributions:Source = Source {
+const Workbench_Contributions: Source = Source {
+	Kind: Source_Kind::Directory,
 
-	Kind:Source_Kind::Directory,
-
-	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib",
+	Value: "Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib",
 };
 
-const Require_Binaries:Source =
-	Source { Kind:Source_Kind::File, Value:"Require/Binaries.json" };
+const Require_Binaries: Source =
+	Source { Kind: Source_Kind::File, Value: "Require/Binaries.json" };
 
-const Require_Packages:Source =
-	Source { Kind:Source_Kind::File, Value:"Require/Packages.json" };
+const Require_Packages: Source =
+	Source { Kind: Source_Kind::File, Value: "Require/Packages.json" };
 
-const Scan_Code:&[&str] = &[
+const Scan_Code: &[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
-
 	"Element/Rest/Configuration/Source/Fact/Declaration",
-
 	"Element/Rest/Configuration/Source/Fact/Member",
-
 	"Element/Rest/Configuration/Source/Fact/Analysis",
 ];
 
-const Surface_Code:&[&str] = &[
+const Surface_Code: &[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
-
 	"Element/Rest/Configuration/Source/Fact/Declaration",
-
 	"Element/Rest/Configuration/Source/Fact/Member",
-
 	"Element/Rest/Configuration/Source/Fact/Analysis",
-
 	"Element/Rest/Configuration/Source/Fact/Surface",
 ];
 
-const Prompt_Code:&[&str] = &[
+const Prompt_Code: &[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
-
 	"Element/Rest/Configuration/Source/Fact/Declaration",
-
 	"Element/Rest/Configuration/Source/Fact/Member",
-
 	"Element/Rest/Configuration/Source/Fact/Analysis",
-
 	"Element/Rest/Configuration/Source/Fact/Upstream/PromptLocations",
 ];
 
-const Constant_Code:&[&str] = &[
+const Constant_Code: &[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
-
 	"Element/Rest/Configuration/Source/Fact/Declaration",
-
 	"Element/Rest/Configuration/Source/Fact/Member",
-
 	"Element/Rest/Configuration/Source/Fact/Analysis",
-
 	"Element/Rest/Configuration/Source/Fact/Upstream/Constants",
 ];
 
-const Shared_Code:&[&str] = &[
+const Shared_Code: &[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Manifest.rs",
-
 	"Element/Rest/Configuration/Source/Fact/Stage.rs",
-
 	"Element/Rest/Configuration/Source/Fact/Scan/Cache",
-
 	"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
-
 	"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact",
 ];
 
 /// Every fact family in declaration order.
 pub fn Families() -> &'static [Family] {
-
-	static ROWS:&[Family] = &[
+	static ROWS: &[Family] = &[
 		Family {
-			Name:"Service",
+			Name: "Service",
 
-			Sections:&["Contract.Service"],
+			Sections: &["Contract.Service"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Consumer",
+			Name: "Consumer",
 
-			Sections:&["Projection.Consumer"],
+			Sections: &["Projection.Consumer"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Channel",
+			Name: "Channel",
 
-			Sections:&["Contract.Channel"],
+			Sections: &["Contract.Channel"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Schema",
+			Name: "Schema",
 
-			Sections:&["Contract.Schema"],
+			Sections: &["Contract.Schema"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Proxy",
+			Name: "Proxy",
 
-			Sections:&["Contract.Proxy"],
+			Sections: &["Contract.Proxy"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Condition",
+			Name: "Condition",
 
-			Sections:&["Contract.Condition"],
+			Sections: &["Contract.Condition"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Command",
+			Name: "Command",
 
-			Sections:&["Contract.Command"],
+			Sections: &["Contract.Command"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Keybinding",
+			Name: "Keybinding",
 
-			Sections:&["Inventory.Keybinding"],
+			Sections: &["Inventory.Keybinding"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"ExtensionPoint",
+			Name: "ExtensionPoint",
 
-			Sections:&["Interface.ExtensionPoint"],
+			Sections: &["Interface.ExtensionPoint"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Menu",
+			Name: "Menu",
 
-			Sections:&["Inventory.Menu"],
+			Sections: &["Inventory.Menu"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"StateFamily",
+			Name: "StateFamily",
 
-			Sections:&["Lifecycle.StateFamily"],
+			Sections: &["Lifecycle.StateFamily"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Event",
+			Name: "Event",
 
-			Sections:&["Lifecycle.Event"],
+			Sections: &["Lifecycle.Event"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"Surface",
+			Name: "Surface",
 
-			Sections:&["Inventory.Surface"],
+			Sections: &["Inventory.Surface"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Surface_Code,
+			Code: Surface_Code,
 		},
-
 		Family {
-			Name:"Mined",
+			Name: "Mined",
 
-			Sections:&["Knowledge.Mined"],
+			Sections: &["Knowledge.Mined"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Scan_Code,
+			Code: Scan_Code,
 		},
-
 		Family {
-			Name:"PromptLocation",
+			Name: "PromptLocation",
 
-			Sections:&["Upstream.PromptLocation"],
+			Sections: &["Upstream.PromptLocation"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Prompt_Code,
+			Code: Prompt_Code,
 		},
-
 		Family {
-			Name:"Constant",
+			Name: "Constant",
 
-			Sections:&["Upstream.Constant"],
+			Sections: &["Upstream.Constant"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Scan_Source],
+			Sources: &[Scan_Source],
 
-			Code:Constant_Code,
+			Code: Constant_Code,
 		},
-
 		Family {
-			Name:"RouteShell",
+			Name: "RouteShell",
 
-			Sections:&["Upstream.RouteShell"],
+			Sections: &["Upstream.RouteShell"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Shell_Table, Route_Catalog],
+			Sources: &[Shell_Table, Route_Catalog],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/RouteShell",
 			],
 		},
-
 		Family {
-			Name:"LifecyclePhase",
+			Name: "LifecyclePhase",
 
-			Sections:&["Upstream.LifecyclePhase"],
+			Sections: &["Upstream.LifecyclePhase"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Lifecycle_File],
+			Sources: &[Lifecycle_File],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/LifecyclePhase",
 			],
 		},
-
 		Family {
-			Name:"EffectClaim",
+			Name: "EffectClaim",
 
-			Sections:&["Upstream.EffectClaim", "Upstream.EffectClaimSnapshot"],
+			Sections: &["Upstream.EffectClaim", "Upstream.EffectClaimSnapshot"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Effect_Domains, Effect_Channel],
+			Sources: &[Effect_Domains, Effect_Channel],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaims",
-
 				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaimPolicy",
 			],
 		},
-
 		Family {
-			Name:"TauriConfig",
+			Name: "TauriConfig",
 
-			Sections:&["Upstream.TauriConfig"],
+			Sections: &["Upstream.TauriConfig"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Tauri_File],
+			Sources: &[Tauri_File],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/TauriConfig",
 			],
 		},
-
 		Family {
-			Name:"VSCodeSchema",
+			Name: "VSCodeSchema",
 
-			Sections:&[
+			Sections: &[
 				"Upstream.VSCodeSchema",
-
 				"Upstream.VSCodeProtocol",
-
 				"Upstream.VSCodeProtocolChannel",
-
 				"Upstream.VSCodeProtocolShape",
-
 				"Upstream.VSCodeProtocolMethod",
-
 				"Upstream.VSCodeProtocolAlias",
-
 				"Upstream.VSCodeProtocolProxyOrder",
-
 				"Upstream.VSCodeProtocolInventory",
-
 				"Upstream.VSCodeProtocolProxy",
-
 				"Upstream.VSCodeSchemaInterface",
-
 				"Upstream.VSCodeSchemaMethod",
-
 				"Upstream.VSCodeSchemaAPI",
-
 				"Upstream.VSCodeSchemaType",
-
 				"Upstream.VSCodeSchemaMeta",
-
 				"Upstream.VSCodeType",
-
 				"Upstream.VSCodeAPI",
-
 				"Upstream.VSCodeDTS",
-
 				"Upstream.VSCodeDTSSurface",
 			],
 
-			Outputs:&[
+			Outputs: &[
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
-
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 			],
 
-			Sources:&[
+			Sources: &[
 				Language_Features,
-
 				ExtHost_API,
-
 				ExtHost_Protocol,
-
 				VSCode_DTS,
 			],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema",
-
 				"Element/Rest/Configuration/Source/Schema",
 			],
 		},
-
 		Family {
-			Name:"Contribution",
+			Name: "Contribution",
 
-			Sections:&[
+			Sections: &[
 				"Upstream.Contribution",
-
 				"Upstream.ContributionMeta",
-
 				"Upstream.ContributionExtension",
-
 				"Upstream.ContributionLanguage",
-
 				"Upstream.ContributionView",
-
 				"Upstream.ContributionViewContainer",
-
 				"Upstream.ContributionContextKey",
-
 				"Upstream.ContributionConfigurationKey",
-
 				"Upstream.ContributionAPIProposal",
-
 				"DerivedConfigurationModel",
-
 				"DerivedContributionRegistry",
 			],
 
-			Outputs:&[
+			Outputs: &[
 				"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
-
 				"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
-
 				"Element/Sky/Source/Generated/ContributionRegistry.ts",
 			],
 
-			Sources:&[Extension_Manifests, Contribution_Proposals, Scan_Source],
+			Sources: &[
+				Extension_Manifests,
+				Contribution_Proposals,
+				Scan_Source,
+			],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/Contribution",
 			],
 		},
-
 		Family {
-			Name:"Extension",
+			Name: "Extension",
 
-			Sections:&["Interface.Extension", "Inventory.Surface"],
+			Sections: &["Interface.Extension", "Inventory.Surface"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Extension_Manifests],
+			Sources: &[Extension_Manifests],
 
-			Code:&["Element/Rest/Configuration/Source/Extension"],
+			Code: &["Element/Rest/Configuration/Source/Extension"],
 		},
-
 		Family {
-			Name:"Require",
+			Name: "Require",
 
-			Sections:&["Runtime.Require"],
+			Sections: &["Runtime.Require"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[Require_Binaries, Require_Packages],
+			Sources: &[Require_Binaries, Require_Packages],
 
-			Code:&["Substrate/Store/Source/Runtime/Require.rs"],
+			Code: &["Substrate/Store/Source/Runtime/Require.rs"],
 		},
-
 		Family {
-			Name:"FeatureArea",
+			Name: "FeatureArea",
 
-			Sections:&["Upstream.FeatureArea"],
+			Sections: &["Upstream.FeatureArea"],
 
-			Outputs:&[],
+			Outputs: &[],
 
-			Sources:&[
+			Sources: &[
 				Extension_Manifests,
-
 				VSCode_DTS,
-
 				Product_Configuration,
-
 				Workbench_Contributions,
 			],
 
-			Code:&[
+			Code: &[
 				"Element/Rest/Configuration/Source/Fact/Upstream/FeatureArea",
 			],
 		},
@@ -668,8 +573,7 @@ pub fn Families() -> &'static [Family] {
 
 /// Every family one changed root-relative path can affect, in declaration
 /// order.
-pub fn Of(File:&str) -> Vec<&'static Family> {
-
+pub fn Of(File: &str) -> Vec<&'static Family> {
 	let Text = File.trim().replace('\\', "/");
 
 	let mut Normal = Text.as_str();
@@ -698,9 +602,7 @@ pub fn Of(File:&str) -> Vec<&'static Family> {
 		.iter()
 		.filter(|Each| {
 			Each.Sources.iter().any(|Source| Source_Matches(Source, Normal))
-
 				|| Each.Code.iter().any(|Path| Path_Matches(Normal, Path))
-
 				|| Each
 					.Outputs
 					.iter()
@@ -711,8 +613,7 @@ pub fn Of(File:&str) -> Vec<&'static Family> {
 
 /// Every family one `Target/Knowledge.redb#<Section>` selector or bare section
 /// name names, in declaration order.
-pub fn Of_Section(Section:&str) -> Vec<&'static Family> {
-
+pub fn Of_Section(Section: &str) -> Vec<&'static Family> {
 	let Section = Section.trim();
 
 	let Section = Section
@@ -735,8 +636,7 @@ pub fn Of_Section(Section:&str) -> Vec<&'static Family> {
 }
 
 /// Whether one declared family source matches a root-relative changed path.
-pub fn Source_Matches(Source:&Source, File:&str) -> bool {
-
+pub fn Source_Matches(Source: &Source, File: &str) -> bool {
 	let File = File.trim_end_matches('/');
 
 	let Value = Source.Value.trim_end_matches('/');
@@ -754,8 +654,9 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 			let Root = crate::Fact::Upstream::Identity::Configured_Root();
 
 			if Root != crate::Fact::Upstream::Identity::Default_Root {
-				let Remapped =
-					crate::Fact::Upstream::Identity::Input_Relative(Value, &Root);
+				let Remapped = crate::Fact::Upstream::Identity::Input_Relative(
+					Value, &Root,
+				);
 
 				return Path_Matches(File, &Remapped);
 			}
@@ -766,9 +667,9 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 		Source_Kind::Suffix => File.ends_with(Value),
 
 		Source_Kind::Glob => {
-			let Pattern:Vec<&str> = Value.split('/').collect();
+			let Pattern: Vec<&str> = Value.split('/').collect();
 
-			let Entry:Vec<&str> = File.split('/').collect();
+			let Entry: Vec<&str> = File.split('/').collect();
 
 			if Hosted::Glob::Match_Segments::Fn(&Pattern, &Entry) {
 				return true;
@@ -777,10 +678,11 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 			let Root = crate::Fact::Upstream::Identity::Configured_Root();
 
 			if Root != crate::Fact::Upstream::Identity::Default_Root {
-				let Remapped =
-					crate::Fact::Upstream::Identity::Input_Relative(Value, &Root);
+				let Remapped = crate::Fact::Upstream::Identity::Input_Relative(
+					Value, &Root,
+				);
 
-				let Pattern:Vec<&str> = Remapped.split('/').collect();
+				let Pattern: Vec<&str> = Remapped.split('/').collect();
 
 				return Hosted::Glob::Match_Segments::Fn(&Pattern, &Entry);
 			}
@@ -798,7 +700,6 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 			match File
 				.strip_prefix(&Default_Prefix)
 				.or_else(|| File.strip_prefix(&Active_Prefix))
-
 			{
 				Some(Relative) => {
 					crate::Fact::Scan::File::Is_Candidate::Fn(Relative)
@@ -810,23 +711,20 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 	}
 }
 
-fn Section_Matches(Section:&str, Declared:&str) -> bool {
-
+fn Section_Matches(Section: &str, Declared: &str) -> bool {
 	Section == Declared
 		|| Section
 			.strip_prefix(Declared)
 			.is_some_and(|Rest| Rest.starts_with('.') || Rest.starts_with('/'))
 }
 
-fn Output_Matches(Output:&str, File:&str) -> bool {
-
+fn Output_Matches(Output: &str, File: &str) -> bool {
 	let Path = Output.split('#').next().unwrap_or("").trim();
 
 	!Path.is_empty() && Path_Matches(File, Path)
 }
 
-fn Path_Matches(File:&str, Target:&str) -> bool {
-
+fn Path_Matches(File: &str, Target: &str) -> bool {
 	let File = File.trim_end_matches('/');
 
 	let Target = Target.trim_end_matches('/');
@@ -837,6 +735,5 @@ fn Path_Matches(File:&str, Target:&str) -> bool {
 
 	File == Target
 		|| File.starts_with(&format!("{Target}/"))
-
 		|| Target.starts_with(&format!("{File}/"))
 }

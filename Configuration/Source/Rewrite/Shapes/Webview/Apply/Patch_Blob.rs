@@ -1,8 +1,7 @@
 //! # Rewrite::Shapes::Webview::Apply::Patch_Blob
 
 /// Inject the blob-URL rewrite script before the closing `</body>`.
-pub(crate) fn Fn(Text:&str) -> Step {
-
+pub(crate) fn Fn(Text: &str) -> Step {
 	match Text.contains(Marker_Blob) {
 		true => {
 			return Step::Skipped;
@@ -26,11 +25,8 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 	let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 		Text,
-
 		At,
-
 		At,
-
 		format!("\n{Blob}\n"),
 	) {
 		Ok(Each) => Each,
@@ -57,5 +53,8 @@ use regex::Regex;
 
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Blob::Const as Marker_Blob,
-	ServiceWorker::{Blob_Script::Fn as Blob_Script, Step::ServiceWorkerStepEnum as Step},
+	ServiceWorker::{
+		Blob_Script::Fn as Blob_Script,
+		Step::ServiceWorkerStepEnum as Step,
+	},
 };

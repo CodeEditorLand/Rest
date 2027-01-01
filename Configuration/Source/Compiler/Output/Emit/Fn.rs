@@ -16,17 +16,14 @@
 //!   the empty string.
 
 /// Finish the emitted text: map comment, then the inlined runtime.
-pub fn Fn(Code:String, Map:Option<String>, Output:&Path) -> OutputEmit {
-
+pub fn Fn(Code: String, Map: Option<String>, Output: &Path) -> OutputEmit {
 	let Code = match &Map {
 		// The comment is what makes the map discoverable at runtime; a map
 		// file nobody references is dead weight.
 		Some(_) => {
 			format!(
 				"{}\n//# sourceMappingURL={}.map\n",
-
 				Code,
-
 				R!(Output
 					.file_name()
 					.map(|Each| R!(Each |> Lossy))

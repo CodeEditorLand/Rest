@@ -5,8 +5,7 @@
 /// All-or-nothing: the first anchor that is absent refuses the whole patch, so
 /// a partial rewrite is never returned. Each anchored splice is applied through
 /// the shared validated `Syntactic::Text::Patch` engine.
-pub(crate) fn Fn(Text:&str) -> Step {
-
+pub(crate) fn Fn(Text: &str) -> Step {
 	match Text.contains(Marker_Service_Worker) {
 		true => {
 			return Step::Skipped;
@@ -28,11 +27,8 @@ pub(crate) fn Fn(Text:&str) -> Step {
 			Some((Start, End)) => {
 				let Edit = match Syntactic::Text::Patch::Edit::PatchEdit::New(
 					&Current,
-
 					Start,
-
 					End,
-
 					Replacement,
 				) {
 					Ok(Each) => Each,
@@ -64,7 +60,6 @@ pub(crate) fn Fn(Text:&str) -> Step {
 			None => {
 				return Step::Refused(format!(
 					"webview service-worker patch: anchor '{}' is absent",
-
 					Name
 				));
 			},
@@ -76,17 +71,16 @@ pub(crate) fn Fn(Text:&str) -> Step {
 
 /// One service-worker edit with its markdown fence already stripped.
 struct Edit_Text {
+	Name: &'static str,
 
-	Name:&'static str,
+	Anchor: String,
 
-	Anchor:String,
-
-	Replacement:String,
+	Replacement: String,
 }
 
 /// Strip every anchor and replacement fence once per process instead of on
 /// every webview rewrite.
-static Prepared:LazyLock<Vec<Edit_Text>> = LazyLock::new(|| {
+static Prepared: LazyLock<Vec<Edit_Text>> = LazyLock::new(|| {
 	Service_Worker_Edits
 		.iter()
 		.map(|&(Name, Anchor, Replacement)| {
@@ -98,9 +92,9 @@ static Prepared:LazyLock<Vec<Edit_Text>> = LazyLock::new(|| {
 			Edit_Text {
 				Name,
 
-				Anchor:Anchor.trim_end().to_string(),
+				Anchor: Anchor.trim_end().to_string(),
 
-				Replacement:Replacement.trim_end().to_string(),
+				Replacement: Replacement.trim_end().to_string(),
 			}
 		})
 		.collect()
@@ -113,5 +107,8 @@ use regex::Regex;
 use crate::Rewrite::Shapes::Webview::{
 	Contract::Marker_Service_Worker::Const as Marker_Service_Worker,
 	Patch::Service_Worker_Edits::Const as Service_Worker_Edits,
-	ServiceWorker::{Find_Anchor::Fn as Find_Anchor, Step::ServiceWorkerStepEnum as Step},
+	ServiceWorker::{
+		Find_Anchor::Fn as Find_Anchor,
+		Step::ServiceWorkerStepEnum as Step,
+	},
 };

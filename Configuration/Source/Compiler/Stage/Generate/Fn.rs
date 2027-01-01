@@ -24,25 +24,22 @@
 /// Returns `Err` when `SourceMap` is enabled and `SourceMapName` is not a
 /// plain file name (it contains a path separator, `..` or a NUL byte).
 pub fn Fn(
-	_Allocator:&Allocator,
+	_Allocator: &Allocator,
 
-	Program:&Program<'_>,
+	Program: &Program<'_>,
 
-	SourceType:SourceType,
+	SourceType: SourceType,
 
-	Output:&std::path::Path,
+	Output: &std::path::Path,
 
-	Config:&Configuration::Stage::Generate::StageGenerateRowType,
+	Config: &Configuration::Stage::Generate::StageGenerateRowType,
 ) -> Result<StageGenerateRow, String> {
-
 	if Config.SourceMap
 		&& !Config.SourceMapName.is_empty()
-
 		&& (Config.SourceMapName.contains('/')
 			|| Config.SourceMapName.contains('\\')
 			|| Config.SourceMapName.contains("..")
 			|| Config.SourceMapName.contains('\0'))
-
 	{
 		return Err(format!(
 			"SourceMapName '{}' must be a plain file name without path \
@@ -78,7 +75,6 @@ pub fn Fn(
 
 					std::path::PathBuf::from(format!(
 						"{Directory}{}.map",
-
 						Config.SourceMapName
 					))
 				},
@@ -89,11 +85,11 @@ pub fn Fn(
 	};
 
 	let Options = CodegenOptions {
-		comments:Comments,
+		comments: Comments,
 
-		minify:Config.Minify,
+		minify: Config.Minify,
 
-		source_map_path:MapPath,
+		source_map_path: MapPath,
 		..Default::default()
 	};
 
@@ -120,7 +116,10 @@ pub fn Fn(
 		false => code,
 	};
 
-	Ok(StageGenerateRow { Code:code, Map:map.map(|Each| Each.to_json_string()) })
+	Ok(StageGenerateRow {
+		Code: code,
+		Map: map.map(|Each| Each.to_json_string()),
+	})
 }
 
 use Syntactic::TypeScript::Oxc::{
@@ -131,5 +130,4 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::Configuration;
-
 use super::StageGenerateRow;

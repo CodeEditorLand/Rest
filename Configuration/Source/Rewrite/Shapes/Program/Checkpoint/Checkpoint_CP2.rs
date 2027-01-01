@@ -1,6 +1,6 @@
 //! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP2
 
-pub(crate) const Const:&str =
+pub(crate) const Const: &str =
 	Program!("Checkpoint/NativeWorkbenchEnvironmentService");
 
 use Syntactic::{

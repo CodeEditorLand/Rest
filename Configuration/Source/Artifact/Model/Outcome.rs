@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelOutcomeEnum`: `Published`, `Unchanged`, `Missing`, `Conflict` or `Refused`, each
-//!   carrying the candidate or the cause.
+//! - `ModelOutcomeEnum`: `Published`, `Unchanged`, `Missing`, `Conflict` or
+//!   `Refused`, each carrying the candidate or the cause.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// What one candidate set realised.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ModelOutcomeEnum {
-
 	/// The destination now holds the source bytes.
 	Published(Candidate::ModelCandidateRow),
 

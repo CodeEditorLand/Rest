@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Compile(<Inputs>) -> Result<Generate::StageGenerateRow, anyhow::Error>`: creates an
-//!   allocator, parses `Text` through the shared
+//! - `Compile(<Inputs>) -> Result<Generate::StageGenerateRow, anyhow::Error>`:
+//!   creates an allocator, parses `Text` through the shared
 //!   `Syntactic::TypeScript::Parse::Fn::Fn` boundary with
 //!   `Classify::SourceType::Fn` (which delegates to the shared
 //!   `Syntactic::TypeScript::SourceType::Fn::Fn` mapping), applies
@@ -38,19 +38,18 @@
 /// Returns an error when the parser reports diagnostics, or when the transform
 /// or code generator fails.
 pub fn Compile(
-	Text:&str,
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Config:&Configuration::Stage::Parse::StageParse,
+	Config: &Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::StageTransform,
+	Transform: &Configuration::Stage::Transform::StageTransform,
 
-	Output:&std::path::Path,
+	Output: &std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
+	Generator: &Configuration::Stage::Generate::StageGenerateRowType,
 ) -> Result<Generate::StageGenerateRow, anyhow::Error> {
-
 	CompileWith(Text, FilePath, Config, Transform, Output, Generator, None)
 }
 
@@ -63,58 +62,51 @@ pub fn Compile(
 /// or code generator fails.
 #[cfg(feature = "RestReactorBuild")]
 pub fn CompileRebased(
-	Text:&str,
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Config:&Configuration::Stage::Parse::StageParse,
+	Config: &Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::StageTransform,
+	Transform: &Configuration::Stage::Transform::StageTransform,
 
-	Output:&std::path::Path,
+	Output: &std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
+	Generator: &Configuration::Stage::Generate::StageGenerateRowType,
 
-	Rebase:&crate::Compiler::Lifecycle::Run::Rebase::Context::RebaseContextRow<'_>,
+	Rebase: &crate::Compiler::Lifecycle::Run::Rebase::Context::RebaseContextRow<
+		'_,
+	>,
 ) -> Result<Generate::StageGenerateRow, anyhow::Error> {
-
 	CompileWith(
 		Text,
-
 		FilePath,
-
 		Config,
-
 		Transform,
-
 		Output,
-
 		Generator,
-
 		Some(Rebase),
 	)
 }
 
 /// The one parse/transform/generate scope both entry points share.
 fn CompileWith(
-	Text:&str,
+	Text: &str,
 
-	FilePath:&str,
+	FilePath: &str,
 
-	Config:&Configuration::Stage::Parse::StageParse,
+	Config: &Configuration::Stage::Parse::StageParse,
 
-	Transform:&Configuration::Stage::Transform::StageTransform,
+	Transform: &Configuration::Stage::Transform::StageTransform,
 
-	Output:&std::path::Path,
+	Output: &std::path::Path,
 
-	Generator:&Configuration::Stage::Generate::StageGenerateRowType,
+	Generator: &Configuration::Stage::Generate::StageGenerateRowType,
 
-	Rebase:Option<
+	Rebase: Option<
 		&crate::Compiler::Lifecycle::Run::Rebase::Context::RebaseContextRow<'_>,
-
 	>,
 ) -> Result<Generate::StageGenerateRow, anyhow::Error> {
-
 	let Allocator = Allocator::default();
 
 	let Base = crate::Classify::SourceType::Fn(FilePath);
@@ -123,10 +115,10 @@ fn CompileWith(
 		.with_typescript(Base.is_typescript() && Config.TypeScript)
 		.with_jsx(Base.is_jsx() || Config.JSX);
 
-	let Return:ParserReturn =
+	let Return: ParserReturn =
 		Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Text, Kind);
 
-	let Errors:Vec<String> =
+	let Errors: Vec<String> =
 		Syntactic::TypeScript::Parse::Diagnostics::Fn(&Return);
 
 	match Errors.is_empty() {
@@ -145,9 +137,7 @@ fn CompileWith(
 	if let Some(Rebase) = Rebase {
 		crate::Compiler::Lifecycle::Run::Rebase::Program::Fn(
 			&Allocator,
-
 			&mut Program,
-
 			Rebase,
 		);
 	}
@@ -164,5 +154,4 @@ fn CompileWith(
 use Syntactic::TypeScript::Oxc::{Allocator, Parser::ParserReturn};
 
 use super::Generate;
-
 use crate::Configuration;

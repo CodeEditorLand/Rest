@@ -27,18 +27,15 @@ pub mod Entry;
 
 /// Collect the contribution surfaces of one extension manifest.
 pub fn From(
-	Manifest:&Value,
+	Manifest: &Value,
 
-	Extension:&str,
+	Extension: &str,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Vec<Store::Inventory::Surface::Type> {
-
 	let Contributes = R!(Let_Some(
 		R!(Manifest |> Key("contributes") |> Objected),
-
 		Contributes,
-
 		{
 			return Vec::new();
 		}
@@ -48,40 +45,40 @@ pub fn From(
 
 	let Mechanism = String::from("contributes");
 
-	let mut Out:Vec<Store::Inventory::Surface::Type> = Vec::new();
+	let mut Out: Vec<Store::Inventory::Surface::Type> = Vec::new();
 
 	let Mut_Push =
-		|Section:&str,
+		|Section: &str,
 
-		 Entry:&str,
+		 Entry: &str,
 
-		 Out:&mut Vec<Store::Inventory::Surface::Type>| {
+		 Out: &mut Vec<Store::Inventory::Surface::Type>| {
 			let Key = format!("{Extension}:{Section}:{Entry}");
 
 			Out.push(Store::Inventory::Surface::Type {
-				Derivation:String::from("manifest:contributes"),
+				Derivation: String::from("manifest:contributes"),
 
-				ID:Store::Inventory::Surface::ID_Of::Fn(
+				ID: Store::Inventory::Surface::ID_Of::Fn(
 					&Plane, &Mechanism, &Key, "",
 				),
 
 				Key,
 
-				Mechanism:Mechanism.clone(),
+				Mechanism: Mechanism.clone(),
 
-				Method:String::new(),
+				Method: String::new(),
 
-				Owner:String::from(Extension),
+				Owner: String::from(Extension),
 
-				Plane:Plane.clone(),
+				Plane: Plane.clone(),
 
-				Provider:String::from("Upstream"),
+				Provider: String::from("Upstream"),
 
-				Signature:String::new(),
+				Signature: String::new(),
 
-				Source:Relative.to_string(),
+				Source: Relative.to_string(),
 
-				Status:String::from("Derived"),
+				Status: String::from("Derived"),
 			});
 		};
 

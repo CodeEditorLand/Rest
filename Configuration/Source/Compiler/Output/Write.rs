@@ -24,8 +24,11 @@
 ///
 /// Returns an error when either file cannot be written; `Write!` names the
 /// file in the message.
-pub fn Fn(Output:&Path, Code:&str, Map:&Option<String>) -> anyhow::Result<()> {
-
+pub fn Fn(
+	Output: &Path,
+	Code: &str,
+	Map: &Option<String>,
+) -> anyhow::Result<()> {
 	Write!(Output, Code);
 
 	match Map {

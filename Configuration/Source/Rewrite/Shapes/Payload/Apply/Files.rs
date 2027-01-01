@@ -3,15 +3,14 @@
 /// Append the stylesheet payloads to every owned sheet under `Root`, emit the
 /// standalone payload stylesheets into the workbench media directory, and
 /// apply the webview shell patches to the owned `pre/index.html` file.
-pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool, SkipUI: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
 
 	let mut Report = Report::default();
 
-	let mut Paths:Vec<PathBuf> = Vec::new();
+	let mut Paths: Vec<PathBuf> = Vec::new();
 
 	Collect(Root, &mut Paths);
 
@@ -25,7 +24,6 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 		// not gate them).
 		if Module
 			.ends_with("vs/workbench/contrib/webview/browser/pre/index.html")
-
 		{
 			if let Ok(Text) = Hosted::Scan::File::Text(&Path) {
 				let mut Next = Text.to_string();
@@ -41,7 +39,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 						None => false,
 					};
 
-				let mut Shell_Refused:Option<String> = None;
+				let mut Shell_Refused: Option<String> = None;
 
 				let Shell = match crate::Rewrite::Shapes::Webview::Apply::Apply::Fn(&Module, &Next)
 
@@ -66,7 +64,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 				let Refused_Here = Shell_Refused.is_some();
 
 				if let Some(Reason) = Shell_Refused {
-					Report.Refused.push(Refusal { Path:Path.clone(), Reason });
+					Report.Refused.push(Refusal { Path: Path.clone(), Reason });
 				}
 
 				if Product_Changed || Shell {
@@ -80,7 +78,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 						Ok(false) => Report.Unchanged += 1,
 
 						Err(Cause) => {
-							Report.Refused.push(Refusal { Path, Reason:Cause })
+							Report.Refused.push(Refusal { Path, Reason: Cause })
 						},
 					}
 				} else if !Refused_Here {
@@ -105,7 +103,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 			continue;
 		};
 
-		let Text:&str = Text.as_ref();
+		let Text: &str = Text.as_ref();
 
 		let Live = Live_Dir();
 
@@ -144,7 +142,7 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 			Ok(false) => Report.Unchanged += 1,
 
-			Err(Cause) => Report.Refused.push(Refusal { Path, Reason:Cause }),
+			Err(Cause) => Report.Refused.push(Refusal { Path, Reason: Cause }),
 		}
 	}
 

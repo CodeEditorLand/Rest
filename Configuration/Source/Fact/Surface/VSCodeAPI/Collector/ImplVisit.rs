@@ -11,21 +11,18 @@
 //!   are recorded.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
 	/// Record a `vscode.<namespace>.<member>` read as a surface row.
 	fn visit_static_member_expression(
 		&mut self,
 
-		It:&StaticMemberExpression<'a>,
+		It: &StaticMemberExpression<'a>,
 	) {
 		if let Expression::StaticMemberExpression(Namespace) = &It.object {
 			if let Expression::Identifier(Root) = &Namespace.object {
 				if Root.name.as_str() == "vscode" {
 					let Key = format!(
 						"{}.{}",
-
 						Namespace.property.name.as_str(),
-
 						It.property.name.as_str()
 					);
 
@@ -36,9 +33,9 @@ impl<'a> Visit<'a> for Collector<'a> {
 					let Line = self.Lines.Line(It.span().start);
 
 					self.Out.push(Store::Inventory::Surface::Type {
-						Derivation:String::from("oxc:vscode-api"),
+						Derivation: String::from("oxc:vscode-api"),
 
-						ID:Store::Inventory::Surface::ID_Of::Fn(
+						ID: Store::Inventory::Surface::ID_Of::Fn(
 							&Plane, &Mechanism, &Key, "",
 						),
 
@@ -46,19 +43,19 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 						Mechanism,
 
-						Method:String::new(),
+						Method: String::new(),
 
-						Owner:String::new(),
+						Owner: String::new(),
 
 						Plane,
 
-						Provider:String::from("Unknown"),
+						Provider: String::from("Unknown"),
 
-						Signature:String::new(),
+						Signature: String::new(),
 
-						Source:format!("{}:{Line}", self.Relative),
+						Source: format!("{}:{Line}", self.Relative),
 
-						Status:String::from("Derived"),
+						Status: String::from("Derived"),
 					});
 				}
 			}

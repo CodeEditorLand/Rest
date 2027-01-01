@@ -11,8 +11,7 @@
 
 /// The callee name when the callee is an identifier or a static member
 /// property.
-pub(super) fn Fn(Callee:&Expression<'_>) -> Option<String> {
-
+pub(super) fn Fn(Callee: &Expression<'_>) -> Option<String> {
 	match Callee {
 		Expression::Identifier(One) => Some(One.name.as_str().to_string()),
 

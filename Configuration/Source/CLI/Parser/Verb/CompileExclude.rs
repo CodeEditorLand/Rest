@@ -9,4 +9,4 @@
 //! - Nothing at this level: one constant.
 
 /// The default exclude list a `Compile` run skips.
-pub const Const:&str = "node_modules,.d.ts";
+pub const Const: &str = "node_modules,.d.ts";

@@ -8,8 +8,7 @@
 /// scanner's URI import, `ExtensionsScannerService` binding/export and legacy
 /// wrapper statements are located from the AST; the compiled imports are
 /// inserted after the URI import and the wrapper is appended at the tail.
-pub fn Fn(Root:&Path, Skip:bool) -> Report {
-
+pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Skip {
 		return Report::default();
 	}
@@ -96,15 +95,12 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 }
 
 /// Replace the browser scanner's `scanBuiltinExtensions` method from the AST.
-fn Browser_Scanner(Text:&str) -> Option<String> {
-
+fn Browser_Scanner(Text: &str) -> Option<String> {
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"builtinExtensionsScannerService.js",
 	);
 
@@ -114,7 +110,6 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	let (Start, End) = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
-
 		"scanBuiltinExtensions",
 	)?;
 
@@ -124,28 +119,24 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	Patch::Fn::Fn(
 		Text,
-
-		&[Patch::Edit::PatchEdit { End, Expected, Replacement:Body, Start }],
+		&[Patch::Edit::PatchEdit { End, Expected, Replacement: Body, Start }],
 	)
 	.ok()
 }
 
 /// Rewrite the electron scanner module, repairing a legacy wrapper if present.
 fn Electron_Scanner(
-	Text:&str,
+	Text: &str,
 
-	ElectronImports:&str,
+	ElectronImports: &str,
 
-	ElectronWrapper:&str,
+	ElectronWrapper: &str,
 ) -> Option<String> {
-
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
-
 		Text,
-
 		"extensionsScannerService.js",
 	);
 
@@ -156,7 +147,7 @@ fn Electron_Scanner(
 	let Program = &Parsed.program;
 
 	// The marker is a comment in the AST, not a byte search.
-	let mut Marker:Option<(usize, usize)> = None;
+	let mut Marker: Option<(usize, usize)> = None;
 
 	for Each in &Program.comments {
 		let Span = Each.span;
@@ -176,20 +167,17 @@ fn Electron_Scanner(
 
 	let Import_Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Import_Allocator,
-
 		ElectronImports,
-
 		SourceType::mjs(),
 	);
 
-	let mut Injected_Imports:Vec<String> = Vec::new();
+	let mut Injected_Imports: Vec<String> = Vec::new();
 
 	if !Import_Parsed.diagnostics.has_errors() {
 		for Each in &Import_Parsed.program.body {
 			if let Statement::ImportDeclaration(Decl) = Each {
 				if let Some(Slice) = ElectronImports
 					.get(Decl.span.start as usize..Decl.span.end as usize)
-
 				{
 					Injected_Imports.push(Slice.to_string());
 				}
@@ -197,15 +185,15 @@ fn Electron_Scanner(
 		}
 	}
 
-	let mut Class_Start:Option<usize> = None;
+	let mut Class_Start: Option<usize> = None;
 
-	let mut URI_Import_End:Option<usize> = None;
+	let mut URI_Import_End: Option<usize> = None;
 
 	let mut Export_Found = false;
 
-	let mut Wrapper_End:Option<usize> = None;
+	let mut Wrapper_End: Option<usize> = None;
 
-	let mut Existing_Imports:Vec<(usize, usize)> = Vec::new();
+	let mut Existing_Imports: Vec<(usize, usize)> = Vec::new();
 
 	for Each in &Program.body {
 		match Each {
@@ -238,12 +226,10 @@ fn Electron_Scanner(
 
 				if let Some(Slice) =
 					Text.get(Decl.span.start as usize..Decl.span.end as usize)
-
 				{
 					if Injected_Imports.iter().any(|Each| Each == Slice) {
 						Existing_Imports.push((
 							Decl.span.start as usize,
-
 							Decl.span.end as usize,
 						));
 					}
@@ -257,7 +243,6 @@ fn Electron_Scanner(
 						.get_identifier_name()
 						.as_ref()
 						.map(|Each| Each.as_str())
-
 					{
 						Some("ExtensionsScannerService") => {
 							if Class_Start.is_none() {
@@ -281,13 +266,9 @@ fn Electron_Scanner(
 			Statement::ExportNamedDeclaration(Decl) => {
 				for Spec in &Decl.specifiers {
 					if Module_Name(&Spec.local)
-
 						== Some("ExtensionsScannerService")
-
 						|| Module_Name(&Spec.exported)
-
 							== Some("ExtensionsScannerService")
-
 					{
 						Export_Found = true;
 					}
@@ -299,9 +280,7 @@ fn Electron_Scanner(
 					&Expr.expression
 				{
 					if Assign.left.get_identifier_name()
-
 						== Some("scanSystemExtensions")
-
 					{
 						Wrapper_End = Some(
 							Wrapper_End
@@ -338,13 +317,12 @@ fn Electron_Scanner(
 
 		return Patch::Fn::Fn(
 			Text,
-
 			&[Patch::Edit::PatchEdit {
-				End:Text.len(),
+				End: Text.len(),
 
 				Expected,
 
-				Replacement:format!("\n{ElectronWrapper}"),
+				Replacement: format!("\n{ElectronWrapper}"),
 
 				Start,
 			}],
@@ -358,13 +336,12 @@ fn Electron_Scanner(
 		return None;
 	}
 
-	let mut Edits:Vec<Patch::Edit::PatchEdit> = Vec::new();
+	let mut Edits: Vec<Patch::Edit::PatchEdit> = Vec::new();
 
 	// Remove the legacy marker comment and its wrapper statements.
 	let Removal = Marker.map(|(Start, Marker_End)| {
 		(
 			Start,
-
 			Wrapper_End.unwrap_or(Text.len()).max(Marker_End).min(Text.len()),
 		)
 	});
@@ -377,7 +354,7 @@ fn Electron_Scanner(
 
 			Expected,
 
-			Replacement:String::new(),
+			Replacement: String::new(),
 
 			Start,
 		});
@@ -402,7 +379,7 @@ fn Electron_Scanner(
 
 			Expected,
 
-			Replacement:String::new(),
+			Replacement: String::new(),
 
 			Start,
 		});
@@ -410,13 +387,13 @@ fn Electron_Scanner(
 
 	// Insert the compiled imports immediately after the URI import.
 	Edits.push(Patch::Edit::PatchEdit {
-		End:URI_End,
+		End: URI_End,
 
-		Expected:String::new(),
+		Expected: String::new(),
 
-		Replacement:format!("\n{}", ElectronImports.trim_end()),
+		Replacement: format!("\n{}", ElectronImports.trim_end()),
 
-		Start:URI_End,
+		Start: URI_End,
 	});
 
 	let Base = Patch::Fn::Fn(Text, &Edits).ok()?;
@@ -426,22 +403,20 @@ fn Electron_Scanner(
 
 	Patch::Fn::Fn(
 		&Base,
-
 		&[Patch::Edit::PatchEdit {
-			End:Trimmed,
+			End: Trimmed,
 
-			Expected:String::new(),
+			Expected: String::new(),
 
-			Replacement:format!("\n{ElectronWrapper}"),
+			Replacement: format!("\n{ElectronWrapper}"),
 
-			Start:Trimmed,
+			Start: Trimmed,
 		}],
 	)
 	.ok()
 }
 
-fn Module_Name<'a>(Each:&'a ModuleExportName<'a>) -> Option<&'a str> {
-
+fn Module_Name<'a>(Each: &'a ModuleExportName<'a>) -> Option<&'a str> {
 	match Each {
 		ModuleExportName::IdentifierName(Ident) => Some(Ident.name.as_str()),
 

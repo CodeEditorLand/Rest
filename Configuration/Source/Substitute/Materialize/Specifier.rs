@@ -4,8 +4,7 @@
 ///
 /// Returns `None` when the provider is not reachable from the original
 /// module without leaving the module root.
-pub fn Fn(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
-
+pub fn Fn(OriginalModule: &str, ProviderModule: &str) -> Option<String> {
 	let From = Segments(OriginalModule);
 
 	let To = Segments(ProviderModule);
@@ -20,9 +19,7 @@ pub fn Fn(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 	let mut Shared = 0;
 
 	while Shared < Directory.len()
-
 		&& Shared + 1 < To.len()
-
 		&& Directory[Shared] == To[Shared]
 	{
 		Shared += 1;
@@ -37,7 +34,7 @@ pub fn Fn(OriginalModule:&str, ProviderModule:&str) -> Option<String> {
 
 	let Down = &To[Shared..];
 
-	let mut Parts:Vec<&str> = Vec::new();
+	let mut Parts: Vec<&str> = Vec::new();
 
 	for _ in 0..Up {
 		Parts.push("..");

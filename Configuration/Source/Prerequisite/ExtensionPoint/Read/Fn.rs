@@ -20,16 +20,14 @@
 ///
 /// Returns one message when no TypeScript sources are found, and one message
 /// per unreadable file in the first pass.
-pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
-
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
+pub fn Fn(Root: &Path) -> Result<Found, Vec<String>> {
+	let mut Files: Vec<std::path::PathBuf> = Vec::new();
 
 	Collect::Fn(Root, &mut Files);
 
 	if Files.is_empty() {
 		return Err(vec![format!(
 			"No TypeScript sources found in {}.",
-
 			Root.display()
 		)]);
 	}
@@ -43,16 +41,14 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	// by the name it is declared under. Each file is its own read and parse,
 	// so the pass runs on rayon's pool and the constants are merged in sorted
 	// file order.
-	let Parts:Vec<Result<Vec<(String, String)>, Vec<String>>> = Files
+	let Parts: Vec<Result<Vec<(String, String)>, Vec<String>>> = Files
 		.par_iter()
 		.map(|Each| -> Result<Vec<(String, String)>, Vec<String>> {
 			let Text =
 				R!(Take_Ok(Hosted::Scan::File::Text(Each), Text, Cause, {
 					return Err(vec![format!(
 						"Cannot read {}: {}",
-
 						Each.display(),
-
 						Cause
 					)]);
 				}));
@@ -61,13 +57,11 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 				&Allocator,
-
 				&Text,
-
 				SourceType::ts(),
 			);
 
-			let mut Local:Vec<(String, String)> = Vec::new();
+			let mut Local: Vec<(String, String)> = Vec::new();
 
 			// A file that does not parse is not a declaration site; upstream's
 			// extractor reads the same tree with the same tolerance.
@@ -81,7 +75,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		})
 		.collect();
 
-	let mut Constants:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Constants: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Each in Parts {
 		for (Name, Value) in Each? {
@@ -95,21 +89,18 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 	// own collector over the shared constants; the per-file results are
 	// merged below in sorted file order, so pending registrations and call
 	// argument lists keep the order the sequential pass produced.
-	let Parts:Vec<Collector> = Files
+	let Parts: Vec<Collector> = Files
 		.par_iter()
 		.map(|Each| {
 			let mut Local = Collector {
-				Constants:Arc::clone(&Shared),
+				Constants: Arc::clone(&Shared),
 				..Collector::default()
 			};
 
 			let Text = R!(Take_Ok_Or(
 				Hosted::Scan::File::Text(Each),
-
 				Text,
-
 				_,
-
 				return Local
 			));
 
@@ -117,9 +108,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 			let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 				&Allocator,
-
 				&Text,
-
 				SourceType::ts(),
 			);
 
@@ -134,7 +123,7 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 		.collect();
 
 	let mut Collector =
-		Collector { Constants:Arc::clone(&Shared), ..Collector::default() };
+		Collector { Constants: Arc::clone(&Shared), ..Collector::default() };
 
 	for Part in Parts {
 		Collector.Names.extend(Part.Names);
@@ -150,18 +139,16 @@ pub fn Fn(Root:&Path) -> Result<Found, Vec<String>> {
 
 	Collector.Resolve();
 
-	Ok(Found { Names:Collector.Names, Unresolved:Collector.Unresolved })
+	Ok(Found { Names: Collector.Names, Unresolved: Collector.Unresolved })
 }
 
 use std::{path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::{
 	Oxc::{Allocator, SourceType},
 	Traverse::Visit,
 };
-
 use rayon::prelude::*;
 
 use super::super::{

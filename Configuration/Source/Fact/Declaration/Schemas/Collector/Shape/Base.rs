@@ -12,39 +12,38 @@
 //!   start empty.
 
 impl<'a> SchemasCollectorRow<'a> {
-
 	/// Build a schema row with the common defaults.
 	pub(crate) fn Base(
 		&mut self,
 
-		Kind:&str,
+		Kind: &str,
 
-		Name:String,
+		Name: String,
 
-		Span:Syntactic::TypeScript::Oxc::Span,
+		Span: Syntactic::TypeScript::Oxc::Span,
 	) -> Store::Contract::Schema::Type {
 		Store::Contract::Schema::Type {
-			Derivation:String::from("oxc:declaration"),
+			Derivation: String::from("oxc:declaration"),
 
-			Extends:Vec::new(),
+			Extends: Vec::new(),
 
-			Holes:Vec::new(),
+			Holes: Vec::new(),
 
-			ID:String::new(),
+			ID: String::new(),
 
-			Kind:Kind.to_string(),
+			Kind: Kind.to_string(),
 
-			Line:Some(self.Line(Span.start)),
+			Line: Some(self.Line(Span.start)),
 
-			Members:Vec::new(),
+			Members: Vec::new(),
 
-			Module:String::new(),
+			Module: String::new(),
 
 			Name,
 
-			Side:String::new(),
+			Side: String::new(),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 		}
 	}
 }

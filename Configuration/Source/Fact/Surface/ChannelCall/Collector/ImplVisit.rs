@@ -10,8 +10,7 @@
 //! - Only a direct identifier receiver and a constant key are recognised.
 
 impl<'a> Visit<'a> for Collector<'a> {
-
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if let Expression::StaticMemberExpression(Member) = &It.callee {
 			if Member.property.name.as_str() == "call" {
 				if let Some(Receiver) = match &Member.object {
@@ -33,35 +32,35 @@ impl<'a> Visit<'a> for Collector<'a> {
 
 								self.Out.push(
 									Store::Inventory::Surface::Type {
-										Derivation:String::from(
+										Derivation: String::from(
 											"oxc:channel-call",
 										),
 
-										ID:Store::Inventory::Surface::ID_Of::Fn(
-											&Plane, &Mechanism, &Key, "",
-										),
+										ID:
+											Store::Inventory::Surface::ID_Of::Fn(
+												&Plane, &Mechanism, &Key, "",
+											),
 
 										Key,
 
 										Mechanism,
 
-										Method:String::new(),
+										Method: String::new(),
 
-										Owner:String::new(),
+										Owner: String::new(),
 
 										Plane,
 
-										Provider:String::from("Unknown"),
+										Provider: String::from("Unknown"),
 
-										Signature:String::from(Receiver),
+										Signature: String::from(Receiver),
 
-										Source:format!(
+										Source: format!(
 											"{}:{Line}",
-
 											self.Relative
 										),
 
-										Status:String::from("Derived"),
+										Status: String::from("Derived"),
 									},
 								);
 							}

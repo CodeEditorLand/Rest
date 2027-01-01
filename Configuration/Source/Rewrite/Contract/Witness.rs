@@ -2,15 +2,14 @@
 
 /// The placement this product currently realises.
 pub fn Fn() -> Placement {
-
 	Placement {
-		Application:"/Static/Application/",
+		Application: "/Static/Application/",
 
-		Extension:"/Extension/",
+		Extension: "/Extension/",
 
-		FileScheme:"file:///",
+		FileScheme: "file:///",
 
-		Scheme:"vscode-file://vscode-app/",
+		Scheme: "vscode-file://vscode-app/",
 	}
 }
 

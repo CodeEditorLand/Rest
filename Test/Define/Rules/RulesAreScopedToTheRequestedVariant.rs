@@ -2,45 +2,44 @@
 /// one it returns all rows.
 #[test]
 pub fn Fn() {
-
 	let At = Scratch::File::Fn("rest-define-variant", "freeze", "redb");
 
 	let mut First = Store::Build::Freeze::Type {
-		Derivation:"test".to_string(),
+		Derivation: "test".to_string(),
 
-		Digest:String::new(),
+		Digest: String::new(),
 
-		ID:"v1/Define/global/__DEV__".to_string(),
+		ID: "v1/Define/global/__DEV__".to_string(),
 
-		Key:"__DEV__".to_string(),
+		Key: "__DEV__".to_string(),
 
-		Kind:"Define".to_string(),
+		Kind: "Define".to_string(),
 
-		Target:"global".to_string(),
+		Target: "global".to_string(),
 
-		Value:"true".to_string(),
+		Value: "true".to_string(),
 
-		Variant:"v1".to_string(),
+		Variant: "v1".to_string(),
 	};
 
 	First.Digest = Store::Build::Freeze::Digest_For::Fn(&First);
 
 	let mut Second = Store::Build::Freeze::Type {
-		Derivation:"test".to_string(),
+		Derivation: "test".to_string(),
 
-		Digest:String::new(),
+		Digest: String::new(),
 
-		ID:"v2/Define/global/__DEV__".to_string(),
+		ID: "v2/Define/global/__DEV__".to_string(),
 
-		Key:"__DEV__".to_string(),
+		Key: "__DEV__".to_string(),
 
-		Kind:"Define".to_string(),
+		Kind: "Define".to_string(),
 
-		Target:"global".to_string(),
+		Target: "global".to_string(),
 
-		Value:"false".to_string(),
+		Value: "false".to_string(),
 
-		Variant:"v2".to_string(),
+		Variant: "v2".to_string(),
 	};
 
 	Second.Digest = Store::Build::Freeze::Digest_For::Fn(&Second);
@@ -59,7 +58,6 @@ pub fn Fn() {
 }
 
 use LibraryRest::Define;
-
 use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

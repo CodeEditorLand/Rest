@@ -32,8 +32,7 @@
 /// # Errors
 ///
 /// Returns the `create_dir_all` or `copy` I/O error.
-pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
-
+pub fn Fn(From: &str, To: &str, Exclusions: &[&str]) -> anyhow::Result<usize> {
 	let (Outcome, Measured) =
 		Hosted::Stage::Measure(|| Fn_Inner(From, To, Exclusions));
 
@@ -41,7 +40,6 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		Ok(Carried) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(*Carried > 0)
@@ -50,7 +48,6 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -59,19 +56,19 @@ pub fn Fn(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Carry",
-
 		"Element/Rest/Configuration/Source/Server/Carry.rs",
-
 		Measured,
-
 		Detail,
 	));
 
 	Outcome
 }
 
-fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
-
+fn Fn_Inner(
+	From: &str,
+	To: &str,
+	Exclusions: &[&str],
+) -> anyhow::Result<usize> {
 	let mut Carried = 0usize;
 
 	for Each in walkdir::WalkDir::new(From) {
@@ -86,10 +83,10 @@ fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 
 		let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
 
-		if Exclusions.iter().any(|Each| !Each.is_empty() && Text.contains(*Each))
-
+		if Exclusions
+			.iter()
+			.any(|Each| !Each.is_empty() && Text.contains(*Each))
 			|| crate::Classify::SourceType::Fn(&Text).is_typescript()
-
 		{
 			continue;
 		}
@@ -104,15 +101,15 @@ fn Fn_Inner(From:&str, To:&str, Exclusions:&[&str]) -> anyhow::Result<usize> {
 			None => {},
 		}
 
-		Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(|Why| {
-			anyhow::anyhow!(
-				"copy {} to {}: {Why}",
-
-				Entry.path().display(),
-
-				Target.display()
-			)
-		})?;
+		Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(
+			|Why| {
+				anyhow::anyhow!(
+					"copy {} to {}: {Why}",
+					Entry.path().display(),
+					Target.display()
+				)
+			},
+		)?;
 
 		Carried += 1;
 	}

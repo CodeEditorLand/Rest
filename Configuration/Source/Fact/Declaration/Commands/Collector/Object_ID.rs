@@ -14,12 +14,11 @@
 //! - The first matching property wins.
 
 impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
-
 	/// The resolved value of the first static `id` property.
 	pub(super) fn Resolve_Object_ID(
 		&self,
 
-		Object:&ObjectExpression<'_>,
+		Object: &ObjectExpression<'_>,
 	) -> Option<String> {
 		for One in &Object.properties {
 			let ObjectPropertyKind::ObjectProperty(Prop) = One else {
@@ -38,9 +37,9 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 
 	/// Whether the object has a static property with the given name.
 	pub(super) fn Has_Property(
-		Object:&ObjectExpression<'_>,
+		Object: &ObjectExpression<'_>,
 
-		Wanted:&str,
+		Wanted: &str,
 	) -> bool {
 		for One in &Object.properties {
 			let ObjectPropertyKind::ObjectProperty(Prop) = One else {
@@ -59,7 +58,7 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 
 	/// The static property name when the key is an identifier or string
 	/// literal.
-	pub(super) fn Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
+	pub(super) fn Key_Name(Key: &PropertyKey<'_>) -> Option<String> {
 		match Key {
 			PropertyKey::StaticIdentifier(One) => {
 				Some(One.name.as_str().to_string())

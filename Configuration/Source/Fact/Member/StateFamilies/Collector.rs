@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `StateFamiliesCollectorRow`: the full source text and the state families collected so far.
+//! - `StateFamiliesCollectorRow`: the full source text and the state families
+//!   collected so far.
 //!
 //! ## Limits
 //!
@@ -16,8 +17,7 @@ pub mod Slice;
 
 /// Collects const state enums whose names carry a state suffix.
 pub(super) struct StateFamiliesCollectorRow<'a> {
+	pub(super) Text: &'a str,
 
-	pub(super) Text:&'a str,
-
-	pub(super) Out:Vec<Store::Lifecycle::StateFamily::Type>,
+	pub(super) Out: Vec<Store::Lifecycle::StateFamily::Type>,
 }

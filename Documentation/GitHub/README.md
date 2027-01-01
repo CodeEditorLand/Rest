@@ -53,7 +53,7 @@ build pipeline, and bundle protocol.
   `--Profile <name>` selecting the profile).
 - **Consumed by [`Sky`][Sky] 🌌.** [`Sky`][Sky] 🌌 loads the compiled tree through
   the package `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest;
-  [Cocoon][Cocoon] 🦋 loads the compiled JavaScript from
+  [`Cocoon`][Cocoon] 🦋 loads the compiled JavaScript from
   `Target/Microsoft/VSCode/`.
 - **Telemetry.** OTLP only, dev opt-in. `Configuration/Source/Main.rs` brings up
   the shared OTLP pipe for the [`Rest`][Rest] ⛱️ tier; release builds and

@@ -13,15 +13,13 @@
 //!   expression answers `None`.
 
 /// The string a literal or substitution-free template holds.
-pub fn Fn(Expression:&Expression<'_>) -> Option<String> {
-
+pub fn Fn(Expression: &Expression<'_>) -> Option<String> {
 	match Expression {
 		Expression::StringLiteral(Lit) => {
 			Lit.value.as_str().map(|Each| Each.to_string())
 		},
 
 		Expression::TemplateLiteral(Template)
-
 			if Template.expressions.is_empty() =>
 		{
 			Template

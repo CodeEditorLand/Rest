@@ -12,6 +12,5 @@ pub mod ImplVisit;
 
 /// Collects `localize` / `localize2` calls from anywhere in a module.
 pub(crate) struct VisitKeys {
-
-	pub(crate) Entries:bbtree::unsync::BBTreeMap<String, String>,
+	pub(crate) Entries: bbtree::unsync::BBTreeMap<String, String>,
 }

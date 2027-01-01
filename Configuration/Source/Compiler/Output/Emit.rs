@@ -20,10 +20,9 @@ pub mod Fn;
 
 /// The emitted module and its map, when one was produced.
 pub struct OutputEmit {
-
 	/// The JavaScript text, ready to write.
-	pub Code:String,
+	pub Code: String,
 
 	/// The source map JSON, when the generator produced one.
-	pub Map:Option<String>,
+	pub Map: Option<String>,
 }

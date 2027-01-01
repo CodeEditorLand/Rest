@@ -7,15 +7,14 @@
 /// Returns the parse diagnostics from `Fn` when the selected module fails to
 /// parse.
 pub fn Fn(
-	Selections:&[Selection],
+	Selections: &[Selection],
 
-	Module:&str,
+	Module: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Bundled:bool,
+	Bundled: bool,
 ) -> Option<Result<Outcome, Vec<String>>> {
-
 	let Normalised = Hosted::Path::Slash::Fn(Module);
 
 	match Selections.iter().any(|Each| {

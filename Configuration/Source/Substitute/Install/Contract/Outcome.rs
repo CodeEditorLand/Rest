@@ -2,7 +2,6 @@
 
 /// One write attempt.
 pub(crate) enum ContractOutcomeEnumType {
-
 	/// The file now holds the target bytes.
 	Written,
 
