@@ -70,7 +70,7 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 
 			Table.insert(Ident.name.as_str().to_string(), Value.clone());
 
-			if Is_Export && Decl.kind == VariableDeclarationKind::Const {
+			if Is_Export && Decl.kind == VariableDeclarationKind::Const && !Value.is_empty() {
 				Exported.push((
 					Ident.name.as_str().to_string(),
 					Value,
