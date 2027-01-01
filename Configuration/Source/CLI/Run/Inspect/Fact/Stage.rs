@@ -340,6 +340,7 @@ pub fn Record(Root: &std::path::Path) -> bool {
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
 		At: Output_At.to_string(),
+
 		Digest,
 	}];
 

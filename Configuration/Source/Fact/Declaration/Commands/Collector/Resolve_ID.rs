@@ -68,6 +68,7 @@ impl<'a, 'e> CommandsCollectorRow<'a, 'e> {
 	/// Resolve a call or constructor argument to a command id.
 	pub(super) fn Resolve_Argument(
 		&self,
+
 		Arg: &Argument<'_>,
 	) -> Option<String> {
 		match Arg {

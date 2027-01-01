@@ -48,7 +48,9 @@ pub fn Fn(
 		(Some(Chosen), None) => {
 			Effective {
 				Declared: None,
+
 				Origin: Origin::Override,
+
 				Value: Chosen,
 			}
 		},

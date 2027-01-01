@@ -1006,6 +1006,7 @@ pub fn Command(
 /// registered verb, registered flags, closed values and required flags.
 pub fn Validate_Invocation(
 	Verb_Name: &str,
+
 	Arguments: &[&str],
 ) -> Result<(), String> {
 	let Verb = Find(Verb_Name)
@@ -1084,6 +1085,7 @@ pub fn Validate_Invocation(
 /// Projects the canonical `Rest Compile` invocation for one input/output pair.
 pub fn Compile_Command(
 	Input_Path: &str,
+
 	Output_Path: &str,
 ) -> Result<Vec<String>, String> {
 	Command(
@@ -1099,6 +1101,7 @@ pub fn Compile_Command(
 /// Projects one shell command line for `Rest Compile` from the registry rows.
 pub fn Compile_Script_Command(
 	Input_Path: &str,
+
 	Output_Path: &str,
 ) -> Result<String, String> {
 	let Args = Compile_Command(Input_Path, Output_Path)?;

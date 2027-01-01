@@ -215,6 +215,7 @@ pub fn Snapshot(
 /// Compare two snapshots: missing, extra and changed claim rows are findings.
 pub fn Compare(
 	Before: &ParitySnapshot,
+
 	After: &ParitySnapshot,
 ) -> Vec<Finding> {
 	let mut Out: Vec<Finding> = Vec::new();
@@ -297,8 +298,11 @@ mod Test {
 
 	fn Claim(
 		Domain: &str,
+
 		Method: &str,
+
 		Kind: &str,
+
 		Known: bool,
 	) -> Row::ContractRowRow {
 		Row::ContractRowRow {

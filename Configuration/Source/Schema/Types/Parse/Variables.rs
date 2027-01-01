@@ -4,7 +4,9 @@
 /// `Event`.
 pub(crate) fn Fn(
 	Variable: &VariableDeclaration<'_>,
+
 	Text: &str,
+
 	Out: &mut Types,
 ) {
 	if Variable.kind != VariableDeclarationKind::Const {

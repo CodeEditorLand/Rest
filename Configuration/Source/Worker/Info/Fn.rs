@@ -4,6 +4,7 @@ impl WorkerInfo {
 	/// A worker for the given source and kind.
 	pub fn Fn(
 		SourcePath: impl Into<String>,
+
 		Kind: Kind::WorkerKindEnum,
 	) -> Self {
 		let SourcePath = SourcePath.into();

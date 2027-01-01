@@ -3,7 +3,9 @@
 /// The operations that replace the module rather than edit it.
 pub(super) fn Fn(
 	Module: &str,
+
 	Text: &str,
+
 	Context: &Context,
 ) -> Option<Outcome> {
 	match Disable::Fn::Fn(Context.Disable, Module, Text) {

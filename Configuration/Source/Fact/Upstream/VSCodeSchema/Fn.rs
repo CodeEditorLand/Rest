@@ -147,6 +147,7 @@ impl Prepared {
 /// projection file cannot be written.
 pub fn Publish(
 	Store_Path: &Path,
+
 	Prepared: &Prepared,
 ) -> Result<usize, String> {
 	Write::Publish(

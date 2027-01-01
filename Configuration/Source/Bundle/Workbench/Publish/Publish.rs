@@ -14,6 +14,7 @@
 /// after the new one is complete.
 pub(in crate::Bundle::Workbench) fn Fn(
 	Staging: &Path,
+
 	Out: &Path,
 ) -> Result<()> {
 	let Parent = Out

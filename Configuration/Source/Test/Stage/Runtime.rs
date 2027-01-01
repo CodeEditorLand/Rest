@@ -122,6 +122,7 @@ pub struct Fixture {
 pub const Fixtures: &[Fixture] = &[
 	Fixture {
 		Directory: false,
+
 		Path: "vs/code/browser/workbench/callback.html",
 	},
 	Fixture { Directory: true, Path: "vs/editor/test/node/diffing/fixtures" },
@@ -477,7 +478,9 @@ pub fn Fn(Target: &str, Upstream: &str, Store: &str) -> anyhow::Result<Report> {
 
 fn Fn_Inner(
 	Target: &str,
+
 	Upstream: &str,
+
 	Store: &str,
 ) -> anyhow::Result<Report> {
 	let Target_Path = Path::new(Target);

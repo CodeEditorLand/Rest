@@ -283,8 +283,11 @@ mod Test {
 
 	fn Claim(
 		Domain: &str,
+
 		Method: &str,
+
 		Kind: &str,
+
 		Known: bool,
 	) -> Row::Struct {
 		Row::Struct {

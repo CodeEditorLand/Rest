@@ -176,7 +176,7 @@ graph TB
 | `Configuration/Source/Assembly.rs`                                                                                                            | Composite assembly: materials, requires, and provides                                                                                                                                                                                     |
 | `Configuration/Source/NPM/Index.ts`                                                                                                           | npm entry point for `@codeeditorland/rest`                                                                                                                                                                                                |
 | `Configuration/Source/Bin/Rest.ts`                                                                                                            | CLI wrapper that resolves and runs the platform [`Rest`][Rest] ⛱️ binary                                                                                                                                                                  |
-| `Configuration/Source/prepublishOnly.sh`                                                                                                      | Compiles this package's TypeScript into `Target/` with [`Rest`][Rest] ⛱️                                                                                                                                                                    |
+| `Configuration/Source/prepublishOnly.sh`                                                                                                      | Compiles this package's TypeScript into `Target/` with [`Rest`][Rest] ⛱️                                                                                                                                                                  |
 | `Configuration/Build.rs`                                                                                                                      | Build script: version bake, runtime and rewrite-program TypeScript                                                                                                                                                                        |
 | `Configuration/Build/`                                                                                                                        | Build-script helpers (`Configuration/Build/Compile.rs`, `Configuration/Build/Runtime.rs`, `Configuration/Build/Scripts.rs`, `Configuration/Build/Walk.rs`, `Configuration/Build/Cache.rs`, `Configuration/Build/Emit_Gallery_Program.rs`) |
 | `prepublishOnly.sh`                                                                                                                           | Builds the platform binary for npm publishing                                                                                                                                                                                             |
@@ -265,24 +265,24 @@ gates are true only when the variable is the literal `true`
 `Compile` and `Watch` share these flags through
 `Configuration/Source/CLI/Run/Options.rs`:
 
-| Verb               | Flag / Gate                 | Default                     | Description                                                                            |
-| ------------------ | --------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                                        |
-| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                               |
-| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                              |
-| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                 |
-| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`            |
-| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                           |
-| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                                        |
-| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                                         |
-| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                            |
-| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output                        |
-| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                                    |
-| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                                 |
-| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                                  |
-| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                                 |
+| Verb               | Flag / Gate                 | Default                     | Description                                                                              |
+| ------------------ | --------------------------- | --------------------------- | ---------------------------------------------------------------------------------------- |
+| `Compile`, `Watch` | `-i`, `--Input`             | (required for `Compile`)    | Directory of TypeScript sources                                                          |
+| `Compile`, `Watch` | `-o`, `--Output`            | (required for `Compile`)    | Output directory for compiled JavaScript                                                 |
+| `Compile`, `Watch` | `--Target`                  | `esnext`                    | Target ECMAScript version                                                                |
+| `Compile`, `Watch` | `--Module`                  | `esmodule`                  | Module format (`commonjs`, `esmodule`)                                                   |
+| `Compile`, `Watch` | `--SourceMaps`              | `false`                     | Write `<file>.js.map` beside each module and append `//# sourceMappingURL=`              |
+| `Compile`, `Watch` | `--UseDefineForClassFields` | `false`                     | `useDefineForClassFields` (VS Code: `false`)                                             |
+| `Compile`, `Watch` | `--Minify`                  | `false`                     | Minify the generated JavaScript                                                          |
+| `Compile`, `Watch` | `--Mangle`                  | `false`                     | Rename `#private` class members to short names                                           |
+| `Compile`, `Watch` | `--StripComments`           | `false`                     | Drop comments from the generated JavaScript                                              |
+| `Compile`, `Watch` | `--Generated`               | `false`                     | Format and provenance-stamp emitted modules as generated output                          |
+| `Compile`          | `-P`, `--Parallel`          | off                         | Compile in parallel                                                                      |
+| `Compile`          | `-E`, `--Exclude`           | `node_modules,.d.ts`        | Comma-separated path fragments to skip                                                   |
+| `Compile`          | `--Define`                  | none                        | Compile-time global defines (`KEY=VALUE`, repeatable)                                    |
+| `Compile`          | `--DefineFile`              | none                        | File of compile-time defines, one `KEY=VALUE` per line                                   |
 | `Watch`            | `--Live`                    | off                         | Watch the whole Land workspace, re-run affected tasks, recompile [`Sky`][Sky] 🌌, reload |
-| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                                       |
+| `Watch`            | `--Port`                    | `LiveReloadPort` or `35729` | Port of the live-reload endpoint                                                         |
 | `Watch`            | `--Variant`                 | none                        | [`Sky`][Sky] 🌌 shell variant the live loop builds                                       |
 
 ### Walk Flags 🚶

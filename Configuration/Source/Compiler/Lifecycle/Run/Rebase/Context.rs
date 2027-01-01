@@ -30,7 +30,9 @@ pub struct RebaseContextRow<'a> {
 /// Borrow the rebase inputs for one single-parse compile.
 pub fn Fn<'a>(
 	File: &'a str,
+
 	Root: &'a str,
+
 	Destination: &'a Path,
 ) -> RebaseContextRow<'a> {
 	RebaseContextRow { File, Root, Destination }

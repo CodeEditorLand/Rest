@@ -21,7 +21,9 @@ pub mod Shared;
 /// Generate the bootstrap for one worker.
 pub fn Fn(
 	Kind: &Kind::WorkerKindEnum,
+
 	Entry: &str,
+
 	Scripts: &[String],
 ) -> String {
 	match Kind {

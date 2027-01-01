@@ -51,9 +51,9 @@ build pipeline, and bundle protocol.
   `Rest Compile`, `Rest Server`, and `Rest WorkbenchBundle`. Land builds a
   single Variant through `Maintain Build --Variant <name>` (with
   `--Profile <name>` selecting the profile).
-- **Consumed by [`Sky`][Sky] 🌌.** [`Sky`][Sky] 🌌 loads the compiled tree through
-  the package `@codeeditorland/rest` and the `land.rest.bundle.v1` manifest;
-  [`Cocoon`][Cocoon] 🦋 loads the compiled JavaScript from
+- **Consumed by [`Sky`][Sky] 🌌.** [`Sky`][Sky] 🌌 loads the compiled tree
+  through the package `@codeeditorland/rest` and the `land.rest.bundle.v1`
+  manifest; [`Cocoon`][Cocoon] 🦋 loads the compiled JavaScript from
   `Target/Microsoft/VSCode/`.
 - **Telemetry.** OTLP only, dev opt-in. `Configuration/Source/Main.rs` brings up
   the shared OTLP pipe for the [`Rest`][Rest] ⛱️ tier; release builds and

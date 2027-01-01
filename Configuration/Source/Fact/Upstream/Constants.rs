@@ -42,7 +42,9 @@ pub mod Template;
 /// Collect every exported string constant of one upstream file.
 pub fn Fn(
 	Text: &str,
+
 	Program: &Program<'_>,
+
 	Relative: &str,
 ) -> Vec<Row::ConstantsRowRow> {
 	let mut Table: BBTreeMap<String, String> = BBTreeMap::new();

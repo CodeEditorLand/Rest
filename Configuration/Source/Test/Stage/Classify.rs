@@ -253,6 +253,7 @@ impl<'a> Visit<'a> for Specifier_Collector {
 
 	fn visit_export_from_declaration(
 		&mut self,
+
 		It: &ExportFromDeclaration<'a>,
 	) {
 		if It.export_kind == ImportOrExportKind::Value {

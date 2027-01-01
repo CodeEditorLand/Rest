@@ -148,6 +148,7 @@ pub(crate) fn Store_Name(Entry: &str) -> Option<String> {
 /// package.
 pub(crate) fn Candidate_At(
 	Directory: PathBuf,
+
 	Root: bool,
 ) -> Option<Candidate> {
 	if !Directory.join("package.json").is_file() {

@@ -740,6 +740,7 @@ pub fn Record(
 		let Outputs = vec![
 			Hosted::Stage::Cache::Output {
 				At: Kind.Output_At(),
+
 				Digest: Family,
 			},
 			Hosted::Stage::Cache::Output {

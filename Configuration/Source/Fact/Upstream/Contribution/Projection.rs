@@ -2255,6 +2255,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 /// Build one readonly TypeScript interface section with raw member rows.
 fn TypeScript_Interface(
 	Name: &str,
+
 	Members: &[(&str, &str, bool)],
 ) -> TypeScript_ModuleSection {
 	let Rows: Vec<String> = Members
@@ -2524,6 +2525,7 @@ pub fn Render_TypeScript(Model: &Model) -> String {
 
 fn Column_Text(
 	Name: &str,
+
 	Value: &str,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -2535,6 +2537,7 @@ fn Column_Text(
 
 fn Column_Flag(
 	Name: &str,
+
 	Value: bool,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -2546,6 +2549,7 @@ fn Column_Flag(
 
 fn Column_Unsigned(
 	Name: &str,
+
 	Value: usize,
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -2557,6 +2561,7 @@ fn Column_Unsigned(
 
 fn Column_List(
 	Name: &str,
+
 	Value: &[String],
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
@@ -2570,6 +2575,7 @@ fn Column_List(
 
 fn Column_Indices(
 	Name: &str,
+
 	Value: &[usize],
 ) -> Store::Derived::Column::DerivedColumn {
 	Column_List(

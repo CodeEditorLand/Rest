@@ -107,6 +107,7 @@ pub fn Is_Full(Selected: &[String]) -> bool {
 /// every test directory under `<Source>/vs`; explicit roots are returned as-is.
 pub fn Resolve(
 	Source: &str,
+
 	Selected: &[String],
 ) -> anyhow::Result<Vec<String>> {
 	match Is_Full(Selected) {

@@ -1027,17 +1027,25 @@ mod Test {
 	fn Sample_Upstream_Rows() -> Vec<super::UpstreamRow> {
 		let Old = Snapshot {
 			Root: String::from("Upstream"),
+
 			Version: String::from("1.0.0"),
+
 			Commit: String::new(),
+
 			Digest: String::from("old"),
+
 			Members: vec![Member_Of(Category::Service, "removedService", "a")],
 		};
 
 		let New = Snapshot {
 			Root: String::from("Upstream"),
+
 			Version: String::from("2.0.0"),
+
 			Commit: String::new(),
+
 			Digest: String::from("new"),
+
 			Members: vec![Member_Of(Category::Channel, "addedChannel", "b")],
 		};
 

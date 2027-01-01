@@ -4,7 +4,9 @@ impl ServerProduct {
 	/// Realise one module through the same policy the tree build applies.
 	pub fn Realize(
 		&self,
+
 		Module: &str,
+
 		Text: &str,
 	) -> Realize::Outcome::RealizeOutcomeEnum {
 		Realize::Fn::Fn(

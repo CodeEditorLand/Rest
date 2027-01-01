@@ -4,7 +4,9 @@
 /// (`$on*`) and `Register` (`$register*`) flags.
 pub fn Fn(
 	Name: &str,
+
 	Method: &TSMethodSignature<'_>,
+
 	Text: &str,
 ) -> Host_Method {
 	let mut Params: Vec<Param_Signature> = Vec::new();

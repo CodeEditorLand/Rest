@@ -13,6 +13,7 @@
 /// The keys and messages one module declares, parsed with `Kind`.
 pub(crate) fn Fn(
 	Source: &str,
+
 	Kind: SourceType,
 ) -> Module_Keys::VisitModule_Keys {
 	let Allocator = Allocator::default();
@@ -21,6 +22,7 @@ pub(crate) fn Fn(
 
 	let mut Collector = Module_Keys::VisitModule_Keys {
 		Keys: Vec::new(),
+
 		Messages: Vec::new(),
 	};
 

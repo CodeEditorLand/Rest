@@ -49,6 +49,7 @@ pub mod Match;
 /// Returns the parser diagnostics when `<Text>` cannot be parsed.
 pub fn Fn(
 	Text: &str,
+
 	FilePath: &str,
 ) -> Result<Surface::InferSurface, Vec<String>> {
 	let Allocator = Allocator::default();

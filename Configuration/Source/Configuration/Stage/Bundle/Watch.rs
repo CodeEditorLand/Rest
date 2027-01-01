@@ -16,6 +16,7 @@ impl StageBundleRow {
 	pub fn Watch() -> Self {
 		Self {
 			Mode: Mode::BundleModeEnum::Watch,
+
 			Watch: true,
 			..Default::default()
 		}

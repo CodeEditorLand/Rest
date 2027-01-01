@@ -39,6 +39,7 @@ pub const Channel_Relative: &str =
 /// legacy domain source or the channel file does not parse.
 pub fn Fn(
 	Domains: &Path,
+
 	Channel: &Path,
 ) -> Result<Vec<Row::ContractRowRow>, String> {
 	let Wires: BBTreeSet<String> = Wires::Fn(Channel)?

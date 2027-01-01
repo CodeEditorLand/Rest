@@ -440,7 +440,9 @@ fn Parse_Named_List(List: &str) -> Vec<(String, String)> {
 
 fn Parse_Module(
 	Relative: &str,
+
 	Text: &str,
+
 	Known: &BBTreeMap<String, usize>,
 ) -> Module {
 	let Stripped = Strip_Comments(Text);
@@ -764,6 +766,7 @@ fn Parse_Module(
 /// Build the symbol index over all candidate source files.
 pub fn Build(
 	Files: &[(String, String)],
+
 	Known: &BBTreeMap<String, usize>,
 ) -> Index {
 	let Modules: Vec<(String, Module)> =

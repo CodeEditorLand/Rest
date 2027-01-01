@@ -984,6 +984,7 @@ fn Choose(
 /// version pin first, then the workspace-root link, then the highest version.
 fn Pick<'a>(
 	Range: &str,
+
 	Candidates: &[&'a Candidate],
 ) -> Option<&'a Candidate> {
 	if Candidates.is_empty() {

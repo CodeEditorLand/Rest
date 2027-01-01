@@ -27,6 +27,7 @@
 /// legacy domain source or the channel file does not parse.
 pub fn Fn(
 	Domains: &Path,
+
 	Channel: &Path,
 ) -> Result<Vec<Row::ContractRowRow>, String> {
 	super::super::EffectClaimPolicy::Derive::Fn(Domains, Channel)

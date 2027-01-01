@@ -26,7 +26,9 @@
 /// file in the message.
 pub fn Fn(
 	Output: &Path,
+
 	Code: &str,
+
 	Map: &Option<String>,
 ) -> anyhow::Result<()> {
 	Write!(Output, Code);

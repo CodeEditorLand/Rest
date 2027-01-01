@@ -42,7 +42,9 @@ pub(crate) fn Fn(Body: &TSModuleBlock<'_>, Text: &str, Out: &mut Dts) {
 /// contributes a namespace and typed member rows like an `export namespace`.
 fn Walk_Namespace(
 	Namespace: &TSNamespaceDeclaration<'_>,
+
 	Text: &str,
+
 	Out: &mut Dts,
 ) {
 	let Name = Namespace.id.name.to_string();

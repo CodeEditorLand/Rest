@@ -27,6 +27,7 @@
 /// when a typed table cannot be written.
 pub fn Fn(
 	Store_Path: &Path,
+
 	Value: &serde_json::Value,
 ) -> Result<usize, String> {
 	if !Value.is_object() {

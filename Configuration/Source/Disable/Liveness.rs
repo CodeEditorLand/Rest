@@ -99,7 +99,9 @@ pub struct Verdict {
 /// Resolve a relative specifier from `From` against the candidate locators.
 fn Resolve(
 	From: &str,
+
 	Spec: &str,
+
 	Known: &BBTreeSet<String>,
 ) -> Option<String> {
 	if !Spec.starts_with('.') {
@@ -386,6 +388,7 @@ pub fn Guard(
 /// The opt-in build-time liveness selections for one compiled tree.
 pub fn Fn(
 	Out: &Path,
+
 	Existing: &[Selection::DisableSelectionRow],
 ) -> Vec<Selection::DisableSelectionRow> {
 	if !Enabled() {

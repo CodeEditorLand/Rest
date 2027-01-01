@@ -220,8 +220,8 @@ the fact-scan cache for the Land root.
 
 ## Bundle Protocol 📦
 
-`Rest WorkbenchBundle` produces the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle. The
-request is a `land.rest.bundle.request.v1` document; the result is a
+`Rest WorkbenchBundle` produces the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle.
+The request is a `land.rest.bundle.request.v1` document; the result is a
 `land.rest.bundle.v1` manifest beside the bundle files.
 
 ```mermaid
@@ -268,12 +268,12 @@ sequenceDiagram
 
 ## Integration Points 🔌
 
-| Connecting Element          | Direction         | Mechanism                                     | Description                                                                                       |
-| :-------------------------- | :---------------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [**Maintain**][Maintain] 💪🏻 | Driver            | CLI invocation                                | `Maintain Build` runs [`Rest`][Rest] ⛱️ compile/server/workbench-bundle steps                       |
+| Connecting Element          | Direction         | Mechanism                                     | Description                                                                                           |
+| :-------------------------- | :---------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| [**Maintain**][Maintain] 💪🏻 | Driver            | CLI invocation                                | `Maintain Build` runs [`Rest`][Rest] ⛱️ compile/server/workbench-bundle steps                         |
 | [**Sky**][Sky] 🌌           | Consumer          | `@codeeditorland/rest` package                | [`Sky`][Sky] loads the workbench from [`Rest`][Rest] ⛱️'s compiled tree and the bundle manifest       |
 | [**Cocoon**][Cocoon] 🦋     | Indirect consumer | Compiled artifacts                            | [`Cocoon`][Cocoon] loads the JavaScript produced by [`Rest`][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
-| [**Mountain**][Mountain] ⛰️ | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes                             |
+| [**Mountain**][Mountain] ⛰️ | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes                                 |
 
 - **`@codeeditorland/rest`** exposes `run` and `getVersion` through
   `Configuration/Source/NPM/Index.ts`, and the [`Rest`][Rest] ⛱️ CLI wrapper

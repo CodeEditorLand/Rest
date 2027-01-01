@@ -97,6 +97,7 @@ fn Row_Count(Name: &str, Path: &Path) -> usize {
 /// Count top-level array elements from any JSON reader.
 fn Row_Count_Reader<Source: std::io::Read>(
 	Name: &str,
+
 	Source: Source,
 ) -> usize {
 	if Name == "meta.json" {

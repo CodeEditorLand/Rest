@@ -21,6 +21,7 @@
 /// Build and seal one language's bundle.
 pub fn Fn(
 	Entries: &BBTreeMap<String, String>,
+
 	Language: &str,
 ) -> Bundle::NLSBundleRow {
 	let mut Result = Bundle::NLSBundleRow::Fn(Language);

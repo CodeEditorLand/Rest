@@ -134,7 +134,9 @@ pub fn Index(
 /// The indexed-path manifest record.
 pub fn Index_Manifest(
 	Key: &str,
+
 	Version: &str,
+
 	Paths: Vec<String>,
 ) -> CacheRecordRow {
 	CacheRecordRow::New(
