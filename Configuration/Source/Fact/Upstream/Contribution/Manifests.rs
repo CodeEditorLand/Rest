@@ -12,7 +12,8 @@
 //!   normalized activation-event projection (`ImplicitActivationEvents` and
 //!   `NormalizedActivationEvents`) and the typed `contributes` projections
 //!   (`Commands`, `Menus`, `Keybindings`, `Configurations`, `Views`,
-//!   `ViewContainers`, `Languages`, `Grammars`, `Themes`, `Sections`)
+//!   `ViewContainers`, `Languages` with their `Mimetypes`, `Grammars`,
+//!   `Themes`, `Sections`)
 //!   and the typed `SectionEntries` rows covering every contributes section.
 //! - `MUST` classify every contributes section key through
 //!   `Hosted::ExtensionManifest::ContributionSection` and refuse an unknown
