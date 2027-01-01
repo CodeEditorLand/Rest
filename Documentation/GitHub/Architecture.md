@@ -37,7 +37,7 @@ manifest.
   protocol
 - Provides the `FileProtocol` rewrite that routes `vscode-file://`,
   `vscode-userdata://`, `vscode-resource://`, and `vscode-remote://` reads and
-  writes through [Mountain][Mountain] ⛰️'s `file:read` / `file:write` and
+  writes through [`Mountain`][Mountain] ⛰️'s `file:read` / `file:write` and
   `extensions:get`
 
 ---
@@ -412,8 +412,8 @@ sequenceDiagram
 - [**`Maintain`**][Maintain] 💪🏻 drives [`Rest`][Rest] ⛱️ through the CLI:
   `Rest Server` builds the compiled tree, `Rest WorkbenchBundle` produces the
   [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle, and `Rest Compile` is the general
-  compiler verb the Element scripts and [Maintain][Maintain] 💪🏻 call.
-  [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [`Rest`][Rest] ⛱️
+  compiler verb the Element scripts and [`Maintain`][Maintain] 💪🏻 call.
+  [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI; [`Rest`][Rest] ⛱️
   keeps its own build scripts (`prepublishOnly.sh` and
   `Configuration/Source/prepublishOnly.sh`).
 - [**`Sky`**][Sky] 🌌 consumes the compiled tree through the package

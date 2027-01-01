@@ -66,7 +66,7 @@ surface on OXC.
   2026-01-30) so [`Rest`][Rest] ⛱️ stops carrying its own pinned versions.
 - **Rust dependencies refreshed** (`a01cb9a`, 2026-02-27).
 - **Workbench fix** (`90c1470`, 2026-02-14) - the consumer side in
-  [Mountain][Mountain] ⛰️ learned to drive [`Rest`][Rest] ⛱️ cleanly during the
+  [`Mountain`][Mountain] ⛰️ learned to drive [`Rest`][Rest] ⛱️ cleanly during the
   editor-launch boot path.
 
 ### Fixed (January 2026 Stability Sweep)

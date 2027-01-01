@@ -45,9 +45,9 @@ build pipeline, and bundle protocol.
 - **FileProtocol rewrite.**
   `Configuration/Source/Rewrite/Polyfill/FileProtocol.ts` routes
   `vscode-file://`, `vscode-userdata://`, `vscode-resource://`, and
-  `vscode-remote://` reads and writes through [Mountain][Mountain] ⛰️'s
+  `vscode-remote://` reads and writes through [`Mountain`][Mountain] ⛰️'s
   `file:read` / `file:write` and `extensions:get`.
-- **Driven by [Maintain][Maintain] 💪🏻.** [`Maintain`][Maintain] 💪🏻 invokes
+- **Driven by [`Maintain`][Maintain] 💪🏻.** [`Maintain`][Maintain] 💪🏻 invokes
   `Rest Compile`, `Rest Server`, and `Rest WorkbenchBundle`. Land builds a
   single Variant through `Maintain Build --Variant <name>` (with
   `--Profile <name>` selecting the profile).
@@ -58,7 +58,7 @@ build pipeline, and bundle protocol.
 - **Telemetry.** OTLP only, dev opt-in. `Configuration/Source/Main.rs` brings up
   the shared OTLP pipe for the [`Rest`][Rest] ⛱️ tier; release builds and
   `Capture=false` are no-ops.
-- **Build scripts.** [Maintain][Maintain] 💪🏻 owns the build/update/format CLI;
+- **Build scripts.** [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI;
   [`Rest`][Rest] ⛱️ keeps its own build scripts (`prepublishOnly.sh` and
   `Configuration/Source/prepublishOnly.sh`).
 
@@ -102,9 +102,9 @@ build pipeline, and bundle protocol.
 
 - **Not the build driver.** [`Maintain`][Maintain] 💪🏻 owns build orchestration,
   profiles, and variants; [`Rest`][Rest] ⛱️ exposes the verbs
-  [Maintain][Maintain] 💪🏻 calls.
+  [`Maintain`][Maintain] 💪🏻 calls.
 - **Not the protocol layer.** gRPC contracts and transport belong to the
-  [Vine][Vine] 🌿 Element; [`Rest`][Rest] ⛱️ calls [Mountain][Mountain] ⛰️'s
+  [`Vine`][Vine] 🌿 Element; [`Rest`][Rest] ⛱️ calls [`Mountain`][Mountain] ⛰️'s
   runtime RPCs from the rewritten polyfills.
 - **Not the UI shell.** [`Sky`][Sky] 🌌 owns the workbench shell and bundle
   consumption; [`Rest`][Rest] ⛱️ produces the compiled tree and the bundle
