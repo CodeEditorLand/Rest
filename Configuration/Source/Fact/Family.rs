@@ -163,6 +163,18 @@ const Contribution_Proposals:Source = Source {
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/platform/extensions/common/extensionsApiProposals.ts",
 };
 
+const Product_Configuration:Source = Source {
+	Kind:Source_Kind::File,
+
+	Value:"Dependency/Microsoft/Dependency/Editor/product.json",
+};
+
+const Workbench_Contributions:Source = Source {
+	Kind:Source_Kind::Directory,
+
+	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib",
+};
+
 const Require_Binaries:Source =
 	Source { Kind:Source_Kind::File, Value:"Require/Binaries.json" };
 
