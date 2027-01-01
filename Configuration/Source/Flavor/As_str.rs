@@ -12,8 +12,6 @@ impl RestFlavor {
 
 			RestFlavor::ExtensionHostWorker => "ExtensionHostWorker",
 
-			RestFlavor::WorkerBrowser => "WorkerBrowser",
-
 			RestFlavor::Desktop => "Desktop",
 
 			RestFlavor::IPC => "IPC",

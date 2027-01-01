@@ -3,20 +3,14 @@
 //! ## Contract
 //!
 //! - `Enum`: the closed set of products Rest can build (`Server`, `Static`,
-//!   `ExtensionHost`, `ExtensionHostWorker`, `WorkerBrowser`, `Desktop`,
-//!   `IPC`).
+//!   `ExtensionHost`, `ExtensionHostWorker`, `Desktop`, `IPC`).
 //! - `Parse(<Value>) -> Enum`: maps the declared spellings and the aliases
 //!   `Web`, `Extension`, `Worker` and `Electron`; empty `<Value>` means
 //!   `Server`.
 //! - `As_str(&self) -> &'static str`: the declared spelling of the flavour.
 //! - `Entries(&self) -> &'static [&'static str]`: the compiled entry modules;
 //!   `IPC` carries the static workbench entries plus the node extension host
-//!   (no `server.main.js`, since the shell serves the tree over Tauri IPC);
-//!   `WorkerBrowser` carries the static workbench entries plus the upstream
-//!   browser worker extension-host entry
-//!   `vs/workbench/api/worker/extensionHostWorker.js` (no `server.main.js`
-//!   and no node extension host), for presets whose compile set is
-//!   `Static,ExtensionHostWorker`.
+//!   (no `server.main.js`, since the shell serves the tree over Tauri IPC).
 //! - `Serves(&self) -> bool`: true only for `Server`.
 //! - `ServiceOwner`: the closed set of workbench-service owners and the one
 //!   variant classification (`Of`, `Of_Process`) the Search and Update
@@ -64,11 +58,6 @@ pub enum RestFlavor {
 
 	/// The web-worker extension host alone, for browser workbench hosts.
 	ExtensionHostWorker,
-
-	/// The static web workbench plus the upstream web-worker extension host, for
-	/// browser/Tauri worker presets whose compile set is
-	/// `Static,ExtensionHostWorker`.
-	WorkerBrowser,
 
 	/// The Electron desktop workbench (legacy, kept for measurement).
 	Desktop,

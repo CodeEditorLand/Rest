@@ -12,8 +12,6 @@ impl RestFlavor {
 
 			RestFlavor::ExtensionHostWorker => false,
 
-			RestFlavor::WorkerBrowser => false,
-
 			RestFlavor::Desktop => false,
 
 			RestFlavor::IPC => false,

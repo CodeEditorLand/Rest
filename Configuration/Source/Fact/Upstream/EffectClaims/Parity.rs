@@ -125,6 +125,60 @@ pub fn Policy(
 		.collect()
 }
 
+/// Observe one deterministic parity snapshot (counts, row digest, classification findings).
+pub fn Observe(
+	Rows:&[Row::ContractRowRow],
+
+	Protocol:&[Store::Upstream::VSCodeProtocolMethod::Type],
+
+	Api:&[Store::Upstream::VSCodeAPI::Type],
+
+	Wires:&BBTreeSet<String>,
+
+	Version:&str,
+
+	Digest:&str,
+) -> ParitySnapshot {
+	let Report:Report = Classify::Fn(Rows, Protocol, Api, Wires);
+
+	Observe_Report(Rows, &Report, Protocol, Api, Wires, Version, Digest)
+}
+
+/// Build the deterministic snapshot fields from one classified report.
+fn Observe_Report(
+	Rows:&[Row::ContractRowRow],
+
+	Report:&Report,
+
+	Protocol:&[Store::Upstream::VSCodeProtocolMethod::Type],
+
+	Api:&[Store::Upstream::VSCodeAPI::Type],
+
+	Wires:&BBTreeSet<String>,
+
+	Version:&str,
+
+	Digest:&str,
+) -> ParitySnapshot {
+	let Lines = Sorted_Lines(Rows);
+
+	let Joined = Lines.join("\n");
+
+	ParitySnapshot {
+		Version:Version.to_string(),
+
+		Digest:Digest.to_string(),
+
+		Row_Digest:Hosted::Digest::Bytes::Fn(Joined.as_bytes()),
+
+		Summary:Report.Summary,
+
+		Rows:Policy(Rows, Protocol, Api, Wires, Version, Digest),
+
+		Findings:Classify::Findings(Report),
+	}
+}
+
 /// Build one deterministic parity snapshot (counts, row digest, findings).
 pub fn Snapshot(
 	Rows:&[Row::ContractRowRow],
@@ -143,27 +197,12 @@ pub fn Snapshot(
 ) -> ParitySnapshot {
 	let Report:Report = Classify::Fn(Rows, Protocol, Api, Wires);
 
-	let Lines = Sorted_Lines(Rows);
+	let mut Snapshot =
+		Observe_Report(Rows, &Report, Protocol, Api, Wires, Version, Digest);
 
-	let Joined = Lines.join("\n");
+	Snapshot.Findings.extend(Classify::Parity(&Report, Expected));
 
-	let mut Findings = Classify::Findings(&Report);
-
-	Findings.extend(Classify::Parity(&Report, Expected));
-
-	ParitySnapshot {
-		Version:Version.to_string(),
-
-		Digest:Digest.to_string(),
-
-		Row_Digest:Hosted::Digest::Bytes::Fn(Joined.as_bytes()),
-
-		Summary:Report.Summary,
-
-		Rows:Policy(Rows, Protocol, Api, Wires, Version, Digest),
-
-		Findings,
-	}
+	Snapshot
 }
 
 /// Compare two snapshots: missing, extra and changed claim rows are findings.

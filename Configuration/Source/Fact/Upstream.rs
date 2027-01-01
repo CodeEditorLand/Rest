@@ -16,6 +16,8 @@ pub mod Contribution;
 
 pub mod EffectClaims;
 
+pub mod EffectClaimPolicy;
+
 pub mod FeatureArea;
 
 pub mod Identity;

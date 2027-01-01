@@ -13,8 +13,6 @@ impl RestFlavor {
 
 			"ExtensionHostWorker" | "Worker" => RestFlavor::ExtensionHostWorker,
 
-			"WorkerBrowser" => RestFlavor::WorkerBrowser,
-
 			"Desktop" | "Electron" => RestFlavor::Desktop,
 
 			"IPC" => RestFlavor::IPC,
@@ -24,8 +22,7 @@ impl RestFlavor {
 			Other => {
 				eprintln!(
 					"refused	Product={} (expected Server, Static, \
-					 ExtensionHost, ExtensionHostWorker, WorkerBrowser, \
-					 Desktop or IPC)",
+					 ExtensionHost, ExtensionHostWorker, Desktop or IPC)",
 					Other
 				);
 

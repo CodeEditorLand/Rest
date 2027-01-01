@@ -104,7 +104,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 		super::super::Contribution::Parallel_Map(&Sources, |(Domain, Path, Leaf)| {
 			let Leaf = *Leaf;
 
-			let (Matches, Arms) = if Leaf {
+			let Rows = if Leaf {
 				let MatchesPath = Path.join("Matches.rs");
 
 				let Text = Hosted::Scan::File::Text(&MatchesPath)
@@ -128,7 +128,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 
 				let Arms = CurrentArms::Fn(Path)?;
 
-				(Matches.block, Arms)
+				Claims::Fn(Domain, &Matches.block, &Arms, &Wires)
 			} else {
 				let Text = Hosted::Scan::File::Text(Path).map_err(|Cause| {
 					format!("effect claims legacy {}: {Cause}", Path.display())
@@ -146,10 +146,8 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 					.map(|Effect| Arms::Fn(&Effect.block.stmts))
 					.unwrap_or_default();
 
-				(Matches.block, Arms)
+				Claims::Fn(Domain, &Matches.block, &Arms, &Wires)
 			};
-
-			let Rows = Claims::Fn(Domain, &Matches, &Arms, &Wires);
 
 			Ok((Domain.clone(), Leaf, Rows))
 		});
