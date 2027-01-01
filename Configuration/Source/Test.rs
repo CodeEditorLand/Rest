@@ -38,7 +38,15 @@
 //!   rows/provenance live in the additive `extensions` block of `manifest.json`
 //!   (schema 2) and `test-build.json`, and in the canonical certificate. The
 //!   runner must expose `<Target>/test-runtime/node_modules` to Node
-//!   (`NODE_PATH`, recorded as `extensions.runner.nodePath`).
+//!   (`NODE_PATH`, recorded as `extensions.runner.nodePath`). Every suite row
+//!   carries the derived launch contract (`launch.arguments` = exact
+//!   `Mountain Open` argv relative to `<Target>`, `launch.proposedApi`
+//!   grants, `launch.workspaceKind` `folder`/`workspace`/`temporary` and
+//!   `launch.payload` = upstream served-workbench payload pairs), so a
+//!   packaged or served variant launches the stock workbench test runner from
+//!   the manifest instead of hand-building flags: the workbench
+//!   `_handleExtensionTests` calls `$extensionTestsExecute` on the extension
+//!   host and exits through `nativeHost:exit` with the runner's exit code.
 //! - `Stage::Manifest` is derived from actual compile outcomes: only compiled
 //!   `*.test.ts` modules are listed, each with `module`, `kind`, `layer`,
 //!   `source`, `output`, `compiled`, `status`, `bytes`, `host`
@@ -63,8 +71,12 @@
 //! ## Limits
 //!
 //! - Compiles and stages only; it does not execute tests or evaluate
-//!   JavaScript. Execution belongs to the `vs/land-test/` harness driven over
-//!   DebugREPL `eval` (see `land-app-testing/references/ms-test-repl-plan.md`).
+//!   JavaScript. Unit execution belongs to the `vs/land-test/` harness driven
+//!   over DebugREPL `eval` (see
+//!   `land-app-testing/references/ms-test-repl-plan.md`); extension-suite
+//!   execution belongs to the packaged/served workbench started with a suite
+//!   row's `launch` contract (Maintain Test --Scenario conformance-extension-suites
+//!   or the upstream web-integration payload).
 //! - Compile-time opt-in: this module exists only with the `TestStage` Cargo
 //!   feature (`cargo build -p Rest --features TestStage`), and even then the
 //!   runtime `LandTestMode` environment variable must be set; it is read once

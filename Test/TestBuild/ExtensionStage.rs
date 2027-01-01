@@ -362,6 +362,39 @@ pub fn Fn() {
 
 	assert_eq!(Git_Suite["workspace"], serde_json::Value::Null);
 
+	// Launch contract: the exact Mountain argv and upstream payload for a
+	// suite that opens a temporary empty workspace and grants no proposed API.
+	assert_eq!(Git_Suite["launch"]["workspaceKind"], "temporary");
+
+	assert_eq!(
+		Git_Suite["launch"]["arguments"],
+		serde_json::json!([
+			"Open",
+			"--extensionDevelopmentPath",
+			"extensions/git",
+			"--ExtensionTestsPath",
+			"extensions/git/out/test"
+		])
+	);
+
+	assert_eq!(
+		Git_Suite["launch"]["proposedApi"]
+			.as_array()
+			.expect("proposed api grants")
+			.len(),
+		0
+	);
+
+	assert_eq!(
+		Git_Suite["launch"]["payload"],
+		serde_json::json!([
+			["extensionDevelopmentPath", "extensions/git"],
+			["extensionTestsPath", "extensions/git/out/test"],
+			["enableProposedApi", ""],
+			["skipWelcome", "true"]
+		])
+	);
+
 	let API_Suite = Extensions["suites"]
 		.as_array()
 		.expect("extension suites")
@@ -377,6 +410,52 @@ pub fn Fn() {
 	assert_eq!(API_Suite["tests"], 2);
 
 	assert_eq!(API_Suite["helpers"], 1);
+
+	// The API suites open a folder / workspace fixture and receive the
+	// upstream `--enable-proposed-api=vscode.vscode-api-tests` grant.
+	assert_eq!(API_Suite["launch"]["workspaceKind"], "folder");
+
+	assert_eq!(
+		API_Suite["launch"]["proposedApi"],
+		serde_json::json!(["vscode.vscode-api-tests"])
+	);
+
+	assert_eq!(
+		API_Suite["launch"]["arguments"],
+		serde_json::json!([
+			"Open",
+			"--extensionDevelopmentPath",
+			"extensions/vscode-api-tests",
+			"--ExtensionTestsPath",
+			"extensions/vscode-api-tests/out/singlefolder-tests",
+			"--Folder",
+			"extensions/vscode-api-tests/testWorkspace",
+			"--EnableProposedAPI",
+			"vscode.vscode-api-tests"
+		])
+	);
+
+	let Workspace_Suite = Extensions["suites"]
+		.as_array()
+		.expect("extension suites")
+		.iter()
+		.find(|Each| Each["id"] == "vscode-api-tests/workspace-tests")
+		.expect("workspace suite row");
+
+	assert_eq!(Workspace_Suite["launch"]["workspaceKind"], "workspace");
+
+	let Workspace_Arguments = Workspace_Suite["launch"]["arguments"]
+		.as_array()
+		.expect("workspace launch arguments");
+
+	assert!(
+		Workspace_Arguments
+			.windows(2)
+			.any(|Pair| Pair[0] == "--Workspace"
+				&& Pair[1]
+					== "extensions/vscode-api-tests/testworkspace.code-workspace"),
+		"a .code-workspace fixture uses the Workspace flag: {Workspace_Arguments:?}"
+	);
 
 	let Typescript_Suite = Extensions["suites"]
 		.as_array()
