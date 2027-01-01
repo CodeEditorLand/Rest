@@ -6,28 +6,34 @@
 //!   Result<Model, String>`: folds the existing `Land.VSCodeContributions/1`
 //!   fact, the typed `Command` / `Menu` / `Keybinding` store rows (the command
 //!   vocabulary and its contribution references) and the typed
-//!   `Store::Contract::Route` rows into one model: command gateway descriptors
-//!   (source module, side, derivation, manifest owners, handler key, argument
-//!   contract key, enablement when-clauses, menu / keybinding / view
-//!   references, activation reference count, route owner, capability, state,
-//!   source owner), menu items, keybindings, unique when-clauses, configuration
-//!   keys, views and activation events. Configuration rows reuse
+//!   `Store::Contract::Route` rows into one model: command dispatch descriptors
+//!   (merged side, every derivation, source, execution owner, dispatch class,
+//!   reply shape, handler key, argument contract key, capability, state,
+//!   disable reason, enablement when-clauses, menu / keybinding / view
+//!   references, activation reference count, route owner provenance, source
+//!   owner), menu items, keybindings, unique when-clauses, configuration keys,
+//!   views and activation events. The dispatch class is derived only from the
+//!   typed rows (route facts, `oxc:APICommand`/`oxc:APICommandTarget`
+//!   derivations, manifest owners, module paths, `_workbench.*` ids); no hand
+//!   command lists or prefixes are consulted. Configuration rows reuse
 //!   `ConfigurationModel::Derive` instead of re-parsing the manifest.
 //! - `Findings(&Model) -> Vec<Finding>`: the drift check. Unresolved menu or
 //!   keybinding commands, `onCommand:` activation targets and view containers
 //!   are reported as `Warning` findings; `Error` findings fail the stage.
 //! - `Render_Rust(&Model)` / `Render_TypeScript(&Model)`: deterministic folded
-//!   projections with a provenance header, schema tag and digest. The Rust
-//!   gateway rows use one shared string pool, packed numeric columns and a
-//!   const `Build_Commands` builder; the Rust artifact keeps only the runtime
-//!   command gateway rows (routed, relay or argument-bearing commands) and
-//!   the five gateway accessors
-//!   (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
+//!   projections with a provenance header, schema tag and digest. Both carry
+//!   one typed dispatch row per unique command id (ID, merged side, source,
+//!   owner, dispatch class, reply shape, handler key, argument contract,
+//!   routed flag, capability, state, disable reason) plus the schema, digest,
+//!   source and count constants. The Rust artifact uses typed enums, one shared
+//!   string pool, packed columns, a const `Build_Commands` builder and the
+//!   lookup accessors (`Contribution_Command_Of`, `Contribution_Gateway_Index`,
 //!   `Contribution_Gateway_Routed`, `Contribution_Gateway_Relay_IDs`,
-//!   `Contribution_Gateway_Arguments`); the TypeScript artifact keeps only the
-//!   schema, digest and source constants. Every full command, menu, keybinding,
-//!   when-clause, configuration, view and activation row is published to
-//!   `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows.
+//!   `Contribution_Gateway_Arguments`); the TypeScript artifact carries the
+//!   typed row array and `ContributionCommandOf`. Every full command, menu,
+//!   keybinding, when-clause, configuration, view and activation row is
+//!   published to `Target/Knowledge.redb` as `Derived::ContributionRegistry`
+//!   rows.
 //! - `Rows(&Model) -> Vec<Store::Derived::Row::Type>` builds those typed rows,
 //!   keyed `<Table>/<Index>`.
 //! - `Write(RustDir, TypeScriptDir, StorePath, &Contributions)`: reads the
@@ -35,17 +41,20 @@
 //!   `StorePath` (no staged JSON fact tables), derives once, writes both typed
 //!   artifacts only when their bytes changed, and returns 1.
 //! - `Check(StorePath, &Contributions, Rust_Committed, TypeScript_Committed)`:
-//!   re-derives from the same typed store rows and refuses a stale Rust or
-//!   TypeScript artifact without writing anything.
+//!   re-derives from the same typed store rows, refuses dispatch-completeness
+//!   errors (missing catalog ids, unknown classification values, native or
+//!   relay rows without a handler key, disabled rows without a reason, reply
+//!   mismatches) and refuses a stale Rust or TypeScript artifact without
+//!   writing anything.
 //!
 //! ## Limits
 //!
 //! - The projection owns transport and typed source emission; Mountain and Sky
 //!   decide how to execute commands and render menus. Full rows live in the
 //!   shared redb store under the dedicated
-//!   `Derived::Kind::ContributionRegistry` table; the compiled Rust keeps only
-//!   the folded runtime gateway subset and the in-memory `BBTreeMap` index is
-//!   built from those rows.
+//!   `Derived::Kind::ContributionRegistry` table; the compiled Rust keeps all
+//!   unique command dispatch rows and the in-memory `BBTreeMap` index is built
+//!   from those rows.
 //! - `Handler_Key` is the route handler name for a routed command, `Relay` for
 //!   workbench-internal `_workbench.*` commands owned by Sky, and empty when no
 //!   Mountain-side handler key exists (extension commands keep their existing
@@ -1615,11 +1624,53 @@ fn Render_Header(Out:&mut String, Language:&str, Model:&Model) {
 	let _ = writeln!(Out);
 }
 
+/// Append one typed enum-token column, eight values per line; values are the
+/// full enum paths emitted by the typed classification.
+fn Push_Token_Column(
+	Out:&mut String,
+
+	Name:&str,
+
+	Type:&str,
+
+	Doc:&str,
+
+	Values:&[String],
+) {
+	let _ = write!(Out, "/// {Doc}\nconst {Name}:&[{Type}] = &[\n");
+
+	for Chunk in Values.chunks(8) {
+		let _ = write!(Out, "\t");
+
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		let _ = write!(Out, ",\n");
+	}
+
+	Out.push_str("];\n\n");
+}
+
 /// Render the generated Rust contribution registry.
 pub fn Render_Rust(Model:&Model) -> String {
 	let mut Out = String::new();
 
 	Render_Header(&mut Out, "Rust", Model);
+
+	let Gateway_Count = Model
+		.Commands
+		.iter()
+		.filter(|Each| {
+			Each.Routed
+				|| Each.Handler_Key == "Relay"
+				|| !Each.Arguments.is_empty()
+		})
+		.count();
 
 	let _ = writeln!(
 		Out,
@@ -1641,8 +1692,14 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"/// Number of commands in `CONTRIBUTION_COMMANDS`.\npub const CONTRIBUTION_COMMAND_COUNT:usize = {};",
+		"/// Number of command dispatch rows in `CONTRIBUTION_COMMANDS`.\npub const CONTRIBUTION_COMMAND_COUNT:usize = {};",
 		Model.Commands.len()
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Number of route-backed, relay or argument-bearing gateway rows in `CONTRIBUTION_COMMANDS`.\npub const CONTRIBUTION_GATEWAY_COUNT:usize = {};",
+		Gateway_Count
 	);
 
 	let _ = writeln!(
@@ -1681,14 +1738,59 @@ pub fn Render_Rust(Model:&Model) -> String {
 		Model.Activations.len()
 	);
 
-	let _ = writeln!(
-		Out,
-		"\n/// One runtime command gateway row: the fields Mountain's command registration, argument validation and relay classification read.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Handler_Key:&'static str,\n\tpub Arguments:&'static str,\n\tpub Routed:bool,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n}}\n"
-	);
+	for (Name, Doc, Variants) in [
+		(
+			"ContributionCommandSource",
+			"Source classification of one command dispatch row.",
+			&[
+				("Route", "A typed route row owns the command."),
+				("Extension", "An extension manifest contributes the command."),
+				("ExtHostAPI", "The extension host registers or serves the command."),
+				("Workbench", "Upstream workbench source registers the command."),
+				("Reference", "Only referenced; no registration fact exists."),
+			][..],
+		),
+	] {
+		let _ = writeln!(Out, "/// {Doc}\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum {Name} {{");
+
+		for (Variant, _) in Variants {
+			let _ = writeln!(Out, "\t{Variant},");
+		}
+
+		let _ = writeln!(Out, "}}\n");
+
+		let _ = writeln!(Out, "impl {Name} {{\n\t/// Stable string form of the value.");
+
+		let _ = writeln!(Out, "\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{");
+
+		for (Variant, _) in Variants {
+			let _ = writeln!(Out, "\t\t\tSelf::{Variant} => \"{Variant}\",");
+		}
+
+		let _ = writeln!(Out, "\t\t}}\n\t}}\n}}\n");
+	}
+
+	// The owner, dispatch, reply and row shapes are typed enums emitted
+	// explicitly (their variant lists are part of the generated contract).
+	let _ = writeln!(Out, "/// Execution owner of one command dispatch row.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandOwner {{\n\tStockRenderer,\n\tMountain,\n\tExtHost,\n\tDisabled,\n}}\n");
+
+	let _ = writeln!(Out, "impl ContributionCommandOwner {{\n\t/// Stable string form of the owner.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::StockRenderer => \"StockRenderer\",\n\t\t\tSelf::Mountain => \"Mountain\",\n\t\t\tSelf::ExtHost => \"ExtHost\",\n\t\t\tSelf::Disabled => \"Disabled\",\n\t\t}}\n\t}}\n}}\n");
+
+	let _ = writeln!(Out, "/// Dispatch class of one command row.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandDispatch {{\n\tNative,\n\tRelay,\n\tForwardRenderer,\n\tAwaitedRenderer,\n\tExtHostProxy,\n\tDisabled,\n\tDiscard,\n}}\n");
+
+	let _ = writeln!(Out, "impl ContributionCommandDispatch {{\n\t/// Stable string form of the dispatch class.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::Native => \"Native\",\n\t\t\tSelf::Relay => \"Relay\",\n\t\t\tSelf::ForwardRenderer => \"ForwardRenderer\",\n\t\t\tSelf::AwaitedRenderer => \"AwaitedRenderer\",\n\t\t\tSelf::ExtHostProxy => \"ExtHostProxy\",\n\t\t\tSelf::Disabled => \"Disabled\",\n\t\t\tSelf::Discard => \"Discard\",\n\t\t}}\n\t}}\n}}\n");
+
+	let _ = writeln!(Out, "/// Whether the command returns a reply the caller awaits.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum ContributionCommandReply {{\n\tNone,\n\tReply,\n}}\n");
+
+	let _ = writeln!(Out, "impl ContributionCommandReply {{\n\t/// Stable string form of the reply shape.\n\tpub fn As_Str(self) -> &'static str {{\n\t\tmatch self {{\n\t\t\tSelf::None => \"None\",\n\t\t\tSelf::Reply => \"Reply\",\n\t\t}}\n\t}}\n}}\n");
+
+	let _ = writeln!(Out, "/// One command dispatch row: the typed contract Mountain's command registration, execution fallback and argument validation read.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct ContributionCommand {{\n\tpub ID:&'static str,\n\tpub Side:&'static str,\n\tpub Source:ContributionCommandSource,\n\tpub Owner:ContributionCommandOwner,\n\tpub Dispatch:ContributionCommandDispatch,\n\tpub Reply:ContributionCommandReply,\n\tpub Handler_Key:&'static str,\n\tpub Arguments:&'static str,\n\tpub Routed:bool,\n\tpub Capability:&'static str,\n\tpub State:&'static str,\n\tpub Reason:&'static str,\n}}\n");
 
 	let mut Pool:Vec<&str> = Vec::new();
 
 	let mut ID_Column:Vec<u16> = Vec::new();
+
+	let mut Side_Column:Vec<u16> = Vec::new();
 
 	let mut Handler_Key_Column:Vec<u16> = Vec::new();
 
@@ -1700,10 +1802,20 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let mut State_Column:Vec<u16> = Vec::new();
 
-	for Row in Model.Commands.iter().filter(|Each| {
-		Each.Routed || Each.Handler_Key == "Relay" || !Each.Arguments.is_empty()
-	}) {
+	let mut Reason_Column:Vec<u16> = Vec::new();
+
+	let mut Source_Column:Vec<String> = Vec::new();
+
+	let mut Owner_Column:Vec<String> = Vec::new();
+
+	let mut Dispatch_Column:Vec<String> = Vec::new();
+
+	let mut Reply_Column:Vec<String> = Vec::new();
+
+	for Row in &Model.Commands {
 		ID_Column.push(Intern(&mut Pool, &Row.ID));
+
+		Side_Column.push(Intern(&mut Pool, &Row.Side));
 
 		Handler_Key_Column.push(Intern(&mut Pool, &Row.Handler_Key));
 
@@ -1714,11 +1826,21 @@ pub fn Render_Rust(Model:&Model) -> String {
 		Capability_Column.push(Intern(&mut Pool, &Row.Capability));
 
 		State_Column.push(Intern(&mut Pool, &Row.State));
+
+		Reason_Column.push(Intern(&mut Pool, &Row.Reason));
+
+		Source_Column.push(format!("ContributionCommandSource::{}", Row.Source));
+
+		Owner_Column.push(format!("ContributionCommandOwner::{}", Row.Owner));
+
+		Dispatch_Column.push(format!("ContributionCommandDispatch::{}", Row.Dispatch));
+
+		Reply_Column.push(format!("ContributionCommandReply::{}", Row.Reply));
 	}
 
 	let _ = writeln!(
 		Out,
-		"/// Shared string pool for the runtime command gateway rows.\nconst STRINGS:&[&'static str] = &["
+		"/// Shared string pool for the command dispatch rows.\nconst STRINGS:&[&'static str] = &["
 	);
 
 	for Value in &Pool {
@@ -1727,53 +1849,29 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(Out, "];\n");
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_ID",
-		"u16",
-		"Packed command ID column.",
-		&ID_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_ID", "u16", "Packed command ID column.", &ID_Column);
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_HANDLER_KEY",
-		"u16",
-		"Packed command handler-key column.",
-		&Handler_Key_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_SIDE", "u16", "Packed merged side column.", &Side_Column);
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_ARGUMENTS",
-		"u16",
-		"Packed command argument-contract column.",
-		&Arguments_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_HANDLER_KEY", "u16", "Packed command handler-key column.", &Handler_Key_Column);
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_ROUTED",
-		"u8",
-		"Packed command routed column (1 = routed, 0 = relay or argument-bearing only).",
-		&Routed_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_ARGUMENTS", "u16", "Packed command argument-contract column.", &Arguments_Column);
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_CAPABILITY",
-		"u16",
-		"Packed command capability column.",
-		&Capability_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_ROUTED", "u8", "Packed command routed column (1 = routed, 0 = not routed).", &Routed_Column);
 
-	Push_Column(
-		&mut Out,
-		"COMMAND_STATE",
-		"u16",
-		"Packed command state column.",
-		&State_Column,
-	);
+	Push_Column(&mut Out, "COMMAND_CAPABILITY", "u16", "Packed command capability column.", &Capability_Column);
+
+	Push_Column(&mut Out, "COMMAND_STATE", "u16", "Packed command state column.", &State_Column);
+
+	Push_Column(&mut Out, "COMMAND_REASON", "u16", "Packed disabled-reason column.", &Reason_Column);
+
+	Push_Token_Column(&mut Out, "COMMAND_SOURCE", "ContributionCommandSource", "Typed source column.", &Source_Column);
+
+	Push_Token_Column(&mut Out, "COMMAND_OWNER", "ContributionCommandOwner", "Typed owner column.", &Owner_Column);
+
+	Push_Token_Column(&mut Out, "COMMAND_DISPATCH", "ContributionCommandDispatch", "Typed dispatch column.", &Dispatch_Column);
+
+	Push_Token_Column(&mut Out, "COMMAND_REPLY", "ContributionCommandReply", "Typed reply column.", &Reply_Column);
 
 	let _ = writeln!(
 		Out,
@@ -1784,38 +1882,20 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let _ = writeln!(
 		Out,
-		"const fn Build_Commands() -> [ContributionCommand; {Count}] {{\n\tlet mut Out:[ContributionCommand; {Count}] = [ContributionCommand {{\n\t\tID:\"\",\n\t\tHandler_Key:\"\",\n\t\tArguments:\"\",\n\t\tRouted:false,\n\t\tCapability:\"\",\n\t\tState:\"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tOut[Index] = ContributionCommand {{\n\t\t\tID:Text(STRINGS, COMMAND_ID, Index),\n\t\t\tHandler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),\n\t\t\tArguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),\n\t\t\tRouted:COMMAND_ROUTED[Index] != 0,\n\t\t\tCapability:Text(STRINGS, COMMAND_CAPABILITY, Index),\n\t\t\tState:Text(STRINGS, COMMAND_STATE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n"
+		"const fn Build_Commands() -> [ContributionCommand; {Count}] {{\n\tlet mut Out:[ContributionCommand; {Count}] = [ContributionCommand {{\n\t\tID:\"\",\n\t\tSide:\"unknown\",\n\t\tSource:ContributionCommandSource::Reference,\n\t\tOwner:ContributionCommandOwner::StockRenderer,\n\t\tDispatch:ContributionCommandDispatch::ForwardRenderer,\n\t\tReply:ContributionCommandReply::None,\n\t\tHandler_Key:\"\",\n\t\tArguments:\"\",\n\t\tRouted:false,\n\t\tCapability:\"\",\n\t\tState:\"\",\n\t\tReason:\"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tOut[Index] = ContributionCommand {{\n\t\t\tID:Text(STRINGS, COMMAND_ID, Index),\n\t\t\tSide:Text(STRINGS, COMMAND_SIDE, Index),\n\t\t\tSource:COMMAND_SOURCE[Index],\n\t\t\tOwner:COMMAND_OWNER[Index],\n\t\t\tDispatch:COMMAND_DISPATCH[Index],\n\t\t\tReply:COMMAND_REPLY[Index],\n\t\t\tHandler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),\n\t\t\tArguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),\n\t\t\tRouted:COMMAND_ROUTED[Index] != 0,\n\t\t\tCapability:Text(STRINGS, COMMAND_CAPABILITY, Index),\n\t\t\tState:Text(STRINGS, COMMAND_STATE, Index),\n\t\t\tReason:Text(STRINGS, COMMAND_REASON, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n"
 	);
 
-	let _ = writeln!(
-		Out,
-		"/// Runtime command gateway rows (routed, relay or argument-bearing commands) sorted by ID; the full registry rows live in Target/Knowledge.redb as Derived::ContributionRegistry rows.\npub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();\n"
-	);
+	let _ = writeln!(Out, "/// Every unique command dispatch row sorted by ID: route, extension, ext-host API, workbench and reference commands from the typed store rows.\npub const CONTRIBUTION_COMMANDS:&[ContributionCommand] = &Build_Commands();\n");
 
-	let _ = writeln!(
-		Out,
-		"/// Find one runtime command gateway row by its ID (binary search over the sorted rows).\npub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])\n}}\n"
-	);
+	let _ = writeln!(Out, "/// Find one command dispatch row by its ID (binary search over the sorted rows).\npub fn Contribution_Command_Of(ID:&str) -> Option<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.binary_search_by(|Each| Each.ID.cmp(ID)).ok().map(|Index| &CONTRIBUTION_COMMANDS[Index])\n}}\n");
 
-	let _ = writeln!(
-		Out,
-		"/// In-memory BBTreeMap view of the runtime gateway rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n"
-	);
+	let _ = writeln!(Out, "/// In-memory BBTreeMap view of the command dispatch rows keyed by command ID.\npub fn Contribution_Gateway_Index() -> bbtree::unsync::BBTreeMap<&'static str, &'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().map(|Each| (Each.ID, Each)).collect()\n}}\n");
 
-	let _ = writeln!(
-		Out,
-		"/// Route-backed gateway descriptors a composition may register (not `Refused`).\npub fn Contribution_Gateway_Routed() -> Vec<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Routed && Each.State != \"Refused\").collect()\n}}\n"
-	);
+	let _ = writeln!(Out, "/// Route-backed gateway descriptors a composition may register (not `Refused`).\npub fn Contribution_Gateway_Routed() -> Vec<&'static ContributionCommand> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Routed && Each.State != \"Refused\").collect()\n}}\n");
 
-	let _ = writeln!(
-		Out,
-		"/// Workbench-internal command IDs whose gateway handler key is `Relay`.\npub fn Contribution_Gateway_Relay_IDs() -> Vec<&'static str> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Handler_Key == \"Relay\").map(|Each| Each.ID).collect()\n}}\n"
-	);
+	let _ = writeln!(Out, "/// Workbench-internal command IDs whose dispatch is Relay and whose handler key is `Relay`.\npub fn Contribution_Gateway_Relay_IDs() -> Vec<&'static str> {{\n\tCONTRIBUTION_COMMANDS.iter().filter(|Each| Each.Dispatch == ContributionCommandDispatch::Relay && Each.Handler_Key == \"Relay\").map(|Each| Each.ID).collect()\n}}\n");
 
-	let _ = writeln!(
-		Out,
-		"/// Argument contract key validated before a native handler runs; empty when the command has no local contract.\npub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {{\n\tContribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or(\"\")\n}}"
-	);
+	let _ = writeln!(Out, "/// Argument contract key validated before a native handler runs; empty when the command has no local contract.\npub fn Contribution_Gateway_Arguments(ID:&str) -> &'static str {{\n\tContribution_Command_Of(ID).map(|Each| Each.Arguments).unwrap_or(\"\")\n}}\n");
 
 	Out
 }
@@ -1839,9 +1919,8 @@ fn Render_TypeScript_Array<T:serde::Serialize>(
 	let _ = writeln!(Out, "];\n");
 }
 
-/// Render the folded TypeScript projection: the schema, digest and source
-/// constants only; the full registry rows live in `Target/Knowledge.redb` as
-/// `Derived::ContributionRegistry` rows.
+/// Render the folded TypeScript projection: the typed command dispatch rows
+/// plus the schema, digest, source and count constants.
 pub fn Render_TypeScript(Model:&Model) -> String {
 	let mut Out = String::new();
 
@@ -1863,6 +1942,81 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		Out,
 		"export const CONTRIBUTION_SOURCE = {};",
 		JSON_Row(&Source_Path)
+	);
+
+	let Gateway_Count = Model
+		.Commands
+		.iter()
+		.filter(|Each| {
+			Each.Routed
+				|| Each.Handler_Key == "Relay"
+				|| !Each.Arguments.is_empty()
+		})
+		.count();
+
+	let _ = writeln!(
+		Out,
+		"export const CONTRIBUTION_COMMAND_COUNT = {};",
+		Model.Commands.len()
+	);
+
+	let _ = writeln!(
+		Out,
+		"export const CONTRIBUTION_GATEWAY_COUNT = {};",
+		Gateway_Count
+	);
+
+	let _ = writeln!(
+		Out,
+		"export type ContributionCommandSource = \"Route\" | \"Extension\" | \"ExtHostAPI\" | \"Workbench\" | \"Reference\";"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export type ContributionCommandOwner = \"StockRenderer\" | \"Mountain\" | \"ExtHost\" | \"Disabled\";"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export type ContributionCommandDispatch = \"Native\" | \"Relay\" | \"ForwardRenderer\" | \"AwaitedRenderer\" | \"ExtHostProxy\" | \"Disabled\" | \"Discard\";"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export type ContributionCommandReply = \"None\" | \"Reply\";"
+	);
+
+	let _ = writeln!(
+		Out,
+		"export interface ContributionCommand {{\n\treadonly ID: string;\n\treadonly Side: string;\n\treadonly Source: ContributionCommandSource;\n\treadonly Owner: ContributionCommandOwner;\n\treadonly Dispatch: ContributionCommandDispatch;\n\treadonly Reply: ContributionCommandReply;\n\treadonly Handler_Key: string;\n\treadonly Arguments: string;\n\treadonly Routed: boolean;\n\treadonly Capability: string;\n\treadonly State: string;\n\treadonly Reason: string;\n}}\n"
+	);
+
+	let _ = writeln!(Out, "export const CONTRIBUTION_COMMANDS: readonly ContributionCommand[] = [");
+
+	for Row in &Model.Commands {
+		let Value = serde_json::json!({
+			"ID": Row.ID,
+			"Side": Row.Side,
+			"Source": Row.Source,
+			"Owner": Row.Owner,
+			"Dispatch": Row.Dispatch,
+			"Reply": Row.Reply,
+			"Handler_Key": Row.Handler_Key,
+			"Arguments": Row.Arguments,
+			"Routed": Row.Routed,
+			"Capability": Row.Capability,
+			"State": Row.State,
+			"Reason": Row.Reason,
+		});
+
+		let _ = writeln!(Out, "\t{},", JSON_Row(&Value));
+	}
+
+	let _ = writeln!(Out, "];\n");
+
+	let _ = writeln!(
+		Out,
+		"export function ContributionCommandOf(ID: string): ContributionCommand | undefined {{\n\tlet Low = 0;\n\tlet High = CONTRIBUTION_COMMANDS.length - 1;\n\twhile (Low <= High) {{\n\t\tconst Middle = (Low + High) >> 1;\n\t\tconst Each = CONTRIBUTION_COMMANDS[Middle]!;\n\t\tif (Each.ID === ID) return Each;\n\t\tif (Each.ID < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}}\n\treturn undefined;\n}}"
 	);
 
 	Out
@@ -1910,8 +2064,8 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedC
 /// Build the typed `Derived::ContributionRegistry` rows for the shared store.
 ///
 /// Every command, menu, keybinding, when-clause, configuration, view and
-/// activation row is keyed by its table and index; the runtime command gateway
-/// keeps only the folded routed/relay/argument-bearing command rows.
+/// activation row is keyed by its table and index; the command rows carry the
+/// typed dispatch contract (source, owner, dispatch, reply, reason).
 pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Model.Digest.as_str();
 
@@ -2374,6 +2528,16 @@ mod Tests {
 
 		assert_eq!(Run.Source_Owner, "publisher.sample");
 
+		assert_eq!(Run.Source, "Route");
+
+		assert_eq!(Run.Dispatch, "Native");
+
+		assert_eq!(Run.Reply, "Reply");
+
+		assert_eq!(Run.Route_Owner, "Mountain");
+
+		assert_eq!(Run.Reason, "");
+
 		assert_eq!(Run.Modules.len(), 2);
 
 		assert_eq!(Run.Manifest_Owners, vec!["publisher.sample"]);
@@ -2472,6 +2636,14 @@ mod Tests {
 
 		assert_eq!(Source.Source_Owner, "source");
 
+		assert_eq!(Source.Source, "Workbench");
+
+		assert_eq!(Source.Owner, "StockRenderer");
+
+		assert_eq!(Source.Dispatch, "ForwardRenderer");
+
+		assert_eq!(Source.Reply, "None");
+
 		let Workbench = Model
 			.Commands
 			.iter()
@@ -2483,6 +2655,14 @@ mod Tests {
 		assert_eq!(Workbench.Arguments, "");
 
 		assert!(!Workbench.Routed);
+
+		assert_eq!(Workbench.Dispatch, "Relay");
+
+		assert_eq!(Workbench.Owner, "StockRenderer");
+
+		assert_eq!(Workbench.Reply, "Reply");
+
+		assert_eq!(Workbench.Source, "Workbench");
 	}
 
 	#[test]
@@ -2527,6 +2707,18 @@ mod Tests {
 
 		assert!(Rust.contains("CONTRIBUTION_COMMAND_COUNT"));
 
+		assert!(Rust.contains("CONTRIBUTION_GATEWAY_COUNT"));
+
+		assert!(Rust.contains("pub enum ContributionCommandDispatch"));
+
+		assert!(Rust.contains("pub enum ContributionCommandOwner"));
+
+		assert!(Rust.contains("pub enum ContributionCommandReply"));
+
+		assert!(Rust.contains("pub enum ContributionCommandSource"));
+
+		assert!(Rust.contains("pub Dispatch:ContributionCommandDispatch"));
+
 		assert!(Rust.contains("const STRINGS:&[&'static str] = &["));
 
 		assert!(Rust.contains(
@@ -2563,9 +2755,17 @@ mod Tests {
 
 		assert!(TypeScript.contains("CONTRIBUTION_SOURCE"));
 
-		assert!(!TypeScript.contains("CONTRIBUTION_COMMANDS"));
+		assert!(TypeScript.contains("export interface ContributionCommand"));
 
-		assert!(!TypeScript.contains("export interface"));
+		assert!(TypeScript.contains("export const CONTRIBUTION_COMMANDS"));
+
+		assert!(TypeScript.contains("export type ContributionCommandDispatch"));
+
+		assert!(TypeScript.contains("export function ContributionCommandOf"));
+
+		assert!(TypeScript.contains("CONTRIBUTION_COMMAND_COUNT"));
+
+		assert!(TypeScript.contains("CONTRIBUTION_GATEWAY_COUNT"));
 
 		assert!(TypeScript.contains(Derived_Provenance));
 	}
@@ -2681,6 +2881,262 @@ mod Tests {
 				"parallel render bytes equal the sequential renders"
 			);
 		}
+	}
+
+	#[test]
+	fn Classifies_Commands_From_Typed_Rows_Without_Hand_Lists() {
+		let Commands = serde_json::json!([
+			{
+				"Derivation": "oxc:toAction",
+				"ID": "workbench.sample.public",
+				"Line": 1,
+				"Module": "src/vs/workbench/browser/actions/sampleActions.ts",
+				"Side": "browser"
+			},
+			{
+				"Derivation": "oxc:APICommand",
+				"ID": "vscode.executeSampleProvider",
+				"Line": 2,
+				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
+				"Side": "both"
+			},
+			{
+				"Derivation": "oxc:registerCommand",
+				"ID": "_validateSampleWhenClauses",
+				"Line": 3,
+				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
+				"Side": "both"
+			},
+			{
+				"Derivation": "oxc:registerCommand",
+				"ID": "_executeSampleProvider",
+				"Line": 4,
+				"Module": "src/vs/editor/contrib/sample/browser/getSample.ts",
+				"Side": "browser"
+			},
+			{
+				"Derivation": "oxc:APICommandTarget",
+				"ID": "_executeSampleProvider",
+				"Line": 5,
+				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
+				"Side": "both"
+			},
+			{
+				"Derivation": "oxc:registerCommand",
+				"ID": "testing.startContinuousSampleRun",
+				"Line": 6,
+				"Module": "src/vs/workbench/contrib/testing/browser/testing.contribution.ts",
+				"Side": "browser"
+			},
+			{
+				"Derivation": "oxc:APICommandTarget",
+				"ID": "testing.startContinuousSampleRun",
+				"Line": 7,
+				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
+				"Side": "both"
+			},
+			{
+				"Derivation": "oxc:registerCommand",
+				"ID": "sample.multiSide",
+				"Line": 8,
+				"Module": "src/vs/workbench/node/sample.ts",
+				"Side": "node"
+			},
+			{
+				"Derivation": "oxc:registerCommand",
+				"ID": "sample.multiSide",
+				"Line": 9,
+				"Module": "src/vs/workbench/browser/sample.ts",
+				"Side": "browser"
+			},
+			{
+				"Derivation": "oxc:toAction",
+				"ID": "_workbench.sample",
+				"Line": 10,
+				"Module": "src/vs/workbench/browser/workbench.ts",
+				"Side": "browser"
+			}
+		]);
+
+		let Routes = vec![
+			Route_Row {
+				Command:String::from("workbench.sample.relay"),
+				Handler:String::from("CloseSample"),
+				Owner:String::from("Sky"),
+				Capability:String::from("CommandRelay"),
+				State:String::from("Routed"),
+			},
+			Route_Row {
+				Command:String::from("workbench.sample.disabled"),
+				Handler:String::from("IgnoredSample"),
+				Owner:String::from("Mountain"),
+				Capability:String::new(),
+				State:String::from("Refused"),
+			},
+			Route_Row {
+				Command:String::from("workbench.sample.routed"),
+				Handler:String::from("RunSample"),
+				Owner:String::from("Mountain"),
+				Capability:String::new(),
+				State:String::from("Routed"),
+			},
+		];
+
+		let Model = Derive(
+			&Sample(),
+			&Commands,
+			&Value::Array(Vec::new()),
+			&Value::Array(Vec::new()),
+			&Routes,
+		)
+		.expect("derive dispatch");
+
+		let Find = |ID:&str| {
+			Model
+				.Commands
+				.iter()
+				.find(|Each| Each.ID == ID)
+				.expect("command row")
+		};
+
+		let Public = Find("workbench.sample.public");
+
+		assert_eq!(Public.Source, "Workbench");
+		assert_eq!(Public.Owner, "StockRenderer");
+		assert_eq!(Public.Dispatch, "ForwardRenderer");
+		assert_eq!(Public.Reply, "None");
+
+		let Api = Find("vscode.executeSampleProvider");
+
+		assert_eq!(Api.Source, "ExtHostAPI");
+		assert_eq!(Api.Owner, "ExtHost");
+		assert_eq!(Api.Dispatch, "ExtHostProxy");
+		assert_eq!(Api.Reply, "Reply");
+
+		let ExtHostModule = Find("_validateSampleWhenClauses");
+
+		assert_eq!(ExtHostModule.Source, "ExtHostAPI");
+		assert_eq!(ExtHostModule.Dispatch, "ExtHostProxy");
+
+		let Target = Find("_executeSampleProvider");
+
+		assert_eq!(Target.Source, "Workbench");
+		assert_eq!(Target.Owner, "StockRenderer");
+		assert_eq!(Target.Dispatch, "AwaitedRenderer");
+		assert_eq!(Target.Reply, "Reply");
+		assert_eq!(Target.Side, "both");
+		assert!(Target.Derivations.iter().any(|Each| Each == "oxc:APICommandTarget"));
+		assert!(Target.Derivations.iter().any(|Each| Each == "oxc:registerCommand"));
+
+		let Continuous = Find("testing.startContinuousSampleRun");
+
+		assert_eq!(Continuous.Source, "Workbench");
+		assert_eq!(Continuous.Dispatch, "AwaitedRenderer");
+
+		let Multi = Find("sample.multiSide");
+
+		assert_eq!(Multi.Side, "both");
+		assert_eq!(Multi.Dispatch, "ForwardRenderer");
+
+		let OnlyManifest = Find("publisher.sample.onlyManifest");
+
+		assert_eq!(OnlyManifest.Source, "Extension");
+		assert_eq!(OnlyManifest.Owner, "ExtHost");
+		assert_eq!(OnlyManifest.Dispatch, "ExtHostProxy");
+		assert_eq!(OnlyManifest.Reply, "Reply");
+		assert_eq!(OnlyManifest.Side, "unknown");
+
+		let Workbench = Find("_workbench.sample");
+
+		assert_eq!(Workbench.Source, "Workbench");
+		assert_eq!(Workbench.Dispatch, "Relay");
+		assert_eq!(Workbench.Handler_Key, "Relay");
+
+		let Relay = Find("workbench.sample.relay");
+
+		assert_eq!(Relay.Source, "Route");
+		assert_eq!(Relay.Owner, "StockRenderer");
+		assert_eq!(Relay.Dispatch, "Relay");
+		assert_eq!(Relay.Reply, "Reply");
+		assert_eq!(Relay.Route_Owner, "Sky");
+
+		let Routed = Find("workbench.sample.routed");
+
+		assert_eq!(Routed.Source, "Route");
+		assert_eq!(Routed.Owner, "Mountain");
+		assert_eq!(Routed.Dispatch, "Native");
+
+		let Disabled = Find("workbench.sample.disabled");
+
+		assert_eq!(Disabled.Owner, "Disabled");
+		assert_eq!(Disabled.Dispatch, "Disabled");
+		assert_eq!(Disabled.Reply, "None");
+		assert_eq!(Disabled.Reason, "route-state-refused");
+
+		assert!(Model.Findings.iter().all(|Each| Each.Severity != "Error"));
+	}
+
+	#[test]
+	fn Refuses_Native_Commands_Without_Handler_Keys() {
+		let Commands = serde_json::json!([{
+			"Derivation": "oxc:toAction",
+			"ID": "workbench.sample.routed",
+			"Line": 1,
+			"Module": "src/vs/workbench/browser/sample.ts",
+			"Side": "browser"
+		}]);
+
+		let Routes = vec![Route_Row {
+			Command:String::from("workbench.sample.routed"),
+			Handler:String::new(),
+			Owner:String::from("Mountain"),
+			Capability:String::new(),
+			State:String::from("Routed"),
+		}];
+
+		let Model = Derive(
+			&Sample(),
+			&Commands,
+			&Value::Array(Vec::new()),
+			&Value::Array(Vec::new()),
+			&Routes,
+		)
+		.expect("derive projection with findings");
+
+		assert!(Model
+			.Findings
+			.iter()
+			.any(|Each| Each.Code == "NativeCommandWithoutHandler" && Each.Severity == "Error"));
+	}
+
+	#[test]
+	fn Validation_Finds_Missing_Catalog_Ids_And_Empty_Classifications() {
+		let mut Findings:Vec<Finding> = Vec::new();
+
+		let Commands = vec![Command {
+			ID:String::from("sample.command"),
+			..Command::default()
+		}];
+
+		let mut Catalog:BBTreeSet<String> = BBTreeSet::new();
+
+		Catalog.insert(String::from("sample.command"));
+
+		Catalog.insert(String::from("sample.catalogOnly"));
+
+		Validate_Dispatch(&Commands, &Catalog, &mut Findings);
+
+		assert!(Findings
+			.iter()
+			.any(|Each| Each.Code == "MissingCatalogCommand" && Each.Severity == "Error"));
+
+		assert!(Findings
+			.iter()
+			.any(|Each| Each.Code == "UnknownCommandSide" && Each.Severity == "Error"));
+
+		assert!(Findings
+			.iter()
+			.any(|Each| Each.Code == "UnknownCommandDispatch" && Each.Severity == "Error"));
 	}
 }
 
