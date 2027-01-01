@@ -221,7 +221,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 - **Product Flavours.**
 
-    `Flavor::Enum` is the closed set of products [Rest][Rest] ⛱️ can build:
+    `Flavor::RestFlavor` is the closed set of products [Rest][Rest] ⛱️ can build:
     `Server` (the node server, which serves the tree itself), `Static` (the
     static tree), `ExtensionHost`, `ExtensionHostWorker`, `Desktop` and `IPC`
     (the static workbench served over Tauri IPC with the node extension host).
@@ -406,7 +406,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 | **OXC Is the Compiler**           | Parsing, transformation and code generation are native `OXC` calls. `Rolldown` is the explicitly selected bundler, never a fallback.                                                               | `Compiler`, `Bundle::Mode`, `Configuration`                 |
 | **One Parse Per File**            | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                                                      | `Compiler::Stage::Compile`, `Compiler::Stage::Parse`        |
 | **Typed Options Everywhere**      | Every configuration and CLI shape lives in `Configuration/Source/Configuration/` or `Configuration/Source/CLI/`; a stage derives its options from the compiler's options in one place.             | `Configuration`, `CLI::Parser`, `Configuration::Profile`    |
-| **One Layout, One Value**         | The path facts a run rests on are one `Layout::Struct` (`Dependency`, `Target`, `Source`, `Out`, `Extension`); a run cannot take the target tree from one place and `out` from another.            | `Layout`, `Layout::Default`, `Server`                       |
+| **One Layout, One Value**         | The path facts a run rests on are one `Layout::RestLayoutRow` (`Dependency`, `Target`, `Source`, `Out`, `Extension`); a run cannot take the target tree from one place and `out` from another.            | `Layout`, `Layout::Default`, `Server`                       |
 | **Staged Atomic Product**         | A build writes to a staging root, swaps the previous tree aside, and only then replaces it - an interrupted build leaves the previous tree untouched.                                              | `Server::Staging`, `Layout::Default`                        |
 | **Refusal Over Guess**            | A rewrite construction that is absent is `Absent`; an unknown product spelling ends the run; a trust-boundary operation without a grant is refused.                                                | `Rewrite::Contract::Outcome`, `Flavor`, `Policy`            |
 | **Bytes Are the Proof**           | `Apply` writes only when the bytes differ; `Receipt` answers by digest, not by a marker comment; facts are written as artefacts a consumer reads rather than greps.                                | `Apply`, `Receipt`, `Fact`                                  |
@@ -772,9 +772,9 @@ Rest = { git = "https://github.com/CodeEditorLand/Rest.git", branch = "Current" 
 ```rust
 use Rest::{Compiler, Configuration};
 
-let mut Config = Configuration::Request::Compiler::Struct::default();
+let mut Config = Configuration::Request::Compiler::RequestCompilerRow::default();
 Config.Module = "esmodule".to_string();
-Config.ModuleFormat = Configuration::ModuleFormat::Enum::Parse("esmodule");
+Config.ModuleFormat = Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("esmodule");
 
 let Options = Configuration::Request::Compile::Struct {
     Config,

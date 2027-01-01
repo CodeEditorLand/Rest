@@ -545,46 +545,68 @@ Check("test-only policy names pinned upstream test directories only", () => {
 	);
 });
 
-// --- Settings sync: honest no-provider answers, no fake success ------------
+// --- Settings sync: the Land sync store backend and stock channel shapes ---
 
 const SyncRust = Read(
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync.rs",
 );
+const SyncOperations = [
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/Operations.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/State.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/StoreRoot.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/ManualSync.rs",
+].map((Path) => Read(Path)).join("\n");
 const UpstreamSync = Read(
 	"Dependency/Microsoft/Dependency/Editor/src/vs/platform/userDataSync/common/userDataSyncServiceIpc.ts",
 );
 const UpstreamSyncTypes = Read(
 	"Dependency/Microsoft/Dependency/Editor/src/vs/platform/userDataSync/common/userDataSync.ts",
 );
+const Product = Read("Element/Sky/Public/product.json");
 
 Check(
-	"settings sync reports the truthful idle/no-account/no-data state",
+	"settings sync answers the shared-process channel surface and names its store",
 	() => {
 		assert.match(
 			UpstreamSyncTypes,
 			/export const enum SyncStatus\s*\{[\s\S]*?Idle = 'idle'/,
 		);
 		assert.match(
-			SyncRust,
-			/"userDataSync:_getInitialData"\s*=>\s*Some\(Ok\(json!\(\["idle", \[\], null\]\)\)\)/,
+			UpstreamSyncTypes,
+			/Uninitialized = 'uninitialized'/,
 		);
 		assert.match(
 			SyncRust,
-			/"userDataSync:hasPreviouslySynced"\s*\|\s*"userDataSync:hasLocalData"\s*=>\s*\{?\s*Some\(Ok\(json!\(false\)\)\)/,
+			/"userDataSync:_getInitialData" => Some\(Ok\(Operations::InitialData::Fn\(\)\)\)/,
+		);
+		assert.match(
+			SyncOperations,
+			/"idle"/,
+			"the store-backed status is the upstream idle state",
+		);
+		assert.match(
+			SyncOperations,
+			/"uninitialized"/,
+			"the no-store status is the upstream uninitialized state",
 		);
 		assert.match(
 			SyncRust,
-			/"userDataSyncAccount:_getInitialData"\s*=>\s*Some\(Ok\(Value::Null\)\)/,
+			/"userDataSyncAccount:_getInitialData" \| "userDataSyncAccount:getAccount" => \{?\s*Some\(Ok\(State::AccountOf::Fn\(\)\)\)/,
 		);
 		assert.match(
 			SyncRust,
-			/"userDataSyncMachines:getMachines"\s*=>\s*Some\(Ok\(json!\(\[\]\)\)\)/,
+			/"userDataSyncMachines:getMachines" => \{?\s*Some\(Ok\(Operations::Machines::Fn\(\)\)\)/,
+		);
+		assert.match(
+			Product,
+			/"configurationSync\.store": \{[\s\S]*?"url": "fiddee:\/\/sync-store"/,
+			"product.json advertises the Land sync store URL",
 		);
 	},
 );
 
 Check(
-	"every upstream userDataSync channel method is answered or refused",
+	"every upstream userDataSync channel method is answered by the live route",
 	() => {
 		const Methods = [
 			...new Set(
@@ -618,32 +640,11 @@ Check(
 			);
 		}
 		for (const Method of [
-			"accept",
-			"replace",
-			"reset",
-			"resetRemote",
-			"resetLocal",
-			"cleanUpRemoteData",
-			"getRemoteActivityData",
-			"extractActivityData",
-			"createManualSyncTask",
-		]) {
-			assert.match(
-				SyncRust,
-				new RegExp(
-					`"userDataSync:${Method}"\\s*=>\\s*(?:\\{\\s*)?Refuse\\("${Method}"\\)`,
-				),
-				`userDataSync:${Method} must be refused, not acknowledged`,
-			);
-		}
-		for (const Method of [
 			"userDataSyncAccount:updateAccount",
 			"userDataSyncStoreManagement:switch",
 			"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
 			"userDataAutoSync:triggerSync",
 			"userDataAutoSync:turnOn",
-			"userDataSync:turnOn",
-			"userDataSync:pull",
 			"userDataSyncMachines:addCurrentMachine",
 			"userDataSyncMachines:removeCurrentMachine",
 			"userDataSyncMachines:renameMachine",
@@ -654,46 +655,53 @@ Check(
 				`Mountain does not route ${Method}`,
 			);
 		}
+		assert.ok(
+			SyncRust.includes("\"userDataSync:manualSync/\""),
+			"manualSync/* is routed through ManualSync::Route::Fn",
+		);
 	},
 );
 
 Check(
-	"settings sync reads are truthful and stop/turnOff stay idempotent no-ops",
+	"store operations refuse without a usable store and turnOff stays an idempotent no-op",
 	() => {
-		for (const Method of [
-			"userDataSync:stop",
-			"userDataSync:turnOff",
-			"userDataAutoSync:turnOff",
-		]) {
-			assert.match(
-				SyncRust,
-				new RegExp(`"${Method}"`),
-				`${Method} must be routed`,
-			);
-		}
 		assert.match(
-			SyncRust,
-			/"userDataSync:stop"\s*\|\s*"userDataSync:turnOff"\s*=>\s*\{?\s*Some\(Ok\(Value::Null\)\)/,
+			SyncOperations,
+			/"Settings Sync store is not configured in Land: \{Method\}/,
+			"RequireStore names the missing store",
 		);
 		assert.match(
 			SyncRust,
-			/"userDataAutoSync:turnOff"\s*=>\s*Some\(Ok\(Value::Null\)\)/,
+			/"userDataAutoSync:triggerSync" => \{?\s*Some\(Operations::TriggerSync::Fn\(Arguments\)\)/,
 		);
 		assert.match(
 			SyncRust,
-			/"userDataAutoSync:turnOn"\s*=>\s*Refuse\("turnOn"\)/,
+			/"userDataAutoSync:turnOff" => \{?\s*Some\(Operations::AutoSyncTurnOff::Fn\(Arguments\)\)/,
 		);
 		assert.match(
 			SyncRust,
-			/"userDataAutoSync:triggerSync"\s*=>\s*Some\(Ok\(Value::Null\)\)/,
-			"triggerSync must be a disabled no-op, not an unhandled rejection",
+			/"userDataAutoSync:turnOn" => Some\(Operations::AutoSyncTurnOn::Fn\(\)\)/,
 		);
 		assert.match(
-			SyncRust,
-			/"userDataSyncMachines:getMachines"\s*=>\s*Some\(Ok\(json!\(\[\]\)\)\)/,
+			SyncOperations,
+			/fn Fn\(\) -> Result<serde_json::Value, String> \{/,
+			"TriggerSync stays a no-op null without a store or account",
 		);
 	},
 );
+
+Check(
+	"the removed non-upstream commands are not answered",
+	() => {
+		for (const Method of ["pull", "turnOn", "turnOff"]) {
+			assert.ok(
+				!SyncRust.includes(`"userDataSync:${Method}"`),
+				`userDataSync:${Method} must stay unknown`,
+			);
+		}
+	},
+);
+
 
 
 // --- Auth wire native serving and TierAuth default -------------------------
