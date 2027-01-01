@@ -123,7 +123,7 @@ pub struct Command {
 	/// (sorted, unique): `oxc:registerCommand`, `oxc:APICommand` (public
 	/// ext-host API command), `oxc:APICommandTarget` (the renderer target the
 	/// API command awaits), action and keybinding derivations.
-	pub Derivations:&'static [&'static str],
+	pub Derivations: Vec<String>,
 
 	/// Handler key that serves the command: the route handler name, `Relay`
 	/// for workbench-internal `_workbench.*` commands owned by Sky, or empty
@@ -169,24 +169,24 @@ pub struct Command {
 	/// `source` for source-scanned commands.
 	pub Source_Owner: String,
 
-	pub Modules:&'static [&'static str],
+	pub Modules: Vec<String>,
 
-	pub Manifest_Owners:&'static [&'static str],
+	pub Manifest_Owners: Vec<String>,
 
 	/// Unique sorted when-clause expressions attached by menus and
 	/// keybindings referencing the command.
-	pub Enablement:&'static [&'static str],
+	pub Enablement: Vec<String>,
 
 	/// Indices into `CONTRIBUTION_MENUS` for menus referencing the command.
-	pub Menus:&'static [usize],
+	pub Menus: Vec<usize>,
 
 	/// Indices into `CONTRIBUTION_KEYBINDINGS` for keybindings referencing the
 	/// command.
-	pub Keybindings:&'static [usize],
+	pub Keybindings: Vec<usize>,
 
 	/// Indices into `CONTRIBUTION_VIEWS` for views contributed by the
 	/// command's manifest owners.
-	pub Views:&'static [usize],
+	pub Views: Vec<usize>,
 
 	pub Menu_Count: usize,
 
@@ -1867,19 +1867,19 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let mut Reply_Column = Vec::new();
 
 	for Row in &Model.Commands {
-		Derivations_Column.push(Row.Derivations.clone());
+		Derivations_Column.push(Row.Derivations.to_vec());
 
-		Modules_Column.push(Row.Modules.clone());
+		Modules_Column.push(Row.Modules.to_vec());
 
-		Manifest_Owners_Column.push(Row.Manifest_Owners.clone());
+		Manifest_Owners_Column.push(Row.Manifest_Owners.to_vec());
 
-		Enablement_Column.push(Row.Enablement.clone());
+		Enablement_Column.push(Row.Enablement.to_vec());
 
-		Menus_Column.push(Row.Menus.clone());
+		Menus_Column.push(Row.Menus.to_vec());
 
-		Keybindings_Column.push(Row.Keybindings.clone());
+		Keybindings_Column.push(Row.Keybindings.to_vec());
 
-		Views_Column.push(Row.Views.clone());
+		Views_Column.push(Row.Views.to_vec());
 
 		Menu_Count_Column.push(Row.Menu_Count);
 
@@ -1935,7 +1935,8 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let Command_Derivations: Vec<_> = Derivations_Column
 		.iter()
 		.map(|derivations| {
-			let items: Vec<_> = derivations.iter().map(|d| quote! { #d }).collect();
+			let items: Vec<_> =
+				derivations.iter().map(|d| quote! { #d }).collect();
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1959,7 +1960,8 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let Command_Enablement: Vec<_> = Enablement_Column
 		.iter()
 		.map(|enablement| {
-			let items: Vec<_> = enablement.iter().map(|e| quote! { #e }).collect();
+			let items: Vec<_> =
+				enablement.iter().map(|e| quote! { #e }).collect();
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1975,7 +1977,8 @@ pub fn Render_Rust(Model: &Model) -> String {
 	let Command_Keybindings: Vec<_> = Keybindings_Column
 		.iter()
 		.map(|keybindings| {
-			let items: Vec<_> = keybindings.iter().map(|k| quote! { #k }).collect();
+			let items: Vec<_> =
+				keybindings.iter().map(|k| quote! { #k }).collect();
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1988,20 +1991,14 @@ pub fn Render_Rust(Model: &Model) -> String {
 		})
 		.collect();
 
-	let Command_Menu_Count: Vec<_> = Menu_Count_Column
-		.iter()
-		.map(|count| quote! { #count })
-		.collect();
+	let Command_Menu_Count: Vec<_> =
+		Menu_Count_Column.iter().map(|count| quote! { #count }).collect();
 
-	let Command_Keybinding_Count: Vec<_> = Keybinding_Count_Column
-		.iter()
-		.map(|count| quote! { #count })
-		.collect();
+	let Command_Keybinding_Count: Vec<_> =
+		Keybinding_Count_Column.iter().map(|count| quote! { #count }).collect();
 
-	let Command_Activation_Count: Vec<_> = Activation_Count_Column
-		.iter()
-		.map(|count| quote! { #count })
-		.collect();
+	let Command_Activation_Count: Vec<_> =
+		Activation_Count_Column.iter().map(|count| quote! { #count }).collect();
 
 	let Strings = Pool.Render_Strings("STRINGS");
 
@@ -2447,10 +2444,11 @@ pub fn Render_Rust(Model: &Model) -> String {
 		pub const CONTRIBUTION_KEYBINDINGS:&[ContributionKeybinding] = &[ #(#Keybinding_Rows),* ];
 	};
 
-	let Body = Hosted::Code::Try_Pretty::Fn(Tokens)
-		.expect("contribution registry renders one Rust file");
+	let Header_Text = Header("Rust", Model);
 
-	format!("{}\n{}", Header("Rust", Model), Body)
+	let Body = Hosted::Code::Pretty::Fn(Tokens, &Header_Text);
+
+	Body
 }
 
 /// Build one readonly TypeScript interface section with raw member rows.
@@ -2767,7 +2765,6 @@ fn Column_List(
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
-
 		Value: Store::Derived::Value::DerivedValueEnum::TextList(
 			Value.to_vec(),
 		),
