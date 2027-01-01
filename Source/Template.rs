@@ -4,7 +4,7 @@
 //!
 //! - `Emoji`: `⛱️`, the emoji the index card leads with.
 //! - `Template(<Model>) -> impl View + use<'_>`: renders the card `"<Emoji>
-//!   [**<Name>**](<URL>)"` from the model `TemplateCore::Model::Struct`.
+//!   [**<Name>**](<URL>)"` from the model `TemplateCore::Model::TemplateCoreModelRow`.
 //! - `MUST` take the name and link from `<Model>`, not from literals
 //!   (mechanism: interpolated `Model.Name` and `Model.URL`).
 //!
