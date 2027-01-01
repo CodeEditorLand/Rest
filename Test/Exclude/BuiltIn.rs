@@ -108,7 +108,7 @@ pub fn Fn() {
 			Decision_Of("tunnel-forwarding"),
 			Exclude::BuiltIn::Decision::Blocked { .. }
 		),
-		"tunnel-forwarding stays blocked on the missing tunnel service, CLI and GitHub credentials"
+		"tunnel-forwarding stays blocked on the missing code-tunnel CLI binary and GitHub authentication session"
 	);
 
 	for TestOnly in [

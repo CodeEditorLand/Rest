@@ -39,6 +39,15 @@
 //!   absent until a follow-up task installs the named closure. Restored
 //!   built-ins (for example `github-authentication` and
 //!   `microsoft-authentication`) have no row here and ship.
+//! - `tunnel-forwarding` stays `Blocked`: upstream `extensions/tunnel-forwarding`
+//!   spawns the `code-tunnel`/`code-tunnel-insiders` binary from `appRoot/bin`
+//!   (the upstream `cli/` tree, not built or staged by the product) after
+//!   `vscode.authentication.getSession('github', ['user:email', 'read:org'])`.
+//!   It ships only when that CLI binary is built and staged and a GitHub
+//!   authentication owner serves the session; the shipping-policy projection
+//!   reads this row as the owned disable for capability `remote`, and the
+//!   workbench's stock `workspace.registerTunnelProvider`/`env.asExternalUri`
+//!   path does not need it.
 //!
 //! Because: the product omissions were bare path patterns with the reasons in
 //! comments; one typed table makes each omission a reviewable product
@@ -99,9 +108,9 @@ Declare!(
 	),
 	(
 		"tunnel-forwarding",
-		Decision::Blocked { Dependency:"code-tunnel/code-tunnel-insiders CLI and a GitHub session" },
+		Decision::Blocked { Dependency:"code-tunnel/code-tunnel-insiders binary (upstream cli/, not built or staged) and a GitHub authentication session" },
 		"remote",
-		"remote tunnel forwarding built-in; the product ships no tunnel service, CLI or GitHub credentials"
+		"remote tunnel port forwarding built-in; it spawns the upstream code-tunnel CLI with a GitHub session token, and the product ships neither that CLI binary nor a GitHub session owner"
 	),
 	(
 		"vscode-api-tests",
