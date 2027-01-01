@@ -22,7 +22,9 @@ import {
 	checkPort,
 	classifyHarnessReport,
 	classifyOracleDiff,
+	conformanceScenarios,
 	createCommandRecord,
+	DEFAULT_CONFORMANCE_SCENARIOS,
 	executeCommand,
 	finalizeSummary,
 	formatCommand,
@@ -165,6 +167,10 @@ test("parseArguments selects stages in fixed order with defaults", () => {
 		assert.equal(options.replPort, 5051);
 		assert.equal(options.dryRun, false);
 		assert.deepEqual(options.modules, []);
+		assert.deepEqual(options.conformanceScenarios, []);
+		assert.deepEqual(conformanceScenarios(options), [
+			...DEFAULT_CONFORMANCE_SCENARIOS,
+		]);
 	} finally {
 		if (savedBrowserMode === undefined) {
 			delete process.env.LAND_TEST_BROWSER_MODE;
@@ -181,6 +187,24 @@ test("parseArguments selects stages in fixed order with defaults", () => {
 
 test("parseArguments expands --all in fixed stage order", () => {
 	assert.deepEqual(parseArguments(["--all"]).stages, [...STAGES]);
+});
+
+test("parseArguments selects the conformance stage and repeated scenarios", () => {
+	const options = parseArguments([
+		"--conformance",
+		"--conformance-scenario",
+		"conformance-extension-suites",
+		"--conformance-scenario=conformance-extension-host-log",
+	]);
+	assert.deepEqual(options.stages, ["conformance"]);
+	assert.deepEqual(options.conformanceScenarios, [
+		"conformance-extension-suites",
+		"conformance-extension-host-log",
+	]);
+	assert.deepEqual(conformanceScenarios(options), [
+		"conformance-extension-suites",
+		"conformance-extension-host-log",
+	]);
 });
 
 test("parseArguments accepts inline values, repeated modules and passthroughs", () => {
@@ -234,6 +258,7 @@ test("parseArguments rejects invalid usage", () => {
 		["--node", "--repl-port", "70000"],
 		["--node", "--variant", "  "],
 		["--node", "--module", "  "],
+		["--conformance", "--conformance-scenario", "  "],
 		["--node", "--out", ""],
 		["--node", "--oracle-runlist", "  "],
 		["--node", "positional"],
