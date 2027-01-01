@@ -26,7 +26,13 @@
  *   --server-smoke     `ServerSmoke.mjs --package <app dir>` for a packaged
  *                      Rest Node/Browser server artifact (`node.exe` +
  *                      `serve.js`).
- *   --all              All five stages in the order above.
+ *   --conformance      Packaged extension conformance scenarios through the
+ *                      canonical `Maintain Test --Scenario` owner (default:
+ *                      `conformance-extension-roundtrip`,
+ *                      `conformance-extension-host-log`; add
+ *                      `conformance-extension-suites` for the Rest-staged
+ *                      upstream extension-host suites).
+ *   --all              All six stages in the order above.
  *
  * Every stage has a wall-clock timeout (defaults per stage; `--timeout <ms>`
  * overrides all). Prerequisites are checked before each stage; an unmet
@@ -66,8 +72,9 @@
  *
  * - Never builds Rust, never installs Electron unless
  *   `--install-electron-oracle` is passed, never edits product source, never
- *   launches Mountain or Tauri, and never starts a competing staging run when
- *   another Rest/Maintain process is active.
+ *   spawns Mountain or Tauri itself (`--conformance` delegates packaged
+ *   launches to the `Maintain Test --Scenario` owner), and never starts a
+ *   competing staging run when another Rest/Maintain process is active.
  * - `--prepare` stages the default Rest tree only; a custom `--out` is
  *   honoured by the run lanes but not by staging.
  * - `--module` filters the Node/browser lanes; the Electron oracle supports
@@ -107,10 +114,17 @@ export const STAGES = Object.freeze([
 	"electron-oracle",
 	"browser",
 	"server-smoke",
+	"conformance",
 ]);
 
 /** Default variant recorded in lane reports. */
 export const DEFAULT_VARIANT = "Full";
+
+/** Default scenarios run by the `conformance` stage. */
+export const DEFAULT_CONFORMANCE_SCENARIOS = Object.freeze([
+	"conformance-extension-roundtrip",
+	"conformance-extension-host-log",
+]);
 
 /** Default compiled `out/vs` tree staged by Rest. */
 export const DEFAULT_OUTPUT_DIRECTORY = path.join(
@@ -127,6 +141,7 @@ export const DEFAULT_OUTPUT_DIRECTORY = path.join(
 /** Default wall-clock limits per stage, in milliseconds. */
 export const DEFAULT_TIMEOUTS = Object.freeze({
 	browser: 1_800_000,
+	conformance: 3_600_000,
 	"electron-oracle": 1_800_000,
 	node: 1_800_000,
 	prepare: 1_200_000,
@@ -152,6 +167,7 @@ const STAGE_OPTION_TO_STAGE = new Map([
 	["electronOracle", "electron-oracle"],
 	["browser", "browser"],
 	["serverSmoke", "server-smoke"],
+	["conformance", "conformance"],
 ]);
 
 const VALUE_OPTIONS = new Map([
@@ -172,6 +188,7 @@ const VALUE_OPTIONS = new Map([
 	["--oracle-runlist", "oracleRunlist"],
 	["--report-directory", "reportDirectory"],
 	["--node-runtime", "nodeRuntime"],
+	["--conformance-scenario", "conformanceScenario"],
 ]);
 
 const BOOLEAN_OPTIONS = new Map([
@@ -180,6 +197,7 @@ const BOOLEAN_OPTIONS = new Map([
 	["--electron-oracle", "electronOracle"],
 	["--browser", "browser"],
 	["--server-smoke", "serverSmoke"],
+	["--conformance", "conformance"],
 	["--all", "all"],
 	["--dry-run", "dryRun"],
 	["--include-tests", "includeTests"],
