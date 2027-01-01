@@ -4,10 +4,10 @@ pub fn Fn() {
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
 	let Root =
-		Nodes.iter().find(|Each| Each.ID == "Rest.Watch").expect("Atlas root");
+		Nodes.iter().find(|Each| Each.Body.ID == "Rest.Watch").expect("Atlas root");
 
 	assert_eq!(
-		Root.Parent.as_deref(),
+		Root.Body.Parent.as_deref(),
 		Some(
 			"Land/Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Model/Machine.rs"
 		)
@@ -21,7 +21,7 @@ pub fn Fn() {
 
 use Composite::Structure::Atlas::{
 	Atlas::AtlasAtlas as Atlas,
-	Node::AtlasNode as Node,
+	Node,
 };
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};
 

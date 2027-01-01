@@ -64,7 +64,11 @@ pub fn Fn<'a>(
 
 		Protocol.Shapes.insert(
 			Shape_Name.clone(),
-			Shape { Name:Shape_Name.clone(), Methods:Shape_Methods },
+			Shape {
+				Name:Shape_Name.clone(),
+				Extends:Found.Extends.clone(),
+				Methods:Shape_Methods,
+			},
 		);
 	}
 

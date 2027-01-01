@@ -15,6 +15,9 @@ pub mod Collect_Shapes;
 #[path = "Parse/Shape_Methods.rs"]
 pub mod Shape_Methods;
 
+#[path = "Parse/Shape_Heritage.rs"]
+pub mod Shape_Heritage;
+
 #[path = "Parse/Protocol_Collector.rs"]
 pub mod Protocol_Collector;
 

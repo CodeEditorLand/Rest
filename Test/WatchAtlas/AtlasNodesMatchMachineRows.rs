@@ -5,8 +5,8 @@ pub fn Fn() {
 
 	let States: BBTreeSet<String> = Nodes
 		.iter()
-		.filter(|Each| Each.Kind == "State")
-		.map(|Each| Each.ID.rsplit('.').next().unwrap_or("").to_string())
+		.filter(|Each| Each.Body.Kind == "State")
+		.map(|Each| Each.Body.ID.rsplit('.').next().unwrap_or("").to_string())
 		.collect();
 
 	let Expected_States: BBTreeSet<String> =
@@ -14,8 +14,8 @@ pub fn Fn() {
 
 	assert_eq!(States, Expected_States, "Atlas states match Machine::States");
 
-	let Transitions: Vec<&Node> =
-		Nodes.iter().filter(|Each| Each.Kind == "Transition").collect();
+	let Transitions: Vec<&Node::Struct> =
+		Nodes.iter().filter(|Each| Each.Body.Kind == "Transition").collect();
 
 	let Rows = Machine::Rows::Fn();
 
@@ -41,7 +41,7 @@ pub fn Fn() {
 use bbtree::unsync::BBTreeSet;
 use Composite::Structure::Atlas::{
 	Atlas::AtlasAtlas as Atlas,
-	Node::AtlasNode as Node,
+	Node,
 };
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};
 

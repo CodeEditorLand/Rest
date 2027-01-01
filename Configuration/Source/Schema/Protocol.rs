@@ -17,6 +17,8 @@
 //! - `Shape_Methods(<Shape>, <Interface>, <Text>) -> BBTreeMap<String,
 //!   Host_Method>`: builds one shape's method map with exact names, flags and
 //!   rich parameter/type facts.
+//! - `Shape_Heritage(<Interface>, <Text>) -> Vec<String>`: records one
+//!   `*Shape` interface's `extends` heritage names in source order.
 //! - `Collect_Shapes(<Program>, <Text>) -> BBTreeMap<String, Shape>`: collects
 //!   every `*Shape` interface without requiring `MainContext`, so inventory and
 //!   protocol parsing share one shape-signature collector.
@@ -30,6 +32,8 @@
 //! - `MUST` record each shape method's parameter names/types/optionality/rest,
 //!   generic type parameters, return type, type reference names,
 //!   `optionalThenable`, `void`, `event` and `register` flags.
+//! - `MUST` record each shape's `Extends` heritage type names so downstream
+//!   consumers derive inherited methods from the selected upstream source.
 //! - Refuses missing `MainContext` entries or a channel whose shape interface
 //!   is missing (mechanism: `Result` naming the channel and shape).
 //! - Refuses unparsable source (mechanism: `Result` naming the file and

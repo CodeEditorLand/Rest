@@ -24,7 +24,8 @@
 //!   each scanned table is written by one owner (`Product` or `Mine`).
 //! - `MUST` publish every required side-pass row table (`facts-tree`,
 //!   `routeShell`, `lifecyclePhase`, `effectClaims`, `tauriConfig`,
-//!   `contributions` rows, `extensions`, `require`, `vscodeSchema`) in one
+//!   `contributions` rows, `extensions`, `require`, `vscodeSchema`,
+//!   `vscodeProcessModel`) in one
 //!   batched `Store::Shard::Publish::Group` transaction covering the
 //!   `Upstream`, `Interface` and `Runtime` shards, with nested per-side shard
 //!   publishes joining that transaction and deferring their seals so each
@@ -86,7 +87,8 @@
 //!   `promptLocations`, `constants`, `routeShell`, `lifecyclePhase`,
 //!   `effectClaims`, `tauriConfig`, `contributions` and `packages` are
 //!   published as typed `Store::Upstream` rows in the same pass, together with
-//!   the `vscode-*` side-pass facts and the scan coverage (`FactScan` row); the
+//!   the `vscode-*` side-pass facts, the `VSCodeProcessModel` process-model
+//!   rows and the scan coverage (`FactScan` row); the
 //!   fact snapshot lives in the typed `FactSnapshot` row and no staged
 //!   `Generated/Fact` JSON table is written.
 //! - Every side pass (the typed store publishes above and the staged
@@ -103,6 +105,11 @@
 //!   inventory/surface) in the shared store as its own side pass, together with
 //!   the typed Mountain compile-time projection; the existing fact tables and
 //!   pins are not changed.
+//! - It derives the upstream VS Code and Land runtime process-model rows
+//!   (`Store::Upstream::VSCodeProcessModel`) by scanning the pinned upstream
+//!   process-host modules and bootstrap imports plus the Land runtime process
+//!   descriptor call sites, as its own cached side pass (`vscodeProcessModel`)
+//!   that publishes `VSCodeProcessModel` rows into `Target/Knowledge.redb`.
 //! - It derives `Require` rows from `Require/Binaries.json` and
 //!   `Require/Packages.json` under the Land root and writes the `Require` table
 //!   so `Require_Current` compares against fresh input.
@@ -285,6 +292,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	let Require_Hit = SidePass_Hit(SidePassCache::Kind::Require);
 
 	let VSCodeSchema_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeSchema);
+
+	let VSCodeProcessModel_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeProcessModel);
 	// Required generated-fact failures are collected so every pass still runs
 	// and reports, then the verb returns an error naming each failed pass.
 	let mut Failures:Vec<String> = Vec::new();
@@ -565,6 +574,12 @@ pub fn Fn() -> anyhow::Result<()> {
 		}));
 	}
 
+	if !VSCodeProcessModel_Hit {
+		Passes.push(SidePass::Pass::New("vscodeProcessModel", || {
+			crate::Fact::Upstream::VSCodeProcessModel::Publish(Path, &Land_Root)
+		}));
+	}
+
 	let Batch = SidePass::Publish(Path, &Shards, &mut Passes);
 
 	drop(Passes);
@@ -677,7 +692,8 @@ pub fn Fn() -> anyhow::Result<()> {
 	]
 	.iter()
 	.filter(|Derived| **Derived)
-	.count() as u64;
+	.count() as u64
+		+ if VSCodeProcessModel_Hit { 0 } else { 1 };
 
 	let SidePass_Summary = SidePassCache::Summary {
 		Hits:SidePass_Hits,

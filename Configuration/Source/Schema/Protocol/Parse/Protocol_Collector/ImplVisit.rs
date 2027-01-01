@@ -15,7 +15,12 @@ impl<'a> Visit<'a> for ParseProtocol_Collector<'a> {
 
 		let Methods = Shape_Methods(&Name, It, self.Text);
 
-		self.Shapes.insert(Name.clone(), Shape { Name, Methods });
+		let Extends = Shape_Heritage(It, self.Text);
+
+		self.Shapes.insert(
+			Name.clone(),
+			Shape { Name, Extends, Methods },
+		);
 	}
 
 	/// Finds the `MainContext` object and collects its proxy identifiers.
@@ -79,6 +84,7 @@ use serde::{Deserialize, Serialize};
 use crate::Schema::Protocol::{
 	Parse::{
 		Is_Shape_Name::Fn as Is_Shape_Name,
+		Shape_Heritage::Fn as Shape_Heritage,
 		Shape_Methods::Fn as Shape_Methods,
 	},
 	Shape::Shape::ShapeShapeRow as Shape,

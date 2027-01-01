@@ -126,6 +126,8 @@ fn Publish_Rows(
 			Store::Upstream::VSCodeProtocolShape::Type {
 				Name:Name.clone(),
 
+				Extends:Shape.Extends.clone(),
+
 				Methods,
 			}
 		})

@@ -7,6 +7,10 @@ pub struct ShapeShapeRow {
 	/// Exact shape interface name (`ExtHostLanguageFeaturesShape`, ...).
 	pub Name:String,
 
+	/// `extends` heritage interface names in source order.
+	#[serde(default)]
+	pub Extends:Vec<String>,
+
 	/// Method name -> parsed signature.
 	#[serde(default)]
 	pub Methods:BBTreeMap<String, Host_Method>,

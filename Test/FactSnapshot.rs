@@ -385,4 +385,7 @@ mod SidePassBatch;
 #[path = "FactSnapshot/SidePassCache.rs"]
 mod SidePassCache;
 
+#[path = "FactSnapshot/VSCodeProcessModel.rs"]
+mod VSCodeProcessModel;
+
 use TestSupport::Scratch;

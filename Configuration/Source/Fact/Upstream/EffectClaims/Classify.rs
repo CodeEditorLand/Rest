@@ -10,9 +10,11 @@
 //!   vocabulary) or `Unknown` (an Exact claim matching no upstream fact and no
 //!   wire). Matching normalises case/`.`/`:` and compares the `$`-stripped
 //!   method stem; no method or wire name is listed here.
-//! - `Summary` counts total/exact/MainThread rows and each origin class so
-//!   callers can pin the 425-row (421 Exact / 46 MainThread) parity without
-//!   hard-coding counts in this owner.
+//! - `Summary` counts total/exact rows, `MainThread` rows (rows whose
+//!   `Domain` is `MainThread`, i.e. the domain's support arms plus its two
+//!   live family methods) and each origin class so callers can pin the
+//!   425-row (421 Exact / 46 MainThread) parity without hard-coding counts in
+//!   this owner.
 //! - `Findings(Report)` reports every `Unknown` Exact claim as a typed
 //!   `effect-claim-unclassified` gap; a clean report is the parity evidence
 //!   for switching reflection from the Mountain AST scanner to upstream facts.
@@ -171,7 +173,7 @@ pub fn Fn(
 			Summary.Exact += 1;
 		}
 
-		if Row.Method.to_ascii_lowercase().starts_with("mainthread") {
+		if Row.Domain == "MainThread" {
 			Summary.MainThread += 1;
 		}
 
@@ -285,6 +287,8 @@ mod Test {
 			Claim("Webview", "webview.customEditor.create", "Exact", true),
 			Claim("Webview", "webview.", "Prefix", false),
 			Claim("Probe", "probe.missing", "Exact", false),
+			Claim("MainThread", "prepareCallHierarchy", "Exact", true),
+			Claim("Diagnostics", "MainThreadDiagnosticsShape.clear", "Exact", true),
 		];
 
 		let Protocol = vec![Store::Upstream::VSCodeProtocolMethod::Type {
@@ -322,9 +326,11 @@ mod Test {
 
 		let Report = Fn(&Rows, &Protocol, &Api, &Wires);
 
-		assert_eq!(Report.Summary.Total, 5);
+		assert_eq!(Report.Summary.Total, 7);
 
-		assert_eq!(Report.Summary.Exact, 4);
+		assert_eq!(Report.Summary.Exact, 6);
+
+		assert_eq!(Report.Summary.MainThread, 1);
 
 		assert_eq!(Report.Rows[0].Origin, Origin::ProtocolMethod);
 
@@ -335,6 +341,10 @@ mod Test {
 		assert_eq!(Report.Rows[3].Origin, Origin::LandPolicy);
 
 		assert_eq!(Report.Rows[4].Origin, Origin::Unknown);
+
+		assert_eq!(Report.Rows[5].Origin, Origin::LandPolicy);
+
+		assert_eq!(Report.Rows[6].Origin, Origin::LandPolicy);
 
 		assert_eq!(Findings(&Report).len(), 1);
 	}

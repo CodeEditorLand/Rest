@@ -7,7 +7,7 @@
 //!   (comparison spelling), `Resolves` (does an exact claim name a wire),
 //!   `WireRow`/`Wires` (the channel table read), `Generated` (the committed
 //!   generated rows), `Prune` (the retired exact-claim filter), `CurrentArms`
-//!   (the domain constructor reader), `Array`, `Delegates`, `Function`, `Find`,
+//!   (the domain constructor reader), `Delegates`, `Function`, `Find`,
 //!   `Forms`, `ExprForms`, `Arms`, `Patterns`, `IsMethod` and `Literal` (the
 //!   `syn` readers).
 //! - `Fn(<domains dir>, <channel file>) -> Result<Vec<Row::Struct>, String>`:

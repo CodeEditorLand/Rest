@@ -10,8 +10,6 @@
 
 pub mod Arms;
 
-pub mod Array;
-
 pub mod CurrentArms;
 
 pub mod Delegates;

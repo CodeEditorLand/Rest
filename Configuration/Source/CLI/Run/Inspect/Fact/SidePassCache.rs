@@ -4,7 +4,8 @@
 //!
 //! - `Kind`: the closed set of Rest Fact side-pass derivations (RouteShell,
 //!   LifecyclePhase, EffectClaims, TauriConfig, Contribution, ExtensionCatalog,
-//!   Require, VSCodeSchema). Each kind owns its semantic input digest (exact
+//!   Require, VSCodeSchema, VSCodeProcessModel). Each kind owns its semantic
+//!   input digest (exact
 //!   upstream files/trees it reads, missing inputs contribute a `missing`
 //!   marker), output family list (Store family tables it publishes), optional
 //!   generated file outputs (VSCodeSchema), semantic generator version and
@@ -112,11 +113,13 @@ pub enum Kind {
 	Require,
 
 	VSCodeSchema,
+
+	VSCodeProcessModel,
 }
 
 impl Kind {
 	/// Every side-pass kind in stable publish order.
-	pub fn All() -> [Kind; 8] {
+	pub fn All() -> [Kind; 9] {
 		[
 			Kind::RouteShell,
 			Kind::LifecyclePhase,
@@ -126,6 +129,8 @@ impl Kind {
 			Kind::ExtensionCatalog,
 			Kind::Require,
 			Kind::VSCodeSchema,
+
+			Kind::VSCodeProcessModel,
 		]
 	}
 
@@ -140,6 +145,8 @@ impl Kind {
 			Kind::ExtensionCatalog => "extensionCatalog",
 			Kind::Require => "require",
 			Kind::VSCodeSchema => "vscodeSchema",
+
+			Kind::VSCodeProcessModel => "vscodeProcessModel",
 		}
 	}
 
@@ -155,6 +162,8 @@ impl Kind {
 			Kind::ExtensionCatalog => "1",
 			Kind::Require => "1",
 			Kind::VSCodeSchema => "1",
+
+			Kind::VSCodeProcessModel => "1",
 		}
 	}
 
@@ -195,6 +204,8 @@ impl Kind {
 				"VSCodeDTS",
 				"VSCodeDTSSurface",
 			],
+
+			Kind::VSCodeProcessModel => &["VSCodeProcessModel"],
 		}
 	}
 
@@ -317,6 +328,10 @@ impl Kind {
 				] {
 					Parts.push(Editor_File_Part(&Editor, Relative));
 				}
+			},
+
+			Kind::VSCodeProcessModel => {
+				return crate::Fact::Upstream::VSCodeProcessModel::Input_Digest(Root);
 			},
 		}
 
