@@ -287,6 +287,25 @@ pub struct Activation {
 	pub Owner:String,
 }
 
+/// One classified contributes section aggregate row: the upstream contributes
+/// key, its delivery route (`Typed`, `Stock` or the error cell `Unknown`), the
+/// number of extensions declaring it, the declared unit count and the typed
+/// entry row count.
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, serde::Serialize,
+)]
+pub struct Section {
+	pub Name:String,
+
+	pub Route:String,
+
+	pub Extensions:usize,
+
+	pub Count:usize,
+
+	pub Entries:usize,
+}
+
 /// One typed `Store::Contract::Route` row supplied to the pure derivation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Route_Row {
@@ -321,6 +340,8 @@ pub struct Model {
 	pub Views:Vec<View>,
 
 	pub Activations:Vec<Activation>,
+
+	pub Sections:Vec<Section>,
 
 	pub Findings:Vec<Finding>,
 }
@@ -960,6 +981,120 @@ pub fn Derive(
 		}
 	}
 
+	let mut Section_Aggregate:BBTreeMap<String, Section> = BBTreeMap::new();
+
+	for Extension in Contributions
+		.get("Extensions")
+		.and_then(Value::as_array)
+		.map(Vec::as_slice)
+		.unwrap_or(&[])
+	{
+		let Owner = Text(Extension, "ID");
+
+		let mut Declared:BBTreeMap<String, usize> = BBTreeMap::new();
+
+		for Row in Extension
+			.get("Sections")
+			.and_then(Value::as_array)
+			.map(Vec::as_slice)
+			.unwrap_or(&[])
+		{
+			let Name = Text(Row, "Name");
+
+			if Name.is_empty() {
+				continue;
+			}
+
+			let Count =
+				Row.get("Count").and_then(Value::as_u64).unwrap_or(0) as usize;
+
+			Declared.insert(Name.clone(), Count);
+
+			let Route = match Hosted::ExtensionManifest::ContributionSection::From_Key(
+				&Name,
+			) {
+				Some(Class) => match Class.Route() {
+					Hosted::ExtensionManifest::ContributionSectionRoute::Typed => {
+						"Typed"
+					},
+
+					Hosted::ExtensionManifest::ContributionSectionRoute::Stock => {
+						"Stock"
+					},
+				},
+
+				None => {
+					Push(
+						&mut Findings,
+						"Error",
+						"UnknownContributionSection",
+						format!(
+							"extension {Owner}: contributes section `{Name}` is not classified by Hosted::ExtensionManifest::ContributionSection"
+						),
+						Some(Name.clone()),
+					);
+
+					"Unknown"
+				},
+			};
+
+			let Aggregate = Section_Aggregate
+				.entry(Name.clone())
+				.or_insert_with(|| Section {
+					Name:Name.clone(),
+
+					Route:Route.to_string(),
+
+					..Section::default()
+				});
+
+			Aggregate.Extensions += 1;
+
+			Aggregate.Count += Count;
+		}
+
+		let mut Counted:BBTreeMap<String, usize> = BBTreeMap::new();
+
+		for Row in Extension
+			.get("SectionEntries")
+			.and_then(Value::as_array)
+			.map(Vec::as_slice)
+			.unwrap_or(&[])
+		{
+			let Name = Text(Row, "Section");
+
+			if Name.is_empty() {
+				continue;
+			}
+
+			*Counted.entry(Name.clone()).or_insert(0) += 1;
+
+			if let Some(Aggregate) = Section_Aggregate.get_mut(&Name) {
+				Aggregate.Entries += 1;
+			}
+		}
+
+		for (Name, Count) in &Declared {
+			let Seen = Counted.get(Name).copied().unwrap_or(0);
+
+			if Seen != *Count {
+				Push(
+					&mut Findings,
+					"Error",
+					"SectionEntryCountMismatch",
+					format!(
+						"extension {Owner}: contributes section `{Name}` declares {Count} entries but {Seen} typed rows were derived"
+					),
+					Some(Name.clone()),
+				);
+			}
+		}
+	}
+
+	let mut Sections:Vec<Section> = Section_Aggregate.into_values().collect();
+
+	Sections.sort();
+
 	for Row in Menus_Fact.as_array().map(Vec::as_slice).unwrap_or(&[]) {
 		let Command = Text(Row, "Command");
 
@@ -1377,6 +1512,8 @@ pub fn Derive(
 		Views,
 
 		Activations,
+
+		Sections,
 
 		Findings,
 	};

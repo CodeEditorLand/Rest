@@ -11,7 +11,7 @@ harness under `Script/Test/` and are never copied here.
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Build.ps1`                          | Opt-in build of the upstream test tree: compiles `Rest` + `Maintain` with the off-by-default `TestStage` Cargo feature, then runs `Maintain Build` with `LandTestMode=1` and `LandTestRoots` for one debug profile. Default-off, release-refusing, never a lifecycle hook.                                                                                                                                                                                                                                                                                                 |
 | `Run.mjs`                            | Per-suite runner entry: supplies Rest defaults (`--out Element/Rest/Target/Microsoft/VSCode/out/vs`, `--applicability-profile Test/Upstream/Applicability/land.json`) and delegates to the shared `Script/Test/run.mjs` CLI for all lanes. Contains no runner logic.                                                                                                                                                                                                                                                                                                       |
-| `Automate.mjs`                       | Single opt-in automation entry point: runs `--prepare` (TestStage `Rest.exe Server` staging), `--node`, `--electron-oracle` (check/stage/run/diff), `--browser` and `--server-smoke` in a fixed order, checks prerequisites, enforces wall-clock timeouts, classifies failures (`land-regression` / `upstream-baseline` / `blocked` / `indeterminate`) and writes one `summary.json` + `summary.md` under `Target/tmp/land-test/automation/<timestamp>/` (or `--report-directory`). Delegates every stage to the existing programs below; contains no test assertions.     |
+| `Automate.mjs`                       | Single opt-in automation entry point: runs `--prepare` (TestStage `Rest.exe Server` staging), `--node`, `--electron-oracle` (check/stage/run/diff), `--browser`, `--server-smoke` and `--conformance` (packaged conformance scenarios through `Maintain Test --Scenario`) in a fixed order, checks prerequisites, enforces wall-clock timeouts, classifies failures (`land-regression` / `upstream-baseline` / `blocked` / `indeterminate`) and writes one `summary.json` + `summary.md` under `Target/tmp/land-test/automation/<timestamp>/` (or `--report-directory`). Delegates every stage to the existing programs below; contains no test assertions. |
 | `Automation/selftest.mjs`            | Self-tests for `Automate.mjs` (`node Element/Rest/Test/Upstream/Automation/selftest.mjs`); Node built-ins and temp fixtures only, never stages or launches a lane.                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `Applicability/land.json`            | Audited declarative post-run applicability profile (`land.test.applicability.v1`) for the upstream Node suite: classifies only named failing tests as `not_applicable` with evidence; passes and unknown failures are untouched.                                                                                                                                                                                                                                                                                                                                           |
 | `ElectronOracle.mjs`                 | Opt-in (`LAND_ELECTRON_ORACLE=1`) upstream Electron unit-test oracle: stages the pinned upstream Electron runner from git blobs, runs it against Land's compiled `out`, and diffs its report with the shared harness report. Writes only under `<repo>/Target/ElectronOracle/`.                                                                                                                                                                                                                                                                                            |
@@ -104,6 +104,56 @@ All shared-runner options (`--lane`, `--out`, `--variant`, `--module`, `--grep`,
 `--node`, `--applicability-profile`, `--no-applicability`, `--help`) are
 accepted; an explicit `--out` or `--applicability-profile` overrides the Rest
 defaults. See `Script/Test/README.md` for the shared manifest/report contracts.
+
+## Run the staged extension-host suites
+
+The eight upstream extension-host suites (`vscode-api-tests` singlefolder and
+workspace, `typescript-language-features`, `markdown-language-features`,
+`emmet`, `git`, `ipynb`, `configuration-editing`) are staged only with the
+`TestStage` feature plus `LandTestMode=1`. The staged manifest
+(`extensions.suites`) carries each suite's derived launch contract: the exact
+`Mountain Open` argv with paths relative to the staging root (`<staged>` =
+the directory that owns `out/` and `extensions/`), the `--EnableProposedAPI`
+grants, the `workspaceKind` (`folder` / `workspace` / `temporary`) and the
+upstream served-workbench `payload` pairs. Execution stays in the stock
+workbench: the packaged Tauri app launches with the row's flags
+(`--extensionDevelopmentPath`, `--ExtensionTestsPath`, the workspace folder or
+`.code-workspace` file and the proposed-API grants), the workbench calls
+`_handleExtensionTests` -> `$extensionTestsExecute` on the extension host and
+exits through `nativeHost:exit` with the test runner's exit code.
+
+```powershell
+# Canonical owner: Maintain Test --Scenario runs the staged suites through the
+# manifest launch rows (one packaged app launch per suite, temporary workspace
+# and a run-scoped --user-data-dir supplied by the runner).
+Target\debug\Maintain.exe Test --Scenario conformance-extension-suites `
+  --Scenario-Argument package_directory=<package dir> `
+  --Scenario-Argument manifest=Element\Rest\Target\Microsoft\VSCode\out\vs\land-test\manifest.json `
+  --Output Target\tmp\land-test\conformance-extension-suites.json
+
+# The same through the opt-in automation entry (explicit --package required):
+node Element/Rest/Test/Upstream/Automate.mjs --conformance --package <package dir> `
+  --conformance-scenario conformance-extension-suites
+
+# Direct launch of one suite from its manifest row (debug build, no scenario):
+Mountain.exe Open --extensionDevelopmentPath <staged>\extensions\git `
+  --ExtensionTestsPath <staged>\extensions\git\out\test --Folder <empty workspace>
+```
+
+Limits: the manifest, the delivered CLI flags and the extension host cover the
+Tauri desktop variants; the web/server variants' served-workbench `payload`
+pairs are emitted but those routes have no wired extension host/renderer sink
+yet, so they are recorded as a follow-up rather than a silent no-op.
+
+## Packaged extension conformance
+
+`--conformance` runs packaged conformance scenarios through the one
+`Maintain Test --Scenario` owner and records the per-scenario exit code and
+report verdict. By default it runs `conformance-extension-roundtrip` and
+`conformance-extension-host-log`; add
+`--conformance-scenario conformance-extension-suites --conformance-scenario <id>`
+for the staged extension suites or any other built-in scenario. The packaged
+app is launched only by the scenario owner, never by this automation entry.
 
 ## One-command automation (explicit opt-in)
 

@@ -130,6 +130,28 @@ pub fn Fn(
 		A["ID"].as_str().unwrap_or("").cmp(B["ID"].as_str().unwrap_or(""))
 	});
 
+	// Closed section classification and count-equality gate: every contributes
+	// section key must classify and every typed section entry row must account
+	// for exactly the declared section count. Unknown sections fail the fact
+	// instead of disappearing from coverage.
+	for Row in &Rows {
+		let ID = Row["ID"].as_str().unwrap_or_default();
+
+		let Sections:Vec<Hosted::ExtensionManifest::SectionRow> =
+			serde_json::from_value(Row["Sections"].clone()).map_err(|Why| {
+				format!("contribution manifest {ID} sections: {Why}")
+			})?;
+
+		let Entries:Vec<Hosted::ExtensionManifest::SectionEntryRow> =
+			serde_json::from_value(Row["SectionEntries"].clone()).map_err(
+				|Why| {
+					format!("contribution manifest {ID} section entries: {Why}")
+				},
+			)?;
+
+		Hosted::ExtensionManifest::Validate_Sections(ID, &Sections, &Entries)?;
+	}
+
 	Ok((Rows, Scanned, Skipped, Skipped_Directories))
 }
 

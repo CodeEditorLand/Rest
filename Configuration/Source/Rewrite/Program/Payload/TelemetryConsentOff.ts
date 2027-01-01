@@ -9,7 +9,7 @@
  * - Prepended to both workbench entry modules (`vs/code/browser/workbench/workbench.js`
  *   and `vs/code/electron-browser/workbench/workbench.js`) by `Rewrite::Payload`
  *   with marker `__LAND_TELEMETRY_CONSENT_OFF__`.
- * - Pre-bakes `telemetry.telemetryLevel: off` and ~28 related settings into `localStorage` and `__LAND_PREBAKED_CONFIG__` so TelemetryService starts disabled.
+ * - Pre-bakes `telemetry.telemetryLevel: off` and the related telemetry/update/welcome settings into `localStorage` and `__LAND_PREBAKED_CONFIG__` so TelemetryService starts disabled. Workspace-trust settings (`security.workspace.trust.*`) are deliberately NOT pre-baked: the stock workbench trust flow runs with the upstream defaults once the shell enables `enableWorkspaceTrust`. `settingsSync.keybindingsPerPlatform` is likewise left at its upstream default.
  * - Idempotent at runtime through its own window flag; the build-time marker
  *   guards a second injection.
  *
@@ -43,13 +43,8 @@
 		| "redhat.telemetry.enabled"
 		| "chat.experimental.detectParticipant.enabled"
 		| "chat.experimental.offerSetup"
-		| "security.workspace.trust.banner"
-		| "security.workspace.trust.startupPrompt"
-		| "security.workspace.trust.untrustedFiles"
-		| "security.workspace.trust.enabled"
 		| "workbench.cloudChanges.autoStore"
 		| "workbench.cloudChanges.continueOn"
-		| "settingsSync.keybindingsPerPlatform"
 		| "workbench.experimental.share.enabled";
 
 	((): void => {
@@ -81,16 +76,6 @@
 			"extensions.showRecommendationsOnlyOnDemand": true,
 
 			"redhat.telemetry.enabled": false,
-
-			"security.workspace.trust.banner": "never",
-
-			"security.workspace.trust.enabled": false,
-
-			"security.workspace.trust.startupPrompt": "never",
-
-			"security.workspace.trust.untrustedFiles": "open",
-
-			"settingsSync.keybindingsPerPlatform": false,
 
 			"telemetry.feedback.enabled": false,
 
