@@ -27,9 +27,13 @@
 //!   shipped when its manifest exists (the catalog and manifest scan own that
 //!   check).
 //! - `vscode-test-resolver` is not excluded from the product tree: it is
-//!   staged but withheld from the product inventory by
+//!   staged and withheld from the product inventory by
 //!   `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions` until the `Test`
-//!   switch admits it.
+//!   switch admits it. Do not add it here: every `Entries` row is a
+//!   product-tree omission, so naming it would remove its staging and deny the
+//!   `Test` switch admission; the shipping-policy projection reads both this
+//!   table and the `TestOnlyExtensions` policy so the withheld row still has a
+//!   typed disable decision.
 //! - Does not install or verify dependency closures; `Blocked` records the
 //!   missing closure and the Rest tests check the remaining blocked rows stay
 //!   absent until a follow-up task installs the named closure. Restored

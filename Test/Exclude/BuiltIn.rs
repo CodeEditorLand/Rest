@@ -125,14 +125,30 @@ pub fn Fn() {
 
 	// The shared test-only policy names only pinned upstream test-harness
 	// directories and covers every test-only omission. `vscode-test-resolver`
-	// is staged but withheld from the product inventory by that policy, not by
-	// the BuiltIn family.
+	// is staged and withheld from the product inventory by that policy, not by
+	// the BuiltIn family: it stays out of `Entries`/`Patterns` so the `Test`
+	// switch can admit it, while the shipping-policy projection records the
+	// withheld row from the TestOnlyExtensions policy.
 	for Name in TestOnlyExtensions::Const {
 		assert!(
 			Root.join(Name).is_dir(),
 			"TestOnlyExtensions names {Name}, which is not a pinned upstream extension directory"
 		);
 	}
+
+	assert!(
+		TestOnlyExtensions::Const.contains(&"vscode-test-resolver"),
+		"the test remote-authority resolver is withheld by the shared test-only policy"
+	);
+
+	assert!(
+		!Entries
+			.iter()
+			.any(|Each| Each.Directory == "vscode-test-resolver")
+			&& !Exclude::BuiltIn::Patterns
+				.contains(&"/extensions/vscode-test-resolver"),
+		"vscode-test-resolver stays staged for the Test switch and must not carry a BuiltIn product-tree omission decision"
+	);
 
 	for Entry in Entries
 		.iter()
