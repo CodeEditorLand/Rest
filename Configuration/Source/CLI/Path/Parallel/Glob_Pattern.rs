@@ -11,5 +11,6 @@
 
 /// Whether the pattern is a glob rather than a plain suffix.
 pub(super) fn Fn(Pattern:&str) -> bool {
+
 	Pattern.contains(['*', '?', '[', '{'])
 }

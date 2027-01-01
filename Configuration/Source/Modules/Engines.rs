@@ -27,21 +27,25 @@
 
 /// Whether the manifest declares an `engines.node` or `engines.npm` string.
 pub(in crate::Modules) fn Declares(Manifest:&serde_json::Value) -> bool {
+
 	Declares_Field(Manifest, "node") || Declares_Field(Manifest, "npm")
 }
 
 /// Whether the manifest declares an `engines.node` string.
 pub(in crate::Modules) fn Declares_Node(Manifest:&serde_json::Value) -> bool {
+
 	Declares_Field(Manifest, "node")
 }
 
 /// Whether the manifest declares an `engines.npm` string.
 pub(in crate::Modules) fn Declares_Npm(Manifest:&serde_json::Value) -> bool {
+
 	Declares_Field(Manifest, "npm")
 }
 
 /// Whether one `engines.<Field>` constraint is a string.
 fn Declares_Field(Manifest:&serde_json::Value, Field:&str) -> bool {
+
 	let Some(Engines) = R!(Manifest |> Key("engines") |> Objected) else {
 		return false;
 	};
@@ -57,6 +61,7 @@ pub(in crate::Modules) fn Check(
 
 	Npm:Option<&str>,
 ) -> Vec<String> {
+
 	let Some(Engines) = R!(Manifest |> Key("engines") |> Objected) else {
 		return Vec::new();
 	};
@@ -73,6 +78,7 @@ pub(in crate::Modules) fn Check(
 		};
 
 		if Hosted::ExtensionCompatibility::Satisfies(Range, Host) == Some(false)
+
 		{
 			Warnings.push(format!(
 				"declares engines.{Field} `{Range}` but the host {Field} is \
@@ -86,6 +92,7 @@ pub(in crate::Modules) fn Check(
 
 /// The host Node version, when it can be determined.
 pub(in crate::Modules) fn Host_Node() -> Option<String> {
+
 	Hosted::Environment::Toolchain::Resolve::Version_Text(
 		Hosted::Environment::Toolchain::Tool::Tool::Node,
 	)
@@ -93,6 +100,7 @@ pub(in crate::Modules) fn Host_Node() -> Option<String> {
 
 /// The host npm version, when it can be determined.
 pub(in crate::Modules) fn Host_Npm() -> Option<String> {
+
 	Hosted::Environment::Toolchain::Resolve::Version_Text(
 		Hosted::Environment::Toolchain::Tool::Tool::Npm,
 	)

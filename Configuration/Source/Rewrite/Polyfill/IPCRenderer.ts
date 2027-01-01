@@ -37,22 +37,16 @@ import {
 	EncodeBoundaryJSON,
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
-
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
-
 import ChannelEventBridge from "@codeeditorland/wind/Target/IPC/ChannelEvent.js";
-
 import ResolveRoute from "@codeeditorland/wind/Target/IPC/ChannelRoute.js";
-
 import { MarkFileSystemError } from "@codeeditorland/wind/Target/IPC/FileSystemError.js";
-
 import {
 	LocalFileSystemChannel,
 	LocalFileSystemRoute,
 } from "@codeeditorland/wind/Target/Service/Generated/IPCStat.js";
 
 import { Claim } from "./Claim.js";
-
 import {
 	InvokeMountain,
 	Invoke as InvokeTauri,
@@ -1085,11 +1079,15 @@ class IPCRendererImpl implements IPCRenderer {
 					MethodName === "createWorker"
 				) {
 					const WindowID = Number(
-						(Body as { reply?: { windowId?: unknown } } | undefined)?.reply
-							?.windowId ?? 0,
+						(Body as { reply?: { windowId?: unknown } } | undefined)
+							?.reply?.windowId ?? 0,
 					);
-					const Pending = this.pendingWorkerCreates.get(WindowID) ?? [];
+
+					const Pending =
+						this.pendingWorkerCreates.get(WindowID) ?? [];
+
 					Pending.push(RequestID);
+
 					this.pendingWorkerCreates.set(WindowID, Pending);
 
 					return;
@@ -1100,14 +1098,20 @@ class IPCRendererImpl implements IPCRenderer {
 					MethodName === "disposeWorker"
 				) {
 					const WindowID = Number(
-						(Body as { reply?: { windowId?: unknown } } | undefined)?.reply
-							?.windowId ?? 0,
+						(Body as { reply?: { windowId?: unknown } } | undefined)
+							?.reply?.windowId ?? 0,
 					);
-					const Pending = this.pendingWorkerCreates.get(WindowID) ?? [];
+
+					const Pending =
+						this.pendingWorkerCreates.get(WindowID) ?? [];
+
 					this.pendingWorkerCreates.delete(WindowID);
+
 					for (const PendingID of Pending) {
 						this.emitMessage(
-							BuildIPCMessage([201, PendingID], { reason: { code: 0 } }),
+							BuildIPCMessage([201, PendingID], {
+								reason: { code: 0 },
+							}),
 						);
 					}
 				}

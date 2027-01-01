@@ -12,6 +12,7 @@
 //! - It shares the metric behind an `Arc<Mutex<...>>` with the callers.
 
 impl RestCompiler {
+
 	/// Create a compiler with the given options.
 	pub fn Fn(Config:Configuration::Request::Compiler::RequestCompilerRow) -> Self {
 		Self::With_Clock(Config, Arc::new(Hosted::Time::System_Clock::New()))
@@ -36,4 +37,5 @@ impl RestCompiler {
 use std::sync::{Arc, Mutex};
 
 use crate::Configuration;
+
 use super::super::{Metric, RestCompiler};

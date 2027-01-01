@@ -19,16 +19,26 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> Result<Vec<File>> {
+
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
+
 		Suffixes:&[],
+
 		Skip_Directories:&[],
+
 		Skip_Directory_Prefix:&[],
+
 		Skip_File:None,
+
 		Excluded:&[],
+
 		Root:None,
+
 		Max_Bytes:None,
+
 		Follow_Links:false,
+
 		Refuse_Errors:true,
 	};
 
@@ -76,30 +86,31 @@ mod Tests {
 	fn collect_files_streams_large_multi_chunk_file() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-rest-collect-files-{}",
+
 			std::process::id()
 		));
-	
+
 		let _ = std::fs::remove_dir_all(&Root);
-	
+
 		std::fs::create_dir_all(&Root).expect("scratch");
-	
+
 		let Bytes:Vec<u8> =
 			(0..(3 * 64 * 1024 + 123)).map(|Index| (Index % 251) as u8).collect();
-	
+
 		std::fs::write(Root.join("large.js"), &Bytes).expect("large file");
-	
+
 		std::fs::write(Root.join("manifest.json"), b"{}").expect("manifest");
-	
+
 		let Files = Fn(&Root, "Main").expect("collect files");
-	
+
 		assert_eq!(Files.len(), 1);
-	
+
 		assert_eq!(Files[0].Path, "large.js");
-	
+
 		assert_eq!(Files[0].Bytes, Bytes.len() as u64);
-	
+
 		assert_eq!(Files[0].SHA256, Hosted::Digest::Bytes::Fn(&Bytes));
-	
+
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
@@ -109,4 +120,5 @@ use std::path::Path;
 use anyhow::{Result, anyhow};
 
 use Common::Bundle::Manifest::Model::File::ModelFile as File;
+
 use super::Kind_Of;

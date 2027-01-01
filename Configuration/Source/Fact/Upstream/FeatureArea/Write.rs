@@ -24,6 +24,7 @@ pub(super) fn Fn(
 
 	Rows:&[Store::Upstream::FeatureArea::Type],
 ) -> Result<usize, String> {
+
 	Store::Upstream::FeatureArea::Write(Store_Path, Rows)
 }
 
@@ -35,6 +36,7 @@ pub(super) fn Fn(
 /// built-in extension count disagrees with the scanned metadata or the store
 /// cannot be written.
 pub fn Publish(Store_Path:&Path, Root:&Path) -> Result<usize, String> {
+
 	let Rows = super::Fn::Fn(Store_Path, Root)?;
 
 	Fn(Store_Path, &Rows)?;

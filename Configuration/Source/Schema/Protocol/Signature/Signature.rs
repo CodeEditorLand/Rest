@@ -2,10 +2,12 @@
 
 /// Builds a host method signature from a `TSMethodSignature`.
 pub fn Fn(Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+
 	Signature_Named("", Method, Text)
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -37,6 +39,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

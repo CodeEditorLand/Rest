@@ -8,6 +8,7 @@
 /// registration instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeSurfaceEnum {
+
 	/// The module is consumed through its exports.
 	Export,
 

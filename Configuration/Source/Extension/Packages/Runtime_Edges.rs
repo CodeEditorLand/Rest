@@ -20,8 +20,10 @@
 
 /// The runtime-only edges declared by pnpm's `packageExtensions`.
 pub(crate) fn Fn() -> Vec<(String, String)> {
+
 	for Candidate in [
 		"pnpm-workspace.yaml",
+
 		concat!(env!("CARGO_MANIFEST_DIR"), "/../../pnpm-workspace.yaml"),
 	] {
 		let Ok(File) = std::fs::File::open(Candidate) else {
@@ -43,6 +45,7 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 /// Extract every `packageExtensions.<package>.dependencies` pair from the YAML
 /// block-map subset.
 pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
+
 	Parse_Reader(Text.as_bytes()).unwrap_or_default()
 }
 
@@ -51,6 +54,7 @@ pub(crate) fn Parse(Text:&str) -> Vec<(String, String)> {
 fn Parse_Reader<Source:std::io::BufRead>(
 	Source:Source,
 ) -> Option<Vec<(String, String)>> {
+
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	let mut In_Extensions = false;
@@ -122,6 +126,7 @@ fn Parse_Reader<Source:std::io::BufRead>(
 
 /// One `key: value` scalar line, with optional matching quotes removed.
 fn Pair(Line:&str) -> Option<(String, String)> {
+
 	let (Key, Value) = Line.split_once(':')?;
 
 	let Key = Unquote(Key.trim());
@@ -136,11 +141,14 @@ fn Pair(Line:&str) -> Option<(String, String)> {
 }
 
 fn Unquote(Text:&str) -> &str {
+
 	if Text.len() >= 2 {
 		let Bytes = Text.as_bytes();
 
 		if (Bytes[0] == b'"' && Bytes[Text.len() - 1] == b'"')
+
 			|| (Bytes[0] == b'\'' && Bytes[Text.len() - 1] == b'\'')
+
 		{
 			return &Text[1..Text.len() - 1];
 		}
@@ -157,21 +165,31 @@ mod Tests {
 	fn parses_nested_package_extension_dependencies() {
 		let Text = [
 			"packages:",
+
 			"    - \"Element/**\"",
+
 			"packageExtensions:",
+
 			"    \"@vscode/extension-telemetry\":",
+
 			"        dependencies:",
+
 			"            \"@microsoft/applicationinsights-common\": \"3.4.8\"",
+
 			"        peerDependencies:",
+
 			"            \"ignored\": \"1.0.0\"",
+
 			"linkWorkspacePackages: deep",
 		]
 		.join("\n");
 
 		assert_eq!(
 			Parse(&Text),
+
 			vec![(
 				String::from("@microsoft/applicationinsights-common"),
+
 				String::from("3.4.8")
 			)]
 		);
@@ -186,15 +204,20 @@ mod Tests {
 	fn parse_reader_matches_text_and_rejects_invalid_utf8() {
 		let Text = [
 			"packageExtensions:",
+
 			"    \"@scope/pkg\":",
+
 			"        dependencies:",
+
 			"            \"left-pad\": \"^1.0.0\"",
+
 			"            \"right-pad\": \"^2.0.0\"",
 		]
 		.join("\n");
 
 		assert_eq!(
 			super::Parse_Reader(Text.as_bytes()).expect("reader"),
+
 			Parse(&Text)
 		);
 

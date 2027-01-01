@@ -3,6 +3,7 @@
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]
 pub struct ContractStepRow {
+
 	/// The shape to match.
 	pub Find:Find,
 

@@ -2,6 +2,7 @@
 
 /// What the caller knows that the text does not carry.
 pub struct RealizeContextRow<'a> {
+
 	/// The substitution contracts this product selected.
 	pub Contracts:&'a [crate::Substitute::Type::Substitution::TypeSubstitution],
 

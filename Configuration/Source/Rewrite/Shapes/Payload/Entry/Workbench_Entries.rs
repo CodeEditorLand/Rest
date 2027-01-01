@@ -7,7 +7,9 @@
 /// must receive the same shell payloads as the other two entries.
 pub(crate) const Const:&[&str] = &[
 	Common::Bundle::Workbench::Entries::Browser::Const,
+
 	Common::Bundle::Workbench::Entries::Electron::Const,
+
 	Common::Bundle::Workbench::Entries::Sessions::Const,
 ];
 

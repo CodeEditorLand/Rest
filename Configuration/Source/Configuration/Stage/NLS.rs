@@ -22,6 +22,7 @@ pub mod ImplDefault;
 /// The localization options.
 #[derive(Debug, Clone)]
 pub struct StageNLS {
+
 	/// The source language (default: `en`).
 	pub SourceLang:String,
 

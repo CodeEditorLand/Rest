@@ -24,12 +24,15 @@ pub fn Fn(
 
 	Extension:&'static str,
 ) -> impl Iterator<Item = walkdir::DirEntry> {
+
 	walkdir::WalkDir::new(Join!(Out, "vs"))
 		.into_iter()
 		.filter_map(|Each| Each.ok())
 		.filter(move |Each| {
 			Each.file_type().is_file()
+
 				&& crate::Classify::Extension::Fn(Each.path())
+
 					== Some(Extension)
 		})
 }

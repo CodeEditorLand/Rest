@@ -17,6 +17,7 @@
 //!   replacement.
 
 impl<'a> RewriteCollectorRow<'a> {
+
 	/// The replacement for one call, or `None` when the call is not ours.
 	pub(crate) fn Replacement(&self, It:&CallExpression) -> Option<String> {
 		let Name = Callee::Fn(&It.callee)?;
@@ -117,7 +118,9 @@ impl<'a> RewriteCollectorRow<'a> {
 					(Some(_), true) => {
 						Some(format!(
 							"{{ value: {}, original: {} }}",
+
 							Literal(Value),
+
 							Literal(&Original)
 						))
 					},
@@ -125,7 +128,9 @@ impl<'a> RewriteCollectorRow<'a> {
 					(Some(Args), false) => {
 						Some(format!(
 							"{{ value: {}, original: {} }}",
+
 							Literal(&Format_Message::Fn(Value, Args)),
+
 							Literal(&Format_Message::Fn(&Original, Args))
 						))
 					},
@@ -133,9 +138,13 @@ impl<'a> RewriteCollectorRow<'a> {
 					(None, _) => {
 						Some(format!(
 							"{FORMAT_TWO}({},{},[{}])",
+
 							Literal(Value),
+
 							Literal(&Original),
+
 							Args_Text,
+
 							FORMAT_TWO = Format_Two::Const
 						))
 					},
@@ -153,8 +162,11 @@ impl<'a> RewriteCollectorRow<'a> {
 					(None, _) => {
 						Some(format!(
 							"{FORMAT_ONE}({},[{}])",
+
 							Literal(Value),
+
 							Args_Text,
+
 							FORMAT_ONE = Format_One::Const
 						))
 					},
@@ -170,6 +182,7 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use super::RewriteCollectorRow;
+
 use crate::NLS::{
 	Extract::Parse::{Callee, Key_Of},
 	Replace::{
@@ -182,5 +195,6 @@ use crate::NLS::{
 /// One single-quoted JavaScript string literal rendered by the shared OXC
 /// string emitter.
 fn Literal(Value:&str) -> String {
+
 	Syntactic::TypeScript::Emit::String::Quote::Fn(Value, true)
 }

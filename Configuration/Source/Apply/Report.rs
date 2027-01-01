@@ -3,6 +3,7 @@
 /// What one run realised.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ApplyReportRow {
+
 	/// Modules whose bytes were replaced.
 	pub Written: Vec<PathBuf>,
 

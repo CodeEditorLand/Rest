@@ -32,6 +32,7 @@
 /// Implementation detail: `Source` is the walk's own carrier, used only by
 /// `With`.
 pub(super) struct RunSourceRow {
+
 	pub(super) Path:std::path::PathBuf,
 
 	pub(super) Relative:String,
@@ -69,6 +70,7 @@ pub(super) struct RunSourceRow {
 }
 
 impl RunSourceRow {
+
 	/// Read the file text on demand when the index fast path skipped it;
 	/// returns whether text is available. A content hash that differs from the
 	/// index entry invalidates the entry so the collector re-collects the file

@@ -33,6 +33,7 @@
 /// impact registrant that is a witness selection is withheld by this
 /// predicate, so a new witness entry cannot silently orphan a service.
 pub fn Fn(Selection:&Selection) -> bool {
+
 	let Module = Hosted::Path::Slash::Fn(&Selection.Module);
 
 	let Module = Module.trim_start_matches('/');

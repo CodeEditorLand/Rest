@@ -2,6 +2,7 @@
 
 #[test]
 fn Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied() {
+
 	let First = match Apply(Pre_Index_Module, Pre_Index) {
 		Some(Effect::Rewritten(Text)) => Text,
 

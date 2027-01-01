@@ -64,6 +64,7 @@ pub mod Names;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchemaProtocolRow {
+
 	/// Canonical channel identifier -> channel info.
 	#[serde(default)]
 	pub Channels:BBTreeMap<String, Channel>,
@@ -84,6 +85,7 @@ pub struct SchemaProtocolRow {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -115,6 +117,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{

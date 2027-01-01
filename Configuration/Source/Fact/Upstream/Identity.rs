@@ -42,6 +42,7 @@ pub const Source_Key:&str = "LAND_VSCODE_SOURCE";
 /// One resolved upstream VS Code identity.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Upstream {
+
 	/// Active upstream root (root-relative or absolute).
 	pub Root:String,
 
@@ -57,6 +58,7 @@ pub struct Upstream {
 
 /// Normalize a configured root: trim, forward slashes, strip trailing slash.
 pub fn Normalize_Root(Value:&str) -> String {
+
 	let Trimmed = Value.trim().replace('\\', "/");
 
 	let mut Out = Trimmed.as_str();
@@ -70,6 +72,7 @@ pub fn Normalize_Root(Value:&str) -> String {
 
 /// The active upstream root: the registered override when set, else `Default_Root`.
 pub fn Configured_Root() -> String {
+
 	let Override = Hosted::Environment::Read::String(Source_Key).unwrap_or_default();
 
 	let Normalized = Normalize_Root(&Override);
@@ -83,6 +86,7 @@ pub fn Configured_Root() -> String {
 
 /// Resolve the configured root against the Land root.
 pub fn Resolve_Path(Land_Root:&Path) -> PathBuf {
+
 	let Root = Configured_Root();
 
 	let Candidate = PathBuf::from(&Root);
@@ -96,6 +100,7 @@ pub fn Resolve_Path(Land_Root:&Path) -> PathBuf {
 
 /// Parse the `version` field from upstream `package.json` text.
 pub fn Version_Of(Package_JSON:&str) -> String {
+
 	serde_json::from_str::<serde_json::Value>(Package_JSON)
 		.ok()
 		.and_then(|Value| {
@@ -109,12 +114,16 @@ pub fn Version_Of(Package_JSON:&str) -> String {
 
 /// The current upstream commit, or an empty string when git cannot answer.
 pub fn Commit_Of(Upstream:&Path) -> String {
+
 	let Upstream_Text = Upstream.to_string_lossy().into_owned();
 
 	let Specification = Hosted::Process::Specification::New("git").With_Arguments([
 		"-C",
+
 		Upstream_Text.as_str(),
+
 		"rev-parse",
+
 		"HEAD",
 	]);
 
@@ -129,6 +138,7 @@ pub fn Commit_Of(Upstream:&Path) -> String {
 
 /// Remap one declared input path under `Default_Root` onto the active root.
 pub fn Input_Relative(Relative:&str, Root:&str) -> String {
+
 	let Prefix = format!("{Default_Root}/");
 
 	match Relative.strip_prefix(&Prefix) {
@@ -140,6 +150,7 @@ pub fn Input_Relative(Relative:&str, Root:&str) -> String {
 
 /// Resolve the full upstream identity for `Land_Root`.
 pub fn Resolve(Land_Root:&Path) -> Upstream {
+
 	let Root = Configured_Root();
 
 	let Path = Resolve_Path(Land_Root);
@@ -165,6 +176,7 @@ mod Test {
 	fn version_reads_package_json_field() {
 		assert_eq!(
 			Version_Of("{\"name\":\"code-oss-dev\",\"version\":\"1.152.0\"}"),
+
 			"1.152.0"
 		);
 
@@ -177,6 +189,7 @@ mod Test {
 	fn root_normalization_and_input_remap_are_version_agnostic() {
 		assert_eq!(
 			Normalize_Root("  Dependency\\\\Editor/  "),
+
 			"Dependency/Editor"
 		);
 
@@ -185,8 +198,10 @@ mod Test {
 		assert_eq!(
 			Input_Relative(
 				"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
+
 				"../VSCode-1.80"
 			),
+
 			"../VSCode-1.80/src/vscode-dts/vscode.d.ts"
 		);
 

@@ -1,6 +1,7 @@
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 pub fn Fn() {
+
 	let At = Scratch::File::Fn("rest-define-global", "freeze", "redb");
 
 	let mut Row = Store::Build::Freeze::Type {
@@ -37,6 +38,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Define;
+
 use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

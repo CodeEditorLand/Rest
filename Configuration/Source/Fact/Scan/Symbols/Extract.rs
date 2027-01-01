@@ -37,6 +37,7 @@ pub fn Fn(
 
 	Session:Option<&Cache::Store::Session>,
 ) -> super::ScanSymbols {
+
 	let mut Out = super::ScanSymbols::default();
 
 	let Some(Text) = Text else {
@@ -62,14 +63,19 @@ pub fn Fn(
 
 	if let (Some(Session), Some(Key), Some(SHA)) =
 		(Session, Key.as_deref(), SHA)
+
 	{
 		if let Some((Enums, Consts)) =
 			Cache::Store::Read::Fn(Session, Relative, Key).and_then(|Record| {
 				Cache::Record::Into_Symbols(
 					Record,
+
 					Key,
+
 					&Config.Version,
+
 					Relative,
+
 					SHA,
 				)
 			}) {
@@ -87,7 +93,9 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -105,13 +113,19 @@ pub fn Fn(
 
 	if let (Some(Session), Some(Key), Some(SHA)) =
 		(Session, Key.as_deref(), SHA)
+
 	{
 		let Record = Cache::Record::Symbols(
 			Key,
+
 			&Config.Version,
+
 			Relative,
+
 			SHA,
+
 			Out.Enums.clone(),
+
 			Out.Consts.clone(),
 		);
 
@@ -137,6 +151,7 @@ pub fn Read_Indexed(
 
 	Session:Option<&Cache::Store::Session>,
 ) -> Option<super::ScanSymbols> {
+
 	let Session = Session?;
 
 	let Key = Cache::Key::Symbols::Fn(&Config.Version, Relative, SHA);
@@ -145,9 +160,13 @@ pub fn Read_Indexed(
 		Cache::Store::Read::Fn(Session, Relative, &Key).and_then(|Record| {
 			Cache::Record::Into_Symbols(
 				Record,
+
 				&Key,
+
 				&Config.Version,
+
 				Relative,
+
 				SHA,
 			)
 		})?;

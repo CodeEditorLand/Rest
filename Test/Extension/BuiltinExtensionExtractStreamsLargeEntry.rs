@@ -3,6 +3,7 @@
 /// temporary remains.
 #[test]
 pub fn Fn() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Destination = Temp.path().join("extracted");
@@ -47,7 +48,9 @@ pub fn Fn() {
 
 	let Count = LibraryRest::Extension::Builtin::Extract::Fn(
 		&Archive,
+
 		&Destination,
+
 		None,
 	)
 	.expect("extract archive");
@@ -66,11 +69,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::metadata(&Large).expect("large entry metadata").len() as usize,
+
 		LARGE_LENGTH
 	);
 
 	assert_eq!(
 		Hosted::Digest::File::Fn(&Large).expect("large entry digest"),
+
 		Expected.Finish()
 	);
 
@@ -82,7 +87,9 @@ pub fn Fn() {
 
 		assert!(
 			!Hosted::File::WriteAtomicStream::Is_Temp(&Name),
+
 			"temporary file left behind: {}",
+
 			File.display()
 		);
 	}

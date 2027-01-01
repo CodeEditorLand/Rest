@@ -41,6 +41,7 @@ pub(crate) const Interval:std::time::Duration =
 /// The observable stamp of one watched file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Stamp {
+
 	/// The file's last modification time, when the platform reports one.
 	pub(crate) Modified:Option<std::time::SystemTime>,
 
@@ -50,6 +51,7 @@ pub(crate) struct Stamp {
 
 /// Snapshot every TypeScript file under `Root`, sorted by path.
 pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
+
 	let mut Files:BBTreeMap<PathBuf, Stamp> = BBTreeMap::new();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
@@ -73,6 +75,7 @@ pub(crate) fn Snapshot(Root:&Path) -> Result<BBTreeMap<PathBuf, Stamp>> {
 
 		Files.insert(
 			Path.to_path_buf(),
+
 			Stamp { Modified:Metadata.modified().ok(), Bytes:Metadata.len() },
 		);
 	}
@@ -86,6 +89,7 @@ pub(crate) fn Events(
 
 	Next:&BBTreeMap<PathBuf, Stamp>,
 ) -> Vec<Hosted::Watch::Event> {
+
 	let Paths:BBTreeSet<&PathBuf> =
 		Previous.keys().chain(Next.keys()).collect();
 
@@ -122,6 +126,7 @@ pub(crate) async fn Fn(
 
 	Period:std::time::Duration,
 ) -> anyhow::Result<()> {
+
 	let Scope = super::Scope::WatchScopeRow::New(super::Debounce_Options());
 
 	let Task_Scope = Scope.clone();
@@ -130,50 +135,51 @@ pub(crate) async fn Fn(
 
 	let Task = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
+
 		async move {
 			let mut Previous = match Snapshot(&Task_Root) {
 				Ok(Each) => Each,
-	
+
 				Err(Cause) => {
 					tracing::error!("Watch poll: {Cause}");
-	
+
 					Task_Scope.Dispose();
-	
+
 					return;
 				},
 			};
-	
+
 			let Sleep_Cancel = Hosted::Time::Cancellation::New();
-	
+
 			loop {
 				Hosted::Time::Sleep(Period, &Sleep_Cancel).await;
-	
+
 				if Task_Scope.Is_Closed() {
 					break;
 				}
-	
+
 				let Next = match Snapshot(&Task_Root) {
 					Ok(Each) => Each,
-	
+
 					Err(Cause) => {
 						tracing::error!("Watch poll: {Cause}");
-	
+
 						continue;
 					},
 				};
-	
+
 				for Event in Events(&Previous, &Next) {
 					let _ = Task_Scope.Submit(Event);
-	
+
 					if Task_Scope.Is_Closed() {
 						break;
 					}
 				}
-	
+
 				if Task_Scope.Is_Closed() {
 					break;
 				}
-	
+
 				Previous = Next;
 			}
 	},
@@ -192,9 +198,11 @@ pub(crate) async fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use anyhow::{Result, anyhow};
 
 use crate::Configuration;
+
 use super::{Actual, Loop};
 
 #[cfg(test)]
@@ -202,6 +210,7 @@ mod Tests {
 	use std::path::Path;
 
 	use super::{Events, Snapshot};
+
 	use crate::Compiler::Lifecycle::Watch::Adapter;
 
 	fn Write(Root:&Path, Relative:&str, Text:&str) {
@@ -245,10 +254,14 @@ mod Tests {
 
 		assert_eq!(
 			Names,
+
 			vec![
 				"a.ts".to_string(),
+
 				"nested/legacy.cts".to_string(),
+
 				"nested/mod.mts".to_string(),
+
 				"view.tsx".to_string(),
 			]
 		);
@@ -270,6 +283,7 @@ mod Tests {
 
 		assert!(
 			Events(&Before, &Before).is_empty(),
+
 			"unchanged snapshots produce no events"
 		);
 
@@ -299,7 +313,9 @@ mod Tests {
 
 				(
 					Path,
+
 					Adapter::Rebuilds(Event),
+
 					Event.Kind == Hosted::Watch::Kind::Remove,
 				)
 			})
@@ -307,9 +323,12 @@ mod Tests {
 
 		assert_eq!(
 			Rows,
+
 			vec![
 				("changed.ts".to_string(), true, false),
+
 				("created.ts".to_string(), true, false),
+
 				("removed.ts".to_string(), false, true),
 			]
 		);

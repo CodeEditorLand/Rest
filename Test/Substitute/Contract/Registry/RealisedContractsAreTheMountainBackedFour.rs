@@ -4,6 +4,7 @@
 /// are represented.
 #[test]
 pub fn Fn() {
+
 	let Realised = Substitute::Contract::Registry::Realised::Fn();
 
 	assert!(!Realised.is_empty());
@@ -29,6 +30,7 @@ pub fn Fn() {
 
 		assert!(matches!(
 			Substitute::Materialize::Fn(Each),
+
 			Substitute::Type::Materialization::TypeMaterialization::Ok { .. }
 		), "{} must materialise", Each.Identity);
 	}

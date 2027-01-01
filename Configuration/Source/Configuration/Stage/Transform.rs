@@ -30,6 +30,7 @@ pub mod ImplDefault;
 /// The transformer options.
 #[derive(Debug, Clone)]
 pub struct StageTransform {
+
 	/// Target ECMAScript version.
 	pub Target:String,
 

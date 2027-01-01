@@ -24,6 +24,7 @@
 
 /// Whether a path names a TypeScript source.
 pub(crate) fn Is_TypeScript(Path:&std::path::Path) -> bool {
+
 	Path.extension()
 		.and_then(|Each| Each.to_str())
 		.is_some_and(|Each| matches!(Each, "ts" | "tsx" | "mts" | "cts"))
@@ -31,6 +32,7 @@ pub(crate) fn Is_TypeScript(Path:&std::path::Path) -> bool {
 
 /// Map one raw notify event to shared watch events.
 pub(crate) fn Events(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
+
 	let Some(Kind) = Kind_Of(&Event.kind) else {
 		return Vec::new();
 	};
@@ -45,6 +47,7 @@ pub(crate) fn Events(Event:&notify::Event) -> Vec<Hosted::Watch::Event> {
 
 /// Whether the loop rebuilds for one shared watch event.
 pub(crate) fn Rebuilds(Event:&Hosted::Watch::Event) -> bool {
+
 	if !Is_TypeScript(&Event.Path) {
 		return false;
 	}
@@ -63,6 +66,7 @@ pub(crate) fn Rebuilds(Event:&Hosted::Watch::Event) -> bool {
 /// The shared kind for one notify event kind, or `None` when the compiler
 /// watcher ignores it.
 fn Kind_Of(Kind:&notify::EventKind) -> Option<Hosted::Watch::Kind> {
+
 	match Kind {
 		notify::EventKind::Create(_) => Some(Hosted::Watch::Kind::Create),
 
@@ -102,6 +106,7 @@ mod Tests {
 	fn Create_Modify_Rename_And_Remove_Map_To_Shared_Events() {
 		let Created = Event(
 			notify::EventKind::Create(notify::event::CreateKind::File),
+
 			&["New.ts"],
 		);
 
@@ -115,6 +120,7 @@ mod Tests {
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(
 				notify::event::DataChange::Any,
 			)),
+
 			&["Changed.tsx"],
 		);
 
@@ -124,6 +130,7 @@ mod Tests {
 			notify::EventKind::Modify(notify::event::ModifyKind::Name(
 				notify::event::RenameMode::Both,
 			)),
+
 			&["Old.ts", "New.mts"],
 		);
 
@@ -137,6 +144,7 @@ mod Tests {
 
 		let Removed = Event(
 			notify::EventKind::Remove(notify::event::RemoveKind::File),
+
 			&["Gone.cts"],
 		);
 
@@ -148,6 +156,7 @@ mod Tests {
 
 		let Non_TypeScript = Event(
 			notify::EventKind::Create(notify::event::CreateKind::File),
+
 			&["notes.txt", "New.ts"],
 		);
 

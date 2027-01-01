@@ -1,4 +1,5 @@
 impl SupportFixtureRow {
+
 	/// Create an empty scratch directory for one test.
 	pub fn New(Name:&str) -> Self {
 		let Root = Scratch::Dir::Fn("rest-server", Name);

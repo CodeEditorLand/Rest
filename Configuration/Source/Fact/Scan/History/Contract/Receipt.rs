@@ -25,6 +25,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContractReceipt {
+
 	/// The commit hash.
 	pub Rev:String,
 
@@ -61,13 +62,17 @@ pub struct ContractReceipt {
 }
 
 impl ContractReceipt {
+
 	/// Refuse an empty identity or digest, an `IDs` list that is not strictly
 	/// sorted and deduplicated, or a `Digest` that does not match `IDs`.
 	pub fn Validate(&self) -> Result<(), String> {
 		for (Name, Value) in [
 			("Rev", &self.Rev),
+
 			("Date", &self.Date),
+
 			("Blob", &self.Blob),
+
 			("Digest", &self.Digest),
 		] {
 			if Value.is_empty() {
@@ -85,6 +90,7 @@ impl ContractReceipt {
 		if Computed != self.Digest {
 			return Err(format!(
 				"receipt digest mismatch: stored {} computed {Computed}",
+
 				self.Digest
 			));
 		}

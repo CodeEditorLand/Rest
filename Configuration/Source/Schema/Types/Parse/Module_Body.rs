@@ -2,6 +2,7 @@
 
 /// Walks the statements of `declare module 'vscode'`.
 pub(crate) fn Fn(Body:&TSModuleBlock<'_>, Text:&str, Out:&mut Types) {
+
 	for Statement in &Body.body {
 		match Statement {
 			Statement::ExportDeclaration(Export) => {
@@ -70,6 +71,7 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Types::{

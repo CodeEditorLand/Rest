@@ -11,6 +11,7 @@
 
 /// One replacement of a boolean default.
 pub(super) struct EditContextEdit {
+
 	pub(super) Start:usize,
 
 	pub(super) End:usize,

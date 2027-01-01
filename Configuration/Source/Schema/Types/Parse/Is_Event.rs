@@ -3,12 +3,14 @@
 /// Whether a variable type is an `Event` reference (or a
 /// union/parenthesized form containing one).
 pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+
 	match Type {
 		TSType::TSTypeReference(Reference) => {
 			crate::Schema::Protocol::Signature::Type_Name::Fn(
 				&Reference.type_name,
 			)
 			.as_deref()
+
 				== Some("Event")
 		},
 
@@ -34,4 +36,5 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
+
 use serde::{Deserialize, Serialize};

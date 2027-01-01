@@ -400,15 +400,21 @@ check(
 		assert.ok(skyShim.includes('".category-title"'));
 		assert.ok(skyShim.includes('Inner.getAttribute("title")'));
 		assert.ok(
-			skyShim.includes('if (Outer?.getAttribute("role") === "progressbar")'),
+			skyShim.includes(
+				'if (Outer?.getAttribute("role") === "progressbar")',
+			),
 		);
 		assert.ok(skyShim.includes('Outer.removeAttribute("role")'));
-		assert.ok(skyShim.includes('Inner.setAttribute("role", "progressbar")'));
+		assert.ok(
+			skyShim.includes('Inner.setAttribute("role", "progressbar")'),
+		);
 		assert.ok(skyShim.includes('Inner.setAttribute("aria-label", Name)'));
 		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemin", "0")'));
 		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuenow", "0")'));
 		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuemax", "0")'));
-		assert.ok(skyShim.includes('Inner.setAttribute("aria-valuetext", Title)'));
+		assert.ok(
+			skyShim.includes('Inner.setAttribute("aria-valuetext", Title)'),
+		);
 		assert.ok(
 			skyShim.includes(
 				'const AllowedListChildTags = new Set(["LI", "SCRIPT", "TEMPLATE"]);',
@@ -423,19 +429,25 @@ check(
 			),
 		);
 		assert.ok(skyShim.includes('Element.removeAttribute("tabindex")'));
-		assert.ok(skyShim.includes('Tab.classList.contains("close-action-off")'));
+		assert.ok(
+			skyShim.includes('Tab.classList.contains("close-action-off")'),
+		);
 		assert.ok(skyShim.includes('Tab.classList.contains("sticky-compact")'));
 		assert.ok(skyShim.includes('Action.setAttribute("tabindex", "0")'));
 		assert.ok(skyShim.includes("Action.focus()"));
 		assert.ok(
-			skyShim.includes('Doc.addEventListener("keydown", OnKeyDown, true)'),
+			skyShim.includes(
+				'Doc.addEventListener("keydown", OnKeyDown, true)',
+			),
 		);
 		assert.ok(
 			skyShim.includes(
 				'Doc.addEventListener("focusout", OnFocusOut, true)',
 			),
 		);
-		assert.ok(skyShim.includes('window.addEventListener("blur", OnWindowBlur)'));
+		assert.ok(
+			skyShim.includes('window.addEventListener("blur", OnWindowBlur)'),
+		);
 		assert.ok(skyShim.includes("Observer?.observe(Doc.documentElement"));
 		assert.ok(skyShim.includes("attributes: true"));
 		assert.ok(skyShim.includes("childList: true"));
@@ -449,22 +461,32 @@ check(
 	"Mountain probes the OS screen-reader flag and publishes accessibilitySupport in the sandbox configuration",
 	() => {
 		assert.ok(
-			mountainAccessibilitySupport.includes(
-				"LAND_ACCESSIBILITY_SUPPORT",
-			),
+			mountainAccessibilitySupport.includes("LAND_ACCESSIBILITY_SUPPORT"),
 		);
 		assert.ok(mountainAccessibilitySupport.includes("SPI_GETSCREENREADER"));
-		assert.ok(mountainAccessibilitySupport.includes("SystemParametersInfoW"));
-		assert.ok(mountainAccessibilitySupport.includes("CFPreferencesCopyAppValue"));
+		assert.ok(
+			mountainAccessibilitySupport.includes("SystemParametersInfoW"),
+		);
+		assert.ok(
+			mountainAccessibilitySupport.includes("CFPreferencesCopyAppValue"),
+		);
 		assert.ok(mountainAccessibilitySupport.includes("voiceOverOnOffKey"));
-		assert.ok(mountainAccessibilitySupport.includes("com.apple.universalaccess"));
-		assert.ok(mountainAccessibilitySupport.includes("ACCESSIBILITY_ENABLED"));
+		assert.ok(
+			mountainAccessibilitySupport.includes("com.apple.universalaccess"),
+		);
+		assert.ok(
+			mountainAccessibilitySupport.includes("ACCESSIBILITY_ENABLED"),
+		);
 		assert.ok(mountainAccessibilitySupport.includes("GNOME_ACCESSIBILITY"));
 		assert.ok(mountainAccessibilitySupport.includes("QT_ACCESSIBILITY"));
 		assert.ok(mountainAccessibilitySupport.includes("org.a11y.Status"));
-		assert.ok(mountainAccessibilitySupport.includes("toolkit-accessibility"));
+		assert.ok(
+			mountainAccessibilitySupport.includes("toolkit-accessibility"),
+		);
 		assert.ok(mountainAccessibilitySupport.includes("ParseDBusBoolean"));
-		assert.ok(mountainAccessibilitySupport.includes("ParseGSettingsBoolean"));
+		assert.ok(
+			mountainAccessibilitySupport.includes("ParseGSettingsBoolean"),
+		);
 		assert.ok(mountainAccessibilitySupport.includes("EnvironmentOverride"));
 		assert.ok(
 			mountainSandboxConfiguration.includes(

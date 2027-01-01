@@ -2,6 +2,7 @@
 
 /// Whether a logical module identity is root-relative and stays inside it.
 pub(crate) fn Fn(Module:&str) -> Result<(), String> {
+
 	match Module.trim().is_empty() {
 		true => {
 			return Err("a module identity is empty".to_string());

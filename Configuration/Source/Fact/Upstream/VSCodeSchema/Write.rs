@@ -55,9 +55,12 @@ pub(super) fn Publish(
 
 	Proxies:&[Store::Contract::Proxy::Type],
 ) -> Result<usize, String> {
+
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| Publish_Rows(Store_Path, Model, Protocol, Inventory, Dts, API, Types, Proxies),
 	)
 }
@@ -80,6 +83,7 @@ fn Publish_Rows(
 
 	Proxies:&[Store::Contract::Proxy::Type],
 ) -> Result<usize, String> {
+
 	let mut Count = 0usize;
 
 	// --- protocol --------------------------------------------------------
@@ -139,7 +143,9 @@ fn Publish_Rows(
 
 	let mut Methods:BBTreeMap<
 		String,
+
 		Store::Upstream::VSCodeProtocolMethod::Type,
+
 	> = BBTreeMap::new();
 
 	for (Shape_Name, Shape) in Protocol.Shapes.iter() {
@@ -286,6 +292,7 @@ fn Publish_Rows(
 
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		Store_Path,
+
 		&[Inventory_Row],
 	)?;
 
@@ -326,14 +333,18 @@ fn Publish_Rows(
 
 	let mut Schema_Methods:BBTreeMap<
 		String,
+
 		Store::Upstream::VSCodeSchemaMethod::Type,
+
 	> = BBTreeMap::new();
 
 	let mut Push_Method = |Method:&crate::Schema::Shape::Method::ShapeMethod,
 
 	                       Schema_Methods:&mut BBTreeMap<
 		String,
+
 		Store::Upstream::VSCodeSchemaMethod::Type,
+
 	>|
 	 -> Result<(), String> {
 		let Key = format!("{}@{}", Method.Namespace, Method.Name);
@@ -341,6 +352,7 @@ fn Publish_Rows(
 		if Schema_Methods
 			.insert(
 				Key.clone(),
+
 				Store::Upstream::VSCodeSchemaMethod::Type {
 					Owner:Method.Namespace.clone(),
 
@@ -370,6 +382,7 @@ fn Publish_Rows(
 				},
 			)
 			.is_some()
+
 		{
 			return Err(format!("vscode schema method key {Key} repeats"));
 		}
@@ -434,12 +447,19 @@ fn Publish_Rows(
 
 	for (Kind, Names) in [
 		("interfaces", &Model.Types.Interfaces),
+
 		("classes", &Model.Types.Classes),
+
 		("enums", &Model.Types.Enums),
+
 		("aliases", &Model.Types.Aliases),
+
 		("events", &Model.Types.Events),
+
 		("namespaces", &Model.Types.Namespaces),
+
 		("variables", &Model.Types.Variables),
+
 		("functions", &Model.Types.Functions),
 	] {
 		for Name in Names {
@@ -606,6 +626,7 @@ fn Publish_Rows(
 
 /// Escape one Rust string literal.
 fn Literal(Text:&str) -> String {
+
 	let mut Out = String::with_capacity(Text.len() + 2);
 
 	Out.push('"');
@@ -633,6 +654,7 @@ fn Literal(Text:&str) -> String {
 
 /// Intern one string into the shared pool and return its `u16` index.
 fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
+
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}
@@ -644,6 +666,7 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 
 /// Intern one string into a small pool and return its `u8` index.
 fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
+
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u8;
 	}
@@ -655,9 +678,12 @@ fn Byte_Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u8 {
 
 /// Append one string array declaration.
 fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+
 	let _ = write!(
 		Out,
+
 		"/// Packed vscode API column {Name}.\nconst {}:&[&'static str] = &[\n",
+
 		Name
 	);
 
@@ -670,8 +696,10 @@ fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
 
 /// Append one `u16` column declaration, sixteen values per line.
 fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
+
 	let _ = write!(
 		Out,
+
 		"/// Packed vscode API column {Name}.\nconst {Name}:&[u16] = &[\n"
 	);
 
@@ -694,8 +722,10 @@ fn Push_Column_U16(Out:&mut String, Name:&str, Values:&[u16]) {
 
 /// Append one `u8` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Name:&str, Values:&[u8]) {
+
 	let _ = write!(
 		Out,
+
 		"/// Packed vscode API column {Name}.\nconst {Name}:&[u8] = &[\n"
 	);
 
@@ -727,6 +757,7 @@ pub(super) fn Emit_Mountain(
 
 	Dts:&crate::Schema::Inventory::Dts::InventoryDts,
 ) -> Result<(), String> {
+
 	let mut Sorted:Vec<&Store::Upstream::VSCodeAPI::Type> =
 		API.iter().collect();
 
@@ -862,7 +893,9 @@ pub struct Row {\n\
 
 	let _ = write!(
 		Out,
+
 		"const fn Build_Rows() -> [Row; {}] {{\n\tlet mut Out:[Row; {}] = [Row {{\n\t\tID:\"\",\n\t\tPlane:\"\",\n\t\tMechanism:\"\",\n\t\tKey:\"\",\n\t\tMethod:\"\",\n\t\tSignature:\"\",\n\t\tOwner:\"\",\n\t\tProvider:\"\",\n\t\tSource:\"\",\n\t\tStatus:\"\",\n\t\tDerivation:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = Row {{\n\t\t\tID:Text(STRINGS, ROW_ID, Index),\n\t\t\tPlane:PLANE_STRINGS[PLANE[Index] as usize],\n\t\t\tMechanism:MECHANISM_STRINGS[MECHANISM[Index] as usize],\n\t\t\tKey:Text(STRINGS, ROW_KEY, Index),\n\t\t\tMethod:Text(STRINGS, ROW_METHOD, Index),\n\t\t\tSignature:Text(STRINGS, ROW_SIGNATURE, Index),\n\t\t\tOwner:Text(STRINGS, ROW_OWNER, Index),\n\t\t\tProvider:PROVIDER_STRINGS[PROVIDER[Index] as usize],\n\t\t\tSource:SOURCE_STRINGS[SOURCE[Index] as usize],\n\t\t\tStatus:STATUS_STRINGS[STATUS[Index] as usize],\n\t\t\tDerivation:DERIVATION_STRINGS[DERIVATION[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n\n",
+
 		Count, Count, Count, Count
 	);
 
@@ -870,6 +903,7 @@ pub struct Row {\n\
 
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
+
 		&Out,
 	)?;
 
@@ -879,6 +913,7 @@ pub struct Row {\n\
 
 	let _ = write!(
 		Out,
+
 		"// Generated by `Rest Inspect Fact` from the pinned vscode.d.ts; do not edit.\n\
 //\n\
 // Source: Target/Knowledge.redb (Store::Upstream::VSCodeDTS and VSCodeDTSSurface rows).\n\
@@ -924,7 +959,9 @@ pub const Members:usize = {};\n\n",
 
 	let _ = write!(
 		Out,
+
 		"const fn Build_Surface() -> [Entry; {}] {{\n\tlet mut Out:[Entry; {}] = [Entry {{ Namespace:\"\", Name:\"\" }}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tOut[Index] = Entry {{\n\t\t\tNamespace:Text(STRINGS, SURFACE_NAMESPACE, Index),\n\t\t\tName:Text(STRINGS, SURFACE_NAME, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tOut\n}}\n\n",
+
 		Count, Count, Count, Count
 	);
 
@@ -932,6 +969,7 @@ pub const Members:usize = {};\n\n",
 
 	Hosted::File::WriteChanged::Fn(
 		std::path::Path::new(Mountain_Dts_Path),
+
 		&Out,
 	)?;
 

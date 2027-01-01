@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Replacement:&str,
 ) -> Patch::Edit::PatchEdit {
+
 	Patch::Edit::PatchEdit {
 		End,
 

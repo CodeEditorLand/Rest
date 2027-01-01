@@ -13,6 +13,7 @@
 //!   derives the map path from the output file name.
 
 impl StageGenerateRowType {
+
 	/// Derive the generator options from the compiler options.
 	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
@@ -30,4 +31,5 @@ impl StageGenerateRowType {
 }
 
 use crate::Configuration::Request::Compiler;
+
 use super::StageGenerateRowType;

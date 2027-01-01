@@ -20,6 +20,7 @@ pub mod As_str;
 /// The context a worker runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WorkerKindEnum {
+
 	/// A classic worker (`importScripts`).
 	Classic,
 

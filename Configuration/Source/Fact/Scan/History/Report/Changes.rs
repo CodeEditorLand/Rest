@@ -18,6 +18,7 @@
 pub fn Fn(
 	Receipts:&[super::super::Contract::Receipt::ContractReceipt],
 ) -> Vec<super::super::Contract::Change::ContractChangeRow> {
+
 	let mut Order:Vec<&super::super::Contract::Receipt::ContractReceipt> =
 		Receipts.iter().collect();
 
@@ -43,6 +44,7 @@ pub fn Fn(
 
 						Eliminated
 					},
+
 					{
 						let Eliminated:Vec<String> = Before
 							.IDs

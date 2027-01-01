@@ -3,6 +3,7 @@
 /// extra and changed members; parity counts are caller-supplied.
 #[test]
 pub fn Fn() {
+
 	let Base = Scratch::Dir::Fn("effect-claims", "snapshot");
 
 	let Domains = Base.join(
@@ -15,6 +16,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Probe").contains(&MethodName)
 }
@@ -24,6 +26,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("CreateEffect.rs"),
+
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Probe.Read" | "Probe.Write" => Some(1),
@@ -38,6 +41,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
+
 		"DefineChannels! {\n\tProbeRead => \"probe:read\",\n}\n",
 	)
 	.expect("fixture channel");
@@ -67,7 +71,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Before.Findings.len(),
+
 		1,
+
 		"Probe.Write is an unknown exact claim"
 	);
 
@@ -81,17 +87,25 @@ pub fn Fn() {
 
 	assert_eq!(
 		Classify::Parity(&Report, &Wrong).len(),
+
 		1,
+
 		"a mismatched caller-supplied parity target is a typed finding"
 	);
 
 	let Snapshot = EffectClaimPolicy::Snapshot::Observe(
 		&Rows,
+
 		&[],
+
 		&[],
+
 		&Wires,
+
 		"1.0.0",
+
 		"digest",
+
 		"source-digest",
 	);
 
@@ -110,6 +124,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Read.Key.as_str(),
+
 		Store::Upstream::EffectClaimSnapshot::Active_Key
 	);
 
@@ -133,6 +148,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Probe.join("CreateEffect.rs"),
+
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"Probe.Read" | "Probe.Call" => Some(1),
@@ -145,6 +161,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
+
 		"DefineChannels! {\n\tProbeOther => \"probe:other\",\n}\n",
 	)
 	.expect("changed channel");
@@ -168,16 +185,19 @@ pub fn Fn() {
 
 	assert!(
 		Codes.contains(&"effect-claim-missing"),
+
 		"Probe.Write is missing after the change: {Codes:?}"
 	);
 
 	assert!(
 		Codes.contains(&"effect-claim-extra"),
+
 		"Probe.Call is extra after the change: {Codes:?}"
 	);
 
 	assert!(
 		Codes.contains(&"effect-claim-changed"),
+
 		"Probe.Read Known/Origin drifted: {Codes:?}"
 	);
 
@@ -185,5 +205,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::Upstream::EffectClaimPolicy;
+
 use LibraryRest::Fact::Upstream::EffectClaims::{self, Classify, Contract, Parity};
+
 use TestSupport::Scratch;

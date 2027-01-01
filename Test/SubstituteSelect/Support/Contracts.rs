@@ -1,5 +1,6 @@
 /// The contracts the registry declares.
 pub fn Fn() -> Vec<Substitute::Type::Substitution::TypeSubstitution> {
+
 	Substitute::Contract::Registry::Registry::Fn()
 }
 

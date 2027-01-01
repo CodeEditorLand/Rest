@@ -5,6 +5,7 @@
 /// Overloaded functions keep the first source-order overload here; every
 /// overload remains in `Model.API`.
 pub fn Fn(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
+
 	let mut Map:BBTreeMap<String, Vec<API_Param>> = BBTreeMap::new();
 
 	for API in &Model.API {
@@ -18,6 +19,7 @@ pub fn Fn(Model:&Model) -> BBTreeMap<String, Vec<API_Param>> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -58,6 +60,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::{

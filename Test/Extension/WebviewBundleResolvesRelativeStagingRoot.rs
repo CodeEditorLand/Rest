@@ -4,9 +4,12 @@
 /// absolute paths rather than a relative CWD joined with a relative entry.
 #[tokio::test]
 pub async fn Fn() {
+
 	let Unique = format!(
 		"land-webview-relative-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -35,6 +38,7 @@ pub async fn Fn() {
 
 	std::fs::write(
 		Source.join("index.ts"),
+
 		"export const activate = () => ({ renderOutputItem: () => {} });\n",
 	)
 	.expect("renderer source");
@@ -45,6 +49,7 @@ pub async fn Fn() {
 
 	assert!(
 		Written >= 1,
+
 		"the notebook renderer bundle must be written, got {Written}"
 	);
 
@@ -56,6 +61,7 @@ pub async fn Fn() {
 
 	assert!(
 		Text.contains("renderOutputItem"),
+
 		"the bundled renderer keeps its activate export: {Text}"
 	);
 

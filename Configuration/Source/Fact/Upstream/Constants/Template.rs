@@ -20,6 +20,7 @@ pub fn Fn(
 
 	Constants:&BBTreeMap<String, String>,
 ) -> Option<String> {
+
 	let mut Out = String::new();
 
 	for (Index, Quasi) in Template.quasis.iter().enumerate() {
@@ -34,4 +35,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::Ast::ast::TemplateLiteral;

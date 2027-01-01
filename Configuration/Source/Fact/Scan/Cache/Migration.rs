@@ -41,6 +41,7 @@
 /// Counts of one migration/verification pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
+
 	/// Legacy rows copied into shards by the Store migration leaf.
 	pub Migrated:usize,
 
@@ -61,6 +62,7 @@ pub struct Report {
 /// legacy single-database cache.
 #[derive(Default)]
 struct Expected {
+
 	/// `Relative -> (index key, raw record bytes without the write timestamp)`.
 	Index:BBTreeMap<String, (String, Vec<u8>)>,
 }
@@ -69,6 +71,7 @@ struct Expected {
 pub fn Migrate(
 	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
 	}
@@ -88,6 +91,7 @@ pub fn Migrate(
 pub fn Verify(
 	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Report, String> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(Report::default());
 	}
@@ -99,6 +103,7 @@ pub fn Verify(
 fn Read_Legacy(
 	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Result<Expected, String> {
+
 	let mut Expected = Expected::default();
 
 	if !::Store::Cache::FactScan::Path::Fn(Config).is_file() {
@@ -109,12 +114,14 @@ fn Read_Legacy(
 
 	for Key in Keys {
 		let Some(Bytes) = ::Store::Cache::FactScan::Read_Raw::Fn(Config, &Key)
+
 		else {
 			continue;
 		};
 
 		let Some(Envelope) =
 			::Store::Cache::FactScan::Record::Decode(&Bytes, &Key)
+
 		else {
 			continue;
 		};
@@ -146,6 +153,7 @@ fn Valid_Index(
 
 	Version:&str,
 ) -> bool {
+
 	let Some(Data) = super::Record::Codec::Decode(&Envelope.Payload) else {
 		return false;
 	};
@@ -161,6 +169,7 @@ fn Rest_Record(
 
 	Data:super::Record::Data,
 ) -> super::Record::CacheRecordRow {
+
 	Hosted::FactScan::Record::FactScanRecordRow {
 		Schema:Envelope.Schema.clone(),
 
@@ -188,10 +197,13 @@ fn Repair(
 
 	Migrated:usize,
 ) -> Result<Report, String> {
+
 	let mut Report = Report { Migrated, ..Report::default() };
 
 	if !::Store::Cache::FactScan::Shard::Present::Fn(Config)
+
 		&& !::Store::Cache::FactScan::Path::Fn(Config).is_file()
+
 	{
 		return Ok(Report);
 	}
@@ -294,7 +306,9 @@ fn Repair(
 		|Record| {
 			super::Record::Into_Index_Manifest(
 				Record,
+
 				&Manifest_Key,
+
 				&Config.Version,
 			)
 		},
@@ -311,8 +325,11 @@ fn Repair(
 
 			::Store::Cache::FactScan::Shard::Metrics::Migration_Repair(
 				::Store::Cache::FactScan::Shard::FactScanShard::Other,
+
 				0,
+
 				0,
+
 				1,
 			);
 		}

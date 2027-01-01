@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Rules:&[Rule],
 ) -> Result<Option<String>, Vec<String>> {
+
 	if Rules.is_empty() {
 		return Ok(None);
 	}

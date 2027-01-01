@@ -15,6 +15,7 @@ pub mod Replacement;
 
 /// Collects the calls whose key the bundle translates.
 pub(crate) struct RewriteCollectorRow<'a> {
+
 	pub(crate) Source:&'a str,
 
 	pub(crate) Bundle:&'a bbtree::unsync::BBTreeMap<String, String>,

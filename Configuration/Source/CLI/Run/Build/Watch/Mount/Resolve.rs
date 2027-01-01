@@ -15,6 +15,7 @@
 
 /// Map one request path (path + optional query) to the file it names.
 pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
+
 	let Without_Query = match Request_Path.find(['?', '#']) {
 		Some(At) => &Request_Path[..At],
 
@@ -30,6 +31,7 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 	if Without_Query
 		.split(|Each:char| Each == '/' || Each == std::path::MAIN_SEPARATOR)
 		.any(|Each| Each == "..")
+
 	{
 		return None;
 	}
@@ -82,6 +84,7 @@ pub fn Fn(Mounts:&[Entry], Request_Path:&str) -> Option<PathBuf> {
 		std::path::Path::new(Rest).components().next().is_some_and(|Each| {
 			matches!(
 				Each,
+
 				std::path::Component::Prefix(_) | std::path::Component::RootDir
 			)
 		});

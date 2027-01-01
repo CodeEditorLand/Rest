@@ -12,6 +12,7 @@
 /// One effective setting and its provenance.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelEffective {
+
 	/// The value in force.
 	pub Value:String,
 

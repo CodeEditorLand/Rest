@@ -25,6 +25,7 @@ pub(crate) fn Fn(
 
 	Replacement:&dyn Fn(&str) -> Result<String, Vec<String>>,
 ) -> Result<Option<String>, Vec<String>> {
+
 	// Most modules have no stylesheet import; skip the parser only when the
 	// text can contain neither a `.css` specifier nor an import statement.
 	if !Text.contains(".css") && !Text.contains("import") {
@@ -61,7 +62,9 @@ pub(crate) fn Fn(
 			.as_ref()
 			.map(|Each| Each.is_empty())
 			.unwrap_or(true)
+
 			|| !Source.ends_with(".css")
+
 		{
 			continue;
 		}

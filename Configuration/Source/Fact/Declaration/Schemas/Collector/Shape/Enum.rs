@@ -10,6 +10,7 @@
 //! - Each member's name is the text before `=` trimmed.
 
 impl<'a> SchemasCollectorRow<'a> {
+
 	/// Collect an enum declaration and its members.
 	pub(crate) fn Enum(&mut self, It:&TSEnumDeclaration<'a>) {
 		let mut One = self.Base("enum", It.id.name.to_string(), It.span());

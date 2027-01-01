@@ -25,6 +25,7 @@
 
 /// Map one known bundle variant name to its working boot entry.
 fn Entry_For(Variant:&str) -> Option<&'static str> {
+
 	match Variant {
 		"electron" => Some(Common::Bundle::Workbench::Entries::Electron::Const),
 
@@ -41,6 +42,7 @@ fn Entry_For(Variant:&str) -> Option<&'static str> {
 /// The working boot entry for one bundle variant, or `None` when the variant is
 /// not in the closed manifest vocabulary.
 pub fn Entry_Of(Variant:&str) -> Option<&'static str> {
+
 	if !crate::Bundle::Manifest::Schema::Variants.contains(&Variant) {
 		return None;
 	}
@@ -53,22 +55,39 @@ pub fn Entry_Of(Variant:&str) -> Option<&'static str> {
 pub struct BundleVariantKind;
 
 impl Kind for BundleVariantKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestBundleVariant";
 
 	fn Columns() -> &'static [&'static str] {
@@ -85,6 +104,7 @@ impl Kind for BundleVariantKind {
 		if Row.1.starts_with('/') || Row.1.contains('\\') {
 			return Err(format!(
 				"bundle variant `{}`: entry `{}` must be a relative forward-slash module path",
+
 				Row.0, Row.1
 			));
 		}
@@ -95,6 +115,7 @@ impl Kind for BundleVariantKind {
 
 /// Every manifest variant paired with its working boot entry.
 pub fn Rows() -> Vec<(&'static str, &'static str)> {
+
 	crate::Bundle::Manifest::Schema::Variants
 		.iter()
 		.filter_map(|Variant| Entry_For(Variant).map(|Entry| (*Variant, Entry)))
@@ -103,6 +124,7 @@ pub fn Rows() -> Vec<(&'static str, &'static str)> {
 
 /// Wrap every declared bundle variant as an `Container<BundleVariantKind>`.
 pub fn Containers() -> Vec<Container<BundleVariantKind>> {
+
 	Rows()
 		.into_iter()
 		.map(|Row| Common::NoticeSupport::Wrap_Preset::<BundleVariantKind, ContainersPreset>(format!("BundleVariant@{}", Row.0), Row))
@@ -126,27 +148,32 @@ mod Tests {
 		for Variant in Variants {
 			assert!(
 				super::Entry_Of(Variant).is_some(),
+
 				"manifest variant `{Variant}` must map to a boot entry"
 			);
 		}
 
 		assert_eq!(
 			super::Entry_Of("electron"),
+
 			Some(Common::Bundle::Workbench::Entries::Electron::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("browser"),
+
 			Some(Common::Bundle::Workbench::Entries::Browser::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("workbench"),
+
 			Some(Common::Bundle::Workbench::Entries::Browser::Const)
 		);
 
 		assert_eq!(
 			super::Entry_Of("sessions"),
+
 			Some(Common::Bundle::Workbench::Entries::Sessions::Const)
 		);
 
@@ -175,6 +202,7 @@ mod Tests {
 				.is_err()
 		);
 	}
+
 	crate::Define_Rest_Law_Test!(Law_BundleVariant, super::Containers, super::BundleVariantKind);
 
 }

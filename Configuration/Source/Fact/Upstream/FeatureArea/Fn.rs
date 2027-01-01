@@ -68,6 +68,7 @@ pub fn Fn(
 
 	Root:&Path,
 ) -> Result<Vec<Store::Upstream::FeatureArea::Type>, String> {
+
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
 	let Meta:Vec<Store::Upstream::ContributionMeta::Type> =
@@ -123,6 +124,7 @@ pub fn Fn(
 	if Areas.is_empty() {
 		return Err(format!(
 			"workbench contribution directory {} holds no area",
+
 			Contribution_Directory.display()
 		));
 	}
@@ -148,7 +150,9 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
+
 			&mut Seen,
+
 			Store::Upstream::FeatureArea::Type {
 				ID:format!("workbench:{Area}"),
 
@@ -187,7 +191,9 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
+
 			&mut Seen,
+
 			Store::Upstream::FeatureArea::Type {
 				ID:format!("extension:{Directory}"),
 
@@ -207,6 +213,7 @@ pub fn Fn(
 
 				Evidence:format!(
 					"manifest=extensions/{Directory}/package.json; version={}",
+
 					Extension.Version
 				),
 
@@ -220,7 +227,9 @@ pub fn Fn(
 	for Directory in &Meta_Row.SkippedDirectories {
 		Push(
 			&mut Rows,
+
 			&mut Seen,
+
 			Store::Upstream::FeatureArea::Type {
 				ID:format!("extension:{Directory}"),
 
@@ -252,6 +261,7 @@ pub fn Fn(
 	if Builtin_Count != Meta_Row.Scanned as usize {
 		return Err(format!(
 			"feature area built-in extensions ({Builtin_Count}) disagree with the contribution metadata scanned count ({})",
+
 			Meta_Row.Scanned
 		));
 	}
@@ -272,7 +282,9 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
+
 			&mut Seen,
+
 			Store::Upstream::FeatureArea::Type {
 				ID:format!("product:pin:{Name}"),
 
@@ -305,7 +317,9 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
+
 		&mut Seen,
+
 		Store::Upstream::FeatureArea::Type {
 			ID:String::from("product:chat"),
 
@@ -337,7 +351,9 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
+
 		&mut Seen,
+
 		Store::Upstream::FeatureArea::Type {
 			ID:String::from("product:auto-update"),
 
@@ -357,6 +373,7 @@ pub fn Fn(
 
 			Evidence:format!(
 				"product.json#builtInExtensionsEnabledWithAutoUpdates; count={}",
+
 				Auto_Names.len()
 			),
 
@@ -370,7 +387,9 @@ pub fn Fn(
 
 	Push(
 		&mut Rows,
+
 		&mut Seen,
+
 		Store::Upstream::FeatureArea::Type {
 			ID:String::from("product:sessions"),
 
@@ -390,6 +409,7 @@ pub fn Fn(
 
 			Evidence:format!(
 				"product.json#sessionsWindowAllowedExtensions; count={}",
+
 				Session_Names.len()
 			),
 
@@ -421,7 +441,9 @@ pub fn Fn(
 
 		Push(
 			&mut Rows,
+
 			&mut Seen,
+
 			Store::Upstream::FeatureArea::Type {
 				ID:format!("api:{Namespace}"),
 
@@ -460,6 +482,7 @@ fn Push(
 
 	Row:Store::Upstream::FeatureArea::Type,
 ) -> Result<(), String> {
+
 	if !Seen.insert(Row.ID.clone()) {
 		return Err(format!("feature area id `{}` repeats", Row.ID));
 	}
@@ -470,6 +493,7 @@ fn Push(
 }
 
 fn Product_Value(Editor:&Path) -> Result<serde_json::Value, String> {
+
 	let Path = Editor.join(Product_File);
 
 	let Text = Hosted::Scan::File::Text(&Path)
@@ -480,6 +504,7 @@ fn Product_Value(Editor:&Path) -> Result<serde_json::Value, String> {
 }
 
 fn Names_Of(Value:Option<&serde_json::Value>) -> Vec<String> {
+
 	match Value {
 		Some(serde_json::Value::String(Name)) => {
 			if Name.is_empty() {

@@ -3,6 +3,7 @@
 /// Reads the first string literal argument from
 /// `createProxyIdentifier('Name')`.
 pub(crate) fn Fn(Call:&CallExpression<'_>) -> Option<String> {
+
 	let Argument::StringLiteral(Literal) = Call.arguments.first()? else {
 		return None;
 	};
@@ -11,6 +12,7 @@ pub(crate) fn Fn(Call:&CallExpression<'_>) -> Option<String> {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -42,4 +44,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

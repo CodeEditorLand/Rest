@@ -38,6 +38,7 @@ pub const Channel_Relative:&str =
 /// a constructor file or the channel file cannot be read, or when a leaf or
 /// legacy domain source or the channel file does not parse.
 pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, String> {
+
 	let Wires:BBTreeSet<String> = Wires::Fn(Channel)?
 		.into_iter()
 		.map(|Each| Normalise::Fn(&Each))
@@ -54,6 +55,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 		let Entry = Entry.map_err(|Cause| {
 			format!(
 				"effect claims domain directory {}: {Cause}",
+
 				Domains.display()
 			)
 		})?;
@@ -66,6 +68,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 					.file_name()
 					.and_then(|Each| Each.to_str())
 					.map(str::to_owned)
+
 				else {
 					continue;
 				};
@@ -81,12 +84,14 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 		}
 
 		if Path.file_stem().and_then(|Each| Each.to_str()) == Some("Utilities")
+
 		{
 			continue;
 		}
 
 		let Some(Domain) =
 			Path.file_stem().and_then(|Each| Each.to_str()).map(str::to_owned)
+
 		else {
 			continue;
 		};
@@ -111,6 +116,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 					.map_err(|Cause| {
 						format!(
 							"effect claims leaf {}: {Cause}",
+
 							MatchesPath.display()
 						)
 					})?;
@@ -118,6 +124,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 				let Source = syn::parse_file(&Text).map_err(|Cause| {
 					format!(
 						"effect claims leaf {}: {Cause}",
+
 						MatchesPath.display()
 					)
 				})?;
@@ -177,6 +184,7 @@ pub fn Fn(Domains:&Path, Channel:&Path) -> Result<Vec<Row::ContractRowRow>, Stri
 
 /// Semantic digest of the declared Land policy inputs the derivation reads.
 pub fn Input_Digest(Root:&Path) -> String {
+
 	let mut Parts:Vec<String> = Vec::new();
 
 	match Hosted::Digest::Tree::Directory(&Root.join(Domains_Relative)) {
@@ -205,5 +213,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeSet;
 
 use super::super::EffectClaims::Contract::{Normalise, Row, Wires};
+
 use super::Claims;
+
 use super::Source::{Arms, CurrentArms, Function};

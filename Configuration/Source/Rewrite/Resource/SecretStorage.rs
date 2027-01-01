@@ -37,6 +37,7 @@
 /// Returns the parse diagnostics, a message when the property span is outside
 /// the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
+
 	let Marker = Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider;
 
 	match Text.contains(Marker) {
@@ -79,6 +80,7 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 		None => {
 			return Err(vec![format!(
 				"{}: the secretStorageProvider span is outside the source",
+
 				FilePath
 			)]);
 		}
@@ -86,11 +88,13 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 	let Replacement = format!(
 		"globalThis.{}",
+
 		Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider_Global
 	);
 
 	match Patch::Fn::Fn(
 		Text,
+
 		&[Patch::Edit::PatchEdit {
 			End,
 			Expected,
@@ -106,10 +110,12 @@ pub fn Fn(Text:&str, FilePath:&str) -> Result<Outcome, Vec<String>> {
 
 /// Collects the value span of the first `secretStorageProvider` object property.
 struct Collector {
+
 	Found:Option<(usize, usize)>,
 }
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
 		let Matches = match &It.key {
 			PropertyKey::StaticIdentifier(Ident) => {

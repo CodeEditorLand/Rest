@@ -2,6 +2,7 @@
 /// one it returns all rows.
 #[test]
 pub fn Fn() {
+
 	let At = Scratch::File::Fn("rest-define-variant", "freeze", "redb");
 
 	let mut First = Store::Build::Freeze::Type {
@@ -58,6 +59,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Define;
+
 use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

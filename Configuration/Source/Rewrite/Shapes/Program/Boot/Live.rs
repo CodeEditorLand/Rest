@@ -3,6 +3,7 @@
 /// Read one compiled program from the live payload directory when a watch
 /// session wrote it there, else the embedded copy.
 pub(crate) fn Fn(Path:&str, Embedded:&'static str) -> String {
+
 	crate::Rewrite::Contract::Live_Compiled::Fn("Program", Path, Embedded)
 }
 

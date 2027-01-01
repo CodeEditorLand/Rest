@@ -1,13 +1,16 @@
 /// The generic matcher and the `Commands` collector find the same command key.
 #[test]
 pub fn Fn() {
+
 	let Source = "registerCommand('workbench.action.foo', () => {});";
 
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -30,10 +33,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows[0].ID, Generic[0].Key,
+
 		"the matcher and the collector agree"
 	);
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

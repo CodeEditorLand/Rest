@@ -23,8 +23,11 @@
 //!   version-agnostic fact-derivation follow-up (task-50/121 family).
 
 fn Contained(Relative:&str) -> bool {
+
 	!Relative.is_empty()
+
 		&& !Relative.starts_with('/')
+
 		&& !Relative
 			.split('/')
 			.any(|Segment| Segment.is_empty() || Segment == "..")
@@ -35,22 +38,39 @@ fn Contained(Relative:&str) -> bool {
 pub(crate) struct WebviewBundleKind;
 
 impl Kind for WebviewBundleKind {
+
 	type Body = super::Entry;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestWebviewBundle";
 
 	fn Columns() -> &'static [&'static str] {
@@ -59,8 +79,11 @@ impl Kind for WebviewBundleKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Extension.trim().is_empty()
+
 			|| !Contained(Row.Source)
+
 			|| !Contained(Row.Destination)
+
 		{
 			return Err(String::from(
 				"webview bundle entry needs an extension and contained source/destination paths",
@@ -87,6 +110,7 @@ impl Kind for WebviewBundleKind {
 
 /// Wrap every built-in webview bundle entry as an `Container<WebviewBundleKind>`.
 pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
+
 	let Rows:[super::Entry; 7] = [
 		super::Entry {
 			Extension:"notebook-renderers",
@@ -101,6 +125,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:None,
 		},
+
 		super::Entry {
 			Extension:"ipynb",
 
@@ -114,6 +139,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:None,
 		},
+
 		super::Entry {
 			Extension:"ipynb",
 
@@ -127,6 +153,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:None,
 		},
+
 		super::Entry {
 			Extension:"markdown-language-features",
 
@@ -140,6 +167,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:None,
 		},
+
 		super::Entry {
 			Extension:"markdown-math",
 
@@ -153,6 +181,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:None,
 		},
+
 		super::Entry {
 			Extension:"markdown-language-features",
 
@@ -166,6 +195,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 			Shim:Some(("lodash.throttle", super::THROTTLE_SHIM)),
 		},
+
 		super::Entry {
 			Extension:"simple-browser",
 
@@ -188,6 +218,7 @@ pub(crate) fn WebviewBundle_Containers() -> Vec<Container<WebviewBundleKind>> {
 
 /// The validated built-in webview bundle entries in emission order.
 pub(crate) fn WebviewBundle_Rows() -> Vec<super::Entry> {
+
 	WebviewBundle_Containers()
 		.into_iter()
 		.map(|Each| Each.Body)
@@ -199,22 +230,39 @@ pub(crate) fn WebviewBundle_Rows() -> Vec<super::Entry> {
 pub(crate) struct WebviewGroupedBundleKind;
 
 impl Kind for WebviewGroupedBundleKind {
+
 	type Body = super::Grouped_Entry;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestWebviewGroupedBundle";
 
 	fn Columns() -> &'static [&'static str] {
@@ -223,12 +271,17 @@ impl Kind for WebviewGroupedBundleKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty()
+
 			|| Row.Name.contains('/')
+
 			|| Row.Name.contains('\\')
+
 			|| Row.Name.contains("..")
+
 		{
 			return Err(format!(
 				"grouped webview entry name `{}` must be a flat contained name",
+
 				Row.Name
 			));
 		}
@@ -236,6 +289,7 @@ impl Kind for WebviewGroupedBundleKind {
 		if !Row.Source.starts_with("preview-src/") || !Contained(Row.Source) {
 			return Err(format!(
 				"grouped webview source `{}` must be a contained preview-src path",
+
 				Row.Source
 			));
 		}
@@ -247,27 +301,32 @@ impl Kind for WebviewGroupedBundleKind {
 /// Wrap every grouped mermaid webview entry as an `Container<WebviewGroupedBundleKind>`.
 pub(crate) fn WebviewGroupedBundle_Containers(
 ) -> Vec<Container<WebviewGroupedBundleKind>> {
+
 	let Rows:[super::Grouped_Entry; 5] = [
 		super::Grouped_Entry {
 			Name:"markdown-preview",
 
 			Source:"preview-src/markdown/index.ts",
 		},
+
 		super::Grouped_Entry {
 			Name:"notebook",
 
 			Source:"preview-src/notebook/index.ts",
 		},
+
 		super::Grouped_Entry {
 			Name:"markdown-editor",
 
 			Source:"preview-src/markdownEditor/index.ts",
 		},
+
 		super::Grouped_Entry {
 			Name:"chat",
 
 			Source:"preview-src/chat/index.ts",
 		},
+
 		super::Grouped_Entry {
 			Name:"diagram-editor",
 
@@ -282,6 +341,7 @@ pub(crate) fn WebviewGroupedBundle_Containers(
 
 /// The validated grouped mermaid webview entries in emission order.
 pub(crate) fn WebviewGroupedBundle_Rows() -> Vec<super::Grouped_Entry> {
+
 	WebviewGroupedBundle_Containers()
 		.into_iter()
 		.map(|Each| Each.Body)
@@ -293,22 +353,39 @@ pub(crate) fn WebviewGroupedBundle_Rows() -> Vec<super::Grouped_Entry> {
 pub(crate) struct WebviewPDFCmapKind;
 
 impl Kind for WebviewPDFCmapKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestWebviewPdfCmap";
 
 	fn Columns() -> &'static [&'static str] {
@@ -317,9 +394,13 @@ impl Kind for WebviewPDFCmapKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.trim().is_empty()
+
 			|| Row.contains('/')
+
 			|| Row.contains('\\')
+
 			|| Row.contains("..")
+
 		{
 			Err(format!("pdf CMap name `{Row}` must be a flat contained name"))
 		} else {
@@ -330,14 +411,22 @@ impl Kind for WebviewPDFCmapKind {
 
 /// Wrap every pdf.js CMap name as an `Container<WebviewPDFCmapKind>`.
 pub(crate) fn WebviewPdfCmap_Containers() -> Vec<Container<WebviewPDFCmapKind>> {
+
 	let Rows:[&'static str; 8] = [
 		"UniJIS-UCS2-H",
+
 		"Adobe-Japan1-UCS2",
+
 		"UniGB-UCS2-H",
+
 		"Adobe-GB1-UCS2",
+
 		"UniCNS-UCS2-H",
+
 		"Adobe-CNS1-UCS2",
+
 		"UniKS-UCS2-H",
+
 		"Adobe-Korea1-UCS2",
 	];
 
@@ -348,6 +437,7 @@ pub(crate) fn WebviewPdfCmap_Containers() -> Vec<Container<WebviewPDFCmapKind>> 
 
 /// The validated pdf.js CMap names.
 pub(crate) fn WebviewPdfCmap_Rows() -> Vec<&'static str> {
+
 	WebviewPdfCmap_Containers()
 		.into_iter()
 		.map(|Each| Each.Body)
@@ -359,22 +449,39 @@ pub(crate) fn WebviewPdfCmap_Rows() -> Vec<&'static str> {
 pub(crate) struct WebviewPDFFontKind;
 
 impl Kind for WebviewPDFFontKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestWebviewPdfFont";
 
 	fn Columns() -> &'static [&'static str] {
@@ -394,6 +501,7 @@ impl Kind for WebviewPDFFontKind {
 
 /// Wrap every pdf.js standard font as an `Container<WebviewPDFFontKind>`.
 pub(crate) fn WebviewPdfFont_Containers() -> Vec<Container<WebviewPDFFontKind>> {
+
 	let Rows:[&'static str; 3] =
 		["FoxitSymbol.pfb", "FoxitDingbats.pfb", "LICENSE_FOXIT"];
 
@@ -404,6 +512,7 @@ pub(crate) fn WebviewPdfFont_Containers() -> Vec<Container<WebviewPDFFontKind>> 
 
 /// The validated pdf.js standard font names.
 pub(crate) fn WebviewPdfFont_Rows() -> Vec<&'static str> {
+
 	WebviewPdfFont_Containers()
 		.into_iter()
 		.map(|Each| Each.Body)
@@ -411,18 +520,24 @@ pub(crate) fn WebviewPdfFont_Rows() -> Vec<&'static str> {
 }
 
 crate::Define_Rest_Preset!(WebviewBundlePreset, "Extension", "All", "Rest.Extension.Webview");
+
 crate::Define_Rest_Preset!(WebviewGroupedBundlePreset, "Extension", "All", "Rest.Extension.Webview.Mermaid");
+
 crate::Define_Rest_Preset!(WebviewPdfCmapPreset, "Extension", "All", "Rest.Extension.Webview.Pdf");
+
 crate::Define_Rest_Preset!(WebviewPdfFontPreset, "Extension", "All", "Rest.Extension.Webview.Pdf");
 
 #[cfg(test)]
 mod Tests {
 	use Common::Notice::ContainerRow as _;
+
 	use Common::Notice::Kind as _;
 
 	fn Assert_Valid<Subject: Common::Notice::ContainerRow>(Rows: Vec<Common::Notice::Container<Subject>>) {
 		assert!(!Subject::Row_Is_Empty(&Rows), "{}", Subject::Name);
+
 		assert!(Subject::Row_Count(&Rows).As_U64() > 0, "{}", Subject::Name);
+
 		for Row in Rows {
 			assert!(Subject::Validate(&Row.Body).is_ok(), "{}", Row.NoticeID);
 		}
@@ -431,9 +546,13 @@ mod Tests {
 	#[test]
 	fn Webview_Tables_Project_To_Valid_Containers() {
 		Assert_Valid(super::WebviewBundle_Containers());
+
 		Assert_Valid(super::WebviewGroupedBundle_Containers());
+
 		Assert_Valid(super::WebviewPdfCmap_Containers());
+
 		Assert_Valid(super::WebviewPdfFont_Containers());
+
 		assert!(super::WebviewBundle_Rows().iter().all(|Row| !Row.Extension.is_empty()));
 	}
 
@@ -450,6 +569,7 @@ mod Tests {
 			})
 			.is_err()
 		);
+
 		assert!(
 			super::WebviewBundleKind::Validate(&super::super::Entry {
 				Extension:"x",
@@ -461,6 +581,7 @@ mod Tests {
 			})
 			.is_err()
 		);
+
 		assert!(
 			super::WebviewGroupedBundleKind::Validate(&super::super::Grouped_Entry {
 				Name:"bad/name",
@@ -468,12 +589,18 @@ mod Tests {
 			})
 			.is_err()
 		);
+
 		assert!(super::WebviewPDFCmapKind::Validate(&"../x").is_err());
+
 		assert!(super::WebviewPDFFontKind::Validate(&"").is_err());
 	}
+
 	crate::Define_Rest_Law_Test!(Law_Webview_Bundle, super::WebviewBundle_Containers, super::WebviewBundleKind);
+
 	crate::Define_Rest_Law_Test!(Law_Webview_GroupedBundle, super::WebviewGroupedBundle_Containers, super::WebviewGroupedBundleKind);
+
 	crate::Define_Rest_Law_Test!(Law_Webview_PdfCmap, super::WebviewPdfCmap_Containers, super::WebviewPDFCmapKind);
+
 	crate::Define_Rest_Law_Test!(Law_Webview_PdfFont, super::WebviewPdfFont_Containers, super::WebviewPDFFontKind);
 
 }

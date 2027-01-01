@@ -2,6 +2,7 @@
 /// names.
 #[test]
 pub fn Fn() {
+
 	let Source = "registerFoo('id'); localize('key', []); add('x'); \
 	              registerBar({}); registerBaz(123); registerQux(SomeConst); \
 	              _register('x'); tiny('x'); createThing('x');";
@@ -10,7 +11,9 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -25,6 +28,7 @@ pub fn Fn() {
 
 	assert!(
 		Mut.contains(&"registerBar"),
+
 		"object argument is a declaration shape"
 	);
 
@@ -38,5 +42,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

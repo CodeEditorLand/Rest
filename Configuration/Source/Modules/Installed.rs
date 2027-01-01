@@ -25,11 +25,13 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
 
 /// One installed candidate for a package name.
 #[derive(Clone)]
 pub(crate) struct Candidate {
+
 	/// The installed directory as found (a workspace-root link is followed by
 	/// the copy, not by this path).
 	pub(crate) Directory:PathBuf,
@@ -51,6 +53,7 @@ pub(crate) struct Candidate {
 /// The installed packages visible through the workspace roots and their pnpm
 /// virtual stores, indexed lazily by package name.
 pub(crate) struct Catalog {
+
 	Roots:Vec<PathBuf>,
 
 	Entries:BBTreeMap<String, Vec<Candidate>>,
@@ -59,6 +62,7 @@ pub(crate) struct Catalog {
 }
 
 impl Catalog {
+
 	/// Index the workspace-root links and `.pnpm` virtual-store entries of
 	/// `Roots`; candidates are read lazily per package name.
 	pub(crate) fn New(Roots:Vec<PathBuf>) -> Self {
@@ -105,8 +109,11 @@ impl Catalog {
 			for Root in &self.Roots {
 				Push_Candidate(
 					Root.join(Name),
+
 					true,
+
 					&mut Seen,
+
 					&mut Candidates,
 				);
 			}
@@ -128,6 +135,7 @@ impl Catalog {
 /// The package name encoded in a pnpm virtual-store entry directory name
 /// (`@scope+name@1.2.3_peer@4.5.6` -> `@scope/name`).
 pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
+
 	let At = match Entry.strip_prefix('@') {
 		Some(Rest) => 1 + Rest.find('@')?,
 
@@ -146,6 +154,7 @@ pub(crate) fn Store_Name(Entry:&str) -> Option<String> {
 /// Read one installed candidate, or `None` when the directory is not a
 /// package.
 pub(crate) fn Candidate_At(Directory:PathBuf, Root:bool) -> Option<Candidate> {
+
 	if !Directory.join("package.json").is_file() {
 		return None;
 	}
@@ -171,6 +180,7 @@ fn Push_Candidate(
 
 	Candidates:&mut Vec<Candidate>,
 ) {
+
 	let Some(Candidate) = Candidate_At(Directory, Root) else {
 		return;
 	};

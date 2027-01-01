@@ -66,6 +66,7 @@
 
 /// Additive build provenance block embedded in the manifest.
 pub struct Build_Info {
+
 	/// Artifact path relative to `<Out>`.
 	pub Artifact:String,
 
@@ -101,15 +102,24 @@ pub fn Render(
 
 	Build:Option<&Build_Info>,
 ) -> anyhow::Result<(String, usize)> {
+
 	Render_With(
 		Out,
+
 		Source,
+
 		Roots,
+
 		Selector,
+
 		Report,
+
 		Harness,
+
 		Unavailable,
+
 		Build,
+
 		None,
 	)
 }
@@ -135,6 +145,7 @@ pub fn Render_With(
 
 	Extensions:Option<&serde_json::Value>,
 ) -> anyhow::Result<(String, usize)> {
+
 	let mut Modules:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	let mut Layers:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -161,6 +172,7 @@ pub fn Render_With(
 		let Text = std::fs::read_to_string(&Source_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: cannot read source {}: {Cause}",
+
 				Source_Path.display()
 			)
 		})?;
@@ -170,6 +182,7 @@ pub fn Render_With(
 		let (Output_SHA256, _) = Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: compiled output missing at {}: {Cause}",
+
 				Output_Path.display()
 			)
 		})?;
@@ -177,6 +190,7 @@ pub fn Render_With(
 		let Metadata = std::fs::metadata(&Output_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test manifest: compiled output missing at {}: {Cause}",
+
 				Output_Path.display()
 			)
 		})?;
@@ -184,6 +198,7 @@ pub fn Render_With(
 		if !Metadata.is_file() {
 			return Err(anyhow::anyhow!(
 				"test manifest: compiled output is not a file at {}",
+
 				Output_Path.display()
 			));
 		}
@@ -216,6 +231,7 @@ pub fn Render_With(
 
 		Modules.insert(
 			Module.clone(),
+
 			serde_json::json!({
 				"bytes": Metadata.len(),
 				"compiled": true,
@@ -317,14 +333,22 @@ pub fn Fn(
 
 	Unavailable:&BBTreeMap<String, String>,
 ) -> anyhow::Result<usize> {
+
 	let (Text, Count) = Render(
 		Out,
+
 		Source,
+
 		Roots,
+
 		Selector,
+
 		Report,
+
 		Harness,
+
 		Unavailable,
+
 		None,
 	)?;
 
@@ -352,14 +376,22 @@ pub fn Fn_With_Build(
 
 	Build:&Build_Info,
 ) -> anyhow::Result<(usize, String)> {
+
 	let (Text, Count) = Render(
 		Out,
+
 		Source,
+
 		Roots,
+
 		Selector,
+
 		Report,
+
 		Harness,
+
 		Unavailable,
+
 		Some(Build),
 	)?;
 
@@ -389,15 +421,24 @@ pub fn Fn_With_Build_And_Extensions(
 
 	Extensions:&serde_json::Value,
 ) -> anyhow::Result<(usize, String)> {
+
 	let (Text, Count) = Render_With(
 		Out,
+
 		Source,
+
 		Roots,
+
 		Selector,
+
 		Report,
+
 		Harness,
+
 		Unavailable,
+
 		Some(Build),
+
 		Some(Extensions),
 	)?;
 
@@ -408,6 +449,7 @@ pub fn Fn_With_Build_And_Extensions(
 
 /// Write the manifest text atomically.
 fn Write(Out:&str, Text:&str) -> anyhow::Result<()> {
+
 	let Dir = std::path::Path::new(Out).join("vs/land-test");
 
 	let At = Dir.join("manifest.json");

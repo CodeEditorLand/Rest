@@ -5,6 +5,7 @@
 /// The method is located by name in the OXC AST and its full source span is
 /// returned; no brace matching or text signature search is involved.
 pub(crate) fn Fn() -> Option<String> {
+
 	let Program = Scanner_Program();
 
 	static CACHE:LazyLock<Mutex<Option<(String, Option<String>)>>> =
@@ -23,7 +24,9 @@ pub(crate) fn Fn() -> Option<String> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		&Program,
+
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -35,6 +38,7 @@ pub(crate) fn Fn() -> Option<String> {
 
 	let Result = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
+
 		"scanBuiltinExtensions",
 	)
 	.and_then(|(Start, End)| Program.get(Start..End).map(str::to_string));

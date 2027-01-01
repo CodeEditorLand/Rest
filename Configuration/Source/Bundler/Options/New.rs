@@ -1,6 +1,7 @@
 //! # Bundler::Options::New: default options for one entry file
 
 impl Options {
+
 	/// Default options for one entry file.
 	pub fn Fn(Entry:PathBuf, Out:PathBuf) -> Self {
 		Self {

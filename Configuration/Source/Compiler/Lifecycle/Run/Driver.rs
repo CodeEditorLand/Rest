@@ -34,6 +34,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	Report:&mut Report,
 ) -> (usize, Vec<Diagnostic::RunDiagnostic>) {
+
 	let ((Count, Failed), Measured) = Hosted::Stage::Measure_Async(async {
 		let mut Count = 0usize;
 
@@ -67,9 +68,11 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 							async move {
 								(
 									Index,
+
 									{
 										let Task = Hosted::Execution::Spawn::Blocking(
 											Hosted::Execution::Lane::ExecutionLane::Background,
+
 											move || {
 												One::Fn(
 													&Compiler, &File, &Root, &Output,
@@ -120,6 +123,7 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	let Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
+
 		Hosted::Stage::Why_Rebuilt::Always_Run,
 	)
 	.With_Changed(Count > 0)
@@ -127,8 +131,11 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Compiler",
+
 		"Element/Rest/Configuration/Source/Compiler/Lifecycle/Run/Driver.rs",
+
 		Measured,
+
 		Detail,
 	));
 

@@ -25,7 +25,6 @@
  */
 
 import { Claim } from "./Claim.js";
-
 import { Invoke as invokeTauri, TauriInvoke } from "./Tauri.js";
 
 // ============================================================================

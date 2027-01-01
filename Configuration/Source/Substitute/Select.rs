@@ -32,6 +32,7 @@ pub fn Fn<'a>(
 
 	Module:&str,
 ) -> Selection::SelectSelectionEnum<'a> {
+
 	let Candidate = Normalise(Module);
 
 	let Matches:Vec<&Type::Substitution::TypeSubstitution> = Contracts

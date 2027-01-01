@@ -9,6 +9,7 @@
 //! - Every other field comes from `Default`.
 
 impl StageBundleRow {
+
 	/// A Rolldown build, selected explicitly.
 	pub fn Rolldown() -> Self {
 		Self { Mode:Mode::BundleModeEnum::Rolldown, ..Default::default() }
@@ -16,4 +17,5 @@ impl StageBundleRow {
 }
 
 use crate::Bundle::Mode;
+
 use super::StageBundleRow;

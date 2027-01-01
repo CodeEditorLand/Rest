@@ -3,6 +3,7 @@
 /// One payload Rest prepends to a workbench entry module.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContractEntryRow {
+
 	/// The payload name, as reported in refusals and diagnostics.
 	pub Name:&'static str,
 

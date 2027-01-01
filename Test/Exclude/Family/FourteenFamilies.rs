@@ -3,6 +3,7 @@
 /// and no two families share an identity (one owner per family).
 #[test]
 pub fn Fn() {
+
 	let Families = Exclude::Family::Fn();
 
 	assert!(!Families.is_empty());

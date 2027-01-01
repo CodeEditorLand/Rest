@@ -6,6 +6,7 @@
 /// `SearchService` and the browser module registering `RemoteSearchService`
 /// (the web-worker + File System Access provider used by the web workbench).
 fn Owned() -> Vec<String> {
+
 	crate::Substitute::Contract::Registry::ForService::Fn("searchService")
 		.into_iter()
 		.map(|Each| Each.OriginalModule)
@@ -31,6 +32,7 @@ fn Owned() -> Vec<String> {
 /// stock-owned. A module that is absent from the tree (for example the
 /// browser module in an Electron-only tree) is skipped without a report row.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -40,6 +42,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 /// Apply the search-provider rewrite for one explicit service owner.
 pub(crate) fn Apply(Root:&Path, Owner:ServiceOwner) -> Report {
+
 	let mut Result = Report::default();
 
 	if Owner != ServiceOwner::LandHost {
@@ -57,6 +60,7 @@ pub(crate) fn Apply(Root:&Path, Owner:ServiceOwner) -> Report {
 
 /// Refuse a non-`LandHost` tree that still serves a Land search-shim module.
 fn Refuse_Stale(Root:&Path, Result:&mut Report) {
+
 	for Module in Owned() {
 		let Path = Root.join(&Module);
 
@@ -78,6 +82,7 @@ fn Refuse_Stale(Root:&Path, Result:&mut Report) {
 
 /// Rewrite one owned module when it exists under `Root`.
 fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
+
 	let Path = Root.join(Module);
 
 	let Ok(Text) = Hosted::Scan::File::Text(&Path) else {
@@ -156,10 +161,12 @@ fn Rewrite(Root:&Path, Module:&str, Result:&mut Report) {
 }
 
 struct Finder {
+
 	Found:bool,
 }
 
 impl<'a> Visit<'a> for Finder {
+
 	fn visit_call_expression(
 		&mut self,
 

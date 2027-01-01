@@ -18,32 +18,38 @@
 
 #[test]
 fn Key_Changes_With_Configuration_Path_And_Source() {
+
 	let Base =
 		Cache::Key("config-a", "vs/x/test.js", b"const value: number = 1;\n");
 
 	assert_eq!(
 		Base,
+
 		Cache::Key("config-a", "vs/x/test.js", b"const value: number = 1;\n")
 	);
 
 	assert_ne!(
 		Base,
+
 		Cache::Key("config-b", "vs/x/test.js", b"const value: number = 1;\n")
 	);
 
 	assert_ne!(
 		Base,
+
 		Cache::Key("config-a", "vs/x/other.js", b"const value: number = 1;\n")
 	);
 
 	assert_ne!(
 		Base,
+
 		Cache::Key("config-a", "vs/x/test.js", b"const value: number = 2;\n")
 	);
 }
 
 #[test]
 fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -81,6 +87,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 	assert_eq!(
 		fs::read_to_string(format!("{}.map", Destination.display()))
 			.expect("map"),
+
 		Map
 	);
 
@@ -90,7 +97,9 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 	for Stale in [
 		Cache::Key("config-b", "vs/x/test.js", Source),
+
 		Cache::Key("config-a", "vs/x/other.js", Source),
+
 		Cache::Key("config-a", "vs/x/test.js", b"const value: number = 2;\n"),
 	] {
 		assert!(
@@ -99,12 +108,14 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 		assert_eq!(
 			fs::read_to_string(&Destination).expect("code"),
+
 			"keep destination\n"
 		);
 
 		assert_eq!(
 			fs::read_to_string(format!("{}.map", Destination.display()))
 				.expect("map"),
+
 			"keep map\n"
 		);
 	}
@@ -122,6 +133,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 	assert_eq!(
 		fs::read_to_string(&Destination).expect("code"),
+
 		"keep destination\n"
 	);
 
@@ -146,6 +158,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 	Manager
 		.Write(
 			&Cache_Key,
+
 			&serde_json::json!({
 				"Code":"poisoned",
 				"Code_Digest":"not-the-digest",
@@ -166,6 +179,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 	Manager
 		.Write(
 			&Cache_Key,
+
 			&serde_json::json!({
 				"Code":"poisoned map code",
 				"Code_Digest":Good_Code_Digest,
@@ -202,6 +216,7 @@ fn Load_Misses_On_Cold_Stale_CorruptAndPoisoned_Records() {
 
 #[test]
 fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -229,6 +244,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	let Temp_Entry = Parent.join(format!(
 		"{}interrupted.tmp",
+
 		Hosted::Cache::Manager::Temp_Prefix
 	));
 
@@ -262,6 +278,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		Cache::Directory(&Out_Text),
+
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	);
 
@@ -285,6 +302,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 
 	assert_eq!(
 		Manager.Evict(&Entry_Key(&Key)),
+
 		Hosted::Cache::Manager::Evict::Removed
 	);
 
@@ -303,6 +321,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 }
 
 fn Manager_Of(Out: &str) -> Hosted::Cache::Manager::Manager {
+
 	let Root = Cache::Directory(Out);
 
 	let mut Limits = Hosted::Cache::Limits::default();
@@ -315,11 +334,13 @@ fn Manager_Of(Out: &str) -> Hosted::Cache::Manager::Manager {
 
 	Hosted::Cache::Manager::Manager::New(
 		Root,
+
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
 
 fn Entry_Key(Key: &str) -> Hosted::Cache::Key::Key {
+
 	let Producer = format!("land-test-compile/{}", Cache::Schema);
 
 	Hosted::Cache::Key::Key::Of(Cache::Namespace, Key, &Producer, Key)
@@ -327,10 +348,12 @@ fn Entry_Key(Key: &str) -> Hosted::Cache::Key::Key {
 }
 
 fn Entry_Path(Out: &str, Key: &str) -> PathBuf {
+
 	Cache::Directory(Out).join(Entry_Key(Key).Relative_Path())
 }
 
 fn Write_Destination(Destination: &Path, Code: &str, Map: Option<&str>) {
+
 	if let Some(Parent) = Destination.parent() {
 		fs::create_dir_all(Parent).expect("destination parent");
 	}

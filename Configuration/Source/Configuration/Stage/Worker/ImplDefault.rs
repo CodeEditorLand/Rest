@@ -10,6 +10,7 @@
 //! - It is the standalone default.
 
 impl Default for StageWorker {
+
 	fn default() -> Self {
 		Self {
 			BootstrapScripts:Vec::new(),
@@ -26,4 +27,5 @@ impl Default for StageWorker {
 }
 
 use crate::Worker::Kind;
+
 use super::StageWorker;

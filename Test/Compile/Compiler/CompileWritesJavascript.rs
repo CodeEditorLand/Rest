@@ -2,6 +2,7 @@
 /// export.
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Source = Directory.path().join("sample.ts");
@@ -20,6 +21,7 @@ pub fn Fn() {
 		Compiler
 			.Compile(Source.to_str().expect("path"), Text, &Output)
 			.expect("compile"),
+
 		Output.to_string_lossy()
 	);
 

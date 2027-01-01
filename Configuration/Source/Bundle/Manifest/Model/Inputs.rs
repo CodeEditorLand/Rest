@@ -13,6 +13,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelInputs {
+
 	/// The compiled-source digest.
 	pub SourceDigest: String,
 

@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeMethod_Param {
+
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	#[serde(default)]
@@ -26,6 +27,7 @@ pub struct ShapeMethod_Param {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -66,4 +68,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

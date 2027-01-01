@@ -6,6 +6,7 @@ pub(crate) fn Fn<T:std::fmt::Display>(
 
 	Path:&Path,
 ) -> Result<(), String> {
+
 	if Diagnostics.is_empty() {
 		return Ok(());
 	}
@@ -18,6 +19,7 @@ pub(crate) fn Fn<T:std::fmt::Display>(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -58,4 +60,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

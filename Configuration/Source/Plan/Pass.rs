@@ -3,6 +3,7 @@
 /// One pass, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlanPassRow {
+
 	/// The pass this is.
 	pub Identity:ID,
 

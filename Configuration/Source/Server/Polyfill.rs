@@ -38,6 +38,7 @@ mod Tests;
 /// Returns a message when the Rest root or Wind cannot be resolved or Rolldown
 /// fails for an entry.
 pub fn Fn(Target:&Path) -> Result<usize, String> {
+
 	// `Target` is `../Rest/Target/Microsoft/VSCode[.staging]` relative to an
 	// `Element/<X>` working directory, so three levels up is the Rest root and
 	// one more is the Element directory. Rolldown resolves its entries against
@@ -62,9 +63,13 @@ pub fn Fn(Target:&Path) -> Result<usize, String> {
 	for Name in Names {
 		crate::Bundler::Build::Fn(
 			&Land,
+
 			&Source.join(format!("{Name}.ts")),
+
 			&Out.join(format!("{Name}.js")),
+
 			true,
+
 			Some(&Wind),
 		)?;
 

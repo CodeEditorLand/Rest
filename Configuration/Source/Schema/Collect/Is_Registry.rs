@@ -2,6 +2,7 @@
 
 /// Whether a type annotation is `LanguageFeatureRegistry<T>`.
 pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
+
 	let TSType::TSTypeReference(Reference) = Type else {
 		return false;
 	};
@@ -22,6 +23,7 @@ pub(crate) fn Fn(Type:&TSType<'_>) -> bool {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -62,4 +64,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

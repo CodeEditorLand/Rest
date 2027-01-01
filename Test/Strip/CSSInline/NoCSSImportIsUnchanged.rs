@@ -1,9 +1,11 @@
 /// A module with no CSS import is `None`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Strip::CSSInline::Fn("const a = 1;\n", "Module.js", &Found)
 			.expect("the module parses"),
+
 		None
 	);
 }

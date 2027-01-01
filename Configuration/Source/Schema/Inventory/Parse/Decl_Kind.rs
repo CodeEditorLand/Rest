@@ -17,6 +17,7 @@
 
 /// Reads the declared member kind of one exported namespace member.
 pub(crate) fn Fn(Declaration:&Declaration<'_>) -> &'static str {
+
 	match Declaration {
 		Declaration::FunctionDeclaration(_) => "function",
 

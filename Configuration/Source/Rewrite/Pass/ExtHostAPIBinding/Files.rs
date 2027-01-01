@@ -2,6 +2,7 @@
 
 /// Rewrite the two Node extension-host modules under `Root`.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -28,6 +29,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	}
 
 	let Ok(Interceptor_Text) = Hosted::Scan::File::Text(&Interceptor_Path)
+
 	else {
 		return Report {
 			Refused:vec![format!("cannot read {}", Interceptor_Path.display())],
@@ -56,6 +58,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 			false => Rewrite_Interceptor(&Interceptor_Text),
 		},
+
 		match Service_Done {
 			true => Ok(Service_Text.to_string()),
 
@@ -82,6 +85,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 	} else {
 		match Hosted::File::WriteAtomic::Fn(
 			&Interceptor_Path,
+
 			&Next_Interceptor,
 		) {
 			Ok(()) => {
@@ -94,6 +98,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 				return Report {
 					Refused:vec![format!(
 						"cannot write {}: {Cause}",
+
 						Interceptor_Path.display()
 					)],
 					..Report::default()
@@ -116,6 +121,7 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 				return Report {
 					Refused:vec![format!(
 						"cannot write {}: {Cause}",
+
 						Service_Path.display()
 					)],
 
@@ -135,7 +141,9 @@ const Interceptor:&str = "vs/workbench/api/common/extHostRequireInterceptor.js";
 const Service:&str = "vs/workbench/api/node/extHostExtensionService.js";
 
 fn Interceptor_Already(Text:&str) -> bool {
+
 	Text.contains(Marker)
+
 		|| (Text.contains("export function setLoadingExtension(")
 			&& Text.contains("export function takeApiBoundPackages(")
 			&& Text.contains("apiBoundPackages")
@@ -144,7 +152,9 @@ fn Interceptor_Already(Text:&str) -> bool {
 }
 
 fn Service_Already(Text:&str) -> bool {
+
 	Text.contains(Marker)
+
 		|| (Text.contains("setLoadingExtension")
 			&& Text.contains("takeApiBoundPackages")
 			&& Text.contains("_releaseApiBoundSharedModules"))
@@ -159,6 +169,7 @@ fn Replace_Once(
 
 	What:&str,
 ) -> Result<String, String> {
+
 	let Count = Text.matches(From).count();
 
 	if Count != 1 {
@@ -171,6 +182,7 @@ fn Replace_Once(
 }
 
 fn Mark(Text:String) -> String {
+
 	match Text.contains(Marker) {
 		true => Text,
 
@@ -179,11 +191,15 @@ fn Mark(Text:String) -> String {
 }
 
 fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
+
 	let With_Helpers = Replace_Once(
 		Text,
+
 		"class VSCodeNodeModuleFactory {",
+
 		&format!(
 			"{}\nclass VSCodeNodeModuleFactory {{",
+
 			({
 				let Eliminated:&str = include_str!("APIBinding.fragment");
 
@@ -191,37 +207,51 @@ fn Rewrite_Interceptor(Text:&str) -> Result<String, String> {
 			})
 			.trim_end()
 		),
+
 		"VSCodeNodeModuleFactory",
 	)?;
 
 	Ok(Mark(Replace_Once(
 		&With_Helpers,
+
 		"\t\tconst ext = this._extensionPaths.findSubstr(parent);",
+
 		include_str!("LoadExtension.fragment").trim_end(),
+
 		"VSCodeNodeModuleFactory.load",
 	)?))
 }
 
 fn Rewrite_Service(Text:&str) -> Result<String, String> {
+
 	let With_Import = Replace_Once(
 		Text,
+
 		"import { RequireInterceptor } from \"../common/extHostRequireInterceptor.js\";",
+
 		include_str!("InterceptorImport.fragment").trim_end(),
+
 		"RequireInterceptor import",
 	)?;
 
 	let With_Require = Replace_Once(
 		&With_Import,
+
 		"\t\t\t} else {\n\t\t\t\tr = require(module.fsPath);\n\t\t\t}",
+
 		include_str!("RequireExtension.fragment").trim_end(),
+
 		"CommonJS require",
 	)?;
 
 	Ok(Mark(Replace_Once(
 		&With_Require,
+
 		"\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {",
+
 		&format!(
 			"{}\n\tasync _loadCommonJSModule(extension, module, activationTimesBuilder) {{",
+
 			({
 				let Eliminated:&str =
 					include_str!("ReleaseSharedModule.fragment");
@@ -230,6 +260,7 @@ fn Rewrite_Service(Text:&str) -> Result<String, String> {
 			})
 			.trim_end()
 		),
+
 		"_loadCommonJSModule",
 	)?))
 }

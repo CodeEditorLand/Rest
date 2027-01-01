@@ -37,6 +37,7 @@ pub fn Observe(
 
 	Source_Digest:&str,
 ) -> Store::Upstream::EffectClaimSnapshot::Type {
+
 	let Snapshot = super::super::EffectClaims::Parity::Observe(
 		Rows, Protocol, Api, Wires, Version, Digest,
 	);
@@ -92,9 +93,12 @@ pub fn Record(
 
 	Snapshot:&Store::Upstream::EffectClaimSnapshot::Type,
 ) -> Result<usize, String> {
+
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| Store::Upstream::EffectClaimSnapshot::Write(Store_Path, std::slice::from_ref(Snapshot)),
 	)?;
 
@@ -112,6 +116,7 @@ pub fn Record_Current(
 
 	Land_Root:&Path,
 ) -> Result<Store::Upstream::EffectClaimSnapshot::Type, String> {
+
 	let Rows:Vec<Row::ContractRowRow> = Store::Upstream::EffectClaim::Read(Store_Path)
 		.map_err(|Why| format!("effect claim snapshot: EffectClaim rows: {Why}"))?
 		.into_iter()
@@ -148,11 +153,17 @@ pub fn Record_Current(
 
 	let Snapshot = Observe(
 		&Rows,
+
 		&Protocol,
+
 		&Api,
+
 		&Wires,
+
 		&Manifest.Upstream.Version,
+
 		&Manifest.Upstream.Digest,
+
 		&Source_Digest,
 	);
 

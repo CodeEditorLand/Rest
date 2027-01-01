@@ -29,6 +29,7 @@ pub fn Fn<'a>(
 
 	Relative:&str,
 ) -> Vec<Common::Agent::Directory::Type::Row::TypeRowRow> {
+
 	let mut Constants:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Out:Vec<Common::Agent::Directory::Type::Row::TypeRowRow> = Vec::new();
@@ -40,6 +41,7 @@ pub fn Fn<'a>(
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+
 		else {
 			continue;
 		};
@@ -81,7 +83,9 @@ pub fn Fn<'a>(
 
 				Origin:crate::Fact::Analysis::Match::Extract::Origin::Fn(
 					&Lines,
+
 					Relative,
+
 					Init.span().start,
 				),
 			});
@@ -92,6 +96,7 @@ pub fn Fn<'a>(
 	for Each in &Program.body {
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+
 		else {
 			continue;
 		};
@@ -180,6 +185,7 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{
 		ArrayExpressionElement,

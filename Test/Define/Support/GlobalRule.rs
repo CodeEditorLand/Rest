@@ -1,5 +1,6 @@
 /// A global rule folding `<Name>` to `<Literal>`.
 pub fn Fn(Name:&str, Literal:&str) -> Define::Rule::DefineRuleRow {
+
 	Define::Rule::DefineRuleRow {
 		Export:String::new(),
 

@@ -32,6 +32,7 @@
 
 /// One compiled/carried module in the stable four-field shape.
 pub struct Compiled {
+
 	/// The module id (`vs/.../x.test`) when the source is `*.test.ts` (or a
 	/// carried `*.test.js`), else `None`.
 	pub Module:Option<String>,
@@ -48,6 +49,7 @@ pub struct Compiled {
 
 /// What one compile pass produced.
 pub struct Report {
+
 	/// Every emitted/carried runnable or helper module, sorted by source.
 	pub Compiled:Vec<Compiled>,
 
@@ -67,6 +69,7 @@ pub fn Fn(
 
 	Config:&crate::Configuration::Request::Compiler::RequestCompilerRow,
 ) -> anyhow::Result<Report> {
+
 	let Plan = crate::Test::Build::Plan::Fn(Source_Root, Roots, Exclude)?;
 
 	let Rich =
@@ -95,5 +98,6 @@ pub fn Fn(
 
 /// Remove stale test outputs before a compile.
 pub fn Clean(Out:&str, Roots:&[String], Full:bool) -> anyhow::Result<()> {
+
 	crate::Test::Build::Compile::Clean(Out, Roots, Full)
 }

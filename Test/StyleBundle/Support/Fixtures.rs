@@ -1,5 +1,6 @@
 /// Write the fixtures and return the entry path and the fixture root.
 pub fn Fn() -> (PathBuf, PathBuf) {
+
 	let Root = Scratch::Dir::Fn("rest-style-bundle", "fixture");
 
 	std::fs::write(Root.join("shared.css"), ".Shared { color: green; }\n")
@@ -7,6 +8,7 @@ pub fn Fn() -> (PathBuf, PathBuf) {
 
 	std::fs::write(
 		Root.join("part.css"),
+
 		"@import \"./shared.css\";\n.Part { color: blue; }\n",
 	)
 	.expect("part fixture is written");
@@ -15,6 +17,7 @@ pub fn Fn() -> (PathBuf, PathBuf) {
 
 	std::fs::write(
 		&Entry,
+
 		"@import \"./shared.css\";\n@import \"./part.css\";\n.Entry { color: \
 		 red; }\n",
 	)
@@ -26,5 +29,7 @@ pub fn Fn() -> (PathBuf, PathBuf) {
 use std::path::PathBuf;
 
 use lightningcss::targets::Targets;
+
 use LibraryRest::Style::Bundle;
+
 use TestSupport::Scratch;

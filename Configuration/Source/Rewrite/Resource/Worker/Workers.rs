@@ -4,6 +4,7 @@
 /// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the
 /// file-local string constants those calls may name.
 pub(crate) struct WorkerWorkers<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) File:&'a str,
@@ -20,6 +21,7 @@ pub mod Match;
 pub mod Match_Call;
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::{
 	Text::Patch,
 	TypeScript::{

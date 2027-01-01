@@ -1,6 +1,7 @@
 /// An owned module is replaced with the re-export of the selected contract.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Rewrite");
 
 	let Path = Write(&Root, "export class ElectronIPCMainProcessService {}\n");
@@ -15,6 +16,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
+
 		concat!(
 			"export { TauriMainProcessService as \
 			 ElectronIPCMainProcessService } ",

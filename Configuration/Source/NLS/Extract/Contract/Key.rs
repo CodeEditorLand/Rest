@@ -17,6 +17,7 @@ pub mod To_JSON;
 /// with an optional translator comment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ContractKeyEnum {
+
 	/// `localize('key', ...)`.
 	Name(String),
 

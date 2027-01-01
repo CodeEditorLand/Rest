@@ -2,6 +2,7 @@
 /// returns none.
 #[test]
 pub fn Fn() {
+
 	let Search = LibraryRest::Substitute::Contract::Registry::ForService::Fn(
 		"searchService",
 	);

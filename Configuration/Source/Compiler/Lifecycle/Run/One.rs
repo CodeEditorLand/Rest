@@ -34,6 +34,7 @@ pub fn Fn(
 
 	Output:&str,
 ) -> Result<(), Diagnostic::RunDiagnostic> {
+
 	let Path = Path::new(File);
 
 	// A watched rebuild names one file as its root, and stripping that

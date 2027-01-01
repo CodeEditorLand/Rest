@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Rows:&[Common::LifecyclePhase::Row::Row],
 ) -> Result<usize, String> {
+
 	let Typed:Vec<Store::Upstream::LifecyclePhase::Type> = Rows
 		.iter()
 		.map(|Each| {
@@ -37,7 +38,9 @@ pub fn Fn(
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| Store::Upstream::LifecyclePhase::Write(Store_Path, &Typed),
 	)?;
 

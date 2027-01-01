@@ -2,6 +2,7 @@
 
 /// Whether `Module` is an `editor/browser/**/*.css` sheet.
 pub(crate) fn Fn(Module:&str) -> bool {
+
 	Module.contains("/editor/browser/") && Module.ends_with(".css")
 }
 

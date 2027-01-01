@@ -7,6 +7,7 @@
 ///
 /// Returns an `Err` when `<Out>/Schema.json` cannot be written.
 pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
+
 	Hosted::File::Ensure::Fn(Out)?;
 
 	Hosted::JSON::Write::Fn(&Out.join("Schema.json"), Model)?;
@@ -22,6 +23,7 @@ pub fn Fn(Model:&Model, Out:&Path) -> Result<usize, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -62,6 +64,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::Model::ShapeModelRow as Model;

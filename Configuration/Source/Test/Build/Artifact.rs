@@ -67,6 +67,7 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
 	Derivation::{Certificate, Key, MachineVersion},
@@ -76,6 +77,7 @@ use crate::{Configuration, Define, Test::Stage::Runtime};
 
 /// One compiled or carried runnable/helper module with final output digests.
 pub struct Module_Row {
+
 	pub Module:Option<String>,
 
 	pub Kind:&'static str,
@@ -103,6 +105,7 @@ pub struct Module_Row {
 
 /// One carried fixture with its content digest.
 pub struct Fixture_Row {
+
 	pub Path:String,
 
 	pub SHA256:String,
@@ -112,6 +115,7 @@ pub struct Fixture_Row {
 
 /// One staged harness asset with its content digest.
 pub struct Harness_Row {
+
 	pub Name:String,
 
 	pub SHA256:String,
@@ -121,6 +125,7 @@ pub struct Harness_Row {
 
 /// The assembled artifact and the typed facts the certificate is built from.
 pub struct Assembled {
+
 	pub Modules:Vec<Module_Row>,
 
 	pub Fixtures:Vec<Fixture_Row>,
@@ -174,6 +179,7 @@ pub struct Assembled {
 
 /// What writing the artifact and certificate produced.
 pub struct Written {
+
 	/// SHA-256 of the certificate text.
 	pub Certificate_Digest:String,
 
@@ -206,6 +212,7 @@ pub fn Assemble(
 
 	Extensions:&super::Extension::Report,
 ) -> anyhow::Result<Assembled> {
+
 	let Test_Config = super::Config::Fn(Config);
 
 	let Config_Digest = super::Config::Fingerprint(&Test_Config);
@@ -228,6 +235,7 @@ pub fn Assemble(
 				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read source {}: {Cause}",
+
 						Source_Path.display()
 					)
 				})?;
@@ -236,6 +244,7 @@ pub fn Assemble(
 				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read output {}: {Cause}",
+
 						Output_Path.display()
 					)
 				})?;
@@ -297,6 +306,7 @@ pub fn Assemble(
 				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read fixture output {}: {Cause}",
+
 						Output_Path.display()
 					)
 				})?;
@@ -305,6 +315,7 @@ pub fn Assemble(
 				Hosted::Digest::Stream::Read(&Source_Path).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read fixture source {}: {Cause}",
+
 						Source_Path.display()
 					)
 				})?;
@@ -317,6 +328,7 @@ pub fn Assemble(
 					Path:Each.Relative.clone(),
 					SHA256:Output_SHA,
 				},
+
 				Verbatim,
 			)))
 		});
@@ -340,6 +352,7 @@ pub fn Assemble(
 	let Harness_Results:Vec<anyhow::Result<Harness_Row>> =
 		Hosted::Execution::Rayon::Map(
 			crate::Test::Stage::Harness::Files,
+
 			|Name| {
 				let Path = Path::new(Out).join("vs/land-test").join(Name);
 
@@ -347,6 +360,7 @@ pub fn Assemble(
 					Hosted::Digest::Stream::Read(&Path).map_err(|Cause| {
 						anyhow::anyhow!(
 							"test artifact: cannot read harness {}: {Cause}",
+
 							Path.display()
 						)
 					})?;
@@ -379,6 +393,7 @@ pub fn Assemble(
 				Hosted::Digest::Stream::Read(&Output_Path).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read extension output {}: {Cause}",
+
 						Output_Path.display()
 					)
 				})?;
@@ -468,6 +483,7 @@ pub fn Assemble(
 
 					SHA256:Output_SHA,
 				},
+
 				Verbatim,
 			))
 		});
@@ -524,6 +540,7 @@ pub fn Assemble(
 
 					SHA256:Output_SHA,
 				},
+
 				Verbatim,
 			))
 		});
@@ -723,6 +740,7 @@ pub fn Assemble(
 		Artifact_Digest,
 		Artifact_Text:format!(
 			"{}\n",
+
 			serde_json::to_string_pretty(&Artifact)
 				.map_err(|Cause| anyhow::anyhow!("test artifact: {Cause}"))?
 		),
@@ -763,6 +781,7 @@ pub fn Write(
 
 	Rewritten:usize,
 ) -> anyhow::Result<Written> {
+
 	let Artifact_At =
 		Path::new(Out).join(super::Program::Artifact_Relative_Out);
 
@@ -770,6 +789,7 @@ pub fn Write(
 		.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot write {}: {Cause}",
+
 				Artifact_At.display()
 			)
 		})?;
@@ -874,6 +894,7 @@ pub fn Write(
 		let (SHA256, Bytes) = Hosted::Digest::Stream::Read(&Runtime_At).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot read {}: {Cause}",
+
 				Runtime_At.display()
 			)
 		})?;
@@ -897,6 +918,7 @@ pub fn Write(
 				Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test artifact: cannot read runtime fixture {}: {Cause}",
+
 						At.display()
 					)
 				})?;
@@ -1030,6 +1052,7 @@ pub fn Write(
 
 			Name:String::from("plan"),
 		},
+
 		Hosted::Certificate::Stage {
 			Digest:Outputs_Digest.clone(),
 
@@ -1037,6 +1060,7 @@ pub fn Write(
 
 			Name:String::from("compile"),
 		},
+
 		Hosted::Certificate::Stage {
 			Digest:Outputs_Digest.clone(),
 
@@ -1044,6 +1068,7 @@ pub fn Write(
 
 			Name:String::from("rewrite"),
 		},
+
 		Hosted::Certificate::Stage {
 			Digest:Artifact_File_SHA.clone(),
 
@@ -1070,6 +1095,7 @@ pub fn Write(
 
 	let Outputs_Hashed = Assembled.Modules.iter().all(|Each| {
 		Hosted::Digest::Is_Canonical::Fn(&Each.Source_SHA256)
+
 			&& Hosted::Digest::Is_Canonical::Fn(&Each.Output_SHA256)
 	});
 
@@ -1094,6 +1120,7 @@ pub fn Write(
 				.extension()
 				.and_then(|Each| Each.to_str())
 				.unwrap_or(""),
+
 			"js" | "mjs" | "cjs"
 		)
 	});
@@ -1117,13 +1144,16 @@ pub fn Write(
 
 	let Test_Only_Outputs = Outputs.iter().all(|Each| {
 		Each.Path.starts_with("out/vs/land-test/")
+
 			|| Each.Path.starts_with("src/")
+
 			|| Each.Path == super::Program::Runtime_Relative_Target
 			|| (Each.Path.starts_with("out/vs/")
 				&& Each
 					.Path
 					.split('/')
 					.any(|Segment| Segment == "test" || Segment == "tests"))
+
 			|| Allowed_Extension_Outputs.contains(&Each.Path)
 	});
 
@@ -1134,6 +1164,7 @@ pub fn Write(
 					.extension()
 					.and_then(|Each| Each.to_str())
 					.unwrap_or(""),
+
 				"js" | "mjs" | "cjs"
 			) && matches!(Each.Format, "commonjs" | "generated")
 		});
@@ -1148,6 +1179,7 @@ pub fn Write(
 
 			Ok:Outputs_Hashed,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"modules by output, fixtures by path, harness by name are \
@@ -1158,6 +1190,7 @@ pub fn Write(
 
 			Ok:Sorted_Modules && Sorted_Fixtures && Sorted_Harness,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every compiled TypeScript module emitted its source map",
@@ -1167,6 +1200,7 @@ pub fn Write(
 
 			Ok:Maps_Emitted,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every runnable/helper output is JavaScript (.js/.mjs/.cjs); \
@@ -1177,6 +1211,7 @@ pub fn Write(
 
 			Ok:Module_Outputs_Are_JavaScript,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every carried fixture is byte-identical to its upstream \
@@ -1187,6 +1222,7 @@ pub fn Write(
 
 			Ok:Assembled.Fixtures_Verbatim,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every module is either a test or a compiled helper",
@@ -1196,6 +1232,7 @@ pub fn Write(
 
 			Ok:Helpers_Compiled,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"test-runtime.json is staged and recorded as an output",
@@ -1205,6 +1242,7 @@ pub fn Write(
 
 			Ok:Runtime_Staged,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every output is under a test directory, vs/land-test, src/, \
@@ -1216,6 +1254,7 @@ pub fn Write(
 
 			Ok:Test_Only_Outputs,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every extension-host test module is CommonJS JavaScript or a \
@@ -1226,6 +1265,7 @@ pub fn Write(
 
 			Ok:Extension_Modules_Are_CommonJS,
 		},
+
 		Invariant {
 			Detail:String::from(
 				"every extension fixture and runner file is byte-identical to \
@@ -1247,6 +1287,7 @@ pub fn Write(
 	if !Failed.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build: invariant(s) failed: {}",
+
 			Failed.join(", ")
 		));
 	}
@@ -1255,27 +1296,48 @@ pub fn Write(
 
 	for (Meta_Key, Value) in [
 		("program", serde_json::json!(super::Program::ID)),
+
 		("version", serde_json::json!(super::Program::Version)),
+
 		("selector", serde_json::json!(Assembled.Selector)),
+
 		("configDigest", serde_json::json!(Assembled.Config_Digest)),
+
 		("planDigest", serde_json::json!(Assembled.Plan_Digest)),
+
 		("definesDigest", serde_json::json!(Assembled.Defines_Digest)),
+
 		("artifact", serde_json::json!(super::Program::Artifact_Relative_Out)),
+
 		("artifactDigest", serde_json::json!(Assembled.Artifact_Digest)),
+
 		("artifactSHA256", serde_json::json!(Artifact_File_SHA)),
+
 		("manifestSHA256", serde_json::json!(Manifest_SHA)),
+
 		("tests", serde_json::json!(Assembled.Tests)),
+
 		("helpers", serde_json::json!(Assembled.Helpers)),
+
 		("fixtures", serde_json::json!(Assembled.Fixtures.len())),
+
 		("harness", serde_json::json!(Assembled.Harness.len())),
+
 		("maps", serde_json::json!(Assembled.Maps)),
+
 		("rewritten", serde_json::json!(Rewritten)),
+
 		("runtimeDigest", serde_json::json!(Runtime.Digest)),
+
 		("runtimeReused", serde_json::json!(Runtime.Reused)),
+
 		("runtimePackages", serde_json::json!(Runtime.Modules.len())),
+
 		("runtimeUnavailable", serde_json::json!(Runtime.Unavailable.len())),
+
 		(
 			"extensionTests",
+
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1284,8 +1346,10 @@ pub fn Write(
 					.count()
 			),
 		),
+
 		(
 			"extensionHelpers",
+
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1294,8 +1358,10 @@ pub fn Write(
 					.count()
 			),
 		),
+
 		(
 			"extensionGenerated",
+
 			serde_json::json!(
 				Assembled
 					.Extension_Modules
@@ -1304,12 +1370,16 @@ pub fn Write(
 					.count()
 			),
 		),
+
 		(
 			"extensionFixtures",
+
 			serde_json::json!(Assembled.Extension_Fixtures.len()),
 		),
+
 		(
 			"extensionRunner",
+
 			serde_json::json!(Assembled.Extension_Runner.len()),
 		),
 	] {
@@ -1318,15 +1388,21 @@ pub fn Write(
 
 	let Input = Key::Of(&[
 		MachineVersion.as_bytes(),
+
 		super::Program::Domain.as_bytes(),
+
 		super::Program::Version.as_bytes(),
+
 		Assembled.Plan_Digest.as_bytes(),
 	]);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		super::Program::Generator,
+
 		super::Program::Version,
+
 		super::Program::Domain,
+
 		super::Program::Regen,
 	)
 	.With_Policy("BuildOnly");
@@ -1351,7 +1427,9 @@ pub fn Write(
 	if !Problems.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build certificate: {} problem(s): {}",
+
 			Problems.len(),
+
 			Problems
 				.iter()
 				.map(|Each| format!("{} {}", Each.Code, Each.Path))
@@ -1362,17 +1440,24 @@ pub fn Write(
 
 	let Problems = Verify_Freshness(
 		&Certificate,
+
 		Target,
+
 		&Assembled.Source_Root,
+
 		&crate::Test::Stage::Harness::Source(),
+
 		&Assembled.Config_Digest,
+
 		&Assembled.Defines_Digest,
 	);
 
 	if !Problems.is_empty() {
 		return Err(anyhow::anyhow!(
 			"test build certificate: {} freshness problem(s): {}",
+
 			Problems.len(),
+
 			Problems
 				.iter()
 				.map(|Each| format!("{} {}", Each.Code, Each.Path))
@@ -1394,6 +1479,7 @@ pub fn Write(
 		|Cause| {
 			anyhow::anyhow!(
 				"test build certificate: cannot write {}: {Cause}",
+
 				Certificate_At.display()
 			)
 		},
@@ -1427,6 +1513,7 @@ fn Resolve_Input(
 
 	Defines_Digest:&str,
 ) -> Option<Result<(String, u64), String>> {
+
 	if !Row.Policy.is_empty() {
 		return None;
 	}
@@ -1451,7 +1538,9 @@ fn Resolve_Input(
 
 				None => {
 					match Row.Path.starts_with("extensions/")
+
 						|| Row.Path.starts_with("test/")
+
 					{
 						true => Upstream.join(&Row.Path),
 
@@ -1466,7 +1555,9 @@ fn Resolve_Input(
 				Err(Cause) => {
 					Some(Err(format!(
 						"input `{}`: cannot read {}: {Cause}",
+
 						Row.Path,
+
 						At.display()
 					)))
 				},
@@ -1496,15 +1587,22 @@ pub fn Verify_Freshness(
 
 	Defines_Digest:&str,
 ) -> Vec<Hosted::Certificate::Problem> {
+
 	Hosted::Certificate::Fresh_With(
 		Certificate,
+
 		Path::new(Target),
+
 		|Row, _Root| {
 			Resolve_Input(
 				Row,
+
 				Source,
+
 				Harness_Root,
+
 				Config_Digest,
+
 				Defines_Digest,
 			)
 		},
@@ -1513,15 +1611,21 @@ pub fn Verify_Freshness(
 
 /// Content digest of the active fold rules applied to test modules.
 fn Defines_Digest(Defines:&[Define::Rule::DefineRuleRow]) -> String {
+
 	let mut Material = String::from("land-test-defines/1\n");
 
 	for Each in Defines {
 		for Field in [
 			&Each.Source,
+
 			&Each.Export,
+
 			&Each.Member,
+
 			&Each.Object,
+
 			&Each.Global,
+
 			&Each.Literal,
 		] {
 			Material.push_str(Field);

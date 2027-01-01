@@ -3,6 +3,7 @@
 /// A skip and an absent server module both leave the report empty.
 #[test]
 fn static_alias_skipped_and_absent_are_unchanged() {
+
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-static-alias-absent-{}", std::process::id()));
 
@@ -20,7 +21,9 @@ fn static_alias_skipped_and_absent_are_unchanged() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).unwrap(),
+
 		"export const STATIC_PATH = `/static`;\n",
+
 		"a skipped pass does not touch the module"
 	);
 

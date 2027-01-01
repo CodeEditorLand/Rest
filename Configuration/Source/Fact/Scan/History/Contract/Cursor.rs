@@ -24,6 +24,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContractCursor {
+
 	/// The blob's SHA-256 of the last replayed revision.
 	pub Blob:String,
 
@@ -35,6 +36,7 @@ pub struct ContractCursor {
 }
 
 impl ContractCursor {
+
 	/// Refuse an empty `Blob`, `Date` or `Rev`.
 	pub fn Validate(&self) -> Result<(), String> {
 		if self.Blob.is_empty() {

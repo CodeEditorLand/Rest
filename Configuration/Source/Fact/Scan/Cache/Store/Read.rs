@@ -23,6 +23,7 @@ pub fn Fn(
 
 	Key:&str,
 ) -> Option<super::super::Record::CacheRecordRow> {
+
 	let Envelope = Session.Read(Relative, Key)?;
 
 	let Data = super::super::Record::Codec::Decode(&Envelope.Payload)?;

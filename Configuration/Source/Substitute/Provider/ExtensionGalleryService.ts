@@ -152,29 +152,17 @@
 import { DecodeBoundaryJSON } from "@codeeditorland/common/Target/Function/Boundary.js";
 
 import { VSBuffer } from "../../../base/common/buffer.js";
-
 import { URI } from "../../../base/common/uri.js";
-
 import { IConfigurationService } from "../../configuration/common/configuration.js";
-
 import { IEnvironmentService } from "../../environment/common/environment.js";
-
 import { TargetPlatform } from "../../extensions/common/extensions.js";
-
 import { isEngineValid } from "../../extensions/common/extensionValidator.js";
-
 import { IFileService } from "../../files/common/files.js";
-
 import { ILogService } from "../../log/common/log.js";
-
 import { IProductService } from "../../product/common/productService.js";
-
 import { IRequestService } from "../../request/common/request.js";
-
 import { IStorageService } from "../../storage/common/storage.js";
-
 import { ITelemetryService } from "../../telemetry/common/telemetry.js";
-
 import {
 	filterLatestExtensionVersionsForTargetPlatform,
 	getBlockingInfo,
@@ -182,9 +170,7 @@ import {
 	AbstractExtensionGalleryService as NativeExtensionGalleryService,
 	sortExtensionVersions,
 } from "./CELNativeExtensionGalleryService.js";
-
 import { IExtensionGalleryManifestService } from "./extensionGalleryManifest.js";
-
 import {
 	IAllowedExtensionsService,
 	isTargetPlatformCompatible,

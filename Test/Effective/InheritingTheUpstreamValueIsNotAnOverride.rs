@@ -1,6 +1,7 @@
 /// Passing no override inherits `ES2024` with `Origin::Inherited`.
 #[test]
 pub fn Fn() {
+
 	let Declared =
 		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
@@ -11,6 +12,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Resolved.Origin,
+
 		Effective::Model::Origin::ModelOriginEnum::Inherited
 	);
 }

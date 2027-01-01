@@ -19,12 +19,18 @@
 
 /// The cache key of one file's per-file scan index entry.
 pub fn Fn(Version:&str, Relative:&str) -> String {
+
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
+
 		"index",
+
 		Version,
+
 		Relative,
+
 		"",
+
 		&[],
 	)
 }

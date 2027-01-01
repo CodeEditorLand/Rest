@@ -2,6 +2,7 @@ use super::Fn;
 
 #[test]
 fn exponent_magnitudes_render_like_javascript() {
+
 	assert_eq!(Fn(1e21), Some("1e+21".to_string()));
 
 	assert_eq!(Fn(1e-7), Some("1e-7".to_string()));
@@ -19,6 +20,7 @@ fn exponent_magnitudes_render_like_javascript() {
 
 #[test]
 fn special_values_render_like_javascript() {
+
 	assert_eq!(Fn(f64::NAN), Some("NaN".to_string()));
 
 	assert_eq!(Fn(f64::INFINITY), Some("Infinity".to_string()));

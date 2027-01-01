@@ -20,6 +20,7 @@
 
 /// Rebuild `Package` with bounded Cargo jobs and record one `Rest.Cargo` stage.
 pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
+
 	let Jobs = Hosted::Execution::Worker::Cargo_Jobs().to_string();
 
 	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
@@ -45,6 +46,7 @@ pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 					Status::Exited => {
 						Err(format!(
 							"cargo build -p {Package} failed (exit code {})",
+
 							Finished
 								.ExitCode
 								.map(|Each| Each.to_string())
@@ -71,6 +73,7 @@ pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 			Err(Why) => {
 				(
 					Err(format!("cargo: {Why}")),
+
 					Hosted::Platform::Process::Usage::Usage::default(),
 				)
 			},
@@ -81,6 +84,7 @@ pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 		Ok(()) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(true)
@@ -89,6 +93,7 @@ pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -97,8 +102,11 @@ pub(crate) fn Build(Land:&std::path::Path, Package:&str) -> Result<(), String> {
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Cargo",
+
 		"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Run/Cargo.rs",
+
 		Measured,
+
 		Detail,
 	));
 

@@ -13,6 +13,7 @@
 //! - It delegates to `Default`.
 
 impl StageNLS {
+
 	/// The default localization options.
 	pub fn Fn() -> Self { Self::default() }
 }

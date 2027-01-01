@@ -14,38 +14,56 @@
 
 #[test]
 pub fn Fn() {
+
 	let Model = LibraryRest::Schema::Shape::Model::ShapeModelRow {
 		Interfaces: Vec::new(),
+
 		Methods: Vec::new(),
+
 		API: vec![
 			LibraryRest::Schema::API::SchemaAPI {
 				Namespace: String::from("workspace"),
+
 				Name: String::from("openTextDocument"),
+
 				Params: vec![LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
 					Name: String::from("uri"),
+
 					Type: String::from("Uri"),
+
 					Optional: false,
 				}],
+
 				Returns: String::from("Thenable<TextDocument>"),
 			},
+
 			LibraryRest::Schema::API::SchemaAPI {
 				Namespace: String::from("workspace"),
+
 				Name: String::from("openTextDocument"),
+
 				Params: vec![
 					LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
 						Name: String::from("uri"),
+
 						Type: String::from("Uri"),
+
 						Optional: false,
 					},
+
 					LibraryRest::Schema::Shape::API_Param::ShapeAPI_Param {
 						Name: String::from("options"),
+
 						Type: String::from("TextDocumentOptions"),
+
 						Optional: true,
 					},
 				],
+
 				Returns: String::from("Thenable<TextDocument>"),
 			},
 		],
+
 		Types: LibraryRest::Schema::Types::SchemaTypes::default(),
 	};
 
@@ -88,6 +106,7 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

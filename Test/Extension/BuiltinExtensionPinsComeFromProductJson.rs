@@ -3,6 +3,7 @@
 /// shape, and the mode parser keeps the default safe.
 #[test]
 pub fn Fn() {
+
 	let Product = serde_json::json!({
 		"builtInExtensions": [
 			{
@@ -36,6 +37,7 @@ pub fn Fn() {
 			.as_ref()
 			.and_then(|Each| Each.get("id"))
 			.and_then(|Each| Each.as_str()),
+
 		Some("25629058-ddac-4e17-abba-74678e126c5d")
 	);
 
@@ -44,9 +46,11 @@ pub fn Fn() {
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Gallery::URL::Fn(
 			"https://open-vsx.org/api",
+
 			&Pins[0],
 		)
 		.expect("open vsx url"),
+
 		"https://open-vsx.org/api/ms-vscode/js-debug/1.151.0/file/\
 		 ms-vscode.js-debug-1.151.0.vsix"
 	);
@@ -54,30 +58,36 @@ pub fn Fn() {
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Gallery::URL::Fn(
 			"https://marketplace.visualstudio.com/_apis/public/gallery",
+
 			&Pins[0],
 		)
 		.expect("marketplace url"),
+
 		"https://marketplace.visualstudio.com/_apis/public/gallery/\
 		 publishers/ms-vscode/vsextensions/js-debug/1.151.0/vspackage"
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Cache::File_Name::Fn(&Pins[0]),
+
 		"ms-vscode.js-debug-1.151.0.vsix"
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn("offline"),
+
 		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Cache
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn("strict"),
+
 		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Require
 	);
 
 	assert_eq!(
 		LibraryRest::Extension::Builtin::Mode::Parse::Fn(""),
+
 		LibraryRest::Extension::Builtin::Mode::Enum::BuiltinModeEnum::Auto
 	);
 

@@ -1,6 +1,7 @@
 //! # Rewrite::Resource::Loader::Collector::ImplVisit: Visit for Struct
 
 impl<'a, 'ast> Visit<'ast> for LoaderCollectorRow<'a> {
+
 	fn visit_new_expression(&mut self, Node:&NewExpression<'ast>) {
 		match self.Found {
 			Some(_) => {},
@@ -29,4 +30,5 @@ use crate::Rewrite::Contract::{
 	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };
+
 use super::LoaderCollectorRow;

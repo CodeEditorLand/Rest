@@ -41,6 +41,7 @@ use Hosted::{
 /// The shared watch scope: one Hosted session plus its wake signal.
 #[derive(Clone)]
 pub(crate) struct WatchScopeRow {
+
 	/// The single owner of pending watch work.
 	Session:Arc<Mutex<Session>>,
 
@@ -49,6 +50,7 @@ pub(crate) struct WatchScopeRow {
 }
 
 impl WatchScopeRow {
+
 	/// Opens an empty shared scope over `Options`.
 	pub(crate) fn New(Options:Options) -> Self {
 		Self {
@@ -65,6 +67,7 @@ impl WatchScopeRow {
 
 		if matches!(
 			Outcome,
+
 			Submit_Outcome::Accepted | Submit_Outcome::Coalesced
 		) {
 			self.Wake.notify_one();
@@ -115,6 +118,7 @@ mod Tests {
 				Path:PathBuf::from("A.ts"),
 				Kind:Kind::Create,
 			}),
+
 			Submit_Outcome::Accepted
 		);
 
@@ -123,6 +127,7 @@ mod Tests {
 				Path:PathBuf::from("A.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Submit_Outcome::Coalesced
 		);
 
@@ -131,6 +136,7 @@ mod Tests {
 				Path:PathBuf::from("B.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Submit_Outcome::Accepted
 		);
 
@@ -139,6 +145,7 @@ mod Tests {
 				Path:PathBuf::from("C.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Submit_Outcome::Full
 		);
 
@@ -146,7 +153,9 @@ mod Tests {
 
 		assert_eq!(
 			Session.Pending(),
+
 			2,
+
 			"capacity drops the newest path without eviction"
 		);
 
@@ -160,16 +169,19 @@ mod Tests {
 
 		assert_eq!(
 			Events,
+
 			vec![
 				Event {
 					Path:PathBuf::from("A.ts"),
 					Kind:Kind::Modify,
 				},
+
 				Event {
 					Path:PathBuf::from("B.ts"),
 					Kind:Kind::Modify,
 				},
 			],
+
 			"latest kind wins per path and the newest path is dropped at capacity"
 		);
 
@@ -184,6 +196,7 @@ mod Tests {
 				Path:PathBuf::from("A.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Submit_Outcome::Closed
 		);
 	}
@@ -199,6 +212,7 @@ mod Tests {
 				Path:PathBuf::from("node_modules/A.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Submit_Outcome::Ignored
 		);
 
@@ -207,6 +221,7 @@ mod Tests {
 				Path:PathBuf::from("dist/B.ts"),
 				Kind:Kind::Create,
 			}),
+
 			Submit_Outcome::Ignored
 		);
 

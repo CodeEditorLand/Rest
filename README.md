@@ -110,7 +110,7 @@ workbench variants, places the provider modules, rewrites, stylesheets and
 generated artefacts the tree runs with, and bundles the workbench for
 [**Sky**][Sky] 🌌.
 
-[Rest][Rest] ⛱️ is what brings the `VS Code` workbench to Land. The compiled
+[`Rest`][Rest] ⛱️ is what brings the `VS Code` workbench to Land. The compiled
 tree carries the editor UI, the workbench services and the extension host. That
 is what lets Land run `VS Code` extensions, language features, themes and
 keybindings.
@@ -141,21 +141,21 @@ The crate is a bounded set of modules rather than one pipeline function:
 - **`CLI`** - one clap surface, one dispatcher, and the walk the default path
   runs.
 
-**[Rest][Rest] ⛱️ is engineered to:**
+**[`Rest`][Rest] ⛱️ is engineered to:**
 
 1. **Compile at Native Speed** - Expose the `OXC` pipeline as a `Rust` library
    and CLI: one parse per file, `rayon` across cores, no `Node.js` fallback.
 2. **Own the Compiled Tree** - Compile the `VS Code` tree into
    `Target/Microsoft/VSCode`, swap it in atomically, and carry the extensions,
    product metadata, stylesheets and generated artefacts beside `out/` for
-   [Cocoon][Cocoon] 🦋's vanilla extension host and [Sky][Sky] 🌌's workbench.
+   [Cocoon][Cocoon] 🦋's vanilla extension host and [`Sky`][Sky] 🌌's workbench.
 3. **Keep Options Typed** - Every configuration and CLI-argument type lives in
    `Configuration/Source/Configuration/` and `Configuration/Source/CLI/`, so
    malformed input is rejected before it reaches build logic.
 4. **Place What the Tree Runs With** - Substitute provider modules, rewrite
    upstream URLs, wrap workers, extract and replace NLS strings, and copy or
    inline artefacts by declared contract.
-5. **Bundle for [Sky][Sky] 🌌** - Validate a `land.rest.bundle.request.v1`
+5. **Bundle for [`Sky`][Sky] 🌌** - Validate a `land.rest.bundle.request.v1`
    request, bundle the selected workbench entry with Rolldown, and publish a
    `land.rest.bundle.v1` manifest beside the bundle files.
 6. **Derive Facts and Projections** - Read the pinned source once with `OXC` and
@@ -198,8 +198,8 @@ The crate is a bounded set of modules rather than one pipeline function:
     changed file on every write using the same options value; it carries no
     `--Parallel` or `--Exclude`, because a watched rebuild rebuilds the file
     that changed. `--Live` watches the whole Land workspace, re-runs the
-    affected tasks, recompiles [Sky][Sky] 🌌 and reloads the page; `--Port` sets
-    the live-reload endpoint and `--Variant` selects the [Sky][Sky] 🌌 shell
+    affected tasks, recompiles [`Sky`][Sky] 🌌 and reloads the page; `--Port` sets
+    the live-reload endpoint and `--Variant` selects the [`Sky`][Sky] 🌌 shell
     variant. The live watch `Pipeline` runs `Substitute::Install` as part of its
     rewrite pass.
 
@@ -221,13 +221,13 @@ The crate is a bounded set of modules rather than one pipeline function:
 
 - **Product Flavours.**
 
-    `Flavor::RestFlavor` is the closed set of products [Rest][Rest] ⛱️ can build:
-    `Server` (the node server, which serves the tree itself), `Static` (the
-    static tree), `ExtensionHost`, `ExtensionHostWorker`, `Desktop` and `IPC`
-    (the static workbench served over Tauri IPC with the node extension host).
-    Aliases `Web`, `Extension`, [`Worker`][Worker] 🍩 and `Electron` map to
-    their declared spellings. An unknown spelling is reported and the run ends -
-    never defaulted.
+    `Flavor::RestFlavor` is the closed set of products [`Rest`][Rest] ⛱️ can
+    build: `Server` (the node server, which serves the tree itself), `Static`
+    (the static tree), `ExtensionHost`, `ExtensionHostWorker`, `Desktop` and
+    `IPC` (the static workbench served over Tauri IPC with the node extension
+    host). Aliases `Web`, `Extension`, [`Worker`][Worker] 🍩 and `Electron` map
+    to their declared spellings. An unknown spelling is reported and the run
+    ends - never defaulted.
 
 - **Stylesheet Provider.**
 
@@ -385,7 +385,7 @@ The crate is a bounded set of modules rather than one pipeline function:
     `@codeeditorland/rest` ships the compiled binary and a thin CLI wrapper.
     `Configuration/Source/prepublishOnly.sh` compiles the package's own
     `TypeScript` (`Configuration/Source/NPM/Index.ts`,
-    `Configuration/Source/Bin/Rest.ts`) with [Rest][Rest] ⛱️ itself into
+    `Configuration/Source/Bin/Rest.ts`) with [`Rest`][Rest] ⛱️ itself into
     `Target/NPM` and `Target/Bin`. `prepublishOnly.sh` builds the release binary
     for the detected target triple and copies it to `bin/`. The compiled
     `Target/Bin/Rest.js` resolves `REST_BINARY_PATH`, the workspace target
@@ -406,7 +406,7 @@ The crate is a bounded set of modules rather than one pipeline function:
 | **OXC Is the Compiler**           | Parsing, transformation and code generation are native `OXC` calls. `Rolldown` is the explicitly selected bundler, never a fallback.                                                               | `Compiler`, `Bundle::Mode`, `Configuration`                 |
 | **One Parse Per File**            | The allocator and the AST it owns are dropped together at the end of one compile block. Nothing re-parses a file to check it.                                                                      | `Compiler::Stage::Compile`, `Compiler::Stage::Parse`        |
 | **Typed Options Everywhere**      | Every configuration and CLI shape lives in `Configuration/Source/Configuration/` or `Configuration/Source/CLI/`; a stage derives its options from the compiler's options in one place.             | `Configuration`, `CLI::Parser`, `Configuration::Profile`    |
-| **One Layout, One Value**         | The path facts a run rests on are one `Layout::RestLayoutRow` (`Dependency`, `Target`, `Source`, `Out`, `Extension`); a run cannot take the target tree from one place and `out` from another.            | `Layout`, `Layout::Default`, `Server`                       |
+| **One Layout, One Value**         | The path facts a run rests on are one `Layout::RestLayoutRow` (`Dependency`, `Target`, `Source`, `Out`, `Extension`); a run cannot take the target tree from one place and `out` from another.     | `Layout`, `Layout::Default`, `Server`                       |
 | **Staged Atomic Product**         | A build writes to a staging root, swaps the previous tree aside, and only then replaces it - an interrupted build leaves the previous tree untouched.                                              | `Server::Staging`, `Layout::Default`                        |
 | **Refusal Over Guess**            | A rewrite construction that is absent is `Absent`; an unknown product spelling ends the run; a trust-boundary operation without a grant is refused.                                                | `Rewrite::Contract::Outcome`, `Flavor`, `Policy`            |
 | **Bytes Are the Proof**           | `Apply` writes only when the bytes differ; `Receipt` answers by digest, not by a marker comment; facts are written as artefacts a consumer reads rather than greps.                                | `Apply`, `Receipt`, `Fact`                                  |
@@ -509,7 +509,7 @@ graph LR
 | [`Maintain`][Maintain] 💪🏻 → [`Rest`][Rest] ⛱️ | CLI invocation                                               | Build orchestration: `Rest Compile`, `Rest Server`, `Rest WorkbenchBundle`        |
 | [`Editor`][Editor] 💻 📄 → [`Rest`][Rest] ⛱️  | File-system read                                             | Source input - VS Code `TypeScript`/`JavaScript` tree and extensions              |
 | [`Rest`][Rest] ⛱️ → `Target/Microsoft/VSCode` | File-system write                                            | The compiled tree [`Cocoon`][Cocoon] 🦋 loads and [`Sky`][Sky] 🌌 mounts          |
-| [`Rest`][Rest] ⛱️ → [`Sky`][Sky] 🌌           | `@codeeditorland/rest` + `land.rest.bundle.v1`               | [Sky][Sky] loads the compiled tree and the bundle manifest                        |
+| [`Rest`][Rest] ⛱️ → [`Sky`][Sky] 🌌           | `@codeeditorland/rest` + `land.rest.bundle.v1`               | [`Sky`][Sky] loads the compiled tree and the bundle manifest                        |
 | [`Rest`][Rest] ⛱️ → [`Mountain`][Mountain] ⛰️ | Runtime RPCs (`file:read` / `file:write` / `extensions:get`) | The rewritten `FileProtocol` resolves VS Code scheme reads and writes             |
 | [`Rest`][Rest] ⛱️ → `Store` 🗃️                | Knowledge store (`LAND_STORE`) + `Model/*.md`                | Fact tables, projections and receipts                                             |
 | [`Rest`][Rest] ⛱️ → `OXC`                     | Direct call                                                  | `TypeScript`/`JavaScript` parsing, transformation and code generation (`0.163.0`) |
@@ -552,7 +552,7 @@ graph LR
 | Receipt            | `Configuration/Source/Receipt/`            | Binds subject, payload and resulting bytes; answers `Satisfied` by digest.                                                                                                                         |
 | Reach              | `Configuration/Source/Reach/`              | Walks the compiled tree from an entry set and reports reachable files and bytes.                                                                                                                   |
 | Layout             | `Configuration/Source/Layout/`             | Path facts (`Dependency`, `Target`, `Source`, `Out`, `Extension`) and the [`Land`][Land] 🏞️ layout.                                                                                                |
-| Flavor             | `Configuration/Source/Flavor.rs`           | The closed set of products [Rest][Rest] ⛱️ can build and its declared spellings.                                                                                                                   |
+| Flavor             | `Configuration/Source/Flavor.rs`           | The closed set of products [`Rest`][Rest] ⛱️ can build and its declared spellings.                                                                                                                   |
 | Boundary           | `Configuration/Source/Boundary/`           | Product-plane boundary gate; refuses research/driver references (`rest_boundary refused`).                                                                                                         |
 | Assembly           | `Configuration/Source/Assembly.rs`         | Composite assembly: materials, requires and provides.                                                                                                                                              |
 | Flag               | `Configuration/Source/Flag.rs`             | Boolean environment gates; true only when the variable is the literal `true`.                                                                                                                      |
@@ -562,7 +562,7 @@ graph LR
 | Build Helpers      | `Configuration/Build/`                     | Build-script helpers (`Compile`, `Runtime`, `Scripts`, `Walk`).                                                                                                                                    |
 | NPM Module         | `Configuration/Source/NPM/Index.ts`        | The package's `main`: `run()` and `getVersion()` over the platform binary.                                                                                                                         |
 | NPM CLI            | `Configuration/Source/Bin/Rest.ts`         | The [`Rest`][Rest] ⛱️ command wrapper: locates the binary beside itself and passes the exit status through.                                                                                        |
-| Package Script     | `Configuration/Source/prepublishOnly.sh`   | Compiles `NPM` and `Bin` with [Rest][Rest] ⛱️ itself into `Target/NPM` and `Target/Bin`.                                                                                                           |
+| Package Script     | `Configuration/Source/prepublishOnly.sh`   | Compiles `NPM` and `Bin` with [`Rest`][Rest] ⛱️ itself into `Target/NPM` and `Target/Bin`.                                                                                                           |
 | Release Script     | `prepublishOnly.sh`                        | Builds the release binary for the detected target triple and copies it to `bin/`.                                                                                                                  |
 | Model Projections  | `Model/*.md`                               | `Channels`, `Commands`, `Conditions`, `Extensions`, `Proxies`, `Receipts`, `Requirement`, `Schemas`, `Services`, `Workarounds`.                                                                    |
 | Test Suites        | `Test/*.rs`                                | One integration suite per concern (compile, watch, server, facts, substitute, rewrite, style, NLS, worker, policy, plan, receipt, ...).                                                            |
@@ -640,14 +640,14 @@ and produces the `land.rest.bundle.v1` workbench bundle.
 [**Maintain**][Maintain] 💪🏻 orchestrates the build through `Rest Compile`,
 `Rest Server` and `Rest WorkbenchBundle`; Maintain's `Compile` proc macro
 (`Element/Maintain/Compile`) compiles `TypeScript` templates with
-[Rest][Rest] ⛱️ as a library.
+[`Rest`][Rest] ⛱️ as a library.
 
 ### Integration 🔗
 
-| Consumer                    | How [Rest][Rest] ⛱️ Is Used                                                                                                                                                                                                                                                                                                |
+| Consumer                    | How [`Rest`][Rest] ⛱️ Is Used                                                                                                                                                                                                                                                                                                |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; its `Compile` proc macro (`Element/Maintain/Compile`) compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
-| [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                                                                                                                                               |
+| [**Maintain**][Maintain] 💪🏻 | Invokes `Rest Compile`, `Rest Server` and `Rest WorkbenchBundle` as part of the Land build; its `Compile` proc macro (`Element/Maintain/Compile`) compiles `TypeScript` templates with [`Rest`][Rest] ⛱️ as a library; `Maintain Build --Variant <name>` drives one Variant (with `--Profile <name>` selecting the profile). |
+| [**Cocoon**][Cocoon] 🦋     | Loads (`require()`s) the compiled `JavaScript` tree [`Rest`][Rest] ⛱️ produced from `Target/Microsoft/VSCode/out` and the compiled extensions.                                                                                                                                                                               |
 | [**Sky**][Sky] 🌌           | Depends on `@codeeditorland/rest` and consumes the `land.rest.bundle.v1` manifest; loads the compiled workbench modules from `Target/Microsoft/VSCode`.                                                                                                                                                                    |
 | [**Mountain**][Mountain] ⛰️ | Supplies the runtime RPCs the rewritten tree calls (`file:read`, `file:write`, `extensions:get`); runs the compiled server tree and desktop shell.                                                                                                                                                                         |
 | [**Common**][Common] 🧑🏻‍🏭     | Shared type definitions, telemetry and utility functions used across the Land `Rust` infrastructure.                                                                                                                                                                                                                       |
@@ -677,7 +677,7 @@ cargo build --release
 cargo build
 ```
 
-The workspace builds into the repository's `Target/`; [Rest][Rest] ⛱️'s own
+The workspace builds into the repository's `Target/`; [`Rest`][Rest] ⛱️'s own
 product tree is `Target/Microsoft/VSCode` beside the crate.
 
 ### Test 🧪
@@ -758,7 +758,7 @@ The platform binary is resolved at run time by the compiled CLI wrapper
 builds, then `bin/Rest[.exe]`. There is no install-time script; the optional
 `@codeeditorland/rest-<platform>-<arch>` packages are resolved by the package
 manager. `Configuration/Source/prepublishOnly.sh` compiles the package's own
-`TypeScript` with [Rest][Rest] ⛱️ itself (`REST_BINARY_PATH`, the workspace
+`TypeScript` with [`Rest`][Rest] ⛱️ itself (`REST_BINARY_PATH`, the workspace
 target directory, then [`Rest`][Rest] ⛱️ on `PATH`); `prepublishOnly.sh` builds
 the release binary for the detected target triple and copies it to `bin/`.
 
@@ -831,10 +831,10 @@ Compiler::Lifecycle::Run::Fn::Fn(Options, false).await?;
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [**`Maintain`**][Maintain] 💪🏻                   | Invoked as a CLI/build step for compilation, tree build and workbench bundling                       |
 | **`Dependency/Microsoft/Dependency/Editor`** 💻 | Reads VS Code `TypeScript`/`JavaScript` source and extensions as build input                         |
-| [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [Rest][Rest] ⛱️ produced                                        |
+| [**`Cocoon`**][Cocoon] 🦋                       | Loads the compiled `JavaScript` tree [`Rest`][Rest] ⛱️ produced                                        |
 | [**`Sky`**][Sky] 🌌                             | Resolves the product tree through the `@codeeditorland/rest` package and the bundle manifest         |
 | [**`Mountain`**][Mountain] ⛰️                   | Supplies the runtime RPCs the rewritten tree calls; runs the server tree and desktop shell           |
-| [**`Maintain`**][Maintain] 💪🏻 `Compile`         | Compiles `TypeScript` templates with [Rest][Rest] ⛱️ as a library through `Element/Maintain/Compile` |
+| [**`Maintain`**][Maintain] 💪🏻 `Compile`         | Compiles `TypeScript` templates with [`Rest`][Rest] ⛱️ as a library through `Element/Maintain/Compile` |
 | [**`Common`**][Common] 🧑🏻‍🏭                       | Shared trait implementations, telemetry and type definitions                                         |
 
 ---

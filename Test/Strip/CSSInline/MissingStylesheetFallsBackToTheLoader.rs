@@ -1,6 +1,7 @@
 /// A missing stylesheet falls back to the loader call.
 #[test]
 pub fn Fn() {
+
 	assert!(
 		Strip::CSSInline::Fn("import './a.css';\n", "Module.js", &Missing)
 			.expect("the module parses")

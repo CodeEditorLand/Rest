@@ -3,6 +3,7 @@
 /// What one terminal rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TerminalEffectEnum {
+
 	/// The module with the method replaced.
 	Rewritten(String),
 

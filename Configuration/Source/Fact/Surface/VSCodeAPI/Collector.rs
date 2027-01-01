@@ -13,6 +13,7 @@ pub mod ImplVisit;
 
 /// Collects `vscode.<namespace>.<member>` reads as surface rows.
 pub(super) struct VSCodeAPICollectorRow<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,

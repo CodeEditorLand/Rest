@@ -2,24 +2,43 @@
 
 const Original:&str = concat!(
 	"export class AbstractOneDataSystemAppender {\n",
+
 	"\t_withAIClient(callback) {\n",
+
 	"\t\tthis._asyncAiCore.then((aiClient) => {\n",
+
 	"\t\t\tcallback(aiClient);\n",
+
 	"\t\t}, (err) => {\n",
+
 	"\t\t\tonUnexpectedError(err);\n",
+
 	"\t\t\tconsole.error(err);\n",
+
 	"\t\t});\n",
+
 	"\t}\n",
+
 	"\tlog(eventName, data) {\n",
+
 	"\t\ttry {\n",
+
 	"\t\t\tthis._withAIClient((aiClient) => {\n",
+
 	"\t\t\t\taiClient.pluginVersionString = validatedData?.properties.version ?? \"Unknown\";\n",
+
 	"\t\t\t\taiClient.track({\n",
+
 	"\t\t\t\t\tname\n",
+
 	"\t\t\t\t});\n",
+
 	"\t\t\t});\n",
+
 	"\t\t} catch {}\n",
+
 	"\t}\n",
+
 	"}\n",
 );
 
@@ -27,25 +46,30 @@ const Original:&str = concat!(
 /// text without inventing an anchor.
 #[test]
 fn telemetry_appender_guard_rewrites_once() {
+
 	match Guard(Original) {
 		Outcome::Rewritten(Each) => {
 			assert!(
 				Each.contains("}).catch((err) => {"),
+
 				"the derived promise carries a rejection handler"
 			);
 
 			assert!(
 				Each.contains("Object.getOwnPropertyDescriptor"),
+
 				"the assignment feature-detects the descriptor"
 			);
 
 			assert!(
 				Each.contains("Object.isExtensible(aiClient)"),
+
 				"an absent descriptor only assigns to an extensible client"
 			);
 
 			assert!(
 				Each.contains("aiClient.track({"),
+
 				"tracking still follows a skipped assignment"
 			);
 
@@ -59,13 +83,17 @@ fn telemetry_appender_guard_rewrites_once() {
 
 			assert_eq!(
 				Each.matches("aiClient.pluginVersionString = version;").count(),
+
 				1,
+
 				"the guarded assignment is installed once"
 			);
 
 			assert_eq!(
 				Guard(&Each),
+
 				Outcome::AlreadyPresent,
+
 				"a second run is a no-op"
 			);
 		},
@@ -77,7 +105,9 @@ fn telemetry_appender_guard_rewrites_once() {
 
 	assert_eq!(
 		Guard("const unrelated = true;\n"),
+
 		Outcome::Absent,
+
 		"text without either anchor is refused"
 	);
 }
@@ -87,6 +117,7 @@ fn telemetry_appender_guard_rewrites_once() {
 /// second marker, then reports it unchanged.
 #[test]
 fn telemetry_marked_appender_is_repaired_once() {
+
 	let Dir = std::env::temp_dir()
 		.join(format!("rest-telemetry-appender-{}", std::process::id()));
 
@@ -111,6 +142,7 @@ fn telemetry_marked_appender_is_repaired_once() {
 	assert!(
 		Text.contains("}).catch((err) => {")
 			&& Text.contains("Object.getOwnPropertyDescriptor"),
+
 		"the repaired module carries both guarded shapes"
 	);
 

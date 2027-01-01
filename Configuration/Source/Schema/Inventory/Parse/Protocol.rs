@@ -10,11 +10,14 @@ pub fn Fn(
 
 	Path:&Path,
 ) -> Result<crate::Schema::Inventory::Protocol::InventoryProtocol, String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		&Path.to_string_lossy(),
 	);
 
@@ -79,6 +82,7 @@ pub fn Fn(
 
 	Out.Shape_Signatures = crate::Schema::Protocol::Parse::Collect_Shapes::Fn(
 		&Parsed.program,
+
 		Text,
 	);
 
@@ -92,6 +96,7 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -110,6 +115,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::{

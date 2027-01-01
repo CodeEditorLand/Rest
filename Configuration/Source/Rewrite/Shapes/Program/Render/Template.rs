@@ -16,10 +16,12 @@
 /// TypeScript on a parse failure, so top-level `await` and `import.meta` in a
 /// program fragment substitute too.
 pub(crate) fn Fn(Program:&str, Anchor:&str) -> String {
+
 	let Host_Invoke = Host_Invoke_Expression();
 
 	Substitute_Without_Header(
 		Program,
+
 		&[(Placeholder_Token, Anchor), (Host_Invoke_Token, Host_Invoke)],
 	)
 }

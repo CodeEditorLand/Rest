@@ -2,6 +2,7 @@
 /// relative import to its literal.
 #[test]
 pub fn Fn() {
+
 	let At = Scratch::File::Fn("rest-define-rules", "freeze", "redb");
 
 	let mut Row = Store::Build::Freeze::Type {
@@ -41,6 +42,7 @@ pub fn Fn() {
 		"import { isMacintosh } from \"../../base/common/platform.js\";\nif \
 		 (isMacintosh) { Mac(); } else { Other(); }\n",
 		"vs/code/browser/window.js",
+
 		&Rules,
 	)
 	.expect("parses")
@@ -56,6 +58,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Define;
+
 use TestSupport::Scratch;
 
 use crate::Support::{GlobalRule::Fn as GlobalRule, Rule::Fn as Rule};

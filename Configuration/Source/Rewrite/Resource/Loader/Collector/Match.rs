@@ -1,6 +1,7 @@
 //! # Rewrite::Resource::Loader::Collector::Match: Match
 
 impl<'a> LoaderCollectorRow<'a> {
+
 	/// Record the span when the node is the loader's base URL.
 	pub(crate) fn Match(&mut self, Node:&NewExpression) {
 		match match &Node.callee {
@@ -58,4 +59,5 @@ use crate::Rewrite::Contract::{
 	Placement::ContractPlacementRow as Placement,
 	Witness::Fn as Witness,
 };
+
 use super::LoaderCollectorRow;

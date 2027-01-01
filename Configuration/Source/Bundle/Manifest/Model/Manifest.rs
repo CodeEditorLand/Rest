@@ -18,6 +18,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelManifest {
+
 	/// The manifest schema identifier.
 	pub Schema: String,
 
@@ -69,6 +70,7 @@ pub struct ModelManifest {
 }
 
 use serde::{Deserialize, Serialize};
+
 use Common::Bundle::Manifest::Model::File;
 
 use super::{Asset, Inputs, Producer, Runtime};

@@ -5,6 +5,7 @@
 /// directory.
 #[test]
 fn Files_Append_Owned_Sheets_Once() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("rest-payload-files-{}", std::process::id()));
 
@@ -50,19 +51,25 @@ fn Files_Append_Owned_Sheets_Once() {
 	for (File, Marker) in [
 		(
 			"vs/workbench/browser/media/land-disable-lazy-paint.css",
+
 			Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
 		),
+
 		(
 			"vs/workbench/browser/media/land-workbench-interactivity.css",
+
 			Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
 		),
+
 		(
 			"vs/workbench/browser/media/land-mac-titlebar-offset.css",
+
 			Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
 		),
 	] {
 		assert!(
 			std::fs::read_to_string(Root.join(File)).unwrap().contains(Marker),
+
 			"{File} carries its marker"
 		);
 	}

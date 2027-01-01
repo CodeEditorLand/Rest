@@ -2,6 +2,7 @@
 
 /// Reads the declared name of an exported namespace member.
 pub(crate) fn Fn(Declaration:&Declaration<'_>) -> Option<String> {
+
 	match Declaration {
 		Declaration::FunctionDeclaration(Function) => {
 			Function.id.as_ref().map(|ID| ID.name.to_string())
@@ -44,6 +45,7 @@ pub(crate) fn Fn(Declaration:&Declaration<'_>) -> Option<String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -62,6 +64,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

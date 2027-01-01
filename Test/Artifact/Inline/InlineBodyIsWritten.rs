@@ -1,6 +1,7 @@
 /// An inline `data:` body is written to the destination path.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Inline");
 
 	let Destination = Root.join("nested/deeper/Module.js");
@@ -21,6 +22,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Destination).expect("the body is written"),
+
 		"export const A = 1;\n"
 	);
 }

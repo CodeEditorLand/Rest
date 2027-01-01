@@ -56,6 +56,7 @@ use super::Support::{
 
 #[test]
 pub fn Fn() {
+
 	let Scratch = Scratch::New("index-incremental");
 
 	Populate(&Scratch);
@@ -135,9 +136,13 @@ pub fn Fn() {
 
 	for Relative in [
 		"vs/product/a.ts",
+
 		"vs/product/b.ts",
+
 		"vs/product/broken.ts",
+
 		"vs/product/c.ts",
+
 		"vs/product/d.ts",
 	] {
 		assert!(Manifest.iter().any(|Each| Each == Relative));
@@ -175,6 +180,7 @@ pub fn Fn() {
 	// 3. Changed content: only the changed file is read and re-collected.
 	Scratch.Write(
 		"vs/product/c.ts",
+
 		"export function plain():number {\n\treturn 42;\n}\n",
 	);
 
@@ -272,10 +278,13 @@ pub fn Fn() {
 		assert!(
 			Cache::Store::Read::Fn(
 				&Session,
+
 				"vs/product/c.ts",
+
 				&Index_Key(&Scratch, "vs/product/c.ts"),
 			)
 			.is_none(),
+
 			"the removed path's index record is gone"
 		);
 	}
@@ -314,6 +323,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Renamed_Content,
+
 		Hosted::Digest::Bytes::Fn(A_Renamed_Text.as_bytes())
 	);
 
@@ -327,10 +337,13 @@ pub fn Fn() {
 		assert!(
 			Cache::Store::Read::Fn(
 				&Session,
+
 				"vs/product/a.ts",
+
 				&Index_Key(&Scratch, "vs/product/a.ts"),
 			)
 			.is_none(),
+
 			"the old path's index record is gone"
 		);
 	}
@@ -371,9 +384,12 @@ pub fn Fn() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/d.ts",
+
 				&Index_Key(&Scratch, "vs/product/d.ts"),
+
 				b"corrupt index",
 			),
+
 			Ok(true)
 		);
 	}
@@ -416,9 +432,12 @@ pub fn Fn() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/d.ts",
+
 				&Index_Key(&Scratch, "vs/product/d.ts"),
+
 				&B_Index_Bytes,
 			),
+
 			Ok(true)
 		);
 	}
@@ -446,6 +465,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
+
 			Ok(true)
 		);
 	}
@@ -468,6 +488,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Manifest_Paths(&Scratch).expect("healed manifest").len(),
+
 		FILES - 1
 	);
 

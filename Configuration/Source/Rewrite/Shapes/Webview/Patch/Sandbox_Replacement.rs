@@ -6,6 +6,7 @@ pub(crate) const Const:&str =
 
 /// The fenced asset's body, stripped and trimmed once for every patch caller.
 pub(crate) fn Comment() -> &'static str {
+
 	static COMMENT:LazyLock<String> = LazyLock::new(|| {
 		Hosted::Markdown::Block::FenceBody::Fn(Const).trim_end().to_string()
 	});

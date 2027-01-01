@@ -440,32 +440,36 @@ Check("pnpm lockfile records the pinned Azure MSAL closure", () => {
 	);
 });
 
-Check("Microsoft auth manifest contributes both providers and the setting", () => {
-	assert.equal(MicrosoftManifest.name, "microsoft-authentication");
-	assert.equal(MicrosoftManifest.publisher, "vscode");
-	assert.equal(MicrosoftManifest.main, "./out/extension.js");
-	assert.deepEqual(
-		MicrosoftManifest.contributes.authentication.map((Each) => Each.id),
-		["microsoft", "microsoft-sovereign-cloud"],
-	);
-	const Properties = MicrosoftManifest.contributes.configuration.flatMap(
-		(Each) => Object.entries(Each.properties ?? {}),
-	);
-	const Implementation = Properties.find(
-		([Name]) => Name === "microsoft-authentication.implementation",
-	);
-	assert.ok(
-		Implementation,
-		"microsoft-authentication.implementation configuration must be contributed",
-	);
-	assert.equal(Implementation[1].default, "msal");
-	assert.deepEqual(Implementation[1].enum, ["msal", "msal-no-broker"]);
-});
+Check(
+	"Microsoft auth manifest contributes both providers and the setting",
+	() => {
+		assert.equal(MicrosoftManifest.name, "microsoft-authentication");
+		assert.equal(MicrosoftManifest.publisher, "vscode");
+		assert.equal(MicrosoftManifest.main, "./out/extension.js");
+		assert.deepEqual(
+			MicrosoftManifest.contributes.authentication.map((Each) => Each.id),
+			["microsoft", "microsoft-sovereign-cloud"],
+		);
+		const Properties = MicrosoftManifest.contributes.configuration.flatMap(
+			(Each) => Object.entries(Each.properties ?? {}),
+		);
+		const Implementation = Properties.find(
+			([Name]) => Name === "microsoft-authentication.implementation",
+		);
+		assert.ok(
+			Implementation,
+			"microsoft-authentication.implementation configuration must be contributed",
+		);
+		assert.equal(Implementation[1].default, "msal");
+		assert.deepEqual(Implementation[1].enum, ["msal", "msal-no-broker"]);
+	},
+);
 
 Check("product.json grants every Microsoft auth enabled API proposal", () => {
 	const Granted = new Set(
-		Product.extensionEnabledApiProposals["vscode.microsoft-authentication"] ??
-			[],
+		Product.extensionEnabledApiProposals[
+			"vscode.microsoft-authentication"
+		] ?? [],
 	);
 	assert.deepEqual([...Granted].sort(), [
 		"authIssuers",
@@ -555,7 +559,9 @@ const SyncOperations = [
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/State.rs",
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/StoreRoot.rs",
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/UserData/UserDataSync/ManualSync.rs",
-].map((Path) => Read(Path)).join("\n");
+]
+	.map((Path) => Read(Path))
+	.join("\n");
 const UpstreamSync = Read(
 	"Dependency/Microsoft/Dependency/Editor/src/vs/platform/userDataSync/common/userDataSyncServiceIpc.ts",
 );
@@ -571,10 +577,7 @@ Check(
 			UpstreamSyncTypes,
 			/export const enum SyncStatus\s*\{[\s\S]*?Idle = 'idle'/,
 		);
-		assert.match(
-			UpstreamSyncTypes,
-			/Uninitialized = 'uninitialized'/,
-		);
+		assert.match(UpstreamSyncTypes, /Uninitialized = 'uninitialized'/);
 		assert.match(
 			SyncRust,
 			/"userDataSync:_getInitialData" => Some\(Ok\(Operations::InitialData::Fn\(\)\)\)/,
@@ -656,7 +659,7 @@ Check(
 			);
 		}
 		assert.ok(
-			SyncRust.includes("\"userDataSync:manualSync/\""),
+			SyncRust.includes('"userDataSync:manualSync/"'),
 			"manualSync/* is routed through ManualSync::Dispatch::Fn",
 		);
 	},
@@ -690,19 +693,14 @@ Check(
 	},
 );
 
-Check(
-	"the removed non-upstream commands are not answered",
-	() => {
-		for (const Method of ["pull", "turnOn", "turnOff"]) {
-			assert.ok(
-				!SyncRust.includes(`"userDataSync:${Method}"`),
-				`userDataSync:${Method} must stay unknown`,
-			);
-		}
-	},
-);
-
-
+Check("the removed non-upstream commands are not answered", () => {
+	for (const Method of ["pull", "turnOn", "turnOff"]) {
+		assert.ok(
+			!SyncRust.includes(`"userDataSync:${Method}"`),
+			`userDataSync:${Method} must stay unknown`,
+		);
+	}
+});
 
 // --- Auth wire native serving and TierAuth default -------------------------
 
@@ -741,7 +739,9 @@ Check("auth:* wires are served natively, never forwarded to Cocoon", () => {
 		"Auth_Validate_Token",
 	]) {
 		assert.ok(
-			AuthWire.includes(`Store::Foundation::Vocabulary::IPC::${Constant}`),
+			AuthWire.includes(
+				`Store::Foundation::Vocabulary::IPC::${Constant}`,
+			),
 			`Authentication::Wire must match ${Constant}`,
 		);
 	}
@@ -762,25 +762,23 @@ Check("auth:* wires are served natively, never forwarded to Cocoon", () => {
 	);
 });
 
-Check("TierAuth defaults to Mountain in env, Wind tier table and FeatureCore", () => {
-	assert.match(LandEnvironment, /^TierAuth=Mountain$/m);
-	assert.match(
-		WindTier,
-		/Auth: Pick<TierAuthValue>\("Auth", "Mountain"/,
-	);
-	assert.match(
-		FeatureCoreRegistry,
-		/CapabilityRow::New\(\s*"Auth",\s*"Host",\s*"Mountain",\s*&\["Mountain", "Node", "WebSocket"\],\s*"Authentication host tier",\s*\)\s*\.Strategy\(Strategy::RustNativeHostBoundary\)/,
-	);
-});
+Check(
+	"TierAuth defaults to Mountain in env, Wind tier table and FeatureCore",
+	() => {
+		assert.match(LandEnvironment, /^TierAuth=Mountain$/m);
+		assert.match(WindTier, /Auth: Pick<TierAuthValue>\("Auth", "Mountain"/);
+		assert.match(
+			FeatureCoreRegistry,
+			/CapabilityRow::New\(\s*"Auth",\s*"Host",\s*"Mountain",\s*&\["Mountain", "Node", "WebSocket"\],\s*"Authentication host tier",\s*\)\s*\.Strategy\(Strategy::RustNativeHostBoundary\)/,
+		);
+	},
+);
 // --- Workbench secret storage: native keyring provider, no localStorage ---
 
 const ChannelRegistry = Read(
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 );
-const Vocabulary = Read(
-	"Substrate/Store/Source/Foundation/Vocabulary.rs",
-);
+const Vocabulary = Read("Substrate/Store/Source/Foundation/Vocabulary.rs");
 const SecretRewrite = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Resource/SecretStorage.rs",
 );
@@ -801,104 +799,119 @@ const AuthenticationContract = Read(
 );
 
 Check(
-"one secrets:workbench channel is declared and mirrored in the vocabulary",
+	"one secrets:workbench channel is declared and mirrored in the vocabulary",
 	() => {
-		assert.match(ChannelRegistry, /SecretsWorkbench\s*=>\s*"secrets:workbench"/);
-		assert.match(Vocabulary, /pub const Secrets_Workbench:&str = "secrets:workbench";/);
+		assert.match(
+			ChannelRegistry,
+			/SecretsWorkbench\s*=>\s*"secrets:workbench"/,
+		);
+		assert.match(
+			Vocabulary,
+			/pub const Secrets_Workbench:&str = "secrets:workbench";/,
+		);
 	},
 );
 
-Check("the browser workbench construction option receives the native provider", () => {
-	assert.match(
-		SecretRewrite,
-		/secretStorageProvider/,
-		"the rewrite must match the workbench construction option",
-	);
-	assert.match(
-		SecretRewrite,
-		/Secret_Storage_Provider_Global/,
-		"the rewrite must replace the option with the route-installed provider global",
-	);
-	assert.match(
-		SecretCompose,
-		/SecretStorage::Fn/,
-		"Compose must run the secret-storage rewrite for the browser workbench",
-	);
-	assert.match(
-		SecretInstallHost,
-		/InstallSecretStorageProvider\(Host\)/,
-		"InstallHost must install the provider before the workbench boots",
-	);
-	assert.match(
-		SecretInstaller,
-		/Channel\.SecretsWorkbench/,
-		"the provider must call the one secrets:workbench channel",
-	);
-	assert.match(SecretInstaller, /type: "persisted"/);
-	assert.doesNotMatch(
-		SecretInstaller,
-		/LocalStorageSecretStorageProvider|TransparentCrypto|localStorage/,
-		"the native provider must not reference the localStorage/TransparentCrypto path",
-	);
-	assert.match(
-		SecretInstaller,
-		/"MountainIPCInvoke"/,
-		"the provider must go through the host seam's MountainIPCInvoke",
-	);
-});
+Check(
+	"the browser workbench construction option receives the native provider",
+	() => {
+		assert.match(
+			SecretRewrite,
+			/secretStorageProvider/,
+			"the rewrite must match the workbench construction option",
+		);
+		assert.match(
+			SecretRewrite,
+			/Secret_Storage_Provider_Global/,
+			"the rewrite must replace the option with the route-installed provider global",
+		);
+		assert.match(
+			SecretCompose,
+			/SecretStorage::Fn/,
+			"Compose must run the secret-storage rewrite for the browser workbench",
+		);
+		assert.match(
+			SecretInstallHost,
+			/InstallSecretStorageProvider\(Host\)/,
+			"InstallHost must install the provider before the workbench boots",
+		);
+		assert.match(
+			SecretInstaller,
+			/Channel\.SecretsWorkbench/,
+			"the provider must call the one secrets:workbench channel",
+		);
+		assert.match(SecretInstaller, /type: "persisted"/);
+		assert.doesNotMatch(
+			SecretInstaller,
+			/LocalStorageSecretStorageProvider|TransparentCrypto|localStorage/,
+			"the native provider must not reference the localStorage/TransparentCrypto path",
+		);
+		assert.match(
+			SecretInstaller,
+			/"MountainIPCInvoke"/,
+			"the provider must go through the host seam's MountainIPCInvoke",
+		);
+	},
+);
 
-Check("the Mountain handler uses the one keyring owner and logs no secret value", () => {
-	assert.match(SecretMountainHandler, /Secret::Provider::Trait/);
-	assert.match(SecretMountainHandler, /GetSecret\(/);
-	assert.match(SecretMountainHandler, /StoreSecret\(/);
-	assert.match(SecretMountainHandler, /DeleteSecret\(/);
-	assert.match(SecretMountainHandler, /GetSecretKeys\(/);
-	assert.match(
-		SecretMountainHandler,
-		/DescribeOperation\("set", &Key\)/,
-		"set logging must use the key-only DescribeOperation helper",
-	);
-	assert.doesNotMatch(
-		SecretMountainHandler,
-		/dev_log!\([^;]*SecretValue/s,
-		"no dev_log! call may receive the secret value",
-	);
-	assert.match(
-		AuthenticationContract,
-		/secrets:workbench/,
-		"the Authentication contract must document the keyring-backed provider",
-	);
-	assert.doesNotMatch(
-		AuthenticationContract,
-		/a follow-up\s+task owns a native keyring-backed secret storage provider/,
-		"the stale browser localStorage follow-up claim must be gone",
-	);
-});
-
-if (Compiled) {
-	Check("the compiled browser workbench boot no longer constructs the localStorage provider", () => {
-		const Boot = Read(
-			`${CompiledRoot}/out/vs/code/browser/workbench/workbench.js`,
+Check(
+	"the Mountain handler uses the one keyring owner and logs no secret value",
+	() => {
+		assert.match(SecretMountainHandler, /Secret::Provider::Trait/);
+		assert.match(SecretMountainHandler, /GetSecret\(/);
+		assert.match(SecretMountainHandler, /StoreSecret\(/);
+		assert.match(SecretMountainHandler, /DeleteSecret\(/);
+		assert.match(SecretMountainHandler, /GetSecretKeys\(/);
+		assert.match(
+			SecretMountainHandler,
+			/DescribeOperation\("set", &Key\)/,
+			"set logging must use the key-only DescribeOperation helper",
 		);
 		assert.doesNotMatch(
-			Boot,
-			/new LocalStorageSecretStorageProvider\(secretStorageCrypto\)/,
-			"the boot must not construct LocalStorageSecretStorageProvider",
+			SecretMountainHandler,
+			/dev_log!\([^;]*SecretValue/s,
+			"no dev_log! call may receive the secret value",
 		);
 		assert.match(
-			Boot,
-			/secretStorageProvider:\s*globalThis\.__LAND_SECRET_STORAGE_PROVIDER__/,
-			"the boot must pass the route-installed native provider",
+			AuthenticationContract,
+			/secrets:workbench/,
+			"the Authentication contract must document the keyring-backed provider",
 		);
-		const BrowserService = Read(
-			`${CompiledRoot}/out/vs/workbench/services/secrets/browser/secretStorageService.js`,
+		assert.doesNotMatch(
+			AuthenticationContract,
+			/a follow-up\s+task owns a native keyring-backed secret storage provider/,
+			"the stale browser localStorage follow-up claim must be gone",
 		);
-		assert.match(
-			BrowserService,
-			/environmentService\.options\?\.secretStorageProvider/,
-			"BrowserSecretStorageService must read the construction-option provider",
-		);
-	});
+	},
+);
+
+if (Compiled) {
+	Check(
+		"the compiled browser workbench boot no longer constructs the localStorage provider",
+		() => {
+			const Boot = Read(
+				`${CompiledRoot}/out/vs/code/browser/workbench/workbench.js`,
+			);
+			assert.doesNotMatch(
+				Boot,
+				/new LocalStorageSecretStorageProvider\(secretStorageCrypto\)/,
+				"the boot must not construct LocalStorageSecretStorageProvider",
+			);
+			assert.match(
+				Boot,
+				/secretStorageProvider:\s*globalThis\.__LAND_SECRET_STORAGE_PROVIDER__/,
+				"the boot must pass the route-installed native provider",
+			);
+			const BrowserService = Read(
+				`${CompiledRoot}/out/vs/workbench/services/secrets/browser/secretStorageService.js`,
+			);
+			assert.match(
+				BrowserService,
+				/environmentService\.options\?\.secretStorageProvider/,
+				"BrowserSecretStorageService must read the construction-option provider",
+			);
+		},
+	);
 } else {
 	Skip(
 		"compiled browser workbench secret provider check",

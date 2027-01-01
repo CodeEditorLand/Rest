@@ -3,6 +3,7 @@
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InferGap {
+
 	/// `Original` or `Provider`.
 	pub Side:&'static str,
 
@@ -14,6 +15,7 @@ pub struct InferGap {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

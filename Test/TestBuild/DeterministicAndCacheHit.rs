@@ -8,6 +8,7 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -24,10 +25,15 @@ pub fn Fn() {
 
 	let First = Run::Fn_With(
 		&Target_A_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("first build");
@@ -47,16 +53,22 @@ pub fn Fn() {
 	// Second pass on the same target: cache hit, identical bytes.
 	let Second = Run::Fn_With(
 		&Target_A_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("second build");
 
 	assert_eq!(
 		Second.Cached, Second.Compiled,
+
 		"every compiled module is served from the cache"
 	);
 
@@ -68,13 +80,17 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Artifact_At).expect("artifact A again"),
+
 		Artifact_First,
+
 		"artifact is byte-identical across passes"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(&Certificate_At).expect("certificate A again"),
+
 		Certificate_First,
+
 		"certificate is byte-identical across passes"
 	);
 
@@ -86,10 +102,15 @@ pub fn Fn() {
 
 	let Fresh = Run::Fn_With(
 		&Target_B_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("fresh target build");
@@ -105,6 +126,7 @@ pub fn Fn() {
 			Target_B.join(Program::Artifact_Relative_Target)
 		)
 		.expect("artifact B"),
+
 		Artifact_First
 	);
 
@@ -113,22 +135,30 @@ pub fn Fn() {
 			Target_B.join(Program::Certificate_Relative_Target)
 		)
 		.expect("certificate B"),
+
 		Certificate_First
 	);
 
 	// A source edit changes the plan, the artifact and the certificate.
 	Support::Write(
 		&Upstream,
+
 		"src/vs/x/test/common/helper.ts",
+
 		"export const H: number = 2;\n",
 	);
 
 	let Changed = Run::Fn_With(
 		&Target_B_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("changed build");
@@ -141,6 +171,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Changed.Cached, 1,
+
 		"only the unchanged test module hits the cache"
 	);
 }

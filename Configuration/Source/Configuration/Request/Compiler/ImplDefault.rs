@@ -11,6 +11,7 @@
 //!   derives the format from `Module`.
 
 impl Default for RequestCompilerRow {
+
 	fn default() -> Self {
 		Self {
 			// Off keeps the bytes Rest emits today (comment-free modules);
@@ -60,4 +61,5 @@ impl Default for RequestCompilerRow {
 }
 
 use crate::Configuration::ModuleFormat;
+
 use super::RequestCompilerRow;

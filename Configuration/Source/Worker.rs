@@ -36,9 +36,12 @@ pub mod Kind;
 /// written, with the failing path in the message.
 pub fn Fn(
 	Source: &Path,
+
 	Output: &Path,
+
 	Kind: &Kind::WorkerKindEnum,
 ) -> anyhow::Result<()> {
+
 	let Text = Read!(Source);
 
 	// The source path becomes the bootstrap's import specifier, which is

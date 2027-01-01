@@ -32,6 +32,7 @@
 /// The authoritative origin class of one reflected claim row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Origin {
+
 	ProtocolMethod,
 
 	ApiDeclaration,
@@ -42,6 +43,7 @@ pub enum Origin {
 }
 
 impl Origin {
+
 	/// Stable kebab-case origin key.
 	pub fn Key(&self) -> &'static str {
 		match self {
@@ -59,6 +61,7 @@ impl Origin {
 /// One reflected claim row with its classified origin.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Classified {
+
 	pub Domain:String,
 
 	pub Method:String,
@@ -73,6 +76,7 @@ pub struct Classified {
 /// Counts by origin and reflection class.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
+
 	pub Total:usize,
 
 	pub Exact:usize,
@@ -91,6 +95,7 @@ pub struct Summary {
 /// One parity/classification finding.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
+
 	pub Code:&'static str,
 
 	pub Subject:String,
@@ -101,12 +106,14 @@ pub struct Finding {
 /// The classification report over one reflected claim table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
+
 	pub Rows:Vec<Classified>,
 
 	pub Summary:Summary,
 }
 
 fn Stem(Value:&str) -> String {
+
 	let Normalized = super::Contract::Normalise::Fn(Value);
 
 	Normalized
@@ -118,6 +125,7 @@ fn Stem(Value:&str) -> String {
 }
 
 fn Matches_Protocol(Claim:&str, Method:&str) -> bool {
+
 	let Claim_Stem = Stem(Claim);
 
 	let Method_Stem = Stem(Method);
@@ -132,6 +140,7 @@ fn Matches_Protocol(Claim:&str, Method:&str) -> bool {
 }
 
 fn Matches_API(Claim:&str, Api:&Store::Upstream::VSCodeAPI::Type) -> bool {
+
 	let Claim_Stem = Stem(Claim);
 
 	if Claim_Stem.is_empty() {
@@ -142,8 +151,10 @@ fn Matches_API(Claim:&str, Api:&Store::Upstream::VSCodeAPI::Type) -> bool {
 		let Candidate_Stem = Stem(Candidate);
 
 		if !Candidate_Stem.is_empty()
+
 			&& (Claim_Stem == Candidate_Stem
 				|| Claim_Stem.ends_with(&Candidate_Stem))
+
 		{
 			return true;
 		}
@@ -162,6 +173,7 @@ pub fn Fn(
 
 	Wires:&bbtree::unsync::BBTreeSet<String>,
 ) -> Report {
+
 	let mut Classified_Rows:Vec<Classified> = Vec::with_capacity(Rows.len());
 
 	let mut Summary = Summary { Total:Rows.len(), ..Summary::default() };
@@ -191,8 +203,11 @@ pub fn Fn(
 
 		match Origin {
 			Origin::ProtocolMethod => Summary.ProtocolMethod += 1,
+
 			Origin::ApiDeclaration => Summary.ApiDeclaration += 1,
+
 			Origin::LandPolicy => Summary.LandPolicy += 1,
+
 			Origin::Unknown => Summary.Unknown += 1,
 		}
 
@@ -210,6 +225,7 @@ pub fn Fn(
 
 /// Report every Unknown Exact claim as a typed gap finding.
 pub fn Findings(Report:&Report) -> Vec<Finding> {
+
 	Report
 		.Rows
 		.iter()
@@ -221,6 +237,7 @@ pub fn Findings(Report:&Report) -> Vec<Finding> {
 
 			Detail:format!(
 				"exact effect claim `{}` in domain `{}` matches no upstream protocol/API fact and no channel wire",
+
 				Each.Method, Each.Domain
 			),
 		})
@@ -231,6 +248,7 @@ pub fn Findings(Report:&Report) -> Vec<Finding> {
 /// 421 Exact, 46 MainThread) so no count is hard-coded in this owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Expected {
+
 	pub Total:usize,
 
 	pub Exact:usize,
@@ -240,14 +258,19 @@ pub struct Expected {
 
 /// Compare a report summary against the caller-supplied expected parity counts.
 pub fn Parity(Report:&Report, Expected:&Expected) -> Vec<Finding> {
+
 	let mut Out:Vec<Finding> = Vec::new();
 
 	for (Code, Actual, Wanted) in [
 		("effect-claim-parity-total", Report.Summary.Total, Expected.Total),
+
 		("effect-claim-parity-exact", Report.Summary.Exact, Expected.Exact),
+
 		(
 			"effect-claim-parity-mainthread",
+
 			Report.Summary.MainThread,
+
 			Expected.MainThread,
 		),
 	] {
@@ -268,13 +291,17 @@ pub fn Parity(Report:&Report, Expected:&Expected) -> Vec<Finding> {
 #[cfg(test)]
 mod Test {
 	use super::{Findings, Fn, Origin};
+
 	use crate::Fact::Upstream::EffectClaims::Contract::Row;
 
 	fn Claim(Domain:&str, Method:&str, Kind:&str, Known:bool) -> Row::Struct {
 		Row::Struct {
 			Domain:Domain.to_string(),
+
 			Method:Method.to_string(),
+
 			Kind:Kind.to_string(),
+
 			Known,
 		}
 	}
@@ -283,41 +310,69 @@ mod Test {
 	fn classifies_protocol_api_land_policy_and_unknown() {
 		let Rows = vec![
 			Claim("Terminal", "$acceptTerminalProcessData", "Exact", false),
+
 			Claim("Window", "showMessage", "Exact", false),
+
 			Claim("Webview", "webview.customEditor.create", "Exact", true),
+
 			Claim("Webview", "webview.", "Prefix", false),
+
 			Claim("Probe", "probe.missing", "Exact", false),
+
 			Claim("MainThread", "prepareCallHierarchy", "Exact", true),
+
 			Claim("Diagnostics", "MainThreadDiagnosticsShape.clear", "Exact", true),
 		];
 
 		let Protocol = vec![Store::Upstream::VSCodeProtocolMethod::Type {
 			Owner:"MainThreadTerminalService".to_string(),
+
 			OwnerKind:"MainThread".to_string(),
+
 			Method:"$acceptTerminalProcessData".to_string(),
+
 			Channel:"terminal".to_string(),
+
 			Params:Vec::new(),
+
 			ParamTypes:Vec::new(),
+
 			Return:"void".to_string(),
+
 			ReturnNames:Vec::new(),
+
 			ReturnOptionalThenable:false,
+
 			ReturnVoid:true,
+
 			TypeParams:Vec::new(),
+
 			Event:false,
+
 			Register:false,
 		}];
 
 		let Api = vec![Store::Upstream::VSCodeAPI::Type {
 			ID:"window.showMessage".to_string(),
+
 			Plane:"vscode.d.ts".to_string(),
+
 			Mechanism:"method".to_string(),
+
 			Key:"showMessage".to_string(),
+
 			Method:"showMessage".to_string(),
+
 			Signature:"showMessage(severity, message): Thenable<string|undefined>".to_string(),
+
 			Owner:"Window".to_string(),
+
 			Provider:"ExtHostWindow".to_string(),
+
 			Source:"vscode.d.ts".to_string(),
+
 			Status:"Declared".to_string(),
+
 			Derivation:"Schema".to_string(),
 		}];
 

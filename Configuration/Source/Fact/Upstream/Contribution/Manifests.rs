@@ -56,6 +56,7 @@
 pub fn Fn(
 	Editor:&Path,
 ) -> Result<(Vec<Value>, usize, usize, Vec<String>), String> {
+
 	let Root = Editor.join("extensions");
 
 	let Entries = std::fs::read_dir(&Root).map_err(|Why| {
@@ -75,6 +76,7 @@ pub fn Fn(
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
+
 		else {
 			continue;
 		};
@@ -95,7 +97,9 @@ pub fn Fn(
 		super::Parallel_Map(&Directories, |(Name, Directory)| {
 			Hosted::Scan::File::Parsed::<Result<Value, String>>(
 				"contribution-manifest-json",
+
 				&Directory.join("package.json"),
+
 				|Text| {
 					serde_json::from_str::<Value>(Text)
 						.map_err(|Cause| Cause.to_string())
@@ -105,6 +109,7 @@ pub fn Fn(
 			.and_then(|Scanned| match Scanned.as_ref() {
 				Ok(Manifest) => Some(Hosted::ExtensionManifest::ToFactRow(
 					&Hosted::ExtensionManifest::Parse(Name, Manifest),
+
 					Name,
 				)),
 
@@ -164,6 +169,7 @@ pub fn Fn(
 #[cfg(test)]
 mod Test {
 	use bbtree::unsync::BBTreeSet;
+
 	use Hosted::ExtensionManifest::{
 		Generator_Sections,
 		Implicit_Activation_Events,
@@ -215,34 +221,55 @@ mod Test {
 
 		for Event in [
 			"onAuthenticationRequest:auth.a",
+
 			"onChatContextProvider:chat.context",
+
 			"onChatOutputRenderer:chat.output",
+
 			"onChatParticipant:chat.participant",
+
 			"onChatSession:chat.session",
+
 			"onCommand:test.cmd",
+
 			"onCustomEditor:editor.custom",
+
 			"onDebugVisualizer:debug.visualizer",
+
 			"onLanguageModelChatProvider:vendor.a",
+
 			"onLanguageModelTool:tool.a",
+
 			"onLanguage:lang.configured",
+
 			"onLinkPresentation:link.a",
+
 			"onMcpCollection:mcp.a",
+
 			"onRenderer:renderer.a",
+
 			"onNotebookSerializer:notebook.a",
+
 			"onTaskType:task.a",
+
 			"onTerminalProfile:extension.js-debug.debugTerminal",
+
 			"onTerminalQuickFixRequest:quickfix.a",
+
 			"onView:view.a",
+
 			"onWalkthrough:walkthrough.a",
 		] {
 			assert!(
 				Implicit.iter().any(|Each| Each == Event),
+
 				"missing implicit event {Event}"
 			);
 		}
 
 		assert!(
 			!Implicit.iter().any(|Each| Each == "onLanguage:lang.bare"),
+
 			"a language without `configuration` has no implicit activation event"
 		);
 
@@ -275,7 +302,9 @@ mod Test {
 		assert!(
 			Normalized_Activation_Events(
 				"test.declarative",
+
 				&Manifest,
+
 				&Implicit_Activation_Events(&Manifest)
 			)
 			.is_empty()
@@ -304,7 +333,9 @@ mod Test {
 				if Path.is_dir() {
 					Pending.push(Path);
 				} else if Path.extension().and_then(|Each| Each.to_str())
+
 					== Some("ts")
+
 				{
 					let Ok(Text) = std::fs::read_to_string(&Path) else {
 						continue;
@@ -320,6 +351,7 @@ mod Test {
 						for Previous in Lines[..Index].iter().rev() {
 							if let Some(Rest) =
 								Previous.split("extensionPoint:").nth(1)
+
 							{
 								let Trimmed = Rest.trim_start();
 
@@ -349,6 +381,7 @@ mod Test {
 
 		assert_eq!(
 			Found, Declared,
+
 			"Rest must cover every upstream implicit activation-event generator"
 		);
 	}
@@ -392,6 +425,7 @@ mod Test {
 		for Name in &Directories {
 			let Ok(Text) =
 				std::fs::read_to_string(Root.join(Name).join("package.json"))
+
 			else {
 				continue;
 			};
@@ -403,6 +437,7 @@ mod Test {
 			let Some(Profiles) = Manifest
 				.pointer("/contributes/terminal/profiles")
 				.and_then(Value::as_array)
+
 			else {
 				continue;
 			};
@@ -420,6 +455,7 @@ mod Test {
 				let Some(ID) = Profile
 					.as_str()
 					.or_else(|| Profile.get("id").and_then(Value::as_str))
+
 				else {
 					continue;
 				};
@@ -432,7 +468,9 @@ mod Test {
 					Events
 						.iter()
 						.any(|Each| Each.as_str() == Some(Event.as_str())),
+
 					"{} must derive {Event} from its manifest",
+
 					Name
 				);
 			}
@@ -440,6 +478,7 @@ mod Test {
 
 		assert!(
 			Terminal_Profiles > 0,
+
 			"the pinned editor contributes at least one terminal profile"
 		);
 	}
@@ -465,8 +504,11 @@ mod Test {
 			.filter(|Each| {
 				Hosted::ExtensionManifest::IsShippedBuiltin(
 					Each["Directory"].as_str().unwrap_or_default(),
+
 					&Excluded,
+
 					Deny,
+
 					TestOnly,
 				)
 			})
@@ -485,6 +527,7 @@ mod Test {
 
 		for Entry in
 			std::fs::read_dir(&Root).expect("extensions root").flatten()
+
 		{
 			if !Entry.path().is_dir() {
 				continue;
@@ -502,6 +545,7 @@ mod Test {
 
 			let Ok(Text) =
 				std::fs::read_to_string(Entry.path().join("package.json"))
+
 			else {
 				continue;
 			};
@@ -531,12 +575,14 @@ mod Test {
 
 		assert!(
 			Shipped_IDs.iter().all(|ID| Row_IDs.contains(ID)),
+
 			"every shipped built-in comes from the fact scan"
 		);
 
 		for Excluded_Name in &Excluded {
 			assert!(
 				!Shipped_IDs.iter().any(|ID| ID == Excluded_Name),
+
 				"excluded built-in {Excluded_Name} must not ship"
 			);
 		}
@@ -544,6 +590,7 @@ mod Test {
 		for Test_Name in TestOnly {
 			assert!(
 				!Shipped_IDs.iter().any(|ID| ID == Test_Name),
+
 				"test-only extension {Test_Name} must not ship with Test disabled"
 			);
 		}
@@ -568,27 +615,33 @@ mod Test {
 
 		assert!(
 			!Pinned.is_empty(),
+
 			"product.json pins at least one built-in extension"
 		);
 
 		for Name in &Pinned {
 			assert!(
 				Root.join(Name).join("package.json").is_file(),
+
 				"pinned built-in {Name} resolves under the upstream extensions tree"
 			);
 
 			assert!(
 				!Shipped_IDs.contains(Name),
+
 				"pinned built-in {Name} is distinct from the scanned extension tree"
 			);
 		}
 
 		for Name in TestOnly {
 			if Root.join(Name).join("package.json").is_file()
+
 				&& !Excluded.iter().any(|Each| Each == Name)
+
 			{
 				assert!(
 					!Shipped_IDs.contains(&Name.to_string()),
+
 					"admitted test-only extension {Name} must not ship with Test disabled"
 				);
 			}
@@ -599,6 +652,7 @@ mod Test {
 
 		assert_eq!(
 			TestOnly,
+
 			Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
 		);
 	}
@@ -620,6 +674,7 @@ mod Test {
 
 		std::fs::write(
 			Extensions.join("ExtA/package.json"),
+
 			r#"{"name":"ext-a","publisher":"test","version":"1.0.0","contributes":{"commands":[{"command":"test.alpha","title":"Alpha"}]}}"#,
 		)
 		.expect("write ExtA manifest");
@@ -635,7 +690,9 @@ mod Test {
 
 		assert_eq!(
 			Sequential.3,
+
 			vec![String::from("ExtB"), String::from("ExtC")],
+
 			"skipped directories keep sorted directory order"
 		);
 
@@ -655,7 +712,9 @@ mod Test {
 		for Each in Concurrent {
 			assert_eq!(
 				Each.expect("concurrent manifests"),
+
 				Sequential,
+
 				"concurrent manifest scan equals the sequential pass"
 			);
 		}
@@ -689,6 +748,7 @@ mod Test {
 
 		assert_eq!(
 			Dark["Path"].as_str(),
+
 			Some("./themes/2026-dark.json")
 		);
 
@@ -703,7 +763,9 @@ mod Test {
 
 		assert!(Themes.iter().any(|Each| {
 			Each["ID"].as_str() == Some("Abyss")
+
 				&& Each["Kind"].as_str() == Some("theme")
+
 				&& Each["UITheme"].as_str() == Some("vs-dark")
 		}));
 	}

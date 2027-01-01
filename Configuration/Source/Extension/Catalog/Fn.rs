@@ -18,6 +18,7 @@
 
 /// Derive the extension rows from the pinned upstream tree.
 pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Extension);
 
 	let mut Rows:Vec<Store::Interface::Extension::Type> = Vec::new();
@@ -39,6 +40,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 			.file_name()
 			.and_then(|Each| Each.to_str())
 			.map(str::to_string)
+
 		else {
 			continue;
 		};
@@ -54,9 +56,11 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	// surfaces concurrently on the shared Hosted Rayon pool (wasm sequential)
 	// and fold below; rows and surfaces are sorted by ID afterwards.
 	let Scan_One = |Name:&str,
+
 	                Directory:&Path|
 	 -> Option<(
 		Store::Interface::Extension::Type,
+
 		Vec<Store::Inventory::Surface::Type>,
 	)> {
 		let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
@@ -73,6 +77,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 
 		if let Some(Server) =
 			crate::Modules::Manifest::Read_At(&Directory.join("server"))
+
 		{
 			for Dependency in Dependencies_Of::Fn(&Server) {
 				if !Dependencies.contains(&Dependency) {
@@ -87,7 +92,9 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 
 		let File_Surfaces = crate::Fact::Surface::Contribution::From(
 			&Parsed,
+
 			&ID,
+
 			&format!("extensions/{Name}/package.json"),
 		);
 
@@ -117,6 +124,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	#[cfg(not(target_family = "wasm"))]
 	let Outcomes:Vec<Option<(
 		Store::Interface::Extension::Type,
+
 		Vec<Store::Inventory::Surface::Type>,
 	)>> = Hosted::Execution::Rayon::Map(&Directories, |(Name, Directory)| {
 		Scan_One(Name, Directory)
@@ -125,6 +133,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 	#[cfg(target_family = "wasm")]
 	let Outcomes:Vec<Option<(
 		Store::Interface::Extension::Type,
+
 		Vec<Store::Inventory::Surface::Type>,
 	)>> = Directories
 		.iter()
@@ -148,6 +157,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 			None => Skipped += 1,
 		}
 	}
+
 	Rows.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Surfaces.sort_by(|A, B| A.ID.cmp(&B.ID));
@@ -158,16 +168,19 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Outcome {
 use std::path::Path;
 
 use crate::Layout;
+
 use super::{Dependencies_Of, Outcome::CatalogOutcomeRow as Outcome};
 
 #[cfg(test)]
 mod Test {
 	use super::Fn;
+
 	use crate::Layout;
 
 	fn Scratch(Name:&str) -> (std::path::PathBuf, Layout::RestLayoutRow) {
 		let Root = std::env::temp_dir().join(format!(
 			"land-extension-catalog-{Name}-{}",
+
 			std::process::id()
 		));
 
@@ -181,6 +194,7 @@ mod Test {
 
 		std::fs::write(
 			Extensions.join("ExtA/package.json"),
+
 			r#"{"name":"ext-a","publisher":"test","version":"1.0.0","contributes":{"commands":[{"command":"test.alpha","title":"Alpha"}]}}"#,
 		)
 		.expect("write ExtA manifest");
@@ -238,6 +252,7 @@ mod Test {
 
 		assert_eq!(
 			Again.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
+
 			Row_Ids
 		);
 
@@ -247,6 +262,7 @@ mod Test {
 				.iter()
 				.map(|Each| Each.ID.clone())
 				.collect::<Vec<_>>(),
+
 			Surface_Ids
 		);
 
@@ -267,6 +283,7 @@ mod Test {
 
 			assert_eq!(
 				Each.Rows.iter().map(|Each| Each.ID.clone()).collect::<Vec<_>>(),
+
 				Row_Ids
 			);
 
@@ -275,6 +292,7 @@ mod Test {
 					.iter()
 					.map(|Each| Each.ID.clone())
 					.collect::<Vec<_>>(),
+
 				Surface_Ids
 			);
 		}

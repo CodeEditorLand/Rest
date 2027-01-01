@@ -141,6 +141,7 @@ export const Serve = async () => {
 		process.argv[1],
 		...Resolve_Server_Arguments(
 			process.argv.slice(2),
+
 			InheritedEnvironment(),
 		),
 	];

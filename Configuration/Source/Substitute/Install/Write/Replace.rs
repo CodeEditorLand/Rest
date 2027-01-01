@@ -2,6 +2,7 @@
 
 /// Replace an existing module with `Text`, or leave it absent.
 pub(crate) fn Fn(Report:&mut Report, Path:&Path, Text:&str) {
+
 	match std::fs::metadata(Path) {
 		Ok(_) => {
 			Record(Report, Path, Put(Path, Text));

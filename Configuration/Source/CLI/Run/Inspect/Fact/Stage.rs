@@ -72,24 +72,33 @@ pub const Output_At:&str = "fact:Rest.Fact#Output";
 
 /// Generator identity of the Rest Fact publish stage.
 pub fn Stage_Generator() -> String {
+
 	format!(
 		"Rest.Fact@{}:{}:{}",
+
 		crate::Fact::Scan::Cache::Version::Fn(),
+
 		crate::Fact::Manifest::Version,
+
 		Schema
 	)
 }
 
 fn Store_Path(Root:&std::path::Path) -> std::path::PathBuf {
+
 	Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 }
 
 /// Semantic input digest of the Rest Fact publish stage on `Root`.
 pub fn Input_Digest(Root:&std::path::Path) -> String {
+
 	let mut Parts:Vec<String> = vec![
 		format!("version={}", crate::Fact::Scan::Cache::Version::Fn()),
+
 		format!("generator={}", crate::Fact::Manifest::Generator),
+
 		format!("manifest={}", crate::Fact::Manifest::Version),
+
 		format!("schema={Schema}"),
 	];
 
@@ -112,6 +121,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 	for Relative in crate::Fact::Manifest::Inputs {
 		let Active = crate::Fact::Upstream::Identity::Input_Relative(
 			Relative,
+
 			&Upstream.Root,
 		);
 
@@ -155,6 +165,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 
 /// Semantic digest of the committed fact state on `Root`.
 pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
+
 	let Store = Store_Path(Root);
 
 	let Manifest = Store::Upstream::FactSnapshot::Read_Manifest(&Store).ok()?;
@@ -164,6 +175,7 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 
 	let Sealed = Store::Foundation::Family::Read_Metadata::Fn(
 		&Store,
+
 		"Metadata/Rest.Fact/StoreTables",
 	)
 	.ok()??;
@@ -181,6 +193,7 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 
 	for Family in
 		crate::CLI::Run::Inspect::Fact::FactTable::Product::Store_Tables()
+
 	{
 		let Digest = Store_Snapshot.Digest(Family).ok()?;
 
@@ -196,22 +209,31 @@ pub fn State_Digest(Root:&std::path::Path) -> Option<String> {
 
 	Some(Hosted::Stage::Digest_Parts(&[
 		Manifest_Digest.as_str(),
+
 		Scan_Digest.as_str(),
+
 		Sealed_Digest.as_str(),
+
 		Family_Digest.as_str(),
 	]))
 }
 
 /// Configuration digest of the Rest Fact publish stage.
 pub fn Configuration_Digest() -> String {
+
 	let Version = crate::Fact::Scan::Cache::Version::Fn();
 
 	let Parts:Vec<&str> = vec![
 		"stage=rest-fact",
+
 		"schema=land.fact-stage/1",
+
 		Hosted::FactSnapshot::Schema,
+
 		crate::Fact::Manifest::Generator,
+
 		crate::Fact::Manifest::Version,
+
 		&Version,
 	];
 
@@ -220,9 +242,12 @@ pub fn Configuration_Digest() -> String {
 
 /// Stage identity of the Rest Fact publish stage.
 pub fn Identity(Root:&std::path::Path) -> Hosted::Stage::Cache::Identity {
+
 	Hosted::Stage::Cache::Identity::New(
 		Stage_Namespace,
+
 		Stage_Name,
+
 		&Stage_Generator(),
 	)
 	.With_Input(&Input_Digest(Root))
@@ -231,6 +256,7 @@ pub fn Identity(Root:&std::path::Path) -> Hosted::Stage::Cache::Identity {
 
 /// Result of one Rest Fact stage probe.
 pub enum Decision {
+
 	/// The committed fact state matches the recorded virtual identity row.
 	Hit { Input_Digest:String, Output_Digest:String },
 
@@ -245,6 +271,7 @@ pub enum Decision {
 }
 
 impl Decision {
+
 	/// Cache outcome of this probe.
 	pub fn Cache(&self) -> Hosted::Stage::Cache_Status {
 		match self {
@@ -282,6 +309,7 @@ pub fn Outputs_Current(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+
 	if Outputs.len() != 1 {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -305,6 +333,7 @@ pub fn Outputs_Current(
 
 /// Probe the shared stage cache for the Rest Fact publish stage.
 pub fn Probe(Root:&std::path::Path) -> Decision {
+
 	let Identity = Identity(Root);
 
 	let Input = Identity.Input_Digest.clone();
@@ -332,6 +361,7 @@ pub fn Probe(Root:&std::path::Path) -> Decision {
 
 /// Record the current committed fact state in the shared stage cache.
 pub fn Record(Root:&std::path::Path) -> bool {
+
 	let Some(Digest) = State_Digest(Root) else {
 		return false;
 	};
@@ -345,15 +375,21 @@ pub fn Record(Root:&std::path::Path) -> bool {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Rest.Fact",
+
 		&Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
 	Hosted::Stage::Cache::Record(
 		&Hosted::Stage::Cache::Manager_Of(Root),
+
 		Root,
+
 		&Identity,
+
 		&Marker,
 	)
 }

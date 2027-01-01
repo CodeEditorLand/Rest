@@ -28,6 +28,7 @@ pub fn Fn(
 
 	Record:&super::super::Record::CacheRecordRow,
 ) -> Result<bool, String> {
+
 	let Payload = super::super::Record::Codec::Encode(&Record.Data)?;
 
 	let Envelope = ::Store::Cache::FactScan::Record::Envelope {

@@ -26,6 +26,7 @@
 
 /// One named side-pass write closure.
 pub struct Pass<'a> {
+
 	/// Diagnostic pass name (`routeShell`, `lifecyclePhase`, ...).
 	pub Name:&'static str,
 
@@ -34,6 +35,7 @@ pub struct Pass<'a> {
 }
 
 impl<'a> Pass<'a> {
+
 	/// Build one named pass.
 	pub fn New(
 		Name:&'static str,
@@ -46,6 +48,7 @@ impl<'a> Pass<'a> {
 
 /// Result of one batched side-pass publish.
 pub struct Outcome {
+
 	/// Each pass's name and result in call order.
 	pub Results:Vec<(&'static str, Result<usize, String>)>,
 
@@ -64,6 +67,7 @@ pub fn Publish(
 
 	Passes:&mut [Pass<'_>],
 ) -> Outcome {
+
 	let mut Results:Vec<(&'static str, Result<usize, String>)> =
 		Vec::with_capacity(Passes.len());
 

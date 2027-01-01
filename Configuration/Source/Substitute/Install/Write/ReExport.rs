@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Marker:&str,
 ) -> Result<String, String> {
+
 	match Materialize::Fn(Contract) {
 		Type::Materialization::TypeMaterialization::Ok { Source, .. } => {
 			Ok(format!("/*! {Marker} */\n{Source}"))

@@ -1,5 +1,6 @@
 #[test]
 pub fn Fn() {
+
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
@@ -29,20 +30,27 @@ pub fn Fn() {
 					&& Attribute(Each, "To") == Row.To
 					&& Attribute(Each, "Guard") == Row.Guard
 			}),
+
 			"Atlas nodes carry {}:{}:{} -> {}",
+
 			Row.Machine,
+
 			Row.From,
+
 			Row.Event,
+
 			Row.To
 		);
 	}
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Composite::Structure::Atlas::{
 	Atlas::AtlasAtlas as Atlas,
 	Node,
 };
+
 use LibraryRest::CLI::Run::Build::Watch::Model::{AtlasNodes, Machine};
 
 use crate::Support::Attribute::Fn as Attribute;

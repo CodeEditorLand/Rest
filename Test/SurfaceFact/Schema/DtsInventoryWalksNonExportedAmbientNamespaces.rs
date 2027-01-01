@@ -22,6 +22,7 @@
 
 #[test]
 pub fn Fn() {
+
 	let Text = r#"
 declare module 'vscode' {
 	export namespace workspace {
@@ -62,6 +63,7 @@ declare module 'vscode' {
 
 	let Dts = LibraryRest::Schema::Inventory::Parse::Fn(
 		Text,
+
 		std::path::Path::new("vscode-fixture.d.ts"),
 	)
 	.expect("valid ambient vscode module parses");
@@ -86,13 +88,20 @@ declare module 'vscode' {
 
 	assert_eq!(
 		Dts.Surface,
+
 		vec![
 			Member("workspace", "openTextDocument", "function", "/** Opens a document. */"),
+
 			Member("workspace", "onDidChangeTextDocument", "event", "/** Fires when documents change. */"),
+
 			Member("workspace", "name", "property", "/** The workspace name. */"),
+
 			Member("workspace", "activeEditor", "variable", "/** The active editor. */"),
+
 			Member("comments", "createCommentController", "function", "/** Creates a comment controller. */"),
+
 			Member("window", "showInformationMessage", "function", ""),
+
 			Member("nested", "inner", "namespace", ""),
 		]
 	);

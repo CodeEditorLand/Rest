@@ -16,10 +16,12 @@
 
 /// Resolve the configured gallery service URL.
 pub fn Fn(Target:&Path) -> Option<String> {
+
 	if let Some(Override) =
 		Hosted::Environment::Read::String("LandBuiltinExtensionGallery")
 			.map(|Each| Each.trim().to_string())
 			.filter(|Each| !Each.is_empty())
+
 	{
 		return Some(Override);
 	}
@@ -33,6 +35,7 @@ pub fn Fn(Target:&Path) -> Option<String> {
 
 /// Read `extensionsGallery.serviceUrl` from one product document.
 fn Service_Of(Product:&Path) -> Option<String> {
+
 	{
 		let Eliminated:serde_json::Value = serde_json::from_reader(
 			std::io::BufReader::new(std::fs::File::open(Product).ok()?),

@@ -5,8 +5,10 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Sequential::Selection::SequentialSelectionRow> {
+
 	Hosted::Boundary::Decode::Fn(
 		&Row.Value,
+
 		&Hosted::Boundary::Limit::Default(),
 	)
 	.ok()?;

@@ -2,6 +2,7 @@
 
 /// Reads an exact property key name from the AST.
 pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
+
 	match Key {
 		PropertyKey::StaticIdentifier(Ident) => Some(Ident.name.to_string()),
 
@@ -16,6 +17,7 @@ pub fn Fn(Key:&PropertyKey<'_>) -> Option<String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -56,4 +58,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

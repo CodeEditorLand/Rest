@@ -40,6 +40,7 @@ pub mod Codec;
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "Kind", content = "Value")]
 pub enum Data {
+
 	/// One file's collected contributions.
 	Contribution(super::super::Partial::ScanPartial),
 
@@ -72,13 +73,20 @@ pub fn Contribution(
 
 	Payload:super::super::Partial::ScanPartial,
 ) -> CacheRecordRow {
+
 	CacheRecordRow::New(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		Kinds_SHA256,
+
 		Enums_SHA256,
+
 		Data::Contribution(Payload),
 	)
 }
@@ -97,13 +105,20 @@ pub fn Symbols(
 
 	Consts:Vec<(String, String)>,
 ) -> CacheRecordRow {
+
 	CacheRecordRow::New(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		"",
+
 		"",
+
 		Data::Symbols { Enums, Consts },
 	)
 }
@@ -120,19 +135,27 @@ pub fn Index(
 
 	Entry:super::Index::Entry,
 ) -> CacheRecordRow {
+
 	CacheRecordRow::New(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		"",
+
 		"",
+
 		Data::Index(Entry),
 	)
 }
 
 /// The indexed-path manifest record.
 pub fn Index_Manifest(Key:&str, Version:&str, Paths:Vec<String>) -> CacheRecordRow {
+
 	CacheRecordRow::New(Key, Version, "", "", "", "", Data::Index_Manifest(Paths))
 }
 
@@ -153,12 +176,18 @@ pub fn Into_Contribution(
 
 	Enums_SHA256:&str,
 ) -> Option<super::super::Partial::ScanPartial> {
+
 	let Data::Contribution(Payload) = Record.Into_Data(
 		Key,
+
 		Version,
+
 		Relative,
+
 		Content_SHA256,
+
 		Kinds_SHA256,
+
 		Enums_SHA256,
 	)?
 	else {
@@ -189,6 +218,7 @@ pub fn Into_Symbols(
 
 	Content_SHA256:&str,
 ) -> Option<(Vec<(String, String)>, Vec<(String, String)>)> {
+
 	if !Record.Matches_Content(Key, Version, Relative, Content_SHA256) {
 		return None;
 	}
@@ -212,8 +242,11 @@ pub fn Into_Index(
 
 	Relative:&str,
 ) -> Option<(super::Index::Entry, String)> {
+
 	if !Record.Matches_Path(Key, Version, Relative)
+
 		|| Record.Content_SHA256.is_empty()
+
 	{
 		return None;
 	}
@@ -240,11 +273,14 @@ pub fn Into_Index_Manifest(
 
 	Version:&str,
 ) -> Option<Vec<String>> {
+
 	if Record.Schema != super::Schema
 		|| Record.Key != Key
 		|| Record.Version != Version
 		|| !Record.Relative.is_empty()
+
 		|| !Record.Content_SHA256.is_empty()
+
 	{
 		return None;
 	}

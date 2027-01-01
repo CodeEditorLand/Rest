@@ -18,6 +18,7 @@ pub fn Fn<'a>(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Vec<super::super::Hit::MatchHit> {
+
 	From_With::Fn(Text, Program, Kinds, &bbtree::unsync::BBTreeMap::new())
 }
 

@@ -5,6 +5,7 @@ use crate::{Compiler, Configuration};
 /// `Error` where it was.
 #[test]
 fn failed_compile_increments_error_total_and_success_does_not() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Compiler = Compiler::RestCompiler::Fn(
@@ -17,6 +18,7 @@ fn failed_compile_increments_error_total_and_success_does_not() {
 		Compiler
 			.Compile("bad.ts", "export const = ;".to_string(), &Output)
 			.is_err(),
+
 		"invalid source must fail"
 	);
 
@@ -30,7 +32,9 @@ fn failed_compile_increments_error_total_and_success_does_not() {
 
 	let Good = Compiler.Compile(
 		"good.ts",
+
 		"export const Value: number = 1;".to_string(),
+
 		&Output,
 	);
 

@@ -3,6 +3,7 @@
 /// The asset text: live from `Live/Style/<Name>.css` when present, else the
 /// embedded asset.
 pub(crate) fn Fn(Asset:&Asset, Live:Option<&Path>) -> String {
+
 	if let Some(Dir) = Live {
 		if let Ok(Text) = Hosted::Scan::File::Text(
 			&Dir.join("Style").join(format!("{}.css", Asset.Name)),

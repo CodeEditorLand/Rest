@@ -200,198 +200,112 @@
  */
 
 import { VSBuffer } from "../../base/common/buffer.js";
-
 import { Emitter } from "../../base/common/event.js";
-
 import { Disposable, toDisposable } from "../../base/common/lifecycle.js";
-
 import {
 	transaction as ObservableTransaction,
 	observableValue,
 } from "../../base/common/observable.js";
-
 import { ResourceTree } from "../../base/common/resourceTree.js";
-
 import { URI } from "../../base/common/uri.js";
-
 import { IBulkEditService } from "../../editor/browser/services/bulkEditService.js";
-
 import { ICodeEditorService } from "../../editor/browser/services/codeEditorService.js";
-
 import { Range } from "../../editor/common/core/range.js";
-
 import { ILanguageService } from "../../editor/common/languages/language.js";
-
 import { ILanguageFeaturesService } from "../../editor/common/services/languageFeatures.js";
-
 import { IModelService } from "../../editor/common/services/model.js";
-
 import { IClipboardService } from "../../platform/clipboard/common/clipboardService.js";
-
 import {
 	CommandsRegistry,
 	ICommandService,
 } from "../../platform/commands/common/commands.js";
-
 import { IConfigurationService } from "../../platform/configuration/common/configuration.js";
-
 import { IContextKeyService } from "../../platform/contextkey/common/contextkey.js";
-
 import {
 	IDataChannelService,
 	ILinkPresentationService,
 } from "../../platform/dataChannel/common/dataChannel.js";
-
 import {
 	IDialogService,
 	IFileDialogService,
 } from "../../platform/dialogs/common/dialogs.js";
-
 import { IFileService } from "../../platform/files/common/files.js";
-
 import { IKeybindingService } from "../../platform/keybinding/common/keybinding.js";
-
 import { IMarkerService } from "../../platform/markers/common/markers.js";
-
 import { INotificationService } from "../../platform/notification/common/notification.js";
-
 import { IProductService } from "../../platform/product/common/productService.js";
-
 import { IProgressService } from "../../platform/progress/common/progress.js";
-
 import { IQuickInputService } from "../../platform/quickinput/common/quickInput.js";
-
 import { Registry } from "../../platform/registry/common/platform.js";
-
 import { IStorageService } from "../../platform/storage/common/storage.js";
-
 import { IThemeService } from "../../platform/theme/common/themeService.js";
-
 import { IUndoRedoService } from "../../platform/undoRedo/common/undoRedo.js";
-
 import { IUriIdentityService } from "../../platform/uriIdentity/common/uriIdentity.js";
-
 import { IWorkspaceContextService } from "../../platform/workspace/common/workspace.js";
-
 import { IWorkspaceTrustManagementService } from "../../platform/workspace/common/workspaceTrust.js";
-
 import { MainThreadLanguages } from "../api/browser/mainThreadLanguages.js";
-
 import { IViewDescriptorService } from "../common/views.js";
-
 import { CallHierarchyProviderRegistry } from "../contrib/callHierarchy/common/callHierarchy.js";
-
 import { IChatService } from "../contrib/chat/common/chatService/chatService.js";
-
 import { IChatAgentService } from "../contrib/chat/common/participants/chatAgents.js";
-
 import { ICommentService } from "../contrib/comments/browser/commentService.js";
-
 import { ICustomEditorService } from "../contrib/customEditor/common/customEditor.js";
-
 import { IDebugService } from "../contrib/debug/common/debug.js";
-
 import { INotebookEditorService } from "../contrib/notebook/browser/services/notebookEditorService.js";
-
 import { INotebookEditorModelResolverService } from "../contrib/notebook/common/notebookEditorModelResolverService.js";
-
 import { INotebookKernelService } from "../contrib/notebook/common/notebookKernelService.js";
-
 import { INotebookRendererMessagingService } from "../contrib/notebook/common/notebookRendererMessagingService.js";
-
 import { INotebookService } from "../contrib/notebook/common/notebookService.js";
-
 import { IQuickDiffService } from "../contrib/scm/common/quickDiff.js";
-
 import { ISCMService, ISCMViewService } from "../contrib/scm/common/scm.js";
-
 import { WorkspaceSymbolProviderRegistry } from "../contrib/search/common/search.js";
-
 import { ProblemMatcherRegistry } from "../contrib/tasks/common/problemMatcher.js";
-
 import { ITaskService } from "../contrib/tasks/common/taskService.js";
-
 import { ITerminalService } from "../contrib/terminal/browser/terminal.js";
-
 import { ITerminalProfileService } from "../contrib/terminal/common/terminal.js";
-
 import { ITerminalLinkProviderService } from "../contrib/terminalContrib/links/browser/links.js";
-
 import { ITerminalQuickFixService } from "../contrib/terminalContrib/quickFix/browser/quickFix.js";
-
 import { ITerminalCompletionService } from "../contrib/terminalContrib/suggest/browser/terminalCompletionService.js";
-
 import { TestCoverage } from "../contrib/testing/common/testCoverage.js";
-
 import { ITestProfileService } from "../contrib/testing/common/testProfileService.js";
-
 import { LiveTestResult } from "../contrib/testing/common/testResult.js";
-
 import { ITestResultService } from "../contrib/testing/common/testResultService.js";
-
 import { ITestService } from "../contrib/testing/common/testService.js";
-
 import {
 	CoverageDetails,
 	IFileCoverage,
 } from "../contrib/testing/common/testTypes.js";
-
 import { TypeHierarchyProviderRegistry } from "../contrib/typeHierarchy/common/typeHierarchy.js";
-
 import { IWebviewService } from "../contrib/webview/browser/webview.js";
-
 import { IWebviewWorkbenchService } from "../contrib/webviewPanel/browser/webviewWorkbenchService.js";
-
 import { IWebviewViewService } from "../contrib/webviewView/browser/webviewViewService.js";
-
 import { IActivityService } from "../services/activity/common/activity.js";
-
 import { IAiSettingsSearchService } from "../services/aiSettingsSearch/common/aiSettingsSearch.js";
-
 import { IConfigurationResolverService } from "../services/configurationResolver/common/configurationResolver.js";
-
 import { IDecorationsService } from "../services/decorations/common/decorations.js";
-
 import { IEditorGroupsService } from "../services/editor/common/editorGroupsService.js";
-
 import {
 	IEditorResolverService,
 	RegisteredEditorPriority,
 } from "../services/editor/common/editorResolverService.js";
-
 import { IEditorService } from "../services/editor/common/editorService.js";
-
 import { IExtensionService } from "../services/extensions/common/extensions.js";
-
 import { IHostService } from "../services/host/browser/host.js";
-
 import { IInlineCompletionsUnificationService } from "../services/inlineCompletions/common/inlineCompletionsUnification.js";
-
 import { IWorkbenchLayoutService } from "../services/layout/browser/layoutService.js";
-
 import { ILifecycleService } from "../services/lifecycle/common/lifecycle.js";
-
 import {
 	Extensions,
 	IOutputService,
 } from "../services/output/common/output.js";
-
 import { IPaneCompositePartService } from "../services/panecomposite/browser/panecomposite.js";
-
 import { ISearchService } from "../services/search/common/search.js";
-
 import { IStatusbarService } from "../services/statusbar/browser/statusbar.js";
-
 import { ITextFileService } from "../services/textfile/common/textfiles.js";
-
 import { ITextMateTokenizationService } from "../services/textMate/browser/textMateTokenizationFeature.js";
-
 import { IWorkbenchThemeService } from "../services/themes/common/workbenchThemeService.js";
-
 import { ITitleService } from "../services/title/browser/titleService.js";
-
 import { IViewsService } from "../services/views/common/viewsService.js";
-
 import { IWorkingCopyService } from "../services/workingCopy/common/workingCopyService.js";
 
 const ViewsRegistryID = "workbench.registry.view";

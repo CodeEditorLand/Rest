@@ -1,9 +1,9 @@
-# [Rest][Rest] ⛱️ - Deep Dive
+# [`Rest`][Rest] ⛱️ - Deep Dive
 
-[Rest][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform
+[`Rest`][Rest] ⛱️ is the JavaScript and TypeScript compiler and output-transform
 engine of the Land ecosystem. It compiles the pinned VS Code tree with the OXC
 toolchain, rewrites the compiled modules so they resolve under Land, bundles the
-workbench for the [Sky][Sky] 🌌 shell, and owns the compiled VS Code tree in
+workbench for the [`Sky`][Sky] 🌌 shell, and owns the compiled VS Code tree in
 `Target/Microsoft/VSCode`.
 
 ---
@@ -23,7 +23,7 @@ workbench for the [Sky][Sky] 🌌 shell, and owns the compiled VS Code tree in
 
 ## Architecture 🏗️
 
-[Rest][Rest] ⛱️ is structured as a Rust library with a binary entry point. The
+[`Rest`][Rest] ⛱️ is structured as a Rust library with a binary entry point. The
 crate lives under `Configuration/Source/`; `Configuration/Build.rs` compiles the
 runtime and rewrite-program TypeScript into `OUT_DIR`, and `Test/` holds the
 test targets.
@@ -158,10 +158,10 @@ graph TB
     POLY --> PRODUCT["Resolve product policy"]
     PRODUCT --> SUBST["Install provider substitutions"]
     SUBST --> APPLY["Apply configured contracts"]
-    APPLY --> PAYLOAD["Stylesheet payloads + accessor"]
-    PAYLOAD --> PASSES["Builtin / Search / Telemetry / ExtHostShim / Asset"]
+    APPLY --> PAYLOAD["Stylesheet payloads + accessor + Expose"]
+    PAYLOAD --> PASSES["Builtin / Static / ExtHostAPIBinding / Search / Filesystem / Telemetry / Asset / Icon"]
     PASSES --> GEN["Generated outputs"]
-    GEN --> PLACE["Place artifacts"]
+    GEN --> PLACE["Place artifacts + built-in extensions"]
     PLACE --> MANIFEST["Extension packages + manifest"]
     MANIFEST --> EXTCOMP["Compile built-in extensions"]
     EXTCOMP --> SWAP["Staging swap"]
@@ -174,7 +174,7 @@ graph TB
   directory with the profile options (`SourceMaps`, `Minify`, `StripComments`,
   `Mangle`).
 - **Declarations.** `Declare::Fn` emits the `.d.ts` closure of the pinned
-  modules [Wind][Wind] 🍃 imports from the compiled tree into `<Out>/vs/` with
+  modules [`Wind`][Wind] 🍃 imports from the compiled tree into `<Out>/vs/` with
   `tsrs`.
 - **Packages.** The runtime packages the compiled tree references are placed
   into `Target/Microsoft/VSCode/node_modules/` beside the compiled output.
@@ -187,27 +187,40 @@ graph TB
   selectors, disabled/configured/sequential selections, and substitution
   contracts for the active variant.
 - **Rewrites.** `Configuration/Source/Rewrite/` applies the tree rewrites:
-  stylesheet payloads, the workbench accessor, the built-in extension scanner,
-  the Mountain-backed search provider, telemetry endpoint rewriting, the
-  extension-host shim save participant, and asset URL rewriting. `Expose`
-  patches the three workbench-creating modules.
-- **Generated and placement.** `Generated` writes the generated outputs and
-  `Artifact::Server` places the tree's artifacts.
-- **Extensions.** `Extension::Packages`, `Extension::Manifest`, and
-  `Extension::Compile` place runtime packages for the built-in extensions, write
-  the extension manifest, and compile extensions whose manifest declares a
-  per-file output entry.
-- **Swap.** `Staging::Swap` replaces the live tree with the staged tree.
+  stylesheet payloads and the workbench accessor (`Expose`), the built-in
+  extension scanner (`Pass::Builtin`), the static path alias (`Pass::Static`),
+  the extension-host API binding (`Pass::ExtHostAPIBinding`), the
+  Mountain-backed search provider (`Pass::Search`), the filesystem provider
+  (`Pass::Filesystem`), telemetry endpoint rewriting (`Pass::Telemetry`), asset
+  URL rewriting (`Pass::Asset`), and the workbench icon overlay (`Pass::Icon`).
+- **Source maps.** `Map::Fn` drops the maps and map comments of every module a
+  rewrite touched, because the map describes the text the compile produced.
+- **Generated and placement.** `Generated::Fn` writes the generated outputs.
+  `Generated::Agent_Host_Crypto` builds the browser credential crypto bundle
+  from the tree's own `node_modules`. `Artifact::Server` places the tree's
+  artifacts.
+- **Extensions.** `Extension::Builtin` stages the marketplace built-ins that
+  `product.json` pins. `Extension::Packages` places runtime packages for the
+  built-in extensions, `Extension::Manifest` writes the extension manifest, and
+  `Extension::Compile` compiles extensions whose manifest declares a per-file
+  output entry.
+- **Swap.** `Staging::Swap` replaces the live tree with the staged tree. Only
+  after every phase is green does the new tree replace the old one.
+- **Test stage (opt-in).** With the `TestStage` Cargo feature and `LandTestMode`
+  on, `Test::Stage::Run` stages the compiled upstream test roots and the
+  `vs/land-test` harness after every product phase. A previous test-staged tree
+  is purged before the next build.
 
 A failed phase leaves the live tree untouched. Producer records are written when
 the workspace knowledge store exists; a failed record prints and does not fail
-the build.
+the build. After the swap, `Hosted::Scan::Cache::Collect_After_Write` refreshes
+the fact-scan cache for the Land root.
 
 ---
 
 ## Bundle Protocol 📦
 
-`Rest WorkbenchBundle` produces the [Rest][Rest] ⛱️–[Sky][Sky] 🌌 bundle. The
+`Rest WorkbenchBundle` produces the [`Rest`][Rest] ⛱️–[`Sky`][Sky] 🌌 bundle. The
 request is a `land.rest.bundle.request.v1` document; the result is a
 `land.rest.bundle.v1` manifest beside the bundle files.
 
@@ -257,9 +270,9 @@ sequenceDiagram
 
 | Connecting Element          | Direction         | Mechanism                                     | Description                                                                                       |
 | :-------------------------- | :---------------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [**Maintain**][Maintain] 💪🏻 | Driver            | CLI invocation                                | `Maintain Build` runs [Rest][Rest] ⛱️ compile/server/workbench-bundle steps                       |
-| [**Sky**][Sky] 🌌           | Consumer          | `@codeeditorland/rest` package                | [Sky][Sky] loads the workbench from [Rest][Rest] ⛱️'s compiled tree and the bundle manifest       |
-| [**Cocoon**][Cocoon] 🦋     | Indirect consumer | Compiled artifacts                            | [Cocoon][Cocoon] loads the JavaScript produced by [Rest][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
+| [**Maintain**][Maintain] 💪🏻 | Driver            | CLI invocation                                | `Maintain Build` runs [`Rest`][Rest] ⛱️ compile/server/workbench-bundle steps                       |
+| [**Sky**][Sky] 🌌           | Consumer          | `@codeeditorland/rest` package                | [`Sky`][Sky] loads the workbench from [`Rest`][Rest] ⛱️'s compiled tree and the bundle manifest       |
+| [**Cocoon**][Cocoon] 🦋     | Indirect consumer | Compiled artifacts                            | [Cocoon][Cocoon] loads the JavaScript produced by [`Rest`][Rest] ⛱️ from `Target/Microsoft/VSCode/` |
 | [**Mountain**][Mountain] ⛰️ | Runtime RPC       | `file:read` / `file:write` / `extensions:get` | The rewritten `FileProtocol` resolves VS Code scheme reads and writes                             |
 
 - **`@codeeditorland/rest`** exposes `run` and `getVersion` through
@@ -271,7 +284,7 @@ sequenceDiagram
   `vscode-file://` `GET` to `file:read` and `PUT`/`POST` to `file:write`,
   resolves `vscode-resource://` extension authorities through `extensions:get`
   then `file:read`, and serves `vscode-remote://` only for local authorities.
-- **`Target/Microsoft/VSCode`** is the compiled tree [Rest][Rest] ⛱️ owns. The
+- **`Target/Microsoft/VSCode`** is the compiled tree [`Rest`][Rest] ⛱️ owns. The
   `Target/` directory also carries `Target/NPM/Index.js`, `Target/Bin/Rest.js`,
   and the bundle output directory chosen by `--Out`.
 
@@ -309,15 +322,14 @@ literal `true` (`Configuration/Source/Flag.rs`).
 
 ## Related Documentation 📖
 
-- [Rest Architecture](./Architecture.md) - architecture diagrams, CLI, and
+- [Rest Architecture][Architecture] - architecture diagrams, CLI, and
   integration points
-- [Rest README](./README.md) - index, current shape, source map, and boundaries
-- [RestSkyBundleProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RestSkyBundleProtocol.md) -
-  bundle request and manifest contract
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline integration
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
+- [Rest README][README] - index, current shape, source map, and boundaries
+- [RestSkyBundleProtocol][RestSkyBundleProtocol] - bundle request and manifest
+  contract
+- [BuildPipeline][BuildPipeline] - build pipeline integration
+- [RustInfrastructure][RustInfrastructure] - `Rust` backend components
+- [Land Architecture][LandArchitecture] - system architecture
 
 ---
 
@@ -330,22 +342,50 @@ literal `true` (`Configuration/Source/Flag.rs`).
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/Architecture.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[LandArchitecture]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Architecture.md
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[README]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[RestSkyBundleProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RestSkyBundleProtocol.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

@@ -3,6 +3,7 @@
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InferResolution {
+
 	/// The module exports the name.
 	Present,
 
@@ -14,6 +15,7 @@ pub enum InferResolution {
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{Declaration, ImportOrExportKind, ModuleExportName, Statement},

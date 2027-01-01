@@ -16,6 +16,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Entry:&str,
 ) -> &'static str {
+
 	if Relative == Entry {
 		return "entry";
 	}
@@ -27,8 +28,11 @@ pub(in crate::Bundle::Workbench) fn Fn(
 	} else if let Some(Kind) = super::super::Assets::Kind::Fn(Relative) {
 		Kind
 	} else if Lower.ends_with(".js")
+
 		|| Lower.ends_with(".mjs")
+
 		|| Lower.ends_with(".cjs")
+
 	{
 		"chunk"
 	} else if Lower.ends_with("product.json") {

@@ -3,10 +3,13 @@
 /// Apply every moved family to every source module under `Root`, unbundled.
 pub fn Fn(
 	Root: &Path,
+
 	Contracts: &[Type::Substitution::TypeSubstitution],
 ) -> Report {
+
 	Configured(
 		Root,
+
 		&Policy {
 			Bundled: false,
 
@@ -34,6 +37,7 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Substitute::Type;
+
 use super::{
 	Configured::Fn as Configured,
 	Policy::ApplyPolicy as Policy,

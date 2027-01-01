@@ -13,6 +13,7 @@ pub mod ImplVisit;
 
 /// Collects `ipcRenderer` caller surfaces from one program.
 pub(super) struct IPCRendererUseCollectorRow<'a> {
+
 	pub(super) Text:&'a str,
 
 	pub(super) Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow,

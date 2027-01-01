@@ -3,13 +3,16 @@
 /// list gates the file.
 #[test]
 pub fn Fn() {
+
 	let Text = "const Hidden = 'hidden';\nexport const Shown = `${Hidden}/shown`;\nexport const Number = 3;\nexport const Plain = 'plain';\n";
 
 	let Allocator = oxc_allocator::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Text,
+
 		oxc_span::SourceType::ts(),
 	);
 
@@ -30,16 +33,19 @@ pub fn Fn() {
 
 	assert!(
 		Rows.iter().any(|Each| Each.Name == "Plain" && Each.Value == "plain"),
+
 		"Plain is reflected"
 	);
 
 	assert!(
 		!Rows.iter().any(|Each| Each.Name == "Hidden"),
+
 		"non-exported constant must not be a row"
 	);
 
 	assert!(
 		!Rows.iter().any(|Each| Each.Name == "Number"),
+
 		"non-string constant must not be a row"
 	);
 }

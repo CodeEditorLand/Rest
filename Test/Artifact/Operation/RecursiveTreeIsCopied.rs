@@ -1,6 +1,7 @@
 /// A recursive candidate copies nested files to the destination tree.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Tree");
 
 	let Source = Root.join("source");
@@ -16,20 +17,25 @@ pub fn Fn() {
 
 	Published(Artifact::Operation::Fn::Fn(&[File(
 		&Source,
+
 		&Destination,
+
 		true,
+
 		true,
 	)]));
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("Top.js"))
 			.expect("top is copied"),
+
 		"top"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Destination.join("inner/Deep.js"))
 			.expect("deep is copied"),
+
 		"deep"
 	);
 }

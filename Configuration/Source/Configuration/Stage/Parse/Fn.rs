@@ -13,6 +13,7 @@
 //! - `JSX` is the compiler-wide gate; `.tsx`/`.jsx` paths are JSX regardless.
 
 impl StageParse {
+
 	/// Derive the parser options from the compiler options.
 	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
@@ -28,4 +29,5 @@ impl StageParse {
 }
 
 use crate::Configuration::Request::Compiler;
+
 use super::StageParse;

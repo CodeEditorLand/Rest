@@ -29,12 +29,14 @@ pub fn Fn(
 
 	Pattern:&str,
 ) -> Vec<(String, String)> {
+
 	// Every configured root is its own walk, so the roots are walked on the
 	// shared Hosted Rayon pool through the ordered Hosted::Execution map and
 	// their file lists are merged in root order. The merge keeps the global
 	// de-duplication and the order a sequential walk produced.
 	let PerRoot:Vec<Vec<(String, String)>> = Hosted::Execution::Rayon::Map(
 		Roots,
+
 		|Root:&String| -> Vec<(String, String)> {
 			let mut Local:Vec<(String, String)> = Vec::new();
 
@@ -60,8 +62,11 @@ pub fn Fn(
 				}
 
 				if !Path.is_file()
+
 					|| !Normalised.ends_with(Pattern)
+
 					|| Text.ends_with(".d.ts")
+
 				{
 					continue;
 				}

@@ -78,6 +78,7 @@ pub const Land_Source_Files:&[&str] = &[
 
 /// Returns the exact source files the derivation reads, keyed upstream or land.
 pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
+
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
 	let mut Out:Vec<(String, PathBuf)> = Vec::new();
@@ -99,6 +100,7 @@ pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
 
 		for Path in Hosted::Scan::Files::Fn(
 			&Directory,
+
 			&Hosted::Scan::Options::ScanOptionsRow {
 				Extensions:&["rs"],
 
@@ -126,6 +128,7 @@ pub fn Inputs(Root:&Path) -> Vec<(String, PathBuf)> {
 
 /// Derives VSCodeProcessModel rows from the scanned upstream and runtime sources.
 pub fn Fn(Root:&Path) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, String> {
+
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(Root);
 
 	let mut Rows:Vec<Store::Upstream::VSCodeProcessModel::Type> = Vec::new();
@@ -160,6 +163,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Store::Upstream::VSCodeProcessModel::Type>, 
 
 /// Semantic digest of the exact upstream and runtime inputs the derivation reads.
 pub fn Input_Digest(Root:&Path) -> String {
+
 	let Inputs = Inputs(Root);
 
 	let mut Parts:Vec<String> = Vec::with_capacity(Inputs.len());
@@ -179,6 +183,7 @@ pub fn Input_Digest(Root:&Path) -> String {
 
 /// Derives and publishes VSCodeProcessModel rows from the scanned sources.
 pub fn Publish(Store_Path:&Path, Root:&Path) -> Result<usize, String> {
+
 	let Rows = Fn(Root)?;
 
 	Store::Upstream::VSCodeProcessModel::Write(Store_Path, &Rows)?;
@@ -187,6 +192,7 @@ pub fn Publish(Store_Path:&Path, Root:&Path) -> Result<usize, String> {
 }
 
 fn Platform_Host_Files(Editor:&Path) -> Vec<PathBuf> {
+
 	let Platform = Editor.join("src/vs/platform");
 
 	let Ok(Entries) = std::fs::read_dir(&Platform) else {
@@ -211,6 +217,7 @@ fn Platform_Host_Files(Editor:&Path) -> Vec<PathBuf> {
 }
 
 fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
+
 	let mut Out:Vec<PathBuf> = Flat_TypeScript(&Editor.join("src"));
 
 	let Workbench = Editor.join("src/vs/workbench");
@@ -224,6 +231,7 @@ fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
 		.map(|Entry| Entry.path())
 		.filter(|Path| {
 			Path.is_file()
+
 				&& Path
 					.file_name()
 					.and_then(|Each| Each.to_str())
@@ -242,6 +250,7 @@ fn Bootstrap_Files(Editor:&Path) -> Vec<PathBuf> {
 }
 
 fn Flat_TypeScript(Directory:&Path) -> Vec<PathBuf> {
+
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return Vec::new();
 	};
@@ -251,7 +260,9 @@ fn Flat_TypeScript(Directory:&Path) -> Vec<PathBuf> {
 		.map(|Entry| Entry.path())
 		.filter(|Path| {
 			Path.is_file()
+
 				&& Path.extension().and_then(|Each| Each.to_str()) == Some("ts")
+
 				&& !Path
 					.file_name()
 					.and_then(|Each| Each.to_str())
@@ -276,6 +287,7 @@ fn Upstream_Rows(
 
 	Seen:&mut std::collections::BTreeSet<String>,
 ) -> Result<(), String> {
+
 	if Relative.starts_with("src/vs/platform/") && Relative.contains("/electron-main/") {
 		for Module in Entry_Points(Text)? {
 			Push_Module_Row(Editor, &Module, Relative, "upstream-entrypoint", Rows, Seen);
@@ -292,13 +304,21 @@ fn Upstream_Rows(
 
 			Push_Row(
 				"renderer",
+
 				"Renderer",
+
 				&Process,
+
 				"StockTS",
+
 				"Upstream",
+
 				Relative,
+
 				&format!("upstream-renderer:{Relative}"),
+
 				Rows,
+
 				Seen,
 			);
 		}
@@ -328,6 +348,7 @@ fn Push_Module_Row(
 
 	Seen:&mut std::collections::BTreeSet<String>,
 ) {
+
 	let Entry = format!("src/{Module}.ts");
 
 	if !Editor.join(&Entry).is_file() {
@@ -340,13 +361,21 @@ fn Push_Module_Row(
 
 	Push_Row(
 		Role,
+
 		Kind_Of_Role(Role),
+
 		&Process,
+
 		"StockTS",
+
 		"Upstream",
+
 		&Entry,
+
 		&format!("{Label}:{Module}@{Declared_By}"),
+
 		Rows,
+
 		Seen,
 	);
 }
@@ -360,6 +389,7 @@ fn Runtime_Rows(
 
 	Seen:&mut std::collections::BTreeSet<String>,
 ) -> Result<(), String> {
+
 	let Host = Host_Of(Relative);
 
 	for Name in Matches(Text, r#"ChildSpecification::New\s*\(\s*"([^"]+)""#)? {
@@ -369,13 +399,21 @@ fn Runtime_Rows(
 
 		Push_Row(
 			Role,
+
 			Kind_Of_Role(Role),
+
 			&Process,
+
 			"Rust",
+
 			&Host,
+
 			Relative,
+
 			&format!("runtime-child-specification:{Name}@{Relative}"),
+
 			Rows,
+
 			Seen,
 		);
 	}
@@ -399,13 +437,21 @@ fn Runtime_Rows(
 
 		Push_Row(
 			Role,
+
 			Kind_Of_Role(Role),
+
 			&Process,
+
 			Owner,
+
 			&Host,
+
 			Relative,
+
 			&format!("runtime-process-definition:{Name}@{Relative}"),
+
 			Rows,
+
 			Seen,
 		);
 	}
@@ -433,6 +479,7 @@ fn Push_Row(
 
 	Seen:&mut std::collections::BTreeSet<String>,
 ) {
+
 	if Process.is_empty() || !Seen.insert(Process.to_string()) {
 		return;
 	}
@@ -457,6 +504,7 @@ fn Push_Row(
 }
 
 fn Entry_Points(Text:&str) -> Result<Vec<String>, String> {
+
 	let Found = Matches(Text, r#"entryPoint\s*:\s*['"]([^'"]+)['"]"#)?;
 
 	Ok(Found
@@ -466,6 +514,7 @@ fn Entry_Points(Text:&str) -> Result<Vec<String>, String> {
 }
 
 fn Bootstrap_Imports(Text:&str) -> Result<Vec<String>, String> {
+
 	let Found = Matches(Text, r#"['"]\./vs/([^'"]+)['"]"#)?;
 
 	Ok(Found
@@ -473,6 +522,7 @@ fn Bootstrap_Imports(Text:&str) -> Result<Vec<String>, String> {
 		.map(|Module| {
 			format!(
 				"vs/{}",
+
 				Module
 					.trim_end_matches(".js")
 					.trim_end_matches(".ts")
@@ -482,6 +532,7 @@ fn Bootstrap_Imports(Text:&str) -> Result<Vec<String>, String> {
 }
 
 fn Matches(Text:&str, Pattern:&str) -> Result<Vec<String>, String> {
+
 	let Compiled = Hosted::Regex::Cache::Fn(Pattern)
 		.map_err(|Why| format!("process model regex {Pattern}: {Why}"))?;
 
@@ -492,6 +543,7 @@ fn Matches(Text:&str, Pattern:&str) -> Result<Vec<String>, String> {
 }
 
 fn Role_Of(Module:&str) -> &'static str {
+
 	let Lower = Module.to_lowercase();
 
 	if Lower.contains("extensionhostworker") || Lower.contains("worker/extensionhost") {
@@ -518,6 +570,7 @@ fn Role_Of(Module:&str) -> &'static str {
 }
 
 fn Kind_Of_Role(Role:&str) -> &'static str {
+
 	match Role {
 		"main" => "Main",
 
@@ -540,6 +593,7 @@ fn Kind_Of_Role(Role:&str) -> &'static str {
 }
 
 fn Child_Role(Name:&str) -> &'static str {
+
 	let Lower = Name.to_lowercase();
 
 	if Lower.contains("cocoon") || Lower.contains("ext") {
@@ -552,10 +606,12 @@ fn Child_Role(Name:&str) -> &'static str {
 }
 
 fn Is_External_Program(Program:&str) -> bool {
+
 	matches!(Program, "git" | "node" | "pnpm" | "cargo" | "lsp" | "dap" | "code")
 }
 
 fn Process_Name(Module:&str) -> String {
+
 	let Leaf = Module.rsplit('/').next().unwrap_or(Module);
 
 	let Stem = Leaf.split('.').next().unwrap_or(Leaf);
@@ -583,6 +639,7 @@ fn Process_Name(Module:&str) -> String {
 }
 
 fn Pascal(Text:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut Upper = true;
@@ -605,6 +662,7 @@ fn Pascal(Text:&str) -> String {
 }
 
 fn Host_Of(Relative:&str) -> String {
+
 	let mut Parts = Relative.split('/');
 
 	let First = Parts.next().unwrap_or("");
@@ -621,6 +679,7 @@ fn Host_Of(Relative:&str) -> String {
 }
 
 fn Relative_To(Base:&Path, Path:&Path) -> Option<String> {
+
 	Path.strip_prefix(Base)
 		.ok()
 		.map(|Relative| Relative.to_string_lossy().replace('\\', "/"))

@@ -2,6 +2,7 @@
 /// localized string.
 #[test]
 pub fn Fn() {
+
 	let Source = "const A = nls.localize('hello', 'Hello World');\n";
 
 	let Entries = NLS::Extract::Read::Fn::Fn(Source);

@@ -34,6 +34,7 @@ pub mod Parse;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SchemaTypes {
+
 	/// Exported top-level interface names, in source order.
 	#[serde(default)]
 	pub Interfaces:Vec<String>,
@@ -83,4 +84,5 @@ use Syntactic::TypeScript::Oxc::{
 		VariableDeclarationKind,
 	},
 };
+
 use serde::{Deserialize, Serialize};

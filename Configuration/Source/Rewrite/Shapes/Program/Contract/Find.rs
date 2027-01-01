@@ -3,6 +3,7 @@
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]
 pub enum ContractFind {
+
 	/// The whole module (for `Prepend`).
 	Module,
 

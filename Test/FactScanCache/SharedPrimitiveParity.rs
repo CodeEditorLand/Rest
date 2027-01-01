@@ -24,6 +24,7 @@ use LibraryRest::Fact::Scan::Cache;
 
 #[test]
 pub fn Fn() {
+
 	let Schema = "land.fact-cache/1";
 
 	assert_eq!(Cache::Schema, Schema);
@@ -49,11 +50,17 @@ pub fn Fn() {
 
 	let Record = Cache::Record::Contribution(
 		&Contribution,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		"kinds",
+
 		"enums",
+
 		LibraryRest::Fact::Scan::Partial::ScanPartial::default(),
 	);
 
@@ -74,15 +81,21 @@ pub fn Fn() {
 			Payload
 		))
 		.expect("contribution re-encodes"),
+
 		Contribution_Bytes
 	);
 
 	let Symbol_Record = Cache::Record::Symbols(
 		&Symbols,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		vec![(String::from("A"), String::from("a"))],
+
 		vec![(String::from("B"), String::from("b"))],
 	);
 
@@ -122,6 +135,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Index_Key,
+
 		Hosted::Digest::Bytes::Fn(
 			format!("{Schema}\0index\0v1\0vs/a.ts\0").as_bytes()
 		)
@@ -131,6 +145,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Manifest_Key,
+
 		Hosted::Digest::Bytes::Fn(
 			format!("{Schema}\0index-manifest\0v1\0\0").as_bytes()
 		)
@@ -176,9 +191,13 @@ pub fn Fn() {
 
 	let Index_Record = Cache::Record::Index(
 		&Index_Key,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		Entry.clone(),
 	);
 
@@ -201,7 +220,9 @@ pub fn Fn() {
 
 	let Manifest_Record = Cache::Record::Index_Manifest(
 		&Manifest_Key,
+
 		"v1",
+
 		vec![String::from("vs/a.ts"), String::from("vs/b.ts")],
 	);
 
@@ -222,8 +243,11 @@ pub fn Fn() {
 	// version.
 	let (Accepted_Entry, Accepted_Content) = Cache::Record::Into_Index(
 		Index_Record.clone(),
+
 		&Index_Key,
+
 		"v1",
+
 		"vs/a.ts",
 	)
 	.expect("matching index identity is accepted");
@@ -235,19 +259,26 @@ pub fn Fn() {
 	assert!(
 		Cache::Record::Into_Index(
 			Index_Record.clone(),
+
 			&Index_Key,
+
 			"v1",
+
 			"vs/b.ts",
 		)
 		.is_none(),
+
 		"another path's index record is rejected"
 	);
 
 	assert!(
 		Cache::Record::Into_Index(
 			Index_Record.clone(),
+
 			&Index_Key,
+
 			"v2",
+
 			"vs/a.ts",
 		)
 		.is_none()
@@ -259,41 +290,55 @@ pub fn Fn() {
 	assert!(
 		Cache::Record::Into_Index(Empty_Hash, &Index_Key, "v1", "vs/a.ts")
 			.is_none(),
+
 		"an index record without a content hash is rejected"
 	);
 
 	let Invalid_Coverage = Cache::Record::Index(
 		&Index_Key,
+
 		"v1",
+
 		"vs/a.ts",
+
 		"content",
+
 		Cache::Index::Entry { Scanned: false, Skipped: false, ..Entry.clone() },
 	);
 
 	assert!(
 		Cache::Record::Into_Index(
 			Invalid_Coverage,
+
 			&Index_Key,
+
 			"v1",
+
 			"vs/a.ts",
 		)
 		.is_none(),
+
 		"an index record without exactly one coverage flag is rejected"
 	);
 
 	assert_eq!(
 		Cache::Record::Into_Index_Manifest(
 			Manifest_Record.clone(),
+
 			&Manifest_Key,
+
 			"v1",
 		),
+
 		Some(vec![String::from("vs/a.ts"), String::from("vs/b.ts")])
 	);
 
 	assert!(
 		Cache::Record::Into_Index_Manifest(
 			Manifest_Record.clone(),
+
 			&Manifest_Key,
+
 			"v2",
 		)
 		.is_none()
@@ -302,6 +347,7 @@ pub fn Fn() {
 	assert!(
 		Cache::Record::Into_Index_Manifest(Index_Record, &Manifest_Key, "v1",)
 			.is_none(),
+
 		"a per-file index record is not a manifest"
 	);
 
@@ -312,10 +358,14 @@ pub fn Fn() {
 
 	assert_eq!(
 		Version,
+
 		format!(
 			"{}|{}|{}",
+
 			Schema,
+
 			Cache::Collector_Version,
+
 			Cache::Record::Codec::Version
 		)
 	);
@@ -326,6 +376,7 @@ pub fn Fn() {
 
 	assert!(
 		!Version.contains(':'),
+
 		"the semantic version must not embed an executable size:mtime stamp: {Version}"
 	);
 
@@ -362,11 +413,13 @@ pub fn Fn() {
 	// key derived from it.
 	let Bumped_Collector = Hosted::FactScan::Version::Fn(
 		&format!("{}-next", Cache::Collector_Version),
+
 		Cache::Record::Codec::Version,
 	);
 
 	let Bumped_Codec = Hosted::FactScan::Version::Fn(
 		Cache::Collector_Version,
+
 		&format!("{}-next", Cache::Record::Codec::Version),
 	);
 
@@ -378,11 +431,16 @@ pub fn Fn() {
 		Cache::Key::Contribution::Fn(
 			&Version, "vs/a.ts", "content", "kinds", "enums",
 		),
+
 		Cache::Key::Contribution::Fn(
 			&Bumped_Collector,
+
 			"vs/a.ts",
+
 			"content",
+
 			"kinds",
+
 			"enums",
 		)
 	);

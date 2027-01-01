@@ -8,6 +8,7 @@ use super::Support;
 
 #[test]
 pub fn Fn() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -22,7 +23,9 @@ pub fn Fn() {
 	// the external target of a test module's relative import.
 	Support::Write(
 		&Target,
+
 		"extensions/git/out/main.js",
+
 		"exports.thing = 1;\n",
 	);
 
@@ -34,10 +37,15 @@ pub fn Fn() {
 
 	let Summary = Run::Fn_With(
 		&Target_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("build-time test import with extension suites");
@@ -57,7 +65,9 @@ pub fn Fn() {
 	assert_eq!(
 		std::fs::read_to_string(Target.join("extensions/git/out/main.js"))
 			.expect("product extension module"),
+
 		"exports.thing = 1;\n",
+
 		"the extension stage never touches a product extension module"
 	);
 
@@ -67,6 +77,7 @@ pub fn Fn() {
 
 	assert!(
 		!Target.join("extensions/git/out/test/git.test.js.map").exists(),
+
 		"converted CommonJS output claims no stale OXC map"
 	);
 
@@ -75,27 +86,32 @@ pub fn Fn() {
 
 	assert!(
 		Git_Compiled.contains("require("),
+
 		"the extension test is CommonJS: {Git_Compiled}"
 	);
 
 	assert!(
 		Git_Compiled.starts_with("\"use strict\";\n"),
+
 		"converted extension test begins with the strict directive: {Git_Compiled}"
 	);
 
 	assert!(
 		!Git_Compiled.contains("import * as"),
+
 		"no static ESM import remains: {Git_Compiled}"
 	);
 
 	assert!(
 		!Git_Compiled.contains("export function"),
+
 		"no static ESM export remains: {Git_Compiled}"
 	);
 
 	assert!(
 		Git_Compiled.contains("require(\"../main\")")
 			|| Git_Compiled.contains("require('../main')"),
+
 		"a product sibling stays an external relative require: {Git_Compiled}"
 	);
 
@@ -106,6 +122,7 @@ pub fn Fn() {
 
 	assert!(
 		Git_Index.contains("module.exports"),
+
 		"`export = testRunner` is lowered: {Git_Index}"
 	);
 
@@ -113,11 +130,13 @@ pub fn Fn() {
 		Git_Index.contains(
 			"require(\"../../../../test/integration/electron/testrunner\")"
 		),
+
 		"the test runner import is kept external: {Git_Index}"
 	);
 
 	assert!(
 		Target.join("extensions/git/out/test/helper.js").is_file(),
+
 		"a local test helper is emitted"
 	);
 
@@ -128,11 +147,13 @@ pub fn Fn() {
 
 	assert!(
 		Typescript_Out.join("testUtils.js").is_file(),
+
 		"the shared TypeScript testUtils helper is compiled beside out/test/unit"
 	);
 
 	assert!(
 		Typescript_Out.join("unit/index.js").is_file(),
+
 		"the TypeScript unit runner entry is compiled"
 	);
 
@@ -140,6 +161,7 @@ pub fn Fn() {
 		std::fs::read_to_string(Typescript_Out.join("testUtils.js"))
 			.expect("compiled typescript testUtils")
 			.starts_with("\"use strict\";\n"),
+
 		"the shared TypeScript helper begins with the strict directive"
 	);
 
@@ -149,18 +171,21 @@ pub fn Fn() {
 
 	assert!(
 		Typescript_Test.starts_with("\"use strict\";\n"),
+
 		"the TypeScript unit test begins with the strict directive"
 	);
 
 	assert!(
 		Typescript_Test.contains("require(\"../testUtils")
 			|| Typescript_Test.contains("require('../testUtils"),
+
 		"the unit test requires the shared helper by its parent-relative path: \
 		 {Typescript_Test}"
 	);
 
 	assert!(
 		!Typescript_Out.join("smoke/smoke.test.js").exists(),
+
 		"the desktop smoke subtree is skipped by the TypeScript compile root"
 	);
 
@@ -168,11 +193,13 @@ pub fn Fn() {
 	// extension compile excludes it.
 	assert!(
 		Target.join("extensions/vscode-api-tests/out/extension.js").is_file(),
+
 		"the vscode-api-tests product entry is compiled"
 	);
 
 	assert!(
 		Target.join("extensions/vscode-api-tests/out/utils.js").is_file(),
+
 		"a shared vscode-api-tests helper is compiled"
 	);
 
@@ -203,21 +230,25 @@ pub fn Fn() {
 
 	assert!(
 		Module_Compiled.starts_with("\"use strict\";\n"),
+
 		"module.test.js begins with the strict directive"
 	);
 
 	assert!(
 		Module_Compiled.contains("require("),
+
 		"module.test.js is CommonJS: {Module_Compiled}"
 	);
 
 	assert!(
 		Module_Compiled.contains("import * as vscode1"),
+
 		"the runtime-written .mjs template literal keeps its ESM text"
 	);
 
 	assert!(
 		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(&Module_Compiled),
+
 		"ESM text inside a template literal is not static ESM syntax"
 	);
 
@@ -229,12 +260,14 @@ pub fn Fn() {
 
 	assert!(
 		API_Test.starts_with("\"use strict\";\n"),
+
 		"the API test begins with the strict directive"
 	);
 
 	assert!(
 		API_Test.contains("require(\"../utils.js\")")
 			|| API_Test.contains("require('../utils.js')"),
+
 		"a shared vscode-api-tests helper is required internally: {API_Test}"
 	);
 
@@ -243,18 +276,22 @@ pub fn Fn() {
 			Target.join("extensions/vscode-api-tests/testWorkspace/file.ts")
 		)
 		.expect("verbatim workspace ts fixture"),
+
 		"export const fixture: number = 1;\n",
+
 		"workspace `.ts` fixtures are carried verbatim, not compiled"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Target.join("test/package.json"))
 			.expect("staged test package type"),
+
 		"{\"type\":\"commonjs\"}\n"
 	);
 
 	assert!(
 		Target.join("test/integration/electron/testrunner.js").is_file(),
+
 		"the upstream CommonJS test runner is staged"
 	);
 
@@ -287,6 +324,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Extensions["runner"]["entry"],
+
 		"test/integration/electron/testrunner.js"
 	);
 
@@ -318,6 +356,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Git_Module["provenance"]["sourceSHA256"],
+
 		Hosted::Digest::Bytes::Fn(
 			&std::fs::read(
 				Upstream.join("extensions/git/src/test/git.test.ts")
@@ -328,11 +367,13 @@ pub fn Fn() {
 
 	assert_eq!(
 		Git_Module["provenance"]["outputSHA256"],
+
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Git_Test).unwrap())
 	);
 
 	assert_eq!(
 		Git_Module["runtime"]["available"], false,
+
 		"the synthetic dependency has no pnpm store, so the runner packages are reported unavailable"
 	);
 
@@ -368,11 +409,16 @@ pub fn Fn() {
 
 	assert_eq!(
 		Git_Suite["launch"]["arguments"],
+
 		serde_json::json!([
 			"Open",
+
 			"--extensionDevelopmentPath",
+
 			"extensions/git",
+
 			"--ExtensionTestsPath",
+
 			"extensions/git/out/test"
 		])
 	);
@@ -382,15 +428,20 @@ pub fn Fn() {
 			.as_array()
 			.expect("proposed api grants")
 			.len(),
+
 		0
 	);
 
 	assert_eq!(
 		Git_Suite["launch"]["payload"],
+
 		serde_json::json!([
 			["extensionDevelopmentPath", "extensions/git"],
+
 			["extensionTestsPath", "extensions/git/out/test"],
+
 			["enableProposedApi", ""],
+
 			["skipWelcome", "true"]
 		])
 	);
@@ -404,6 +455,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		API_Suite["workspace"],
+
 		"extensions/vscode-api-tests/testWorkspace"
 	);
 
@@ -417,20 +469,30 @@ pub fn Fn() {
 
 	assert_eq!(
 		API_Suite["launch"]["proposedApi"],
+
 		serde_json::json!(["vscode.vscode-api-tests"])
 	);
 
 	assert_eq!(
 		API_Suite["launch"]["arguments"],
+
 		serde_json::json!([
 			"Open",
+
 			"--extensionDevelopmentPath",
+
 			"extensions/vscode-api-tests",
+
 			"--ExtensionTestsPath",
+
 			"extensions/vscode-api-tests/out/singlefolder-tests",
+
 			"--Folder",
+
 			"extensions/vscode-api-tests/testWorkspace",
+
 			"--EnableProposedAPI",
+
 			"vscode.vscode-api-tests"
 		])
 	);
@@ -454,6 +516,7 @@ pub fn Fn() {
 			.any(|Pair| Pair[0] == "--Workspace"
 				&& Pair[1]
 					== "extensions/vscode-api-tests/testworkspace.code-workspace"),
+
 		"a .code-workspace fixture uses the Workspace flag: {Workspace_Arguments:?}"
 	);
 
@@ -470,6 +533,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Typescript_Suite["testsPath"],
+
 		"extensions/typescript-language-features/out/test/unit"
 	);
 
@@ -494,6 +558,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Artifact_Extensions["summary"]["generated"],
+
 		Summary.Extension_Generated
 	);
 
@@ -502,6 +567,7 @@ pub fn Fn() {
 			.as_array()
 			.expect("artifact ext modules")
 			.len(),
+
 		5 + 12 + Summary.Extension_Generated
 	);
 
@@ -517,12 +583,14 @@ pub fn Fn() {
 						.unwrap_or("")
 						.ends_with("/_virtual/_rolldown/runtime.js")
 			}),
+
 		"the Rolldown runtime helper is recorded as a generated extension row"
 	);
 
 	// Certificate: verifies structurally and against the real upstream roots.
 	let Certificate = Hosted::Certificate::Read(
 		&Target,
+
 		Program::Certificate_Relative_Target,
 	)
 	.expect("certificate parses");
@@ -535,10 +603,15 @@ pub fn Fn() {
 
 	let Fresh = Artifact::Verify_Freshness(
 		&Certificate,
+
 		&Target_Text,
+
 		&Source_Text,
+
 		&LibraryRest::Test::Stage::Harness::Source(),
+
 		&Summary.Config_Digest,
+
 		&Summary.Defines_Digest,
 	);
 
@@ -549,6 +622,7 @@ pub fn Fn() {
 			.Outputs
 			.iter()
 			.any(|Each| Each.Path == "extensions/git/out/test/git.test.js"),
+
 		"the extension module is a certified output"
 	);
 
@@ -557,6 +631,7 @@ pub fn Fn() {
 			.Outputs
 			.iter()
 			.any(|Each| Each.Path == "test/integration/electron/testrunner.js"),
+
 		"the runner closure is a certified output"
 	);
 
@@ -565,6 +640,7 @@ pub fn Fn() {
 			.Inputs
 			.iter()
 			.any(|Each| Each.Path == "extensions/git/src/test/git.test.ts"),
+
 		"the extension source is a certified input"
 	);
 
@@ -592,10 +668,15 @@ pub fn Fn() {
 
 	let Summary_Second = Run::Fn_With(
 		&Target_Text,
+
 		&Dependency,
+
 		"out",
+
 		"src",
+
 		&Support::Config(),
+
 		&Selected,
 	)
 	.expect("second build-time test import");
@@ -604,13 +685,16 @@ pub fn Fn() {
 
 	assert_eq!(
 		Artifact_Before,
+
 		std::fs::read(Target.join(Program::Artifact_Relative_Target))
 			.expect("second artifact bytes"),
+
 		"extension staging is deterministic"
 	);
 
 	assert!(
 		Summary_Second.Cached >= 17,
+
 		"compiled extension modules hit the compile cache"
 	);
 
@@ -625,7 +709,9 @@ pub fn Fn() {
 			.Problems
 			.iter()
 			.any(|Each| Each.contains("extensions/git/out/test/git.test.js")),
+
 		"{:?}",
+
 		Tampered.Problems
 	);
 }
@@ -633,9 +719,12 @@ pub fn Fn() {
 /// Write a synthetic upstream tree with `git` and `vscode-api-tests` extension
 /// sources plus the upstream runner closure.
 fn Write_Extension_Tree(Upstream: &std::path::Path) {
+
 	Support::Write(
 		Upstream,
+
 		"extensions/git/src/test/index.ts",
+
 		"import * as path from 'path';\n\
 		 import * as testRunner from '../../../../test/integration/electron/testrunner';\n\
 		 const options = { ui: 'tdd', timeout: 60000 } as any;\n\
@@ -645,13 +734,17 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"extensions/git/src/test/helper.ts",
+
 		"export function helper(): number { return 1; }\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/git/src/test/git.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 import { thing } from '../main';\n\
 		 import { helper } from './helper';\n\
@@ -664,56 +757,74 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/package.json",
+
 		"{\"name\":\"vscode-api-tests\",\"main\":\"./out/extension\"}\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/testworkspace.code-workspace",
+
 		"{\"folders\":[{\"path\":\"testWorkspace\"},{\"path\":\"testWorkspace2\"}]}\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/testWorkspace/file.ts",
+
 		"export const fixture: number = 1;\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/testWorkspace/simple.txt",
+
 		"simple\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/testWorkspace2/simple.txt",
+
 		"second\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/extension.ts",
+
 		"export function activate(): void {}\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/utils.ts",
+
 		"export function assertNoRpc(): void {}\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/singlefolder-tests/index.ts",
+
 		"import * as testRunner from '../../../../test/integration/electron/testrunner';\n\
 		 export = testRunner;\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/singlefolder-tests/a.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 import * as vscode from 'vscode';\n\
 		 import { assertNoRpc } from '../utils';\n\
@@ -727,14 +838,18 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/workspace-tests/index.ts",
+
 		"import * as testRunner from '../../../../test/integration/electron/testrunner';\n\
 		 export = testRunner;\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/workspace-tests/workspace.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 suite('Workspace', () => {\n\
 		 \ttest('loads', () => { assert.ok(true); });\n\
@@ -743,7 +858,9 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"extensions/vscode-api-tests/src/singlefolder-tests/module.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 import * as vscode from 'vscode';\n\
 		 import * as fs from 'fs';\n\
@@ -764,7 +881,9 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"test/integration/electron/testrunner.js",
+
 		"'use strict';\n\
 		 const paths = require('path');\n\
 		 exports.configure = function configure(options) { return options; };\n\
@@ -773,7 +892,9 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"test/integration/electron/testrunner.d.ts",
+
 		"export function run(testsRoot: string[], callback: (error: Error | undefined, failures: number | undefined) => void): void;\n",
 	);
 
@@ -781,13 +902,17 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 	// `unit/`; the unit test imports `../testUtils`, mirroring the real suite.
 	Support::Write(
 		Upstream,
+
 		"extensions/typescript-language-features/src/test/testUtils.ts",
+
 		"export function helper(): number { return 1; }\n",
 	);
 
 	Support::Write(
 		Upstream,
+
 		"extensions/typescript-language-features/src/test/unit/unit.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 import { helper } from '../testUtils';\n\
 		 suite('TypeScript Unit', () => {\n\
@@ -797,7 +922,9 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 	Support::Write(
 		Upstream,
+
 		"extensions/typescript-language-features/src/test/unit/index.ts",
+
 		"import * as testRunner from '../../../../../test/integration/electron/testrunner';\n\
 		 export = testRunner;\n",
 	);
@@ -806,7 +933,9 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 	// be skipped by the TypeScript compile root.
 	Support::Write(
 		Upstream,
+
 		"extensions/typescript-language-features/src/test/smoke/smoke.test.ts",
+
 		"import * as assert from 'assert';\n\
 		 suite('TypeScript Smoke', () => {\n\
 		 \ttest('is not staged for the web unit suite', () => { assert.ok(true); });\n\
@@ -818,13 +947,18 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 	// discovers every declared root.
 	for Root in [
 		"extensions/markdown-language-features/src/test",
+
 		"extensions/emmet/src/test",
+
 		"extensions/ipynb/src/test",
+
 		"extensions/configuration-editing/src/test",
 	] {
 		Support::Write(
 			Upstream,
+
 			&format!("{Root}/placeholder.ts"),
+
 			"export const placeholder = 1;\n",
 		);
 	}
@@ -832,6 +966,7 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 
 #[test]
 pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
+
 	assert!(
 		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
 			"const require_runtime = require(\"./_virtual/_rolldown/runtime.js\");\n\
@@ -845,6 +980,7 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 		\t});\n\
 		});\n"
 		),
+
 		"import/export text inside a template literal is not static ESM"
 	);
 
@@ -852,6 +988,7 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
 			"const m = import(\"node:module\");\nmodule.exports = { m };\n"
 		),
+
 		"dynamic import is valid CommonJS"
 	);
 
@@ -859,6 +996,7 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 		LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
 			"import * as vscode from 'vscode';\nexport function runTest() {}\n"
 		),
+
 		"real static import/export declarations are flagged"
 	);
 
@@ -866,12 +1004,14 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 		LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
 			"module.exports = import.meta.url;\n"
 		),
+
 		"import.meta is ESM-only"
 	);
 }
 
 #[test]
 pub fn Converted_Modules_Begin_With_Use_Strict() {
+
 	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
 		"\"use strict\";\nconst x = 1;\n"
 	));
@@ -892,6 +1032,7 @@ pub fn Converted_Modules_Begin_With_Use_Strict() {
 		!LibraryRest::Test::Build::Extension::Has_Strict_Directive(
 			"// comment\n\"use strict\";\nconst x = 1;\n"
 		),
+
 		"the directive must be the first statement, not after a comment"
 	);
 }

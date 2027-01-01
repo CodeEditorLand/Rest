@@ -7,6 +7,7 @@
 /// The split point is the marker comment's OXC `Comment` span, not a byte
 /// search for the marker text.
 pub(crate) fn Fn() -> (String, String) {
+
 	let Program = Electron_Program();
 
 	static CACHE:LazyLock<Mutex<Option<(String, (String, String))>>> =
@@ -25,7 +26,9 @@ pub(crate) fn Fn() -> (String, String) {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		&Program,
+
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -34,6 +37,7 @@ pub(crate) fn Fn() -> (String, String) {
 			let Span = Each.span;
 
 			let Some(Raw) = Program.get(Span.start as usize..Span.end as usize)
+
 			else {
 				continue;
 			};
@@ -41,6 +45,7 @@ pub(crate) fn Fn() -> (String, String) {
 			if Raw.contains("LAND_BUILTIN_EXTENSIONS_MANIFEST_ELECTRON") {
 				let Result = (
 					Program[..Span.start as usize].to_string(),
+
 					Program[Span.start as usize..].to_string(),
 				);
 

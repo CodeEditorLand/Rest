@@ -44,6 +44,7 @@ mod Tests;
 
 /// Builds bundles from the configured entries.
 pub struct BundleBuilder {
+
 	/// The bundler options.
 	Config: Configuration::Stage::Bundle::StageBundleRow,
 

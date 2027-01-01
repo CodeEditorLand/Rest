@@ -27,6 +27,7 @@ pub(crate) const Stylesheet:&str =
 /// stylesheet for a string literal (quotes, backslashes, newlines, tabs), so
 /// no hand-written escape loop or raw `str::replace` is needed.
 pub(crate) fn Inline(Source:&str) -> String {
+
 	crate::Rewrite::Ast::Placeholder::Fn(Source, &[(Placeholder, Stylesheet)])
 }
 

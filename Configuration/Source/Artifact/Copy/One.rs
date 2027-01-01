@@ -17,6 +17,7 @@
 
 /// Copy one file.
 pub fn Fn(Source: &Path, Destination: &Path, Force: bool) -> Step {
+
 	match Destination.parent() {
 		Some(Parent) => {
 			match std::fs::create_dir_all(Parent) {
@@ -101,7 +102,9 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::metadata(&Destination).unwrap().modified().unwrap(),
+
 			Before,
+
 			"identical bytes leave the destination untouched"
 		);
 
@@ -122,6 +125,7 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
+
 use std::path::Path;
 
 use super::{NeedsCopy, Step::CopyStepEnum as Step};

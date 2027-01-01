@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InventoryProtocol {
+
 	/// Exported top-level interfaces whose name ends with `Shape`.
 	pub Shapes:usize,
 
@@ -37,6 +38,7 @@ pub struct InventoryProtocol {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -55,6 +57,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

@@ -3,6 +3,7 @@
 /// Why a set of passes could not be planned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlanRefusalEnum {
+
 	/// Two passes share an identity.
 	Duplicate(ID),
 

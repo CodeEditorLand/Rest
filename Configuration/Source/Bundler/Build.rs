@@ -13,6 +13,7 @@ pub fn Fn(
 
 	Wind:Option<&Path>,
 ) -> Result<(), String> {
+
 	if !Bundle {
 		let Source = Hosted::Scan::File::Text(Entry)
 			.map_err(|Each| format!("read {}: {Each}", Entry.display()))?;
@@ -38,6 +39,7 @@ pub fn Fn(
 
 	Options.Alias = vec![(
 		String::from("@codeeditorland/wind"),
+
 		Wind.to_string_lossy().to_string(),
 	)];
 

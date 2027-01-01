@@ -11,9 +11,12 @@
 
 /// Parse one document, or `None` when it cannot be read.
 pub(super) fn Fn(Path:&Path) -> Option<serde_json::Value> {
+
 	let Scanned = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
 		"effective-request-json",
+
 		Path,
+
 		|Text| {
 			serde_json::from_str::<serde_json::Value>(Text)
 				.map_err(|Cause| Cause.to_string())
@@ -37,6 +40,7 @@ mod Tests {
 	fn reads_large_json_and_returns_none_for_missing_or_malformed() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-effective-read-{}",
+
 			std::process::id()
 		));
 
@@ -65,4 +69,5 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
+
 use std::path::Path;

@@ -7,6 +7,7 @@ pub fn Fn<'a>(
 
 	Text:&'a str,
 ) -> BBTreeMap<String, Shape> {
+
 	let mut Collector = Protocol_Collector {
 		Text,
 
@@ -21,6 +22,7 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -52,6 +54,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

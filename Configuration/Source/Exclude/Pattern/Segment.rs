@@ -15,6 +15,7 @@
 
 /// Whether one segment matches one pattern segment, with `*` inside it.
 pub(super) fn Fn(Name:&str, Pattern:&str) -> bool {
+
 	if !Pattern.contains(['?', '\\']) {
 		return Hosted::Glob::Match::Fn(Pattern, Name);
 	}

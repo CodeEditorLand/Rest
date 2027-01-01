@@ -58,10 +58,12 @@ pub const Environment:&str = "LAND_CONTRIBUTION_DCE";
 
 /// Whether the opt-in liveness-driven DCE pass is enabled for this build.
 pub fn Enabled() -> bool {
+
 	match Hosted::Environment::Read::String(Environment) {
 		Some(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
+
 				"1" | "true" | "on"
 			)
 		},
@@ -73,6 +75,7 @@ pub fn Enabled() -> bool {
 /// One table row handed to the compiled-tree guard.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Candidate {
+
 	/// Compiled `.js` locator, relative to the compiled tree root.
 	pub Compiled:String,
 
@@ -86,6 +89,7 @@ pub struct Candidate {
 /// What the guard decided for one table row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Verdict {
+
 	/// Compiled `.js` locator.
 	pub Module:String,
 
@@ -98,6 +102,7 @@ pub struct Verdict {
 
 /// Resolve a relative specifier from `From` against the candidate locators.
 fn Resolve(From:&str, Spec:&str, Known:&BBTreeSet<String>) -> Option<String> {
+
 	if !Spec.starts_with('.') {
 		return None;
 	}
@@ -139,6 +144,7 @@ fn Resolve(From:&str, Spec:&str, Known:&BBTreeSet<String>) -> Option<String> {
 /// Every compiled `.js` file under `Out`, sorted by slash-normalised relative
 /// path.
 fn Compiled_Files(Out:&Path) -> Vec<(String, PathBuf)> {
+
 	let mut Files:Vec<(String, PathBuf)> = Vec::new();
 
 	for Entry in walkdir::WalkDir::new(Out) {
@@ -182,6 +188,7 @@ pub fn Guard(
 
 	Existing:&[Selection::DisableSelectionRow],
 ) -> Vec<Verdict> {
+
 	let mut Selected:BBTreeMap<String, &Candidate> = BBTreeMap::new();
 
 	for Row in Rows {
@@ -209,6 +216,7 @@ pub fn Guard(
 
 		for Spec in
 			Syntactic::TypeScript::Rewrite::Import_Specifier::Fn(&Text, Path)
+
 		{
 			let Some(Target) = Resolve(Relative, &Spec, &Known) else {
 				continue;
@@ -246,47 +254,50 @@ pub fn Guard(
 			};
 
 			let mut Reader = std::io::BufReader::new(File);
-	
+
 			let mut Found:Vec<String> = Vec::new();
-	
+
 			let mut Line = String::new();
-	
+
 			let mut Failed = false;
-	
+
 			loop {
 				Line.clear();
-	
+
 				match std::io::BufRead::read_line(&mut Reader, &mut Line) {
 					Ok(0) => break,
-	
+
 					Ok(_) => {},
-	
+
 					Err(_) => {
 						Failed = true;
-	
+
 						break;
 					},
 				}
-	
+
 				for (Compiled, Stem, Base) in &Unimported {
 					if Compiled == Relative
 						|| Found.iter().any(|Each| Each == Compiled)
+
 					{
 						continue;
 					}
-	
+
 					if Line.contains(Stem.as_str())
+
 						|| (Base.len() >= 8 && Line.contains(Base.as_str()))
+
 					{
 						Found.push(Compiled.clone());
 					}
 				}
 			}
-	
+
 			if Failed {
 				continue;
 			}
-	
+
 			for Compiled in Found {
 				Mentions
 					.entry(Compiled)
@@ -337,6 +348,7 @@ pub fn Guard(
 
 		if !matches!(
 			crate::Disable::Fn::Fn(Existing, Compiled, ""),
+
 			crate::Disable::Outcome::DisableOutcomeEnum::NotOwned
 		) {
 			Verdicts.push(Verdict {
@@ -350,6 +362,7 @@ pub fn Guard(
 
 		if let Some(First) =
 			Importers.get(Compiled).and_then(|Set| Set.iter().next())
+
 		{
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
@@ -362,6 +375,7 @@ pub fn Guard(
 
 		if let Some(First) =
 			Mentions.get(Compiled).and_then(|Set| Set.iter().next())
+
 		{
 			Verdicts.push(Verdict {
 				Module:Compiled.clone(),
@@ -384,6 +398,7 @@ pub fn Guard(
 
 /// The opt-in build-time liveness selections for one compiled tree.
 pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selection::DisableSelectionRow> {
+
 	if !Enabled() {
 		return Vec::new();
 	}
@@ -415,6 +430,7 @@ pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selectio
 				Selections.push(Selection::DisableSelectionRow {
 					Subject:Subject::DisableSubjectEnum::Contribution(format!(
 						"ContributionLiveness:{}",
+
 						Verdict.Module
 					)),
 					Module:Verdict.Module.clone(),
@@ -428,15 +444,20 @@ pub fn Fn(Out:&Path, Existing:&[Selection::DisableSelectionRow]) -> Vec<Selectio
 
 		println!(
 			"dce\t{}\t{}\t{}",
+
 			Verdict.Disposition, Verdict.Module, Verdict.Reason
 		);
 	}
 
 	println!(
 		"dce\tsummary\trows={}\trust={}\tkept={}\tpolicy={}\tguard=compiled-importers",
+
 		Verdicts.len(),
+
 		Rusted,
+
 		Kept,
+
 		Table::POLICY
 	);
 

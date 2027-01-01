@@ -11,6 +11,7 @@
 //! - It is a digest of the entry paths, not of the output bytes.
 
 impl BundleBuilder {
+
 	/// A digest of the entry list, for cache invalidation.
 	pub(in crate::Bundle::Builder) fn Digest(&self) -> String {
 		let mut Material: Vec<u8> = Vec::new();

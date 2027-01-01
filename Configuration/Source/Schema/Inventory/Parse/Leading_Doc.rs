@@ -17,6 +17,7 @@
 
 /// Reads the raw JSDoc block immediately preceding one declaration offset.
 pub(crate) fn Fn(Text:&str, Offset:usize) -> String {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Limit = Offset.min(Bytes.len());

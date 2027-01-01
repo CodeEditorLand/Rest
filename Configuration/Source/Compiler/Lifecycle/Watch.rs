@@ -64,6 +64,7 @@ pub(crate) const Pending_Capacity:usize = 1024;
 /// Shared debounce options for the compiler watcher: zero delay (rebuild on
 /// the next tick) with bounded per-path coalescing.
 pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
+
 	Hosted::Debounce::Options::New(std::time::Duration::ZERO, Pending_Capacity)
 }
 
@@ -80,6 +81,7 @@ pub async fn Fn(
 
 	Options:Configuration::Request::Compile::RequestCompileRow,
 ) -> anyhow::Result<()> {
+
 	let Shared = Scope::WatchScopeRow::New(Debounce_Options());
 
 	use notify::Watcher as _;
@@ -100,6 +102,7 @@ pub async fn Fn(
 				},
 			}
 		},
+
 		notify::Config::default(),
 	);
 
@@ -113,6 +116,7 @@ pub async fn Fn(
 		Err(Cause) => {
 			tracing::warn!(
 				"Watch: native watcher unavailable ({Cause}); polling {}",
+
 				Root.display()
 			);
 
@@ -221,15 +225,19 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
+
 				Loop::Fn(
 					Scope.clone(),
+
 					crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 					&Actual::WatchActual,
 				),
 			)
 			.await
 			.expect("the watcher kept running after its session was disposed")
 			.is_ok(),
+
 			"a disposed session was reported as a failed watcher"
 		);
 
@@ -238,7 +246,9 @@ mod Test {
 				Path:PathBuf::from("A.ts"),
 				Kind:Kind::Modify,
 			}),
+
 			Hosted::Watch::Submit_Outcome::Closed,
+
 			"a disposed session must refuse later events"
 		);
 	}
@@ -254,7 +264,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
+
 				crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 				&Actual::WatchActual,
 			)
 			.await
@@ -264,6 +276,7 @@ mod Test {
 
 		assert!(
 			!Running.is_finished(),
+
 			"the watcher stopped although its session is open"
 		);
 
@@ -275,6 +288,7 @@ mod Test {
 				.expect("the watcher did not stop after its session was disposed")
 				.expect("the loop task panicked")
 				.is_ok(),
+
 			"a disposed session was reported as a failed watcher"
 		);
 	}
@@ -346,6 +360,7 @@ mod Test {
 
 			assert!(
 				Second.is_ok(),
+
 				"the watcher stopped listening after a failed rebuild"
 			);
 
@@ -356,9 +371,12 @@ mod Test {
 			tokio::join!(
 				Loop::Fn(
 					Scope.clone(),
+
 					crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 					&Broken,
 				),
+
 				Driver,
 			)
 		})
@@ -367,12 +385,15 @@ mod Test {
 
 		assert!(
 			Ended.is_ok(),
+
 			"the watcher ended on a compile error: {Ended:?}"
 		);
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
+
 			vec!["First.ts".to_string(), "Second.ts".to_string()],
+
 			"the watcher stopped listening after a failed rebuild"
 		);
 
@@ -382,6 +403,7 @@ mod Test {
 		assert!(
 			Reported.contains("First.ts")
 				&& Reported.contains("Unexpected token."),
+
 			"the failed rebuild was not reported: {Reported:?}"
 		);
 	}
@@ -414,15 +436,19 @@ mod Test {
 		assert!(
 			timeout(
 				Duration::from_secs(5),
+
 				Loop::Fn(
 					Scope.clone(),
+
 					crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 					&Unrunnable,
 				),
 			)
 			.await
 			.expect("the watcher kept running although its build cannot run")
 			.is_err(),
+
 			"a build that cannot run was reported as a healthy stop"
 		);
 
@@ -431,6 +457,7 @@ mod Test {
 
 		assert!(
 			Reported.contains("stopping the watcher"),
+
 			"the failed build was not reported: {Reported:?}"
 		);
 	}
@@ -450,6 +477,7 @@ mod Test {
 					Path:PathBuf::from(format!("Fill{Index}.ts")),
 					Kind:Kind::Modify,
 				}),
+
 				Hosted::Watch::Submit_Outcome::Accepted
 			);
 		}
@@ -481,7 +509,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
+
 				crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 				Builder.as_ref(),
 			)
 			.await
@@ -504,7 +534,9 @@ mod Test {
 
 		assert!(
 			Waited.is_ok(),
+
 			"the coalesced burst did not rebuild every file: {:?}",
+
 			Seen.lock().unwrap()
 		);
 
@@ -517,7 +549,9 @@ mod Test {
 
 		assert_eq!(
 			Seen.len(),
+
 			Expected,
+
 			"a file was rebuilt twice or lost: {Seen:?}"
 		);
 
@@ -549,6 +583,7 @@ mod Test {
 				Path:File.clone(),
 				Kind:Kind::Create,
 			}),
+
 			Hosted::Watch::Submit_Outcome::Accepted
 		);
 
@@ -569,7 +604,9 @@ mod Test {
 		let Running = tokio::spawn(async move {
 			Loop::Fn(
 				Running_Scope,
+
 				crate::Configuration::Request::Compile::RequestCompileRow::default(),
+
 				Builder.as_ref(),
 			)
 			.await
@@ -600,7 +637,9 @@ mod Test {
 
 		assert_eq!(
 			Seen.lock().unwrap().clone(),
+
 			vec![File.to_string_lossy().to_string()],
+
 			"only the existing created file is rebuilt"
 		);
 	}
@@ -617,6 +656,7 @@ mod Test {
 	use Hosted::Watch::{Event as Watch_Event, Kind};
 
 	use super::{Actual, Debounce_Options, Loop, Rebuild, Scope};
+
 	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};
 }
 

@@ -98,6 +98,7 @@ pub const VSCode_Dts_Output:&str =
 /// One Rest Fact side-pass derivation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
+
 	RouteShell,
 
 	LifecyclePhase,
@@ -120,16 +121,24 @@ pub enum Kind {
 }
 
 impl Kind {
+
 	/// Every side-pass kind in stable publish order.
 	pub fn All() -> [Kind; 10] {
 		[
 			Kind::RouteShell,
+
 			Kind::LifecyclePhase,
+
 			Kind::EffectClaims,
+
 			Kind::TauriConfig,
+
 			Kind::Contribution,
+
 			Kind::ExtensionCatalog,
+
 			Kind::Require,
+
 			Kind::VSCodeSchema,
 
 			Kind::VSCodeProcessModel,
@@ -142,12 +151,19 @@ impl Kind {
 	pub fn Name(&self) -> &'static str {
 		match self {
 			Kind::RouteShell => "routeShell",
+
 			Kind::LifecyclePhase => "lifecyclePhase",
+
 			Kind::EffectClaims => "effectClaims",
+
 			Kind::TauriConfig => "tauriConfig",
+
 			Kind::Contribution => "contribution",
+
 			Kind::ExtensionCatalog => "extensionCatalog",
+
 			Kind::Require => "require",
+
 			Kind::VSCodeSchema => "vscodeSchema",
 
 			Kind::VSCodeProcessModel => "vscodeProcessModel",
@@ -161,12 +177,19 @@ impl Kind {
 	pub fn Version(&self) -> &'static str {
 		match self {
 			Kind::RouteShell => "1",
+
 			Kind::LifecyclePhase => "1",
+
 			Kind::EffectClaims => "2",
+
 			Kind::TauriConfig => "1",
+
 			Kind::Contribution => "1",
+
 			Kind::ExtensionCatalog => "1",
+
 			Kind::Require => "1",
+
 			Kind::VSCodeSchema => "1",
 
 			Kind::VSCodeProcessModel => "1",
@@ -179,38 +202,68 @@ impl Kind {
 	pub fn Output_Families(&self) -> &'static [&'static str] {
 		match self {
 			Kind::RouteShell => &["RouteShell"],
+
 			Kind::LifecyclePhase => &["LifecyclePhase"],
+
 			Kind::EffectClaims => &["EffectClaim"],
+
 			Kind::TauriConfig => &["TauriConfig"],
+
 			Kind::Contribution => &[
 				"ContributionMeta",
+
 				"ContributionExtension",
+
 				"ContributionLanguage",
+
 				"ContributionConfigurationKey",
+
 				"ContributionView",
+
 				"ContributionViewContainer",
+
 				"ContributionContextKey",
+
 				"ContributionAPIProposal",
+
 				"ContributionWorkbenchModule",
 			],
+
 			Kind::ExtensionCatalog => &["Extension"],
+
 			Kind::Require => &["Require"],
+
 			Kind::VSCodeSchema => &[
 				"VSCodeProtocolChannel",
+
 				"VSCodeProtocolShape",
+
 				"VSCodeProtocolMethod",
+
 				"VSCodeProtocolAlias",
+
 				"VSCodeProtocolProxyOrder",
+
 				"VSCodeProtocolProxy",
+
 				"VSCodeProtocolInventory",
+
 				"VSCodeSchemaInterface",
+
 				"VSCodeSchemaMethod",
+
 				"VSCodeSchemaAPI",
+
 				"VSCodeSchemaType",
+
 				"VSCodeSchemaMeta",
+
 				"VSCodeType",
+
 				"VSCodeAPI",
+
 				"VSCodeDTS",
+
 				"VSCodeDTSSurface",
 			],
 
@@ -224,6 +277,7 @@ impl Kind {
 	pub fn Output_Files(&self) -> &'static [&'static str] {
 		match self {
 			Kind::VSCodeSchema => &[VSCode_API_Output, VSCode_Dts_Output],
+
 			_ => &[],
 		}
 	}
@@ -243,8 +297,11 @@ impl Kind {
 	pub fn Configuration_Digest(&self) -> String {
 		let mut Parts:Vec<String> = vec![
 			format!("schema={Schema}"),
+
 			format!("kind={}", self.Name()),
+
 			format!("version={}", self.Version()),
+
 			format!("shard_schema={}", Store::Shard::Seal::Schema),
 		];
 
@@ -279,11 +336,13 @@ impl Kind {
 			Kind::RouteShell => {
 				Parts.push(File_Part(
 					Root,
+
 					"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
 				));
 
 				Parts.push(File_Part(
 					Root,
+
 					"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 				));
 			},
@@ -291,6 +350,7 @@ impl Kind {
 			Kind::LifecyclePhase => {
 				Parts.push(Editor_File_Part(
 					&Editor,
+
 					"src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 				));
 			},
@@ -302,6 +362,7 @@ impl Kind {
 			Kind::TauriConfig => {
 				Parts.push(File_Part(
 					Root,
+
 					Common::Profile::Layout::Manifest::TauriConfiguration::Const,
 				));
 			},
@@ -325,8 +386,11 @@ impl Kind {
 			Kind::VSCodeSchema => {
 				for Relative in [
 					"src/vs/editor/common/services/languageFeatures.ts",
+
 					"src/vs/workbench/api/common/extHost.api.impl.ts",
+
 					"src/vs/workbench/api/common/extHost.protocol.ts",
+
 					"src/vscode-dts/vscode.d.ts",
 				] {
 					Parts.push(Editor_File_Part(&Editor, Relative));
@@ -342,6 +406,7 @@ impl Kind {
 
 				Parts.push(Editor_File_Part(
 					&Editor,
+
 					"src/vscode-dts/vscode.d.ts",
 				));
 
@@ -349,6 +414,7 @@ impl Kind {
 
 				Parts.push(Directory_Part(
 					&Editor,
+
 					"src/vs/workbench/contrib",
 				));
 
@@ -365,18 +431,22 @@ impl Kind {
 /// Result of one side-pass cache probe.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Decision {
+
 	/// The derivation output rows/files are current for the input digest.
 	Hit { Input_Digest:String, Outputs:Vec<Hosted::Stage::Cache::Output> },
 
 	/// The derivation must run.
 	Miss {
 		Input_Digest:String,
+
 		Cache:Hosted::Stage::Cache_Status,
+
 		Why:Hosted::Stage::Why_Rebuilt,
 	},
 }
 
 impl Decision {
+
 	/// Whether the derivation and its publish pass can be skipped.
 	pub fn Is_Hit(&self) -> bool { matches!(self, Decision::Hit { .. }) }
 
@@ -384,6 +454,7 @@ impl Decision {
 	pub fn Input_Digest(&self) -> &str {
 		match self {
 			Decision::Hit { Input_Digest, .. } => Input_Digest,
+
 			Decision::Miss { Input_Digest, .. } => Input_Digest,
 		}
 	}
@@ -392,6 +463,7 @@ impl Decision {
 	pub fn Outputs(&self) -> &[Hosted::Stage::Cache::Output] {
 		match self {
 			Decision::Hit { Outputs, .. } => Outputs,
+
 			Decision::Miss { .. } => &[],
 		}
 	}
@@ -400,6 +472,7 @@ impl Decision {
 	pub fn Why(&self) -> Hosted::Stage::Why_Rebuilt {
 		match self {
 			Decision::Hit { .. } => Hosted::Stage::Why_Rebuilt::Current,
+
 			Decision::Miss { Why, .. } => *Why,
 		}
 	}
@@ -408,39 +481,48 @@ impl Decision {
 	pub fn Cache(&self) -> Hosted::Stage::Cache_Status {
 		match self {
 			Decision::Hit { .. } => Hosted::Stage::Cache_Status::Hit,
+
 			Decision::Miss { Cache, .. } => *Cache,
 		}
 	}
 }
 
 fn Identity(Kind:Kind, Input_Digest:&str) -> Hosted::Stage::Cache::Identity {
+
 	Hosted::Stage::Cache::Identity::New(Namespace, Kind.Name(), &Kind.Generator())
 		.With_Input(Input_Digest)
 		.With_Configuration(&Kind.Configuration_Digest())
 }
 
 fn File_Part(Root:&Path, Relative:&str) -> String {
+
 	match Hosted::Digest::Tree::File(&Root.join(Relative)) {
 		Ok((Digest, Bytes)) => format!("file={Relative}:{Digest}:{Bytes}"),
+
 		Err(_) => format!("file={Relative}:missing"),
 	}
 }
 
 fn Directory_Part(Root:&Path, Relative:&str) -> String {
+
 	match Hosted::Digest::Tree::Directory(&Root.join(Relative)) {
 		Ok((Digest, Bytes)) => format!("directory={Relative}:{Digest}:{Bytes}"),
+
 		Err(_) => format!("directory={Relative}:missing"),
 	}
 }
 
 fn Editor_File_Part(Editor:&Path, Relative:&str) -> String {
+
 	match Hosted::Digest::Tree::File(&Editor.join(Relative)) {
 		Ok((Digest, Bytes)) => format!("editor={Relative}:{Digest}:{Bytes}"),
+
 		Err(_) => format!("editor={Relative}:missing"),
 	}
 }
 
 fn Extension_Manifests_Part(Editor:&Path, Include_Server:bool) -> String {
+
 	let Root = Editor.join("extensions");
 
 	let Ok(Entries) = std::fs::read_dir(&Root) else {
@@ -477,6 +559,7 @@ fn Extension_Manifests_Part(Editor:&Path, Include_Server:bool) -> String {
 			Ok((Digest, Bytes)) => {
 				Parts.push(format!("manifest={Name}:{Digest}:{Bytes}"));
 			},
+
 			Err(_) => Parts.push(format!("manifest={Name}:missing")),
 		}
 
@@ -487,6 +570,7 @@ fn Extension_Manifests_Part(Editor:&Path, Include_Server:bool) -> String {
 				Ok((Digest, Bytes)) => {
 					Parts.push(format!("server={Name}:{Digest}:{Bytes}"));
 				},
+
 				Err(_) => Parts.push(format!("server={Name}:missing")),
 			}
 		}
@@ -498,8 +582,10 @@ fn Extension_Manifests_Part(Editor:&Path, Include_Server:bool) -> String {
 }
 
 fn Source_Tree_Part(Editor:&Path) -> String {
+
 	match Hosted::Digest::Tree::Directory(&Editor.join("src")) {
 		Ok((Digest, Bytes)) => format!("source={Digest}:{Bytes}"),
+
 		Err(_) => String::from("source=missing"),
 	}
 }
@@ -509,6 +595,7 @@ fn Family_Digest(
 
 	Snapshot:&Store::Foundation::Family::Snapshot::FamilySnapshotType,
 ) -> Option<String> {
+
 	let mut Parts:Vec<String> = Vec::with_capacity(Kind.Output_Families().len());
 
 	for Family in Kind.Output_Families() {
@@ -529,8 +616,10 @@ fn Combined_Output_Digest(
 
 	Snapshot:&Store::Foundation::Family::Snapshot::FamilySnapshotType,
 ) -> Option<String> {
+
 	let mut Parts:Vec<String> = vec![format!(
 		"families={}",
+
 		Family_Digest(Kind, Snapshot)?
 	)];
 
@@ -539,6 +628,7 @@ fn Combined_Output_Digest(
 			Ok((Digest, Bytes)) => {
 				Parts.push(format!("file={File}:{Digest}:{Bytes}"));
 			},
+
 			Err(_) => return None,
 		}
 	}
@@ -559,6 +649,7 @@ fn Outputs_Current(
 
 	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Hosted::Stage::Cache::Output_State {
+
 	use Hosted::Stage::Cache::Output_State;
 
 	let Some(Snapshot) = Snapshot else {
@@ -623,6 +714,7 @@ pub fn Probe(
 
 	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Decision {
+
 	let Identity = Identity(Kind, Input_Digest);
 
 	let Probed = Hosted::Stage::Cache::Probe(Manager, &Identity, |Outputs| {
@@ -642,6 +734,7 @@ pub fn Probe(
 			} else {
 				Decision::Hit {
 					Input_Digest:Input_Digest.to_string(),
+
 					Outputs:Marker.Outputs,
 				}
 			}
@@ -650,7 +743,9 @@ pub fn Probe(
 		Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
 			Decision::Miss {
 				Input_Digest:Input_Digest.to_string(),
+
 				Cache,
+
 				Why,
 			}
 		},
@@ -673,6 +768,7 @@ pub fn Record(
 
 	Catalog_Surfaces:Option<&[Store::Inventory::Surface::Type]>,
 ) -> bool {
+
 	let Some(Snapshot) = Snapshot else {
 		return false;
 	};
@@ -694,8 +790,10 @@ pub fn Record(
 
 		let Outputs = vec![
 			Hosted::Stage::Cache::Output { At:Kind.Output_At(), Digest:Family },
+
 			Hosted::Stage::Cache::Output {
 				At:Catalog_Surfaces_At.to_string(),
+
 				Digest,
 			},
 		];
@@ -704,8 +802,11 @@ pub fn Record(
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			Stage,
+
 			&Identity,
+
 			&Output_Digest,
+
 			Outputs,
 		);
 
@@ -713,9 +814,13 @@ pub fn Record(
 
 		return Hosted::Stage::Cache::Record_With(
 			Manager,
+
 			Root,
+
 			&Identity,
+
 			&Marker,
+
 			|Each| {
 				if Each.At == Catalog_Surfaces_At {
 					Some(Bytes_For.clone())
@@ -732,6 +837,7 @@ pub fn Record(
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
 		At:Kind.Output_At(),
+
 		Digest,
 	}];
 
@@ -739,8 +845,11 @@ pub fn Record(
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Stage,
+
 		&Identity,
+
 		&Output_Digest,
+
 		Outputs,
 	);
 
@@ -753,6 +862,7 @@ pub fn Cached_Surfaces(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Option<Vec<Store::Inventory::Surface::Type>> {
+
 	let Surfaces = Outputs.iter().find(|Each| Each.At == Catalog_Surfaces_At)?;
 
 	let Bytes = Hosted::Stage::Cache::Read_Object(Manager, &Surfaces.Digest)?;
@@ -763,6 +873,7 @@ pub fn Cached_Surfaces(
 /// Typed counters for one Rest Fact side-pass cache pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
+
 	/// Verified cache hits whose derivation and publish were skipped.
 	pub Hits:u64,
 
@@ -780,10 +891,12 @@ pub struct Summary {
 }
 
 impl Summary {
+
 	/// Render one tab-free `key=value` diagnostic line.
 	pub fn Line(&self) -> String {
 		format!(
 			"hits={} misses={} derived={} published={} pruned={}",
+
 			self.Hits, self.Misses, self.Derived, self.Published, self.Pruned
 		)
 	}
@@ -792,10 +905,12 @@ impl Summary {
 /// Process-local holder of the latest Rest Fact side-pass cache summary.
 #[derive(Default)]
 pub struct Counters {
+
 	Latest:std::sync::Mutex<Option<Summary>>,
 }
 
 impl Counters {
+
 	/// Replace the shared snapshot with one completed side-pass cache pass.
 	pub fn Record(&self, Summary:&Summary) {
 		*self.Latest.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
@@ -818,6 +933,7 @@ impl Counters {
 
 /// The one process-global side-pass cache metrics holder.
 pub fn Shared() -> &'static Counters {
+
 	static Instance:std::sync::OnceLock<Counters> = std::sync::OnceLock::new();
 
 	Instance.get_or_init(Counters::default)
@@ -830,6 +946,7 @@ pub fn Shared() -> &'static Counters {
 /// recording it keeps the process-local Performance snapshot from retaining a
 /// stale earlier side-pass run.
 pub fn Record_Stage_Hit() -> Summary {
+
 	let Empty = Summary::default();
 
 	Shared().Record(&Empty);
@@ -842,6 +959,7 @@ fn Collect_Dead(
 
 	Dead:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool,
 ) -> Hosted::Cache::Collect::Report {
+
 	Hosted::Stage::Cache::Collect_With_Dead(Manager, None, Dead)
 }
 
@@ -865,6 +983,7 @@ pub fn Prune(
 
 	Snapshot:Option<&Store::Foundation::Family::Snapshot::FamilySnapshotType>,
 ) -> Hosted::Cache::Collect::Report {
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| -> bool {
 		if Entry.Namespace != Namespace {
 			return false;
@@ -873,6 +992,7 @@ pub fn Prune(
 		let Some(Kind) = Kind::All()
 			.into_iter()
 			.find(|Each| Each.Name() == Entry.Name.as_str())
+
 		else {
 			return true;
 		};
@@ -881,6 +1001,7 @@ pub fn Prune(
 			.iter()
 			.find(|(Each, _)| *Each == Kind)
 			.map(|(_, Input)| Input.as_str())
+
 		else {
 			// A partial input set must never wipe markers for unlisted kinds;
 			// removed kinds are still dead through the closed Kind set above.
@@ -891,6 +1012,7 @@ pub fn Prune(
 			serde_json::from_value::<Hosted::Stage::Cache::Marker>(
 				Entry.Payload.clone(),
 			)
+
 		else {
 			return true;
 		};
@@ -899,9 +1021,12 @@ pub fn Prune(
 
 		if Marker.Stage != Stage
 			|| !Marker.Matches(&Expected)
+
 			|| Marker.Outputs.is_empty()
+
 			|| Marker.Output_Digest
 				!= Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
+
 		{
 			return true;
 		}
@@ -918,9 +1043,13 @@ pub fn Prune(
 			Some(Snapshot) => {
 				Outputs_Current(
 					Manager,
+
 					Root,
+
 					Kind,
+
 					&Marker.Outputs,
+
 					Some(Snapshot),
 				) != Hosted::Stage::Cache::Output_State::Current
 			},
@@ -941,6 +1070,7 @@ pub fn Prune(
 pub fn Invalidate(
 	Manager:&Hosted::Cache::Manager::Manager,
 ) -> Hosted::Cache::Collect::Report {
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| Entry.Namespace == Namespace;
 
 	Collect_Dead(Manager, &Dead)
@@ -952,6 +1082,7 @@ pub fn Invalidate_Kind(
 
 	Kind:Kind,
 ) -> Hosted::Cache::Collect::Report {
+
 	let Name = Kind.Name();
 
 	let Dead = move |Entry:&Hosted::Cache::Entry::Entry| {

@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Force:bool,
 ) -> Artifact::Model::Candidate::ModelCandidateRow {
+
 	Artifact::Model::Candidate::ModelCandidateRow {
 		Exclude:vec![],
 

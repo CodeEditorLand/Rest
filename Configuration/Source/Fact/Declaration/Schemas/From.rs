@@ -17,6 +17,7 @@ pub(crate) fn Fn<'a>(
 
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'a>,
 ) -> Vec<Store::Contract::Schema::Type> {
+
 	let mut Collector = Collector {
 		Lines:crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(Text),
 

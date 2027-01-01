@@ -22,11 +22,13 @@
 use std::{collections::VecDeque, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use serde_json::{Value, json};
 
 use super::Text as TextScan;
 
 fn Re(Pattern:&str) -> Result<std::sync::Arc<regex::Regex>, String> {
+
 	Hosted::Regex::Cache::Fn(Pattern)
 		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
 }
@@ -38,6 +40,7 @@ pub(super) fn Resolve(
 
 	Known:&BBTreeMap<String, usize>,
 ) -> Option<String> {
+
 	if !Spec.starts_with('.') {
 		return None;
 	}
@@ -71,9 +74,13 @@ pub(super) fn Resolve(
 
 	for Candidate in [
 		format!("{Base}.ts"),
+
 		format!("{Base}.tsx"),
+
 		format!("{Base}/index.ts"),
+
 		format!("{Base}/index.tsx"),
+
 		Base,
 	] {
 		if Known.contains_key(&Candidate) {
@@ -86,6 +93,7 @@ pub(super) fn Resolve(
 
 /// Extract the source-declared contribution rows.
 pub fn Fn(Editor:&Path) -> Result<Value, String> {
+
 	let Source = Editor.join("src");
 
 	let Candidates:Vec<(std::path::PathBuf, String)> =
@@ -135,6 +143,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(Relative, Spec.as_str(), &Known)
+
 					{
 						Targets.insert(Target);
 					}
@@ -145,6 +154,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 				if let Some(Spec) = Captures.get(1) {
 					if let Some(Target) =
 						Resolve(Relative, Spec.as_str(), &Known)
+
 					{
 						Targets.insert(Target);
 					}
@@ -160,12 +170,15 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 
 	for (Side, Entry) in [
 		("common", "vs/workbench/workbench.common.main.ts"),
+
 		("desktop", "vs/workbench/workbench.desktop.main.ts"),
+
 		("web", "vs/workbench/workbench.web.main.ts"),
 	] {
 		if !Known.contains_key(Entry) {
 			return Err(format!(
 				"contribution workbench entry {} is missing",
+
 				Source.join(Entry).display()
 			));
 		}
@@ -262,13 +275,21 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		super::Parallel_Map(&Files, |(Relative, Text)| {
 			Extract(
 				Relative,
+
 				Text,
+
 				&Properties,
+
 				&Properties_Ref,
+
 				&Context,
+
 				&View_Call,
+
 				&Container_Call,
+
 				&ID,
+
 				&Symbols,
 			)
 		});
@@ -317,8 +338,11 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		let Key = |Each:&Value| {
 			format!(
 				"{}:{}:{}",
+
 				Each["Module"].as_str().unwrap_or(""),
+
 				Each["Line"].as_u64().unwrap_or(0),
+
 				Each["Key"].as_str().unwrap_or("")
 			)
 		};
@@ -333,6 +357,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 		Hosted::Scan::File::Text(&Proposal_Path).map_err(|Why| {
 			format!(
 				"contribution api proposals {}: {Why}",
+
 				Proposal_Path.display()
 			)
 		})?;
@@ -422,6 +447,7 @@ pub fn Fn(Editor:&Path) -> Result<Value, String> {
 /// Per-file source-declared contribution extraction.
 #[derive(Default)]
 struct Extracted {
+
 	Configurations:BBTreeMap<(String, String), (String, u64, String)>,
 
 	Contexts:BBTreeMap<String, (String, u64)>,
@@ -452,12 +478,15 @@ fn Extract(
 
 	Symbols:&super::Symbols::Index,
 ) -> Extracted {
+
 	let mut Local = Extracted::default();
 
 	let Mutated = Text;
 
 	let Qualified = Mutated.contains("registerConfiguration(")
+
 		|| Relative.ends_with("ConfigurationSchema.ts")
+
 		|| Mutated.contains("IConfigurationNode");
 
 	if Qualified && Mutated.contains("properties") {
@@ -475,7 +504,9 @@ fn Extract(
 					.entry((Relative.to_string(), Entry.Key.clone()))
 					.or_insert((
 						Entry.Type,
+
 						TextScan::Line(Mutated, Entry.Index),
+
 						Entry.Symbol,
 					));
 			}
@@ -490,8 +521,11 @@ fn Extract(
 
 			for Entry in super::Symbols::Extract_Properties_Reference(
 				Symbols,
+
 				Relative,
+
 				Expr.as_str(),
+
 				Start,
 			) {
 				if !Entry.Key.contains('.') {
@@ -502,7 +536,9 @@ fn Extract(
 					.entry((Relative.to_string(), Entry.Key.clone()))
 					.or_insert((
 						Entry.Type,
+
 						TextScan::Line(Mutated, Entry.Index),
+
 						Entry.Symbol,
 					));
 			}
@@ -517,6 +553,7 @@ fn Extract(
 
 				Local.Contexts.entry(Key.as_str().to_string()).or_insert((
 					Relative.to_string(),
+
 					TextScan::Line(Mutated, Start),
 				));
 			}
@@ -542,6 +579,7 @@ fn Extract(
 					}) {
 					Local.Containers.entry(ID).or_insert((
 						Relative.to_string(),
+
 						TextScan::Line(Mutated, Matched.start()),
 					));
 				}
@@ -568,6 +606,7 @@ fn Extract(
 					}) {
 					Local.Views.entry(ID).or_insert((
 						Relative.to_string(),
+
 						TextScan::Line(Mutated, Matched.start()),
 					));
 				}
@@ -614,7 +653,9 @@ mod Test {
 
 		for Entry in [
 			"workbench.common.main.ts",
+
 			"workbench.desktop.main.ts",
+
 			"workbench.web.main.ts",
 		] {
 			std::fs::write(Workbench.join(Entry), "export {};\n")
@@ -623,42 +664,49 @@ mod Test {
 
 		std::fs::write(
 			Workbench.join("alpha.ts"),
+
 			"const K = new RawContextKey('alpha.key', true);\n",
 		)
 		.expect("write alpha");
 
 		std::fs::write(
 			Workbench.join("beta.ts"),
+
 			"const K = new RawContextKey('alpha.key', false);\nconst B = new RawContextKey('beta.key', true);\n",
 		)
 		.expect("write beta");
 
 		std::fs::write(
 			Workbench.join("types.d.ts"),
+
 			"declare const K = new RawContextKey('ignored.key', true);\n",
 		)
 		.expect("write declarations");
 
 		std::fs::write(
 			Platform.join("extensionsApiProposals.ts"),
+
 			"export const proposals = {};\n",
 		)
 		.expect("write proposals");
 
 		std::fs::write(
 			Chat_Common.join("chatSettings.ts"),
+
 			"export const ChatAIDisabledSettingId = 'chat.disableAIFeatures';\n",
 		)
 		.expect("write chat settings");
 
 		std::fs::write(
 			Chat_Workbench_Common.join("constants.ts"),
+
 			"export { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';\n",
 		)
 		.expect("write chat constants");
 
 		std::fs::write(
 			Chat_Browser.join("chat.shared.contribution.ts"),
+
 			"import { ChatAIDisabledSettingId } from '../common/constants.js';\nregisterConfiguration({ properties: { [ChatAIDisabledSettingId]: { type: 'boolean' } } });\n",
 		)
 		.expect("write chat contribution");
@@ -689,12 +737,15 @@ mod Test {
 
 		assert_eq!(
 			Alpha["Module"], "vs/workbench/alpha.ts",
+
 			"first file in walk order wins a duplicate key"
 		);
 
 		assert_eq!(
 			Alpha["References"].as_u64(),
+
 			Some(2),
+
 			"both declaration tokens count as references"
 		);
 
@@ -707,6 +758,7 @@ mod Test {
 
 		assert!(
 			!Contexts.iter().any(|Each| Each["ID"] == "ignored.key"),
+
 			"declaration files are excluded"
 		);
 
@@ -735,7 +787,9 @@ mod Test {
 		for Each in Concurrent {
 			assert_eq!(
 				Each.expect("concurrent source scan"),
+
 				Sequential,
+
 				"concurrent source scan equals the sequential pass"
 			);
 		}

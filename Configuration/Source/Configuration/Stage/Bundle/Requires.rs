@@ -10,6 +10,7 @@
 //! - It classifies the mode only.
 
 impl StageBundleRow {
+
 	/// Whether this configuration requires actual bundling.
 	pub fn Requires(&self) -> bool { self.Mode.Requires() }
 }

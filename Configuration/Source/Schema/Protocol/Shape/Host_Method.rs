@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeHost_Method {
+
 	/// Canonical host channel identifier (or shape name for `Shapes` entries
 	/// without a `MainContext` channel).
 	pub Channel:String,
@@ -47,6 +48,7 @@ pub struct ShapeHost_Method {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -78,6 +80,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Shape::{

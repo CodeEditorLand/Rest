@@ -12,6 +12,7 @@
 
 /// The keys and messages one module declares, parsed with `Kind`.
 pub(crate) fn Fn(Source:&str, Kind:SourceType) -> Module_Keys::VisitModule_Keys {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(&Allocator, Source, Kind);

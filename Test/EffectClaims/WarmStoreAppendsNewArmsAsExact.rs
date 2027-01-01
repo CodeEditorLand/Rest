@@ -4,6 +4,7 @@
 /// Matches predicate forms.
 #[test]
 pub fn Fn() {
+
 	let Base = Scratch::Dir::Fn("effect-claims", "warm-store");
 
 	let Domains = Base.join(
@@ -22,6 +23,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Webview.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	crate::EffectClaims::Claims("Webview").contains(&MethodName)
 }
@@ -31,6 +33,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Webview.join("CreateEffect.rs"),
+
 		r#"pub fn Fn<R:Runtime>(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"webview.customEditor.create" | "webview.customEditor.backup" | "webview.customEditor.resolveOutline" | "webview.customEditor.resolveNavigation" => Some(1),
@@ -43,6 +46,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		Nested.join("CreateEffect.rs"),
+
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"webview.customEditor.revealSymbol" => Some(1),
@@ -55,6 +59,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		PolicyProbe.join("Matches.rs"),
+
 		r#"pub fn Fn(MethodName:&str) -> bool {
 	MethodName.starts_with("policy.")
 }
@@ -64,6 +69,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		PolicyProbe.join("CreateEffect.rs"),
+
 		r#"pub fn Fn(MethodName:&str, Parameters:Value) -> Option<u32> {
 	match MethodName {
 		"PolicyProbe.Read" => Some(1),
@@ -78,6 +84,7 @@ pub fn Fn() {
 
 	std::fs::write(
 		&Channel,
+
 		"DefineChannels! {\n\tWebviewCreate => \"webview:customEditor:create\",\n\tWebviewBackup => \"webview:customEditor:backup\",\n\tWebviewResolveOutline => \"webview:customEditor:resolveOutline\",\n\tWebviewResolveNavigation => \"webview:customEditor:resolveNavigation\",\n\tWebviewRevealSymbol => \"webview:customEditor:revealSymbol\",\n\tPolicyProbeRead => \"policy:read\",\n}\n",
 	)
 	.expect("fixture channel");
@@ -93,6 +100,7 @@ pub fn Fn() {
 	// the canonical policy owner must not read them.
 	Store::Upstream::EffectClaim::Write(
 		&Store_Path,
+
 		&[
 			Store::Upstream::EffectClaim::Type {
 				Domain: String::from("Webview"),
@@ -103,6 +111,7 @@ pub fn Fn() {
 
 				Known: true,
 			},
+
 			Store::Upstream::EffectClaim::Type {
 				Domain: String::from("Webview"),
 
@@ -112,6 +121,7 @@ pub fn Fn() {
 
 				Known: true,
 			},
+
 			Store::Upstream::EffectClaim::Type {
 				Domain: String::from("Webview"),
 
@@ -121,6 +131,7 @@ pub fn Fn() {
 
 				Known: false,
 			},
+
 			Store::Upstream::EffectClaim::Type {
 				Domain: String::from("Webview"),
 
@@ -147,19 +158,24 @@ pub fn Fn() {
 		!WebviewRows
 			.iter()
 			.any(|(Method, ..)| *Method == "webview.customEditor.retired"),
+
 		"a warm-store retired exact claim must never be read: {WebviewRows:?}"
 	);
 
 	for New_Arm in [
 		"webview.customEditor.backup",
+
 		"webview.customEditor.resolveOutline",
+
 		"webview.customEditor.resolveNavigation",
+
 		"webview.customEditor.revealSymbol",
 	] {
 		assert!(
 			WebviewRows.iter().any(|(Method, Kind, Known)| {
 				*Method == New_Arm && *Kind == "Exact" && *Known
 			}),
+
 			"current policy must reflect {New_Arm} as a known Exact claim: {WebviewRows:?}"
 		);
 	}
@@ -171,7 +187,9 @@ pub fn Fn() {
 				*Method == "webview.customEditor.create" && *Kind == "Exact"
 			})
 			.count(),
+
 		1,
+
 		"current exact claim must not be duplicated: {WebviewRows:?}"
 	);
 
@@ -179,6 +197,7 @@ pub fn Fn() {
 		!WebviewRows
 			.iter()
 			.any(|(Method, Kind, _)| *Method == "webview." && *Kind == "Prefix"),
+
 		"a previous-store prefix must not leak into the pure policy: {WebviewRows:?}"
 	);
 
@@ -186,6 +205,7 @@ pub fn Fn() {
 		!WebviewRows
 			.iter()
 			.any(|(Method, Kind, _)| *Method == "*" && *Kind == "Gate"),
+
 		"a previous-store gate must not leak into the pure policy: {WebviewRows:?}"
 	);
 
@@ -201,6 +221,7 @@ pub fn Fn() {
 			.any(|(Method, Kind, Known)| {
 				*Method == "policy." && *Kind == "Prefix" && !*Known
 			}),
+
 		"literal predicate forms are the policy pattern-claim source: {PolicyRows:?}"
 	);
 
@@ -208,6 +229,7 @@ pub fn Fn() {
 		PolicyRows.iter().any(|(Method, Kind, Known)| {
 			*Method == "PolicyProbe.Read" && *Kind == "Exact" && *Known
 		}),
+
 		"constructor arms resolve against the channel wires: {PolicyRows:?}"
 	);
 
@@ -215,4 +237,5 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::Upstream::EffectClaims;
+
 use TestSupport::Scratch;

@@ -12,14 +12,22 @@
 
 #[test]
 pub fn Fn() {
+
 	let Types = LibraryRest::Schema::Types::SchemaTypes {
 		Interfaces: vec![String::from("TextDocument")],
+
 		Classes: vec![String::from("CancellationTokenSource")],
+
 		Enums: vec![String::from("DiagnosticSeverity")],
+
 		Aliases: vec![String::from("Thenable")],
+
 		Events: vec![String::from("onDidChange")],
+
 		Namespaces: vec![String::from("workspace")],
+
 		Variables: vec![String::from("version")],
+
 		Functions: vec![String::from("someFunction")],
 	};
 
@@ -27,6 +35,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Rows.len(),
+
 		Types.Interfaces.len()
 			+ Types.Classes.len()
 			+ Types.Enums.len()
@@ -35,8 +44,11 @@ pub fn Fn() {
 
 	for (Kind, Names) in [
 		("interface", &Types.Interfaces),
+
 		("class", &Types.Classes),
+
 		("enum", &Types.Enums),
+
 		("type", &Types.Aliases),
 	] {
 		for Name in Names {
@@ -44,6 +56,7 @@ pub fn Fn() {
 				Rows.iter().any(|Each| Each.Kind == Kind
 					&& Each.Name == *Name
 					&& Each.ID == format!("vscode.d.ts#{Name}")),
+
 				"declared {Kind} {Name} must be emitted"
 			);
 		}
@@ -54,9 +67,11 @@ pub fn Fn() {
 		.chain(Types.Namespaces.iter())
 		.chain(Types.Variables.iter())
 		.chain(Types.Functions.iter())
+
 	{
 		assert!(
 			!Rows.iter().any(|Each| Each.Name == *Name),
+
 			"non-type declaration {Name} must not become a type row"
 		);
 	}
@@ -75,6 +90,7 @@ pub fn Fn() {
 }
 
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;
 
 use crate::Support::Text::Const as Text;

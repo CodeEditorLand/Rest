@@ -22,6 +22,7 @@ pub mod ImplDisplay;
 /// failed.
 #[derive(Clone, Debug)]
 pub struct RunDiagnostic {
+
 	/// The file that failed.
 	pub File:String,
 

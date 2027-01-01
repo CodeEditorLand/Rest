@@ -2,6 +2,7 @@
 
 /// Install the gallery provider, copying the upstream module beside it first.
 pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
+
 	let GalleryContract = Contract::Service::ExtensionGalleryService::Fn();
 
 	let Original = Root.join(&GalleryContract.OriginalModule);
@@ -37,6 +38,7 @@ pub(crate) fn Fn(Root:&Path, Report:&mut Report) {
 				"gallery: {} is already substituted but the native copy {} is \
 				 missing",
 				Original.display(),
+
 				Native.display()
 			));
 

@@ -26,6 +26,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	Staging:&Path,
 ) -> Result<Vec<Asset>> {
+
 	let (Outcome, Measured) =
 		Hosted::Stage::Measure(|| Fn_Inner(Tree, Staging));
 
@@ -33,6 +34,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		Ok(Assets) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(!Assets.is_empty())
@@ -41,6 +43,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -49,8 +52,11 @@ pub(in crate::Bundle::Workbench) fn Fn(
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Bundle",
+
 		"Element/Rest/Configuration/Source/Bundle/Workbench/Assets/Copy.rs",
+
 		Measured,
+
 		Detail,
 	));
 
@@ -58,6 +64,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 }
 
 fn Fn_Inner(Tree:&Path, Staging:&Path) -> Result<Vec<Asset>> {
+
 	let mut Assets:Vec<Asset> = Vec::new();
 
 	for Each in walkdir::WalkDir::new(Tree).sort_by_file_name() {
@@ -107,6 +114,7 @@ fn Fn_Inner(Tree:&Path, Staging:&Path) -> Result<Vec<Asset>> {
 			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
 				return Err(anyhow!(
 					"asset write {}: {Why}",
+
 					Destination.display()
 				));
 			},

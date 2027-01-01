@@ -51,6 +51,7 @@ pub fn Fn(
 
 	Cursor:&Path,
 ) -> Result<Vec<super::super::Contract::Receipt::ContractReceipt>, String> {
+
 	let Revisions = super::super::Git::Revisions::Fn(GitRoot, Path)?;
 
 	let Resumed:Option<super::super::Contract::Cursor::ContractCursor> =
@@ -58,7 +59,9 @@ pub fn Fn(
 			Ok(File) => {
 				let Record = serde_json::from_reader::<
 					_,
+
 					super::super::Contract::Cursor::ContractCursor,
+
 				>(std::io::BufReader::new(File))
 				.map_err(|Each| {
 					format!("cursor parse {}: {Each}", Cursor.display())
@@ -76,6 +79,7 @@ pub fn Fn(
 			Err(Each) => {
 				return Err(format!(
 					"cursor read {}: {Each}",
+
 					Cursor.display()
 				));
 			},
@@ -85,6 +89,7 @@ pub fn Fn(
 		if !Revisions.iter().any(|Each| Each.Rev == Record.Rev) {
 			return Err(format!(
 				"cursor revision {} is not in the history of {Path}",
+
 				Record.Rev
 			));
 		}

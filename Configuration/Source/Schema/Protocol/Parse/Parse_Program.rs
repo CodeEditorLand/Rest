@@ -13,6 +13,7 @@ pub fn Fn<'a>(
 
 	Path:&std::path::Path,
 ) -> Result<Protocol, String> {
+
 	let mut Collector = Protocol_Collector {
 		Text,
 
@@ -26,6 +27,7 @@ pub fn Fn<'a>(
 	if Collector.Entries.is_empty() {
 		return Err(format!(
 			"MainContext proxy identifiers not found in {}",
+
 			Path.display()
 		));
 	}
@@ -64,6 +66,7 @@ pub fn Fn<'a>(
 
 		Protocol.Shapes.insert(
 			Shape_Name.clone(),
+
 			Shape {
 				Name:Shape_Name.clone(),
 				Extends:Found.Extends.clone(),
@@ -80,8 +83,11 @@ pub fn Fn<'a>(
 			.ok_or_else(|| {
 				format!(
 					"{}: shape interface {} for channel {} not found",
+
 					Path.display(),
+
 					Shape_Name,
+
 					Name
 				)
 			})?;
@@ -98,6 +104,7 @@ pub fn Fn<'a>(
 
 		Protocol.Channels.insert(
 			Name.clone(),
+
 			Channel {
 				Name:Name.clone(),
 
@@ -118,6 +125,7 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -149,6 +157,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

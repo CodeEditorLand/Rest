@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Removed:&bbtree::unsync::BBTreeSet<::Store::Cache::FactScan::Shard::FactScanShard>,
 ) -> Result<usize, String> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(0);
 	}
@@ -40,6 +41,7 @@ pub fn One(
 
 	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Result<bool, String> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Ok(false);
 	}

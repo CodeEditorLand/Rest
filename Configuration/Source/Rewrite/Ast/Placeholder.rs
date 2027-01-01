@@ -33,6 +33,7 @@
 
 /// Substitute placeholder tokens in the AST nodes and comments of `Text`.
 pub(crate) fn Fn(Text:&str, Values:&[(&str, &str)]) -> String {
+
 	match Substitute(Text, Values, false) {
 		Ok((Next, _)) => Next,
 
@@ -44,6 +45,7 @@ pub(crate) fn Fn(Text:&str, Values:&[(&str, &str)]) -> String {
 /// OXC parse, instead of parsing once to find the header and again to
 /// substitute.
 pub(crate) fn Fn_Without_Header(Text:&str, Values:&[(&str, &str)]) -> String {
+
 	match Substitute(Text, Values, true) {
 		Ok((Next, Header)) => {
 			match Header {
@@ -67,6 +69,7 @@ fn Substitute(
 
 	Strip_Header:bool,
 ) -> Result<(String, Option<usize>), Fault> {
+
 	match Render(Text, Values, "template.cts", Strip_Header) {
 		Err(Fault::Parse(_)) => {
 			Render(Text, Values, "template.mts", Strip_Header)
@@ -86,11 +89,14 @@ fn Render(
 
 	Strip_Header:bool,
 ) -> Result<(String, Option<usize>), Fault> {
+
 	let mut Header:Option<usize> = None;
 
 	let Result = Syntactic::TypeScript::Rewrite::Fn::Fn(
 		Text,
+
 		FilePath,
+
 		|Program, Edits| {
 			let Start = match Strip_Header {
 				true => {
@@ -135,6 +141,7 @@ fn Render(
 fn Header_Start(
 	Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program,
 ) -> Option<usize> {
+
 	let First = if let Some(Each) = Program.hashbang.as_ref() {
 		Some(Each.span.start as usize)
 	} else if let Some(Each) = Program.directives.first() {
@@ -163,6 +170,7 @@ fn Header_Start(
 }
 
 struct Collector<'t, 'v, 'e> {
+
 	Text:&'t str,
 
 	Values:&'v [(&'v str, &'v str)],
@@ -177,6 +185,7 @@ struct Collector<'t, 'v, 'e> {
 }
 
 impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
+
 	fn Push(&mut self, Start:usize, End:usize, Replacement:String) {
 		// An unaliased `export { X }` (and `import { X }`) gives `local` and
 		// `exported` the same span. The OXC visitor reaches both names, so the
@@ -189,12 +198,14 @@ impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 		self.Seen.push((Start, End));
 
 		let (Ok(From), Ok(To)) = (u32::try_from(Start), u32::try_from(End))
+
 		else {
 			return;
 		};
 
 		if let Err(Error) = self.Edits.Replace(
 			Syntactic::TypeScript::Oxc::Span::new(From, To),
+
 			Replacement,
 		) {
 			self.Error.get_or_insert(Error);
@@ -247,6 +258,7 @@ impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 			if Next.contains(Token) {
 				Next = Next.replace(
 					Token,
+
 					&Syntactic::TypeScript::Emit::Template::Fn(Value),
 				);
 
@@ -285,12 +297,14 @@ impl<'t, 'v, 'e> Collector<'t, 'v, 'e> {
 }
 
 enum Literal {
+
 	String,
 
 	Regex,
 }
 
 impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
+
 	fn visit_program(
 		&mut self,
 
@@ -375,6 +389,7 @@ impl<'ast, 't, 'v, 'e> Visit<'ast> for Collector<'t, 'v, 'e> {
 }
 
 fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
+
 	let Quote = Raw.chars().next()?;
 
 	if Quote != '"' && Quote != '\'' {
@@ -395,11 +410,13 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 		if Next.contains(Token) {
 			let Literal = Syntactic::TypeScript::Emit::String::Quote::Fn(
 				Value,
+
 				Quote == '\'',
 			);
 
 			Next = Next.replace(
 				Token,
+
 				Literal
 					.get(1..Literal.len().saturating_sub(1))
 					.unwrap_or(&Literal),
@@ -413,6 +430,7 @@ fn Replace_String(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
 }
 
 fn Replace_Regex(Raw:&str, Values:&[(&str, &str)]) -> Option<String> {
+
 	if !Raw.starts_with('/') {
 		return None;
 	}
@@ -458,8 +476,10 @@ mod tests {
 		assert_eq!(
 			Fn_Without_Header(
 				"// @ts-nocheck\n/* __LAND_NAME__ */\nconst a = __LAND_NAME__; /* __LAND_NAME__ */\n",
+
 				&[("__LAND_NAME__", "Land")],
 			),
+
 			"const a = Land; /* Land */\n"
 		);
 	}
@@ -469,8 +489,10 @@ mod tests {
 		assert_eq!(
 			Fn_Without_Header(
 				"/*! Sequential dynamic import loader */\nconst Imports = __LAND_IMPORTS__;\n",
+
 				&[("__LAND_IMPORTS__", "[\"./a.js\"]")],
 			),
+
 			"/*! Sequential dynamic import loader */\nconst Imports = [\"./a.js\"];\n"
 		);
 	}
@@ -480,11 +502,14 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"export { __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+
 				&[
 					("__LAND_ORIGINAL__", "registerSingleton"),
+
 					("__LAND_SPECIFIER__", "./extensions.js"),
 				],
 			),
+
 			"export { registerSingleton } from \"./extensions.js\";"
 		);
 	}
@@ -494,20 +519,26 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"export { __LAND_REPLACEMENT__ as __LAND_ORIGINAL__ } from \"__LAND_SPECIFIER__\";",
+
 				&[
 					("__LAND_REPLACEMENT__", "NewName"),
+
 					("__LAND_ORIGINAL__", "OldName"),
+
 					("__LAND_SPECIFIER__", "./provider.js"),
 				],
 			),
+
 			"export { NewName as OldName } from \"./provider.js\";"
 		);
 
 		assert_eq!(
 			Fn(
 				"export { default } from \"__LAND_SPECIFIER__\";",
+
 				&[("__LAND_SPECIFIER__", "./provider.js")],
 			),
+
 			"export { default } from \"./provider.js\";"
 		);
 	}
@@ -517,8 +548,10 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"/* __LAND_NAME__ */\nconst a = \"__LAND_NAME__-__LAND_NAME__\";\nconst b = __LAND_NAME__ + __LAND_NAME__;\n",
+
 				&[("__LAND_NAME__", "Land")],
 			),
+
 			"/* Land */\nconst a = \"Land-Land\";\nconst b = Land + Land;\n"
 		);
 	}
@@ -528,8 +561,10 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"const a = `pre __LAND_X__ ${value} post __LAND_X__`;",
+
 				&[("__LAND_X__", "A${B}")],
 			),
+
 			"const a = `pre A\\${B} ${value} post A\\${B}`;"
 		);
 	}
@@ -539,11 +574,14 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"const r = /__LAND_SCHEME__\\/__LAND_PATH__/g;",
+
 				&[
 					("__LAND_SCHEME__", "vscode-file://vscode-app/"),
+
 					("__LAND_PATH__", "Static/Application/"),
 				],
 			),
+
 			"const r = /vscode-file:\\/\\/vscode-app\\/\\/Static\\/Application\\//g;"
 		);
 	}
@@ -553,8 +591,10 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"await __LAND_ANCHOR__;\n",
+
 				&[("__LAND_ANCHOR__", "result.main(configuration)")],
 			),
+
 			"await result.main(configuration);\n"
 		);
 	}
@@ -564,11 +604,14 @@ mod tests {
 		assert_eq!(
 			Fn_Without_Header(
 				"// @ts-nocheck\nconst Imports = __LAND_IMPORTS__;\nconst Target = new URL(\"__LAND_PATH__\", import.meta.url);\nawait import(Imports[0]);\n",
+
 				&[
 					("__LAND_IMPORTS__", "[\"./a.js\"]"),
+
 					("__LAND_PATH__", "./a.js"),
 				],
 			),
+
 			"const Imports = [\"./a.js\"];\nconst Target = new URL(\"./a.js\", import.meta.url);\nawait import(Imports[0]);\n"
 		);
 	}
@@ -578,8 +621,10 @@ mod tests {
 		assert_eq!(
 			Fn(
 				"return __LAND_ANCHOR__;\n",
+
 				&[("__LAND_ANCHOR__", "result.main(configuration)")],
 			),
+
 			"return result.main(configuration);\n"
 		);
 	}

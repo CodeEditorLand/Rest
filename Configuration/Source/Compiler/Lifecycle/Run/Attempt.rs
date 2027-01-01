@@ -44,10 +44,14 @@ pub async fn Fn<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	Report:Report,
 ) -> Result<(), Failure::RunFailure> {
+
 	With_Clock(
 		Options,
+
 		Parallel,
+
 		Arc::new(Hosted::Time::System_Clock::New()),
+
 		Report,
 	)
 	.await
@@ -72,6 +76,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	mut Report:Report,
 ) -> Result<(), Failure::RunFailure> {
+
 	let _ = tracing_subscriber::fmt::try_init();
 
 	#[cfg(feature = "Console")]
@@ -93,6 +98,7 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	let Compiler = Arc::new(Compiler::RestCompiler::With_Clock(
 		Options.Config.clone(),
+
 		Arc::clone(&Clock),
 	));
 
@@ -125,7 +131,9 @@ pub async fn With_Clock<Report:FnMut(Diagnostic::RunDiagnostic) + Send>(
 		true => {
 			Hosted::Execution::Worker::Resolve(
 				Hosted::Execution::Worker::Workload::Compiler,
+
 				Hosted::Execution::Worker::Resources::Read(),
+
 				None,
 			)
 		},
@@ -196,4 +204,5 @@ use crate::{
 	Compiler::{self, Metric},
 	Configuration,
 };
+
 use super::{Diagnostic, Driver, Failure, Summary, Walk};

@@ -39,22 +39,39 @@
 pub struct BuiltInOmissionKind;
 
 impl Kind for BuiltInOmissionKind {
+
 	type Body = crate::Exclude::BuiltIn::Entry;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestBuiltInOmission";
 
 	fn Columns() -> &'static [&'static str] {
@@ -63,8 +80,11 @@ impl Kind for BuiltInOmissionKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Directory.trim().is_empty()
+
 			|| Row.Capability.trim().is_empty()
+
 			|| Row.Reason.trim().is_empty()
+
 		{
 			return Err(String::from(
 				"built-in omission row needs directory, capability and reason",
@@ -74,12 +94,14 @@ impl Kind for BuiltInOmissionKind {
 		if Row.Directory.starts_with('/') {
 			return Err(format!(
 				"built-in omission directory `{}` must not start with '/'",
+
 				Row.Directory
 			));
 		}
 
 		match Row.Decision {
 			crate::Exclude::BuiltIn::Decision::Blocked { Dependency }
+
 				if Dependency.trim().is_empty() =>
 			{
 				Err(String::from(
@@ -100,22 +122,39 @@ crate::Define_Rest_Projection!(pub BuiltInOmission_Containers, BuiltInOmissionKi
 pub struct ModulePruneKind;
 
 impl Kind for ModulePruneKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestModulePrune";
 
 	fn Columns() -> &'static [&'static str] {
@@ -140,22 +179,39 @@ crate::Define_Rest_Projection!(pub ModulePrune_Containers, ModulePruneKind, Modu
 pub struct ModulePlatformKind;
 
 impl Kind for ModulePlatformKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestModulePlatform";
 
 	fn Columns() -> &'static [&'static str] {
@@ -180,22 +236,39 @@ crate::Define_Rest_Projection!(pub ModulePlatform_Containers, ModulePlatformKind
 pub struct ReachTopicKind;
 
 impl Kind for ReachTopicKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestReachTopic";
 
 	fn Columns() -> &'static [&'static str] {
@@ -220,22 +293,39 @@ crate::Define_Rest_Projection!(pub ReachTopic_Containers, ReachTopicKind, ReachT
 pub struct LeanDeltaKind;
 
 impl Kind for LeanDeltaKind {
+
 	type Body = (&'static str, &'static [&'static str]);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestLeanDelta";
 
 	fn Columns() -> &'static [&'static str] {
@@ -252,6 +342,7 @@ impl Kind for LeanDeltaKind {
 		if Row.1.iter().any(|Each| Each.trim().is_empty()) {
 			return Err(format!(
 				"lean delta `{}` contains an empty package name",
+
 				Row.0
 			));
 		}
@@ -269,22 +360,39 @@ crate::Define_Rest_Projection!(pub LeanDelta_Containers, LeanDeltaKind, LeanDelt
 pub struct TelemetryHostKind;
 
 impl Kind for TelemetryHostKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTelemetryHost";
 
 	fn Columns() -> &'static [&'static str] {
@@ -311,22 +419,39 @@ crate::Define_Rest_Projection!(pub TelemetryHost_Containers, TelemetryHostKind, 
 pub struct TelemetrySubpathKind;
 
 impl Kind for TelemetrySubpathKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTelemetrySubpath";
 
 	fn Columns() -> &'static [&'static str] {
@@ -353,22 +478,39 @@ crate::Define_Rest_Projection!(pub TelemetrySubpath_Containers, TelemetrySubpath
 pub struct ServiceWorkerEditKind;
 
 impl Kind for ServiceWorkerEditKind {
+
 	type Body = (&'static str, &'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestServiceWorkerEdit";
 
 	fn Columns() -> &'static [&'static str] {
@@ -377,8 +519,11 @@ impl Kind for ServiceWorkerEditKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty()
+
 			|| Row.1.trim().is_empty()
+
 			|| Row.2.trim().is_empty()
+
 		{
 			Err(String::from(
 				"service-worker edit row needs a name, anchor and replacement",
@@ -398,22 +543,39 @@ crate::Define_Rest_Projection!(pub ServiceWorkerEdit_Containers, ServiceWorkerEd
 pub struct ExtensionEntrySourceKind;
 
 impl Kind for ExtensionEntrySourceKind {
+
 	type Body = (&'static str, &'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestExtensionEntrySource";
 
 	fn Columns() -> &'static [&'static str] {
@@ -422,8 +584,11 @@ impl Kind for ExtensionEntrySourceKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.0.trim().is_empty()
+
 			|| Row.1.trim().is_empty()
+
 			|| Row.2.trim().is_empty()
+
 		{
 			Err(String::from(
 				"extension entry source row needs extension, manifest entry and source module",
@@ -443,22 +608,39 @@ crate::Define_Rest_Projection!(pub ExtensionEntrySource_Containers, ExtensionEnt
 pub struct ProductReplacementKind;
 
 impl Kind for ProductReplacementKind {
+
 	type Body = (&'static str, String);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestProductReplacement";
 
 	fn Columns() -> &'static [&'static str] {
@@ -485,22 +667,39 @@ crate::Define_Rest_Projection_NonCopy!(pub ProductReplacement_Containers, Produc
 pub struct ServerServiceKind;
 
 impl Kind for ServerServiceKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestServerService";
 
 	fn Columns() -> &'static [&'static str] {
@@ -525,22 +724,39 @@ crate::Define_Rest_Projection!(pub ServerService_Containers, ServerServiceKind, 
 pub struct ServerExcludeKind;
 
 impl Kind for ServerExcludeKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestServerExclude";
 
 	fn Columns() -> &'static [&'static str] {
@@ -565,22 +781,39 @@ crate::Define_Rest_Projection!(pub ServerExclude_Containers, ServerExcludeKind, 
 pub struct PayloadDisabledKind;
 
 impl Kind for PayloadDisabledKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestPayloadDisabled";
 
 	fn Columns() -> &'static [&'static str] {
@@ -600,10 +833,12 @@ impl Kind for PayloadDisabledKind {
 
 // Wrap every disabled payload as an `Container<PayloadDisabledKind>`.
 crate::Define_Rest_Preset!(PayloadDisabledPreset, "Workbench", "All", "Rest.Rewrite.Shapes.Payload.Table.Payload_Table");
+
 crate::Define_Rest_Projection!(pub PayloadDisabled_Containers, PayloadDisabledKind, PayloadDisabledPreset, [("PartZIndex", "the injected z-index ladder broke workbench layering: HTML .monaco-action-bar menus rendered behind the workbench; remove this row to re-enable the preserved PartZIndex payload")].into_iter(), |Row: (&str, &str)| format!("PayloadDisabled@{}", Row.0), |Row| Row);
 
 /// Names of the payloads temporarily disabled by policy.
 pub fn PayloadDisabled_Names() -> Vec<&'static str> {
+
 	PayloadDisabled_Containers()
 		.into_iter()
 		.map(|Each| Each.Body.0)
@@ -615,22 +850,39 @@ pub fn PayloadDisabled_Names() -> Vec<&'static str> {
 pub struct RewriteOwnedModuleKind;
 
 impl Kind for RewriteOwnedModuleKind {
+
 	type Body = (&'static str, &'static str);
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestRewriteOwnedModule";
 
 	fn Columns() -> &'static [&'static str] {
@@ -645,12 +897,15 @@ impl Kind for RewriteOwnedModuleKind {
 		}
 
 		if Row.1.starts_with('/')
+
 			|| Row.1
 				.split('/')
 				.any(|Segment| Segment.is_empty() || Segment == "..")
+
 		{
 			return Err(format!(
 				"rewrite-owned module `{}` must be a contained tree-relative path",
+
 				Row.1
 			));
 		}
@@ -661,32 +916,47 @@ impl Kind for RewriteOwnedModuleKind {
 
 // Wrap every rewrite-owned module as an `Container<RewriteOwnedModuleKind>`.
 pub fn RewriteOwnedModule_Containers() -> Vec<Container<RewriteOwnedModuleKind>> {
+
 	let Rows:[(&'static str, &'static str); 9] = [
 		("Icon", "vs/platform/theme/browser/iconsStyleSheet.js"),
+
 		("Icon", "vs/workbench/services/themes/browser/fileIconThemeData.js"),
+
 		("Worker", "vs/editor/browser/services/editorWorkerService.js"),
+
 		(
 			"Worker",
+
 			"vs/platform/profiling/electron-browser/profileAnalysisWorkerService.js",
 		),
+
 		(
 			"Worker",
+
 			"vs/workbench/contrib/mediaPreview/browser/imageViewer.js",
 		),
+
 		(
 			"Worker",
+
 			"vs/workbench/contrib/notebook/browser/services/notebookWorkerServiceImpl.js",
 		),
+
 		(
 			"Worker",
+
 			"vs/workbench/services/extensions/browser/webWorkerExtensionHost.js",
 		),
+
 		(
 			"Worker",
+
 			"vs/workbench/services/languageDetection/browser/languageDetectionWorkerServiceImpl.js",
 		),
+
 		(
 			"Worker",
+
 			"vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.js",
 		),
 	];
@@ -708,6 +978,7 @@ pub fn RewriteOwnedModule_Containers() -> Vec<Container<RewriteOwnedModuleKind>>
 
 /// Tree-relative modules owned by one rewrite family, from the schema rows.
 pub fn RewriteOwnedModule_Of(Owner:&str) -> Vec<String> {
+
 	RewriteOwnedModule_Containers()
 		.into_iter()
 		.filter(|Each| Each.Body.0 == Owner)
@@ -722,22 +993,39 @@ pub struct TestHarnessFileKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestHarnessFileKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestHarnessFile";
 
 	fn Columns() -> &'static [&'static str] { &["File"] }
@@ -763,22 +1051,39 @@ pub struct TestFixtureKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestFixtureKind {
+
 	type Body = crate::Test::Stage::Runtime::Fixture;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestFixture";
 
 	fn Columns() -> &'static [&'static str] { &["Path", "Directory"] }
@@ -804,22 +1109,39 @@ pub struct TestPackageKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestPackageKind {
+
 	type Body = crate::Test::Stage::Runtime::Package;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestPackage";
 
 	fn Columns() -> &'static [&'static str] {
@@ -828,8 +1150,11 @@ impl Kind for TestPackageKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.Name.trim().is_empty()
+
 			|| Row.Requested.trim().is_empty()
+
 			|| Row.Modules.is_empty()
+
 		{
 			Err(String::from(
 				"test package row needs name, requested range and at least one module",
@@ -857,22 +1182,39 @@ pub struct TestCompileKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestCompileKind {
+
 	type Body = crate::Test::Build::Extension::Compile;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestCompile";
 
 	fn Columns() -> &'static [&'static str] {
@@ -881,9 +1223,13 @@ impl Kind for TestCompileKind {
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.ID.trim().is_empty()
+
 			|| Row.Extension.trim().is_empty()
+
 			|| Row.Source.trim().is_empty()
+
 			|| Row.Output.trim().is_empty()
+
 		{
 			Err(String::from(
 				"test compile row needs id, extension, source and output",
@@ -906,41 +1252,68 @@ pub struct TestSuiteKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestSuiteKind {
+
 	type Body = crate::Test::Build::Extension::Suite;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestSuite";
 
 	fn Columns() -> &'static [&'static str] {
 		&[
 			"ID",
+
 			"Extension",
+
 			"Compile",
+
 			"TestPrefix",
+
 			"DevelopmentPath",
+
 			"TestsPath",
+
 			"Workspace",
 		]
 	}
 
 	fn Validate(Row:&Self::Body) -> Result<(), String> {
 		if Row.ID.trim().is_empty()
+
 			|| Row.Extension.trim().is_empty()
+
 			|| Row.Compile.trim().is_empty()
+
 			|| Row.Tests_Path.trim().is_empty()
+
 		{
 			Err(String::from(
 				"test suite row needs id, extension, compile and tests path",
@@ -963,22 +1336,39 @@ pub struct TestCarryKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestCarryKind {
+
 	type Body = crate::Test::Build::Extension::Carry;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestCarry";
 
 	fn Columns() -> &'static [&'static str] { &["Source", "Directory"] }
@@ -1004,22 +1394,39 @@ pub struct TestRunnerKind;
 
 #[cfg(feature = "TestStage")]
 impl Kind for TestRunnerKind {
+
 	type Body = &'static str;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestTestRunner";
 
 	fn Columns() -> &'static [&'static str] { &["Path"] }
@@ -1043,22 +1450,39 @@ crate::Define_Rest_Projection!(pub TestRunner_Containers, TestRunnerKind, TestRu
 pub struct ExcludeFamilyKind;
 
 impl Kind for ExcludeFamilyKind {
+
 	type Body = crate::Exclude::Exclusion::ExcludeExclusion;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestExcludeFamily";
 
 	fn Columns() -> &'static [&'static str] {
@@ -1081,42 +1505,64 @@ crate::Define_Rest_Projection!(pub ExcludeFamily_Containers, ExcludeFamilyKind, 
 		.into_iter(), |Row: crate::Exclude::Exclusion::ExcludeExclusion| format!("ExcludeFamily@{}", Row.Identity), |Row| Row);
 
 crate::Define_Rest_Preset!(ModulePrunePreset, "Packaging", "All", "Rest.Modules.Prune");
+
 crate::Define_Rest_Preset!(ModulePlatformPreset, "Packaging", "All", "Rest.Modules.Platforms");
+
 crate::Define_Rest_Preset!(ReachTopicPreset, "Research", "All", "Rest.Reach.Explore.Classify.Topics");
+
 crate::Define_Rest_Preset!(LeanDeltaPreset, "Packaging", "All", "Rest.Server.Gate.Lean");
+
 crate::Define_Rest_Preset!(TelemetryHostPreset, "Telemetry", "All", "Rest.Rewrite.Pass.Telemetry.Hosts");
+
 crate::Define_Rest_Preset!(TelemetrySubpathPreset, "Telemetry", "All", "Rest.Rewrite.Pass.Telemetry.Subpaths");
+
 crate::Define_Rest_Preset!(ServiceWorkerEditPreset, "Webview", "All", "Rest.Rewrite.Shapes.Webview.Patch.Service_Worker_Edits");
+
 crate::Define_Rest_Preset!(ExtensionEntrySourcePreset, "Extension", "All", "Rest.Extension.Browser.ENTRY_SOURCES");
+
 crate::Define_Rest_Preset!(ProductReplacementPreset, "Product", "All", "Rest.Rewrite.Shapes.Product.Replacements");
+
 crate::Define_Rest_Preset!(ServerServicePreset, "Server", "All", "Rest.Server.Product.Services");
+
 crate::Define_Rest_Preset!(ServerExcludePreset, "Server", "All", "Rest.Server.Gate.Exclude");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestHarnessFilePreset, "TestHarness", "Test", "Rest.Test.Stage.Harness");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestFixturePreset, "TestFixture", "Test", "Rest.Test.Stage.Runtime");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestPackagePreset, "TestPackage", "Test", "Rest.Test.Stage.Runtime");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestExtensionPackagePreset, "TestExtensionPackage", "Test", "Rest.Test.Stage.Runtime");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestCompilePreset, "TestCompile", "Test", "Rest.Test.Build.Extension");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestSuitePreset, "TestSuite", "Test", "Rest.Test.Build.Extension");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestCarryPreset, "TestCarry", "Test", "Rest.Test.Build.Extension");
+
 #[cfg(feature = "TestStage")]
 crate::Define_Rest_Preset!(TestRunnerPreset, "TestRunner", "Test", "Rest.Test.Build.Extension");
+
 crate::Define_Rest_Preset!(ExcludeFamilyPreset, "Exclude", "All", "Rest.Exclude.Family");
 
 #[cfg(test)]
 mod Tests {
 	use Common::Notice::ContainerRow as _;
+
 	use Common::Notice::Kind as _;
 
 	fn Assert_Valid<Subject: Common::Notice::ContainerRow>(Rows: Vec<Common::Notice::Container<Subject>>) {
 		assert!(!Subject::Row_Is_Empty(&Rows), "{}", Subject::Name);
+
 		assert!(Subject::Row_Count(&Rows).As_U64() > 0, "{}", Subject::Name);
+
 		for Row in Rows {
 			assert!(Subject::Validate(&Row.Body).is_ok(), "{}", Row.NoticeID);
 		}
@@ -1125,37 +1571,61 @@ mod Tests {
 	#[test]
 	fn Policy_Tables_Project_To_Valid_Containers() {
 		Assert_Valid(super::BuiltInOmission_Containers());
+
 		Assert_Valid(super::ModulePrune_Containers());
+
 		Assert_Valid(super::ModulePlatform_Containers());
+
 		Assert_Valid(super::ReachTopic_Containers());
+
 		Assert_Valid(super::LeanDelta_Containers());
+
 		Assert_Valid(super::TelemetryHost_Containers());
+
 		Assert_Valid(super::TelemetrySubpath_Containers());
+
 		Assert_Valid(super::ServiceWorkerEdit_Containers());
+
 		Assert_Valid(super::ExtensionEntrySource_Containers());
+
 		Assert_Valid(super::ProductReplacement_Containers());
+
 		Assert_Valid(super::ServerService_Containers());
+
 		Assert_Valid(super::ServerExclude_Containers());
+
 		Assert_Valid(super::ExcludeFamily_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestHarnessFile_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestFixture_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestPackage_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestExtensionPackage_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestCompile_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestSuite_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestCarry_Containers());
+
 		#[cfg(feature = "TestStage")]
 		Assert_Valid(super::TestRunner_Containers());
+
 		Assert_Valid(super::PayloadDisabled_Containers());
+
 		Assert_Valid(super::RewriteOwnedModule_Containers());
+
 		assert!(super::RewriteOwnedModule_Of("Unknown").is_empty());
+
 		assert!(!super::RewriteOwnedModule_Of("Worker").is_empty());
 	}
 
@@ -1260,35 +1730,57 @@ mod Tests {
 	}
 
 	crate::Define_Rest_Law_Test!(Law_Policy_BuiltInOmission, super::BuiltInOmission_Containers, super::BuiltInOmissionKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ModulePrune, super::ModulePrune_Containers, super::ModulePruneKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ModulePlatform, super::ModulePlatform_Containers, super::ModulePlatformKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ReachTopic, super::ReachTopic_Containers, super::ReachTopicKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_LeanDelta, super::LeanDelta_Containers, super::LeanDeltaKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_TelemetryHost, super::TelemetryHost_Containers, super::TelemetryHostKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_TelemetrySubpath, super::TelemetrySubpath_Containers, super::TelemetrySubpathKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ServiceWorkerEdit, super::ServiceWorkerEdit_Containers, super::ServiceWorkerEditKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ExtensionEntrySource, super::ExtensionEntrySource_Containers, super::ExtensionEntrySourceKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ProductReplacement, super::ProductReplacement_Containers, super::ProductReplacementKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ServerService, super::ServerService_Containers, super::ServerServiceKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ServerExclude, super::ServerExclude_Containers, super::ServerExcludeKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_PayloadDisabled, super::PayloadDisabled_Containers, super::PayloadDisabledKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_RewriteOwnedModule, super::RewriteOwnedModule_Containers, super::RewriteOwnedModuleKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestHarnessFile, super::TestHarnessFile_Containers, super::TestHarnessFileKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestFixture, super::TestFixture_Containers, super::TestFixtureKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestPackage, super::TestPackage_Containers, super::TestPackageKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestExtensionPackage, super::TestExtensionPackage_Containers, super::TestPackageKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestCompile, super::TestCompile_Containers, super::TestCompileKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestSuite, super::TestSuite_Containers, super::TestSuiteKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestCarry, super::TestCarry_Containers, super::TestCarryKind);
+
 	#[cfg(feature = "TestStage")]
 crate::Define_Rest_Law_Test!(Law_Policy_TestRunner, super::TestRunner_Containers, super::TestRunnerKind);
+
 	crate::Define_Rest_Law_Test!(Law_Policy_ExcludeFamily, super::ExcludeFamily_Containers, super::ExcludeFamilyKind);
 
 	#[test]
@@ -1300,6 +1792,7 @@ crate::Define_Rest_Law_Test!(Law_Policy_TestRunner, super::TestRunner_Containers
 				.iter()
 				.find(|(From, _)| *From == "code-oss")
 				.map(|(_, To)| To.as_str()),
+
 			Some(Common::Generated::ProductIdentity::ProductApplicationName)
 		);
 	}

@@ -12,6 +12,7 @@
 //!   created.
 
 impl StageBundleRow {
+
 	/// A watched build.
 	pub fn Watch() -> Self {
 		Self { Mode:Mode::BundleModeEnum::Watch, Watch:true, ..Default::default() }
@@ -19,4 +20,5 @@ impl StageBundleRow {
 }
 
 use crate::Bundle::Mode;
+
 use super::StageBundleRow;

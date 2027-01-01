@@ -17,6 +17,7 @@
 //!   transformer, not here.
 
 impl RequestCompilerRow {
+
 	/// Build the compiler options from the pinned upstream declarations.
 	///
 	/// The standalone `Default` stays: a `Rest` invocation outside a Land
@@ -89,4 +90,5 @@ use crate::Configuration::{
 	ModuleFormat,
 	Request::Effective::Model::Declared::ModelDeclaredRow as Declared,
 };
+
 use super::RequestCompilerRow;

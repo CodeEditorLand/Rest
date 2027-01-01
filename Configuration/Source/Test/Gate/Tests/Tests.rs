@@ -35,6 +35,7 @@ use std::path::Path;
 use super::{Enabled, Exclude, Roots};
 
 fn Write(Root:&Path, Relative:&str, Text:&str) {
+
 	let Path = Root.join(Relative);
 
 	if let Some(Parent) = Path.parent() {
@@ -46,9 +47,11 @@ fn Write(Root:&Path, Relative:&str, Text:&str) {
 
 #[test]
 fn Enabled_Is_Off_Unless_Explicitly_Set() {
+
 	for Off in ["", "0", "off", "false", "no", "2", "enabled", "trueish"] {
 		assert!(
 			!Enabled::Parse(Off),
+
 			"LandTestMode={Off:?} must keep test staging off"
 		);
 	}
@@ -56,6 +59,7 @@ fn Enabled_Is_Off_Unless_Explicitly_Set() {
 	for On in ["1", "on", "true", "yes", " TRUE ", "Yes", "ON"] {
 		assert!(
 			Enabled::Parse(On),
+
 			"LandTestMode={On:?} must enable test staging"
 		);
 	}
@@ -63,6 +67,7 @@ fn Enabled_Is_Off_Unless_Explicitly_Set() {
 
 #[test]
 fn Default_Root_Is_The_Common_Batch() {
+
 	assert_eq!(Roots::Const, "vs/base/test/common");
 
 	assert!(Roots::Validate(Roots::Const).is_ok());
@@ -76,14 +81,22 @@ fn Default_Root_Is_The_Common_Batch() {
 
 #[test]
 fn Unsafe_Or_Non_Test_Roots_Are_Refused() {
+
 	for Bad in [
 		"../src",
+
 		"vs/base/common",
+
 		"vs/../base/test/common",
+
 		"/vs/base/test/common",
+
 		"vs/base/test/common/../x",
+
 		"C:/x/test",
+
 		"vs\\base\\test",
+
 		"vs/base/test/common/",
 	] {
 		assert!(Roots::Validate(Bad).is_err(), "root {Bad:?} must be refused");
@@ -96,12 +109,14 @@ fn Unsafe_Or_Non_Test_Roots_Are_Refused() {
 
 #[test]
 fn Selectors_Expand_And_Explicit_Roots_Preserve_Order() {
+
 	assert_eq!(Roots::Parse("all").expect("all"), vec![Roots::All]);
 
 	assert_eq!(Roots::Parse("unit").expect("unit"), vec![Roots::All]);
 
 	assert_eq!(
 		Roots::Parse("  ALL  ").expect("case-insensitive all"),
+
 		vec![Roots::All]
 	);
 
@@ -110,6 +125,7 @@ fn Selectors_Expand_And_Explicit_Roots_Preserve_Order() {
 	assert_eq!(
 		Roots::Parse("vs/b/test/common, vs/a/test/node, vs/b/test/common")
 			.expect("explicit roots"),
+
 		vec!["vs/b/test/common".to_string(), "vs/a/test/node".to_string()]
 	);
 
@@ -118,6 +134,7 @@ fn Selectors_Expand_And_Explicit_Roots_Preserve_Order() {
 
 #[test]
 fn Discover_Expands_To_Every_Test_Directory() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path();
@@ -150,10 +167,15 @@ fn Discover_Expands_To_Every_Test_Directory() {
 
 	let Expected = vec![
 		"vs/a/test".to_string(),
+
 		"vs/b/test".to_string(),
+
 		"vs/empty/test".to_string(),
+
 		"vs/fixtures/test".to_string(),
+
 		"vs/helpers/test".to_string(),
+
 		"vs/sessions/test".to_string(),
 	];
 
@@ -162,12 +184,14 @@ fn Discover_Expands_To_Every_Test_Directory() {
 	assert_eq!(
 		Roots::Resolve(&Source, &[Roots::All.to_string()])
 			.expect("resolve all"),
+
 		Expected
 	);
 
 	assert_eq!(
 		Roots::Resolve(&Source, &["vs/b/test".to_string()])
 			.expect("resolve explicit"),
+
 		vec!["vs/b/test".to_string()]
 	);
 
@@ -176,6 +200,7 @@ fn Discover_Expands_To_Every_Test_Directory() {
 
 #[test]
 fn Product_Test_Fragment_Is_The_Only_One_Lifted() {
+
 	let Exclude = Exclude::Fn();
 
 	assert!(Exclude.contains(&"node_modules"));

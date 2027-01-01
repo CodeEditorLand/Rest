@@ -12,6 +12,7 @@ pub(in crate::Define) fn Fn(
 
 	Replacement:String,
 ) -> Patch::Edit::PatchEdit {
+
 	Patch::Edit::PatchEdit {
 		End,
 

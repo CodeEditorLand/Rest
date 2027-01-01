@@ -30,6 +30,7 @@
 /// Whether a normalised exact claim names a channel wire, directly or through
 /// wire-derived prefix compatibility.
 pub fn Fn(Wires:&BBTreeSet<String>, Claim:&str) -> bool {
+
 	if Wires.contains(Claim) {
 		return true;
 	}
@@ -61,6 +62,7 @@ pub fn Fn(Wires:&BBTreeSet<String>, Claim:&str) -> bool {
 
 /// Whether a claim domain prefix is compatible with a wire prefix.
 fn Compatible(Domain:&str, Wire_Prefix:&str) -> bool {
+
 	if Domain == Wire_Prefix {
 		return true;
 	}
@@ -68,7 +70,9 @@ fn Compatible(Domain:&str, Wire_Prefix:&str) -> bool {
 	if Domain.len() >= 3
 		&& Wire_Prefix.len() == Domain.len() + 1
 		&& Wire_Prefix.starts_with(Domain)
+
 		&& Wire_Prefix.ends_with('s')
+
 	{
 		return true;
 	}

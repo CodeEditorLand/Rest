@@ -28,6 +28,7 @@
 
 /// Pure prepared inputs of the VS Code schema side pass.
 pub struct Prepared {
+
 	Model:crate::Schema::Shape::Model::ShapeModelRow,
 
 	Protocol:crate::Schema::Protocol::SchemaProtocolRow,
@@ -49,6 +50,7 @@ pub struct Prepared {
 ///
 /// Returns a message when the upstream source cannot be parsed.
 pub fn Derive() -> Result<Prepared, String> {
+
 	let Editor = crate::Fact::Upstream::Identity::Resolve_Path(
 		&crate::Fact::Manifest::Land_Root(),
 	);
@@ -99,6 +101,7 @@ pub fn Derive() -> Result<Prepared, String> {
 }
 
 impl Prepared {
+
 	/// Wraps the parsed VS Code API surface rows as typed `Container<InventoryKind>` rows.
 	pub fn Surface_Rows(&self) -> Vec<Common::Surface::Inventory::InventoryRow> {
 		Common::Surface::Inventory::Rows(&crate::Fact::Surface::Schema::Convert(&self.API))
@@ -127,14 +130,22 @@ impl Prepared {
 /// Returns a message when a row key repeats, the store cannot be written or a
 /// projection file cannot be written.
 pub fn Publish(Store_Path:&Path, Prepared:&Prepared) -> Result<usize, String> {
+
 	Write::Publish(
 		Store_Path,
+
 		&Prepared.Model,
+
 		&Prepared.Protocol,
+
 		&Prepared.Inventory,
+
 		&Prepared.Dts,
+
 		&Prepared.API,
+
 		&Prepared.Types,
+
 		&Prepared.Proxies,
 	)
 }
@@ -146,6 +157,7 @@ pub fn Publish(Store_Path:&Path, Prepared:&Prepared) -> Result<usize, String> {
 /// Returns a message when the upstream source cannot be parsed, a row key
 /// repeats, or the store or projection file cannot be written.
 pub fn Fn(Store_Path:&Path) -> Result<usize, String> {
+
 	let Prepared = Derive()?;
 
 	Publish(Store_Path, &Prepared)

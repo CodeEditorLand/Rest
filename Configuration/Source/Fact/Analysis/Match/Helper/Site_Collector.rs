@@ -14,6 +14,7 @@ pub mod ImplVisit;
 
 /// The call-site visitor for the helper pre-pass.
 pub(crate) struct HelperSite_Collector<'a> {
+
 	pub(crate) Text:&'a str,
 
 	pub(crate) Lines:&'a super::super::Extract::Index::ExtractIndexRow,

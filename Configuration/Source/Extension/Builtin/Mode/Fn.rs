@@ -11,6 +11,7 @@
 
 /// The mode `LandBuiltinExtensionMode` selects; unset means `Auto`.
 pub fn Fn() -> BuiltinModeEnum {
+
 	match Hosted::Environment::Read::String("LandBuiltinExtensionMode") {
 		Some(Value) => super::Parse::Fn(&Value),
 

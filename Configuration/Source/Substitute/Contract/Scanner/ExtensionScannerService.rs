@@ -9,6 +9,7 @@
 /// `extensions.manifest.json`; Rest ships no `CELExtensionsScannerService.js`,
 /// so `Substitute::Install` does not apply this contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
+
 	Type::Substitution::TypeSubstitution {
 		Exports:ScannerBindings(),
 

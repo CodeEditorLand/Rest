@@ -34,12 +34,15 @@ pub fn Fn(
 
 	Config:&Configuration::Stage::Generate::StageGenerateRowType,
 ) -> Result<StageGenerateRow, String> {
+
 	if Config.SourceMap
 		&& !Config.SourceMapName.is_empty()
+
 		&& (Config.SourceMapName.contains('/')
 			|| Config.SourceMapName.contains('\\')
 			|| Config.SourceMapName.contains("..")
 			|| Config.SourceMapName.contains('\0'))
+
 	{
 		return Err(format!(
 			"SourceMapName '{}' must be a plain file name without path \
@@ -75,6 +78,7 @@ pub fn Fn(
 
 					std::path::PathBuf::from(format!(
 						"{Directory}{}.map",
+
 						Config.SourceMapName
 					))
 				},
@@ -127,4 +131,5 @@ use Syntactic::TypeScript::Oxc::{
 };
 
 use crate::Configuration;
+
 use super::StageGenerateRow;

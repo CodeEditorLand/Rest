@@ -11,6 +11,7 @@
 
 /// The definition of one helper, under the local name the emitter chose.
 pub(crate) fn Fn(Name:&str, Local:String) -> String {
+
 	let Source = match Names::Const.iter().position(|Each| *Each == Name) {
 		Some(Index) => Sources::Const[Index],
 

@@ -15,6 +15,7 @@
 //!   `EnvironmentOptions::from_target` decides whether it resolves.
 
 impl StageTransform {
+
 	/// Derive the transformer options from the compiler options.
 	pub fn Fn(Config:&Compiler::RequestCompilerRow) -> Self {
 		Self {
@@ -36,4 +37,5 @@ impl StageTransform {
 }
 
 use crate::Configuration::Request::Compiler;
+
 use super::StageTransform;

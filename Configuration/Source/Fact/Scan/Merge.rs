@@ -39,6 +39,7 @@ pub fn Fn(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> Outcome::ScanOutcomeRow {
+
 	let mut Services:Vec<Store::Contract::Service::Type> = Vec::new();
 
 	let mut Channels:Vec<Store::Contract::Channel::Type> = Vec::new();
@@ -121,6 +122,7 @@ pub fn Fn(
 
 			Mined_Entries.push((
 				Hit.Motif,
+
 				(1u64, Modules, format!("{}:{}", Each.Module, Hit.Line)),
 			));
 		}
@@ -147,6 +149,7 @@ pub fn Fn(
 	for One in &mut Services {
 		One.Dependents = Operational::Reduce::Referrers::Fn(
 			References.get(One.Symbol.as_str()).into_iter().flatten(),
+
 			&One.Module,
 		);
 	}
@@ -271,7 +274,9 @@ pub fn Fn(
 fn FoldByKey<K, V, C>(Pairs:Vec<(K, V)>, Combine:C) -> BBTreeMap<K, V>
 where
 	K: Clone + Eq + Ord + std::hash::Hash + std::fmt::Debug + Send + Sync,
+
 	C: Combine<Value = V>, {
+
 	let Entries:Vec<Entry<(K, usize), V>> = Pairs
 		.into_iter()
 		.enumerate()
@@ -286,7 +291,9 @@ where
 
 	GroupByKey::Fn(
 		Entries,
+
 		&Plan,
+
 		CollisionPolicy::Reduce { Combine, Order:FoldOrder::SourceOrder },
 	)
 	.expect("the merge key projection is total")
@@ -296,6 +303,7 @@ where
 struct SumCount;
 
 impl Combine for SumCount {
+
 	type Value = usize;
 
 	fn Combine(&self, Left:usize, Right:usize) -> usize { Left + Right }
@@ -305,6 +313,7 @@ impl Combine for SumCount {
 struct UnionSet;
 
 impl Combine for UnionSet {
+
 	type Value = BBTreeSet<String>;
 
 	fn Combine(
@@ -324,6 +333,7 @@ impl Combine for UnionSet {
 struct AccumulateMined;
 
 impl Combine for AccumulateMined {
+
 	type Value = (u64, BBTreeSet<String>, String);
 
 	fn Combine(
@@ -345,6 +355,7 @@ impl Combine for AccumulateMined {
 #[cfg(test)]
 mod Tests {
 	use crate::Fact::Analysis::Mine::Hit::MineHitRow as Hit;
+
 	use super::*;
 
 	#[test]
@@ -352,14 +363,18 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("b"), 2usize),
+
 				(String::from("a"), 1usize),
+
 				(String::from("b"), 3usize),
 			],
+
 			SumCount,
 		);
 
 		assert_eq!(
 			Reduced.into_iter().collect::<Vec<_>>(),
+
 			vec![(String::from("a"), 1), (String::from("b"), 5)]
 		);
 	}
@@ -377,9 +392,12 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("ITerminalService"), Entry("vs/a.ts")),
+
 				(String::from("ITerminalService"), Entry("vs/b.ts")),
+
 				(String::from("ITerminalService"), Entry("vs/a.ts")),
 			],
+
 			UnionSet,
 		);
 
@@ -405,9 +423,12 @@ mod Tests {
 		let Reduced = FoldByKey(
 			vec![
 				(String::from("motif"), Entry("vs/a.ts", "vs/a.ts:10")),
+
 				(String::from("motif"), Entry("vs/b.ts", "vs/b.ts:20")),
+
 				(String::from("motif"), Entry("vs/a.ts", "vs/a.ts:30")),
 			],
+
 			AccumulateMined,
 		);
 
@@ -471,8 +492,10 @@ mod Tests {
 
 		assert_eq!(
 			Merged.Matched,
+
 			vec![
 				(String::from("fact.command"), 5),
+
 				(String::from("fact.menu"), 1)
 			]
 		);
@@ -494,6 +517,7 @@ mod Tests {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Hosted::Remap::{
 	CollisionPolicy::CollisionPolicy,
 	Combine::Combine,

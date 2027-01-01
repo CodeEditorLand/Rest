@@ -25,6 +25,7 @@ pub mod ImplDefault;
 /// The code generator options.
 #[derive(Debug, Clone)]
 pub struct StageGenerateRowType {
+
 	/// Minify the generated output.
 	pub Minify:bool,
 

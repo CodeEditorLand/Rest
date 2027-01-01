@@ -125,6 +125,7 @@ pub mod Stage;
 
 /// Run `facts`: one scan of the pinned source, writing the fact tables.
 pub fn Fn() -> anyhow::Result<()> {
+
 	let Store = super::super::Service::Store::Path();
 
 	let Land_Root = crate::Fact::Manifest::Land_Root();
@@ -165,8 +166,10 @@ pub fn Fn() -> anyhow::Result<()> {
 		// or stale snapshot never survives a cached fact run.
 		Record::Plain::Fn(
 			"effect-claim-snapshot",
+
 			crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
 				std::path::Path::new(&Store),
+
 				&Land_Root,
 			)
 			.map(|_| 1usize),
@@ -184,7 +187,9 @@ pub fn Fn() -> anyhow::Result<()> {
 	{
 		println!(
 			"facts: stage cache miss ({} / {})",
+
 			Cache.As_Str(),
+
 			Why.As_Str()
 		);
 	}
@@ -195,6 +200,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// pass drops the stage and leaves the committed fact tree untouched.
 	let Stage = crate::Fact::Stage::Begin(
 		std::path::Path::new("Generated/Fact"),
+
 		std::path::Path::new(&Store),
 	)
 	.map_err(anyhow::Error::msg)?;
@@ -202,6 +208,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	let mut Kinds = crate::Fact::Analysis::Kinds::Defaults::Fn();
 
 	for Row in R!(Store::Knowledge::FactKind::Read(std::path::Path::new(&Store)) |> Default)
+
 	{
 		if Row.Claimed && !Kinds.iter().any(|Each| Each.ID == Row.ID) {
 			Kinds.push(Row);
@@ -214,6 +221,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let Outcome = crate::Fact::Scan::Run::With::Fn(
 		&crate::Layout::Default::Fn::Fn(),
+
 		&Kinds,
 	)?;
 
@@ -266,9 +274,12 @@ pub fn Fn() -> anyhow::Result<()> {
 					*Kind,
 					SidePassCache::Probe(
 						&SidePass_Manager,
+
 						&Land_Root,
+
 						*Kind,
 						Input,
+
 						SidePass_Outputs.as_ref(),
 					),
 				)
@@ -308,6 +319,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	let VSCodeProcessModel_Hit = SidePass_Hit(SidePassCache::Kind::VSCodeProcessModel);
 
 	let FeatureArea_Hit = SidePass_Hit(SidePassCache::Kind::FeatureArea);
+
 	// Required generated-fact failures are collected so every pass still runs
 	// and reports, then the verb returns an error naming each failed pass.
 	let mut Failures:Vec<String> = Vec::new();
@@ -324,14 +336,19 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let (
 		RouteShell_Derived,
+
 		(
 			LifecyclePhase_Derived,
+
 			(
 				EffectClaims_Derived,
+
 				(
 					TauriConfig_Derived,
+
 					(
 						Contribution_Derived,
+
 						(Catalog_Derived, (Require_Derived, VSCodeSchema_Derived)),
 					),
 				),
@@ -345,6 +362,7 @@ pub fn Fn() -> anyhow::Result<()> {
 				Some(crate::Fact::Upstream::RouteShell::Fn::Fn())
 			}
 		},
+
 		|| {
 			rayon::join(
 				|| {
@@ -358,6 +376,7 @@ pub fn Fn() -> anyhow::Result<()> {
 						))
 					}
 				},
+
 				|| {
 					rayon::join(
 						|| {
@@ -368,12 +387,14 @@ pub fn Fn() -> anyhow::Result<()> {
 									std::path::Path::new(
 										"../Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 									),
+
 									std::path::Path::new(
 										"../Common/Configuration/Source/Workbench/IPC/Channel.rs",
 									),
 								))
 							}
 						},
+
 						|| {
 							rayon::join(
 								|| {
@@ -387,6 +408,7 @@ pub fn Fn() -> anyhow::Result<()> {
 										))
 									}
 								},
+
 								|| {
 									rayon::join(
 										|| {
@@ -400,6 +422,7 @@ pub fn Fn() -> anyhow::Result<()> {
 												))
 											}
 										},
+
 										|| {
 											rayon::join(
 												|| {
@@ -411,6 +434,7 @@ pub fn Fn() -> anyhow::Result<()> {
 														))
 													}
 												},
+
 												|| {
 													rayon::join(
 														|| {
@@ -422,6 +446,7 @@ pub fn Fn() -> anyhow::Result<()> {
 																))
 															}
 														},
+
 														|| {
 															if VSCodeSchema_Hit {
 																None
@@ -560,6 +585,7 @@ pub fn Fn() -> anyhow::Result<()> {
 		Passes.push(SidePass::Pass::New("extensions", || {
 			crate::Extension::Catalog::Write::Fn(
 				Path,
+
 				Catalog_Derived.as_ref().expect("catalog derived"),
 			)
 		}));
@@ -609,7 +635,9 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let crate::CLI::Run::Inspect::Fact::SidePass::Outcome {
 		Results,
+
 		Committed,
+
 		Error,
 	} = Batch;
 
@@ -660,8 +688,10 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		for (Kind, Input) in &SidePass_Inputs {
 			if SidePass_Hit(*Kind)
+
 				&& !(Catalog_Recomputed
 					&& *Kind == SidePassCache::Kind::ExtensionCatalog)
+
 			{
 				continue;
 			}
@@ -674,18 +704,25 @@ pub fn Fn() -> anyhow::Result<()> {
 
 			let _ = SidePassCache::Record(
 				&SidePass_Manager,
+
 				&Land_Root,
+
 				*Kind,
 				Input,
+
 				Record_Snapshot.as_ref(),
+
 				Surfaces,
 			);
 		}
 
 		let Pruned = SidePassCache::Prune(
 			&SidePass_Manager,
+
 			&Land_Root,
+
 			&SidePass_Inputs,
+
 			Record_Snapshot.as_ref(),
 		);
 
@@ -705,18 +742,26 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	let SidePass_Derived = [
 		RouteShell_Derived.is_some(),
+
 		LifecyclePhase_Derived.is_some(),
+
 		EffectClaims_Derived.is_some(),
+
 		TauriConfig_Derived.is_some(),
+
 		Contribution_Derived.is_some(),
+
 		Catalog_Derived.is_some(),
+
 		Require_Derived.is_some(),
+
 		VSCodeSchema_Derived.is_some(),
 	]
 	.iter()
 	.filter(|Derived| **Derived)
 	.count() as u64
 		+ if VSCodeProcessModel_Hit { 0 } else { 1 }
+
 		+ if FeatureArea_Hit { 0 } else { 1 };
 
 	let SidePass_Summary = SidePassCache::Summary {
@@ -746,14 +791,19 @@ pub fn Fn() -> anyhow::Result<()> {
 
 			crate::Fact::Upstream::Contribution::ConfigurationModel::Write(
 				std::path::Path::new("../Mountain/Configuration/Generated"),
+
 				Path,
+
 				&Stored,
 			)?;
 
 			crate::Fact::Upstream::Contribution::Projection::Write(
 				std::path::Path::new("../Mountain/Configuration/Generated"),
+
 				std::path::Path::new("../Sky/Source/Generated"),
+
 				Path,
+
 				&Stored,
 			)?;
 
@@ -781,6 +831,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 	Record::Plain::Fn(
 		"mined",
+
 		Store::Knowledge::Mined::Write(std::path::Path::new(&Store), &Mined),
 	);
 
@@ -800,6 +851,7 @@ pub fn Fn() -> anyhow::Result<()> {
 
 		Record::Plain::Fn(
 			"surfaces",
+
 			Store::Inventory::Surface::Write(Path, &All),
 		);
 	}
@@ -808,6 +860,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// derives from; derive it before the key space is refreshed.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
+
 		"Position::Derive",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -818,6 +871,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// Reflow the S2 rows so their covers and digests match their paths after
 	// the scan.
 	match Store::Flow::Reducer::Run(std::path::Path::new(&Store), "S2::Reflow")
+
 	{
 		Ok(Text) => println!("{Text}"),
 
@@ -828,6 +882,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// store stays consistent for the next gate.
 	match Store::Flow::Reducer::Run(
 		std::path::Path::new(&Store),
+
 		"Key::Collect",
 	) {
 		Ok(Text) => println!("{Text}"),
@@ -841,6 +896,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	// tables.
 	Record::Plain::Fn(
 		"store-digests",
+
 		FactTable::Product::Seal_Digests(&Store),
 	);
 
@@ -849,6 +905,7 @@ pub fn Fn() -> anyhow::Result<()> {
 	if !Failures.is_empty() {
 		return Err(anyhow::anyhow!(
 			"required facts failed: {}",
+
 			Failures.join("; ")
 		));
 	}
@@ -870,8 +927,10 @@ pub fn Fn() -> anyhow::Result<()> {
 	// protocol/API and channel facts.
 	Record::Plain::Fn(
 		"effect-claim-snapshot",
+
 		crate::Fact::Upstream::EffectClaimPolicy::Snapshot::Record_Current(
 			std::path::Path::new(&Store),
+
 			&Land_Root,
 		)
 		.map(|_| 1usize),

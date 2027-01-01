@@ -28,5 +28,6 @@ pub fn Fn(
 
 	Key:&str,
 ) -> Result<bool, String> {
+
 	Session.Remove(Relative, Key)
 }

@@ -2,6 +2,7 @@
 /// even when the bundle carries a different translation.
 #[test]
 pub fn Fn() {
+
 	let Source = "const A = nls.localize2('key.a', 'Original A');\n";
 
 	let Entries = NLS::Extract::Read::Fn::Fn(Source);
@@ -12,6 +13,7 @@ pub fn Fn() {
 
 	assert!(
 		Replaced.contains("{ value: 'Original A', original: 'Original A' }"),
+
 		"{Replaced}"
 	);
 
@@ -23,6 +25,7 @@ pub fn Fn() {
 
 	assert!(
 		Replaced.contains("{ value: 'Translated A', original: 'Original A' }"),
+
 		"{Replaced}"
 	);
 

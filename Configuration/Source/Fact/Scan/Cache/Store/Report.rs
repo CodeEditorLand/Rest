@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Shard: ::Store::Cache::FactScan::Shard::FactScanShard,
 ) -> Option<::Store::Derived::Compact::Outcome::CompactOutcomeRow> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return None;
 	}
@@ -34,8 +35,10 @@ pub fn All(
 	Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> Vec<(
 	::Store::Cache::FactScan::Shard::FactScanShard,
+
 	::Store::Derived::Compact::Outcome::CompactOutcomeRow,
 )> {
+
 	if !Config.Enabled || Config.Directory.as_os_str().is_empty() {
 		return Vec::new();
 	}

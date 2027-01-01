@@ -25,22 +25,39 @@
 pub struct UpstreamIdentityKind;
 
 impl Kind for UpstreamIdentityKind {
+
 	type Body = super::Identity::Upstream;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "UpstreamIdentity";
 
 	fn Columns() -> &'static [&'static str] {
@@ -60,6 +77,7 @@ impl Kind for UpstreamIdentityKind {
 pub fn Identity_Containers(
 	Identity:&super::Identity::Upstream,
 ) -> Vec<Container<UpstreamIdentityKind>> {
+
 	let Anchor = if Identity.Version.trim().is_empty() {
 		Identity.Digest.as_str()
 	} else {
@@ -68,8 +86,11 @@ pub fn Identity_Containers(
 
 	vec![Wrap(
 		format!("UpstreamIdentity@{Anchor}"),
+
 		Identity.clone(),
+
 		RuleFields::default(),
+
 		Origin_Of_Upstream("Rest.Fact.Upstream.Identity", &Identity.Version, &Identity.Digest),
 	)]
 }
@@ -79,22 +100,39 @@ pub fn Identity_Containers(
 pub struct CompatibilityKind;
 
 impl Kind for CompatibilityKind {
+
 	type Body = super::Compatibility::OverlayRow;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "UpstreamCompatibility";
 
 	fn Columns() -> &'static [&'static str] {
@@ -114,17 +152,23 @@ impl Kind for CompatibilityKind {
 pub fn Compatibility_Containers(
 	Overlay:&super::Compatibility::Overlay,
 ) -> Vec<Container<CompatibilityKind>> {
+
 	Overlay
 		.Rows
 		.iter()
 		.map(|Row| {
 			Wrap(
 				super::Compatibility::Change_ID(&Row.Change),
+
 				Row.clone(),
+
 				RuleFields::default(),
+
 				Origin_Of_Upstream(
 					"Rest.Fact.Upstream.Compatibility",
+
 					&Overlay.NewVersion,
+
 					&Overlay.NewDigest,
 				),
 			)
@@ -137,22 +181,39 @@ pub fn Compatibility_Containers(
 pub struct EffectClaimKind;
 
 impl Kind for EffectClaimKind {
+
 	type Body = Store::Upstream::EffectClaim::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "EffectClaim";
 
 	fn Columns() -> &'static [&'static str] {
@@ -176,10 +237,12 @@ impl Kind for EffectClaimKind {
 pub fn EffectClaim_Containers(
 	Rows:&[Store::Upstream::EffectClaim::Type],
 ) -> Vec<Container<EffectClaimKind>> {
+
 	Rows.iter()
 		.map(|Row| {
 			Wrap_Default(
 				format!("EffectClaim/{}:{}", Row.Domain, Row.Method),
+
 				Row.clone(),
 			)
 		})
@@ -191,27 +254,45 @@ pub fn EffectClaim_Containers(
 pub struct VSCodeProtocolKind;
 
 impl Kind for VSCodeProtocolKind {
+
 	type Body = Store::Upstream::VSCodeProtocolMethod::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "VSCodeProtocolMethod";
 
 	fn Columns() -> &'static [&'static str] {
 		&[
 			"Owner", "OwnerKind", "Method", "Channel", "Params", "ParamTypes",
+
 			"Return", "Event", "Register",
 		]
 	}
@@ -229,10 +310,12 @@ impl Kind for VSCodeProtocolKind {
 pub fn VSCodeProtocol_Containers(
 	Rows:&[Store::Upstream::VSCodeProtocolMethod::Type],
 ) -> Vec<Container<VSCodeProtocolKind>> {
+
 	Rows.iter()
 		.map(|Row| {
 			Wrap_Default(
 				format!("VSCodeProtocolMethod/{}:{}", Row.Owner, Row.Method),
+
 				Row.clone(),
 			)
 		})
@@ -244,22 +327,39 @@ pub fn VSCodeProtocol_Containers(
 pub struct VSCodeSchemaKind;
 
 impl Kind for VSCodeSchemaKind {
+
 	type Body = Store::Upstream::VSCodeSchemaType::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "VSCodeSchemaType";
 
 	fn Columns() -> &'static [&'static str] { &["Index", "Kind", "Name"] }
@@ -277,6 +377,7 @@ impl Kind for VSCodeSchemaKind {
 pub fn VSCodeSchema_Containers(
 	Rows:&[Store::Upstream::VSCodeSchemaType::Type],
 ) -> Vec<Container<VSCodeSchemaKind>> {
+
 	Rows.iter()
 		.map(|Row| {
 			Wrap_Default(format!("VSCodeSchemaType/{}", Row.Name), Row.clone())
@@ -289,27 +390,45 @@ pub fn VSCodeSchema_Containers(
 pub struct VSCodeAPIKind;
 
 impl Kind for VSCodeAPIKind {
+
 	type Body = Store::Upstream::VSCodeAPI::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "VSCodeAPI";
 
 	fn Columns() -> &'static [&'static str] {
 		&[
 			"ID", "Plane", "Mechanism", "Key", "Method", "Signature", "Owner",
+
 			"Provider", "Source", "Status", "Derivation",
 		]
 	}
@@ -327,6 +446,7 @@ impl Kind for VSCodeAPIKind {
 pub fn VSCodeAPI_Containers(
 	Rows:&[Store::Upstream::VSCodeAPI::Type],
 ) -> Vec<Container<VSCodeAPIKind>> {
+
 	Rows.iter()
 		.map(|Row| Wrap_Default(format!("VSCodeAPI/{}", Row.ID), Row.clone()))
 		.collect()
@@ -337,22 +457,39 @@ pub fn VSCodeAPI_Containers(
 pub struct VSCodeDTSKind;
 
 impl Kind for VSCodeDTSKind {
+
 	type Body = Store::Upstream::VSCodeDTS::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "VSCodeDTS";
 
 	fn Columns() -> &'static [&'static str] {
@@ -372,6 +509,7 @@ impl Kind for VSCodeDTSKind {
 pub fn VSCodeDTS_Containers(
 	Rows:&[Store::Upstream::VSCodeDTS::Type],
 ) -> Vec<Container<VSCodeDTSKind>> {
+
 	Rows.iter()
 		.map(|Row| Wrap_Default(format!("VSCodeDTS/{}", Row.Key), Row.clone()))
 		.collect()
@@ -382,22 +520,39 @@ pub fn VSCodeDTS_Containers(
 pub struct ConstantKind;
 
 impl Kind for ConstantKind {
+
 	type Body = Store::Upstream::Constant::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "UpstreamConstant";
 
 	fn Columns() -> &'static [&'static str] { &["Name", "Value", "Family", "Origin"] }
@@ -415,6 +570,7 @@ impl Kind for ConstantKind {
 pub fn Constant_Containers(
 	Rows:&[Store::Upstream::Constant::Type],
 ) -> Vec<Container<ConstantKind>> {
+
 	Rows.iter()
 		.map(|Row| Wrap_Default(format!("UpstreamConstant/{}", Row.Name), Row.clone()))
 		.collect()
@@ -425,22 +581,39 @@ pub fn Constant_Containers(
 pub struct LifecyclePhaseKind;
 
 impl Kind for LifecyclePhaseKind {
+
 	type Body = Store::Upstream::LifecyclePhase::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "LifecyclePhase";
 
 	fn Columns() -> &'static [&'static str] { &["Name", "Value", "Origin"] }
@@ -458,6 +631,7 @@ impl Kind for LifecyclePhaseKind {
 pub fn LifecyclePhase_Containers(
 	Rows:&[Store::Upstream::LifecyclePhase::Type],
 ) -> Vec<Container<LifecyclePhaseKind>> {
+
 	Rows.iter()
 		.map(|Row| Wrap_Default(format!("LifecyclePhase/{}", Row.Name), Row.clone()))
 		.collect()
@@ -468,28 +642,47 @@ pub fn LifecyclePhase_Containers(
 pub struct FactSnapshotKind;
 
 impl Kind for FactSnapshotKind {
+
 	type Body = Store::Upstream::FactSnapshot::Type;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "FactSnapshot";
 
 	fn Columns() -> &'static [&'static str] {
 		&[
 			"Key", "Schema", "Generator", "Version", "UpstreamRoot",
+
 			"UpstreamVersion", "UpstreamCommit", "UpstreamDigest", "Scanned",
+
 			"Skipped",
 		]
 	}
@@ -507,6 +700,7 @@ impl Kind for FactSnapshotKind {
 pub fn FactSnapshot_Containers(
 	Rows:&[Store::Upstream::FactSnapshot::Type],
 ) -> Vec<Container<FactSnapshotKind>> {
+
 	Rows.iter()
 		.map(|Row| Wrap_Default(format!("FactSnapshot/{}", Row.Key), Row.clone()))
 		.collect()
@@ -525,22 +719,33 @@ mod Test {
 
 	fn Sample_Compatibility_Rows() -> Vec<Common::Notice::Container<super::CompatibilityKind>> {
 		use crate::Fact::Upstream::Compatibility::{Category, Change, ChangeRow, Decision, Overlay, OverlayRow};
+
 		let Overlay = Overlay {
 			OldVersion:String::new(),
+
 			NewVersion:String::from("1.0.0"),
+
 			OldDigest:String::new(),
+
 			NewDigest:String::new(),
+
 			Rows:vec![OverlayRow {
 				Change:ChangeRow {
 					Category:Category::Service,
+
 					Key:String::from("service"),
+
 					Change:Change::Added,
+
 					OldKey:String::new(),
+
 					NewKey:String::from("service"),
 				},
+
 				Decision:Decision::Supported,
 			}],
 		};
+
 		super::Compatibility_Containers(&Overlay)
 	}
 
@@ -639,14 +844,23 @@ mod Test {
 	}
 
 	crate::Define_Rest_Law_Test!(Law_Upstream_Identity, Sample_Identity_Rows, super::UpstreamIdentityKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_Compatibility, Sample_Compatibility_Rows, super::CompatibilityKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_EffectClaim, Sample_EffectClaim_Rows, super::EffectClaimKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeProtocol, Sample_VSCodeProtocol_Rows, super::VSCodeProtocolKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeSchema, Sample_VSCodeSchema_Rows, super::VSCodeSchemaKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeAPI, Sample_VSCodeAPI_Rows, super::VSCodeAPIKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_VSCodeDTS, Sample_VSCodeDTS_Rows, super::VSCodeDTSKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_Constant, Sample_Constant_Rows, super::ConstantKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_LifecyclePhase, Sample_LifecyclePhase_Rows, super::LifecyclePhaseKind);
+
 	crate::Define_Rest_Law_Test!(Law_Upstream_FactSnapshot, Sample_FactSnapshot_Rows, super::FactSnapshotKind);
 }
 

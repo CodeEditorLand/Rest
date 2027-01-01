@@ -28,6 +28,7 @@
 /// Returns `anyhow::Error` from the selected verb, or the walk's parallel
 /// builder failure.
 pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
+
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -160,9 +161,13 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 		Some(ParserVerbEnum::History { Path, Out, Cursor, GitRoot, JSON }) => {
 			History::Fn::Fn(
 				&Path,
+
 				Out.as_deref(),
+
 				Cursor.as_deref(),
+
 				GitRoot.as_deref(),
+
 				JSON,
 			)
 		},
@@ -178,11 +183,15 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 		None => {
 			Walk::Fn(
 				crate::CLI::Parser::Verb::DefaultRoot::Const,
+
 				crate::CLI::Parser::Verb::DefaultPattern::Const,
+
 				&[String::from(
 					crate::CLI::Parser::Verb::DefaultExclude::Const,
 				)],
+
 				false,
+
 				crate::CLI::Parser::Verb::DefaultOutput::Const,
 			)
 			.await
@@ -191,6 +200,7 @@ pub async fn Fn(Verb:Option<ParserVerbEnum>) -> anyhow::Result<()> {
 }
 
 use crate::CLI::Parser::Verb::ParserVerbEnum;
+
 use super::{
 	Build::{Artifact, Bundle, Compile, Watch, WorkbenchBundle},
 	Completions,

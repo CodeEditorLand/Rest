@@ -6,8 +6,10 @@
 pub(crate) fn Fn(
 	Row:&Store::Build::Freeze::Type,
 ) -> Option<Disable::Selection::DisableSelectionRow> {
+
 	let Kind = match Hosted::Boundary::Decode::Fn(
 		&Row.Value,
+
 		&Hosted::Boundary::Limit::Default(),
 	) {
 		Ok(serde_json::Value::String(Text)) => Text,

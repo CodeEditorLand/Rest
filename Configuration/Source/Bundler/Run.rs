@@ -19,6 +19,7 @@
 
 /// Run one Rolldown bundle.
 pub fn Fn(Options:Options) -> Result<(), String> {
+
 	let Resolve = match Options.Alias.is_empty() {
 		true => None,
 
@@ -68,6 +69,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 								Match_Pattern(Pattern, &Specifier)
 							}))
 					})
+
 						as std::pin::Pin<
 							Box<
 								dyn std::future::Future<
@@ -228,8 +230,11 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			Cache_Base.as_deref().and_then(|Base| {
 				let Identity = Cache::Identity(
 					Base,
+
 					&CWD,
+
 					&Out_Directory,
+
 					File.as_deref(),
 				);
 
@@ -289,6 +294,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 			.map(|Asset| {
 				(
 					Hosted::Path::Slash::Fn(Asset.filename()),
+
 					Asset.content_as_bytes().to_vec(),
 				)
 			})
@@ -305,6 +311,7 @@ pub fn Fn(Options:Options) -> Result<(), String> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use rolldown::{
 	Bundler,
 	BundlerOptions,

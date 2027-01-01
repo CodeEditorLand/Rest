@@ -2,6 +2,7 @@
 /// satisfied.
 #[test]
 pub fn Fn() {
+
 	let Receipt = Receipt::Fn::Fn("module", "payload", "output")
 		.expect("the receipt is built");
 
@@ -10,6 +11,7 @@ pub fn Fn() {
 
 	assert!(!Receipt::Satisfied::Fn(
 		&Receipt,
+
 		"/* __LAND_MARKER__ payload:deadbeefdeadbeef */\noutput plus an edit"
 	));
 }

@@ -3,6 +3,7 @@
 /// The icon rules join expression for one collection name (from
 /// `Icon/JoinShape.ts`).
 pub fn Fn(Subject:&str) -> String {
+
 	Render(&Live("Icon/JoinShape", Program!("Icon/JoinShape")), Subject, &[])
 }
 

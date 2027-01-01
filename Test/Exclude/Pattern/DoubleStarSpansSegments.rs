@@ -2,8 +2,10 @@
 /// literally.
 #[test]
 pub fn Fn() {
+
 	assert!(Exclude::Pattern::Matches::Fn(
 		"vs/platform/test/common/foo.test.js",
+
 		"**/test/**"
 	));
 
@@ -11,6 +13,7 @@ pub fn Fn() {
 
 	assert!(!Exclude::Pattern::Matches::Fn(
 		"vs/platform/common/foo.js",
+
 		"**/test/**"
 	));
 }

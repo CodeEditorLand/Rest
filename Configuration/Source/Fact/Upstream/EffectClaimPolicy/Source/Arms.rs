@@ -13,6 +13,7 @@
 
 /// The operation literals one `CreateEffect` body implements.
 pub fn Fn(Statements:&[Stmt]) -> Vec<String> {
+
 	let Some(Value) = super::super::Predicate::Find::Fn(Statements) else {
 		return Vec::new();
 	};

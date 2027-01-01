@@ -39,23 +39,35 @@ use std::path::{Path, PathBuf};
 /// The harness files staged into `<Out>/vs/land-test/`.
 pub const Files:&[&str] = &[
 	"harness.html",
+
 	"runner.js",
+
 	"bridge.js",
+
 	"assert.js",
+
 	"vendor/mocha.js",
+
 	"vendor/mocha.css",
+
 	"vendor/sinon-esm.js",
+
 	"vendor/sinon-test-es.js",
+
 	"vendor/xterm.mjs",
+
 	"vendor/iconv-lite-umd.js",
+
 	"vendor/jschardet.min.js",
 ];
 
 /// The directory the harness files are copied from.
 pub fn Source() -> PathBuf {
+
 	match Hosted::Environment::Read::String("LandTestHarness")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		Some(Dir) => PathBuf::from(Dir),
 
@@ -68,12 +80,14 @@ pub fn Source() -> PathBuf {
 
 /// Stages the harness files into `<Out>/vs/land-test/`; returns the count.
 pub fn Fn(Out:&str) -> anyhow::Result<usize> {
+
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Fn_Inner(Out));
 
 	let Detail = match &Outcome {
 		Ok(Count) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Changed(*Count > 0)
@@ -82,6 +96,7 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Uncached,
+
 				Hosted::Stage::Why_Rebuilt::Always_Run,
 			)
 			.With_Success(false)
@@ -90,8 +105,11 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Harness",
+
 		"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
+
 		Measured,
+
 		Detail,
 	));
 
@@ -99,6 +117,7 @@ pub fn Fn(Out:&str) -> anyhow::Result<usize> {
 }
 
 fn Fn_Inner(Out:&str) -> anyhow::Result<usize> {
+
 	let From = Source();
 
 	if !From.is_dir() {
@@ -122,6 +141,7 @@ fn Fn_Inner(Out:&str) -> anyhow::Result<usize> {
 		Hosted::File::Copy::Fn(&Source, &To.join(Name)).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test harness file missing or unreadable: {}: {Cause}",
+
 				Source.display()
 			)
 		})?;

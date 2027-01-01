@@ -15,6 +15,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelAsset {
+
 	/// The bundle-relative destination path, with `/` separators.
 	pub Path: String,
 

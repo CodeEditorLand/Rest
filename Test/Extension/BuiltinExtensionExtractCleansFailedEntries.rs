@@ -3,6 +3,7 @@
 /// fails after some entries were already extracted.
 #[tokio::test]
 pub async fn Fn() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Root = Temp.path();
@@ -25,13 +26,16 @@ pub async fn Fn() {
 
 	let Error = LibraryRest::Extension::Builtin::Extract::Fn(
 		&Traversal,
+
 		&Destination,
+
 		None,
 	)
 	.expect_err("an archive entry with a parent segment is refused");
 
 	assert!(
 		Error.contains("refusing unsafe VSIX entry"),
+
 		"error names the refusal: {Error}"
 	);
 
@@ -41,6 +45,7 @@ pub async fn Fn() {
 
 	assert!(
 		Destination.join("src").join("extension.js").is_file(),
+
 		"entries before the refusal are published atomically"
 	);
 
@@ -65,7 +70,9 @@ pub async fn Fn() {
 
 	let Error = LibraryRest::Extension::Builtin::Extract::Fn(
 		&Collision,
+
 		&Collision_Destination,
+
 		None,
 	)
 	.expect_err("a file cannot become a parent directory");
@@ -77,6 +84,7 @@ pub async fn Fn() {
 	assert_eq!(
 		std::fs::read(Collision_Destination.join("node"))
 			.expect("published file"),
+
 		b"file".as_slice()
 	);
 
@@ -99,13 +107,16 @@ pub async fn Fn() {
 
 	let Error = LibraryRest::Extension::Builtin::Extract::Fn(
 		&Blocked,
+
 		&Blocked_Destination,
+
 		None,
 	)
 	.expect_err("a directory cannot be replaced by a file");
 
 	assert!(
 		Error.contains("blocked.txt"),
+
 		"error names the blocked target: {Error}"
 	);
 
@@ -153,6 +164,7 @@ pub async fn Fn() {
 
 	assert!(
 		Error.to_string().contains("refusing unsafe VSIX entry"),
+
 		"staging error names the refused entry: {Error}"
 	);
 
@@ -165,6 +177,7 @@ pub async fn Fn() {
 
 	assert!(
 		Residue.is_empty(),
+
 		"failed staging must remove its hidden temporary directory: {Residue:?}"
 	);
 
@@ -172,6 +185,7 @@ pub async fn Fn() {
 }
 
 fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
+
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 
 	let Options = zip::write::SimpleFileOptions::default();
@@ -186,6 +200,7 @@ fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 }
 
 fn Assert_No_Temporary(Directory: &std::path::Path) {
+
 	for File in Hosted::Walk::Files::Fn(Directory, None) {
 		let Name = File
 			.file_name()
@@ -194,7 +209,9 @@ fn Assert_No_Temporary(Directory: &std::path::Path) {
 
 		assert!(
 			!Hosted::File::WriteAtomicStream::Is_Temp(&Name),
+
 			"temporary file left behind: {}",
+
 			File.display()
 		);
 	}

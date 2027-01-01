@@ -9,6 +9,7 @@ pub mod New;
 
 /// A scratch directory removed when the test ends.
 pub struct SupportFixtureRow {
+
 	/// The scratch directory this fixture owns.
 	Root:PathBuf,
 }

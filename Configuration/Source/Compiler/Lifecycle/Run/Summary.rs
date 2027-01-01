@@ -21,6 +21,7 @@ pub mod Fn;
 
 /// The numbers one build reports.
 pub struct RunSummaryRow {
+
 	/// Files compiled without a diagnostic.
 	pub Count:usize,
 

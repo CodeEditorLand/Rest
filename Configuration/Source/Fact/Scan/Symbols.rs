@@ -30,6 +30,7 @@ pub mod Extract;
 /// One file's extracted enum and const pairs and how they were obtained.
 #[derive(Clone, Debug, Default)]
 pub struct ScanSymbols {
+
 	/// `Enum.Member -> value` pairs in declaration order.
 	pub Enums:Vec<(String, String)>,
 
@@ -52,7 +53,9 @@ pub struct ScanSymbols {
 /// Whether one file's text needs the symbol pre-pass: it mentions `enum ` or
 /// a quoted `const `.
 pub fn Needs(Text:&str) -> bool {
+
 	Text.contains("enum ")
+
 		|| (Text.contains("const ")
 			&& (Text.contains('\'') || Text.contains('"')))
 }

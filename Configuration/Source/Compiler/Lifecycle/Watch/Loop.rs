@@ -47,6 +47,7 @@ pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 
 	Builder:&Build,
 ) -> anyhow::Result<()> {
+
 	let Wake = Scope.Wake();
 
 	let mut Timer = Hosted::Debounce::Timer::New();
@@ -142,4 +143,5 @@ pub(crate) async fn Fn<Build:Rebuild::WatchRebuild>(
 }
 
 use crate::{Compiler::Lifecycle::Run::Failure, Configuration};
+
 use super::{Adapter, Rebuild};

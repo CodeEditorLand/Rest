@@ -1,11 +1,14 @@
 /// An original module with no directory yields `None`.
 #[test]
 pub fn Fn() {
+
 	assert_eq!(
 		Substitute::Materialize::Specifier::Fn(
 			"mainProcessService.js",
+
 			"vs/platform/ipc/TauriMainProcessService.js",
 		),
+
 		None
 	);
 }

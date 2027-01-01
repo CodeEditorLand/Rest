@@ -48,12 +48,14 @@ pub mod Write;
 #[cfg(not(target_family = "wasm"))]
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
-	
+
 	Work:impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
+
 	Out: Send, {
+
 	Hosted::Execution::Rayon::Map(Items, Work)
 }
 
@@ -61,12 +63,14 @@ where
 #[cfg(target_family = "wasm")]
 pub(super) fn Parallel_Map<Item, Out>(
 	Items:&[Item],
-	
+
 	Work:impl StdFn(&Item) -> Out + Sync,
 ) -> Vec<Out>
 where
 	Item: Sync,
+
 	Out: Send, {
+
 	Items.iter().map(|Each| Work(Each)).collect()
 }
 

@@ -5,6 +5,7 @@
 /// lane: `@vscode/ripgrep-universal`, `node-pty`, `@vscode/spdlog`, ...), an
 /// `ExtensionHost` tree only the extension host, a `Server` tree every side.
 pub(crate) fn Fn(Product:&str) -> &'static [&'static str] {
+
 	match Product {
 		"Static" | "IPC" => &["Node", "Webview", "Desktop", "Shared", "Worker"],
 

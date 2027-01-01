@@ -41,6 +41,7 @@ pub mod Template;
 
 /// Collect every exported string constant of one upstream file.
 pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsRowRow> {
+
 	let mut Table:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Exported:Vec<(String, String, u32)> = Vec::new();
@@ -50,6 +51,7 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 
 		let Some(Decl) =
 			crate::Fact::Analysis::Match::Extract::Declaration::Fn(Each)
+
 		else {
 			continue;
 		};
@@ -73,7 +75,9 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 			if Is_Export && Decl.kind == VariableDeclarationKind::Const && !Value.is_empty() {
 				Exported.push((
 					Ident.name.as_str().to_string(),
+
 					Value,
+
 					Init.span().start,
 				));
 			}
@@ -103,6 +107,7 @@ pub fn Fn(Text:&str, Program:&Program<'_>, Relative:&str) -> Vec<Row::ConstantsR
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::{
 	Ast::ast::{BindingPattern, Program, Statement, VariableDeclarationKind},
 	GetSpan,

@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeParam_Signature {
+
 	/// Exact parameter identifier (or pattern text for a destructured
 	/// parameter).
 	pub Name:String,
@@ -20,6 +21,7 @@ pub struct ShapeParam_Signature {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -51,4 +53,5 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};

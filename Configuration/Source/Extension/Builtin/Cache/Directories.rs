@@ -14,11 +14,13 @@
 
 /// The cache directories in lookup order; the first is the write target.
 pub fn Fn() -> Vec<PathBuf> {
+
 	let mut Directories = Vec::new();
 
 	if let Some(Override) =
 		Hosted::Environment::Read::OS("LandBuiltinExtensionCache")
 			.filter(|Each| !Each.is_empty())
+
 	{
 		Directories.push(PathBuf::from(Override));
 	}
@@ -29,6 +31,7 @@ pub fn Fn() -> Vec<PathBuf> {
 
 	if let Some(Home) = Hosted::Environment::Read::OS("HOME")
 		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
+
 	{
 		let Home = PathBuf::from(Home);
 

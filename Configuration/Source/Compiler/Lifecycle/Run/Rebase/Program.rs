@@ -28,6 +28,7 @@ pub fn Fn<'a>(
 
 	Context:&super::Context::RebaseContextRow<'_>,
 ) -> usize {
+
 	let mut Rewritten = 0usize;
 
 	for Each in &mut Program.body {
@@ -55,8 +56,11 @@ pub fn Fn<'a>(
 
 		let Some(Rebased) = super::Rebased::Fn(
 			Specifier,
+
 			Context.File,
+
 			Context.Root,
+
 			Context.Destination,
 		) else {
 			continue;
@@ -90,6 +94,7 @@ mod Tests {
 	use std::path::Path;
 
 	use super::*;
+
 	use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 
 	/// Compile one sample twice: the default text-rebase path and the
@@ -119,10 +124,15 @@ mod Tests {
 
 		let Default = crate::Compiler::Stage::Parse::Compile(
 			&Rebased,
+
 			File,
+
 			&Parser,
+
 			&Options,
+
 			Destination,
+
 			&Generator,
 		)
 		.expect("default path compiles")
@@ -132,11 +142,17 @@ mod Tests {
 
 		let Feature = crate::Compiler::Stage::Parse::CompileRebased(
 			Text,
+
 			File,
+
 			&Parser,
+
 			&Options,
+
 			Destination,
+
 			&Generator,
+
 			&Context,
 		)
 		.expect("single-parse path compiles")
@@ -149,28 +165,41 @@ mod Tests {
 	const Samples:[(&str, &str); 8] = [
 		(
 			"escaping.ts",
+
 			"import { a } from '../shared/a';\nexport { b } from '../shared/b';\nexport * from '../../outside/c';\n",
 		),
+
 		(
 			"inside.ts",
+
 			"import { a } from './a';\nexport * from './b';\nexport { c } from '../sibling/c';\n",
 		),
+
 		("bare.ts", "import fs from 'node:fs';\nexport * from 'pkg';\n"),
+
 		(
 			"absolute.ts",
+
 			"import { a } from '/abs/a';\nexport * from '/abs/b';\n",
 		),
+
 		("plain.ts", "export const answer = 40 + 2;\n"),
+
 		(
 			"comments.ts",
+
 			"// lead\nimport { a } from '../shared/a'; // trail\n/* block */\nexport { a };\n",
 		),
+
 		(
 			"escaped.ts",
+
 			"import { a } from \"../shared/\\x61\";\nexport * from '../shared/\\u0062';\n",
 		),
+
 		(
 			"multi.ts",
+
 			"import { a } from '../a';\nimport { b } from './b';\nimport { c } from '../../c';\nexport * from '../d';\n",
 		),
 	];
@@ -240,6 +269,7 @@ mod Tests {
 
 		assert_eq!(
 			Specifiers,
+
 			vec!["../../shared/a", "./local", "pkg", "/abs"]
 		);
 	}
@@ -270,11 +300,17 @@ mod Tests {
 
 		let Feature = crate::Compiler::Stage::Parse::CompileRebased(
 			Text,
+
 			File,
+
 			&Parser,
+
 			&Options,
+
 			Destination,
+
 			&Generator,
+
 			&Context,
 		);
 
@@ -286,6 +322,7 @@ mod Tests {
 
 		assert!(
 			Error.to_string().starts_with("Parse errors:"),
+
 			"unexpected error: {Error}"
 		);
 	}

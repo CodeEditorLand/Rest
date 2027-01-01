@@ -45,6 +45,7 @@ const Index_Manifest_Tag:u8 = 3;
 
 /// Encode one Rest payload into its compact binary form.
 pub fn Encode(Data:&super::Data) -> Result<Vec<u8>, String> {
+
 	match Data {
 		super::Data::Contribution(Payload) => {
 			postcard::to_extend(Payload, vec![Contribution_Tag]).map_err(
@@ -73,12 +74,14 @@ pub fn Encode(Data:&super::Data) -> Result<Vec<u8>, String> {
 
 /// Decode one Rest payload from its compact binary form, or miss.
 pub fn Decode(Bytes:&[u8]) -> Option<super::Data> {
+
 	let (Tag, Rest) = Bytes.split_first()?;
 
 	match *Tag {
 		Contribution_Tag => {
 			let (Payload, Remainder) = postcard::take_from_bytes::<
 				crate::Fact::Scan::Partial::ScanPartial,
+
 			>(Rest)
 			.ok()?;
 
@@ -92,6 +95,7 @@ pub fn Decode(Bytes:&[u8]) -> Option<super::Data> {
 		Symbols_Tag => {
 			let ((Enums, Consts), Remainder) = postcard::take_from_bytes::<(
 				Vec<(String, String)>,
+
 				Vec<(String, String)>,
 			)>(Rest)
 			.ok()?;
@@ -157,6 +161,7 @@ mod Test {
 		assert_eq!(
 			Encode(&Decode(&Expected).expect("decode symbols"))
 				.expect("re-encode symbols"),
+
 			Expected
 		);
 	}

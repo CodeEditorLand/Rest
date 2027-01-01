@@ -57,12 +57,14 @@
 
 /// The live-key set of one scan database for a semantic cache version.
 pub struct Reference {
+
 	/// Every key the current scan can read: manifest, index, contribution and
 	/// needed symbol keys.
 	pub Keys:BBTreeSet<String>,
 }
 
 impl Reference {
+
 	/// Start a reference with the indexed-path manifest key.
 	pub fn New(Version:&str) -> Self {
 		let mut Keys = BBTreeSet::new();
@@ -92,16 +94,22 @@ impl Reference {
 
 		self.Keys.insert(super::Key::Contribution::Fn(
 			Version,
+
 			Relative,
+
 			Content_SHA256,
+
 			Kinds_SHA256,
+
 			Enums_SHA256,
 		));
 
 		if Needs_Symbols {
 			self.Keys.insert(super::Key::Symbols::Fn(
 				Version,
+
 				Relative,
+
 				Content_SHA256,
 			));
 		}
@@ -125,7 +133,9 @@ impl Reference {
 	) -> BBTreeMap<G, Reference>
 	where
 		G:Ord + Clone,
+
 		I:IntoIterator<Item = (G, String, String, bool)>,
+
 	{
 		let mut Groups:BBTreeMap<G, Reference> = BBTreeMap::new();
 
@@ -137,10 +147,15 @@ impl Reference {
 			if let Some(Entry) = Groups.get_mut(&Group) {
 				Entry.Add_File(
 					Version,
+
 					&Relative,
+
 					&Content_SHA256,
+
 					Needs_Symbols,
+
 					Kinds_SHA256,
+
 					Enums_SHA256,
 				);
 			}
@@ -171,7 +186,9 @@ impl Reference {
 			|Record| {
 				super::Record::Into_Index_Manifest(
 					Record,
+
 					&Manifest_Key,
+
 					&Config.Version,
 				)
 			},
@@ -186,18 +203,26 @@ impl Reference {
 				super::Store::Read::Fn(Session, &Relative, &Key).and_then(|Record| {
 					super::Record::Into_Index(
 						Record,
+
 						&Key,
+
 						&Config.Version,
+
 						&Relative,
 					)
 				})?;
 
 			Reference.Add_File(
 				&Config.Version,
+
 				&Relative,
+
 				&Content_SHA256,
+
 				Entry.Needs_Symbols,
+
 				Kinds_SHA256,
+
 				Enums_SHA256,
 			);
 		}
@@ -214,6 +239,7 @@ pub fn Collect(
 
 	Limit:usize,
 ) -> Result<usize, String> {
+
 	Session.Collect_Garbage(Keep, Limit)
 }
 
@@ -226,6 +252,7 @@ pub fn Collect_Grouped(
 
 	Limit:usize,
 ) -> Result<BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, usize>, String> {
+
 	Session.Collect_Garbage_By_Shard_Each(Keep, Limit)
 }
 
@@ -240,6 +267,7 @@ fn Reference_By_Shard(
 
 	Enums_SHA256:&str,
 ) -> Option<BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, BBTreeSet<String>>> {
+
 	if Kinds_SHA256.is_empty() || Enums_SHA256.is_empty() {
 		return None;
 	}
@@ -254,8 +282,11 @@ fn Reference_By_Shard(
 
 	let mut Files:Vec<(
 		::Store::Cache::FactScan::Shard::FactScanShard,
+
 		String,
+
 		String,
+
 		bool,
 	)> = Vec::new();
 
@@ -266,16 +297,22 @@ fn Reference_By_Shard(
 			super::Store::Read::Fn(Session, &Relative, &Key).and_then(|Record| {
 				super::Record::Into_Index(
 					Record,
+
 					&Key,
+
 					&Config.Version,
+
 					&Relative,
 				)
 			})?;
 
 		Files.push((
 			::Store::Cache::FactScan::Shard::Of::Relative(&Relative),
+
 			Relative,
+
 			Content_SHA256,
+
 			Entry.Needs_Symbols,
 		));
 	}
@@ -312,12 +349,17 @@ pub fn Fn(
 
 	Limit:usize,
 ) -> Result<usize, String> {
+
 	if !Config.Enabled
 		|| Config.Directory.as_os_str().is_empty()
+
 		|| Kinds_SHA256.is_empty()
+
 		|| Enums_SHA256.is_empty()
+
 		|| (!::Store::Cache::FactScan::Shard::Present::Fn(Config)
 			&& !::Store::Cache::FactScan::Path::Fn(Config).is_file())
+
 	{
 		return Ok(0);
 	}

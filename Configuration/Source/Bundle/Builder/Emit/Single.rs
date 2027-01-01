@@ -12,6 +12,7 @@
 //! - Missing entries are skipped silently.
 
 impl BundleBuilder {
+
 	/// Build each entry on its own.
 	pub(in crate::Bundle::Builder) fn Single(
 		&mut self,
@@ -37,7 +38,9 @@ impl BundleBuilder {
 
 			Compiler::Output::Write::Fn(
 				&Destination,
+
 				&Emitted.Code,
+
 				&Emitted.Map,
 			)?;
 
@@ -76,4 +79,5 @@ impl BundleBuilder {
 use std::path::Path;
 
 use crate::{Bundle::Outcome, Compiler};
+
 use super::super::BundleBuilder;

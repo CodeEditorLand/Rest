@@ -55,6 +55,7 @@ const Lock_Stale:Duration = Duration::from_secs(3600);
 
 /// One in-progress staged fact generation.
 pub struct Stage {
+
 	Final:PathBuf,
 
 	Staging:PathBuf,
@@ -73,6 +74,7 @@ pub struct Stage {
 /// Returns a message when the lock cannot be taken before the wait deadline or
 /// the staging directory cannot be created.
 pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
+
 	std::fs::create_dir_all(Final)
 		.map_err(|Why| format!("fact dir {}: {Why}", Final.display()))?;
 
@@ -80,9 +82,13 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 
 	let Guard = Hosted::FactScan::Lock::Exclusive::Fn(
 		&Lock,
+
 		Lock_Wait,
+
 		Lock_Stale,
+
 		None,
+
 		&Hosted::Time::System_Clock::New(),
 	)?;
 
@@ -113,6 +119,7 @@ pub fn Begin(Final:&Path, Store_Path:&Path) -> Result<Stage, String> {
 /// Removes abandoned `.staging-<pid>-<nanos>` directories whose recorded PID
 /// is no longer alive. Live owners and unparseable/foreign names stay.
 fn Clean_Stale_Staging(Final:&Path) {
+
 	let Ok(Entries) = std::fs::read_dir(Final) else {
 		return;
 	};
@@ -150,6 +157,7 @@ fn Clean_Stale_Staging(Final:&Path) {
 }
 
 impl Stage {
+
 	/// The staging directory every fact writer receives.
 	pub fn Dir(&self) -> &Path { &self.Staging }
 
@@ -171,8 +179,11 @@ impl Stage {
 
 		let Snapshot = super::Manifest::Commit_From(
 			&self.Staging,
+
 			&Land_Root,
+
 			Scanned,
+
 			Skipped,
 		)?;
 
@@ -199,6 +210,7 @@ impl Stage {
 				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
 					return Err(format!(
 						"fact staging read {}: {Why}",
+
 						Path.display()
 					));
 				},
@@ -219,6 +231,7 @@ impl Stage {
 		// staged table is in place. No `manifest.json` file is written.
 		Store::Upstream::FactSnapshot::Write_Manifest(
 			&self.Store_Path,
+
 			&Snapshot,
 		)
 		.map_err(|Why| format!("fact snapshot row: {Why}"))?;
@@ -230,5 +243,6 @@ impl Stage {
 }
 
 impl Drop for Stage {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Staging); }
 }

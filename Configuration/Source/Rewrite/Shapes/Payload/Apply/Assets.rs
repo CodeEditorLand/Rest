@@ -4,6 +4,7 @@
 /// `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates
 /// them into the one `workbench.css` bundle.
 pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -21,7 +22,9 @@ pub fn Fn(Root:&Path, Skip:bool, SkipUI:bool) -> Report {
 
 		debug_assert!(
 			Content.contains(Asset.Marker),
+
 			"{} stylesheet is missing its marker",
+
 			Asset.Name
 		);
 

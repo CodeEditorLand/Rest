@@ -6,6 +6,7 @@ pub(in crate::Define) fn Fn(
 
 	Path:&str,
 ) -> Result<Option<String>, Vec<String>> {
+
 	let mut Current = Text.to_string();
 
 	let mut Changed = false;

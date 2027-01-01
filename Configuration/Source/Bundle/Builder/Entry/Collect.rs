@@ -15,6 +15,7 @@
 //!   the statements the parser recovered are still walked.
 
 impl BundleBuilder {
+
 	/// Collect the imports one entry names.
 	pub(in crate::Bundle::Builder) fn Collect(
 		&mut self,

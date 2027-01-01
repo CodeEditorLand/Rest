@@ -115,6 +115,7 @@ pub fn Fn(
 
 	Kinds:&[Store::Knowledge::FactKind::Type],
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
+
 	Configured(Paths, Kinds, &Cache::Config::From_Env::Fn())
 }
 
@@ -126,6 +127,7 @@ pub fn Configured(
 
 	Cache_Config:&Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
+
 	let Clock = Hosted::Time::System_Clock::New();
 
 	Configured_With_Clock(Paths, Kinds, Cache_Config, &Clock)
@@ -142,6 +144,7 @@ pub fn Configured_With_Clock(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
+
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
 	// Collect the candidate files first, in walk order; each file is then
@@ -157,6 +160,7 @@ pub fn Configured_With_Clock(
 
 	let Cache_Enabled = Cache_Config.Enabled
 		&& !Cache_Config.Directory.as_os_str().is_empty()
+
 		&& Kinds_Digest.is_some();
 
 	// One held sharded session for the whole scan: parallel workers share it,
@@ -224,7 +228,9 @@ pub fn Configured_With_Clock(
 					Cache::Store::Read::Fn(Session, "", &Key).and_then(|Record| {
 						Cache::Record::Into_Index_Manifest(
 							Record,
+
 							&Key,
+
 							&Cache_Config.Version,
 						)
 					})
@@ -259,8 +265,11 @@ pub fn Configured_With_Clock(
 							.and_then(|Record| {
 								Cache::Record::Into_Index(
 									Record,
+
 									&Key,
+
 									&Cache_Config.Version,
+
 									Relative,
 								)
 							})?;
@@ -307,6 +316,7 @@ pub fn Configured_With_Clock(
 					Session.and_then(|Session| {
 						let Key = Cache::Key::Index::Fn(
 							&Cache_Config.Version,
+
 							&Relative,
 						);
 
@@ -314,8 +324,11 @@ pub fn Configured_With_Clock(
 							.and_then(|Record| {
 								Cache::Record::Into_Index(
 									Record,
+
 									&Key,
+
 									&Cache_Config.Version,
+
 									&Relative,
 								)
 							},
@@ -329,13 +342,16 @@ pub fn Configured_With_Clock(
 					Some((Entry, Content)) => {
 						let Matched = Trusted
 							&& Entry.Trusted()
+
 							&& Stamp.as_ref().is_some_and(|Current| {
 								Entry.Stamp == *Current
 							});
 
 						(
 							Some(Entry),
+
 							if Matched { Some(Content) } else { None },
+
 							Matched,
 						)
 					},
@@ -424,7 +440,9 @@ pub fn Configured_With_Clock(
 			.par_iter_mut()
 			.map(|Each| {
 				if Each.Text.is_none()
+
 					&& Each.SHA.is_some()
+
 					&& Each.Index_Matched
 				{
 					let Needs_Symbols = Each
@@ -438,8 +456,11 @@ pub fn Configured_With_Clock(
 
 					if let Some(Out) = Symbols::Extract::Read_Indexed(
 						&Each.Relative,
+
 						Each.SHA.as_deref().unwrap_or(""),
+
 						Cache_Config,
+
 						Session,
 					) {
 						return Out;
@@ -450,10 +471,15 @@ pub fn Configured_With_Clock(
 
 				Symbols::Extract::Fn(
 					&Each.Path,
+
 					&Each.Relative,
+
 					Each.Text.as_deref(),
+
 					Each.SHA.as_deref(),
+
 					Cache_Config,
+
 					Session,
 				)
 			})
@@ -482,6 +508,7 @@ pub fn Configured_With_Clock(
 			for (Key, Value) in &Each.Enums {
 				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
 					Key.clone(),
+
 					Value.clone(),
 				));
 			}
@@ -491,6 +518,7 @@ pub fn Configured_With_Clock(
 			for (Key, Value) in &Each.Consts {
 				Enum_Entries.push(Hosted::Remap::Entry::Entry::New(
 					Key.clone(),
+
 					Value.clone(),
 				));
 			}
@@ -541,12 +569,17 @@ pub fn Configured_With_Clock(
 			.map(|Each| {
 				let Hit = if let (Some(Session), Some(SHA)) =
 					(Session, Each.SHA.as_deref())
+
 				{
 					let Key = Cache::Key::Contribution::Fn(
 						&Cache_Config.Version,
+
 						&Each.Relative,
+
 						SHA,
+
 						Kinds_Digest,
+
 						&Enums_Digest,
 					);
 
@@ -554,11 +587,17 @@ pub fn Configured_With_Clock(
 						.and_then(|Record| {
 							Cache::Record::Into_Contribution(
 								Record,
+
 								&Key,
+
 								&Cache_Config.Version,
+
 								&Each.Relative,
+
 								SHA,
+
 								Kinds_Digest,
+
 								&Enums_Digest,
 							)
 						})
@@ -577,9 +616,13 @@ pub fn Configured_With_Clock(
 
 					let Part = super::super::Collect::Fn(
 						&Each.Path,
+
 						&Each.Relative,
+
 						Each.Text.as_deref(),
+
 						Kinds,
+
 						&Enum_Table,
 					);
 
@@ -587,22 +630,33 @@ pub fn Configured_With_Clock(
 
 					if let (Some(Session), Some(SHA)) =
 						(Session, Each.SHA.as_deref())
+
 					{
 						let Key = Cache::Key::Contribution::Fn(
 							&Cache_Config.Version,
+
 							&Each.Relative,
+
 							SHA,
+
 							Kinds_Digest,
+
 							&Enums_Digest,
 						);
 
 						let Record = Cache::Record::Contribution(
 							&Key,
+
 							&Cache_Config.Version,
+
 							&Each.Relative,
+
 							SHA,
+
 							Kinds_Digest,
+
 							&Enums_Digest,
+
 							Part.clone(),
 						);
 
@@ -626,9 +680,12 @@ pub fn Configured_With_Clock(
 				// changed; a matching entry is already current.
 				if let (Some(Session), Some(SHA), Some(Stamp)) = (
 					Session,
+
 					Each.SHA.as_deref(),
+
 					Each.Stamp.as_ref(),
 				)
+
 				{
 					if !Each.Index_Matched || Each.Index.is_none() {
 						let Needs_Symbols = match Each.Text.as_deref() {
@@ -644,19 +701,25 @@ pub fn Configured_With_Clock(
 						let Entry = Cache::Index::Entry::Of_Partial(
 							*Stamp,
 							Needs_Symbols,
+
 							&Part,
 						);
 
 						let Key = Cache::Key::Index::Fn(
 							&Cache_Config.Version,
+
 							&Each.Relative,
 						);
 
 						let Record = Cache::Record::Index(
 							&Key,
+
 							&Cache_Config.Version,
+
 							&Each.Relative,
+
 							SHA,
+
 							Entry,
 						);
 
@@ -751,7 +814,9 @@ pub fn Configured_With_Clock(
 
 				let Record = Cache::Record::Index_Manifest(
 					&Key,
+
 					&Cache_Config.Version,
+
 					Paths,
 				);
 
@@ -798,8 +863,11 @@ pub fn Configured_With_Clock(
 
 				Files.push((
 					Shard::Of::Relative(&Each.Relative),
+
 					Each.Relative.clone(),
+
 					SHA.to_string(),
+
 					Needs_Symbols,
 				));
 			}
@@ -808,8 +876,11 @@ pub fn Configured_With_Clock(
 				if let Some(Session) = Session {
 					let Groups = Cache::Garbage_Collect::Reference::Grouped(
 						&Cache_Config.Version,
+
 						Files,
+
 						Kinds_Digest,
+
 						&Enums_Digest,
 					);
 
@@ -822,7 +893,9 @@ pub fn Configured_With_Clock(
 
 					match Cache::Garbage_Collect::Collect_Grouped(
 						Session,
+
 						&Keep,
+
 						0,
 					) {
 						Ok(Removed) => {
@@ -924,6 +997,7 @@ pub fn Configured_With_Clock(
 struct NeverCombine;
 
 impl Hosted::Remap::Combine::Combine for NeverCombine {
+
 	type Value = String;
 
 	fn Combine(&self, _Left:String, _Right:String) -> String {
@@ -937,7 +1011,9 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use rayon::prelude::*;
+
 use Hosted::{
 	FactScan::{Parallel, Stats},
 	Time::Clock as _,
@@ -947,6 +1023,7 @@ use crate::{
 	Fact::Scan::{Cache, Symbols},
 	Layout,
 };
+
 use super::Source::RunSourceRow as Source;
 
 use Store::Cache::FactScan::Shard;

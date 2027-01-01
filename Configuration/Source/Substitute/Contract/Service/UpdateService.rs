@@ -13,6 +13,7 @@
 /// never-update stub: an explicit check always asks Mountain and a failed
 /// check is reported as an error state, never as "latest".
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
+
 	Type::Substitution::TypeSubstitution {
 		Exports:Vec::new(),
 

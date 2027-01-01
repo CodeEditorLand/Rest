@@ -119,6 +119,7 @@ pub mod Configured;
 
 /// The product policy one tree (or one live module) is transformed under.
 pub struct ServerProduct {
+
 	/// Whether the product is bundled; a bundled product keeps its static
 	/// import graph so the bundler can extract and deduplicate it.
 	pub Bundled:bool,

@@ -1,16 +1,19 @@
 use super::Warnings;
 
 fn Peer(Directory:&std::path::Path, Name:&str, Version:&str) {
+
 	std::fs::create_dir_all(Directory).expect("peer dir");
 
 	std::fs::write(
 		Directory.join("package.json"),
+
 		format!("{{\"name\":\"{Name}\",\"version\":\"{Version}\"}}"),
 	)
 	.expect("peer manifest");
 }
 
 fn Manifest() -> serde_json::Value {
+
 	serde_json::json!({
 		"name": "sample",
 		"peerDependencies": {
@@ -27,6 +30,7 @@ fn Manifest() -> serde_json::Value {
 
 #[test]
 fn missing_required_peer_warns_but_optional_is_silent() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path().join("node_modules");
@@ -44,6 +48,7 @@ fn missing_required_peer_warns_but_optional_is_silent() {
 
 #[test]
 fn incompatible_peer_version_warns() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path().join("node_modules");
@@ -63,6 +68,7 @@ fn incompatible_peer_version_warns() {
 
 #[test]
 fn peer_resolves_from_requiring_package_first() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Package = Directory.path().join("package");
@@ -80,6 +86,7 @@ fn peer_resolves_from_requiring_package_first() {
 
 #[test]
 fn unparseable_range_or_version_is_silent() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Root = Directory.path().join("node_modules");

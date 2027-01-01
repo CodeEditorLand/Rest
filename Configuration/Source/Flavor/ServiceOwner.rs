@@ -42,6 +42,7 @@
 /// Which owner serves the workbench services a product tree can replace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ServiceOwner {
+
 	/// The Land renderer host installs `__LAND_HOST__` and the Mountain provider
 	/// owns the service.
 	LandHost,
@@ -63,6 +64,7 @@ pub fn Of(
 
 	Workbench:&str,
 ) -> ServiceOwner {
+
 	match Flavor {
 		RestFlavor::Server => ServiceOwner::StockUpstream,
 
@@ -118,6 +120,7 @@ pub fn Of(
 
 /// Classify the running build from its gates and route manifest.
 pub fn Of_Process() -> ServiceOwner {
+
 	let Product =
 		Hosted::Environment::Read::String("Product").unwrap_or_default();
 
@@ -133,6 +136,7 @@ pub fn Of_Process() -> ServiceOwner {
 
 	if matches!(
 		Flavor,
+
 		RestFlavor::ExtensionHost | RestFlavor::ExtensionHostWorker
 	) {
 		return ServiceOwner::NoWorkbench;
@@ -159,26 +163,35 @@ mod Tests {
 	fn Of_Keeps_Server_Variants_On_Stock_Upstream_Services() {
 		for (Flavor, Serve, Shell, Workbench) in [
 			(super::RestFlavor::Server, true, "", ""),
+
 			(super::RestFlavor::Server, false, "Tauri", "Server"),
+
 			(super::RestFlavor::Static, true, "Tauri", "RemoteWeb"),
+
 			(super::RestFlavor::Static, false, "Browser", "Bundled"),
+
 			(super::RestFlavor::Static, false, "Node", "Server"),
+
 			(super::RestFlavor::Static, false, "Node", "None"),
 		] {
 			assert_ne!(
 				super::Of(Flavor, Serve, Shell, Workbench),
+
 				super::ServiceOwner::LandHost,
+
 				"{Flavor:?} Serve={Serve} Shell={Shell} Workbench={Workbench}"
 			);
 		}
 
 		assert_eq!(
 			super::Of(super::RestFlavor::Server, false, "Tauri", "Server"),
+
 			super::ServiceOwner::StockUpstream
 		);
 
 		assert_eq!(
 			super::Of(super::RestFlavor::Static, true, "Tauri", "RemoteWeb"),
+
 			super::ServiceOwner::StockUpstream
 		);
 	}
@@ -187,14 +200,20 @@ mod Tests {
 	fn Of_Selects_The_Land_Host_For_Tauri_Static_Workbenches() {
 		for (Flavor, Shell, Workbench) in [
 			(super::RestFlavor::Static, "Tauri", "Static"),
+
 			(super::RestFlavor::Static, "Tauri", "Bundled"),
+
 			(super::RestFlavor::Static, "Tauri", "Embedded"),
+
 			(super::RestFlavor::IPC, "Tauri", "Bundled"),
+
 			(super::RestFlavor::Desktop, "Electron", "Desktop"),
 		] {
 			assert_eq!(
 				super::Of(Flavor, false, Shell, Workbench),
+
 				super::ServiceOwner::LandHost,
+
 				"{Flavor:?} Shell={Shell} Workbench={Workbench}"
 			);
 		}
@@ -204,13 +223,18 @@ mod Tests {
 	fn Of_Reports_No_Workbench_For_Extension_Host_Flavours() {
 		for (Flavor, Serve, Shell, Workbench) in [
 			(super::RestFlavor::ExtensionHost, false, "", ""),
+
 			(super::RestFlavor::ExtensionHost, true, "Node", "None"),
+
 			(super::RestFlavor::ExtensionHostWorker, false, "", ""),
+
 			(super::RestFlavor::Static, false, "Tauri", "None"),
 		] {
 			assert_eq!(
 				super::Of(Flavor, Serve, Shell, Workbench),
+
 				super::ServiceOwner::NoWorkbench,
+
 				"{Flavor:?} Serve={Serve} Shell={Shell} Workbench={Workbench}"
 			);
 		}

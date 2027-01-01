@@ -2,6 +2,7 @@
 
 /// Collects names from a function type's parameters and return type.
 pub(crate) fn Fn(Function:&TSFunctionType<'_>, Out:&mut BBTreeSet<String>) {
+
 	for Param in &Function.params.items {
 		if let Some(Annotation) = &Param.type_annotation {
 			Collect_Type_Names(&Annotation.type_annotation, Out);
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Function:&TSFunctionType<'_>, Out:&mut BBTreeSet<String>) {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -43,6 +45,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

@@ -37,6 +37,7 @@ use super::Support::{
 
 #[test]
 fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
+
 	let Scratch = Scratch::New("index-trust-tamper");
 
 	Populate(&Scratch);
@@ -98,6 +99,7 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 	if Original_Stamp.Trusted && Tampered_Stamp.Trusted {
 		assert_ne!(
 			Tampered_Stamp, Original_Stamp,
+
 			"change time or file identity distinguishes the rewrite"
 		);
 	}
@@ -142,6 +144,7 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 
 #[test]
 fn Untrusted_Index_Stamp_Falls_Back_To_Read() {
+
 	let Scratch = Scratch::New("index-trust-untrusted");
 
 	Populate(&Scratch);
@@ -175,9 +178,13 @@ fn Untrusted_Index_Stamp_Falls_Back_To_Read() {
 
 		let Record = Cache::Record::Index(
 			&Key,
+
 			&Enabled.Version,
+
 			"vs/product/c.ts",
+
 			&Content,
+
 			Entry,
 		);
 
@@ -216,9 +223,13 @@ fn Untrusted_Index_Stamp_Falls_Back_To_Read() {
 
 		let Record = Cache::Record::Index(
 			&Key,
+
 			&Enabled.Version,
+
 			"vs/product/d.ts",
+
 			&Content,
+
 			Entry,
 		);
 
@@ -250,6 +261,7 @@ fn Untrusted_Index_Stamp_Falls_Back_To_Read() {
 
 #[test]
 fn Metadata_Only_Touch_Refreshes_Index_Without_Reparse() {
+
 	let Scratch = Scratch::New("index-trust-touch");
 
 	Populate(&Scratch);

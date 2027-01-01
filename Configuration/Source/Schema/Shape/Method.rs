@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeMethod {
+
 	/// Exact method name (`registerCodeActionsProvider`, ...).
 	pub Name:String,
 

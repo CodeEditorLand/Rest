@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Rows:&[Common::RouteShell::Row::Row],
 ) -> Result<usize, String> {
+
 	let Typed:Vec<Store::Upstream::RouteShell::Type> = Rows
 		.iter()
 		.map(|Each| {
@@ -47,7 +48,9 @@ pub fn Fn(
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| Store::Upstream::RouteShell::Write(Store_Path, &Typed),
 	)?;
 

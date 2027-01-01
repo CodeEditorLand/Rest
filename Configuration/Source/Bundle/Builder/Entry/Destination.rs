@@ -9,6 +9,7 @@
 //!   part of the name and is kept (mechanism: `strip_suffix` on the file name).
 
 impl BundleBuilder {
+
 	/// The output path one entry is compiled for: its own name under the output
 	/// directory, with a TypeScript suffix mapped to `.js`.
 	pub(in crate::Bundle::Builder) fn Destination(

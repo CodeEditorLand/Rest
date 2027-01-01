@@ -27,6 +27,7 @@ pub fn Fn(
 
 	Limit:usize,
 ) -> Result<usize, String> {
+
 	Session.Collect_Garbage(Keep, Limit)
 }
 
@@ -37,13 +38,18 @@ pub fn Collect_Grouped(
 
 	Keep:&bbtree::unsync::BBTreeMap<
 		::Store::Cache::FactScan::Shard::FactScanShard,
+
 		bbtree::unsync::BBTreeSet<String>,
+
 	>,
 
 	Limit:usize,
 ) -> Result<
 	bbtree::unsync::BBTreeMap<::Store::Cache::FactScan::Shard::FactScanShard, usize>,
+
 	String,
+
 > {
+
 	Session.Collect_Garbage_By_Shard_Each(Keep, Limit)
 }

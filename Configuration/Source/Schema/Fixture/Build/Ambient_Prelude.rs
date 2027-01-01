@@ -4,6 +4,7 @@
 /// `declare namespace <Name>` aliases for every qualified type reference and
 /// `type <Name> = unknown;` for every undeclared bare type reference.
 pub(crate) fn Fn(Program:&Program<'_>) -> String {
+
 	let mut Declared:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Program.body {
@@ -38,7 +39,9 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 
 	for Name in &References.Bare {
 		if !Declared.contains(Name.as_str())
+
 			&& !References.Qualified.contains_key(Name.as_str())
+
 		{
 			Lines.push(Ambient_Alias(Name));
 		}
@@ -50,6 +53,7 @@ pub(crate) fn Fn(Program:&Program<'_>) -> String {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,

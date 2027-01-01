@@ -6,6 +6,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Entries:&[&str],
 ) -> Result<(String, Vec<String>)> {
+
 	let Base = Path::new(Paths.Dependency).join("src/vs");
 
 	let Graph = Build(&Base)?;
@@ -43,8 +44,11 @@ pub(in crate::Reach::Explore) fn Fn(
 		"explore	files={Count}	closed={}	open_inside={}	open_node={}	\
 		 open_pkg={}",
 		Graph.Closed,
+
 		Graph.Open_Inside.values().sum::<usize>(),
+
 		Graph.Open_Node.values().sum::<usize>(),
+
 		Graph.Open_Pkg.values().sum::<usize>()
 	));
 
@@ -64,6 +68,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Out.push(format!(
 		"contexts	{}",
+
 		Contexts
 			.iter()
 			.map(|(Each, At)| format!("{Each}={At}"))
@@ -92,6 +97,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 	Out.push(format!(
 		"entry reach	{Entry_Count}/{Count} ({:.1}%)",
+
 		100.0 * Entry_Count as f64 / Count as f64
 	));
 
@@ -108,6 +114,7 @@ pub(in crate::Reach::Explore) fn Fn(
 
 		Out.push(format!(
 			"topic	{Topic}	{Reached}/{Count}	({:.1}%)",
+
 			100.0 * Reached as f64 / Count as f64
 		));
 
@@ -202,6 +209,7 @@ pub(in crate::Reach::Explore) fn Fn(
 		format!(
 			"{Banner}\n\n# Rest - Explore\n\ndigest: `{Digest}`\n\n{Body}\n"
 		),
+
 		Out,
 	))
 }
@@ -209,6 +217,7 @@ pub(in crate::Reach::Explore) fn Fn(
 use std::path::Path;
 
 use anyhow::Result;
+
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
@@ -227,4 +236,5 @@ use crate::{
 		},
 	},
 };
+
 use super::Producer::Const as Producer;

@@ -24,6 +24,7 @@
 //!   rather than turning one panic into a cascading lock panic.
 
 impl RestCompiler {
+
 	/// Compile one source text into the given output path.
 	///
 	/// The parse, the transform and the code generation happen in one
@@ -104,6 +105,7 @@ impl RestCompiler {
 					Some(Rebase) => {
 						Parse::CompileRebased(
 							&Input, FilePath, &Parser, &Options, Output,
+
 							&Generator, Rebase,
 						)?
 					},
@@ -111,6 +113,7 @@ impl RestCompiler {
 					None => {
 						Parse::Compile(
 							&Input, FilePath, &Parser, &Options, Output,
+
 							&Generator,
 						)?
 					},
@@ -176,6 +179,7 @@ use std::path::Path;
 use Hosted::Time::Clock as _;
 
 use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
+
 use super::{
 	super::{
 		Output::{Emit, Write},

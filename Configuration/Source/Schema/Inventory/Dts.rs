@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InventoryDts {
+
 	/// Top-level namespace declarations in `declare module 'vscode'`, including
 	/// ambient declarations without `export`.
 	pub Namespaces:usize,
@@ -23,6 +24,7 @@ pub struct InventoryDts {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceMember {
+
 	/// Top-level namespace that declares the member.
 	pub Namespace:String,
 
@@ -41,6 +43,7 @@ pub struct SurfaceMember {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -59,6 +62,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Collect::Key_Name::Fn as Key_Name;

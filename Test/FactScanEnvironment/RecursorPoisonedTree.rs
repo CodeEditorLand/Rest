@@ -4,6 +4,7 @@
 /// broken module as skipped instead of crashing.
 #[test]
 pub fn Fn() {
+
 	let Root = Scratch::Dir::Fn("rest-scan-poison", "tree");
 
 	let Write = |Relative: &str, Text: &str| {
@@ -29,30 +30,36 @@ pub fn Fn() {
 
 	assert!(
 		Names.contains(&"vs/product/a.ts"),
+
 		"the product module is selected: {Names:?}"
 	);
 
 	assert!(
 		!Names.iter().any(|Relative| Relative.ends_with(".test.ts")),
+
 		"the test module is skipped"
 	);
 
 	assert!(
 		!Names.iter().any(|Relative| Relative.ends_with(".md")),
+
 		"the non-TypeScript file is skipped"
 	);
 
 	assert!(
 		Names.contains(&"vs/product/broken.ts"),
+
 		"a syntax-error module is still a candidate (the parser decides)"
 	);
 
 	assert_eq!(
 		Names,
+
 		LibraryRest::Fact::Scan::File::Fn::Fn(&Root)
 			.iter()
 			.map(|(_, Relative)| Relative.as_str())
 			.collect::<Vec<&str>>(),
+
 		"the walk order is deterministic"
 	);
 
@@ -65,9 +72,13 @@ pub fn Fn() {
 
 	let Part = LibraryRest::Fact::Scan::Collect::Fn(
 		&Root.join("vs/product/broken.ts"),
+
 		"vs/product/broken.ts",
+
 		Some(&Broken),
+
 		&Kinds,
+
 		&Enums,
 	);
 
@@ -77,14 +88,19 @@ pub fn Fn() {
 
 	let Unreadable = LibraryRest::Fact::Scan::Collect::Fn(
 		&Root.join("vs/product/absent.ts"),
+
 		"vs/product/absent.ts",
+
 		None,
+
 		&Kinds,
+
 		&Enums,
 	);
 
 	assert_eq!(
 		Unreadable.Skipped, 1,
+
 		"a missing read is counted skipped, not fatal"
 	);
 

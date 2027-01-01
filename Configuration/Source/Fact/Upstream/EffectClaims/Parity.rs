@@ -36,11 +36,13 @@
 use bbtree::unsync::BBTreeSet;
 
 use super::Classify::{self, Expected, Finding, Report};
+
 use super::Contract::Row;
 
 /// One reflected Land wire/domain claim with typed provenance.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PolicyRow {
+
 	pub Domain:String,
 
 	pub Method:String,
@@ -61,6 +63,7 @@ pub struct PolicyRow {
 /// Deterministic parity snapshot of one reflected claim table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParitySnapshot {
+
 	pub Version:String,
 
 	pub Digest:String,
@@ -75,10 +78,12 @@ pub struct ParitySnapshot {
 }
 
 fn Row_Line(Row:&Row::ContractRowRow) -> String {
+
 	format!("{}|{}|{}|{}", Row.Domain, Row.Method, Row.Kind, Row.Known)
 }
 
 fn Sorted_Lines(Rows:&[Row::ContractRowRow]) -> Vec<String> {
+
 	let mut Lines:Vec<String> = Rows.iter().map(Row_Line).collect();
 
 	Lines.sort();
@@ -100,6 +105,7 @@ pub fn Policy(
 
 	Digest:&str,
 ) -> Vec<PolicyRow> {
+
 	let Report = Classify::Fn(Rows, Protocol, Api, Wires);
 
 	Report
@@ -139,6 +145,7 @@ pub fn Observe(
 
 	Digest:&str,
 ) -> ParitySnapshot {
+
 	let Report:Report = Classify::Fn(Rows, Protocol, Api, Wires);
 
 	Observe_Report(Rows, &Report, Protocol, Api, Wires, Version, Digest)
@@ -160,6 +167,7 @@ fn Observe_Report(
 
 	Digest:&str,
 ) -> ParitySnapshot {
+
 	let Lines = Sorted_Lines(Rows);
 
 	let Joined = Lines.join("\n");
@@ -195,6 +203,7 @@ pub fn Snapshot(
 
 	Expected:&Expected,
 ) -> ParitySnapshot {
+
 	let Report:Report = Classify::Fn(Rows, Protocol, Api, Wires);
 
 	let mut Snapshot =
@@ -207,6 +216,7 @@ pub fn Snapshot(
 
 /// Compare two snapshots: missing, extra and changed claim rows are findings.
 pub fn Compare(Before:&ParitySnapshot, After:&ParitySnapshot) -> Vec<Finding> {
+
 	let mut Out:Vec<Finding> = Vec::new();
 
 	let Before_Map:bbtree::unsync::BBTreeMap<String, &PolicyRow> = Before
@@ -243,11 +253,17 @@ pub fn Compare(Before:&ParitySnapshot, After:&ParitySnapshot) -> Vec<Finding> {
 
 						Detail:format!(
 							"claim {Key} changed: kind {}->{} known {}->{} origin {}->{}",
+
 							Old.Kind,
+
 							New.Kind,
+
 							Old.Known,
+
 							New.Known,
+
 							Old.Origin.Key(),
+
 							New.Origin.Key()
 						),
 					});
@@ -274,13 +290,17 @@ pub fn Compare(Before:&ParitySnapshot, After:&ParitySnapshot) -> Vec<Finding> {
 #[cfg(test)]
 mod Test {
 	use super::{Compare, Policy, Snapshot};
+
 	use crate::Fact::Upstream::EffectClaims::{Classify::Expected, Contract::Row};
 
 	fn Claim(Domain:&str, Method:&str, Kind:&str, Known:bool) -> Row::ContractRowRow {
 		Row::ContractRowRow {
 			Domain:Domain.to_string(),
+
 			Method:Method.to_string(),
+
 			Kind:Kind.to_string(),
+
 			Known,
 		}
 	}
@@ -289,6 +309,7 @@ mod Test {
 	fn snapshot_is_deterministic_and_compare_reports_missing_extra_changed() {
 		let Rows = vec![
 			Claim("Webview", "webview.customEditor.backup", "Exact", true),
+
 			Claim("Webview", "webview.", "Prefix", false),
 		];
 
@@ -315,6 +336,7 @@ mod Test {
 
 		let Mutated = vec![
 			Claim("Webview", "webview.customEditor.backup", "Exact", false),
+
 			Claim("Webview", "webview.customEditor.revealSymbol", "Exact", true),
 		];
 

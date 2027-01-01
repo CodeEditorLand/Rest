@@ -77,7 +77,9 @@ export function TauriInvoke(): InvokeFunction | undefined {
 		Global.__TAURI__?.invoke ??
 		Global.TAURI?.invoke;
 
-	return typeof Invoke === "function" ? (Invoke as InvokeFunction) : undefined;
+	return typeof Invoke === "function"
+		? (Invoke as InvokeFunction)
+		: undefined;
 }
 
 /**

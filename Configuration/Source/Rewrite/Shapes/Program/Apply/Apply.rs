@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Drag:Option<&crate::Rewrite::Shapes::Drag::Selectors::DragSelectors>,
 ) -> Option<Effect> {
+
 	let Entry = Sets.iter().find(|(Suffix, ..)| Module.ends_with(*Suffix))?;
 
 	let (_, Name, Marker, Steps) = *Entry;
@@ -25,6 +26,7 @@ pub fn Fn(
 
 			let Pairs:[(&str, &str); 2] = [
 				(Values[0].0, Values[0].1.as_str()),
+
 				(Values[1].0, Values[1].1.as_str()),
 			];
 

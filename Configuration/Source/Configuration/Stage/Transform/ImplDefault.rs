@@ -10,6 +10,7 @@
 //! - It is the standalone default.
 
 impl Default for StageTransform {
+
 	fn default() -> Self {
 		Self {
 			EmitDecoratorsMetadata:false,

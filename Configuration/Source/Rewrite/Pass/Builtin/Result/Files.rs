@@ -9,6 +9,7 @@
 /// wrapper statements are located from the AST; the compiled imports are
 /// inserted after the URI import and the wrapper is appended at the tail.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -96,11 +97,14 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 
 /// Replace the browser scanner's `scanBuiltinExtensions` method from the AST.
 fn Browser_Scanner(Text:&str) -> Option<String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		"builtinExtensionsScannerService.js",
 	);
 
@@ -110,6 +114,7 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	let (Start, End) = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
+
 		"scanBuiltinExtensions",
 	)?;
 
@@ -119,6 +124,7 @@ fn Browser_Scanner(Text:&str) -> Option<String> {
 
 	Patch::Fn::Fn(
 		Text,
+
 		&[Patch::Edit::PatchEdit { End, Expected, Replacement:Body, Start }],
 	)
 	.ok()
@@ -132,11 +138,14 @@ fn Electron_Scanner(
 
 	ElectronWrapper:&str,
 ) -> Option<String> {
+
 	let Allocator = Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
 		&Allocator,
+
 		Text,
+
 		"extensionsScannerService.js",
 	);
 
@@ -167,7 +176,9 @@ fn Electron_Scanner(
 
 	let Import_Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Import_Allocator,
+
 		ElectronImports,
+
 		SourceType::mjs(),
 	);
 
@@ -178,6 +189,7 @@ fn Electron_Scanner(
 			if let Statement::ImportDeclaration(Decl) = Each {
 				if let Some(Slice) = ElectronImports
 					.get(Decl.span.start as usize..Decl.span.end as usize)
+
 				{
 					Injected_Imports.push(Slice.to_string());
 				}
@@ -226,10 +238,12 @@ fn Electron_Scanner(
 
 				if let Some(Slice) =
 					Text.get(Decl.span.start as usize..Decl.span.end as usize)
+
 				{
 					if Injected_Imports.iter().any(|Each| Each == Slice) {
 						Existing_Imports.push((
 							Decl.span.start as usize,
+
 							Decl.span.end as usize,
 						));
 					}
@@ -243,6 +257,7 @@ fn Electron_Scanner(
 						.get_identifier_name()
 						.as_ref()
 						.map(|Each| Each.as_str())
+
 					{
 						Some("ExtensionsScannerService") => {
 							if Class_Start.is_none() {
@@ -266,9 +281,13 @@ fn Electron_Scanner(
 			Statement::ExportNamedDeclaration(Decl) => {
 				for Spec in &Decl.specifiers {
 					if Module_Name(&Spec.local)
+
 						== Some("ExtensionsScannerService")
+
 						|| Module_Name(&Spec.exported)
+
 							== Some("ExtensionsScannerService")
+
 					{
 						Export_Found = true;
 					}
@@ -280,7 +299,9 @@ fn Electron_Scanner(
 					&Expr.expression
 				{
 					if Assign.left.get_identifier_name()
+
 						== Some("scanSystemExtensions")
+
 					{
 						Wrapper_End = Some(
 							Wrapper_End
@@ -317,6 +338,7 @@ fn Electron_Scanner(
 
 		return Patch::Fn::Fn(
 			Text,
+
 			&[Patch::Edit::PatchEdit {
 				End:Text.len(),
 
@@ -342,6 +364,7 @@ fn Electron_Scanner(
 	let Removal = Marker.map(|(Start, Marker_End)| {
 		(
 			Start,
+
 			Wrapper_End.unwrap_or(Text.len()).max(Marker_End).min(Text.len()),
 		)
 	});
@@ -403,6 +426,7 @@ fn Electron_Scanner(
 
 	Patch::Fn::Fn(
 		&Base,
+
 		&[Patch::Edit::PatchEdit {
 			End:Trimmed,
 
@@ -417,6 +441,7 @@ fn Electron_Scanner(
 }
 
 fn Module_Name<'a>(Each:&'a ModuleExportName<'a>) -> Option<&'a str> {
+
 	match Each {
 		ModuleExportName::IdentifierName(Ident) => Some(Ident.name.as_str()),
 

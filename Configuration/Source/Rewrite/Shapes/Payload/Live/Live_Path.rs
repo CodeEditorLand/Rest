@@ -2,6 +2,7 @@
 
 /// Where one entry's live program lives inside the payload directory.
 pub(crate) fn Fn(Dir:&Path, Name:&str) -> PathBuf {
+
 	match Name.strip_prefix("Polyfill") {
 		Some(Rest) => Dir.join("Polyfill").join(format!("{Rest}.js")),
 

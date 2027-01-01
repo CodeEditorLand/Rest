@@ -20,12 +20,14 @@ pub fn Fn(
 
 	Constants:&BBTreeMap<String, String>,
 ) -> Option<String> {
+
 	match Expression {
 		Expression::Identifier(Ident) => {
 			Constants.get(Ident.name.as_str()).cloned()
 		},
 
 		Expression::BinaryExpression(Bin)
+
 			if matches!(Bin.operator, BinaryOperator::Addition) =>
 		{
 			let Left = Fn(&Bin.left, Constants)?;
@@ -44,4 +46,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::Oxc::Ast::ast::{BinaryOperator, Expression};

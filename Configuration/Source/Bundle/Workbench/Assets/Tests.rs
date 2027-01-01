@@ -21,6 +21,7 @@ use Common::Bundle::Manifest::Model::File::ModelFile as File;
 
 /// One file under a root, creating its parent directories.
 fn Write(Root:&Path, Relative:&str, Text:&str) {
+
 	let At = Root.join(Relative);
 
 	if let Some(Parent) = At.parent() {
@@ -34,43 +35,72 @@ fn Write(Root:&Path, Relative:&str, Text:&str) {
 /// escaping paths are not.
 #[test]
 fn kind_selects_only_runtime_assets() {
+
 	for (Relative, Expected) in [
 		("vs/base/browser/ui/button/button.css", Some("css")),
+
 		("vs/base/browser/ui/codicons/codicon/codicon.ttf", None),
+
 		("vs/editor/common/services/editorWebWorkerMain.js", Some("worker")),
+
 		("vs/base/worker/workerMain.js", Some("worker")),
+
 		("vs/base/common/worker/webWorker.js", Some("worker")),
+
 		(
 			"vs/workbench/contrib/webview/browser/pre/service-worker.js",
+
 			Some("worker"),
 		),
+
 		("vs/foo/editor.wasm", Some("wasm")),
+
 		("vs/workbench/browser/media/code-icon.svg", Some("asset")),
+
 		(
 			"vs/workbench/browser/media/titlebar-application-icon-dark.svg",
+
 			Some("asset"),
 		),
+
 		(
 			"vs/workbench/browser/media/titlebar-application-icon-light.svg",
+
 			Some("asset"),
 		),
+
 		(
 			"vs/platform/agentHost/browser/agentHostCryptoModule.js",
+
 			Some("asset"),
 		),
+
 		("vs/nls.js", Some("nls")),
+
 		("nls.messages.js", Some("nls")),
+
 		("nls.messages.json", Some("nls")),
+
 		("product.json", Some("product")),
+
 		("vs/code/browser/workbench/workbench.js", None),
+
 		("vs/base/common/network.js", None),
+
 		("vs/foo/notes.txt", None),
+
 		("vs/foo/declarations.d.ts", None),
+
 		("extensions/git/package.json", None),
+
 		("extensions/git/dist/main.js", None),
+
 		("../escape.css", None),
+
 		("/absolute.css", None),
+
 		("vs//double.css", None),
+
 		("", None),
 	] {
 		assert_eq!(Kind::Fn(Relative), Expected, "kind of {Relative}");
@@ -81,6 +111,7 @@ fn kind_selects_only_runtime_assets() {
 /// returns sorted rows with byte lengths and hashes that match the copies.
 #[test]
 fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Tree = Directory.path().join("tree");
@@ -89,18 +120,29 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 
 	for (Relative, Text) in [
 		("vs/base/ui/button.css", "body { color: red; }"),
+
 		("vs/base/ui/emitted.css", "/* tree version */"),
+
 		("vs/editor/common/services/editorWebWorkerMain.js", "export {};"),
+
 		("vs/worker/workerMain.js", "export {};"),
+
 		(
 			"vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.js",
+
 			"export {};",
 		),
+
 		("vs/nls.js", "export function localize() {}"),
+
 		("nls.messages.js", "globalThis._VSCODE_NLS_MESSAGES = [];"),
+
 		("product.json", "{\"name\":\"Land\"}"),
+
 		("vs/code/browser/workbench/workbench.js", "// not selected"),
+
 		("vs/base/common/notes.txt", "not an asset"),
+
 		("extensions/git/package.json", "{}"),
 	] {
 		Write(&Tree, Relative, Text);
@@ -117,15 +159,23 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 
 	assert_eq!(
 		Paths,
+
 		vec![
 			"nls.messages.js",
+
 			"product.json",
+
 			"vs/base/ui/button.css",
+
 			"vs/editor/common/services/editorWebWorkerMain.js",
+
 			"vs/nls.js",
+
 			"vs/workbench/services/textMate/browser/backgroundTokenization/worker/textMateTokenizationWorker.worker.js",
+
 			"vs/worker/workerMain.js",
 		],
+
 		"copied assets are sorted and exclude bundler output, extensions and \
 		 non-assets"
 	);
@@ -133,19 +183,24 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 	assert_eq!(
 		std::fs::read_to_string(Staging.join("vs/base/ui/emitted.css"))
 			.expect("emitted readable"),
+
 		"/* bundler emitted */",
+
 		"an asset mirror must not overwrite bundler output"
 	);
 
 	assert_eq!(
 		std::fs::read_to_string(Staging.join("vs/base/ui/button.css"))
 			.expect("button readable"),
+
 		"body { color: red; }",
+
 		"a selected stylesheet is mirrored"
 	);
 
 	assert!(
 		!Staging.join("extensions/git/package.json").exists(),
+
 		"built-in extensions stay in the compiled tree"
 	);
 
@@ -160,15 +215,21 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 
 		assert_eq!(
 			Asset.SHA256,
+
 			Hash_Bytes::Fn(&Bytes),
+
 			"hash of {}",
+
 			Asset.Path
 		);
 
 		assert_eq!(
 			std::fs::read(Staging.join(&Asset.Path)).expect("copy readable"),
+
 			Bytes,
+
 			"copy bytes of {}",
+
 			Asset.Path
 		);
 	}
@@ -186,6 +247,7 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 
 	assert!(Kinds.contains(&(
 		"vs/editor/common/services/editorWebWorkerMain.js",
+
 		"worker"
 	)));
 }
@@ -195,6 +257,7 @@ fn copy_mirrors_selected_assets_and_keeps_bundler_output() {
 /// must carry the overlaid Land icon and declare it in the manifest.
 #[test]
 fn copy_mirrors_the_workbench_product_icon() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Tree = Directory.path().join("tree");
@@ -203,19 +266,25 @@ fn copy_mirrors_the_workbench_product_icon() {
 
 	Write(
 		&Tree,
+
 		"vs/workbench/browser/media/code-icon.svg",
+
 		"<svg id=\"land\"/>",
 	);
 
 	Write(
 		&Tree,
+
 		"vs/workbench/browser/media/titlebar-application-icon-dark.svg",
+
 		"<svg id=\"titlebar-dark\"/>",
 	);
 
 	Write(
 		&Tree,
+
 		"vs/workbench/browser/media/titlebar-application-icon-light.svg",
+
 		"<svg id=\"titlebar-light\"/>",
 	);
 
@@ -232,11 +301,13 @@ fn copy_mirrors_the_workbench_product_icon() {
 			Staging.join("vs/workbench/browser/media/code-icon.svg")
 		)
 		.expect("icon copy readable"),
+
 		"<svg id=\"land\"/>"
 	);
 
 	assert_eq!(
 		Copied[1].Path,
+
 		"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
 	);
 
@@ -245,11 +316,13 @@ fn copy_mirrors_the_workbench_product_icon() {
 			"vs/workbench/browser/media/titlebar-application-icon-dark.svg"
 		))
 		.expect("dark titlebar icon copy readable"),
+
 		"<svg id=\"titlebar-dark\"/>"
 	);
 
 	assert_eq!(
 		Copied[2].Path,
+
 		"vs/workbench/browser/media/titlebar-application-icon-light.svg"
 	);
 
@@ -258,12 +331,14 @@ fn copy_mirrors_the_workbench_product_icon() {
 			"vs/workbench/browser/media/titlebar-application-icon-light.svg"
 		))
 		.expect("light titlebar icon copy readable"),
+
 		"<svg id=\"titlebar-light\"/>"
 	);
 }
 
 /// One complete manifest around the given files and assets.
 fn Manifest_Of(Files:Vec<File>, Assets:Vec<Asset>) -> Manifest {
+
 	Manifest {
 		Schema:"land.rest.bundle.v1".to_string(),
 
@@ -320,6 +395,7 @@ fn Manifest_Of(Files:Vec<File>, Assets:Vec<Asset>) -> Manifest {
 /// no `assets` key still reads and verifies.
 #[test]
 fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Tree = Directory.path().join("tree");
@@ -339,6 +415,7 @@ fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
 	let Declared = Manifest_Of(
 		Collect_Files::Fn(&Staging, "workbench.entry.js")
 			.expect("collect files"),
+
 		Assets.clone(),
 	);
 
@@ -411,6 +488,7 @@ fn manifest_declares_assets_additively_and_preserves_runtime_urls() {
 /// `_VSCODE_FILE_ROOT`.
 #[test]
 fn copy_mirrors_the_generated_agent_host_crypto_bundle() {
+
 	let Directory = tempfile::tempdir().expect("temp dir");
 
 	let Tree = Directory.path().join("tree");
@@ -421,7 +499,9 @@ fn copy_mirrors_the_generated_agent_host_crypto_bundle() {
 
 	Write(
 		&Tree,
+
 		Relative,
+
 		"export const sodium = {}; export class CipherSuite {};\n",
 	);
 
@@ -436,6 +516,7 @@ fn copy_mirrors_the_generated_agent_host_crypto_bundle() {
 	assert_eq!(
 		std::fs::read_to_string(Staging.join(Relative))
 			.expect("crypto copy readable"),
+
 		"export const sodium = {}; export class CipherSuite {};\n"
 	);
 }

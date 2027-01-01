@@ -15,6 +15,7 @@
 /// be moved aside, or `Staging` cannot be renamed into `Final`. When the last
 /// rename fails and `Final` was moved aside, it is renamed back.
 pub fn Fn(Final:&str, Staging:&str, Previous:&str) -> anyhow::Result<()> {
+
 	if Path::new(Previous).exists() {
 		std::fs::remove_dir_all(Previous)
 			.with_context(|| format!("remove previous tree {Previous}"))?;

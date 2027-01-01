@@ -16,6 +16,7 @@
 
 /// Whether a root-relative path is one scanned upstream product source.
 pub fn Fn(Relative:&str) -> bool {
+
 	if !Relative.ends_with(".ts") && !Relative.ends_with(".tsx") {
 		return false;
 	}

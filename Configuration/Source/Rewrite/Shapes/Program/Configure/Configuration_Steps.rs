@@ -2,6 +2,7 @@
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
 pub(crate) const Const:[Step; 1] = [Step {
+
 	Find:Find::Method("getValue"),
 
 	Place:Place::Before,

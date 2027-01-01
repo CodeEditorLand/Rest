@@ -3,6 +3,7 @@
 /// The bare and qualified type reference names of one parsed program.
 #[derive(Default)]
 pub(crate) struct BuildType_References {
+
 	/// Bare type names referenced anywhere in a type position.
 	pub(crate) Bare:BBTreeSet<String>,
 
@@ -16,6 +17,7 @@ pub mod ImplVisit;
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,

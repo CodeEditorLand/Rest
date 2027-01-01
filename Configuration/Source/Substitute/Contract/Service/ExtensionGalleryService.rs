@@ -10,6 +10,7 @@
 /// stub: Land reaches the gallery through Mountain, not through a direct
 /// marketplace request.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
+
 	Type::Substitution::TypeSubstitution {
 		Exports:vec![
 			Type::ExportBinding::TypeExportBinding {
@@ -17,11 +18,13 @@ pub fn Fn() -> Type::Substitution::TypeSubstitution {
 
 				Replacement:"AbstractExtensionGalleryService".to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"ExtensionGalleryService".to_string(),
 
 				Replacement:"ExtensionGalleryService".to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
@@ -29,16 +32,19 @@ pub fn Fn() -> Type::Substitution::TypeSubstitution {
 				Replacement:"ExtensionGalleryServiceWithNoStorageService"
 					.to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"getBlockingInfo".to_string(),
 
 				Replacement:"getBlockingInfo".to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"sortExtensionVersions".to_string(),
 
 				Replacement:"sortExtensionVersions".to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
@@ -46,6 +52,7 @@ pub fn Fn() -> Type::Substitution::TypeSubstitution {
 				Replacement:"filterLatestExtensionVersionsForTargetPlatform"
 					.to_string(),
 			},
+
 			Type::ExportBinding::TypeExportBinding {
 				Original:"getGalleryLinkTemplate".to_string(),
 

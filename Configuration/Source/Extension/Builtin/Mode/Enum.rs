@@ -17,6 +17,7 @@
 /// The staging mode selected for this build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BuiltinModeEnum {
+
 	Auto,
 
 	Cache,

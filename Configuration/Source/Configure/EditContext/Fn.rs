@@ -17,6 +17,7 @@
 /// Returns the parser or patch diagnostics, each prefixed with `FilePath`,
 /// when the text cannot be parsed or patched.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+
 	Flip::Fn(Text, Property::Const).map_err(|Each| {
 		Each.into_iter()
 			.map(|Message| format!("{}: {}", FilePath, Message))

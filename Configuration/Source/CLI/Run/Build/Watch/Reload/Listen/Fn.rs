@@ -15,6 +15,7 @@
 ///
 /// Returns an error when `127.0.0.1:Port` cannot be bound.
 pub async fn Fn(Port:u16) -> anyhow::Result<Server> {
+
 	Fn_Mounted::Fn(Port, Vec::new(), Arc::new(Mutex::new(State::default())))
 		.await
 }

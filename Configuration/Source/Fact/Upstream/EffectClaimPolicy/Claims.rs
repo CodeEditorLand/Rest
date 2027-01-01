@@ -27,12 +27,14 @@ pub fn Fn(
 
 	Wires:&BBTreeSet<String>,
 ) -> Vec<Row::ContractRowRow> {
+
 	let mut Claims = Forms::Fn(&Matches.stmts);
 
 	for Arm in Arms {
 		if !Claims
 			.iter()
 			.any(|(Method, Kind)| *Kind == "Exact" && Method == Arm)
+
 		{
 			Claims.push((Arm.clone(), "Exact"));
 		}
@@ -64,4 +66,5 @@ pub fn Fn(
 use bbtree::unsync::BBTreeSet;
 
 use super::super::EffectClaims::Contract::{Normalise, Resolves, Row};
+
 use super::Source::Forms;

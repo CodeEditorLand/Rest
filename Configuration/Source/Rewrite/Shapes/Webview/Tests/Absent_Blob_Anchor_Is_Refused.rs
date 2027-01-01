@@ -2,6 +2,7 @@
 
 #[test]
 fn Absent_Blob_Anchor_Is_Refused() {
+
 	let Broken = Pre_Index.replace("</body>", "");
 
 	match Apply(Pre_Index_Module, &Broken) {

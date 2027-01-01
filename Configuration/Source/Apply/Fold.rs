@@ -7,8 +7,10 @@
 /// the server tree, without the server-only transforms `Configured` carries.
 pub fn Fn(
 	Root: &Path,
+
 	Defines: &[crate::Define::Rule::DefineRuleRow],
 ) -> Report {
+
 	let mut Report = Report::default();
 
 	if Defines.is_empty() {

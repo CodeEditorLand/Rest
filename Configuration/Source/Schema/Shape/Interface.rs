@@ -4,6 +4,7 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShapeInterface {
+
 	/// Exact interface name (`ILanguageFeaturesService`).
 	pub Name:String,
 
@@ -17,6 +18,7 @@ pub struct ShapeInterface {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -57,6 +59,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Shape::{Field::ShapeField as Field, Method::ShapeMethod as Method};

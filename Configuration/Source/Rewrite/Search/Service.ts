@@ -83,35 +83,24 @@
 
 /*! LAND_SEARCH_PROVIDER */
 import { Schemas } from "../../../../base/common/network.js";
-
 import { URI } from "../../../../base/common/uri.js";
-
 import { IModelService } from "../../../../editor/common/services/model.js";
-
 import { IFileService } from "../../../../platform/files/common/files.js";
-
 import {
 	InstantiationType,
 	registerSingleton,
 } from "../../../../platform/instantiation/common/extensions.js";
-
 import { ILogService } from "../../../../platform/log/common/log.js";
-
 import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
-
 import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
-
 import { IEditorService } from "../../editor/common/editorService.js";
-
 import { IExtensionService } from "../../extensions/common/extensions.js";
-
 import {
 	FileMatch,
 	ISearchService,
 	SearchProviderType,
 	TextSearchMatch,
 } from "../common/search.js";
-
 import { SearchService } from "../common/searchService.js";
 
 function _decorateParam(paramIndex, decorator) {
@@ -361,7 +350,8 @@ const LandFolderRoots = (Query) => {
 		? Query.folderQueries.map((Each) => Each?.folder)
 		: [];
 
-	const Raw = Listed.length > 0 ? Listed : Query?.folder ? [Query.folder] : [];
+	const Raw =
+		Listed.length > 0 ? Listed : Query?.folder ? [Query.folder] : [];
 
 	const Roots = [];
 
@@ -510,8 +500,7 @@ const LandFileMatch = (Row) => {
 			? Entry.contextAfter.map((Each) => String(Each ?? ""))
 			: [];
 
-		const HasContext =
-			ContextBefore.length > 0 || ContextAfter.length > 0;
+		const HasContext = ContextBefore.length > 0 || ContextAfter.length > 0;
 
 		const PreviewText = HasContext
 			? [...ContextBefore, Preview, ...ContextAfter].join("\n")
@@ -555,20 +544,30 @@ const LandFileMatch = (Row) => {
 						{
 							preview: {
 								endColumn: Preview.length,
+
 								endLineNumber: PreviewLine,
+
 								startColumn: 0,
+
 								startLineNumber: PreviewLine,
 							},
+
 							source: {
 								endColumn: Preview.length,
+
 								endLineNumber: SourceLine,
+
 								startColumn: 0,
+
 								startLineNumber: SourceLine,
 							},
 						},
 					];
 
-		Match.results.push({ previewText: PreviewText, rangeLocations: RangeLocations });
+		Match.results.push({
+			previewText: PreviewText,
+			rangeLocations: RangeLocations,
+		});
 	}
 
 	return Match;
@@ -644,7 +643,9 @@ const LandSearchProvider = {
 				Token,
 			);
 
-			const Results = (Array.isArray(Rows) ? Rows : []).map(LandFileMatch);
+			const Results = (Array.isArray(Rows) ? Rows : []).map(
+				LandFileMatch,
+			);
 
 			for (const Each of Results) {
 				const Key = String(Each.resource?.toString?.() ?? "");
@@ -661,7 +662,9 @@ const LandSearchProvider = {
 			}
 
 			const MaxResults =
-				typeof Query?.maxResults === "number" ? Query.maxResults : 10000;
+				typeof Query?.maxResults === "number"
+					? Query.maxResults
+					: 10000;
 
 			return {
 				limitHit: Results.length >= MaxResults,
@@ -752,9 +755,9 @@ const LandSearchProvider = {
 			}
 		}
 
-		const Results = Merged
-			.slice(0, MaxResults)
-			.map((UriText) => ({ resource: URI.parse(UriText) }));
+		const Results = Merged.slice(0, MaxResults).map((UriText) => ({
+			resource: URI.parse(UriText),
+		}));
 
 		return {
 			limitHit:

@@ -1,6 +1,7 @@
 /// The `Proxies` collector reads the proxy id and its type argument.
 #[test]
 pub fn Fn() {
+
 	let Source = "const MainContext = \
 	              createProxyIdentifier<MainContextShape>('MainContext');";
 
@@ -8,7 +9,9 @@ pub fn Fn() {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Source,
+
 		SourceType::ts(),
 	);
 
@@ -16,6 +19,7 @@ pub fn Fn() {
 
 	let Rows = LibraryRest::Fact::Declaration::Proxies::From::Fn(
 		Source,
+
 		&Parsed.program,
 	);
 
@@ -27,5 +31,7 @@ pub fn Fn() {
 }
 
 use LibraryRest::Fact::{Analysis::Match, Declaration::Commands};
+
 use oxc_allocator::Allocator;
+
 use oxc_span::SourceType;

@@ -2,12 +2,15 @@
 /// expected boolean options.
 #[test]
 pub fn Fn() {
+
 	let Declared =
 		Effective::Fn::Fn(&Editor()).expect("the pinned tsconfig reads");
 
 	assert_eq!(
 		Declared.Target.as_deref(),
+
 		Some("ES2024"),
+
 		"the pinned base declares its target"
 	);
 

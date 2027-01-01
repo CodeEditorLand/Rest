@@ -11,6 +11,7 @@
 //! - It records a hole instead of resolving the type.
 
 impl<'a> SchemasCollectorRow<'a> {
+
 	/// Holes for a type text that cannot be resolved to a concrete type.
 	pub(crate) fn Holes_Of(
 		&self,
@@ -21,7 +22,9 @@ impl<'a> SchemasCollectorRow<'a> {
 			|| Text.contains("infer ")
 			|| Text.contains("keyof ")
 			|| Text.contains("typeof "))
+
 			|| (Text.contains(": any") || Text.contains(" any,"))
+
 		{
 			vec![Store::Contract::Schema::Hole::SchemaHole {
 				Expected:String::from("Type"),

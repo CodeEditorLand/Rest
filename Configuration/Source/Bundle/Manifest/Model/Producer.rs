@@ -14,6 +14,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelProducer {
+
 	/// The producer's name.
 	pub Name: String,
 

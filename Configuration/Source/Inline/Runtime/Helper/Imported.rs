@@ -13,6 +13,7 @@
 /// The helper and local name an import or require line names, when it names
 /// one.
 pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
+
 	let Line = Line.trim();
 
 	// The emitter produces either `import <Local> from "<module>";` or the
@@ -23,6 +24,7 @@ pub(crate) fn Fn(Line:&str) -> Option<(&'static str, String)> {
 		.strip_prefix("var ")
 		.or_else(|| Line.strip_prefix("const "))
 		.or_else(|| Line.strip_prefix("let "))
+
 	{
 		let mut Parts = Rest.splitn(2, '=');
 

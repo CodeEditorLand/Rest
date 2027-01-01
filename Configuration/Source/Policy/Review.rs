@@ -2,6 +2,7 @@
 
 /// Classify one operation.
 pub fn Fn(Operation:&str) -> Decision {
+
 	match Sensitive().contains(&Operation) {
 		true => Decision::Refuse,
 

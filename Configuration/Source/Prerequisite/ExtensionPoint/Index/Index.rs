@@ -16,6 +16,7 @@ pub(crate) fn Fn(
 
 	Constants:&mut Vec<(String, String)>,
 ) {
+
 	for Each in &Program.body {
 		let Declaration = match Each {
 			ast::Statement::VariableDeclaration(Decl) => Some(&**Decl),

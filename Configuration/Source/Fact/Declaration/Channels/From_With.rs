@@ -29,6 +29,7 @@ pub fn Fn<'a>(
 
 	Enums:&bbtree::unsync::BBTreeMap<String, String>,
 ) -> Vec<Store::Contract::Channel::Type> {
+
 	crate::Fact::Analysis::Match::Entry::From_With::Fn(
 		Text, Program, Kinds, Enums,
 	)
@@ -37,7 +38,9 @@ pub fn Fn<'a>(
 	.map(|Hit| {
 		let Target = R!(Take_Some_Or(
 			Initializer::Fn(Text, &Hit.Target),
+
 			Resolved,
+
 			Hit.Target
 		));
 

@@ -19,6 +19,7 @@
 
 /// Skip one string, template literal or comment starting at `Index`.
 pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
+
 	let Bytes = Text.as_bytes();
 
 	let Byte = *Bytes.get(Index)?;
@@ -94,6 +95,7 @@ pub fn Skip(Text:&str, Index:usize) -> Option<usize> {
 
 /// The index of the `}` matching the `{` at `Open`.
 pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0isize;
@@ -129,13 +131,16 @@ pub fn Matching(Text:&str, Open:usize) -> Option<usize> {
 
 /// The 1-based line of `Index`.
 pub fn Line(Text:&str, Index:usize) -> u64 {
+
 	Text[..Index.min(Text.len())].bytes().filter(|Each| *Each == b'\n').count()
+
 		as u64
 		+ 1
 }
 
 /// Same-file simple `const NAME = '...'` string literals.
 pub fn Consts(Text:&str) -> BBTreeMap<String, String> {
+
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(Pattern) = Hosted::Regex::Cache::Fn(
@@ -154,6 +159,7 @@ pub fn Consts(Text:&str) -> BBTreeMap<String, String> {
 }
 
 fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
+
 	let Bytes = Text.as_bytes();
 
 	let Quote = *Bytes.get(At)?;
@@ -182,6 +188,7 @@ fn Read_String(Text:&str, At:usize) -> Option<(String, usize)> {
 }
 
 fn Skip_Whitespace(Text:&str, At:usize) -> usize {
+
 	let Bytes = Text.as_bytes();
 
 	let mut Index = At;
@@ -195,6 +202,7 @@ fn Skip_Whitespace(Text:&str, At:usize) -> usize {
 
 /// Read one string literal at `At`, for callers that need the value only.
 pub fn String_At(Text:&str, At:usize) -> Option<(String, usize)> {
+
 	Read_String(Text, At)
 }
 

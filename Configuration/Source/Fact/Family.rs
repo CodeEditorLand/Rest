@@ -43,6 +43,7 @@ pub const Upstream_Source:&str = "Dependency/Microsoft/Dependency/Editor/src";
 /// How one declared family input matches a root-relative changed path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source_Kind {
+
 	/// One root-relative file path (or a directory containing it).
 	File,
 
@@ -62,6 +63,7 @@ pub enum Source_Kind {
 /// One declared input of a fact family.
 #[derive(Clone, Copy, Debug)]
 pub struct Source {
+
 	/// How `Value` matches a changed path.
 	pub Kind:Source_Kind,
 
@@ -72,6 +74,7 @@ pub struct Source {
 /// One fact family Rest derives.
 #[derive(Clone, Copy, Debug)]
 pub struct Family {
+
 	/// Canonical family name (`Service`, `VSCodeSchema`, ...).
 	pub Name:&'static str,
 
@@ -92,84 +95,98 @@ const Scan_Source:Source =
 	Source { Kind:Source_Kind::Scan, Value:Upstream_Source };
 
 const Shell_Table:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
 };
 
 const Route_Catalog:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 };
 
 const Lifecycle_File:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 };
 
 const Effect_Domains:Source = Source {
+
 	Kind:Source_Kind::Directory,
 
 	Value:"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 };
 
 const Effect_Channel:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 };
 
 const Tauri_File:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:Common::Profile::Layout::Manifest::TauriConfiguration::Const,
 };
 
 const Language_Features:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
 };
 
 const ExtHost_API:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.api.impl.ts",
 };
 
 const ExtHost_Protocol:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 };
 
 const VSCode_DTS:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vscode-dts/vscode.d.ts",
 };
 
 const Extension_Manifests:Source = Source {
+
 	Kind:Source_Kind::Glob,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/extensions/*/package.json",
 };
 
 const Contribution_Proposals:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/platform/extensions/common/extensionsApiProposals.ts",
 };
 
 const Product_Configuration:Source = Source {
+
 	Kind:Source_Kind::File,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/product.json",
 };
 
 const Workbench_Contributions:Source = Source {
+
 	Kind:Source_Kind::Directory,
 
 	Value:"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib",
@@ -183,45 +200,65 @@ const Require_Packages:Source =
 
 const Scan_Code:&[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
+
 	"Element/Rest/Configuration/Source/Fact/Declaration",
+
 	"Element/Rest/Configuration/Source/Fact/Member",
+
 	"Element/Rest/Configuration/Source/Fact/Analysis",
 ];
 
 const Surface_Code:&[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
+
 	"Element/Rest/Configuration/Source/Fact/Declaration",
+
 	"Element/Rest/Configuration/Source/Fact/Member",
+
 	"Element/Rest/Configuration/Source/Fact/Analysis",
+
 	"Element/Rest/Configuration/Source/Fact/Surface",
 ];
 
 const Prompt_Code:&[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
+
 	"Element/Rest/Configuration/Source/Fact/Declaration",
+
 	"Element/Rest/Configuration/Source/Fact/Member",
+
 	"Element/Rest/Configuration/Source/Fact/Analysis",
+
 	"Element/Rest/Configuration/Source/Fact/Upstream/PromptLocations",
 ];
 
 const Constant_Code:&[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Scan",
+
 	"Element/Rest/Configuration/Source/Fact/Declaration",
+
 	"Element/Rest/Configuration/Source/Fact/Member",
+
 	"Element/Rest/Configuration/Source/Fact/Analysis",
+
 	"Element/Rest/Configuration/Source/Fact/Upstream/Constants",
 ];
 
 const Shared_Code:&[&str] = &[
 	"Element/Rest/Configuration/Source/Fact/Manifest.rs",
+
 	"Element/Rest/Configuration/Source/Fact/Stage.rs",
+
 	"Element/Rest/Configuration/Source/Fact/Scan/Cache",
+
 	"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
+
 	"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact",
 ];
 
 /// Every fact family in declaration order.
 pub fn Families() -> &'static [Family] {
+
 	static ROWS:&[Family] = &[
 		Family {
 			Name:"Service",
@@ -234,6 +271,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Consumer",
 
@@ -245,6 +283,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Channel",
 
@@ -256,6 +295,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Schema",
 
@@ -267,6 +307,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Proxy",
 
@@ -278,6 +319,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Condition",
 
@@ -289,6 +331,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Command",
 
@@ -300,6 +343,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Keybinding",
 
@@ -311,6 +355,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"ExtensionPoint",
 
@@ -322,6 +367,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Menu",
 
@@ -333,6 +379,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"StateFamily",
 
@@ -344,6 +391,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Event",
 
@@ -355,6 +403,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"Surface",
 
@@ -366,6 +415,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Surface_Code,
 		},
+
 		Family {
 			Name:"Mined",
 
@@ -377,6 +427,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Scan_Code,
 		},
+
 		Family {
 			Name:"PromptLocation",
 
@@ -388,6 +439,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Prompt_Code,
 		},
+
 		Family {
 			Name:"Constant",
 
@@ -399,6 +451,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:Constant_Code,
 		},
+
 		Family {
 			Name:"RouteShell",
 
@@ -412,6 +465,7 @@ pub fn Families() -> &'static [Family] {
 				"Element/Rest/Configuration/Source/Fact/Upstream/RouteShell",
 			],
 		},
+
 		Family {
 			Name:"LifecyclePhase",
 
@@ -425,6 +479,7 @@ pub fn Families() -> &'static [Family] {
 				"Element/Rest/Configuration/Source/Fact/Upstream/LifecyclePhase",
 			],
 		},
+
 		Family {
 			Name:"EffectClaim",
 
@@ -436,9 +491,11 @@ pub fn Families() -> &'static [Family] {
 
 			Code:&[
 				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaims",
+
 				"Element/Rest/Configuration/Source/Fact/Upstream/EffectClaimPolicy",
 			],
 		},
+
 		Family {
 			Name:"TauriConfig",
 
@@ -452,67 +509,103 @@ pub fn Families() -> &'static [Family] {
 				"Element/Rest/Configuration/Source/Fact/Upstream/TauriConfig",
 			],
 		},
+
 		Family {
 			Name:"VSCodeSchema",
 
 			Sections:&[
 				"Upstream.VSCodeSchema",
+
 				"Upstream.VSCodeProtocol",
+
 				"Upstream.VSCodeProtocolChannel",
+
 				"Upstream.VSCodeProtocolShape",
+
 				"Upstream.VSCodeProtocolMethod",
+
 				"Upstream.VSCodeProtocolAlias",
+
 				"Upstream.VSCodeProtocolProxyOrder",
+
 				"Upstream.VSCodeProtocolInventory",
+
 				"Upstream.VSCodeProtocolProxy",
+
 				"Upstream.VSCodeSchemaInterface",
+
 				"Upstream.VSCodeSchemaMethod",
+
 				"Upstream.VSCodeSchemaAPI",
+
 				"Upstream.VSCodeSchemaType",
+
 				"Upstream.VSCodeSchemaMeta",
+
 				"Upstream.VSCodeType",
+
 				"Upstream.VSCodeAPI",
+
 				"Upstream.VSCodeDTS",
+
 				"Upstream.VSCodeDTSSurface",
 			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
 			],
 
 			Sources:&[
 				Language_Features,
+
 				ExtHost_API,
+
 				ExtHost_Protocol,
+
 				VSCode_DTS,
 			],
 
 			Code:&[
 				"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema",
+
 				"Element/Rest/Configuration/Source/Schema",
 			],
 		},
+
 		Family {
 			Name:"Contribution",
 
 			Sections:&[
 				"Upstream.Contribution",
+
 				"Upstream.ContributionMeta",
+
 				"Upstream.ContributionExtension",
+
 				"Upstream.ContributionLanguage",
+
 				"Upstream.ContributionView",
+
 				"Upstream.ContributionViewContainer",
+
 				"Upstream.ContributionContextKey",
+
 				"Upstream.ContributionConfigurationKey",
+
 				"Upstream.ContributionAPIProposal",
+
 				"DerivedConfigurationModel",
+
 				"DerivedContributionRegistry",
 			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
+
 				"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
+
 				"Element/Sky/Source/Generated/ContributionRegistry.ts",
 			],
 
@@ -522,6 +615,7 @@ pub fn Families() -> &'static [Family] {
 				"Element/Rest/Configuration/Source/Fact/Upstream/Contribution",
 			],
 		},
+
 		Family {
 			Name:"Extension",
 
@@ -533,6 +627,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:&["Element/Rest/Configuration/Source/Extension"],
 		},
+
 		Family {
 			Name:"Require",
 
@@ -544,6 +639,7 @@ pub fn Families() -> &'static [Family] {
 
 			Code:&["Substrate/Store/Source/Runtime/Require.rs"],
 		},
+
 		Family {
 			Name:"FeatureArea",
 
@@ -553,8 +649,11 @@ pub fn Families() -> &'static [Family] {
 
 			Sources:&[
 				Extension_Manifests,
+
 				VSCode_DTS,
+
 				Product_Configuration,
+
 				Workbench_Contributions,
 			],
 
@@ -570,6 +669,7 @@ pub fn Families() -> &'static [Family] {
 /// Every family one changed root-relative path can affect, in declaration
 /// order.
 pub fn Of(File:&str) -> Vec<&'static Family> {
+
 	let Text = File.trim().replace('\\', "/");
 
 	let mut Normal = Text.as_str();
@@ -598,7 +698,9 @@ pub fn Of(File:&str) -> Vec<&'static Family> {
 		.iter()
 		.filter(|Each| {
 			Each.Sources.iter().any(|Source| Source_Matches(Source, Normal))
+
 				|| Each.Code.iter().any(|Path| Path_Matches(Normal, Path))
+
 				|| Each
 					.Outputs
 					.iter()
@@ -610,6 +712,7 @@ pub fn Of(File:&str) -> Vec<&'static Family> {
 /// Every family one `Target/Knowledge.redb#<Section>` selector or bare section
 /// name names, in declaration order.
 pub fn Of_Section(Section:&str) -> Vec<&'static Family> {
+
 	let Section = Section.trim();
 
 	let Section = Section
@@ -633,6 +736,7 @@ pub fn Of_Section(Section:&str) -> Vec<&'static Family> {
 
 /// Whether one declared family source matches a root-relative changed path.
 pub fn Source_Matches(Source:&Source, File:&str) -> bool {
+
 	let File = File.trim_end_matches('/');
 
 	let Value = Source.Value.trim_end_matches('/');
@@ -694,6 +798,7 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 			match File
 				.strip_prefix(&Default_Prefix)
 				.or_else(|| File.strip_prefix(&Active_Prefix))
+
 			{
 				Some(Relative) => {
 					crate::Fact::Scan::File::Is_Candidate::Fn(Relative)
@@ -706,6 +811,7 @@ pub fn Source_Matches(Source:&Source, File:&str) -> bool {
 }
 
 fn Section_Matches(Section:&str, Declared:&str) -> bool {
+
 	Section == Declared
 		|| Section
 			.strip_prefix(Declared)
@@ -713,12 +819,14 @@ fn Section_Matches(Section:&str, Declared:&str) -> bool {
 }
 
 fn Output_Matches(Output:&str, File:&str) -> bool {
+
 	let Path = Output.split('#').next().unwrap_or("").trim();
 
 	!Path.is_empty() && Path_Matches(File, Path)
 }
 
 fn Path_Matches(File:&str, Target:&str) -> bool {
+
 	let File = File.trim_end_matches('/');
 
 	let Target = Target.trim_end_matches('/');
@@ -729,5 +837,6 @@ fn Path_Matches(File:&str, Target:&str) -> bool {
 
 	File == Target
 		|| File.starts_with(&format!("{Target}/"))
+
 		|| Target.starts_with(&format!("{File}/"))
 }

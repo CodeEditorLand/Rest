@@ -26,9 +26,13 @@
 //!   existing `Entry/*` compiled assets (`include_str!` / `Part_Z::Fn`).
 
 fn Contained(Relative:&str) -> bool {
+
 	!Relative.is_empty()
+
 		&& !Relative.starts_with('/')
+
 		&& !Relative.contains('\\')
+
 		&& !Relative
 			.split('/')
 			.any(|Segment| Segment.is_empty() || Segment == "..")
@@ -39,22 +43,39 @@ fn Contained(Relative:&str) -> bool {
 pub(crate) struct PayloadTableKind;
 
 impl Kind for PayloadTableKind {
+
 	type Body = Entry;
+
 	type Status = NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = RuleFields;
+
 	type Origin = OriginFields;
+
 	type Measure = ContainerMeasure;
+
 	type Context = ContextFields;
+
 	type Link = LinkFields;
+
 	type Ability = AbilityFields;
+
 	type View = ViewFields;
+
 	type Store = StoreFields;
+
 	type Layout = LayoutFields;
+
 	type Wire = WireFields;
+
 	type Shape = ShapeFields;
+
 	type Channel = Channel;
+
 	type Facets = NoFacets;
+
 	const Name:&'static str = "RestPayloadTable";
 
 	fn Columns() -> &'static [&'static str] {
@@ -73,6 +94,7 @@ impl Kind for PayloadTableKind {
 		if Row.Modules.is_empty() {
 			return Err(format!(
 				"payload `{}` must target at least one module",
+
 				Row.Name
 			));
 		}
@@ -81,6 +103,7 @@ impl Kind for PayloadTableKind {
 			if !Contained(Module) || !Module.ends_with(".js") {
 				return Err(format!(
 					"payload `{}` module `{Module}` must be a contained .js path",
+
 					Row.Name
 				));
 			}
@@ -89,6 +112,7 @@ impl Kind for PayloadTableKind {
 		if !Row.Program.is_empty() && !Row.Program.contains(Row.Marker) {
 			return Err(format!(
 				"payload `{}` program must carry its marker `{}`",
+
 				Row.Name, Row.Marker
 			));
 		}
@@ -99,6 +123,7 @@ impl Kind for PayloadTableKind {
 
 /// Wrap every shell-reality payload as an `Container<PayloadTableKind>`.
 pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
+
 	let Rows:[Entry; 15] = [
 		Entry {
 			Name:"WebViewPolyfills",
@@ -111,6 +136,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"DisableLazyPaint",
 
@@ -122,6 +148,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"WorkbenchInteractivity",
 
@@ -133,6 +160,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"WorkbenchPaintPrime",
 
@@ -144,6 +172,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"MacTitlebarOffset",
 
@@ -155,6 +184,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"TitlebarIcon",
 
@@ -166,6 +196,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"PartZIndex",
 
@@ -186,6 +217,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"TelemetryConsentOff",
 
@@ -197,6 +229,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"StripBackgroundPolling",
 
@@ -208,6 +241,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"EagerLifecyclePhase",
 
@@ -219,6 +253,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"EagerIdleValue",
 
@@ -230,6 +265,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:true,
 		},
+
 		Entry {
 			Name:"PolyfillTelemetry",
 
@@ -241,6 +277,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"PolyfillProcess",
 
@@ -252,6 +289,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"PolyfillFileProtocol",
 
@@ -263,6 +301,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			UI:false,
 		},
+
 		Entry {
 			Name:"PolyfillIPCRenderer",
 
@@ -283,6 +322,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 /// The validated shell-reality payload rows in declared prepend order.
 pub(crate) fn PayloadTable_Rows() -> Vec<Entry> {
+
 	PayloadTable_Containers()
 		.into_iter()
 		.map(|Each| Each.Body)
@@ -324,6 +364,7 @@ mod Tests {
 
 		assert!(
 			!super::super::Enabled("PartZIndex") && PartZ.Program.is_empty(),
+
 			"a disabled payload must not assemble or carry a program"
 		);
 	}
@@ -332,15 +373,22 @@ mod Tests {
 	fn Invalid_Payload_Rows_Are_Rejected() {
 		fn Row(
 			Name:&'static str,
+
 			Modules:&'static [&'static str],
+
 			Marker:&'static str,
+
 			Program:Cow<'static, str>,
 		) -> crate::Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow {
 			crate::Rewrite::Shapes::Payload::Contract::Entry::ContractEntryRow {
 				Name,
+
 				Modules,
+
 				Marker,
+
 				Program,
+
 				UI:false,
 			}
 		}
@@ -348,8 +396,11 @@ mod Tests {
 		assert!(
 			super::PayloadTableKind::Validate(&Row(
 				"Example",
+
 				&["vs/code/browser/workbench/workbench.js"],
+
 				"__LAND_EXAMPLE__",
+
 				Cow::Borrowed("/*! __LAND_EXAMPLE__ */"),
 			))
 			.is_ok()
@@ -358,8 +409,11 @@ mod Tests {
 		assert!(
 			super::PayloadTableKind::Validate(&Row(
 				"",
+
 				&["vs/code/browser/workbench/workbench.js"],
+
 				"__LAND_EXAMPLE__",
+
 				Cow::Borrowed("/*! __LAND_EXAMPLE__ */"),
 			))
 			.is_err()
@@ -368,8 +422,11 @@ mod Tests {
 		assert!(
 			super::PayloadTableKind::Validate(&Row(
 				"Example",
+
 				&[],
+
 				"__LAND_EXAMPLE__",
+
 				Cow::Borrowed("/*! __LAND_EXAMPLE__ */"),
 			))
 			.is_err()
@@ -378,8 +435,11 @@ mod Tests {
 		assert!(
 			super::PayloadTableKind::Validate(&Row(
 				"Example",
+
 				&["../escape.js"],
+
 				"__LAND_EXAMPLE__",
+
 				Cow::Borrowed("/*! __LAND_EXAMPLE__ */"),
 			))
 			.is_err()
@@ -388,13 +448,17 @@ mod Tests {
 		assert!(
 			super::PayloadTableKind::Validate(&Row(
 				"Example",
+
 				&["vs/code/browser/workbench/workbench.js"],
+
 				"__LAND_EXAMPLE__",
+
 				Cow::Borrowed("/*! no marker */"),
 			))
 			.is_err()
 		);
 	}
+
 	crate::Define_Rest_Law_Test!(Law_PayloadTable, super::PayloadTable_Containers, super::PayloadTableKind);
 
 }

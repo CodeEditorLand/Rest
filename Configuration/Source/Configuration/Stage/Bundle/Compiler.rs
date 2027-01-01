@@ -13,6 +13,7 @@
 //! - `Format` is a free string; an unknown spelling parses to CommonJS.
 
 impl StageBundleRow {
+
 	/// The compiler options a bundled file is compiled under.
 	pub fn Compiler(&self) -> Compiler::RequestCompilerRow {
 		Compiler::RequestCompilerRow {
@@ -46,4 +47,5 @@ impl StageBundleRow {
 }
 
 use crate::Configuration::Request::Compiler;
+
 use super::StageBundleRow;

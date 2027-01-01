@@ -2,12 +2,14 @@
 
 /// Collects names from every member of a union type.
 pub(crate) fn Fn(Union:&TSUnionType<'_>, Out:&mut BBTreeSet<String>) {
+
 	for Each in &Union.types {
 		Collect_Type_Names(Each, Out);
 	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -39,6 +41,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::Names::Collect_Type_Names::Fn as Collect_Type_Names;

@@ -10,6 +10,7 @@
 //! - Loopback only.
 
 impl Server {
+
 	/// The endpoint URL a page's EventSource and the app load from.
 	pub fn URL(&self) -> String {
 		let Scheme = match self.TLS {

@@ -51,12 +51,14 @@ pub mod Write;
 
 /// Reflect Mountain's `tauri.conf.json` into key/value/kind/origin rows.
 pub fn Fn(Config:&Path) -> Result<Vec<Common::TauriConfig::Row::Row>, String> {
+
 	let Config = Resolve::Fn(Config)?;
 
 	Hosted::Scan::Cache::Ensure_Bound(&Config);
 
 	let Scanned = Hosted::Scan::File::Parsed::<
 		Result<(String, serde_json::Value), String>,
+
 	>("rest-tauri-config", &Config, |Text| {
 		serde_json::from_str::<serde_json::Value>(Text)
 			.map(|Root| (Text.to_string(), Root))

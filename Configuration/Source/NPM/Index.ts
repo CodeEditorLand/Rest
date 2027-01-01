@@ -17,11 +17,8 @@
  */
 
 import { execFileSync } from "node:child_process";
-
 import { existsSync } from "node:fs";
-
 import { dirname, join } from "node:path";
-
 import { fileURLToPath } from "node:url";
 
 /** Directory of the compiled module, used to locate the binary. */

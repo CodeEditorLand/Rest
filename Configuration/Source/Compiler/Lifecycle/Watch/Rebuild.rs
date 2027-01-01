@@ -22,6 +22,7 @@
 /// Implementations return a `Send` future so the watch loop can await a
 /// rebuild without blocking the runtime.
 pub trait WatchRebuild: Sync {
+
 	/// Rebuild one changed file and say what happened.
 	///
 	/// Returns `Ok(())` on a successful rebuild and a `Failure::RunFailure` for a

@@ -3,6 +3,7 @@
 /// Builds a host method signature with the exact method name, setting `Event`
 /// (`$on*`) and `Register` (`$register*`) flags.
 pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
+
 	let mut Params:Vec<Param_Signature> = Vec::new();
 
 	let mut Param_Types:BBTreeSet<String> = BBTreeSet::new();
@@ -16,6 +17,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -45,6 +47,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 
 				crate::Schema::Collect::Slice::Fn(
 					Text,
+
 					Annotation.type_annotation.span(),
 				)
 			},
@@ -57,6 +60,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 		Params.push(Param_Signature {
 			Name:crate::Schema::API::Pattern_Name::Fn(
 				&Rest.rest.argument,
+
 				Text,
 			),
 
@@ -111,6 +115,7 @@ pub fn Fn(Name:&str, Method:&TSMethodSignature<'_>, Text:&str) -> Host_Method {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Syntactic::TypeScript::{
 	Oxc::{
 		Allocator,
@@ -142,6 +147,7 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
+
 use serde::{Deserialize, Serialize};
 
 use crate::Schema::Protocol::{

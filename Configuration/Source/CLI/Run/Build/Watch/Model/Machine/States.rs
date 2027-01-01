@@ -11,6 +11,7 @@
 
 /// Every state of the machine, sorted and deduplicated.
 pub fn Fn() -> Vec<String> {
+
 	Store::Lifecycle::Machine::States::Fn(&Rows::Fn(), Name::Const)
 }
 

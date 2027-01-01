@@ -15,6 +15,7 @@
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelRequestRow {
+
 	/// The request schema identifier.
 	#[serde(default)]
 	pub Schema: String,
@@ -83,4 +84,5 @@ pub struct ModelRequestRow {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::Deserialize;

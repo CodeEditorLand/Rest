@@ -16,12 +16,18 @@
 
 /// The cache key of the indexed-path manifest record.
 pub fn Fn(Version:&str) -> String {
+
 	Hosted::FactScan::Key::Of(
 		super::super::Schema,
+
 		"index-manifest",
+
 		Version,
+
 		"",
+
 		"",
+
 		&[],
 	)
 }

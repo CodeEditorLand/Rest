@@ -2,6 +2,7 @@
 
 /// One compiled stylesheet.
 pub struct StyleCompileRow {
+
 	/// The emitted CSS.
 	pub Code:String,
 

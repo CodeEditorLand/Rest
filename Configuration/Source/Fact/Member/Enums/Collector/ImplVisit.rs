@@ -10,6 +10,7 @@
 //! - Numeric and computed initializers are skipped.
 
 impl<'a> Visit<'a> for Collector {
+
 	fn visit_ts_enum_declaration(&mut self, It:&TSEnumDeclaration<'a>) {
 		let Enum_Name = It.id.name.as_str();
 

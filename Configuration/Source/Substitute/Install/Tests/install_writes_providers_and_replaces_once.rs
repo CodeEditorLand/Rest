@@ -4,6 +4,7 @@
 /// idempotent on a second run.
 #[test]
 fn install_writes_providers_and_replaces_once() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("rest-substitute-install-{}", std::process::id()));
 
@@ -11,12 +12,15 @@ fn install_writes_providers_and_replaces_once() {
 
 	Write(
 		&Root,
+
 		"vs/platform/telemetry/common/telemetryService.js",
+
 		"export class TelemetryService {}\n",
 	);
 
 	Write(
 		&Root,
+
 		"vs/platform/extensionManagement/common/\
 			 extensionGalleryService.js",
 		"export class AbstractExtensionGalleryService {}\n",
@@ -24,13 +28,17 @@ fn install_writes_providers_and_replaces_once() {
 
 	Write(
 		&Root,
+
 		"vs/workbench/services/update/electron-browser/updateService.js",
+
 		"// upstream update service\n",
 	);
 
 	Write(
 		&Root,
+
 		"vs/workbench/services/update/browser/updateService.js",
+
 		"// upstream browser update service\n",
 	);
 
@@ -66,6 +74,7 @@ fn install_writes_providers_and_replaces_once() {
 				 CELNativeExtensionGalleryService.js",
 		))
 		.expect("native gallery copy"),
+
 		"export class AbstractExtensionGalleryService {}\n"
 	);
 
@@ -113,6 +122,7 @@ fn install_writes_providers_and_replaces_once() {
 			Root.join("vs/workbench/services/update/browser/updateService.js"),
 		)
 		.expect("browser update provider"),
+
 		Update
 	);
 
@@ -122,7 +132,9 @@ fn install_writes_providers_and_replaces_once() {
 
 	assert!(
 		Second.Written.is_empty(),
+
 		"second run is a no-op: {:?}",
+
 		Second.Written
 	);
 
@@ -134,6 +146,7 @@ fn install_writes_providers_and_replaces_once() {
 /// update marker.
 #[test]
 fn install_keeps_stock_server_update_service() {
+
 	let Root = std::env::temp_dir()
 		.join(format!("rest-substitute-stock-update-{}", std::process::id()));
 
@@ -141,25 +154,33 @@ fn install_keeps_stock_server_update_service() {
 
 	Write(
 		&Root,
+
 		"vs/platform/telemetry/common/telemetryService.js",
+
 		"export class TelemetryService {}\n",
 	);
 
 	Write(
 		&Root,
+
 		"vs/platform/extensionManagement/common/extensionGalleryService.js",
+
 		"export class AbstractExtensionGalleryService {}\n",
 	);
 
 	Write(
 		&Root,
+
 		"vs/workbench/services/update/electron-browser/updateService.js",
+
 		"// upstream desktop update\n",
 	);
 
 	Write(
 		&Root,
+
 		"vs/workbench/services/update/browser/updateService.js",
+
 		"// upstream browser update\n",
 	);
 
@@ -171,6 +192,7 @@ fn install_keeps_stock_server_update_service() {
 		!Root
 			.join("vs/workbench/services/update/common/CELUpdateService.js")
 			.exists(),
+
 		"the stock server places no Mountain update provider"
 	);
 
@@ -179,6 +201,7 @@ fn install_keeps_stock_server_update_service() {
 			"vs/workbench/services/update/browser/updateService.js"
 		))
 		.expect("browser update"),
+
 		"// upstream browser update\n"
 	);
 
@@ -187,12 +210,15 @@ fn install_keeps_stock_server_update_service() {
 			"vs/workbench/services/update/electron-browser/updateService.js"
 		))
 		.expect("desktop update"),
+
 		"// upstream desktop update\n"
 	);
 
 	Write(
 		&Root,
+
 		"vs/workbench/services/update/browser/updateService.js",
+
 		"/*! LAND_SUBSTITUTE_UPDATE */\n",
 	);
 
@@ -203,7 +229,9 @@ fn install_keeps_stock_server_update_service() {
 	assert!(
 		Stale.Refused[0].contains("non-LandHost")
 			&& Stale.Refused[0].contains("Clean"),
+
 		"the refusal names the variant rule and the Clean rebuild: {:?}",
+
 		Stale.Refused
 	);
 

@@ -94,6 +94,7 @@ const MAX_ENTRIES:usize = 100_000;
 /// Why a bundle was not served from the cache.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Reason {
+
 	/// No record exists for this identity (cold build or changed identity).
 	Missing,
 
@@ -114,6 +115,7 @@ pub(crate) enum Reason {
 }
 
 impl Reason {
+
 	/// Short tab-free label for traces and counters.
 	fn Label(&self) -> &'static str {
 		match self {
@@ -146,6 +148,7 @@ impl Reason {
 /// What one `Session::Begin` decided before running Rolldown.
 #[derive(Debug)]
 pub(crate) enum Decision {
+
 	/// Every recorded dependency and output verifies; nothing to write.
 	Hit,
 
@@ -158,6 +161,7 @@ pub(crate) enum Decision {
 
 /// One bundle cache session for a resolved identity and output root.
 pub(crate) struct Session {
+
 	Context:Rest_Cache::Context,
 
 	Identity:String,
@@ -166,6 +170,7 @@ pub(crate) struct Session {
 }
 
 impl Session {
+
 	/// Open a bundle session for `Identity` and `Out_Root`; `None` when the
 	/// cache gate is off.
 	pub(crate) fn Of(Identity:&str, CWD:&Path, Out_Root:&Path) -> Option<Self> {
@@ -229,6 +234,7 @@ impl Session {
 
 		let Some(Bytes) =
 			Rest_Cache::Read_Bundle_Object(&self.Context, &Output)
+
 		else {
 			return self.Rebuild(Reason::Archive_Corrupt);
 		};
@@ -312,6 +318,7 @@ impl Session {
 		if Sorted
 			.iter()
 			.any(|(Relative, _)| !Tree_Archive::Safe_Relative(Relative))
+
 		{
 			self.Trace("skip: unsafe output path");
 
@@ -333,7 +340,9 @@ impl Session {
 
 		if Dependencies.iter().any(|(Path, Digest)| {
 			Path.is_empty()
+
 				|| Path.contains('\0')
+
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
 		}) {
 			self.Trace("skip: unreadable dependency");
@@ -409,6 +418,7 @@ impl Session {
 
 		if matches!(
 			Reason,
+
 			Reason::Corrupt | Reason::Archive_Corrupt | Reason::Archive_Invalid
 		) {
 			Hosted::Cache::Metrics::Shared().Observe_Corrupt();
@@ -427,6 +437,7 @@ impl Session {
 
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] rest-bundle-cache {What}: {}\n",
+
 			self.Identity
 		);
 	}
@@ -435,6 +446,7 @@ impl Session {
 /// SHA-256 over the bundle schema, entries, options, defines, raw output
 /// destination and Rolldown identity.
 pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	Field(&mut Material, "schema", SCHEMA);
@@ -442,13 +454,17 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 	for (Index, Entry) in Options.Entries.iter().enumerate() {
 		Field(
 			&mut Material,
+
 			"entry",
+
 			&Hosted::Path::Slash::Fn(&Entry.to_string_lossy()),
 		);
 
 		Field(
 			&mut Material,
+
 			"entry-name",
+
 			Options
 				.EntryNames
 				.get(Index)
@@ -459,7 +475,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"cwd",
+
 		&Options
 			.CWD
 			.as_ref()
@@ -469,7 +487,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"out-dir",
+
 		&Options
 			.OutDir
 			.as_ref()
@@ -479,7 +499,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"out-file",
+
 		&Options
 			.OutFile
 			.as_ref()
@@ -497,7 +519,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"treeshake",
+
 		if Options.TreeShaking { "1" } else { "0" },
 	);
 
@@ -507,7 +531,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"external-bare",
+
 		if Options.ExternalBare { "1" } else { "0" },
 	);
 
@@ -521,7 +547,9 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"entry-filenames",
+
 		Options.EntryFileNames.as_deref().unwrap_or(""),
 	);
 
@@ -541,13 +569,17 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"keep-names",
+
 		if Options.KeepNames { "1" } else { "0" },
 	);
 
 	Field(
 		&mut Material,
+
 		"code-splitting",
+
 		match Options.CodeSplitting {
 			Some(true) => "true",
 
@@ -559,13 +591,17 @@ pub(crate) fn Base_Identity(Options:&Options) -> Option<String> {
 
 	Field(
 		&mut Material,
+
 		"preserve-modules",
+
 		if Options.PreserveModules { "1" } else { "0" },
 	);
 
 	Field(
 		&mut Material,
+
 		"preserve-modules-root",
+
 		Options.PreserveModulesRoot.as_deref().unwrap_or(""),
 	);
 
@@ -585,13 +621,16 @@ pub(crate) fn Identity(
 
 	File:Option<&str>,
 ) -> String {
+
 	let mut Material:Vec<u8> = Vec::new();
 
 	Field(&mut Material, "base", Base);
 
 	Field(
 		&mut Material,
+
 		"normalized-cwd",
+
 		&Hosted::Path::Slash::Fn(&CWD.to_string_lossy()),
 	);
 
@@ -609,6 +648,7 @@ pub(crate) fn Dependencies(
 
 	CWD:&Path,
 ) -> Vec<(String, String)> {
+
 	let Root = Hosted::Cache::Clean::Fn(CWD);
 
 	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
@@ -656,6 +696,7 @@ pub(crate) fn Dependencies(
 /// Process-local bundle cache counters.
 #[derive(Default)]
 struct Counters {
+
 	Hits:AtomicU64,
 
 	Restores:AtomicU64,
@@ -679,6 +720,7 @@ struct Counters {
 
 /// Process-wide bundle cache counters.
 fn Global_Counters() -> &'static Counters {
+
 	static GLOBAL:OnceLock<Counters> = OnceLock::new();
 
 	GLOBAL.get_or_init(Counters::default)
@@ -687,6 +729,7 @@ fn Global_Counters() -> &'static Counters {
 /// One point-in-time copy of the bundle cache counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Stats {
+
 	/// Bundles served without running Rolldown because every output verified.
 	pub(crate) Hits:u64,
 
@@ -723,6 +766,7 @@ pub(crate) struct Stats {
 
 /// Copy the process counters without blocking other bundles.
 pub(crate) fn Stats() -> Stats {
+
 	let Counters = Global_Counters();
 
 	let Missing = Counters.Missing.load(Ordering::Relaxed);
@@ -769,6 +813,7 @@ pub(crate) fn Stats() -> Stats {
 
 /// Print one process summary line when the cache gate is on.
 pub(crate) fn Report() {
+
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
@@ -780,26 +825,38 @@ pub(crate) fn Report() {
 		 (missing={} stale={} corrupt={} source_changed={} archive_corrupt={} \
 		 archive_invalid={}) stored={} store_failed={}\n",
 		Totals.Hits,
+
 		Totals.Restores,
+
 		Totals.Misses,
+
 		Totals.Missing,
+
 		Totals.Stale,
+
 		Totals.Corrupt,
+
 		Totals.Source_Changed,
+
 		Totals.Archive_Corrupt,
+
 		Totals.Archive_Invalid,
+
 		Totals.Stored,
+
 		Totals.Store_Failed,
 	);
 }
 
 /// Whether per-decision bundle cache tracing is on.
 fn Trace_Enabled() -> bool {
+
 	Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Rest_Build).Trace
 }
 
 /// Append one labelled length-prefixed field to an identity material.
 fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
+
 	Material.extend_from_slice(&(Label.len() as u64).to_le_bytes());
 
 	Material.extend_from_slice(Label.as_bytes());
@@ -814,6 +871,7 @@ fn Field(Material:&mut Vec<u8>, Label:&str, Value:&str) {
 /// bundler sources. The Rest package version is not part of the identity, so a
 /// package-version bump alone keeps warm bundles.
 fn Rolldown_Identity() -> Option<&'static str> {
+
 	static CACHED:OnceLock<Option<String>> = OnceLock::new();
 
 	CACHED
@@ -866,11 +924,17 @@ fn Rolldown_Identity() -> Option<&'static str> {
 
 			let Rest = format!(
 				"run={};cache={};options={};build={};new={};tree-archive={}",
+
 				Rest_Cache::Digest(include_bytes!("Run.rs")),
+
 				Rest_Cache::Digest(include_bytes!("Cache.rs")),
+
 				Rest_Cache::Digest(include_bytes!("Options.rs")),
+
 				Rest_Cache::Digest(include_bytes!("Build.rs")),
+
 				Rest_Cache::Digest(include_bytes!("Options/New.rs")),
+
 				Rest_Cache::Digest(include_bytes!(
 					"../Extension/Tree_Archive.rs"
 				)),
@@ -886,6 +950,7 @@ fn Rolldown_Identity() -> Option<&'static str> {
 /// One decoded bundle archive: verified dependency closure, output digests and
 /// output bytes.
 struct Archive {
+
 	Dependencies:Vec<(String, String)>,
 
 	Outputs:Vec<(String, String)>,
@@ -894,6 +959,7 @@ struct Archive {
 }
 
 impl Archive {
+
 	/// Encode one canonical archive.
 	fn Encode(
 		Identity:&str,
@@ -954,8 +1020,11 @@ impl Archive {
 
 		for (Path, Digest) in &Dependencies {
 			if Path.is_empty()
+
 				|| Path.contains('\0')
+
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
+
 			{
 				return None;
 			}
@@ -963,7 +1032,9 @@ impl Archive {
 
 		for (Relative, Digest) in &Outputs {
 			if !Tree_Archive::Safe_Relative(Relative)
+
 				|| !Hosted::Digest::Is_Canonical::Fn(Digest)
+
 			{
 				return None;
 			}
@@ -1000,6 +1071,7 @@ impl Archive {
 
 /// Append one little-endian `u32` length followed by UTF-8 text.
 fn Put_Text(Out:&mut Vec<u8>, Text:&str) {
+
 	Out.extend_from_slice(&(Text.len() as u32).to_le_bytes());
 
 	Out.extend_from_slice(Text.as_bytes());
@@ -1007,6 +1079,7 @@ fn Put_Text(Out:&mut Vec<u8>, Text:&str) {
 
 /// Read one length-prefixed UTF-8 text bounded by `Max`.
 fn Take_Text(Bytes:&[u8], At:&mut usize, Max:usize) -> Option<String> {
+
 	let Length = Take_U32(Bytes, At)? as usize;
 
 	if Length == 0 || Length > Max {
@@ -1024,6 +1097,7 @@ fn Take_Text(Bytes:&[u8], At:&mut usize, Max:usize) -> Option<String> {
 
 /// Read a count-prefixed list of `(key, value)` text pairs.
 fn Take_Pairs(Bytes:&[u8], At:&mut usize) -> Option<Vec<(String, String)>> {
+
 	let Count = Take_U32(Bytes, At)? as usize;
 
 	if Count > MAX_ENTRIES {
@@ -1045,6 +1119,7 @@ fn Take_Pairs(Bytes:&[u8], At:&mut usize) -> Option<Vec<(String, String)>> {
 
 /// Read one little-endian `u32`, advancing `At`.
 fn Take_U32(Bytes:&[u8], At:&mut usize) -> Option<u32> {
+
 	let End = (*At).checked_add(4)?;
 
 	let Slice = Bytes.get(*At..End)?;
@@ -1068,10 +1143,12 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use rolldown::Bundler;
 
 use crate::{
 	Compiler::BuildCache::Cache as Rest_Cache,
 	Extension::Tree_Archive,
 };
+
 use super::Options::BundlerOptionsRow as Options;

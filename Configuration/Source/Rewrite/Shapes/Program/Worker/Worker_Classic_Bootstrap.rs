@@ -3,14 +3,18 @@
 /// The classic-worker bootstrap for one entry and script list (from
 /// `Worker/ClassicBootstrap.ts`).
 pub fn Fn(Entry:&str, Scripts:&[String]) -> String {
+
 	let Lines = Script_Lines(
 		&Live("Worker/ClassicImport", Worker_Classic_Import_Program),
+
 		Entry,
+
 		Scripts,
 	);
 
 	Fill_Scripts(
 		&Live("Worker/ClassicBootstrap", Program!("Worker/ClassicBootstrap")),
+
 		&Lines,
 	)
 }

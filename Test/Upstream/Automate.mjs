@@ -2578,174 +2578,188 @@ async function runServerSmokeStage(context) {
 // ---------------------------------------------------------------------------
 // Preflight and summary aggregation
 // ---------------------------------------------------------------------------
-+/**
- * Run the packaged extension conformance scenarios through the canonical
- * `Maintain Test --Scenario` owner. This stage spawns Maintain, never the app.
- *
- * @param {any} context
- */
-async function runConformanceStage(context) {
-	const { options, logsDirectory, reportsDirectory, repositoryRoot } =
-		context;
-	const stage = createStageRecord("conformance");
-	const maintainPath = path.join(
-		repositoryRoot,
-		"Target",
-		"debug",
-		"Maintain.exe",
-	);
-	const packageRoot = options.packageDirectory
-		? path.resolve(process.cwd(), options.packageDirectory)
-		: null;
-	const scenarios = conformanceScenarios(options);
-	const manifestPath = context.output.manifestPath;
-	const needsPackage = scenarios.some(
-		(scenario) => scenario !== "conformance-extension-host-log",
-	);
-	const needsManifest = scenarios.includes("conformance-extension-suites");
-	stage.evidence = {
-		maintainBinary: {
-			exists: fs.existsSync(maintainPath),
-			path: maintainPath,
-		},
-		manifest: { exists: fs.existsSync(manifestPath), path: manifestPath },
-		packageDirectory: packageRoot,
-		scenarios,
-	};
-	const blockers = [];
-	if (!fs.existsSync(maintainPath)) {
-		blockers.push({
-			code: "maintain-binary-missing",
-			message: `Maintain binary not found at ${maintainPath}`,
-			remedy: "Build Maintain first: cargo build -p Maintain --bin Maintain --offline",
++(
+	/**
+	 * Run the packaged extension conformance scenarios through the canonical
+	 * `Maintain Test --Scenario` owner. This stage spawns Maintain, never the app.
+	 *
+	 * @param {any} context
+	 */
+	async function runConformanceStage(context) {
+		const { options, logsDirectory, reportsDirectory, repositoryRoot } =
+			context;
+		const stage = createStageRecord("conformance");
+		const maintainPath = path.join(
+			repositoryRoot,
+			"Target",
+			"debug",
+			"Maintain.exe",
+		);
+		const packageRoot = options.packageDirectory
+			? path.resolve(process.cwd(), options.packageDirectory)
+			: null;
+		const scenarios = conformanceScenarios(options);
+		const manifestPath = context.output.manifestPath;
+		const needsPackage = scenarios.some(
+			(scenario) => scenario !== "conformance-extension-host-log",
+		);
+		const needsManifest = scenarios.includes(
+			"conformance-extension-suites",
+		);
+		stage.evidence = {
+			maintainBinary: {
+				exists: fs.existsSync(maintainPath),
+				path: maintainPath,
+			},
+			manifest: {
+				exists: fs.existsSync(manifestPath),
+				path: manifestPath,
+			},
+			packageDirectory: packageRoot,
+			scenarios,
+		};
+		const blockers = [];
+		if (!fs.existsSync(maintainPath)) {
+			blockers.push({
+				code: "maintain-binary-missing",
+				message: `Maintain binary not found at ${maintainPath}`,
+				remedy: "Build Maintain first: cargo build -p Maintain --bin Maintain --offline",
+			});
+		}
+		if (needsPackage && !packageRoot) {
+			blockers.push({
+				code: "conformance-package-missing",
+				message:
+					"No --package <app dir> was given; the packaged conformance scenarios launch the packaged Mountain app through Maintain Test --Scenario",
+				remedy: "Package a Tauri profile (for example debug-bundled) and pass --package <package dir with app/Mountain.exe and BUILD.json>",
+			});
+		}
+		if (needsManifest && !fs.existsSync(manifestPath)) {
+			blockers.push({
+				code: "test-manifest-missing",
+				message: `Staged test manifest not found at ${manifestPath}; conformance-extension-suites reads the manifest launch rows`,
+				remedy: "Run --prepare first (or pass --out naming the staged tree)",
+			});
+		}
+		const commands = scenarios.map((scenario) => {
+			const reportPath = path.join(reportsDirectory, `${scenario}.json`);
+			const command = createCommandRecord({
+				arguments: [
+					"Test",
+					"--Scenario",
+					scenario,
+					...(packageRoot
+						? [
+								"--Scenario-Argument",
+								`package_directory=${packageRoot}`,
+							]
+						: [
+								"--Scenario-Argument",
+								"package_directory=<app dir>",
+							]),
+					...(scenario === "conformance-extension-suites"
+						? ["--Scenario-Argument", `manifest=${manifestPath}`]
+						: []),
+					"--Output",
+					reportPath,
+				],
+				executable: maintainPath,
+				name: scenario,
+				workingDirectory: repositoryRoot,
+			});
+			return { command, reportPath, scenario };
 		});
-	}
-	if (needsPackage && !packageRoot) {
-		blockers.push({
-			code: "conformance-package-missing",
-			message:
-				"No --package <app dir> was given; the packaged conformance scenarios launch the packaged Mountain app through Maintain Test --Scenario",
-			remedy: "Package a Tauri profile (for example debug-bundled) and pass --package <package dir with app/Mountain.exe and BUILD.json>",
-		});
-	}
-	if (needsManifest && !fs.existsSync(manifestPath)) {
-		blockers.push({
-			code: "test-manifest-missing",
-			message: `Staged test manifest not found at ${manifestPath}; conformance-extension-suites reads the manifest launch rows`,
-			remedy: "Run --prepare first (or pass --out naming the staged tree)",
-		});
-	}
-	const commands = scenarios.map((scenario) => {
-		const reportPath = path.join(reportsDirectory, `${scenario}.json`);
-		const command = createCommandRecord({
-			arguments: [
-				"Test",
-				"--Scenario",
-				scenario,
-				...(packageRoot
-					? ["--Scenario-Argument", `package_directory=${packageRoot}`]
-					: ["--Scenario-Argument", "package_directory=<app dir>"]),
-				...(scenario === "conformance-extension-suites"
-					? ["--Scenario-Argument", `manifest=${manifestPath}`]
-					: []),
-				"--Output",
+		stage.commands = commands.map((entry) => entry.command);
+		stage.command = stage.commands[0] ?? null;
+		if (blockers.length > 0) {
+			return markStageBlocked(stage, blockers);
+		}
+		if (options.dryRun) {
+			stage.status = "planned";
+			stage.classification = "planned";
+			stage.detail = `dry-run: ${scenarios.length} packaged conformance scenario(s) resolved; Maintain Test --Scenario commands not executed`;
+			return finishStageRecord(stage);
+		}
+		const limit = options.timeout ?? DEFAULT_TIMEOUTS.conformance;
+		const entries = [];
+		let failed = false;
+		for (const { command, reportPath, scenario } of commands) {
+			await executeCommand(command, {
+				stderrPath: path.join(
+					logsDirectory,
+					`conformance-${scenario}.stderr.log`,
+				),
+				stdoutPath: path.join(
+					logsDirectory,
+					`conformance-${scenario}.stdout.log`,
+				),
+				timeoutMilliseconds: limit,
+			});
+			let report = null;
+			try {
+				report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+			} catch {
+				report = null;
+			}
+			const verdict = report?.verdict ?? null;
+			const passed =
+				command.exitCode === 0 &&
+				!command.timedOut &&
+				verdict === "PASS";
+			if (!passed) {
+				failed = true;
+			}
+			const entry = {
+				exitCode: command.exitCode,
+				passed,
 				reportPath,
-			],
-			executable: maintainPath,
-			name: scenario,
-			workingDirectory: repositoryRoot,
-		});
-		return { command, reportPath, scenario };
-	});
-	stage.commands = commands.map((entry) => entry.command);
-	stage.command = stage.commands[0] ?? null;
-	if (blockers.length > 0) {
-		return markStageBlocked(stage, blockers);
-	}
-	if (options.dryRun) {
-		stage.status = "planned";
-		stage.classification = "planned";
-		stage.detail = `dry-run: ${scenarios.length} packaged conformance scenario(s) resolved; Maintain Test --Scenario commands not executed`;
+				scenario,
+				timedOut: command.timedOut,
+				verdict,
+			};
+			entries.push(entry);
+			stage.substeps.push(entry);
+		}
+		stage.exitCode = stage.commands.at(-1)?.exitCode ?? null;
+		stage.timedOut = stage.commands.some((command) => command.timedOut);
+		stage.signal =
+			stage.commands.find((command) => command.signal)?.signal ?? null;
+		stage.report = {
+			entries,
+			path:
+				entries.find((entry) => !entry.passed)?.reportPath ??
+				entries.at(-1)?.reportPath ??
+				null,
+		};
+		if (stage.timedOut) {
+			stage.status = "timed-out";
+			stage.classification = "blocked";
+			stage.blockers = [
+				{
+					code: "stage-timeout",
+					message: `conformance exceeded ${limit} ms and was terminated`,
+					remedy: "Inspect the conformance logs or rerun with a larger --timeout",
+				},
+			];
+			stage.detail = stage.blockers[0].message;
+		} else if (failed) {
+			stage.status = "failed";
+			stage.classification = "land-regression";
+			stage.detail = `conformance scenario(s) failed: ${entries
+				.filter((entry) => !entry.passed)
+				.map(
+					(entry) =>
+						`${entry.scenario} exit=${entry.exitCode ?? "-"} verdict=${entry.verdict ?? "-"}`,
+				)
+				.join("; ")}`;
+		} else {
+			stage.status = "passed";
+			stage.classification = "passed";
+			stage.detail = `conformance scenario(s) passed: ${entries.map((entry) => `${entry.scenario} PASS`).join(", ")}`;
+		}
 		return finishStageRecord(stage);
 	}
-	const limit = options.timeout ?? DEFAULT_TIMEOUTS.conformance;
-	const entries = [];
-	let failed = false;
-	for (const { command, reportPath, scenario } of commands) {
-		await executeCommand(command, {
-			stderrPath: path.join(
-				logsDirectory,
-				`conformance-${scenario}.stderr.log`,
-			),
-			stdoutPath: path.join(
-				logsDirectory,
-				`conformance-${scenario}.stdout.log`,
-			),
-			timeoutMilliseconds: limit,
-		});
-		let report = null;
-		try {
-			report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
-		} catch {
-			report = null;
-		}
-		const verdict = report?.verdict ?? null;
-		const passed =
-			command.exitCode === 0 && !command.timedOut && verdict === "PASS";
-		if (!passed) {
-			failed = true;
-		}
-		const entry = {
-			exitCode: command.exitCode,
-			passed,
-			reportPath,
-			scenario,
-			timedOut: command.timedOut,
-			verdict,
-		};
-		entries.push(entry);
-		stage.substeps.push(entry);
-	}
-	stage.exitCode = stage.commands.at(-1)?.exitCode ?? null;
-	stage.timedOut = stage.commands.some((command) => command.timedOut);
-	stage.signal =
-		stage.commands.find((command) => command.signal)?.signal ?? null;
-	stage.report = {
-		entries,
-		path:
-			entries.find((entry) => !entry.passed)?.reportPath ??
-			entries.at(-1)?.reportPath ??
-			null,
-	};
-	if (stage.timedOut) {
-		stage.status = "timed-out";
-		stage.classification = "blocked";
-		stage.blockers = [
-			{
-				code: "stage-timeout",
-				message: `conformance exceeded ${limit} ms and was terminated`,
-				remedy: "Inspect the conformance logs or rerun with a larger --timeout",
-			},
-		];
-		stage.detail = stage.blockers[0].message;
-	} else if (failed) {
-		stage.status = "failed";
-		stage.classification = "land-regression";
-		stage.detail = `conformance scenario(s) failed: ${entries
-			.filter((entry) => !entry.passed)
-			.map(
-				(entry) =>
-					`${entry.scenario} exit=${entry.exitCode ?? "-"} verdict=${entry.verdict ?? "-"}`,
-			)
-			.join("; ")}`;
-	} else {
-		stage.status = "passed";
-		stage.classification = "passed";
-		stage.detail = `conformance scenario(s) passed: ${entries.map((entry) => `${entry.scenario} PASS`).join(", ")}`;
-	}
-	return finishStageRecord(stage);
-}
-
+);
 
 /**
  * @param {any} context

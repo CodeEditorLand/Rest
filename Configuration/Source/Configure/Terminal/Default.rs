@@ -33,6 +33,7 @@ pub fn Fn(
 
 	Stamp:&str,
 ) -> Result<Option<String>, Vec<String>> {
+
 	match Text.contains(Stamp) {
 		true => {
 			return Ok(None);
@@ -45,7 +46,9 @@ pub fn Fn(
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		Text,
+
 		SourceType::ts(),
 	);
 
@@ -72,6 +75,7 @@ pub fn Fn(
 
 	match Patch::Fn::Fn(
 		Text,
+
 		&[Patch::Edit::PatchEdit {
 			End:End as usize,
 

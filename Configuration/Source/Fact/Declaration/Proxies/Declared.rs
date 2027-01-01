@@ -17,6 +17,7 @@
 pub fn Fn(
 	Protocol:&crate::Schema::Protocol::SchemaProtocolRow,
 ) -> Vec<Store::Contract::Proxy::Type> {
+
 	Protocol
 		.Channels
 		.values()

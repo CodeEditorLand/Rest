@@ -50,6 +50,7 @@ use super::Support::{
 fn Collecting(
 	Scratch: &Scratch,
 ) -> Hosted::FactScan::Configuration::FactScanConfigurationRow {
+
 	let mut Config = Scratch.Config(true);
 
 	Config.Max_Bytes = 64 * 1024 * 1024;
@@ -59,6 +60,7 @@ fn Collecting(
 
 #[test]
 fn Unreferenced_Removed_And_Live_Retained() {
+
 	let Scratch = Scratch::New("index-gc-live");
 
 	Populate(&Scratch);
@@ -95,6 +97,7 @@ fn Unreferenced_Removed_And_Live_Retained() {
 	// old content-addressed record and keeps every live record.
 	Scratch.Write(
 		"vs/product/c.ts",
+
 		"export function plain():number {\n\treturn 42;\n}\n",
 	);
 
@@ -127,6 +130,7 @@ fn Unreferenced_Removed_And_Live_Retained() {
 	// GC removes the six old records and keeps the live ones.
 	Scratch.Write(
 		"vs/product/a.ts",
+
 		"export const enum ChannelIDs {\n\tTerminal = 'terminal-v2',\n\tLog = \
 		 'log',\n}\n\nexport const TERMINAL_CHANNEL_NAME = 'terminal';\n\n\
 		 export function activate():void {\n\tregisterCommand('sample.command', \
@@ -166,6 +170,7 @@ fn Unreferenced_Removed_And_Live_Retained() {
 
 #[test]
 fn Removed_And_Renamed_Records_Collected() {
+
 	let Scratch = Scratch::New("index-gc-paths");
 
 	Populate(&Scratch);
@@ -248,6 +253,7 @@ fn Removed_And_Renamed_Records_Collected() {
 
 #[test]
 fn Corrupt_Manifest_And_Index_Tolerance() {
+
 	let Scratch = Scratch::New("index-gc-corrupt");
 
 	Populate(&Scratch);
@@ -270,6 +276,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 		assert_eq!(
 			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
+
 			Ok(true)
 		);
 	}
@@ -294,9 +301,12 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/c.ts",
+
 				&Index_Key(&Scratch, "vs/product/c.ts"),
+
 				b"corrupt index",
 			),
+
 			Ok(true)
 		);
 	}
@@ -320,6 +330,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 	assert_eq!(
 		Cache::Garbage_Collect::Fn(&Gc, &Kinds_Digest, &Enums_Digest, 0),
+
 		Ok(0)
 	);
 
@@ -353,6 +364,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 	assert_eq!(
 		Cache::Garbage_Collect::Fn(&Gc, &Kinds_Digest, &Enums_Digest, 0),
+
 		Ok(1)
 	);
 
@@ -364,12 +376,14 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 		assert_eq!(
 			Session.Write_Raw("", &Manifest_Key(&Scratch), b"corrupt manifest"),
+
 			Ok(true)
 		);
 	}
 
 	assert_eq!(
 		Cache::Garbage_Collect::Fn(&Gc, &Kinds_Digest, &Enums_Digest, 0),
+
 		Ok(0)
 	);
 
@@ -384,6 +398,7 @@ fn Corrupt_Manifest_And_Index_Tolerance() {
 
 #[test]
 fn Partial_Garbage_Collection_Is_Safe() {
+
 	let Scratch = Scratch::New("index-gc-partial");
 
 	Populate(&Scratch);
@@ -406,11 +421,13 @@ fn Partial_Garbage_Collection_Is_Safe() {
 	// a function keeps the enum/const table digest unchanged.
 	Scratch.Write(
 		"vs/product/c.ts",
+
 		"export function plain():number {\n\treturn 42;\n}\n",
 	);
 
 	Scratch.Write(
 		"vs/product/d.ts",
+
 		"export const enum State {\n\tReady = 'ready',\n\tBusy = 'busy',\n}\n\n\
 		 export const READY_STATE = 'ready';\n\n\
 		 export function extra():number {\n\treturn 1;\n}\n",
@@ -432,8 +449,11 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 	let Reference = Cache::Garbage_Collect::Reference::From_Cache(
 		&Session,
+
 		&Enabled,
+
 		&Kinds_Digest,
+
 		&Enums_Digest,
 	)
 	.expect("reference from manifest and index");
@@ -444,6 +464,7 @@ fn Partial_Garbage_Collection_Is_Safe() {
 	// scan outcome are untouched.
 	assert_eq!(
 		Cache::Garbage_Collect::Collect(&Session, Reference.Keys(), 1),
+
 		Ok(1)
 	);
 
@@ -471,14 +492,18 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 	let Reference = Cache::Garbage_Collect::Reference::From_Cache(
 		&Session,
+
 		&Enabled,
+
 		&Kinds_Digest,
+
 		&Enums_Digest,
 	)
 	.expect("reference from manifest and index");
 
 	assert_eq!(
 		Cache::Garbage_Collect::Collect(&Session, Reference.Keys(), 0),
+
 		Ok(2)
 	);
 
@@ -490,6 +515,7 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 	assert_eq!(
 		Cache::Garbage_Collect::Collect(&Session, Reference.Keys(), 0),
+
 		Ok(0)
 	);
 
@@ -508,6 +534,7 @@ fn Partial_Garbage_Collection_Is_Safe() {
 
 #[test]
 fn Stale_Generation_Stays_With_Prune() {
+
 	let Scratch = Scratch::New("index-gc-generation");
 
 	Populate(&Scratch);

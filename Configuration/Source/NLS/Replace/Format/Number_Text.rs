@@ -18,6 +18,7 @@
 
 /// A number as JavaScript's `String(value)` renders it.
 pub(crate) fn Fn(Value:f64) -> Option<String> {
+
 	if Value.is_nan() {
 		return Some("NaN".to_string());
 	}

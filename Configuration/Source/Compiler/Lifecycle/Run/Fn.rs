@@ -22,6 +22,7 @@ pub async fn Fn(
 
 	Parallel:bool,
 ) -> anyhow::Result<()> {
+
 	match Attempt::Fn(Options, Parallel, |Each| eprintln!("{}", Each)).await {
 		Ok(()) => Ok(()),
 
@@ -38,4 +39,5 @@ pub async fn Fn(
 }
 
 use crate::Configuration;
+
 use super::{Attempt, Failure};

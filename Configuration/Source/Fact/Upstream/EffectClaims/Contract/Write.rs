@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Rows:&[super::Row::ContractRowRow],
 ) -> Result<usize, String> {
+
 	let Typed:Vec<Store::Upstream::EffectClaim::Type> = Rows
 		.iter()
 		.map(|Each| {
@@ -39,7 +40,9 @@ pub fn Fn(
 
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| Store::Upstream::EffectClaim::Write(Store_Path, &Typed),
 	)?;
 

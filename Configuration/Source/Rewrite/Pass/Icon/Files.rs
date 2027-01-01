@@ -6,6 +6,7 @@
 /// deterministic publication order (the generic product logo and the two
 /// theme-aware titlebar icons).
 fn Names(Prepared:&Path) -> Vec<String> {
+
 	let Ok(Entries) = std::fs::read_dir(Prepared) else {
 		return Vec::new();
 	};
@@ -38,6 +39,7 @@ pub(crate) const Stylesheet:&str =
 /// Overlay every prepared Land product icon on the compiled tree and emit the
 /// theme-aware titlebar stylesheet.
 pub fn Fn(Root:&Path, Skip:bool) -> Report {
+
 	if Skip {
 		return Report::default();
 	}
@@ -72,9 +74,9 @@ pub fn Fn(Root:&Path, Skip:bool) -> Report {
 			Ok(false) => Unchanged += 1,
 
 			Err(Hosted::File::CopyChanged::Fault::Read { .. }) => {},
-	
+
 			Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { .. }) => {},
-	
+
 			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
 				Refused.push(format!("{}: {Why}", Target.display()))
 			},

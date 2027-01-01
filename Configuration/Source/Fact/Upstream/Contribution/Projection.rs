@@ -1714,6 +1714,7 @@ fn Header(Language:&str, Model:&Model) -> String {
 
 /// Render the generated Rust contribution registry.
 pub fn Render_Rust(Model:&Model) -> String {
+
 	let Gateway_Count = Model
 		.Commands
 		.iter()
@@ -1754,11 +1755,17 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 	let Dispatch_Variants = [
 		"Native",
+
 		"Relay",
+
 		"ForwardRenderer",
+
 		"AwaitedRenderer",
+
 		"ExtHostProxy",
+
 		"Disabled",
+
 		"Discard",
 	];
 
@@ -1773,7 +1780,9 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
+
 			let Literal = Rust_Literal(Variant);
+
 			quote! { Self::#Ident => #Literal, }
 		})
 		.collect();
@@ -1787,7 +1796,9 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
+
 			let Literal = Rust_Literal(Variant);
+
 			quote! { Self::#Ident => #Literal, }
 		})
 		.collect();
@@ -1801,7 +1812,9 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
+
 			let Literal = Rust_Literal(Variant);
+
 			quote! { Self::#Ident => #Literal, }
 		})
 		.collect();
@@ -1815,7 +1828,9 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Variant| {
 			let Ident = Hosted::Code::Ident::Fn(Variant);
+
 			let Literal = Rust_Literal(Variant);
+
 			quote! { Self::#Ident => #Literal, }
 		})
 		.collect();
@@ -1917,10 +1932,15 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Row| {
 			let Name = Rust_Literal(&Row.Name);
+
 			let Route = Rust_Literal(&Row.Route);
+
 			let Extensions = Unsigned_Literal(Row.Extensions);
+
 			let Count = Unsigned_Literal(Row.Count);
+
 			let Entries = Unsigned_Literal(Row.Entries);
+
 			quote! { ContributionSection { Name: #Name, Route: #Route, Extensions: #Extensions, Count: #Count, Entries: #Entries }, }
 		})
 		.collect();
@@ -1930,10 +1950,15 @@ pub fn Render_Rust(Model:&Model) -> String {
 		.iter()
 		.map(|Row| {
 			let Command = Rust_Literal(&Row.Command);
+
 			let Key = Rust_Literal(&Row.Key);
+
 			let When = Rust_Literal(&Row.When);
+
 			let Platform = Rust_Literal(&Row.Platform);
+
 			let Owner = Rust_Literal(&Row.Owner);
+
 			quote! { ContributionKeybinding { Command: #Command, Key: #Key, When: #When, Platform: #Platform, Owner: #Owner }, }
 		})
 		.collect();
@@ -2036,16 +2061,27 @@ pub fn Render_Rust(Model:&Model) -> String {
 		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 		pub struct ContributionCommand {
 			pub ID:&'static str,
+
 			pub Side:&'static str,
+
 			pub Source:ContributionCommandSource,
+
 			pub Owner:ContributionCommandOwner,
+
 			pub Dispatch:ContributionCommandDispatch,
+
 			pub Reply:ContributionCommandReply,
+
 			pub Handler_Key:&'static str,
+
 			pub Arguments:&'static str,
+
 			pub Routed:bool,
+
 			pub Capability:&'static str,
+
 			pub State:&'static str,
+
 			pub Reason:&'static str,
 		}
 
@@ -2078,36 +2114,62 @@ pub fn Render_Rust(Model:&Model) -> String {
 		const fn Build_Commands() -> [ContributionCommand; #Command_Count] {
 			let mut Out:[ContributionCommand; #Command_Count] = [ContributionCommand {
 				ID:"",
+
 				Side:"unknown",
+
 				Source:ContributionCommandSource::Reference,
+
 				Owner:ContributionCommandOwner::StockRenderer,
+
 				Dispatch:ContributionCommandDispatch::ForwardRenderer,
+
 				Reply:ContributionCommandReply::None,
+
 				Handler_Key:"",
+
 				Arguments:"",
+
 				Routed:false,
+
 				Capability:"",
+
 				State:"",
+
 				Reason:"",
 			}; #Command_Count];
+
 			let mut Index = 0usize;
+
 			while Index < #Command_Count {
 				Out[Index] = ContributionCommand {
 					ID:Text(STRINGS, COMMAND_ID, Index),
+
 					Side:Text(STRINGS, COMMAND_SIDE, Index),
+
 					Source:COMMAND_SOURCE[Index],
+
 					Owner:COMMAND_OWNER[Index],
+
 					Dispatch:COMMAND_DISPATCH[Index],
+
 					Reply:COMMAND_REPLY[Index],
+
 					Handler_Key:Text(STRINGS, COMMAND_HANDLER_KEY, Index),
+
 					Arguments:Text(STRINGS, COMMAND_ARGUMENTS, Index),
+
 					Routed:COMMAND_ROUTED[Index] != 0,
+
 					Capability:Text(STRINGS, COMMAND_CAPABILITY, Index),
+
 					State:Text(STRINGS, COMMAND_STATE, Index),
+
 					Reason:Text(STRINGS, COMMAND_REASON, Index),
 				};
+
 				Index += 1;
 			}
+
 			Out
 		}
 
@@ -2146,9 +2208,13 @@ pub fn Render_Rust(Model:&Model) -> String {
 		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 		pub struct ContributionSection {
 			pub Name:&'static str,
+
 			pub Route:&'static str,
+
 			pub Extensions:usize,
+
 			pub Count:usize,
+
 			pub Entries:usize,
 		}
 
@@ -2159,9 +2225,13 @@ pub fn Render_Rust(Model:&Model) -> String {
 		#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 		pub struct ContributionKeybinding {
 			pub Command:&'static str,
+
 			pub Key:&'static str,
+
 			pub When:&'static str,
+
 			pub Platform:&'static str,
+
 			pub Owner:&'static str,
 		}
 
@@ -2178,6 +2248,7 @@ pub fn Render_Rust(Model:&Model) -> String {
 
 /// Build one readonly TypeScript interface section with raw member rows.
 fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_ModuleSection {
+
 	let Rows:Vec<String> = Members
 		.iter()
 		.map(|(Field, Kind, Optional)| {
@@ -2185,6 +2256,7 @@ fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_
 				true => "?",
 				false => "",
 			};
+
 			format!("readonly {Field}{Suffix}: {Kind};")
 		})
 		.collect();
@@ -2202,6 +2274,7 @@ fn TypeScript_Interface(Name:&str, Members:&[(&str, &str, bool)]) -> TypeScript_
 
 /// Convert one typed text value into one TypeScript string value.
 fn TypeScript_String(Value:&str) -> TypeScript_Value {
+
 	TypeScript_Value::String(Value.to_string())
 }
 
@@ -2209,6 +2282,7 @@ fn TypeScript_String(Value:&str) -> TypeScript_Value {
 /// keybinding rows and classified contributes section rows plus the schema,
 /// digest, source and count constants.
 pub fn Render_TypeScript(Model:&Model) -> String {
+
 	let Gateway_Count = Model
 		.Commands
 		.iter()
@@ -2225,16 +2299,27 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("ID"), TypeScript_String(&Row.ID)),
+
 				(String::from("Side"), TypeScript_String(&Row.Side)),
+
 				(String::from("Source"), TypeScript_String(&Row.Source)),
+
 				(String::from("Owner"), TypeScript_String(&Row.Owner)),
+
 				(String::from("Dispatch"), TypeScript_String(&Row.Dispatch)),
+
 				(String::from("Reply"), TypeScript_String(&Row.Reply)),
+
 				(String::from("Handler_Key"), TypeScript_String(&Row.Handler_Key)),
+
 				(String::from("Arguments"), TypeScript_String(&Row.Arguments)),
+
 				(String::from("Routed"), TypeScript_Value::Bool(Row.Routed)),
+
 				(String::from("Capability"), TypeScript_String(&Row.Capability)),
+
 				(String::from("State"), TypeScript_String(&Row.State)),
+
 				(String::from("Reason"), TypeScript_String(&Row.Reason)),
 			])
 		})
@@ -2246,9 +2331,13 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("Name"), TypeScript_String(&Row.Name)),
+
 				(String::from("Route"), TypeScript_String(&Row.Route)),
+
 				(String::from("Extensions"), TypeScript_Value::Number(Row.Extensions as f64)),
+
 				(String::from("Count"), TypeScript_Value::Number(Row.Count as f64)),
+
 				(String::from("Entries"), TypeScript_Value::Number(Row.Entries as f64)),
 			])
 		})
@@ -2260,9 +2349,13 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 		.map(|Row| {
 			TypeScript_Value::Object(vec![
 				(String::from("Command"), TypeScript_String(&Row.Command)),
+
 				(String::from("Key"), TypeScript_String(&Row.Key)),
+
 				(String::from("When"), TypeScript_String(&Row.When)),
+
 				(String::from("Platform"), TypeScript_String(&Row.Platform)),
+
 				(String::from("Owner"), TypeScript_String(&Row.Owner)),
 			])
 		})
@@ -2270,117 +2363,192 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 
 	let Command_Of = TypeScript_Section::Const(
 		"ContributionCommandOf",
+
 		true,
+
 		None,
+
 		None,
+
 		TypeScript_Value::Raw("(ID: string): ContributionCommand | undefined => {\n\tlet Low = 0;\n\tlet High = CONTRIBUTION_COMMANDS.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >> 1;\n\t\tconst Each = CONTRIBUTION_COMMANDS[Middle]!;\n\t\tif (Each.ID === ID) return Each;\n\t\tif (Each.ID < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn undefined;\n}".to_string()),
 	);
 
 	let Sections = vec![
 		TypeScript_Section::Const("CONTRIBUTION_SCHEMA", true, None, None, TypeScript_String(&Model.Schema)),
+
 		TypeScript_Section::Const("CONTRIBUTION_DIGEST", true, None, None, TypeScript_String(&Model.Digest)),
+
 		TypeScript_Section::Const("CONTRIBUTION_SOURCE", true, None, None, TypeScript_String(Source_Path)),
+
 		TypeScript_Section::Const("CONTRIBUTION_COMMAND_COUNT", true, None, None, TypeScript_Value::Number(Model.Commands.len() as f64)),
+
 		TypeScript_Section::Const("CONTRIBUTION_GATEWAY_COUNT", true, None, None, TypeScript_Value::Number(Gateway_Count as f64)),
+
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandSource",
+
 			true,
+
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("Route")),
+
 				TypeScript_Type::Literal(String::from("Extension")),
+
 				TypeScript_Type::Literal(String::from("ExtHostAPI")),
+
 				TypeScript_Type::Literal(String::from("Workbench")),
+
 				TypeScript_Type::Literal(String::from("Reference")),
 			]),
 		),
+
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandOwner",
+
 			true,
+
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("StockRenderer")),
+
 				TypeScript_Type::Literal(String::from("Mountain")),
+
 				TypeScript_Type::Literal(String::from("ExtHost")),
+
 				TypeScript_Type::Literal(String::from("Disabled")),
 			]),
 		),
+
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandDispatch",
+
 			true,
+
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("Native")),
+
 				TypeScript_Type::Literal(String::from("Relay")),
+
 				TypeScript_Type::Literal(String::from("ForwardRenderer")),
+
 				TypeScript_Type::Literal(String::from("AwaitedRenderer")),
+
 				TypeScript_Type::Literal(String::from("ExtHostProxy")),
+
 				TypeScript_Type::Literal(String::from("Disabled")),
+
 				TypeScript_Type::Literal(String::from("Discard")),
 			]),
 		),
+
 		TypeScript_Section::Type_Alias(
 			"ContributionCommandReply",
+
 			true,
+
 			TypeScript_Type::Union(vec![
 				TypeScript_Type::Literal(String::from("None")),
+
 				TypeScript_Type::Literal(String::from("Reply")),
 			]),
 		),
+
 		TypeScript_Interface(
 			"ContributionCommand",
+
 			&[
 				("ID", "string", false),
+
 				("Side", "string", false),
+
 				("Source", "ContributionCommandSource", false),
+
 				("Owner", "ContributionCommandOwner", false),
+
 				("Dispatch", "ContributionCommandDispatch", false),
+
 				("Reply", "ContributionCommandReply", false),
+
 				("Handler_Key", "string", false),
+
 				("Arguments", "string", false),
+
 				("Routed", "boolean", false),
+
 				("Capability", "string", false),
+
 				("State", "string", false),
+
 				("Reason", "string", false),
 			],
 		),
+
 		TypeScript_Section::Const(
 			"CONTRIBUTION_COMMANDS",
+
 			true,
+
 			None,
+
 			Some("readonly ContributionCommand[]"),
+
 			TypeScript_Value::Array(Command_Rows),
 		),
+
 		Command_Of,
+
 		TypeScript_Interface(
 			"ContributionSection",
+
 			&[
 				("Name", "string", false),
+
 				("Route", r#""Typed" | "Stock" | "Unknown""#, false),
+
 				("Extensions", "number", false),
+
 				("Count", "number", false),
+
 				("Entries", "number", false),
 			],
 		),
+
 		TypeScript_Section::Const(
 			"CONTRIBUTION_SECTIONS",
+
 			true,
+
 			None,
+
 			Some("readonly ContributionSection[]"),
+
 			TypeScript_Value::Array(Section_Rows),
 		),
+
 		TypeScript_Interface(
 			"ContributionKeybinding",
+
 			&[
 				("Command", "string", false),
+
 				("Key", "string", false),
+
 				("When", "string", false),
+
 				("Platform", "string", false),
+
 				("Owner", "string", false),
 			],
 		),
+
 		TypeScript_Section::Const(
 			"CONTRIBUTION_KEYBINDINGS",
+
 			true,
+
 			None,
+
 			Some("readonly ContributionKeybinding[]"),
+
 			TypeScript_Value::Array(Keybinding_Rows),
 		),
 	];
@@ -2393,6 +2561,7 @@ pub fn Render_TypeScript(Model:&Model) -> String {
 
 
 fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -2401,6 +2570,7 @@ fn Column_Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
 }
 
 fn Column_Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -2409,6 +2579,7 @@ fn Column_Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
 }
 
 fn Column_Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -2417,6 +2588,7 @@ fn Column_Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedCol
 }
 
 fn Column_List(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedColumn {
+
 	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
@@ -2425,8 +2597,10 @@ fn Column_List(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedCol
 }
 
 fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedColumn {
+
 	Column_List(
 		Name,
+
 		&Value.iter().map(|Each| Each.to_string()).collect::<Vec<_>>(),
 	)
 }
@@ -2438,14 +2612,19 @@ fn Column_Indices(Name:&str, Value:&[usize]) -> Store::Derived::Column::DerivedC
 /// command rows carry the typed dispatch contract (source, owner, dispatch,
 /// reply, reason).
 pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
+
 	let Source_Digest = Model.Digest.as_str();
 
 	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
 		Store::Derived::Row::DerivedRowType {
 			Kind:Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
+
 			Key,
+
 			Values,
+
 			Provenance:Derived_Provenance.to_string(),
+
 			Source_Digest:Source_Digest.to_string(),
 		}
 	};
@@ -2455,31 +2634,56 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Commands.iter().enumerate() {
 		Out.push(Row(
 			format!("Command/{Index:05}"),
+
 			vec![
 				Column_Text("ID", &Each.ID),
+
 				Column_Text("Side", &Each.Side),
+
 				Column_Text("Derivation", &Each.Derivation),
+
 				Column_List("Derivations", &Each.Derivations),
+
 				Column_Text("Handler_Key", &Each.Handler_Key),
+
 				Column_Text("Arguments", &Each.Arguments),
+
 				Column_Flag("Routed", Each.Routed),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Capability", &Each.Capability),
+
 				Column_Text("State", &Each.State),
+
 				Column_Text("Dispatch", &Each.Dispatch),
+
 				Column_Text("Reply", &Each.Reply),
+
 				Column_Text("Source", &Each.Source),
+
 				Column_Text("Reason", &Each.Reason),
+
 				Column_Text("Route_Owner", &Each.Route_Owner),
+
 				Column_Text("Source_Owner", &Each.Source_Owner),
+
 				Column_List("Modules", &Each.Modules),
+
 				Column_List("Manifest_Owners", &Each.Manifest_Owners),
+
 				Column_List("Enablement", &Each.Enablement),
+
 				Column_Indices("Menus", &Each.Menus),
+
 				Column_Indices("Keybindings", &Each.Keybindings),
+
 				Column_Indices("Views", &Each.Views),
+
 				Column_Unsigned("Menu_Count", Each.Menu_Count),
+
 				Column_Unsigned("Keybinding_Count", Each.Keybinding_Count),
+
 				Column_Unsigned("Activation_Count", Each.Activation_Count),
 			],
 		));
@@ -2488,13 +2692,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Menus.iter().enumerate() {
 		Out.push(Row(
 			format!("Menu/{Index:05}"),
+
 			vec![
 				Column_Text("Menu", &Each.Menu),
+
 				Column_Text("Command", &Each.Command),
+
 				Column_Text("Group", &Each.Group),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2503,13 +2714,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Keybindings.iter().enumerate() {
 		Out.push(Row(
 			format!("Keybinding/{Index:05}"),
+
 			vec![
 				Column_Text("Command", &Each.Command),
+
 				Column_Text("Key", &Each.Key),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Platform", &Each.Platform),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2518,10 +2736,14 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.When_Clauses.iter().enumerate() {
 		Out.push(Row(
 			format!("WhenClause/{Index:05}"),
+
 			vec![
 				Column_Text("Expression", &Each.Expression),
+
 				Column_Text("Kind", &Each.Kind),
+
 				Column_Text("Subject", &Each.Subject),
+
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -2530,12 +2752,18 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Configurations.iter().enumerate() {
 		Out.push(Row(
 			format!("Configuration/{Index:05}"),
+
 			vec![
 				Column_Text("Key", &Each.Key),
+
 				Column_Text("Type", &Each.Type),
+
 				Column_Text("Scope", &Each.Scope),
+
 				Column_Text("Extension", &Each.Extension),
+
 				Column_Text("Source", &Each.Source),
+
 				Column_Flag("Has_Default", Each.Has_Default),
 			],
 		));
@@ -2544,13 +2772,20 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Views.iter().enumerate() {
 		Out.push(Row(
 			format!("View/{Index:05}"),
+
 			vec![
 				Column_Text("ID", &Each.ID),
+
 				Column_Text("Container", &Each.Container),
+
 				Column_Text("Name", &Each.Name),
+
 				Column_Text("When", &Each.When),
+
 				Column_Text("Owner", &Each.Owner),
+
 				Column_Text("Module", &Each.Module),
+
 				Column_Unsigned("Line", Each.Line as usize),
 			],
 		));
@@ -2559,8 +2794,10 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Activations.iter().enumerate() {
 		Out.push(Row(
 			format!("Activation/{Index:05}"),
+
 			vec![
 				Column_Text("Event", &Each.Event),
+
 				Column_Text("Owner", &Each.Owner),
 			],
 		));
@@ -2569,11 +2806,16 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 	for (Index, Each) in Model.Sections.iter().enumerate() {
 		Out.push(Row(
 			format!("Section/{Index:05}"),
+
 			vec![
 				Column_Text("Name", &Each.Name),
+
 				Column_Text("Route", &Each.Route),
+
 				Column_Unsigned("Extensions", Each.Extensions),
+
 				Column_Unsigned("Count", Each.Count),
+
 				Column_Unsigned("Entries", Each.Entries),
 			],
 		));
@@ -2586,6 +2828,7 @@ pub fn Rows(Model:&Model) -> Vec<Store::Derived::Row::DerivedRowType> {
 /// unreadable store leaves route metadata empty rather than failing the fact
 /// stage.
 pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
+
 	match Store::Contract::Route::Read(StorePath) {
 		Ok(Rows) => {
 			Rows.into_iter()
@@ -2610,11 +2853,14 @@ pub fn Read_Routes(StorePath:&Path) -> Vec<Route_Row> {
 }
 
 fn Refuse_Errors(Model:&Model) -> Result<(), String> {
+
 	if let Some(Error) =
 		Model.Findings.iter().find(|Each| Each.Severity == "Error")
+
 	{
 		return Err(format!(
 			"contribution projection finding {}: {}",
+
 			Error.Code, Error.Message
 		));
 	}
@@ -2633,6 +2879,7 @@ pub fn Write(
 
 	Contributions:&Value,
 ) -> Result<usize, String> {
+
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -2652,9 +2899,13 @@ pub fn Write(
 
 	let Model = Derive(
 		Contributions,
+
 		&Commands_Fact,
+
 		&Menus_Fact,
+
 		&Keybindings_Fact,
+
 		&Routes,
 	)?;
 
@@ -2662,7 +2913,9 @@ pub fn Write(
 
 	Store::Derived::Replace::Fn(
 		StorePath,
+
 		Store::Derived::Kind::DerivedKindEnum::ContributionRegistry,
+
 		&Rows(&Model),
 	)?;
 
@@ -2677,6 +2930,7 @@ pub fn Write(
 	Hosted::File::WriteChanged::Fn(&Rust_Path, &Rust_Text).map_err(|Why| {
 		format!(
 			"contribution projection write {}: {Why}",
+
 			Rust_Path.display()
 		)
 	})?;
@@ -2689,6 +2943,7 @@ pub fn Write(
 		|Why| {
 			format!(
 				"contribution projection write {}: {Why}",
+
 				TypeScript_Path.display()
 			)
 		},
@@ -2710,6 +2965,7 @@ pub fn Check(
 
 	TypeScript_Committed:&str,
 ) -> Result<(), String> {
+
 	let Commands_Fact = Value::Array(
 		Store::Contract::Command::JSON_Rows(StorePath)
 			.map_err(|Why| format!("commands fact: {Why}"))?,
@@ -2729,9 +2985,13 @@ pub fn Check(
 
 	let Model = Derive(
 		Contributions,
+
 		&Commands_Fact,
+
 		&Menus_Fact,
+
 		&Keybindings_Fact,
+
 		&Routes,
 	)?;
 
@@ -2743,8 +3003,11 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		Rust_Artifact_Path,
+
 		Rust_Committed,
+
 		&Rust_Text,
+
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -2752,8 +3015,11 @@ pub fn Check(
 
 	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
 		TypeScript_Artifact_Path,
+
 		TypeScript_Committed,
+
 		&TypeScript_Text,
+
 		"Rest Fact",
 	) {
 		return Err(Finding.Detail);
@@ -2764,6 +3030,7 @@ pub fn Check(
 
 /// Render the Rust and TypeScript registries concurrently from one model.
 fn Render_Both(Model:&Model) -> (String, String) {
+
 	rayon::join(|| Render_Rust(Model), || Render_TypeScript(Model))
 }
 
@@ -2887,9 +3154,13 @@ mod Tests {
 	fn Folds_All_Contribution_Categories_And_Route_Metadata() {
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -2928,6 +3199,7 @@ mod Tests {
 
 		assert_eq!(
 			Run.Enablement,
+
 			vec!["editorTextFocus", "resourceScheme == 'file'"]
 		);
 
@@ -2999,9 +3271,13 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
+
 			&Commands,
+
 			&Value::Array(Vec::new()),
+
 			&Value::Array(Vec::new()),
+
 			&[],
 		)
 		.expect("derive projection");
@@ -3064,9 +3340,13 @@ mod Tests {
 		assert!(
 			Derive(
 				&Sample(),
+
 				&Sample_Commands(),
+
 				&Menus,
+
 				&Sample_Keybindings(),
+
 				&Sample_Routes(),
 			)
 			.expect("derive projection")
@@ -3080,9 +3360,13 @@ mod Tests {
 	fn Renders_Typed_Rust_And_TypeScript_With_Provenance() {
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -3158,6 +3442,7 @@ mod Tests {
 	fn Check_Accepts_Fresh_Bytes_And_Refuses_Stale_Bytes() {
 		let Facts = std::env::temp_dir().join(format!(
 			"land-contribution-projection-{}",
+
 			std::process::id()
 		));
 
@@ -3167,6 +3452,7 @@ mod Tests {
 
 		Store::Contract::Command::Write(
 			&Store,
+
 			&[
 				Store::Contract::Command::Type {
 					ID:String::from("publisher.sample.run"),
@@ -3176,6 +3462,7 @@ mod Tests {
 					Side:String::from("browser"),
 					Derivation:String::from("oxc:toAction"),
 				},
+
 				Store::Contract::Command::Type {
 					ID:String::from("publisher.sample.run"),
 					Module:String::from("vs/sample/other.ts"),
@@ -3190,6 +3477,7 @@ mod Tests {
 
 		Store::Inventory::Menu::Write(
 			&Store,
+
 			&[Store::Inventory::Menu::Type {
 				Command:String::from("publisher.sample.run"),
 				Group:String::from("1_run"),
@@ -3202,6 +3490,7 @@ mod Tests {
 
 		Store::Inventory::Keybinding::Write(
 			&Store,
+
 			&[Store::Inventory::Keybinding::Type {
 				Command:String::from("publisher.sample.run"),
 				Key:String::from("ctrl+shift+r"),
@@ -3215,9 +3504,13 @@ mod Tests {
 
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&[],
 		)
 		.expect("derive projection");
@@ -3237,9 +3530,13 @@ mod Tests {
 	fn Parallel_Render_Both_Matches_Sequential_Renders() {
 		let Model = Derive(
 			&Sample(),
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&[],
 		)
 		.expect("derive projection");
@@ -3262,6 +3559,7 @@ mod Tests {
 		for Each in Concurrent {
 			assert_eq!(
 				Each, Sequential,
+
 				"parallel render bytes equal the sequential renders"
 			);
 		}
@@ -3277,6 +3575,7 @@ mod Tests {
 				"Module": "src/vs/workbench/browser/actions/sampleActions.ts",
 				"Side": "browser"
 			},
+
 			{
 				"Derivation": "oxc:APICommand",
 				"ID": "vscode.executeSampleProvider",
@@ -3284,6 +3583,7 @@ mod Tests {
 				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
 				"Side": "both"
 			},
+
 			{
 				"Derivation": "oxc:registerCommand",
 				"ID": "_validateSampleWhenClauses",
@@ -3291,6 +3591,7 @@ mod Tests {
 				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
 				"Side": "both"
 			},
+
 			{
 				"Derivation": "oxc:registerCommand",
 				"ID": "_executeSampleProvider",
@@ -3298,6 +3599,7 @@ mod Tests {
 				"Module": "src/vs/editor/contrib/sample/browser/getSample.ts",
 				"Side": "browser"
 			},
+
 			{
 				"Derivation": "oxc:APICommandTarget",
 				"ID": "_executeSampleProvider",
@@ -3305,6 +3607,7 @@ mod Tests {
 				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
 				"Side": "both"
 			},
+
 			{
 				"Derivation": "oxc:registerCommand",
 				"ID": "testing.startContinuousSampleRun",
@@ -3312,6 +3615,7 @@ mod Tests {
 				"Module": "src/vs/workbench/contrib/testing/browser/testing.contribution.ts",
 				"Side": "browser"
 			},
+
 			{
 				"Derivation": "oxc:APICommandTarget",
 				"ID": "testing.startContinuousSampleRun",
@@ -3319,6 +3623,7 @@ mod Tests {
 				"Module": "src/vs/workbench/api/common/extHostApiCommands.ts",
 				"Side": "both"
 			},
+
 			{
 				"Derivation": "oxc:registerCommand",
 				"ID": "sample.multiSide",
@@ -3326,6 +3631,7 @@ mod Tests {
 				"Module": "src/vs/workbench/node/sample.ts",
 				"Side": "node"
 			},
+
 			{
 				"Derivation": "oxc:registerCommand",
 				"ID": "sample.multiSide",
@@ -3333,6 +3639,7 @@ mod Tests {
 				"Module": "src/vs/workbench/browser/sample.ts",
 				"Side": "browser"
 			},
+
 			{
 				"Derivation": "oxc:toAction",
 				"ID": "_workbench.sample",
@@ -3345,32 +3652,50 @@ mod Tests {
 		let Routes = vec![
 			Route_Row {
 				Command:String::from("workbench.sample.relay"),
+
 				Handler:String::from("CloseSample"),
+
 				Owner:String::from("Sky"),
+
 				Capability:String::from("CommandRelay"),
+
 				State:String::from("Routed"),
 			},
+
 			Route_Row {
 				Command:String::from("workbench.sample.disabled"),
+
 				Handler:String::from("IgnoredSample"),
+
 				Owner:String::from("Mountain"),
+
 				Capability:String::new(),
+
 				State:String::from("Refused"),
 			},
+
 			Route_Row {
 				Command:String::from("workbench.sample.routed"),
+
 				Handler:String::from("RunSample"),
+
 				Owner:String::from("Mountain"),
+
 				Capability:String::new(),
+
 				State:String::from("Routed"),
 			},
 		];
 
 		let Model = Derive(
 			&Sample(),
+
 			&Commands,
+
 			&Value::Array(Vec::new()),
+
 			&Value::Array(Vec::new()),
+
 			&Routes,
 		)
 		.expect("derive dispatch");
@@ -3386,33 +3711,46 @@ mod Tests {
 		let Public = Find(&Model, "workbench.sample.public");
 
 		assert_eq!(Public.Source, "Workbench");
+
 		assert_eq!(Public.Owner, "StockRenderer");
+
 		assert_eq!(Public.Dispatch, "ForwardRenderer");
+
 		assert_eq!(Public.Reply, "None");
 
 		let Api = Find(&Model, "vscode.executeSampleProvider");
 
 		assert_eq!(Api.Source, "ExtHostAPI");
+
 		assert_eq!(Api.Owner, "ExtHost");
+
 		assert_eq!(Api.Dispatch, "ExtHostProxy");
+
 		assert_eq!(Api.Reply, "Reply");
 
 		let ExtHostModule = Find(&Model, "_validateSampleWhenClauses");
 
 		assert_eq!(ExtHostModule.Source, "ExtHostAPI");
+
 		assert_eq!(ExtHostModule.Dispatch, "ExtHostProxy");
 
 		let Target = Find(&Model, "_executeSampleProvider");
 
 		assert_eq!(Target.Source, "Workbench");
+
 		assert_eq!(Target.Owner, "StockRenderer");
+
 		assert_eq!(Target.Dispatch, "AwaitedRenderer");
+
 		assert_eq!(Target.Reply, "Reply");
+
 		assert_eq!(Target.Side, "both");
+
 		assert!(Target
 			.Derivations
 			.iter()
 			.any(|Each| Each.as_str() == "oxc:APICommandTarget"));
+
 		assert!(Target
 			.Derivations
 			.iter()
@@ -3421,46 +3759,63 @@ mod Tests {
 		let Continuous = Find(&Model, "testing.startContinuousSampleRun");
 
 		assert_eq!(Continuous.Source, "Workbench");
+
 		assert_eq!(Continuous.Dispatch, "AwaitedRenderer");
 
 		let Multi = Find(&Model, "sample.multiSide");
 
 		assert_eq!(Multi.Side, "both");
+
 		assert_eq!(Multi.Dispatch, "ForwardRenderer");
 
 		let OnlyManifest = Find(&Model, "publisher.sample.onlyManifest");
 
 		assert_eq!(OnlyManifest.Source, "Extension");
+
 		assert_eq!(OnlyManifest.Owner, "ExtHost");
+
 		assert_eq!(OnlyManifest.Dispatch, "ExtHostProxy");
+
 		assert_eq!(OnlyManifest.Reply, "Reply");
+
 		assert_eq!(OnlyManifest.Side, "unknown");
 
 		let Workbench = Find(&Model, "_workbench.sample");
 
 		assert_eq!(Workbench.Source, "Workbench");
+
 		assert_eq!(Workbench.Dispatch, "Relay");
+
 		assert_eq!(Workbench.Handler_Key, "Relay");
 
 		let Relay = Find(&Model, "workbench.sample.relay");
 
 		assert_eq!(Relay.Source, "Route");
+
 		assert_eq!(Relay.Owner, "StockRenderer");
+
 		assert_eq!(Relay.Dispatch, "Relay");
+
 		assert_eq!(Relay.Reply, "Reply");
+
 		assert_eq!(Relay.Route_Owner, "Sky");
 
 		let Routed = Find(&Model, "workbench.sample.routed");
 
 		assert_eq!(Routed.Source, "Route");
+
 		assert_eq!(Routed.Owner, "Mountain");
+
 		assert_eq!(Routed.Dispatch, "Native");
 
 		let Disabled = Find(&Model, "workbench.sample.disabled");
 
 		assert_eq!(Disabled.Owner, "Disabled");
+
 		assert_eq!(Disabled.Dispatch, "Disabled");
+
 		assert_eq!(Disabled.Reply, "None");
+
 		assert_eq!(Disabled.Reason, "route-state-refused");
 
 		assert!(Model.Findings.iter().all(|Each| Each.Severity != "Error"));
@@ -3478,17 +3833,25 @@ mod Tests {
 
 		let Routes = vec![Route_Row {
 			Command:String::from("workbench.sample.routed"),
+
 			Handler:String::new(),
+
 			Owner:String::from("Mountain"),
+
 			Capability:String::new(),
+
 			State:String::from("Routed"),
 		}];
 
 		let Model = Derive(
 			&Sample(),
+
 			&Commands,
+
 			&Value::Array(Vec::new()),
+
 			&Value::Array(Vec::new()),
+
 			&Routes,
 		)
 		.expect("derive projection with findings");
@@ -3535,19 +3898,25 @@ mod Tests {
 
 		Fact["Extensions"][0]["Sections"] = serde_json::json!([
 			{"Count": 1, "Name": "commands"},
+
 			{"Count": 1, "Name": "problemMatchers"}
 		]);
 
 		Fact["Extensions"][0]["SectionEntries"] = serde_json::json!([
 			{"Group": "", "ID": "publisher.sample.run", "Index": 0, "Section": "commands", "Value": {"command": "publisher.sample.run"}},
+
 			{"Group": "", "ID": "matcher.one", "Index": 0, "Section": "problemMatchers", "Value": {"name": "matcher.one"}}
 		]);
 
 		let Model = Derive(
 			&Fact,
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive projection");
@@ -3598,9 +3967,13 @@ mod Tests {
 
 		let Unknown_Model = Derive(
 			&Unknown,
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive unknown section");
@@ -3616,9 +3989,13 @@ mod Tests {
 
 		let Mismatch_Model = Derive(
 			&Mismatch,
+
 			&Sample_Commands(),
+
 			&Sample_Menus(),
+
 			&Sample_Keybindings(),
+
 			&Sample_Routes(),
 		)
 		.expect("derive mismatched section");
@@ -3633,7 +4010,9 @@ mod Tests {
 use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use quote::quote;
+
 use Syntactic::TypeScript::{
 	Emit::{Module as TypeScript_Module, Section as TypeScript_Section},
 	Model::{
@@ -3646,6 +4025,7 @@ use Syntactic::TypeScript::{
 		Value::ModelValueEnum as TypeScript_Value,
 	},
 };
+
 use serde_json::Value;
 
 use super::ConfigurationModel::Finding;

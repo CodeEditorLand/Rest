@@ -3,6 +3,7 @@
 /// contract.
 #[test]
 pub fn Fn() {
+
 	let Temp = tempfile::tempdir().expect("tempdir");
 
 	let Store_Path = Temp.path().join("Knowledge.redb");
@@ -65,17 +66,21 @@ pub fn Fn() {
 			.Contracts
 			.iter()
 			.any(|Each| { Each.Identity == "Rest.TelemetryService" }),
+
 		"the Substitute Freeze row selects its contract"
 	);
 
 	assert_eq!(
 		Product.Contracts.len(),
+
 		1,
+
 		"only the explicit Substitute Freeze contract is selected"
 	);
 
 	let Retained_Issue_Modules = [
 		"workbench/contrib/issue/browser/issue.contribution.js",
+
 		"workbench/contrib/issue/electron-browser/issue.contribution.js",
 	];
 
@@ -83,6 +88,7 @@ pub fn Fn() {
 		Product.Disabled.iter().all(|Each| {
 			!Retained_Issue_Modules.contains(&Each.Module.as_str())
 		}),
+
 		"the issue contribution modules stay compiled: they register IWorkbenchIssueService"
 	);
 
@@ -96,18 +102,23 @@ pub fn Fn() {
 
 	assert_eq!(
 		Product.Disabled, Expected_Disabled,
+
 		"the product declares the Disable witness allowlist without the retained issue contributions"
 	);
 
 	assert_eq!(
 		Product.Sequential_Selections,
+
 		LibraryRest::Sequential::Witness::Fn(),
+
 		"the product declares the Sequential witness allowlist"
 	);
 
 	assert_eq!(
 		Product.Configure_Selections,
+
 		LibraryRest::Configure::Witness::Fn(),
+
 		"with no Configure Freeze row the product falls back to the declared editContext witness"
 	);
 }

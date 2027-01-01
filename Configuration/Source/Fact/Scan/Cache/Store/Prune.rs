@@ -41,9 +41,12 @@ pub fn Fn(
 
 	Clock:&dyn Hosted::Time::Clock,
 ) -> Result<usize, String> {
+
 	if Config.Enabled
 		&& !Config.Directory.as_os_str().is_empty()
+
 		&& ::Store::Cache::FactScan::Path::Fn(Config).is_file()
+
 	{
 		super::super::Migration::Migrate(Config)?;
 	}

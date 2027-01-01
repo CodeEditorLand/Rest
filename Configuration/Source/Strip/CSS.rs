@@ -9,6 +9,7 @@
 /// Returns the parser diagnostics when the text does not parse and the edit
 /// refusal when the shared validated patch engine refuses the rewrite.
 pub fn Fn(Text:&str, FilePath:&str) -> Result<Option<String>, Vec<String>> {
+
 	super::CSS_Import::Fn(Text, FilePath, &|Source| {
 		let Literal = Syntactic::TypeScript::Emit::String::Fn(Source);
 

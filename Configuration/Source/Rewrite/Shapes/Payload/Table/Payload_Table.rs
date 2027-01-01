@@ -35,6 +35,7 @@ mod Schema;
 
 /// Whether the named payload is enabled (not listed in the disabled payload schema rows).
 pub(crate) fn Enabled(Name:&str) -> bool {
+
 	!crate::Policy::Schema::PayloadDisabled_Names()
 		.iter()
 		.any(|Each| *Each == Name)

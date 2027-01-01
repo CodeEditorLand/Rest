@@ -17,6 +17,7 @@
 /// single owner there. Rest ships no `CELSearchService.js`, so
 /// `Substitute::Install` does not apply this registration contract.
 pub fn Fn() -> Type::Substitution::TypeSubstitution {
+
 	Type::Substitution::TypeSubstitution {
 		Exports:SearchBindings(),
 

@@ -3,6 +3,7 @@
 /// What the static-alias pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct StaticReportRow {
+
 	/// The server module whose bytes were changed.
 	pub Written:Vec<PathBuf>,
 

@@ -111,6 +111,7 @@ pub const Manifest_File:&str = "test-runtime.json";
 /// One curated read-only upstream source fixture.
 #[derive(Clone, Copy)]
 pub struct Fixture {
+
 	/// Path relative to the upstream `src/` root and to `<Target>/src`.
 	pub Path:&'static str,
 
@@ -121,23 +122,32 @@ pub struct Fixture {
 /// The upstream source fixtures the Node lane's tests read.
 pub const Fixtures:&[Fixture] = &[
 	Fixture { Directory:false, Path:"vs/code/browser/workbench/callback.html" },
+
 	Fixture { Directory:true, Path:"vs/editor/test/node/diffing/fixtures" },
+
 	Fixture {
+
 		Directory:true,
 
 		Path:"vs/platform/agentHost/test/node/test-cases",
 	},
+
 	Fixture {
+
 		Directory:true,
 
 		Path:"vs/workbench/contrib/editTelemetry/test/node/data",
 	},
+
 	Fixture {
+
 		Directory:false,
 
 		Path:"vs/workbench/contrib/webview/browser/pre/index.html",
 	},
+
 	Fixture {
+
 		Directory:false,
 
 		Path:"vs/workbench/contrib/webview/browser/pre/service-worker.js",
@@ -147,6 +157,7 @@ pub const Fixtures:&[Fixture] = &[
 /// One upstream test-only package and the modules that need it.
 #[derive(Clone, Copy)]
 pub struct Package {
+
 	/// Upstream package name.
 	pub Name:&'static str,
 
@@ -165,8 +176,10 @@ pub struct Package {
 /// The upstream test-only packages considered by the stage.
 pub const Packages:&[Package] = &[
 	Package {
+
 		Modules:&[
 			"vs/editor/test/common/services/editorWebWorker.test",
+
 			"vs/editor/test/node/diffing/fixtures.test",
 		],
 
@@ -178,7 +191,9 @@ pub const Packages:&[Package] = &[
 		// drift note rather than hiding the dependency from the Node lane.
 		Allow_Drift:true,
 	},
+
 	Package {
+
 		Modules:&[
 			"vs/platform/agentHost/test/node/tunnelAgentHostService.test",
 		],
@@ -189,7 +204,9 @@ pub const Packages:&[Package] = &[
 
 		Allow_Drift:false,
 	},
+
 	Package {
+
 		Modules:&["vs/code/test/node/bootstrapESM.test"],
 
 		Name:"asar",
@@ -198,7 +215,9 @@ pub const Packages:&[Package] = &[
 
 		Allow_Drift:false,
 	},
+
 	Package {
+
 		Modules:&[
 			"vs/platform/agentHost/test/node/claudeServerToolMcpServer.test",
 		],
@@ -209,7 +228,9 @@ pub const Packages:&[Package] = &[
 
 		Allow_Drift:false,
 	},
+
 	Package {
+
 		Modules:&[
 			"vs/workbench/services/textfile/test/node/encoding/encoding.test",
 		],
@@ -236,6 +257,7 @@ pub const Packages:&[Package] = &[
 /// module whose unavailability disables every extension test row.
 pub const Extension_Packages:&[Package] = &[
 	Package {
+
 		Allow_Drift:false,
 
 		Modules:&["extension-runner"],
@@ -244,7 +266,9 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^10.8.2",
 	},
+
 	Package {
+
 		// Upstream declares `glob ^5.0.15`; the workspace store carries the
 		// callback-compatible 8.1.0, which is staged with a drift note.
 		Allow_Drift:true,
@@ -255,7 +279,9 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^5.0.15",
 	},
+
 	Package {
+
 		Allow_Drift:false,
 
 		Modules:&["extension-runner"],
@@ -264,20 +290,32 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^0.5.21",
 	},
+
 	Package {
+
 		Allow_Drift:false,
 
 		Modules:&[
 			"extensions/typescript-language-features/out/test/unit/notificationSecurity.test",
+
 			"extensions/typescript-language-features/out/test/unit/suggestNativePreview.test",
+
 			"extensions/git/out/test/cloneManager.test",
+
 			"extensions/git/out/test/decorationProvider.test",
+
 			"extensions/git/out/test/deleteWorktree.test",
+
 			"extensions/git/out/test/model.test",
+
 			"extensions/git/out/test/modelConfiguration.test",
+
 			"extensions/git/out/test/smoke.test",
+
 			"extensions/ipynb/out/test/clearOutputs.test",
+
 			"extensions/ipynb/out/test/notebookModelStoreSync.test",
+
 			"extensions/ipynb/out/test/serializers.test",
 		],
 
@@ -285,7 +323,9 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^12.0.1",
 	},
+
 	Package {
+
 		Allow_Drift:false,
 
 		Modules:&[
@@ -296,7 +336,9 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^1.4.4",
 	},
+
 	Package {
+
 		Allow_Drift:false,
 
 		Modules:&[
@@ -307,7 +349,9 @@ pub const Extension_Packages:&[Package] = &[
 
 		Requested:"^4.2.2",
 	},
+
 	Package {
+
 		Allow_Drift:true,
 
 		Modules:&[
@@ -323,6 +367,7 @@ pub const Extension_Packages:&[Package] = &[
 /// One package's staging outcome.
 #[derive(Clone, Debug)]
 pub struct Package_Status {
+
 	/// Upstream package name.
 	pub Name:String,
 
@@ -348,6 +393,7 @@ pub struct Package_Status {
 
 /// What one runtime staging pass produced.
 pub struct Report {
+
 	/// Every staged fixture file, relative to `<Target>/src`, sorted.
 	pub Fixtures:Vec<String>,
 
@@ -378,6 +424,7 @@ pub struct Report {
 
 /// One package selected for staging.
 struct Planned_Package {
+
 	/// Package name from its manifest.
 	Name:String,
 
@@ -393,9 +440,11 @@ struct Planned_Package {
 /// `Dependency` is `<repo>/Dependency/Microsoft/Dependency/Editor`, so four
 /// parent steps reach the repository root. `LandTestPnpmStore` overrides it.
 pub fn Store(Dependency:&str) -> String {
+
 	if let Some(Override) = Hosted::Environment::Read::String("LandTestPnpmStore")
 		.ok()
 		.filter(|Each| !Each.trim().is_empty())
+
 	{
 		return Override;
 	}
@@ -417,6 +466,7 @@ pub fn Maybe_Fn(
 
 	Store:&str,
 ) -> anyhow::Result<Option<Report>> {
+
 	if !Enabled {
 		return Ok(None);
 	}
@@ -426,6 +476,7 @@ pub fn Maybe_Fn(
 
 /// Stage fixtures and test-only modules and write `<Target>/test-runtime.json`.
 pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
+
 	let (Outcome, Measured) =
 		Hosted::Stage::Measure(|| Fn_Inner(Target, Upstream, Store));
 
@@ -435,6 +486,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				true => {
 					(
 						Hosted::Stage::Cache_Status::Hit,
+
 						Hosted::Stage::Why_Rebuilt::Current,
 					)
 				},
@@ -442,6 +494,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				false => {
 					(
 						Hosted::Stage::Cache_Status::Miss,
+
 						Hosted::Stage::Why_Rebuilt::Cold,
 					)
 				},
@@ -455,6 +508,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		Err(_) => {
 			Hosted::Stage::Detail::New(
 				Hosted::Stage::Cache_Status::Miss,
+
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false)
@@ -463,8 +517,11 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 	let _ = Hosted::Stage::Emit(Hosted::Stage::Record::From(
 		"Rest.Asset.Runtime",
+
 		"Element/Rest/Configuration/Source/Test/Stage/Runtime.rs",
+
 		Measured,
+
 		Detail,
 	));
 
@@ -472,6 +529,7 @@ pub fn Fn(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 }
 
 fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
+
 	let Target_Path = Path::new(Target);
 
 	if Target.trim().is_empty() {
@@ -496,6 +554,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				if !From.is_dir() {
 					return Err(anyhow::anyhow!(
 						"test runtime: curated fixture directory missing at {}",
+
 						From.display()
 					));
 				}
@@ -504,6 +563,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					let Entry = Entry.map_err(|Cause| {
 						anyhow::anyhow!(
 							"test runtime: cannot walk {}: {Cause}",
+
 							From.display()
 						)
 					})?;
@@ -529,6 +589,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 						.map_err(|Cause| {
 							anyhow::anyhow!(
 								"test runtime: cannot digest fixture {}: {Cause}",
+
 								Entry.path().display()
 							)
 						})?;
@@ -542,6 +603,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 				if !From.is_file() {
 					return Err(anyhow::anyhow!(
 						"test runtime: curated fixture file missing at {}",
+
 						From.display()
 					));
 				}
@@ -550,6 +612,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 					Hosted::Digest::File::Fn(&From).map_err(|Cause| {
 						anyhow::anyhow!(
 							"test runtime: cannot digest fixture {}: {Cause}",
+
 							From.display()
 						)
 					})?;
@@ -585,6 +648,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		.iter()
 		.map(|Each| (false, Each))
 		.chain(Extension_Packages.iter().map(|Each| (true, Each)))
+
 	{
 		Validate_Package_Name(Each.Name)?;
 
@@ -610,20 +674,26 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 
 				Plan_Closure(
 					Store_Path,
+
 					&Real,
+
 					&mut Planned,
+
 					&mut Visited,
+
 					&mut By_Name,
 				)?;
 
 				let Drift = (Exact_Pin(Each.Requested)
 					&& Each.Requested != Version.as_str())
+
 					|| !Satisfies(&Version, Each.Requested);
 
 				let Note = match Drift {
 					true => {
 						Some(format!(
 							"staged {Version} differs from requested {}",
+
 							Each.Requested
 						))
 					},
@@ -651,13 +721,16 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 			None => {
 				let Why = format!(
 					"no version satisfying {} found in pnpm store {}",
+
 					Each.Requested,
+
 					Store_Path.display()
 				);
 
 				for Module in Each.Modules {
 					let Reason = format!(
 						"test-only package `{}` ({}) is not staged: {Why}",
+
 						Each.Name, Each.Requested
 					);
 
@@ -868,6 +941,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 			std::fs::remove_dir_all(&Path).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot remove stale {}: {Cause}",
+
 					Path.display()
 				)
 			})?;
@@ -878,6 +952,7 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 		std::fs::remove_file(&Manifest_Path).map_err(|Cause| {
 			anyhow::anyhow!(
 				"test runtime: cannot remove stale {}: {Cause}",
+
 				Manifest_Path.display()
 			)
 		})?;
@@ -903,10 +978,15 @@ fn Fn_Inner(Target:&str, Upstream:&str, Store:&str) -> anyhow::Result<Report> {
 /// Refuse a relative fixture path that could escape `<Target>/src` or name a
 /// drive/device path.
 pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
+
 	if !Relative.starts_with("vs/")
+
 		|| Relative.contains('\\')
+
 		|| Relative.contains(':')
+
 		|| Relative.contains('\0')
+
 		|| {
 			let Eliminated:Vec<&str> = Relative.split('/').collect();
 
@@ -914,6 +994,7 @@ pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
 		}
 		.iter()
 		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
+
 	{
 		return Err(anyhow::anyhow!(
 			"test runtime: refused unsafe relative path `{Relative}`"
@@ -925,18 +1006,26 @@ pub(super) fn Validate_Relative(Relative:&str) -> anyhow::Result<()> {
 
 /// Refuse a package name that could escape the modules directory.
 pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
+
 	let Segments:Vec<&str> = Name.split('/').collect();
 
 	let Scoped = Name.starts_with('@');
 
 	if Name.is_empty()
+
 		|| Name.contains('\\')
+
 		|| Name.contains(':')
+
 		|| Name.contains('\0')
+
 		|| (Scoped && Segments.len() != 2)
+
 		|| (!Scoped && Segments.len() != 1)
+
 		|| Segments.iter().any(|Each| {
 			Each.is_empty()
+
 				|| *Each == "."
 				|| *Each == ".."
 				|| (Scoped && Segments[0].len() < 2)
@@ -952,6 +1041,7 @@ pub(super) fn Validate_Package_Name(Name:&str) -> anyhow::Result<()> {
 /// The digest recorded in an existing `<Target>/test-runtime.json`, when that
 /// file is valid JSON carrying a string `digest`.
 fn Previous_Digest(At:&Path) -> Option<String> {
+
 	{
 		let File = std::fs::File::open(At).ok()?;
 
@@ -968,6 +1058,7 @@ fn Previous_Digest(At:&Path) -> Option<String> {
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
 /// not churn the file.
 fn Write_Manifest(At:&Path, Text:&str) -> anyhow::Result<()> {
+
 	Hosted::File::WriteChanged::Fn(At, Text)
 		.map(|_| ())
 		.map_err(|Cause| {
@@ -977,15 +1068,19 @@ fn Write_Manifest(At:&Path, Text:&str) -> anyhow::Result<()> {
 
 /// Content identity digest of one staged package (`name@version`).
 fn Package_Digest(Name:&str, Version:&str) -> String {
+
 	Hosted::Digest::Bytes::Fn(format!("{Name}@{Version}\n").as_bytes())
 }
 
 /// Copy one file, creating its parent directories.
 fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
+
 	Hosted::File::Copy::Fn(From, To).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot copy {} -> {}: {Cause}",
+
 			From.display(),
+
 			To.display()
 		)
 	})
@@ -997,10 +1092,12 @@ fn Copy_File(From:&Path, To:&Path) -> anyhow::Result<()> {
 /// duplicating large optional platform binaries while keeping the test-runtime
 /// tree self-contained. Falls back to a byte copy across volumes.
 fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
+
 	for Entry in walkdir::WalkDir::new(From).sort_by_file_name() {
 		let Entry = Entry.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test runtime: cannot walk package {}: {Cause}",
+
 				From.display()
 			)
 		})?;
@@ -1011,6 +1108,7 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 			.map_err(|Cause| anyhow::anyhow!("test runtime: {Cause}"))?;
 
 		if Relative.components().any(|Each| Each.as_os_str() == "node_modules")
+
 		{
 			continue;
 		}
@@ -1021,6 +1119,7 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 			std::fs::create_dir_all(&Destination).map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot create {}: {Cause}",
+
 					Destination.display()
 				)
 			})?;
@@ -1029,6 +1128,7 @@ fn Copy_Dir(From:&Path, To:&Path) -> anyhow::Result<()> {
 				std::fs::create_dir_all(Parent).map_err(|Cause| {
 					anyhow::anyhow!(
 						"test runtime: cannot create {}: {Cause}",
+
 						Parent.display()
 					)
 				})?;
@@ -1060,6 +1160,7 @@ fn Plan_Closure(
 
 	By_Name:&mut BBTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
+
 	let Canonical = Hosted::File::Canonical::Fn(Real);
 
 	if !Visited.insert(Canonical.clone()) {
@@ -1089,6 +1190,7 @@ fn Plan_Closure(
 			.map_err(|Cause| {
 				anyhow::anyhow!(
 					"test runtime: cannot read {}: {Cause}",
+
 					Virtual.display()
 				)
 			})?
@@ -1102,6 +1204,7 @@ fn Plan_Closure(
 			let Some(File_Name) = Entry
 				.file_name()
 				.map(|Each| Each.to_string_lossy().into_owned())
+
 			else {
 				continue;
 			};
@@ -1120,7 +1223,9 @@ fn Plan_Closure(
 				for Child in Children {
 					Push_Package_Dir(
 						&Child,
+
 						&Canonical,
+
 						&mut Dependencies_Dirs,
 					);
 				}
@@ -1142,6 +1247,7 @@ fn Plan_Closure(
 		}
 
 		if let Some((_Version, Found)) = Find_Package(Store, &Dep_Name, &Range)
+
 		{
 			if let Ok(Real) = Hosted::File::Canonical::Resolve(&Found) {
 				if !Dependencies_Dirs.iter().any(|Each| Each == &Real) {
@@ -1163,11 +1269,13 @@ fn Plan_Closure(
 /// Push a resolved package directory if it is a package and not the current
 /// one.
 fn Push_Package_Dir(Candidate:&Path, Current:&Path, Into:&mut Vec<PathBuf>) {
+
 	let Ok(Real) = Hosted::File::Canonical::Resolve(Candidate) else {
 		return;
 	};
 
 	if Real == Current || !Real.is_dir() || !Real.join("package.json").is_file()
+
 	{
 		return;
 	}
@@ -1180,6 +1288,7 @@ fn Push_Package_Dir(Candidate:&Path, Current:&Path, Into:&mut Vec<PathBuf>) {
 /// The nearest ancestor of a real package directory that is named
 /// `node_modules`.
 fn Virtual_Node_Modules(Real:&Path) -> Option<PathBuf> {
+
 	let mut Current = Real.parent()?;
 
 	loop {
@@ -1195,11 +1304,13 @@ fn Virtual_Node_Modules(Real:&Path) -> Option<PathBuf> {
 fn Read_Package(
 	Directory:&Path,
 ) -> anyhow::Result<(String, String, Vec<(String, String)>)> {
+
 	let Path = Directory.join("package.json");
 
 	let File = std::fs::File::open(&Path).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot read package manifest {}: {Cause}",
+
 			Path.display()
 		)
 	})?;
@@ -1210,6 +1321,7 @@ fn Read_Package(
 	.map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: invalid package manifest {}: {Cause}",
+
 			Path.display()
 		)
 	})?;
@@ -1219,6 +1331,7 @@ fn Read_Package(
 		.ok_or_else(|| {
 			anyhow::anyhow!(
 				"test runtime: package manifest has no name: {}",
+
 				Path.display()
 			)
 		})?
@@ -1258,6 +1371,7 @@ pub(super) fn Find_Package(
 
 	Range:&str,
 ) -> Option<(String, PathBuf)> {
+
 	if !Store.is_dir() {
 		return None;
 	}
@@ -1317,13 +1431,17 @@ pub(super) fn Find_Package(
 
 /// Whether an exact upstream pin (not a range) was requested.
 fn Exact_Pin(Requested:&str) -> bool {
+
 	matches!(Requested.trim().chars().next(), Some(Char) if Char.is_ascii_digit())
+
 		&& !Requested.contains('*')
+
 		&& !Requested.contains(' ')
 }
 
 /// Split a semver into numeric core parts and an optional prerelease.
 fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
+
 	let Version = Version.trim().trim_start_matches('v');
 
 	let (Core, Pre) = match Version.split_once('-') {
@@ -1344,12 +1462,14 @@ fn Version_Parts(Version:&str) -> (Vec<u64>, Option<String>) {
 				})
 			})
 			.collect(),
+
 		Pre,
 	)
 }
 
 /// Semver ordering with a release above its prereleases.
 fn Compare_Version(A:&str, B:&str) -> std::cmp::Ordering {
+
 	let (Parts_A, Pre_A) = Version_Parts(A);
 
 	let (Parts_B, Pre_B) = Version_Parts(B);
@@ -1380,10 +1500,12 @@ fn Compare_Version(A:&str, B:&str) -> std::cmp::Ordering {
 /// Whether `Version` satisfies the simple npm ranges the test-only packages
 /// use (`^`, `~`, comparison operators, exact and `*`).
 fn Satisfies(Version:&str, Range:&str) -> bool {
+
 	Range.split("||").any(|Alternative| {
 		let Alternative = Alternative.trim();
 
 		if Alternative.is_empty()
+
 			|| Alternative == "*"
 			|| Alternative == "latest"
 		{
@@ -1395,17 +1517,24 @@ fn Satisfies(Version:&str, Range:&str) -> bool {
 }
 
 fn Satisfies_Part(Version:&str, Part:&str) -> bool {
+
 	if Part.is_empty() || Part == "*" || Part == "latest" {
 		return true;
 	}
 
 	for (Operator, Prefix) in [
 		(">=", ">="),
+
 		("<=", "<="),
+
 		(">", ">"),
+
 		("<", "<"),
+
 		("^", "^"),
+
 		("~", "~"),
+
 		("=", "="),
 	] {
 		if let Some(Target) = Part.strip_prefix(Prefix) {
@@ -1417,6 +1546,7 @@ fn Satisfies_Part(Version:&str, Part:&str) -> bool {
 }
 
 fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
+
 	let Order = Compare_Version(Version, Target);
 
 	match Operator {
@@ -1452,6 +1582,7 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 				Version_Parts.first().copied().unwrap_or(0) == 0
 					&& Version_Parts.get(1).copied().unwrap_or(0) == 0
 					&& Version_Parts.get(2).copied().unwrap_or(0)
+
 						== Target_Parts.get(2).copied().unwrap_or(0)
 			}
 		},
@@ -1466,8 +1597,11 @@ fn Compare(Version:&str, Target:&str, Operator:&str) -> bool {
 			let (Version_Parts, _) = Version_Parts(Version);
 
 			Version_Parts.first().copied().unwrap_or(0)
+
 				== Target_Parts.first().copied().unwrap_or(0)
+
 				&& Version_Parts.get(1).copied().unwrap_or(0)
+
 					== Target_Parts.get(1).copied().unwrap_or(0)
 		},
 

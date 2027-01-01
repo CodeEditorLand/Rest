@@ -1,6 +1,7 @@
 /// A module no contract owns keeps its bytes and is not counted.
 #[test]
 pub fn Fn() {
+
 	let Root = Root("Unrelated");
 
 	let Path = Root.join("vs/editor/common/model.js");
@@ -21,6 +22,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Path).expect("the module is readable"),
+
 		"export const Model = 1;\n"
 	);
 }

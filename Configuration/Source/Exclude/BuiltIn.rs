@@ -57,6 +57,7 @@
 /// Why an upstream built-in is omitted from the product inventory.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
+
 	/// Upstream test-harness-only extension; excluded from the product tree.
 	TestOnly,
 
@@ -70,6 +71,7 @@ pub enum Decision {
 /// One omitted upstream built-in directory with its product decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Upstream `extensions/<Directory>` name.
 	pub Directory:&'static str,
 
@@ -86,6 +88,7 @@ pub struct Entry {
 /// Emits the typed decision rows and the matching exclusion patterns from one
 /// table, so a pattern cannot outlive its decision or drift from its reason.
 macro_rules! Declare {
+
 	($( ($Directory:literal, $Decision:expr, $Capability:literal, $Reason:literal) ),* $(,)?) => {
 		/// Every omitted upstream built-in directory with its typed decision.
 		pub const Entries:&[Entry] = &[
@@ -102,32 +105,51 @@ macro_rules! Declare {
 Declare!(
 	(
 		"copilot",
+
 		Decision::Proprietary,
+
 		"chat",
+
 		"upstream bundled dist/ build with its own esbuild pipeline; the product ships no model backend, no defaultChatAgent and no Copilot extension"
 	),
+
 	(
 		"tunnel-forwarding",
+
 		Decision::Blocked { Dependency:"code-tunnel/code-tunnel-insiders binary (upstream cli/, not built or staged) and a GitHub authentication session" },
+
 		"remote",
+
 		"remote tunnel port forwarding built-in; it spawns the upstream code-tunnel CLI with a GitHub session token, and the product ships neither that CLI binary nor a GitHub session owner"
 	),
+
 	(
 		"vscode-api-tests",
+
 		Decision::TestOnly,
+
 		"test",
+
 		"upstream API test extension; staged only by an opt-in TestStage build (Test/Build/Extension)"
 	),
+
 	(
 		"vscode-colorize-perf-tests",
+
 		Decision::TestOnly,
+
 		"test",
+
 		"upstream Electron colorization performance test extension; excluded from the product tree"
 	),
+
 	(
 		"vscode-colorize-tests",
+
 		Decision::TestOnly,
+
 		"test",
+
 		"upstream Electron colorization test extension; excluded from the product tree"
 	),
 );

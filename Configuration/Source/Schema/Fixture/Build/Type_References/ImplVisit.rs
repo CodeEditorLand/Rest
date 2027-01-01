@@ -1,6 +1,7 @@
 //! # Schema::Fixture::Build::Type_References::ImplVisit: Visit for Struct
 
 impl<'a> Visit<'a> for BuildType_References {
+
 	fn visit_ts_type_reference(&mut self, It:&TSTypeReference<'a>) {
 		match &It.type_name {
 			TSTypeName::IdentifierReference(Name) => {
@@ -60,4 +61,5 @@ use Syntactic::TypeScript::{
 };
 
 use crate::Schema::Shape::Model::ShapeModelRow as Model;
+
 use super::BuildType_References;

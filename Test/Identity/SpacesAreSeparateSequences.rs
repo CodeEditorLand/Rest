@@ -2,6 +2,7 @@
 /// past a space is not resolved.
 #[test]
 pub fn Fn() {
+
 	let mut Snapshot = Identity::Snapshot::IdentitySnapshotRow::New();
 
 	let Module = Snapshot.Module("shared-name");

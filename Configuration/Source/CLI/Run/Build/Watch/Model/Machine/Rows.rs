@@ -19,20 +19,33 @@
 
 /// The declared `Watch` transition rows.
 pub fn Fn() -> Vec<Store::Lifecycle::Machine::Type> {
+
 	{
 		let Eliminated:&[(&str, &str, &str, &str)] = &[
 			("Idle", "Start", "Watching", "Watch"),
+
 			("Watching", "Change", "Classified", "Change"),
+
 			("Classified", "Compile", "Compiling", "Classify"),
+
 			("Classified", "Ignore", "Watching", "Classify"),
+
 			("Compiling", "Compiled", "Realizing", "Compile"),
+
 			("Compiling", "Fail", "Failed", "Compile"),
+
 			("Realizing", "Realized", "Applying", "Realize"),
+
 			("Realizing", "Fail", "Failed", "Realize"),
+
 			("Applying", "Applied", "Watching", "Apply"),
+
 			("Applying", "Fail", "Failed", "Apply"),
+
 			("Failed", "Retry", "Backoff", "Retry"),
+
 			("Backoff", "Resume", "Watching", "Retry"),
+
 			("Watching", "Stop", "Idle", "Stop"),
 		];
 

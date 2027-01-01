@@ -42,6 +42,7 @@ use super::Support::{
 
 #[test]
 pub fn Fn() {
+
 	let Scratch = Scratch::New("corruption");
 
 	Populate(&Scratch);
@@ -62,7 +63,9 @@ pub fn Fn() {
 
 	assert_eq!(
 		Artifact_Count(&Scratch),
+
 		0,
+
 		"only the typed redb cache database is written"
 	);
 
@@ -74,6 +77,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw("vs/product/c.ts", &Contribution_Key, b"corrupt"),
+
 			Ok(true)
 		);
 	}
@@ -120,9 +124,12 @@ pub fn Fn() {
 		assert_eq!(
 			Session.Write_Raw(
 				"vs/product/c.ts",
+
 				&Contribution_Key,
+
 				&Other_Bytes
 			),
+
 			Ok(true)
 		);
 	}
@@ -144,6 +151,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw("vs/product/a.ts", &Symbol_Key, b"not a record"),
+
 			Ok(true)
 		);
 	}
@@ -189,9 +197,11 @@ pub fn Fn() {
 	assert_eq!(
 		Cache::Store::Prune::Fn(
 			&Budget,
+
 			&Hosted::Time::Manual_Clock::New(1_700_000_000_000),
 		)
 		.expect("prune"),
+
 		RECORDS
 	);
 
@@ -235,6 +245,7 @@ pub fn Fn() {
 	// scan reclaims the freed pages.
 	let Database = Store::Cache::FactScan::Shard::Path::Fn(
 		&Enabled,
+
 		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	);
 
@@ -243,6 +254,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Write_Raw("", "oversized", &vec![b'x'; 2 * 1024 * 1024]),
+
 			Ok(true)
 		);
 	}
@@ -252,6 +264,7 @@ pub fn Fn() {
 
 	assert!(
 		Bloated >= 2 * 1024 * 1024,
+
 		"bloated cache database is {Bloated} bytes"
 	);
 
@@ -266,6 +279,7 @@ pub fn Fn() {
 
 	assert!(
 		Compacted < Bloated / 2,
+
 		"compacted cache database is {Compacted} bytes, bloated {Bloated}"
 	);
 
@@ -291,9 +305,12 @@ pub fn Fn() {
 			assert_eq!(
 				Session.Write_Raw(
 					"",
+
 					&format!("bloat-{Index:02}"),
+
 					&vec![b'x'; Bloat_Payload],
 				),
+
 				Ok(true)
 			);
 		}
@@ -306,6 +323,7 @@ pub fn Fn() {
 
 		assert_eq!(
 			Session.Prune(Bloat_Kept as u64 * Bloat_Bytes, &Clock),
+
 			Ok(Bloat_Records - Bloat_Kept)
 		);
 	}
@@ -315,6 +333,7 @@ pub fn Fn() {
 
 	assert!(
 		Bloated_Steady >= 2 * 1024 * 1024,
+
 		"bloated steady database is {Bloated_Steady} bytes"
 	);
 
@@ -327,6 +346,7 @@ pub fn Fn() {
 		Steady_Budget > Kept_Bytes + 64 * 1024
 			&& Steady_Budget < Bloated_Steady
 			&& Bloated_Steady <= 2 * Steady_Budget,
+
 		"steady budget {Steady_Budget}, file {Bloated_Steady}, kept {Kept_Bytes}"
 	);
 
@@ -359,6 +379,7 @@ pub fn Fn() {
 
 	assert!(
 		After_Steady >= Bloated_Steady,
+
 		"a warm scan inside the steady envelope compacted: {After_Steady} < {Bloated_Steady}"
 	);
 
@@ -369,6 +390,7 @@ pub fn Fn() {
 	assert!(
 		Legacy_Budget > Kept_Bytes + 64 * 1024
 			&& After_Steady > 2 * Legacy_Budget,
+
 		"legacy budget {Legacy_Budget}, file {After_Steady}, kept {Kept_Bytes}"
 	);
 
@@ -384,6 +406,7 @@ pub fn Fn() {
 
 	let Report = Cache::Store::Report::Fn(
 		&Legacy,
+
 		Store::Cache::FactScan::Shard::FactScanShard::Other,
 	)
 	.expect("the scheduler evaluated the cache database");
@@ -392,6 +415,7 @@ pub fn Fn() {
 
 	assert_eq!(
 		Report.Reason,
+
 		::Store::Derived::Compact::Decision::Reason::Compacted
 	);
 
@@ -402,6 +426,7 @@ pub fn Fn() {
 
 	assert!(
 		After_Legacy < After_Steady * 3 / 4,
+
 		"legacy bloat was not compacted: {After_Legacy} bytes, was {After_Steady}"
 	);
 

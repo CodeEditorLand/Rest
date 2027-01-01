@@ -29,6 +29,7 @@
 /// Render the `const __LandGallery` JavaScript declaration for one product
 /// document.
 pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
+
 	let Gallery = Product
 		.get("extensionsGallery")
 		.filter(|Each| Each.is_object())
@@ -44,6 +45,7 @@ pub fn Render(Product:&serde_json::Value) -> Result<String, String> {
 			.and_then(serde_json::Value::as_str)
 			.unwrap_or("")
 			.is_empty()
+
 		{
 			return Err(format!(
 				"product.json extensionsGallery.{Name} is missing or empty"

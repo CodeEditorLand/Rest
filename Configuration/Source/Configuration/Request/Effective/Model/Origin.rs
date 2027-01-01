@@ -12,6 +12,7 @@
 /// Where a value came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ModelOriginEnum {
+
 	/// The file declares it directly.
 	Declared,
 

@@ -36,9 +36,12 @@ pub fn Fn(
 
 	Outcome:&crate::Fact::Scan::Outcome::ScanOutcomeRow,
 ) -> Result<usize, String> {
+
 	Store::Shard::Publish::Fn(
 		Store_Path,
+
 		Store::Shard::Enum::StoreShardEnum::Upstream,
+
 		|| {
 			Store::Upstream::PromptLocation::Write(Store_Path, &{
 				let Eliminated:Vec<Store::Upstream::PromptLocation::Type> =
@@ -89,6 +92,7 @@ pub fn Fn(
 
 			Store::Upstream::FactScan::Write(
 				Store_Path,
+
 				&[Store::Upstream::FactScan::Type {
 					Key:String::from("Rest.Fact"),
 

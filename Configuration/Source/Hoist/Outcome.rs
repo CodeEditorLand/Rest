@@ -3,6 +3,7 @@
 /// What one hoist did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HoistOutcomeEnum {
+
 	/// The module with its declarations moved to the front.
 	Hoisted(String),
 

@@ -6,9 +6,12 @@
 /// The method is located by name in the OXC AST and its full source span is
 /// returned, so no brace matching or text signature search is involved.
 pub(crate) fn Fn() -> Option<String> {
+
 	let Program = crate::Rewrite::Contract::Live_Compiled::Fn(
 		"Program",
+
 		"Terminal/Body",
+
 		Land_Program_Embedded,
 	);
 
@@ -28,7 +31,9 @@ pub(crate) fn Fn() -> Option<String> {
 
 	let Parsed = Syntactic::TypeScript::Parse::Fn::Fn(
 		&Allocator,
+
 		&Program,
+
 		SourceType::ts().with_commonjs(true),
 	);
 
@@ -40,6 +45,7 @@ pub(crate) fn Fn() -> Option<String> {
 
 	let Result = crate::Rewrite::Ast::Method_Span::Fn(
 		&Parsed.program,
+
 		"_connectToDirectProxy",
 	)
 	.and_then(|(Start, End)| Program.get(Start..End).map(str::to_string));

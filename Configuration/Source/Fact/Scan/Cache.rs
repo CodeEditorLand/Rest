@@ -147,4 +147,7 @@ pub const Schema:&str = Hosted::FactScan::Schema;
 /// binary's size or modification time. Version `3` carries the trusted
 /// `Hosted::Derivation::Incremental::Stamp` index entry (old size+mtime index
 /// records miss and the bounded prune evicts the stale generation).
-pub const Collector_Version:&str = "3";
+/// Version `4` skips empty-string exported constants in the Constants
+/// collector (the `!Value.is_empty()` emission guard), so a cached
+/// contribution from version `3` cannot carry an empty-Value `Constant` row.
+pub const Collector_Version:&str = "4";

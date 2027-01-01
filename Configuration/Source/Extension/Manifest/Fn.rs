@@ -33,6 +33,7 @@
 ///
 /// Returns an error when the manifest cannot be serialised or written.
 pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
+
 	let mut Roots:Vec<std::path::PathBuf> =
 		vec![Path::new(Paths.Target).join(Paths.Extension)];
 
@@ -42,6 +43,7 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 	// instead, so both roots are read before the user roots are skipped.
 	match Hosted::Environment::Read::OS("HOME")
 		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
+
 	{
 		Some(Home) => {
 			for Each in [".land", ".fiddee", ".vscode"] {
@@ -155,7 +157,9 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 
 	println!(
 		"extensions\t{} manifest(s) -> {}",
+
 		All.len(),
+
 		Destination.display()
 	);
 
@@ -165,8 +169,11 @@ pub fn Fn(Paths:&Layout::RestLayoutRow) -> Result<()> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use anyhow::Result;
+
 use serde_json::{Value, json};
 
 use crate::Layout;
+
 use super::{Found::ManifestFound as Found, Scan};

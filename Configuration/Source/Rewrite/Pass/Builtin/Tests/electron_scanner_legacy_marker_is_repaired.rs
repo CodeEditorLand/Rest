@@ -4,8 +4,10 @@
 /// doubled.
 #[test]
 fn electron_scanner_legacy_marker_is_repaired() {
+
 	let Dir = std::env::temp_dir().join(format!(
 		"rest-builtin-rewrite-electron-legacy-{}",
+
 		std::process::id()
 	));
 
@@ -28,7 +30,9 @@ fn electron_scanner_legacy_marker_is_repaired() {
 
 	assert_eq!(
 		Files(&Dir, false).Written.len(),
+
 		1,
+
 		"first run repairs the wrapper"
 	);
 

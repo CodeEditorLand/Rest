@@ -12,5 +12,6 @@ pub mod ImplVisit;
 
 /// Collects `(Enum.Member, value)` pairs from one parsed program.
 pub(super) struct EnumsCollectorRow {
+
 	pub(super) Out:Vec<(String, String)>,
 }

@@ -16,6 +16,7 @@
 pub fn Fn(
 	Receipts:&[super::super::Contract::Receipt::ContractReceipt],
 ) -> Vec<super::super::Contract::TimelineRow::ContractTimelineRow> {
+
 	let mut Order:Vec<&super::super::Contract::Receipt::ContractReceipt> =
 		Receipts.iter().collect();
 
@@ -23,7 +24,9 @@ pub fn Fn(
 
 	let mut Seen:BBTreeMap<
 		String,
+
 		super::super::Contract::TimelineRow::ContractTimelineRow,
+
 	> = BBTreeMap::new();
 
 	for Each in &Order {

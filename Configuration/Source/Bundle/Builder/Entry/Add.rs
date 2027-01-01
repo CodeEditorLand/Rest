@@ -10,6 +10,7 @@
 //! - It records only the source path; a dependency entry is ignored.
 
 impl BundleBuilder {
+
 	/// Add an entry point.
 	pub fn Add(&mut self, Entry: Entry::BundleEntryRow) {
 		match Entry.IsEntry && !self.Config.Entries.contains(&Entry.Source) {
@@ -23,4 +24,5 @@ impl BundleBuilder {
 }
 
 use crate::Bundle::Entry;
+
 use super::super::BundleBuilder;

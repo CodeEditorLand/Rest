@@ -25,6 +25,7 @@
 
 /// Project the canonical shell table rows.
 pub fn Fn() -> Result<Vec<Common::RouteShell::Row::Row>, String> {
+
 	Common::Domain::Route::Routes::Validate()?;
 
 	Common::Domain::RouteShell::Table::Validate()?;

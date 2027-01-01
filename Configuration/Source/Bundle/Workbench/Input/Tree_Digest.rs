@@ -15,6 +15,7 @@
 
 /// A deterministic digest of the compiled tree's files.
 pub(in crate::Bundle::Workbench) fn Fn(Root:&Path) -> Result<String> {
+
 	let mut Hasher = Hosted::Digest::Stream::DigestStream::New();
 
 	for Each in walkdir::WalkDir::new(Root).sort_by_file_name() {
