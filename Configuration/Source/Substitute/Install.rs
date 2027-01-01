@@ -54,9 +54,11 @@
 //!   over the upstream `window.vscode.ipcRenderer` and
 //!   `window.vscode.ipcMessagePort` globals, both search contracts
 //!   (electron-browser and browser registration surfaces) by
-//!   `Rewrite::Pass::Search` from one compiled shim, and the scanner contract
-//!   by `Rewrite::Pass::Builtin` (the browser `extensionsScannerService`
-//!   composes the rewritten browser builtin scanner).
+//!   `Rewrite::Pass::Search` from one compiled shim on a `LandHost` build only
+//!   (`Flavor::ServiceOwner`; the Node server, the server-served routes and the
+//!   Browser/Node shells keep the upstream search service), and the scanner
+//!   contract by `Rewrite::Pass::Builtin` (the browser
+//!   `extensionsScannerService` composes the rewritten browser builtin scanner).
 //!
 //! Because: the product policy resolves the store's `Substitute` rows when it
 //! has them, or the contracts Rest ships a provider for otherwise, and its

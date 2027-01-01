@@ -112,8 +112,19 @@ pub fn Record_Current(
 
 	Land_Root:&Path,
 ) -> Result<Store::Upstream::EffectClaimSnapshot::Type, String> {
-	let Rows = Store::Upstream::EffectClaim::Read(Store_Path)
-		.map_err(|Why| format!("effect claim snapshot: EffectClaim rows: {Why}"))?;
+	let Rows:Vec<Row::ContractRowRow> = Store::Upstream::EffectClaim::Read(Store_Path)
+		.map_err(|Why| format!("effect claim snapshot: EffectClaim rows: {Why}"))?
+		.into_iter()
+		.map(|Each| Row::ContractRowRow {
+			Domain:Each.Domain,
+
+			Method:Each.Method,
+
+			Kind:Each.Kind,
+
+			Known:Each.Known,
+		})
+		.collect();
 
 	let Protocol = Store::Upstream::VSCodeProtocolMethod::Read(Store_Path)
 		.map_err(|Why| {
@@ -154,4 +165,4 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
-use super::super::EffectClaims::Contract::{Normalise, Wires};
+use super::super::EffectClaims::Contract::{Normalise, Row, Wires};

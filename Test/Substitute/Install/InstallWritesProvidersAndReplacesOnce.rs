@@ -28,7 +28,11 @@ pub fn Fn() {
 		"// upstream browser update service\n",
 	);
 
-	let First = Substitute::Install::Fn(&Root, false);
+	let First = Substitute::Install::With_Owner(
+		&Root,
+		false,
+		ServiceOwner::LandHost,
+	);
 
 	assert!(First.Refused.is_empty(), "{:?}", First.Refused);
 
@@ -122,7 +126,11 @@ pub fn Fn() {
 		Update
 	);
 
-	let Second = Substitute::Install::Fn(&Root, false);
+	let Second = Substitute::Install::With_Owner(
+		&Root,
+		false,
+		ServiceOwner::LandHost,
+	);
 
 	assert!(Second.Refused.is_empty(), "{:?}", Second.Refused);
 
@@ -135,6 +143,7 @@ pub fn Fn() {
 	Scratch::Clean::Fn(&Root);
 }
 
+use LibraryRest::Flavor::ServiceOwner::ServiceOwner;
 use LibraryRest::Substitute;
 use TestSupport::Scratch;
 
