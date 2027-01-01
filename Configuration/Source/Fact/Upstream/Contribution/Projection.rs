@@ -1937,6 +1937,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.map(|derivations| {
 			let items: Vec<_> =
 				derivations.iter().map(|d| quote! { #d }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1945,6 +1946,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.iter()
 		.map(|modules| {
 			let items: Vec<_> = modules.iter().map(|m| quote! { #m }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1953,6 +1955,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.iter()
 		.map(|owners| {
 			let items: Vec<_> = owners.iter().map(|o| quote! { #o }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1962,6 +1965,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.map(|enablement| {
 			let items: Vec<_> =
 				enablement.iter().map(|e| quote! { #e }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1970,6 +1974,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.iter()
 		.map(|menus| {
 			let items: Vec<_> = menus.iter().map(|m| quote! { #m }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1979,6 +1984,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.map(|keybindings| {
 			let items: Vec<_> =
 				keybindings.iter().map(|k| quote! { #k }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -1987,6 +1993,7 @@ pub fn Render_Rust(Model: &Model) -> String {
 		.iter()
 		.map(|views| {
 			let items: Vec<_> = views.iter().map(|v| quote! { #v }).collect();
+
 			quote! { &[ #(#items),* ] }
 		})
 		.collect();
@@ -2765,6 +2772,7 @@ fn Column_List(
 ) -> Store::Derived::Column::DerivedColumn {
 	Store::Derived::Column::DerivedColumn {
 		Name: Name.to_string(),
+
 		Value: Store::Derived::Value::DerivedValueEnum::TextList(
 			Value.to_vec(),
 		),
