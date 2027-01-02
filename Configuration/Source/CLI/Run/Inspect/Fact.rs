@@ -759,7 +759,7 @@ pub fn Fn() -> anyhow::Result<()> {
 				&Stored,
 			)?;
 
-			crate::Fact::Upstream::Contribution::Projection::Write(
+			crate::Fact::Upstream::Contribution::Projection::Store::Write::Fn(
 				std::path::Path::new("../Mountain/Configuration/Generated"),
 				std::path::Path::new("../Sky/Source/Generated"),
 				Path,
