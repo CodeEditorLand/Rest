@@ -1,6 +1,7 @@
 //! # Substitute::Install::Provider::Gallery
 
-/// Install the gallery provider, copying the upstream module beside it first.
+/// Install the gallery provider and its decomposed leaves, copying the upstream
+/// module beside them first.
 pub(crate) fn Fn(Root: &Path, Report: &mut Report) {
 	let GalleryContract = Contract::Service::ExtensionGalleryService::Fn();
 
@@ -30,6 +31,20 @@ pub(crate) fn Fn(Root: &Path, Report: &mut Report) {
 	};
 
 	Record(Report, &Provider, Put(&Provider, Gallery_Text()));
+
+	// The entry is a thin router over its decomposed leaves; place every
+	// compiled leaf under the provider's sibling folder so the entry's relative
+	// imports resolve in the compiled tree.
+	let ProviderRoot = Provider
+		.parent()
+		.map(|Parent| Parent.join("ExtensionGalleryService"))
+		.unwrap_or_else(|| Root.join("ExtensionGalleryService"));
+
+	for (Leaf, Text) in Gallery_Leaves() {
+		let LeafPath = ProviderRoot.join(Leaf);
+
+		Record(Report, &LeafPath, Put(&LeafPath, Text));
+	}
 
 	if Current.contains(GalleryMarker) {
 		if !Native.is_file() {
