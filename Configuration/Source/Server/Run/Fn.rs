@@ -672,8 +672,8 @@ pub async fn Fn() -> anyhow::Result<()> {
 	let Store = std::path::Path::new("../../Target/Knowledge.redb");
 
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
-		let Variant =
-			R!(Hosted::Environment::Read::String("ProductFlavor") |> Default);
+		let Variant = Hosted::Environment::Typed::ReadProductFlavor()
+			.unwrap_or_default();
 
 		let Lock =
 			Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &Variant);

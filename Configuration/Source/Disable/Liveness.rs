@@ -8,7 +8,7 @@
 //! - `Fn(Out, Existing) -> Vec<Selection::DisableSelectionRow>`: when enabled,
 //!   evaluates the generated `ContributionLiveness` table
 //!   (`Configuration/Generated/ContributionLiveness.rs`, emitted by `Maintain
-//!   ContributionGraph Emit`, pinned in the graph certificate) and returns one
+//!   ContributionGraph Emit`) and returns one
 //!   `Selection::DisableSelectionRow` per module that survives every guard.
 //! - `Guard(Out, Rows, Existing) -> Vec<Verdict>`: deterministic compiled-tree
 //!   check, sorted by compiled module. A row is kept (never blanked) when the

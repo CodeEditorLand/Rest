@@ -14,7 +14,7 @@
 
 /// The store path the verbs open.
 pub fn Path() -> String {
-	Hosted::Environment::Read::String("LAND_STORE").unwrap_or_else(|| {
+	Hosted::Environment::Typed::ReadLandStore().unwrap_or_else(|| {
 		format!("../../{}", Common::Profile::Layout::Build::StoreFile::Const)
 	})
 }
