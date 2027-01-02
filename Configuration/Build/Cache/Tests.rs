@@ -1,4 +1,4 @@
-//! # Build::Cache::Tests: one isolated cache/out pair in a temporary directory
+// # Build::Cache::Tests: one isolated cache/out pair in a temporary directory
 
 use std::{
 	path::{Path, PathBuf},

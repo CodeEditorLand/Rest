@@ -1,4 +1,4 @@
-//! # Build::Cache::Hash::Tests: standard SHA-256 vectors, including empty, one-block and two-block messages
+// # Build::Cache::Hash::Tests: standard SHA-256 vectors, including empty, one-block and two-block messages
 
 use super::Digest;
 

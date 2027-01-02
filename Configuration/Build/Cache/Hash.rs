@@ -1,4 +1,4 @@
-//! # Build::Cache::Hash: SHA-256 over bytes for content-addressed keys
+// # Build::Cache::Hash: SHA-256 over bytes for content-addressed keys
 
 /// SHA-256 digest of `Bytes` as 64 lower-case hex characters.
 ///
