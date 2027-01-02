@@ -1,4 +1,4 @@
-//! # Schema::Parse::Types
+//! # Schema::Parse::Types: parse the declaration inventory from `vscode.d.ts`
 
 /// Parse the declaration inventory from `vscode.d.ts`.
 ///

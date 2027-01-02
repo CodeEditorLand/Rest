@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Registry::Registry
+//! # Substitute::Contract::Registry::Registry: every contract in this module, in the order they are listed
 
 /// Every contract in this module, in the order they are listed.
 pub fn Fn() -> Vec<Type::Substitution::TypeSubstitution> {

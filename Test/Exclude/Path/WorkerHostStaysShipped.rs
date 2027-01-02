@@ -1,3 +1,5 @@
+//! # Test::Exclude::Path::WorkerHostStaysShipped: the upstream browser worker extension host is product code, not an exclusion: no family owns its modules, and the `ExtensionHostWorker`
+
 /// The upstream browser worker extension host is product code, not an
 /// exclusion: no family owns its modules, and the `ExtensionHostWorker`
 /// flavour still starts from the upstream worker entry.

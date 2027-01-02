@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation::VolumeModuleIsRefused: a module identity naming a filesystem volume is refused
+
 /// A module identity naming a filesystem volume is refused.
 #[test]
 pub fn Fn() {

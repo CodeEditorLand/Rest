@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::AbsentProviderExportIsRefused: a provider missing the required name yields an `Absent` gap on `Provider`
+
 /// A provider missing the required name yields an `Absent` gap on `Provider`.
 #[test]
 pub fn Fn() {

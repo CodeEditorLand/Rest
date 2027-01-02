@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::ExtensionPoints::ExtensionPointsCollectorIsTheGenericMatcher: the generic matcher reports an extension point under `ExtensionPoints`
+
 /// The generic matcher reports an extension point under `ExtensionPoints`.
 #[test]
 pub fn Fn() {

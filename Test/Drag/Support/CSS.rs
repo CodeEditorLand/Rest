@@ -1,3 +1,5 @@
+//! # Test::Drag::Support::CSS: a synthetic tree with one drag rule, one no-drag rule, a nested drag rule and an unrelated rule
+
 /// A synthetic tree with one drag rule, one no-drag rule, a nested drag rule
 /// and an unrelated rule.
 pub const Const: &str = concat!(

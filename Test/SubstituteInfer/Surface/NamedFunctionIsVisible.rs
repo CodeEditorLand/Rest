@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::NamedFunctionIsVisible: a named function export appears in `Names` and leaves `Types`, `Default` and `Opaque` empty
+
 /// A named function export appears in `Names` and leaves `Types`, `Default`
 /// and `Opaque` empty.
 #[test]

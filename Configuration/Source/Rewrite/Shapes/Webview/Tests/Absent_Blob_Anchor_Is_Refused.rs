@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Absent_Blob_Anchor_Is_Refused
+//! # Rewrite::Shapes::Webview::Tests::Absent_Blob_Anchor_Is_Refused: absent blob anchor is refused
 
 #[test]
 fn Absent_Blob_Anchor_Is_Refused() {

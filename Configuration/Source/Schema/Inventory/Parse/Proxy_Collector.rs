@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Proxy_Collector
+//! # Schema::Inventory::Parse::Proxy_Collector: counts `createProxyIdentifier` call expressions
 
 /// Counts `createProxyIdentifier` call expressions.
 pub(crate) struct ParseProxy_Collector {

@@ -1,3 +1,5 @@
+//! # Test::Extension::CompilesCommonJsAndRepairsStaleEsm: built-in extension module trees are emitted as CommonJS and stale ESM output from an earlier build is repaired without recompiling its
+
 /// Built-in extension module trees are emitted as CommonJS and stale ESM
 /// output from an earlier build is repaired without recompiling its sources.
 #[tokio::test]

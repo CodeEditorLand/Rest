@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation::SelfSubstitutionIsRefused: replacing a module with itself is refused
+
 /// Replacing a module with itself is refused.
 #[test]
 pub fn Fn() {

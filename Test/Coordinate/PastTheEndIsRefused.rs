@@ -1,3 +1,5 @@
+//! # Test::Coordinate::PastTheEndIsRefused: an offset past the end of the text converts to `None` in both directions
+
 /// An offset past the end of the text converts to `None` in both directions.
 #[test]
 pub fn Fn() {

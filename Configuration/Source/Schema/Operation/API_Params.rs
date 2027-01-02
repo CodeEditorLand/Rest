@@ -1,4 +1,4 @@
-//! # Schema::Operation::API_Params
+//! # Schema::Operation::API_Params: maps `"<Namespace>.<Name>"` to its parameter list for every API method
 
 /// Maps `"<Namespace>.<Name>"` to its parameter list for every API method.
 ///

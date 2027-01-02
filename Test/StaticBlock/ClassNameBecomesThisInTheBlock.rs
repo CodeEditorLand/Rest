@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::ClassNameBecomesThisInTheBlock: the class name inside its static block becomes `this` under the marker
+
 /// The class name inside its static block becomes `this` under the marker.
 #[test]
 pub fn Fn() {

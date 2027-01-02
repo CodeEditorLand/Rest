@@ -1,3 +1,5 @@
+//! # Test::Realize::Disable::DisabledModuleBecomesInert: a disabled contribution becomes the inert `Disable::Body`
+
 /// A disabled contribution becomes the inert `Disable::Body`.
 #[test]
 pub fn Fn() {

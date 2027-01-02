@@ -1,4 +1,4 @@
-//! # Schema::Types::Parse::Module_Body
+//! # Schema::Types::Parse::Module_Body: walks the statements of `declare module 'vscode'`
 
 /// Walks the statements of `declare module 'vscode'`.
 pub(crate) fn Fn(Body: &TSModuleBlock<'_>, Text: &str, Out: &mut Types) {

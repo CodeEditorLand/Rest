@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier::NoDirectoryIsRefused: an original module with no directory yields `None`
+
 /// An original module with no directory yields `None`.
 #[test]
 pub fn Fn() {

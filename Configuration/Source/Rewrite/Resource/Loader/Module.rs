@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Module
+//! # Rewrite::Resource::Loader::Module: the module this operation owns, from the shared bundle-entry owner
 
 /// The module this operation owns, from the shared bundle-entry owner.
 pub const Const: &str = Common::Bundle::Workbench::Entries::Electron::Const;

@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSExtractReadsObjectKeyForm: `NLS::Extract::Read::Fn` reads the `{ key, comment }` object form the compiler emits for both `localize` and `localize2`
+
 /// `NLS::Extract::Read::Fn` reads the `{ key, comment }` object form the
 /// compiler emits for both `localize` and `localize2`.
 #[test]

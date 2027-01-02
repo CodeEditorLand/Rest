@@ -1,4 +1,4 @@
-//! # Server::Product::Services
+//! # Server::Product::Services: the service tokens the whole-tree `Apply` pass may materialise
 
 /// The service tokens the whole-tree `Apply` pass may materialise.
 ///

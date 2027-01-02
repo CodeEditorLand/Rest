@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Contract::RegistrationSurfaceIsNotRealisedAsAReExport: the desktop search module's contract is a registration surface
+
 /// The desktop search module's contract is a registration surface.
 ///
 /// `Materialize::Fn` refuses a re-export for `Surface::Registration` even

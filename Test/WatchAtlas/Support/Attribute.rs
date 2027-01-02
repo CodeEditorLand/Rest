@@ -1,3 +1,5 @@
+//! # Test::WatchAtlas::Support::Attribute: one attribute value by key
+
 /// One attribute value by key.
 pub fn Fn(Node: &Node, Key: &str) -> String {
 	Node.Body

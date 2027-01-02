@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Type_References
+//! # Schema::Fixture::Build::Type_References: the bare and qualified type reference names of one parsed program
 
 /// The bare and qualified type reference names of one parsed program.
 #[derive(Default)]

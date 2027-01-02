@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Patch::Csp_Pattern
+//! # Rewrite::Shapes::Webview::Patch::Csp_Pattern: the CSP `<meta>` anchor, as in the retired transform
 
 /// The CSP `<meta>` anchor, as in the retired transform.
 pub(crate) const Const: &str =

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Apply_Boot
+//! # Rewrite::Shapes::Program::Boot::Apply_Boot: apply the `Boot` programs to the loader's module, after the loader rewrite
 
 /// Apply the `Boot` programs to the loader's module, after the loader rewrite.
 pub fn Fn(Text: &str) -> Effect {

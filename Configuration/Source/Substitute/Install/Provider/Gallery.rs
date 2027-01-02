@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Gallery
+//! # Substitute::Install::Provider::Gallery: install the gallery provider and its decomposed leaves, copying the upstream module beside them first
 
 /// Install the gallery provider and its decomposed leaves, copying the upstream
 /// module beside them first.

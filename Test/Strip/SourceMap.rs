@@ -1,3 +1,5 @@
+//! # Test::Strip::SourceMap: source map
+
 #[path = "SourceMap/CommentOnlyModuleBecomesOneNewline.rs"]
 pub mod CommentOnlyModuleBecomesOneNewline;
 

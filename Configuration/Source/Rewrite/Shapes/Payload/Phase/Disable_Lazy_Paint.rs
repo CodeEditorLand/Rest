@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Disable_Lazy_Paint
+//! # Rewrite::Shapes::Payload::Phase::Disable_Lazy_Paint: disable lazy paint
 
 pub(crate) const Const: &str =
 	include_str!("../../../Style/DisableLazyPaint.css");

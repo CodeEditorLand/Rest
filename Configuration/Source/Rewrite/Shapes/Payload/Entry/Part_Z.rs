@@ -1,11 +1,11 @@
-//! # Rewrite::Shapes::Payload::Entry::Part_Z
+//! # Rewrite::Shapes::Payload::Entry::Part_Z: the `PartZIndex` payload program: the compiled `Payload/PartZIndex.ts` injector with the sibling `Payload/PartZIndex.css` stylesheet
 //!
 //! The `PartZIndex` payload program: the compiled `Payload/PartZIndex.ts`
 //! injector with the sibling `Payload/PartZIndex.css` stylesheet inlined at
 //! the `__LAND_PART_ZINDEX_CSS__` placeholder.
 //!
 //! The payload is currently disabled in
-//! `Policy::Schema::PayloadDisabledKind` rows; removing
+//! `Policy::Schema::Rewrite::PayloadDisabled::Kind::Struct` rows; removing
 //! `"PartZIndex"` from that list re-enables it. The definition, program and
 //! stylesheet asset stay in place meanwhile.
 

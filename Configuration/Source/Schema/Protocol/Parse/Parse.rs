@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Parse
+//! # Schema::Protocol::Parse::Parse: parses `extHost.protocol.ts` into the protocol model
 
 /// Parses `extHost.protocol.ts` into the protocol model.
 ///

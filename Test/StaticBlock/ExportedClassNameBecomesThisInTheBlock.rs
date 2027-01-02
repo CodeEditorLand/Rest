@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::ExportedClassNameBecomesThisInTheBlock: an exported class is still a top-level class declaration for the rewrite
+
 /// An exported class is still a top-level class declaration for the rewrite.
 #[test]
 pub fn Fn() {

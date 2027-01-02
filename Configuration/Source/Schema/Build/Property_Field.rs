@@ -1,4 +1,4 @@
-//! # Schema::Build::Property_Field
+//! # Schema::Build::Property_Field: adds one `readonly <field>: LanguageFeatureRegistry<T>` field
 
 /// Adds one `readonly <field>: LanguageFeatureRegistry<T>` field.
 pub(crate) fn Fn(

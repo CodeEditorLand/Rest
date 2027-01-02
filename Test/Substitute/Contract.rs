@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract: contract
+
 #[path = "Contract/Registry.rs"]
 pub mod Registry;
 

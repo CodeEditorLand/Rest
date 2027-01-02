@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Absent_Element_Sandbox_Anchor_Is_Refused
+//! # Rewrite::Shapes::Webview::Tests::Absent_Element_Sandbox_Anchor_Is_Refused: absent element sandbox anchor is refused
 
 #[test]
 fn Absent_Element_Sandbox_Anchor_Is_Refused() {

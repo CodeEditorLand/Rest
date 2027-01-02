@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot
+//! # Rewrite::Shapes::Program::Boot::Boot: the `Boot` programs and shapes
 
 /// The `Boot` programs and shapes.
 pub fn Fn() -> &'static [Step] { &Boot_Steps }

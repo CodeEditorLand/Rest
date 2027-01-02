@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Matches_Declaration
+//! # Rewrite::Shapes::Program::Match::Matches_Declaration: whether a declarator's binding and initializer match the shape
 
 /// Whether a declarator's binding and initializer match the shape.
 pub(crate) fn Fn(

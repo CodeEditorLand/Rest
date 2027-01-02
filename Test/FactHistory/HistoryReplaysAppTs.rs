@@ -1,3 +1,5 @@
+//! # Test::FactHistory::HistoryReplaysAppTs: the history recursor replays a real file and is deterministic
+
 /// The history recursor replays a real file and is deterministic.
 #[test]
 pub fn Fn() {

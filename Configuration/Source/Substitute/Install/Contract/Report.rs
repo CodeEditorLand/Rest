@@ -1,4 +1,4 @@
-//! # Substitute::Install::Contract::Report
+//! # Substitute::Install::Contract::Report: what one install run wrote
 
 /// What one install run wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

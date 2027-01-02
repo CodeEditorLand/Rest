@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::ABareProductServiceReadBecomesItsLiteral: a parameter rule folds a bare `productService.<Member>` read to its literal
+
 /// A parameter rule folds a bare `productService.<Member>` read to its
 /// literal.
 #[test]

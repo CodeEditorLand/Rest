@@ -1,3 +1,5 @@
+//! # Test::Apply::Support::Root: a directory this test owns, empty on entry
+
 /// A directory this test owns, empty on entry.
 pub fn Fn(Name: &str) -> PathBuf {
 	let Path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Apply").join(Name);

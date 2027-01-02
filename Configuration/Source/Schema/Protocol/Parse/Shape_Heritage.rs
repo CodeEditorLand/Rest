@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Shape_Heritage
+//! # Schema::Protocol::Parse::Shape_Heritage: extracts the `extends` heritage interface names of one interface declaration
 
 /// Extracts the `extends` heritage interface names of one interface
 /// declaration.

@@ -1,3 +1,5 @@
+//! # Test::Replace::RulesAreDerivedFromTheLayouts: the four rules are one layout difference, not four facts
+
 /// The four rules are one layout difference, not four facts.
 #[test]
 pub fn Fn() {

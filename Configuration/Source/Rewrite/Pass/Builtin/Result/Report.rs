@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Result::Report
+//! # Rewrite::Pass::Builtin::Result::Report: what the builtin-scanner pass wrote
 
 /// What the builtin-scanner pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

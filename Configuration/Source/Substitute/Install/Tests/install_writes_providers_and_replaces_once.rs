@@ -1,4 +1,4 @@
-//! # Substitute::Install::Tests::install_writes_providers_and_replaces_once
+//! # Substitute::Install::Tests::install_writes_providers_and_replaces_once: the pass writes every provider, replaces the upstream modules and is idempotent on a second run
 
 /// The pass writes every provider, replaces the upstream modules and is
 /// idempotent on a second run.

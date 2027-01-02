@@ -1,4 +1,4 @@
-//! # Server::Product::Sequential_Row
+//! # Server::Product::Sequential_Row: one `Sequential` Freeze row as a sequential selection: `Target` is the module and `Key` the entry; `Value` is the selection marker
 
 /// One `Sequential` Freeze row as a sequential selection: `Target` is the
 /// module and `Key` the entry; `Value` is the selection marker.

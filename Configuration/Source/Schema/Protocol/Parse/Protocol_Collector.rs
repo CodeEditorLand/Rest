@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Protocol_Collector
+//! # Schema::Protocol::Parse::Protocol_Collector: collects shape interfaces and `MainContext` entries
 
 /// Collects shape interfaces and `MainContext` entries.
 pub(crate) struct ParseProtocol_Collector<'a> {

@@ -1,3 +1,5 @@
+//! # Test::Define::Rules::RulesReadsPlatformFreezesAndFoldsARelativeImport: `Define::Rules` reads a platform freeze row and `Define::Fn` folds a relative import to its literal
+
 /// `Define::Rules` reads a platform freeze row and `Define::Fn` folds a
 /// relative import to its literal.
 #[test]

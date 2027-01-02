@@ -1,3 +1,5 @@
+//! # Test::Realize::Compose::AnAlreadySatisfiedOperationDoesNotStopALaterOne: an already-satisfied package-path operation does not stop the CSS rewrite
+
 /// An already-satisfied package-path operation does not stop the CSS rewrite.
 #[test]
 pub fn Fn() {

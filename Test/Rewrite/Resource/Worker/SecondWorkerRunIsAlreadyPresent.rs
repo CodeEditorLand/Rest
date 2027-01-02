@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::SecondWorkerRunIsAlreadyPresent: a second worker rewrite reports `AlreadyPresent`
+
 /// A second worker rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

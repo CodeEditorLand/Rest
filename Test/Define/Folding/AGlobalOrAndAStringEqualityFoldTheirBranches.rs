@@ -1,3 +1,5 @@
+//! # Test::Define::Folding::AGlobalOrAndAStringEqualityFoldTheirBranches: a global `||` condition and a string equality fold to their taken branches
+
 /// A global `||` condition and a string equality fold to their taken
 /// branches.
 #[test]

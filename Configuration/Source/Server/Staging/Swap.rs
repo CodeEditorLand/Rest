@@ -1,4 +1,4 @@
-//! # Server::Staging::Swap
+//! # Server::Staging::Swap: swap the staging tree into place, keeping the previous tree until the swap wins
 
 /// Swap the staging tree into place, keeping the previous tree until the swap
 /// wins.

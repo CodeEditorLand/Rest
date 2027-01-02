@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::EmittedPathIsSelectedByItsTail: an emitted path ending in the contract's module selects it
+
 /// An emitted path ending in the contract's module selects it.
 #[test]
 pub fn Fn() {

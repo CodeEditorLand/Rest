@@ -1,3 +1,5 @@
+//! # Test::Realize::Support::Fn: realise one module with no sibling map
+
 /// Realise one module with no sibling map.
 pub fn Fn(Module: &str, Text: &str) -> Realize::Outcome::RealizeOutcomeEnum {
 	Realize::Fn::Fn(

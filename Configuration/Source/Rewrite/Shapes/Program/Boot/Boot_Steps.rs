@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_Steps
+//! # Rewrite::Shapes::Program::Boot::Boot_Steps: the programs and shapes for `code/electron-browser/workbench/workbench.js`
 
 /// The programs and shapes for `code/electron-browser/workbench/workbench.js`.
 pub(crate) const Const: [Step; 6] = [

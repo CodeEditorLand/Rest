@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_PromiseAll
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_PromiseAll: checkpoint promise all
 
 pub(crate) const Const: &str = Program!("Checkpoint/PromiseAll");
 

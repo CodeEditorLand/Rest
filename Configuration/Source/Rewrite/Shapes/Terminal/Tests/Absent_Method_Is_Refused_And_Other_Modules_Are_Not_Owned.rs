@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Tests::Absent_Method_Is_Refused_And_Other_Modules_Are_Not_Owned
+//! # Rewrite::Shapes::Terminal::Tests::Absent_Method_Is_Refused_And_Other_Modules_Are_Not_Owned: a missing method is refused; another module is not owned
 
 /// A missing method is refused; another module is not owned.
 #[test]

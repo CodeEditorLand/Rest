@@ -1,4 +1,4 @@
-//! # Server::Product::Freeze_Contract
+//! # Server::Product::Freeze_Contract: one `Substitute` Freeze row as a substitution contract
 
 /// One `Substitute` Freeze row as a substitution contract.
 pub(crate) fn Fn(

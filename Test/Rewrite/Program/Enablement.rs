@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Enablement: enablement
+
 #[path = "Enablement/EnablementMethodAbsentIsReported.rs"]
 pub mod EnablementMethodAbsentIsReported;
 

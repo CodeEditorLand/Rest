@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::Match::TheMatcherSurvivesOddInputs: malformed, template, numeric and unicode arguments yield no hit with an empty key; a literal and a unicode command still match
+
 /// Malformed, template, numeric and unicode arguments yield no hit with an
 /// empty key; a literal and a unicode command still match.
 #[test]

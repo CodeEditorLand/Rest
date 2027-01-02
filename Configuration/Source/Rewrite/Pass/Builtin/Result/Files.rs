@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Result::Files
+//! # Rewrite::Pass::Builtin::Result::Files: rewrite the builtin extensions scanners under `Root` to read the manifest
 
 /// Rewrite the builtin extensions scanners under `Root` to read the manifest.
 ///

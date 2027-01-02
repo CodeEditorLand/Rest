@@ -1,3 +1,5 @@
+//! # Test::Sequential::NoSideEffectImportsIsUnchanged: a module with no side-effect imports is `Unchanged`
+
 /// A module with no side-effect imports is `Unchanged`.
 #[test]
 pub fn Fn() {

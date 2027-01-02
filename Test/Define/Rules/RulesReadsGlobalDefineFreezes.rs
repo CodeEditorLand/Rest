@@ -1,3 +1,5 @@
+//! # Test::Define::Rules::RulesReadsGlobalDefineFreezes: `Define::Rules` reads a global define freeze row into a global rule
+
 /// `Define::Rules` reads a global define freeze row into a global rule.
 #[test]
 pub fn Fn() {

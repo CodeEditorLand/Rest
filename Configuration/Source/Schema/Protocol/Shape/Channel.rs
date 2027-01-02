@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Shape::Channel
+//! # Schema::Protocol::Shape::Channel: one `MainThread*` channel with its shape methods
 
 /// One `MainThread*` channel with its shape methods.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

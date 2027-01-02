@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Sequential_Loader_For
+//! # Rewrite::Shapes::Program::Worker::Sequential_Loader_For: the sequential loader module for one import list (from `Sequential/Loader.ts`)
 
 /// The sequential loader module for one import list (from
 /// `Sequential/Loader.ts`).

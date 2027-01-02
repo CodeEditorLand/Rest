@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Tests::electron_scanner_legacy_marker_is_repaired
+//! # Rewrite::Pass::Builtin::Tests::electron_scanner_legacy_marker_is_repaired: an electron scanner carrying the plain-comment marker is repaired, not doubled
 
 /// An electron scanner carrying the plain-comment marker is repaired, not
 /// doubled.

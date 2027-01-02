@@ -1,4 +1,4 @@
-//! # Substitute::Install::Write::ReExport
+//! # Substitute::Install::Write::ReExport: the re-export text for a contract, with its marker comment
 
 /// The re-export text for a contract, with its marker comment.
 pub(crate) fn Fn(

@@ -1,3 +1,5 @@
+//! # Test::Coordinate::EndOfTextIsTheLength: an offset equal to the end of the text converts to the text length
+
 /// An offset equal to the end of the text converts to the text length.
 #[test]
 pub fn Fn() {

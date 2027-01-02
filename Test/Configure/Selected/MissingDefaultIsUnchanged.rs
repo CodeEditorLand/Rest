@@ -1,3 +1,5 @@
+//! # Test::Configure::Selected::MissingDefaultIsUnchanged: a matching property with no `default` member returns `Ok(None)`
+
 /// A matching property with no `default` member returns `Ok(None)`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Pipeline::Support: support
+
 #[path = "Support/Root.rs"]
 pub mod Root;
 

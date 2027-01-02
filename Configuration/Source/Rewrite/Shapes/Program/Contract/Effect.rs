@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Effect
+//! # Rewrite::Shapes::Program::Contract::Effect: what a program set asks its caller to do
 
 /// What a program set asks its caller to do.
 #[derive(Debug, Clone, PartialEq, Eq)]

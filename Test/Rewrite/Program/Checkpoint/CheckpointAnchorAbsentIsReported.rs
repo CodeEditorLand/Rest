@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Checkpoint::CheckpointAnchorAbsentIsReported: a missing checkpoint anchor is reported as `Absent` with its shape
+
 /// A missing checkpoint anchor is reported as `Absent` with its shape.
 #[test]
 pub fn Fn() {

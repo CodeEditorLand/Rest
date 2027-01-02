@@ -1,4 +1,4 @@
-//! # Rewrite::Macro::Compiled
+//! # Rewrite::Macro::Compiled: include one compiled rewrite source from `OUT_DIR/Rewrite/<Module>/<Path>.js`
 
 /// Include one compiled rewrite source from
 /// `OUT_DIR/Rewrite/<Module>/<Path>.js`.

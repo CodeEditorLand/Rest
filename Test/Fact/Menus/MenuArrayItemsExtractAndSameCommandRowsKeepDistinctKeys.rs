@@ -1,3 +1,5 @@
+//! # Test::Fact::Menus::MenuArrayItemsExtractAndSameCommandRowsKeepDistinctKeys: menu items: the `appendMenuItems` array form yields one row per item, and two same-command appends in one module keep distinct keys (line
+
 /// Menu items: the `appendMenuItems` array form yields one row per item, and
 /// two same-command appends in one module keep distinct keys (line included).
 #[test]

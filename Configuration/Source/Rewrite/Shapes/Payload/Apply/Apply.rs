@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Apply::Apply
+//! # Rewrite::Shapes::Payload::Apply::Apply: prepend every matching payload to a workbench entry module
 
 /// Prepend every matching payload to a workbench entry module.
 pub fn Fn(

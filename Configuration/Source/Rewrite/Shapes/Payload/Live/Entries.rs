@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Entries
+//! # Rewrite::Shapes::Payload::Live::Entries: the payload table, in declared order, with live programs overlaid when the payload directory holds them
 
 /// The payload table, in declared order, with live programs overlaid when the
 /// payload directory holds them.

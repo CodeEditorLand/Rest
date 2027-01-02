@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Icon::Tests::icon_overlay_applied_once
+//! # Rewrite::Pass::Icon::Tests::icon_overlay_applied_once: the pass overlays the prepared icon once, then reports the tree unchanged
 
 /// The pass overlays the prepared icon once, then reports the tree unchanged.
 #[test]

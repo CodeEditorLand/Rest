@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::WorkerEntryBecomesAnAbsoluteURL: a worker entry becomes an absolute URL under `/Static/Application/`
+
 /// A worker entry becomes an absolute URL under `/Static/Application/`.
 #[test]
 pub fn Fn() {

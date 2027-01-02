@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Names::Collect_Conditional_Names
+//! # Schema::Protocol::Names::Collect_Conditional_Names: collects names from all four branches of a conditional type
 
 /// Collects names from all four branches of a conditional type.
 pub(crate) fn Fn(

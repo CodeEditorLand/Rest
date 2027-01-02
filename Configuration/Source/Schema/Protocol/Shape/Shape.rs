@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Shape::Shape
+//! # Schema::Protocol::Shape::Shape: one `*Shape` interface and its parsed method signatures
 
 /// One `*Shape` interface and its parsed method signatures.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Files
+//! # Rewrite::Pass::Search::Files: every compiled-tree module that registers an upstream search service, derived from the one `Substitute::Contract::Registry` owner: the
 
 /// Every compiled-tree module that registers an upstream search service,
 /// derived from the one `Substitute::Contract::Registry` owner: the

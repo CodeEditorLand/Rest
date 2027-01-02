@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Render
+//! # Rewrite::Shapes::Program::Render::Render: render one program expression: substitute the anchor and named values, then drop the trailing `;` a statement program carries so it can
 
 /// Render one program expression: substitute the anchor and named values, then
 /// drop the trailing `;` a statement program carries so it can stand in an

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_Remove
+//! # Rewrite::Shapes::Program::Enablement::Enablement_Remove: enablement remove
 
 pub(crate) const Const: &str = Program!("Enablement/Remove");
 

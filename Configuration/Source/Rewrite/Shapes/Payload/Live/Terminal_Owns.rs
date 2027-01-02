@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Terminal_Owns
+//! # Rewrite::Shapes::Payload::Live::Terminal_Owns: whether `Module` is a terminal media stylesheet
 
 /// Whether `Module` is a terminal media stylesheet.
 pub(crate) fn Fn(Module: &str) -> bool {

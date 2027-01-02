@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Render::HostInvokeResolvesThroughTheBridgeHost: the host invoke placeholder resolves to the bridge-installed host seam, not a hardcoded Tauri global
+
 /// The host invoke placeholder resolves to the bridge-installed host seam, not
 /// a hardcoded Tauri global.
 #[test]

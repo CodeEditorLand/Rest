@@ -1,3 +1,5 @@
+//! # Test::Realize::Compose::CompatibleOperationsComposeOnOneModule: CSS, package-path and source-map operations compose on one module
+
 /// CSS, package-path and source-map operations compose on one module.
 #[test]
 pub fn Fn() {

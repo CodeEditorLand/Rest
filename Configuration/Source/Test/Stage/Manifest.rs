@@ -22,7 +22,7 @@
 //!   package the module needs was not staged (`Stage::Runtime::Report::
 //!   Unavailable`).
 //! - `Render_With(<...same>, <Extensions>)`: the same render with the additive
-//!   `extensions` block supplied by `Test::Build::Extension::Manifest_Value`
+//!   `extensions` block supplied by `Test::Build::Extension::Manifest::Manifest_Value::Fn`
 //!   (extension-host suites, CommonJS test/helper/generated rows, fixtures,
 //!   runner closure, per-module provenance and `runtime.available`). `Render`
 //!   and `Fn` stay the unit-only entry points with their existing signatures.

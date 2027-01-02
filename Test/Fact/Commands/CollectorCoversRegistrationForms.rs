@@ -1,3 +1,5 @@
+//! # Test::Fact::Commands::CollectorCoversRegistrationForms: the collector covers every command registration shape and the IDs the 189-row generated table lost
+
 /// The collector covers every command registration shape and the IDs the
 /// 189-row generated table lost.
 #[test]

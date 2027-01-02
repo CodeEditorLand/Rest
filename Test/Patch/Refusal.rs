@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal: refusal
+
 #[path = "Refusal/DriftedBytesAreRefused.rs"]
 pub mod DriftedBytesAreRefused;
 

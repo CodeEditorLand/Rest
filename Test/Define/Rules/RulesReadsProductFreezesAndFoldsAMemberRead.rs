@@ -1,3 +1,5 @@
+//! # Test::Define::Rules::RulesReadsProductFreezesAndFoldsAMemberRead: `Define::Rules` reads a product freeze row into default, receiver and parameter rules and `Define::Fn` folds a member read
+
 /// `Define::Rules` reads a product freeze row into default, receiver and
 /// parameter rules and `Define::Fn` folds a member read.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::AbsentDefaultIsRefused: a provider missing the required default yields an `Absent` `default` gap
+
 /// A provider missing the required default yields an `Absent` `default` gap.
 #[test]
 pub fn Fn() {

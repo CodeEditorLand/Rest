@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Gallery_Leaves
+//! # Substitute::Install::Provider::Gallery_Leaves: the compiled extension-gallery provider leaves as `(relative path, text)` rows
 
 /// The compiled extension-gallery provider leaves as `(relative path, text)` rows.
 pub(crate) fn Fn() -> &'static [(&'static str, &'static str)] {

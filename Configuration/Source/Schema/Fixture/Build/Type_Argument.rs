@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Type_Argument
+//! # Schema::Fixture::Build::Type_Argument: extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with OXC and rendering its first type argument through OXC codegen
 
 /// Extracts `T` from `LanguageFeatureRegistry<T>` by parsing the type with
 /// OXC and rendering its first type argument through OXC codegen.

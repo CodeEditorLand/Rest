@@ -1,4 +1,4 @@
-//! # Substitute::Materialize::Segments
+//! # Substitute::Materialize::Segments: split a module identity into path segments
 
 /// Split a module identity into path segments.
 pub(crate) fn Fn(Module: &str) -> Vec<String> {

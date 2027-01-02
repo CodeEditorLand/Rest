@@ -1,3 +1,5 @@
+//! # Test::Insert::AbsentAnchorIsReported: a missing anchor is reported with the anchor text
+
 /// A missing anchor is reported with the anchor text.
 #[test]
 pub fn Fn() {

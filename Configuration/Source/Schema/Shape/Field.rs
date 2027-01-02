@@ -1,4 +1,4 @@
-//! # Schema::Shape::Field
+//! # Schema::Shape::Field: one field of an interface
 
 /// One field of an interface.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

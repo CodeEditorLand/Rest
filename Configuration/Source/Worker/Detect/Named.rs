@@ -1,4 +1,4 @@
-//! # Worker::Detect::Named
+//! # Worker::Detect::Named: whether a file name matches a worker convention
 
 /// Whether a file name matches a worker convention.
 pub(crate) fn Fn(Path: &Path) -> bool {

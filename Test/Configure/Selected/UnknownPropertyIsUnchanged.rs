@@ -1,3 +1,5 @@
+//! # Test::Configure::Selected::UnknownPropertyIsUnchanged: a schema without the configured property returns `Ok(None)`
+
 /// A schema without the configured property returns `Ok(None)`.
 #[test]
 pub fn Fn() {

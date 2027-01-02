@@ -1,3 +1,5 @@
+//! # Test::Compile::Build::BuildIgnoresANonFileEntry: a path that is not a file builds nothing
+
 /// A path that is not a file builds nothing.
 #[tokio::test]
 pub async fn Fn() {

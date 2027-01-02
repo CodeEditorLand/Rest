@@ -1,3 +1,5 @@
+//! # Test::FactHistory::ReceiptRejectsForeignAndInconsistentRows: receipt decoding accepts only the exact report schema and `Validate` refuses inconsistent rows
+
 /// Receipt decoding accepts only the exact report schema and `Validate` refuses
 /// inconsistent rows.
 #[test]

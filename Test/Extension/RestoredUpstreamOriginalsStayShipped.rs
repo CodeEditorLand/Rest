@@ -1,3 +1,5 @@
+//! # Test::Extension::RestoredUpstreamOriginalsStayShipped: restored upstream built-ins stay outside the `BuiltIn` exclusion family and keep a source root for every declared per-file `out/` entry, so
+
 /// Restored upstream built-ins stay outside the `BuiltIn` exclusion family and
 /// keep a source root for every declared per-file `out/` entry, so the thin
 /// Rest compile stage builds the upstream TypeScript originals.

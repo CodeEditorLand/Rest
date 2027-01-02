@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Sessions
+//! # Rewrite::Resource::Loader::Sessions: the Sessions desktop boot entry module, from the shared bundle-entry owner; it computes its workbench base URL with the same `/out/` loader
 
 /// The Sessions desktop boot entry module, from the shared bundle-entry owner;
 /// it computes its workbench base URL with the same `/out/` loader shape as the

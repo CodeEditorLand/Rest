@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Contract::EveryMovedContractKeepsItsPlacement: each moved contract materialises with its expected relative specifier
+
 /// Each moved contract materialises with its expected relative specifier.
 #[test]
 pub fn Fn() {

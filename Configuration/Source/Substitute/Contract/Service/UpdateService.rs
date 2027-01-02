@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::UpdateService
+//! # Substitute::Contract::Service::UpdateService: the desktop workbench update service, replaced by the Mountain-backed provider
 
 /// The desktop workbench update service, replaced by the Mountain-backed
 /// provider.

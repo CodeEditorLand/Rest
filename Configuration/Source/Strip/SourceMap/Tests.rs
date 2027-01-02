@@ -1,3 +1,5 @@
+//! # Strip::SourceMap::Tests: the existing line-comment behaviour is unchanged: a dangling line comment is removed with its line and a comment-only module becomes one
+
 use super::Fn;
 
 /// The existing line-comment behaviour is unchanged: a dangling line comment

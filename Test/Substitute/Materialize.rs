@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize: materialize
+
 #[path = "Materialize/Contract.rs"]
 pub mod Contract;
 

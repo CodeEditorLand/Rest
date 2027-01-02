@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Names::Collect_Function_Names
+//! # Schema::Protocol::Names::Collect_Function_Names: collects names from a function type's parameters and return type
 
 /// Collects names from a function type's parameters and return type.
 pub(crate) fn Fn(Function: &TSFunctionType<'_>, Out: &mut BBTreeSet<String>) {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Effect
+//! # Rewrite::Shapes::Terminal::Effect: what one terminal rewrite did
 
 /// What one terminal rewrite did.
 #[derive(Debug, Clone, PartialEq, Eq)]

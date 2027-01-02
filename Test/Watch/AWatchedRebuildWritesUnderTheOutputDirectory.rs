@@ -1,3 +1,5 @@
+//! # Test::Watch::AWatchedRebuildWritesUnderTheOutputDirectory: a rebuild of one changed file names it as its root, so the file keeps its own name under the output directory
+
 /// A rebuild of one changed file names it as its root, so the file keeps its
 /// own name under the output directory. A build that writes beside the
 /// directory instead of into it loses its own output.

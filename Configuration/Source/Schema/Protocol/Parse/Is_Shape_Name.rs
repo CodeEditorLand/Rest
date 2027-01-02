@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Is_Shape_Name
+//! # Schema::Protocol::Parse::Is_Shape_Name: whether `Name` is a `*Shape` interface name, optionally digit-suffixed (`Shape2`)
 
 /// Whether `Name` is a `*Shape` interface name, optionally digit-suffixed
 /// (`Shape2`).

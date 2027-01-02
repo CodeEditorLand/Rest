@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS::EveryCSSImportIsRewritten: every side-effect CSS import is rewritten, leaving other statements
+
 /// Every side-effect CSS import is rewritten, leaving other statements.
 #[test]
 pub fn Fn() {

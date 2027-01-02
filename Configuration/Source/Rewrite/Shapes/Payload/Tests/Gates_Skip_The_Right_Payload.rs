@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Gates_Skip_The_Right_Payload
+//! # Rewrite::Shapes::Payload::Tests::Gates_Skip_The_Right_Payload: `Disable` skips every payload; `DisableUIFixes` skips only the UI ones
 
 /// `Disable` skips every payload; `DisableUIFixes` skips only the UI ones.
 #[test]

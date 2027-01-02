@@ -1,3 +1,5 @@
+//! # Test::Constants::Support::Rows: reflect one pinned upstream file and return its rows
+
 /// Reflect one pinned upstream file and return its rows.
 pub fn Fn(Relative: &str) -> Vec<Constants::Row::ConstantsRowRow> {
 	let Path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

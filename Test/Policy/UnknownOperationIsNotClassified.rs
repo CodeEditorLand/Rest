@@ -1,3 +1,5 @@
+//! # Test::Policy::UnknownOperationIsNotClassified: an unclassified operation is `Unknown` to `Review` and refused by `Permit`
+
 /// An unclassified operation is `Unknown` to `Review` and refused by `Permit`.
 #[test]
 pub fn Fn() {

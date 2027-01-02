@@ -1,3 +1,5 @@
+//! # Test::Extension::WebviewBundlesMarkdownPreviewWithoutMissingDevelopmentDependency: the pinned upstream `markdown-language-features/preview-src/index.ts` imports `lodash.throttle`, an upstream devDependency that upstream's
+
 /// The pinned upstream `markdown-language-features/preview-src/index.ts`
 /// imports `lodash.throttle`, an upstream devDependency that upstream's
 /// `esbuild.webview.mts` bundles into `media/index.js`. Land's pnpm workspace

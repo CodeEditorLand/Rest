@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Visit_Rules
+//! # Rewrite::Shapes::Drag::Visit_Rules: visit every rule in a list, descending into at-rule bodies
 
 /// Visit every rule in a list, descending into at-rule bodies.
 pub(crate) fn Fn(Rules: &CssRuleList<'_>, Out: &mut Selectors) {

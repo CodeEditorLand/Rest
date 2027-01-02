@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::FreshDestinationIsUnchanged: re-publishing identical bytes reports `Unchanged` and leaves the mtime alone
+
 /// Re-publishing identical bytes reports `Unchanged` and leaves the mtime
 /// alone.
 #[test]

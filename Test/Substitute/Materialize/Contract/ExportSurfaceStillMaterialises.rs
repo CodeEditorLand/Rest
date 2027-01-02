@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Contract::ExportSurfaceStillMaterialises: the browser search contract has `Surface::Export` and materialises
+
 /// The browser search contract has `Surface::Export` and materialises.
 #[test]
 pub fn Fn() {

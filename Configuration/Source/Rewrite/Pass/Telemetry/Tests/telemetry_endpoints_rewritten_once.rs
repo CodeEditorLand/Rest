@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Tests::telemetry_endpoints_rewritten_once
+//! # Rewrite::Pass::Telemetry::Tests::telemetry_endpoints_rewritten_once: the pass rewrites once, then reports the module unchanged
 
 /// The pass rewrites once, then reports the module unchanged.
 #[test]

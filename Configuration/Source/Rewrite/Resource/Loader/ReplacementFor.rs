@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::ReplacementFor
+//! # Rewrite::Resource::Loader::ReplacementFor: the loader base URL, for one placement
 
 /// The loader base URL, for one placement.
 pub fn Fn(Placement: &Placement) -> String {

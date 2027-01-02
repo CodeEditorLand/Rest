@@ -1,3 +1,5 @@
+//! # Test::Model::Support::Projected: gate a committed projection against its rendering, or write it first when `LAND_MODEL_WRITE` is set in the environment (the regeneration
+
 /// Gate a committed projection against its rendering, or write it first when
 /// `LAND_MODEL_WRITE` is set in the environment (the regeneration switch).
 pub fn Fn(ElementDir: &Path, File: &str, Text: &str) {

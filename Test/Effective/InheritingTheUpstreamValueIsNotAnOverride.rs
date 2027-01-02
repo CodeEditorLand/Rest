@@ -1,3 +1,5 @@
+//! # Test::Effective::InheritingTheUpstreamValueIsNotAnOverride: passing no override inherits `ES2024` with `Origin::Inherited`
+
 /// Passing no override inherits `ES2024` with `Origin::Inherited`.
 #[test]
 pub fn Fn() {

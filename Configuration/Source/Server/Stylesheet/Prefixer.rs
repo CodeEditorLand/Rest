@@ -1,4 +1,4 @@
-//! # Server::Stylesheet::Prefixer
+//! # Server::Stylesheet::Prefixer: prefixes every relative `url()` with the bundle-relative path
 
 /// Prefixes every relative `url()` with the bundle-relative path.
 pub(crate) struct StylesheetPrefixer {

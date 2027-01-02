@@ -1,4 +1,4 @@
-//! # Schema::Parse::API
+//! # Schema::Parse::API: parse only the exported namespace functions from `vscode.d.ts`, sorted by `(Namespace, Name)` with overloads in source order
 
 /// Parse only the exported namespace functions from `vscode.d.ts`,
 /// sorted by `(Namespace, Name)` with overloads in source order.

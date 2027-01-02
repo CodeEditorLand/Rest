@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Worker_Shared_Bootstrap
+//! # Rewrite::Shapes::Program::Worker::Worker_Shared_Bootstrap: the shared-worker bootstrap for one entry (from `Worker/SharedBootstrap.ts`)
 
 /// The shared-worker bootstrap for one entry (from
 /// `Worker/SharedBootstrap.ts`).

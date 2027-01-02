@@ -1,3 +1,5 @@
+//! # Test::WatchAtlas::AtlasNodesMatchMachineRows: atlas nodes match machine rows
+
 #[test]
 pub fn Fn() {
 	let Nodes =

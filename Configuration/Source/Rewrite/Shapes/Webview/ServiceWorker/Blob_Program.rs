@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Program
+//! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Program: the compiled `Webview/BlobScript.ts` program: the blob-URL rewrite body
 
 /// The compiled `Webview/BlobScript.ts` program: the blob-URL rewrite body.
 /// Live when the watch compiled it.

@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier::BackslashIdentityIsNormalised: backslashes in the original module are normalised before computing the specifier
+
 /// Backslashes in the original module are normalised before computing the
 /// specifier.
 #[test]

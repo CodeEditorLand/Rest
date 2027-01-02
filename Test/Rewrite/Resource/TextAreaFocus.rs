@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::TextAreaFocus: text area focus
+
 #[path = "TextAreaFocus/TextAreaFocusAnchorAbsentIsReported.rs"]
 pub mod TextAreaFocusAnchorAbsentIsReported;
 

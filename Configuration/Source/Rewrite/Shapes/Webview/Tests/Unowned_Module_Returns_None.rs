@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Unowned_Module_Returns_None
+//! # Rewrite::Shapes::Webview::Tests::Unowned_Module_Returns_None: unowned module returns none
 
 #[test]
 fn Unowned_Module_Returns_None() {

@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Feature::Language_Features
+//! # Schema::Fixture::Feature::Language_Features: builds the `languageFeatures.ts` fixture text from `Model.Interfaces`
 
 /// Builds the `languageFeatures.ts` fixture text from `Model.Interfaces`.
 ///

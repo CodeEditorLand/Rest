@@ -1,3 +1,5 @@
+//! # Test::Define::Folding::AFalseIfWithoutElseBecomesAnEmptyStatement: a false `else if` without an `else` becomes an empty statement
+
 /// A false `else if` without an `else` becomes an empty statement.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Names::Collect_Type_Names
+//! # Schema::Protocol::Names::Collect_Type_Names: collects type reference names recursively from a type node
 
 /// Collects type reference names recursively from a type node.
 pub fn Fn(Type: &TSType<'_>, Out: &mut BBTreeSet<String>) {

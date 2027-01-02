@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::OpaqueProviderLeavesTheNameUnresolved: an open provider surface leaves a missing name `Unresolved`
+
 /// An open provider surface leaves a missing name `Unresolved`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Compile::Configuration::GeneratorOptionsFollowTheCompilerOptions: `Configuration::Stage::Generate::Struct::Fn` copies `Comments`, `Minify` and `SourceMap` from the compiler config
+
 /// `Configuration::Stage::Generate::Struct::Fn` copies `Comments`, `Minify` and
 /// `SourceMap` from the compiler config.
 #[test]

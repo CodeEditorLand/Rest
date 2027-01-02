@@ -1,3 +1,5 @@
+//! # Bundle::Workbench::Assets::Tests: one file under a root, creating its parent directories
+
 use std::path::Path;
 
 use Common::Bundle::Manifest::Model::File::ModelFile as File;

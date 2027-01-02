@@ -1,3 +1,5 @@
+//! # Test::Model::TheCommittedServicesProjectionIsCurrent: every committed projection is current, the workaround tables agree with the census, and every requirement is satisfied
+
 /// Every committed projection is current, the workaround tables agree with
 /// the census, and every requirement is satisfied.
 #[test]

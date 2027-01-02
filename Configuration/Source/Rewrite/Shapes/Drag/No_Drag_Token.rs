@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::No_Drag_Token
+//! # Rewrite::Shapes::Drag::No_Drag_Token: the placeholder `Rewrite::Shapes::Program` renders the no-drag selector list into
 
 /// The placeholder `Rewrite::Shapes::Program` renders the no-drag selector list
 /// into.

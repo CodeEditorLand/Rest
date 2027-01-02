@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Tests::electron_scanner_rewritten_once
+//! # Rewrite::Pass::Builtin::Tests::electron_scanner_rewritten_once: the electron scanner gets the manifest fallback once, after its class
 
 /// The electron scanner gets the manifest fallback once, after its class.
 #[test]

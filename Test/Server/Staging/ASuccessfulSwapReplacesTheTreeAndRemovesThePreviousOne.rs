@@ -1,3 +1,5 @@
+//! # Test::Server::Staging::ASuccessfulSwapReplacesTheTreeAndRemovesThePreviousOne: a swap moves the staging tree into the final path and removes the previous one
+
 /// A swap moves the staging tree into the final path and removes the previous
 /// one.
 #[test]

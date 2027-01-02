@@ -1,3 +1,5 @@
+//! # Test::Plan::Refusal::MissingPredecessorIsRefused: a pass naming an undeclared predecessor is refused with both identities
+
 /// A pass naming an undeclared predecessor is refused with both identities.
 #[test]
 pub fn Fn() {

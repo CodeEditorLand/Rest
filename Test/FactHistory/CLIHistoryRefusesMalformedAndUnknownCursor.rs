@@ -1,3 +1,5 @@
+//! # Test::FactHistory::CLIHistoryRefusesMalformedAndUnknownCursor: the `History` CLI verb refuses a malformed, foreign or unknown-revision cursor and a corrupted receipt file
+
 /// The `History` CLI verb refuses a malformed, foreign or unknown-revision
 /// cursor and a corrupted receipt file.
 #[test]

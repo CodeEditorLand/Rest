@@ -1,3 +1,5 @@
+//! # Test::Watch::WatchVerbDispatchesToTheWatcher: the verb must reach the watcher, not stop at the parser
+
 /// The verb must reach the watcher, not stop at the parser. A dispatched
 /// watcher parks on its event channel until a write or a stop arrives, so it
 /// cannot return on its own: the timeout expiring is the proof that the

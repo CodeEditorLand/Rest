@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AnImportedExportBecomesItsLiteralAndTheDeadBranchIsDropped: an imported export becomes its literal, its import is removed and the dead branch is dropped
+
 /// An imported export becomes its literal, its import is removed and the dead
 /// branch is dropped.
 #[test]

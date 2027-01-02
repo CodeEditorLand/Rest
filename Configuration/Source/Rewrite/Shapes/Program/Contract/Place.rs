@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Place
+//! # Rewrite::Shapes::Program::Contract::Place: where the program goes relative to the match
 
 /// Where the program goes relative to the match.
 #[derive(Debug, Clone, Copy)]

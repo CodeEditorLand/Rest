@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS: css
+
 #[path = "CSS/CSSStringInACallIsLeftAlone.rs"]
 pub mod CSSStringInACallIsLeftAlone;
 

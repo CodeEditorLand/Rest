@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Lazy_Paint
+//! # Rewrite::Shapes::Payload::Entry::Lazy_Paint: lazy paint
 
 pub(crate) const Const: &str = Payload!("DisableLazyPaint");
 

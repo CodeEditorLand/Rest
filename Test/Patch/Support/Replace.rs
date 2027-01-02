@@ -1,3 +1,5 @@
+//! # Test::Patch::Support::Replace: a replacement edit
+
 /// A replacement edit.
 pub fn Fn(
 	Start: usize,

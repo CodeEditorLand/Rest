@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Marker::Enablement_Marker
+//! # Rewrite::Shapes::Program::Marker::Enablement_Marker: the `Enablement` marker; its presence means the programs already ran
 
 /// The `Enablement` marker; its presence means the programs already ran.
 pub const Const: &str =

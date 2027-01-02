@@ -1,3 +1,5 @@
+//! # Test::Identity::TheSameNameIsTheSameHandle: the same name returns the same handle and adds one name to the space
+
 /// The same name returns the same handle and adds one name to the space.
 #[test]
 pub fn Fn() {

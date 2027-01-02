@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Polling
+//! # Rewrite::Shapes::Payload::Entry::Polling: polling
 
 pub(crate) const Const: &str = Payload!("StripBackgroundPolling");
 

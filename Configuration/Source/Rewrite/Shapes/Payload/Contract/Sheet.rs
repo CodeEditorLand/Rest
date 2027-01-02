@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Contract::Sheet
+//! # Rewrite::Shapes::Payload::Contract::Sheet: one stylesheet payload: the path predicate, the marker and the sheet text
 
 /// One stylesheet payload: the path predicate, the marker and the sheet text.
 pub(crate) struct ContractSheet {

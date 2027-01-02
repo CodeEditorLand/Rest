@@ -1,4 +1,4 @@
-//! # Schema::Collect::Is_Register_Provider
+//! # Schema::Collect::Is_Register_Provider: whether a method name is a `register*Provider` method
 
 /// Whether a method name is a `register*Provider` method.
 pub(crate) fn Fn(Name: &str) -> bool {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Contract::Effect
+//! # Rewrite::Shapes::Webview::Contract::Effect: what one webview transform did
 
 /// What one webview transform did.
 #[derive(Debug, Clone, PartialEq, Eq)]

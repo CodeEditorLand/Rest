@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::Support::Replay: replay a scripted event sequence from `Idle`, returning every state seen
+
 /// Replay a scripted event sequence from `Idle`, returning every state seen.
 pub fn Fn(Events: &[&str]) -> Vec<String> {
 	let mut State = String::from("Idle");

@@ -1,3 +1,5 @@
+//! # Test::Exclude::BuiltIn: the typed built-in decisions are the one source of the `BuiltIn` exclusion family: every omitted directory exists upstream, carries a
+
 /// The typed built-in decisions are the one source of the `BuiltIn` exclusion
 /// family: every omitted directory exists upstream, carries a non-empty
 /// capability and reason, is excluded exactly once, and the test-only

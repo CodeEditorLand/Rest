@@ -1,3 +1,5 @@
+//! # Test::Drag::ValuesRenderBothListsAsJSON: `Values` renders both lists as JSON under the two placeholder names
+
 /// `Values` renders both lists as JSON under the two placeholder names.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Fact::Menus: menus
+
 #[path = "Menus/MenuArrayItemsExtractAndSameCommandRowsKeepDistinctKeys.rs"]
 pub mod MenuArrayItemsExtractAndSameCommandRowsKeepDistinctKeys;
 

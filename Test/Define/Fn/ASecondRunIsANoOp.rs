@@ -1,3 +1,5 @@
+//! # Test::Define::Fn::ASecondRunIsANoOp: applying the same rule to already folded text returns `Ok(None)`
+
 /// Applying the same rule to already folded text returns `Ok(None)`.
 #[test]
 pub fn Fn() {

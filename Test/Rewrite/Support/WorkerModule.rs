@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Support::WorkerModule: the module's path inside the tree
+
 /// The module's path inside the tree.
 pub const Const: &str =
 	"vs/workbench/services/extensions/browser/extensionHostService.js";

@@ -13,7 +13,7 @@
 //! - `Validate` requires a non-empty payload name and marker, at least one
 //!   contained `.js` module suffix, and a program that either is empty (a shell
 //!   polyfill bundled at tree build time, or a payload disabled by
-//!   `Policy::Schema::PayloadDisabledKind`) or carries its own marker.
+//!   `Policy::Schema::Rewrite::PayloadDisabled::Kind::Struct`) or carries its own marker.
 //! - The `PartZIndex` program is assembled from the compiled injector only when
 //!   `Payload_Table::Enabled("PartZIndex")` is true, so the disabled payload
 //!   never pays for the OXC placeholder pass.
@@ -195,7 +195,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z::Const,
 
-			// `PartZIndex` is disabled in `Policy::Schema::PayloadDisabledKind`;
+			// `PartZIndex` is disabled in `Policy::Schema::Rewrite::PayloadDisabled::Kind::Struct`;
 			// `Live::Entries` filters it out before reading `Program`. Only
 			// assemble the injector when the payload is re-enabled, so the OXC
 			// placeholder pass is not paid for on every first rewrite while it

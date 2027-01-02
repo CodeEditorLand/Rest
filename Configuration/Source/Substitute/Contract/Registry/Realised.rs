@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Registry::Realised
+//! # Substitute::Contract::Registry::Realised: the contracts Rest ships a real provider for
 
 /// The contracts Rest ships a real provider for.
 ///

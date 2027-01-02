@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::SecretStorage: secret storage
+
 #[path = "SecretStorage/SecretStorageAbsentWhenNoOption.rs"]
 pub mod SecretStorageAbsentWhenNoOption;
 

@@ -1,3 +1,5 @@
+//! # Test::Plan::Support::Wave: a wave, as a set of identities
+
 /// A wave, as a set of identities.
 pub fn Fn(Each: &[impl AsRef<str>]) -> BBTreeSet<String> {
 	Each.iter().map(|Each| Each.as_ref().to_string()).collect()

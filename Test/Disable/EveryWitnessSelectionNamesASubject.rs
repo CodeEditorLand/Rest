@@ -1,3 +1,5 @@
+//! # Test::Disable::EveryWitnessSelectionNamesASubject: every witness selection carries a non-empty capability or contribution subject name
+
 /// Every witness selection carries a non-empty capability or contribution
 /// subject name.
 #[test]

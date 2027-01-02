@@ -24,7 +24,7 @@
 //!   6. `Test::Stage::Harness::Fn` stages the real-Mocha harness assets;
 //!   7. `Test::Stage::Runtime::Fn` stages curated `src/` fixtures and test-only
 //!      packages (`test-runtime.json`, schema 1);
-//!   8. `Test::Build::Extension::Fn` compiles the eight upstream extension-host
+//!   8. `Test::Build::Extension::Run::Fn` compiles the eight upstream extension-host
 //!      test suites into their extension `out/` trees as CommonJS (Rolldown
 //!      preserved-module conversion), carries the `vscode-api-tests` extension
 //!      manifest and workspaces plus `test/package.json` and
@@ -160,7 +160,7 @@ pub fn Fn_With(
 		&crate::Test::Stage::Runtime::Store(Dependency),
 	)?;
 
-	let Extensions = super::Extension::Fn(Target, Dependency, &Out, Config)?;
+	let Extensions = super::Extension::Run::Fn(Target, Dependency, &Out, Config)?;
 
 	let Selector = match Full {
 		true => "all",
@@ -228,7 +228,7 @@ pub fn Fn_With(
 		},
 
 		false => {
-			let Extension_Manifest = super::Extension::Manifest_Value(
+			let Extension_Manifest = super::Extension::Manifest::Manifest_Value::Fn(
 				&Extensions,
 				&Runtime.Extension_Unavailable,
 			);
@@ -357,7 +357,7 @@ pub fn Fn_With(
 }
 
 /// The number of declared upstream extension-host suites.
-fn Extension_Suite_Count() -> usize { super::Extension::Suites.len() }
+fn Extension_Suite_Count() -> usize { super::Extension::Catalog::Suites::Const.len() }
 
 /// The active product fold rules (`Platform`/`Define`/`Product`/`Folder`),
 /// scoped to `ProductFlavor` when set — the same owner the product build uses.

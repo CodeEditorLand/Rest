@@ -1,3 +1,5 @@
+//! # Test::Configure::Terminal: terminal
+
 #[path = "Terminal/SchemaDefaultIsFlipped.rs"]
 pub mod SchemaDefaultIsFlipped;
 

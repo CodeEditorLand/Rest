@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Module::RenameIsForwardedAsAlias: a renamed export is re-exported as `Provider as Original`
+
 /// A renamed export is re-exported as `Provider as Original`.
 #[test]
 pub fn Fn() {

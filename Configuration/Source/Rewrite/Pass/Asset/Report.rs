@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Asset::Report
+//! # Rewrite::Pass::Asset::Report: what the asset-scheme pass wrote
 
 /// What the asset-scheme pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

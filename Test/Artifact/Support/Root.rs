@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support::Root: a directory this test owns, empty on entry
+
 /// A directory this test owns, empty on entry.
 pub fn Fn(Name: &str) -> PathBuf {
 	let Path =

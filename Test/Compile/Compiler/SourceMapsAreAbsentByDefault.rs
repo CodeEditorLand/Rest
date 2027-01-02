@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::SourceMapsAreAbsentByDefault: with `SourceMap` default false, no map is written and no `sourceMappingURL` comment appears
+
 /// With `SourceMap` default false, no map is written and no
 /// `sourceMappingURL` comment appears.
 #[test]

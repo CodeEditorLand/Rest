@@ -1,4 +1,4 @@
-//! # Strip::Inline_Style_Program
+//! # Strip::Inline_Style_Program: the compiled `Strip/InlineStyle.ts` program: the inline `<style>` insertion
 
 /// The compiled `Strip/InlineStyle.ts` program: the inline `<style>`
 /// insertion.

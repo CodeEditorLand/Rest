@@ -1,3 +1,5 @@
+//! # Test::WatchLive::LivePayloadDirOverridesTheEmbeddedProgram: the live payload directory overrides the embedded program and clears back
+
 /// The live payload directory overrides the embedded program and clears back.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support: support
+
 #[path = "Support/Contract.rs"]
 pub mod Contract;
 

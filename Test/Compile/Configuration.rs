@@ -1,3 +1,5 @@
+//! # Test::Compile::Configuration: configuration
+
 #[path = "Configuration/GeneratorOptionsFollowTheCompilerOptions.rs"]
 pub mod GeneratorOptionsFollowTheCompilerOptions;
 

@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::NestedFunctionKeepsItsReceiver: a nested function keeps the class name while the block-level reference becomes `this`
+
 /// A nested function keeps the class name while the block-level reference
 /// becomes `this`.
 #[test]

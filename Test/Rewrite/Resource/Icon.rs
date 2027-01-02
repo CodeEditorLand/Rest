@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Icon: icon
+
 #[path = "Icon/ChainFollowsThePlacement.rs"]
 pub mod ChainFollowsThePlacement;
 

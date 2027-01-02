@@ -1,4 +1,4 @@
-//! # Server::Product::Resolve
+//! # Server::Product::Resolve: resolve the selection families from the store's `Freeze` rows and the product's declared facts
 
 /// Resolve the selection families from the store's `Freeze` rows and the
 /// product's declared facts.

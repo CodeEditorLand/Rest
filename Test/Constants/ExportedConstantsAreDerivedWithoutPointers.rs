@@ -1,3 +1,5 @@
+//! # Test::Constants::ExportedConstantsAreDerivedWithoutPointers: exported string constants are derived from any parsed upstream file; a non-exported constant feeds resolution but is not a row, and no
+
 /// Exported string constants are derived from any parsed upstream file; a
 /// non-exported constant feeds resolution but is not a row, and no pointer
 /// list gates the file.

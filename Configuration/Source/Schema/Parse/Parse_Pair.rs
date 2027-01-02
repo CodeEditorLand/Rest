@@ -1,4 +1,4 @@
-//! # Schema::Parse::Parse_Pair
+//! # Schema::Parse::Parse_Pair: shared two-file parse for `languageFeatures.ts` and `extHost.api.impl.ts`
 
 /// Shared two-file parse for `languageFeatures.ts` and
 /// `extHost.api.impl.ts`.

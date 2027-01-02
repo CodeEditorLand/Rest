@@ -1,3 +1,5 @@
+//! # Test::Define::Support::GlobalRule: a global rule folding `<Name>` to `<Literal>`
+
 /// A global rule folding `<Name>` to `<Literal>`.
 pub fn Fn(Name: &str, Literal: &str) -> Define::Rule::DefineRuleRow {
 	Define::Rule::DefineRuleRow {

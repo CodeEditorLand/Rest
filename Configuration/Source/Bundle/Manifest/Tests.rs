@@ -1,3 +1,5 @@
+//! # Bundle::Manifest::Tests: focused unit tests
+
 use super::Hash::File as Hash_File;
 
 #[test]

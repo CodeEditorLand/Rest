@@ -128,13 +128,13 @@ pub struct Assembled {
 	pub Harness: Vec<Harness_Row>,
 
 	/// Extension-host test modules and generated helpers, target-relative.
-	pub Extension_Modules: Vec<super::Extension::Module_Row>,
+	pub Extension_Modules: Vec<super::Extension::Row::Module_Row::Struct>,
 
 	/// Verbatim `vscode-api-tests` fixture files staged in the target.
-	pub Extension_Fixtures: Vec<super::Extension::File_Row>,
+	pub Extension_Fixtures: Vec<super::Extension::Row::File_Row::Struct>,
 
 	/// Verbatim upstream test runner files staged in the target.
-	pub Extension_Runner: Vec<super::Extension::File_Row>,
+	pub Extension_Runner: Vec<super::Extension::Row::File_Row::Struct>,
 
 	/// Whether every extension fixture and runner file is byte-identical to
 	/// its upstream source.
@@ -204,7 +204,7 @@ pub fn Assemble(
 
 	Defines: &[Define::Rule::DefineRuleRow],
 
-	Extensions: &super::Extension::Report,
+	Extensions: &super::Extension::Report::Model::Struct,
 ) -> anyhow::Result<Assembled> {
 	let Test_Config = super::Config::Fn(Config);
 
@@ -374,7 +374,7 @@ pub fn Assemble(
 	// Every extension module output and optional upstream source is hashed
 	// independently; fold the rows in Extensions.Modules order before the sort.
 	let Extension_Module_Results: Vec<
-		anyhow::Result<super::Extension::Module_Row>,
+		anyhow::Result<super::Extension::Row::Module_Row::Struct>,
 	> = Hosted::Execution::Rayon::Map(&Extensions.Modules, |Each| {
 		let Output_Path = Path::new(Target).join(&Each.Output);
 
@@ -402,7 +402,7 @@ pub fn Assemble(
 			},
 		};
 
-		Ok(super::Extension::Module_Row {
+		Ok(super::Extension::Row::Module_Row::Struct {
 			Extension: Each.Extension.clone(),
 
 			Format: Each.Format,
@@ -427,7 +427,7 @@ pub fn Assemble(
 		})
 	});
 
-	let mut Extension_Modules: Vec<super::Extension::Module_Row> = Vec::new();
+	let mut Extension_Modules: Vec<super::Extension::Row::Module_Row::Struct> = Vec::new();
 
 	for Each in Extension_Module_Results {
 		Extension_Modules.push(Each?);
@@ -439,7 +439,7 @@ pub fn Assemble(
 	// the rows and the verbatim flag in Extensions.Fixtures order before the
 	// sort.
 	let Extension_Fixture_Results: Vec<
-		anyhow::Result<(super::Extension::File_Row, bool)>,
+		anyhow::Result<(super::Extension::Row::File_Row::Struct, bool)>,
 	> = Hosted::Execution::Rayon::Map(&Extensions.Fixtures, |Each| {
 		let Source_Path = Upstream.join(&Each.Path);
 
@@ -466,7 +466,7 @@ pub fn Assemble(
 		let Verbatim = Source_SHA == Output_SHA;
 
 		Ok((
-			super::Extension::File_Row {
+			super::Extension::Row::File_Row::Struct {
 				Bytes: Output_Bytes,
 
 				Path: Each.Path.clone(),
@@ -479,7 +479,7 @@ pub fn Assemble(
 
 	let mut Extension_Fixtures_Verbatim = true;
 
-	let mut Extension_Fixtures: Vec<super::Extension::File_Row> = Vec::new();
+	let mut Extension_Fixtures: Vec<super::Extension::Row::File_Row::Struct> = Vec::new();
 
 	for Each in Extension_Fixture_Results {
 		let (Row, Verbatim) = Each?;
@@ -496,7 +496,7 @@ pub fn Assemble(
 	// Every extension runner source and output is hashed independently; fold
 	// the rows in Extensions.Runner order and keep the shared verbatim flag.
 	let Extension_Runner_Results: Vec<
-		anyhow::Result<(super::Extension::File_Row, bool)>,
+		anyhow::Result<(super::Extension::Row::File_Row::Struct, bool)>,
 	> = Hosted::Execution::Rayon::Map(&Extensions.Runner, |Each| {
 		let Source_Path = Upstream.join(&Each.Path);
 
@@ -523,7 +523,7 @@ pub fn Assemble(
 		let Verbatim = Source_SHA == Output_SHA;
 
 		Ok((
-			super::Extension::File_Row {
+			super::Extension::Row::File_Row::Struct {
 				Bytes: Output_Bytes,
 
 				Path: Each.Path.clone(),
@@ -534,7 +534,7 @@ pub fn Assemble(
 		))
 	});
 
-	let mut Extension_Runner: Vec<super::Extension::File_Row> = Vec::new();
+	let mut Extension_Runner: Vec<super::Extension::Row::File_Row::Struct> = Vec::new();
 
 	for Each in Extension_Runner_Results {
 		let (Row, Verbatim) = Each?;
@@ -670,7 +670,7 @@ pub fn Assemble(
 			"generated": Extension_Generated,
 			"helpers": Extension_Helpers,
 			"runner": Extension_Runner.len(),
-			"suites": crate::Test::Build::Extension::Suites.len(),
+			"suites": crate::Test::Build::Extension::Catalog::Suites::Const.len(),
 			"tests": Extension_Tests,
 		},
 	});

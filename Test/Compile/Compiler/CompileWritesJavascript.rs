@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::CompileWritesJavascript: `Compiler::Struct::Compile` writes a `.js` file containing the module's export
+
 /// `Compiler::Struct::Compile` writes a `.js` file containing the module's
 /// export.
 #[test]

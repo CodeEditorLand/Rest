@@ -1,3 +1,5 @@
+//! # Test::Server::Support::Write: write one file, creating its parent directories
+
 /// Write one file, creating its parent directories.
 pub fn Fn(At: &Path, Body: &str) {
 	match At.parent() {

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::StaticTemplateWorkerEntryBecomesAnAbsoluteURL: a static template-literal URL naming a worker entry is rewritten too
+
 /// A static template-literal URL naming a worker entry is rewritten too.
 #[test]
 pub fn Fn() {

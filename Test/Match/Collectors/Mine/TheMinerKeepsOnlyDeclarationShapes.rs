@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Mine::TheMinerKeepsOnlyDeclarationShapes: `Mine::From` keeps callees with a string or object argument and drops noise names
+
 /// `Mine::From` keeps callees with a string or object argument and drops noise
 /// names.
 #[test]

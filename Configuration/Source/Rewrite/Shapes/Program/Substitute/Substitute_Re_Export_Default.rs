@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Default
+//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Default: the default re-export statement (from `Substitute/ReExportDefault.ts`)
 
 /// The default re-export statement (from `Substitute/ReExportDefault.ts`).
 pub fn Fn(Specifier: &str) -> String {

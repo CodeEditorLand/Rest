@@ -1,3 +1,5 @@
+//! # Test::Compile::Configuration::ModuleFormatParsesItsSpellings: `ModuleFormat::ConfigurationModuleFormat::Parse` maps the pinned spellings and `As_str` renders `EsModule` as `"esmodule"`
+
 /// `ModuleFormat::ConfigurationModuleFormat::Parse` maps the pinned spellings
 /// and `As_str` renders `EsModule` as `"esmodule"`.
 #[test]

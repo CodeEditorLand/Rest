@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Provider_Types
+//! # Schema::Fixture::Build::Provider_Types: derives the unique provider type aliases from the field type arguments, in field order
 
 /// Derives the unique provider type aliases from the field type arguments, in
 /// field order.

@@ -1,4 +1,4 @@
-//! # Substitute::Select::ForServices
+//! # Substitute::Select::ForServices: the contracts whose service token is selected
 
 /// The contracts whose service token is selected.
 ///

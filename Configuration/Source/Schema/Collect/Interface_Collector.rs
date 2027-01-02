@@ -1,4 +1,4 @@
-//! # Schema::Collect::Interface_Collector
+//! # Schema::Collect::Interface_Collector: collects the `ILanguageFeaturesService` interface declaration
 
 /// Collects the `ILanguageFeaturesService` interface declaration.
 pub(crate) struct CollectInterface_Collector<'a> {

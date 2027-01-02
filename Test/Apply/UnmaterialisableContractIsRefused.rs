@@ -1,3 +1,5 @@
+//! # Test::Apply::UnmaterialisableContractIsRefused: a contract missing its provider is refused with its reason and leaves the module alone
+
 /// A contract missing its provider is refused with its reason and leaves the
 /// module alone.
 #[test]

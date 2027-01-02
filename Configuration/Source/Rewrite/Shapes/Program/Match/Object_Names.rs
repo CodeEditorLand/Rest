@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Object_Names
+//! # Rewrite::Shapes::Program::Match::Object_Names: whether an object pattern's keys name the property
 
 /// Whether an object pattern's keys name the property.
 pub(crate) fn Fn(Object: &ObjectPattern<'_>, Property: &str) -> bool {

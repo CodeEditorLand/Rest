@@ -1,3 +1,5 @@
+//! # Test::Exclude::Pattern: pattern
+
 #[path = "Pattern/DoubleStarSpansSegments.rs"]
 pub mod DoubleStarSpansSegments;
 

@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Namespace_Members
+//! # Schema::Inventory::Parse::Namespace_Members: walks one top-level namespace's immediate exported declarations
 
 /// Walks one top-level namespace's immediate exported declarations.
 pub(crate) fn Fn(

@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AGlobalRuleFoldsANegatedBranchAndAShadowedLocalStays: a global rule folds a negated branch and leaves a shadowed local and its branch unchanged
+
 /// A global rule folds a negated branch and leaves a shadowed local and its
 /// branch unchanged.
 #[test]

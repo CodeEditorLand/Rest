@@ -1,3 +1,5 @@
+//! # Extension::Packages::Tests: serialises the working-directory switch: package resolution walks from the process current directory, so one fixture at a time owns it
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{Mutex, MutexGuard},

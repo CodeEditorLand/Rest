@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support::Conflict: assert that an outcome is a conflict
+
 /// Assert that an outcome is a conflict.
 pub fn Fn(Each: Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {

@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Gallery_Text
+//! # Substitute::Install::Provider::Gallery_Text: the compiled extension-gallery provider entry
 
 /// The compiled extension-gallery provider entry.
 pub(crate) fn Fn() -> &'static str {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Icon_Chain_For
+//! # Rewrite::Shapes::Program::Substitute::Icon_Chain_For: the icon URL rewrite chain for one placement (from `Icon/Chain.ts`)
 
 /// The icon URL rewrite chain for one placement (from `Icon/Chain.ts`).
 ///

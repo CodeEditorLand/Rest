@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Sets
+//! # Rewrite::Shapes::Program::Contract::Sets: the module suffixes a program set owns: suffix, name, marker, steps
 
 /// The module suffixes a program set owns: suffix, name, marker, steps.
 pub(crate) const Const: [(&str, &str, &str, fn() -> &'static [Step]); 6] = [

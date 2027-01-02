@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Telemetry_Text
+//! # Substitute::Install::Provider::Telemetry_Text: the compiled telemetry provider
 
 /// The compiled telemetry provider.
 pub(crate) fn Fn() -> &'static str {

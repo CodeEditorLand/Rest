@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Await_Call
+//! # Rewrite::Shapes::Program::Match::Await_Call: the call inside `await <call>`
 
 /// The call inside `await <call>`.
 pub(crate) fn Fn<'a, 'b>(

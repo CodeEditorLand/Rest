@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Boot::BootAnchorAbsentIsReported: a missing boot anchor is reported as `Absent` with its shape
+
 /// A missing boot anchor is reported as `Absent` with its shape.
 #[test]
 pub fn Fn() {

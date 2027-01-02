@@ -1,3 +1,5 @@
+//! # Test::Constants::CopilotManagedSettingsConstantsAreReflected: the managed-settings paths and directory are reflected with exact values
+
 /// The managed-settings paths and directory are reflected with exact values.
 #[test]
 pub fn Fn() {

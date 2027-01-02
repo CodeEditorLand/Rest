@@ -1,3 +1,5 @@
+//! # Test::Define::Support: support
+
 #[path = "Support/GlobalRule.rs"]
 pub mod GlobalRule;
 

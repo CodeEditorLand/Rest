@@ -1,3 +1,5 @@
+//! # Test::Plan::Fn::SameInputSameWaves: the same pass set plans the same waves
+
 /// The same pass set plans the same waves.
 #[test]
 pub fn Fn() {

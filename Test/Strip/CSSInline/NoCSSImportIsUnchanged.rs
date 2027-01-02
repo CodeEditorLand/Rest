@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline::NoCSSImportIsUnchanged: a module with no CSS import is `None`
+
 /// A module with no CSS import is `None`.
 #[test]
 pub fn Fn() {

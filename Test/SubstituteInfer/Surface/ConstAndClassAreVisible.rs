@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::ConstAndClassAreVisible: const and class exports appear in `Names`
+
 /// Const and class exports appear in `Names`.
 #[test]
 pub fn Fn() {

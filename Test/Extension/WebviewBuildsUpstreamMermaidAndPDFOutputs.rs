@@ -1,3 +1,5 @@
+//! # Test::Extension::WebviewBuildsUpstreamMermaidAndPDFOutputs: `Extension::Webview` builds the pinned upstream `mermaid-markdown-features` preview sources into the `webview-out/` folder the extension's
+
 /// `Extension::Webview` builds the pinned upstream `mermaid-markdown-features`
 /// preview sources into the `webview-out/` folder the extension's manifest and
 /// runtime code load: the five script entries, shared chunks beside them, the

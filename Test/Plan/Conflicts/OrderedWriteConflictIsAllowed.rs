@@ -1,3 +1,5 @@
+//! # Test::Plan::Conflicts::OrderedWriteConflictIsAllowed: a declared order resolves a write conflict into two waves
+
 /// A declared order resolves a write conflict into two waves.
 #[test]
 pub fn Fn() {

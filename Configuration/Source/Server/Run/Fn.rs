@@ -1,4 +1,4 @@
-//! # Server::Run::Fn
+//! # Server::Run::Fn: compile the server, then realise the tree it runs with
 
 /// Compile the server, then realise the tree it runs with.
 ///

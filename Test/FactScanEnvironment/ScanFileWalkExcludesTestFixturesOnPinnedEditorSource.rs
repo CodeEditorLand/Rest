@@ -1,3 +1,5 @@
+//! # Test::FactScanEnvironment::ScanFileWalkExcludesTestFixturesOnPinnedEditorSource: the real Editor walk skips test fixtures and keeps product source
+
 /// The real Editor walk skips test fixtures and keeps product source.
 #[test]
 pub fn Fn() {

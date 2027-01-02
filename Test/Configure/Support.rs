@@ -1,3 +1,5 @@
+//! # Test::Configure::Support: support
+
 #[path = "Support/Schema.rs"]
 pub mod Schema;
 

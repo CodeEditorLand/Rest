@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::ParseErrorIsRefused: a module that does not parse returns `Err`
+
 /// A module that does not parse returns `Err`.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Workbench_Entries
+//! # Rewrite::Shapes::Payload::Entry::Workbench_Entries: every workbench entry module, derived from the shared `Common::Bundle::Workbench::Entries` owner: the browser entry (Server route, Sky
 
 /// Every workbench entry module, derived from the shared
 /// `Common::Bundle::Workbench::Entries` owner: the browser entry (Server route,

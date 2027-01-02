@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Icon::IconThemeChainFollowsItsJoin: the file-icon-theme join expression receives the marker and keeps its join
+
 /// The file-icon-theme join expression receives the marker and keeps its join.
 #[test]
 pub fn Fn() {

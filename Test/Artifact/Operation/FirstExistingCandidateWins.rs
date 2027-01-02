@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::FirstExistingCandidateWins: the first candidate whose source exists is the one published
+
 /// The first candidate whose source exists is the one published.
 #[test]
 pub fn Fn() {

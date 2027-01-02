@@ -1,3 +1,5 @@
+//! # Test::Disable::UpstreamSettingsSyncRestored: the upstream settings-sync contribution and the authentication bridge stay compiled instead of being blanked to the inert body: Mountain
+
 /// The upstream settings-sync contribution and the authentication bridge stay
 /// compiled instead of being blanked to the inert body: Mountain answers the
 /// `userDataSync*` channels and the authentication reverse routes itself, and

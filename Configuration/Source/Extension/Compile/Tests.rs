@@ -1,3 +1,5 @@
+//! # Extension::Compile::Tests: one isolated extension staging root and explicit cache directory
+
 use super::{Incremental, *};
 use crate::Compiler::BuildCache::Cache as Rest_Cache;
 

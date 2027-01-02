@@ -1,3 +1,5 @@
+//! # Rewrite::Shapes::Drag::Tests: the unprefixed `app-region` property is read beside the prefixed `-webkit-app-region` spelling, and a stylesheet carrying only the
+
 use super::Extract::Fn as Extract;
 
 /// The unprefixed `app-region` property is read beside the prefixed

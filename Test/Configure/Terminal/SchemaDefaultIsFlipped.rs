@@ -1,3 +1,5 @@
+//! # Test::Configure::Terminal::SchemaDefaultIsFlipped: `Terminal::Default` prepends its marker and rewrites the string default
+
 /// `Terminal::Default` prepends its marker and rewrites the string default.
 #[test]
 pub fn Fn() {

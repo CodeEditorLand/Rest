@@ -20,10 +20,10 @@
  * ## Disabled
  *
  * - Currently disabled by
- *   `Policy::Schema::PayloadDisabledSchema` rows, which list
+ *   `Policy::Schema::Rewrite::PayloadDisabled::Kind::Struct` rows, which list
  *   `PartZIndex`. The injected z-index ladder broke workbench layering: HTML
  *   `.monaco-action-bar` menus rendered behind the workbench instead of on
- *   top. Remove the `PartZIndex` row from `Policy::Schema::PayloadDisabled_Instances()` to re-enable.
+ *   top. Remove the `PartZIndex` row from `Policy::Schema::Rewrite::PayloadDisabled::Containers::Fn()` to re-enable.
  *
  * ## Limits
  *

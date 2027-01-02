@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Land_Body
+//! # Rewrite::Shapes::Terminal::Land_Body: the method text from the compiled `Terminal/Body` program, read live when a watch session wrote it, else the embedded copy
 
 /// The method text from the compiled `Terminal/Body` program, read live when a
 /// watch session wrote it, else the embedded copy.

@@ -1,4 +1,4 @@
-//! # Strip::CSS
+//! # Strip::CSS: rewrite every side-effect CSS import into a runtime loader call
 
 /// Rewrite every side-effect CSS import into a runtime loader call.
 ///

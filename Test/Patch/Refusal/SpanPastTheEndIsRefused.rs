@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::SpanPastTheEndIsRefused: a span past the end of the source is refused as `Range`
+
 /// A span past the end of the source is refused as `Range`.
 #[test]
 pub fn Fn() {

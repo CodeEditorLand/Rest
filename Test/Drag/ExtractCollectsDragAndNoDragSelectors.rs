@@ -1,3 +1,5 @@
+//! # Test::Drag::ExtractCollectsDragAndNoDragSelectors: `Extract` collects the drag and no-drag selectors from the CSS tree
+
 /// `Extract` collects the drag and no-drag selectors from the CSS tree.
 #[test]
 pub fn Fn() {

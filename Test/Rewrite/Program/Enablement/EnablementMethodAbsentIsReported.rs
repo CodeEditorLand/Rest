@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Enablement::EnablementMethodAbsentIsReported: a missing enablement method is reported as `Absent` with its shape
+
 /// A missing enablement method is reported as `Absent` with its shape.
 #[test]
 pub fn Fn() {

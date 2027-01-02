@@ -1,3 +1,5 @@
+//! # Test::Substitute::Install: install
+
 #[path = "Install/InstallWritesProvidersAndReplacesOnce.rs"]
 pub mod InstallWritesProvidersAndReplacesOnce;
 

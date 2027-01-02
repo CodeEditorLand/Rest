@@ -1,3 +1,5 @@
+//! # Test::Fact::Consts::ConstsScanResolvesImportedChannelName: the cross-file constant table resolves an imported channel-name constant
+
 /// The cross-file constant table resolves an imported channel-name constant.
 #[test]
 pub fn Fn() {

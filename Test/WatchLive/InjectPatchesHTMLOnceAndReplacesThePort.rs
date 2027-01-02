@@ -1,3 +1,5 @@
+//! # Test::WatchLive::InjectPatchesHTMLOnceAndReplacesThePort: the injected block is added once and a changed port replaces it in place
+
 /// The injected block is added once and a changed port replaces it in place.
 #[test]
 pub fn Fn() {

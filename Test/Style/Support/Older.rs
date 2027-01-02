@@ -1,3 +1,5 @@
+//! # Test::Style::Support::Older: a target set that has to lower nesting
+
 /// A target set that has to lower nesting.
 ///
 /// `Targets::include` forces a transform without naming browsers, which avoids

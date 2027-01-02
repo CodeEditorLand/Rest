@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::ExtensionGalleryService
+//! # Substitute::Contract::Service::ExtensionGalleryService: `ExtensionGalleryService` replaced by the Mountain-backed provider
 
 /// `ExtensionGalleryService` replaced by the Mountain-backed provider.
 ///

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::SecretStorage::SecretStorageAbsentWhenNoOption: a workbench module without the construction option is left alone (`Absent`), so a VS Code version without embedder secret storage does not
+
 /// A workbench module without the construction option is left alone (`Absent`),
 /// so a VS Code version without embedder secret storage does not fail the
 /// build.

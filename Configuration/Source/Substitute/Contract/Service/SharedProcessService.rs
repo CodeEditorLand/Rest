@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::SharedProcessService
+//! # Substitute::Contract::Service::SharedProcessService: `SharedProcessService` declared for the Tauri-backed shim
 
 /// `SharedProcessService` declared for the Tauri-backed shim.
 ///

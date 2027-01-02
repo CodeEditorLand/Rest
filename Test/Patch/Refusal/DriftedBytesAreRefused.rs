@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::DriftedBytesAreRefused: a span whose bytes differ from `Expected` is refused as `Drift`
+
 /// A span whose bytes differ from `Expected` is refused as `Drift`.
 #[test]
 pub fn Fn() {

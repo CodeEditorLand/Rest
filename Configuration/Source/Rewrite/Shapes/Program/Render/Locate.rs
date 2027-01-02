@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Locate
+//! # Rewrite::Shapes::Program::Render::Locate: the byte spans of the nodes matching one shape
 
 /// The byte spans of the nodes matching one shape.
 pub(crate) fn Fn(

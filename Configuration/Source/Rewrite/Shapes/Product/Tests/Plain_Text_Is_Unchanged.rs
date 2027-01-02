@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Tests::Plain_Text_Is_Unchanged
+//! # Rewrite::Shapes::Product::Tests::Plain_Text_Is_Unchanged: a text with no identity string is unchanged
 
 /// A text with no identity string is unchanged.
 #[test]

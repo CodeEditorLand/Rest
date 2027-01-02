@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Apply_Pre_Index
+//! # Rewrite::Shapes::Webview::Apply::Apply_Pre_Index: apply the four shell patches in order
 
 /// Apply the four shell patches in order.
 pub(crate) fn Fn(Text: &str) -> Effect {

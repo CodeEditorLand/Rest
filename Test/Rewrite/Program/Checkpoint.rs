@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Checkpoint: checkpoint
+
 #[path = "Checkpoint/CheckpointAmbiguousAnchorIsReported.rs"]
 pub mod CheckpointAmbiguousAnchorIsReported;
 

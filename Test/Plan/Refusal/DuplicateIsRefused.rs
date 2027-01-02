@@ -1,3 +1,5 @@
+//! # Test::Plan::Refusal::DuplicateIsRefused: two passes with the same identity are refused as `Duplicate`
+
 /// Two passes with the same identity are refused as `Duplicate`.
 #[test]
 pub fn Fn() {

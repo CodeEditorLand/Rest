@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Search::BrowserSearchService
+//! # Substitute::Contract::Search::BrowserSearchService: the browser `RemoteSearchService` declared for the same provider
 
 /// The browser `RemoteSearchService` declared for the same provider.
 ///

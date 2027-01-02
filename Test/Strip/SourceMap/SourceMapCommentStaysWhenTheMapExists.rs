@@ -1,3 +1,5 @@
+//! # Test::Strip::SourceMap::SourceMapCommentStaysWhenTheMapExists: a source-map comment whose map exists is kept
+
 /// A source-map comment whose map exists is kept.
 #[test]
 pub fn Fn() {

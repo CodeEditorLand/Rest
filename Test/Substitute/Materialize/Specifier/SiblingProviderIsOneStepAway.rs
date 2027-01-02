@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier::SiblingProviderIsOneStepAway: a sibling provider yields a `./` specifier
+
 /// A sibling provider yields a `./` specifier.
 #[test]
 pub fn Fn() {

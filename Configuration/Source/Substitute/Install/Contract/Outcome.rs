@@ -1,4 +1,4 @@
-//! # Substitute::Install::Contract::Outcome
+//! # Substitute::Install::Contract::Outcome: one write attempt
 
 /// One write attempt.
 pub(crate) enum ContractOutcomeEnumType {

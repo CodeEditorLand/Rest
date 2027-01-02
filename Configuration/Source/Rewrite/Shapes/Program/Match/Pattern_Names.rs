@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Pattern_Names
+//! # Rewrite::Shapes::Program::Match::Pattern_Names: whether a destructuring pattern names the property at any depth
 
 /// Whether a destructuring pattern names the property at any depth.
 pub(crate) fn Fn(Pattern: &BindingPattern<'_>, Property: &str) -> bool {

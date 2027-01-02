@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Fill_Scripts
+//! # Rewrite::Shapes::Program::Render::Fill_Scripts: substitute the script lines for the bootstrap's `__LAND_SCRIPTS__` placeholder
 
 /// Substitute the script lines for the bootstrap's `__LAND_SCRIPTS__`
 /// placeholder.

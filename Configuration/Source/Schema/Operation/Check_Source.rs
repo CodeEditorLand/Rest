@@ -1,4 +1,4 @@
-//! # Schema::Operation::Check_Source
+//! # Schema::Operation::Check_Source: parses TypeScript source with Rest/OXC and refuses diagnostics, naming the file
 
 /// Parses TypeScript source with Rest/OXC and refuses diagnostics, naming the
 /// file.

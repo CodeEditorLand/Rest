@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::LegalTransitionsFollowThePipeline: legal transitions follow the pipeline
+
 #[test]
 pub fn Fn() {
 	Step("Idle", "Start", "Watching");

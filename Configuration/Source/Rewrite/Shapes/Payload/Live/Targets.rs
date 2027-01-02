@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Targets
+//! # Rewrite::Shapes::Payload::Live::Targets: whether one payload entry targets `Module`
 
 /// Whether one payload entry targets `Module`.
 pub(crate) fn Fn(Entry: &Entry, Module: &str) -> bool {

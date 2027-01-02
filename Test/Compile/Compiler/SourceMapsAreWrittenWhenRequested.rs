@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::SourceMapsAreWrittenWhenRequested: `Compiler::Struct` with `SourceMap` true writes the map beside the module and appends the `sourceMappingURL` comment
+
 /// `Compiler::Struct` with `SourceMap` true writes the map beside the module
 /// and appends the `sourceMappingURL` comment.
 #[test]

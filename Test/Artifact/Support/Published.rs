@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support::Published: assert that an outcome is a publication
+
 /// Assert that an outcome is a publication.
 pub fn Fn(Each: Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {

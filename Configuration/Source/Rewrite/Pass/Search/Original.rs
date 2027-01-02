@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Original
+//! # Rewrite::Pass::Search::Original: the compiled `Search/Registration.ts` anchor: the upstream registration text the rewrite replaces
 
 /// The compiled `Search/Registration.ts` anchor: the upstream registration
 /// text the rewrite replaces. Live when the watch compiled it.

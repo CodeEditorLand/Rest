@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Interactivity_Leaves_Menu_Check_Visibility_To_VSCode
+//! # Rewrite::Shapes::Payload::Tests::Interactivity_Leaves_Menu_Check_Visibility_To_VSCode: the `WorkbenchInteractivity` stylesheet asset must not force `visibility` or `opacity` on workbench internals: VS Code's menu CSS hides
 
 /// The `WorkbenchInteractivity` stylesheet asset must not force `visibility` or
 /// `opacity` on workbench internals: VS Code's menu CSS hides

@@ -1,4 +1,4 @@
-//! # Schema::Shape::Method
+//! # Schema::Shape::Method: one method, either on an interface or on the `languages` namespace
 
 /// One method, either on an interface or on the `languages` namespace.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

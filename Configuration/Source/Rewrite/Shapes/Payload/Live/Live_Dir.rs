@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Live_Dir
+//! # Rewrite::Shapes::Payload::Live::Live_Dir: the live payload directory (`RestPayloadDir`), when a watch session sets it
 
 /// The live payload directory (`RestPayloadDir`), when a watch session sets
 /// it. Programs are read from disk per call so an edited polyfill or payload

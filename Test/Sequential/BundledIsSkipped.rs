@@ -1,3 +1,5 @@
+//! # Test::Sequential::BundledIsSkipped: a bundled barrel is left `Unchanged`
+
 /// A bundled barrel is left `Unchanged`.
 #[test]
 pub fn Fn() {

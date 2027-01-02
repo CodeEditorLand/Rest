@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Accessor_Module
+//! # Rewrite::Shapes::Payload::Phase::Accessor_Module: accessor module
 
 pub(crate) const Const: &str = Payload!("CELExposeAccessor");
 

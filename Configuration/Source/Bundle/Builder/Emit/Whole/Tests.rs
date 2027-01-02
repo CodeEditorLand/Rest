@@ -1,3 +1,5 @@
+//! # Bundle::Builder::Emit::Whole::Tests: two entries concatenate into one file with one combined map whose sources include both entries' maps
+
 use std::path::Path;
 
 use crate::{

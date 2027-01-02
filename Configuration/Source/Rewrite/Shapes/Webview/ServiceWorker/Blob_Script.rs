@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Script
+//! # Rewrite::Shapes::Webview::ServiceWorker::Blob_Script: the blob-URL rewrite script wrapped in its marker comment and `<script>`
 
 /// The blob-URL rewrite script wrapped in its marker comment and `<script>`.
 pub(crate) fn Fn() -> String {

@@ -1,3 +1,5 @@
+//! # Test::Plan::Refusal::CycleIsRefused: two passes that order each other are refused as `Cycle` with both identities
+
 /// Two passes that order each other are refused as `Cycle` with both
 /// identities.
 #[test]

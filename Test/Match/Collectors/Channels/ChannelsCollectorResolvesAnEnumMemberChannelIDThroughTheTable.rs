@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels::ChannelsCollectorResolvesAnEnumMemberChannelIDThroughTheTable: a cross-file enum member channel id resolves through the enum table
+
 /// A cross-file enum member channel id resolves through the enum table.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Define::Folding::Constant::Tests: focused unit tests
+
 use Syntactic::TypeScript::Oxc::Syntax::operator::{
 	BinaryOperator,
 	UnaryOperator,

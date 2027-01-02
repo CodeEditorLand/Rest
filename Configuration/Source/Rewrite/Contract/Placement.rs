@@ -1,4 +1,4 @@
-//! # Rewrite::Contract::Placement
+//! # Rewrite::Contract::Placement: where the realized product puts its resources, and under which schemes
 
 /// Where the realized product puts its resources, and under which schemes.
 ///

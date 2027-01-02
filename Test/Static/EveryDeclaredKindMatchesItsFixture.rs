@@ -1,3 +1,5 @@
+//! # Test::Static::EveryDeclaredKindMatchesItsFixture: each declared kind matches its fixture and the four named keys are exact
+
 /// Each declared kind matches its fixture and the four named keys are exact.
 #[test]
 pub fn Fn() {

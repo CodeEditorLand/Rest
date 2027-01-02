@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS::CSSStringInACallIsLeftAlone: a `.css` string inside a call is left `None`
+
 /// A `.css` string inside a call is left `None`.
 #[test]
 pub fn Fn() {

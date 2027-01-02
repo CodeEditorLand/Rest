@@ -1,3 +1,5 @@
+//! # Test::Patch::Fn::OneDeclarationIsRewritten: one declaration is replaced at its byte span
+
 /// One declaration is replaced at its byte span.
 #[test]
 pub fn Fn() {

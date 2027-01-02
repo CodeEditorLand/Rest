@@ -1,3 +1,5 @@
+//! # Modules::Semver::Tests: focused unit tests
+
 use super::{Accepts, Exact_Pin, Normalize_Range, Satisfies, Version_Order};
 
 #[test]

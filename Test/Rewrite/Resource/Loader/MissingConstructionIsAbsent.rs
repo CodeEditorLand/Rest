@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::MissingConstructionIsAbsent: a module with no loader construction is `Absent`
+
 /// A module with no loader construction is `Absent`.
 #[test]
 pub fn Fn() {

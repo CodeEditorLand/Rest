@@ -1,3 +1,5 @@
+//! # Test::Fact::Commands::CollectorCoversReferencedCommandSet: the collector over the pinned tree produces every ID Mountain references through `Command::Registry::ID::*`; the 3906-row baseline also
+
 /// The collector over the pinned tree produces every ID Mountain references
 /// through `Command::Registry::ID::*`; the 3906-row baseline also contains
 /// broader non-command ids (settings, view containers, extension ids), so it

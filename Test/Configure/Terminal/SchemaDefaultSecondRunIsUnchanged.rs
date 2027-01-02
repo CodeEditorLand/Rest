@@ -1,3 +1,5 @@
+//! # Test::Configure::Terminal::SchemaDefaultSecondRunIsUnchanged: a second `Terminal::Default` run returns `Ok(None)`
+
 /// A second `Terminal::Default` run returns `Ok(None)`.
 #[test]
 pub fn Fn() {

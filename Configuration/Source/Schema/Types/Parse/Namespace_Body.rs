@@ -1,4 +1,4 @@
-//! # Schema::Types::Parse::Namespace_Body
+//! # Schema::Types::Parse::Namespace_Body: walks one namespace's exported declarations for variables and functions
 
 /// Walks one namespace's exported declarations for variables and
 /// functions.

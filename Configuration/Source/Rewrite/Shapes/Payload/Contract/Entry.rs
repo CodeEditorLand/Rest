@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Contract::Entry
+//! # Rewrite::Shapes::Payload::Contract::Entry: one payload Rest prepends to a workbench entry module
 
 /// One payload Rest prepends to a workbench entry module.
 #[derive(Debug, Clone, PartialEq, Eq)]

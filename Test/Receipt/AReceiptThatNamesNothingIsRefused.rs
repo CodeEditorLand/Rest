@@ -1,3 +1,5 @@
+//! # Test::Receipt::AReceiptThatNamesNothingIsRefused: an empty or whitespace subject and an empty payload yield `None`
+
 /// An empty or whitespace subject and an empty payload yield `None`.
 #[test]
 pub fn Fn() {

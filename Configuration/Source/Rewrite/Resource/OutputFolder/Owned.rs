@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::OutputFolder::Owned
+//! # Rewrite::Resource::OutputFolder::Owned: the tree-relative module this rewrite owns, for a live watch to recompile from source before realising
 
 /// The tree-relative module this rewrite owns, for a live watch to recompile
 /// from source before realising.

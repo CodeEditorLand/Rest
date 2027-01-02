@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::UnrelatedModuleIsNotASelection: an unrelated module selects nothing
+
 /// An unrelated module selects nothing.
 #[test]
 pub fn Fn() {

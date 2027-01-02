@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Enablement::EnablementProgramLandsInBothMethods: the enablement program lands in both `store` and `remove` methods and a second run is `AlreadyPresent`
+
 /// The enablement program lands in both `store` and `remove` methods and a
 /// second run is `AlreadyPresent`.
 #[test]

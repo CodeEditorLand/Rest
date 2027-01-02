@@ -1,3 +1,5 @@
+//! # Test::Plan::Support: support
+
 #[path = "Support/Names.rs"]
 pub mod Names;
 

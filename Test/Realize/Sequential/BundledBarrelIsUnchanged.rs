@@ -1,3 +1,5 @@
+//! # Test::Realize::Sequential::BundledBarrelIsUnchanged: a bundled barrel is `Unchanged`
+
 /// A bundled barrel is `Unchanged`.
 #[test]
 pub fn Fn() {

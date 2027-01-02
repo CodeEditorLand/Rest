@@ -1,3 +1,5 @@
+//! # Test::Codegen::Support::Upstream: the vendored upstream repository this crate compiles
+
 /// The vendored upstream repository this crate compiles.
 pub fn Fn() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))

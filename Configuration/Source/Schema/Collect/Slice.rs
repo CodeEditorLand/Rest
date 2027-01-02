@@ -1,4 +1,4 @@
-//! # Schema::Collect::Slice
+//! # Schema::Collect::Slice: slices a source span with whitespace collapsed
 
 /// Slices a source span with whitespace collapsed.
 pub fn Fn(Text: &str, Span: Syntactic::TypeScript::Oxc::Span) -> String {

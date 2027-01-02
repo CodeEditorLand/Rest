@@ -1,3 +1,5 @@
+//! # Test::Identity::AHandleIsFourBytes: every handle type is four bytes wide
+
 /// Every handle type is four bytes wide.
 #[test]
 pub fn Fn() {

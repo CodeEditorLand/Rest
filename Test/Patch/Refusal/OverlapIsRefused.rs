@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::OverlapIsRefused: two overlapping spans are refused as `Overlap`
+
 /// Two overlapping spans are refused as `Overlap`.
 #[test]
 pub fn Fn() {

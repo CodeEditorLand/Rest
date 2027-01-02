@@ -1,3 +1,5 @@
+//! # Test::Realize::Substitute::OnlyTheSelectedServiceIsSubstituted: a selected service decides, not the contract's module path
+
 /// A selected service decides, not the contract's module path.
 #[test]
 pub fn Fn() {

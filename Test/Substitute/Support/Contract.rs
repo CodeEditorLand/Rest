@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support::Contract: a contract with one binding between two module identities
+
 /// A contract with one binding between two module identities.
 pub fn Fn(
 	Original: &str,

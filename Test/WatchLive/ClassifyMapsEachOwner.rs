@@ -1,3 +1,5 @@
+//! # Test::WatchLive::ClassifyMapsEachOwner: each changed path maps to the owner that knows how to rebuild it
+
 /// Each changed path maps to the owner that knows how to rebuild it.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Has_Undefined
+//! # Schema::Protocol::Signature::Has_Undefined: whether a type is `undefined` or a union containing `undefined`
 
 /// Whether a type is `undefined` or a union containing `undefined`.
 pub(crate) fn Fn(Type: &TSType<'_>) -> bool {

@@ -1,3 +1,5 @@
+//! # Test::Substitute::Install::InstallWritesProvidersAndReplacesOnce: `Substitute::Install` places the providers, copies the upstream gallery module, writes the re-exports and is idempotent
+
 /// `Substitute::Install` places the providers, copies the upstream gallery
 /// module, writes the re-exports and is idempotent.
 #[test]

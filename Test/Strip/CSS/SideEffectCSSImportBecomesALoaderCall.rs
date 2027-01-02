@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS::SideEffectCSSImportBecomesALoaderCall: a side-effect CSS import becomes the loader call
+
 /// A side-effect CSS import becomes the loader call.
 #[test]
 pub fn Fn() {

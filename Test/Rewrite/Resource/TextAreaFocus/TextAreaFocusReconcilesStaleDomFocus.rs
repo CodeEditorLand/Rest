@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::TextAreaFocus::TextAreaFocusReconcilesStaleDomFocus: the textarea input's `isFocused` reconciles `_hasFocus` with the DOM and stamps the marker
+
 /// The textarea input's `isFocused` reconciles `_hasFocus` with the DOM and
 /// stamps the marker.
 #[test]

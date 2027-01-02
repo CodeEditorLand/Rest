@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS::ImportWithBindingsIsLeftAlone: a CSS import with bindings is left `None`
+
 /// A CSS import with bindings is left `None`.
 #[test]
 pub fn Fn() {

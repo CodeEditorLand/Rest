@@ -1,3 +1,5 @@
+//! # Test::Sequential::ParseErrorIsRefused: a parse error is returned as `Err`
+
 /// A parse error is returned as `Err`.
 #[test]
 pub fn Fn() {

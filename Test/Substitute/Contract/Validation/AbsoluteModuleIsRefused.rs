@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation::AbsoluteModuleIsRefused: an absolute module identity is refused
+
 /// An absolute module identity is refused.
 #[test]
 pub fn Fn() {

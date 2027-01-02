@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Macro
+//! # Rewrite::Shapes::Program::Macro: include one compiled program module from `OUT_DIR/Rewrite/Program`
 
 /// Include one compiled program module from `OUT_DIR/Rewrite/Program`.
 macro_rules! Program {

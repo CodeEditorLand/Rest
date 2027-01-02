@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels::ChannelsCollectorResolvesAHandlerIdentifierToItsInitializer: a bare identifier handler resolves to its initializer for target text and service interface
+
 /// A bare identifier handler resolves to its initializer for target text and
 /// service interface.
 #[test]

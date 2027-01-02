@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Table::Payload_Table
+//! # Rewrite::Shapes::Payload::Table::Payload_Table: whether the named payload is enabled (not listed in the disabled payload schema rows)
 //!
 //! ## Contract
 //!
@@ -9,8 +9,8 @@
 //!   sibling stylesheet asset at first use, and only when that payload is
 //!   enabled; a disabled payload carries no program so the first rewrite never
 //!   pays for assembling code that cannot be emitted.
-//! - Disabled payloads are projected as `Policy::Schema::PayloadDisabledKind`
-//!   rows (`PayloadDisabled_Containers`), temporarily switched off without
+//! - Disabled payloads are projected as `Policy::Schema::Rewrite::PayloadDisabled::Kind::Struct`
+//!   rows (`Policy::Schema::Rewrite::PayloadDisabled::Containers::Fn`), temporarily switched off without
 //!   deleting their definitions from the schema table. `Live::Entries()`
 //!   filters these names out, so a disabled payload contributes neither its
 //!   program nor its marker to generated workbench output and cannot be
@@ -27,7 +27,7 @@
 //! - `PartZIndex` is disabled: the injected z-index ladder broke workbench
 //!   layering, leaving HTML `.monaco-action-bar` menus rendering behind the
 //!   workbench. To re-enable it, remove the `PartZIndex` row from
-//!   `Policy::Schema::PayloadDisabled_Containers()`; the entry, its compiled
+//!   `Policy::Schema::Rewrite::PayloadDisabled::Containers::Fn()`; the entry, its compiled
 //!   injector (`Entry/Part_Z.rs`), and its stylesheet
 //!   (`Program/Payload/PartZIndex.css`) are preserved.
 
@@ -36,7 +36,7 @@ mod Schema;
 /// Whether the named payload is enabled (not listed in the disabled payload
 /// schema rows).
 pub(crate) fn Enabled(Name: &str) -> bool {
-	!crate::Policy::Schema::PayloadDisabled_Names()
+	!crate::Policy::Schema::Rewrite::PayloadDisabled::Names::Fn()
 		.iter()
 		.any(|Each| *Each == Name)
 }

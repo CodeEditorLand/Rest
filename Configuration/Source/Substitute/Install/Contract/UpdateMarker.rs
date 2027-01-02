@@ -1,4 +1,4 @@
-//! # Substitute::Install::Contract::UpdateMarker
+//! # Substitute::Install::Contract::UpdateMarker: the marker the update provider carries
 
 /// The marker the update provider carries.
 pub const Const: &str = "LAND_SUBSTITUTE_UPDATE";

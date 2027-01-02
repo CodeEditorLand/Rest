@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support::File: a candidate pointing at a file
+
 /// A candidate pointing at a file.
 pub fn Fn(
 	From: &Path,

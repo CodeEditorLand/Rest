@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::ApplyingIsOnlyReachableAfterRealize: applying is only reachable after realize
+
 #[test]
 pub fn Fn() {
 	for Row in Machine::Rows::Fn() {

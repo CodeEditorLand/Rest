@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Parse_Program
+//! # Schema::Protocol::Parse::Parse_Program: derives the protocol model from an already parsed `Program`
 
 /// Derives the protocol model from an already parsed `Program`.
 ///

@@ -1,3 +1,5 @@
+//! # Test::Compile::Bundle::BundleSingleFileWritesAnArtefact: `Bundle::Fn` in single-file mode writes one bundled file
+
 /// `Bundle::Fn` in single-file mode writes one bundled file.
 #[test]
 pub fn Fn() {

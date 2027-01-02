@@ -1,3 +1,5 @@
+//! # Test::Helper::InlinesTheDecoratorHelpers: compiling `Service.ts` inlines the decorator helpers: the emitted module is deterministic, imports no missing helper package, leaves no
+
 /// Compiling `Service.ts` inlines the decorator helpers: the emitted module
 /// is deterministic, imports no missing helper package, leaves no default
 /// export behind, defines the helpers with their parameter lists and calls

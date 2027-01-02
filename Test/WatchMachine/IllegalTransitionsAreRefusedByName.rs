@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::IllegalTransitionsAreRefusedByName: illegal transitions are refused by name
+
 #[test]
 pub fn Fn() {
 	for (From, Event) in [

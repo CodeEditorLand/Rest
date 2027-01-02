@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Shape_Methods
+//! # Schema::Protocol::Parse::Shape_Methods: builds one shape's method map with exact names, flags and rich parameter and type facts
 
 /// Builds one shape's method map with exact names, flags and rich parameter
 /// and type facts.

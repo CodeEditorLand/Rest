@@ -1,3 +1,5 @@
+//! # Test::Receipt::AStaleModuleIsNotSatisfied: a module carrying the marker for the operation but different bytes is not satisfied
+
 /// A module carrying the marker for the operation but different bytes is not
 /// satisfied.
 #[test]

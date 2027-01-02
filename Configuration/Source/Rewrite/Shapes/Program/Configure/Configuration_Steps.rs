@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Configuration_Steps
+//! # Rewrite::Shapes::Program::Configure::Configuration_Steps: the programs and shapes for the two `IConfigurationService` implementations
 
 /// The programs and shapes for the two `IConfigurationService` implementations.
 pub(crate) const Const: [Step; 1] = [Step {

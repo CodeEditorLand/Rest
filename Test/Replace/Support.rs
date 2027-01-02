@@ -1,3 +1,5 @@
+//! # Test::Replace::Support: support
+
 #[path = "Support/Rule.rs"]
 pub mod Rule;
 

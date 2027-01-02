@@ -1,3 +1,5 @@
+//! # Test::Replace::TheFourPathsAreOneSegmentShorter: every rule applies, the marker is prepended and no `vs/../../` path remains
+
 /// Every rule applies, the marker is prepended and no `vs/../../` path remains.
 #[test]
 pub fn Fn() {

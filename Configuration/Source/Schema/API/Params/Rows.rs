@@ -1,4 +1,4 @@
-//! # Schema::API::Params::Rows
+//! # Schema::API::Params::Rows: reads one formal parameter list as `(name, type, optional, rest)` rows
 
 /// Reads one formal parameter list as `(name, type, optional, rest)` rows.
 pub(crate) fn Fn(

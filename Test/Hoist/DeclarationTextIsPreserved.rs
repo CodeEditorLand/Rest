@@ -1,3 +1,5 @@
+//! # Test::Hoist::DeclarationTextIsPreserved: the moved declaration's bytes are preserved exactly
+
 /// The moved declaration's bytes are preserved exactly.
 #[test]
 pub fn Fn() {

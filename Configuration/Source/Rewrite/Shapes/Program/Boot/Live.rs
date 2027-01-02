@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Live
+//! # Rewrite::Shapes::Program::Boot::Live: read one compiled program from the live payload directory when a watch session wrote it there, else the embedded copy
 
 /// Read one compiled program from the live payload directory when a watch
 /// session wrote it there, else the embedded copy.

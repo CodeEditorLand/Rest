@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support::Shared: the shared-process contract as declared
+
 /// The shared-process contract as declared.
 pub fn Fn() -> Substitute::Type::Substitution::TypeSubstitution {
 	Substitute::Contract::Service::SharedProcessService::Fn()

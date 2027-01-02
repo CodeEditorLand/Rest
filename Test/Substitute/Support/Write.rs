@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support::Write: write one fixture module, creating its parent directories
+
 /// Write one fixture module, creating its parent directories.
 pub fn Fn(Root: &std::path::Path, Module: &str, Text: &str) {
 	let Path = Root.join(Module);

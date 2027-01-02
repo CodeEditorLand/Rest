@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostAPIBinding::Report
+//! # Rewrite::Pass::ExtHostAPIBinding::Report: what the extension-host API-binding pass wrote, skipped or refused
 
 /// What the extension-host API-binding pass wrote, skipped or refused.
 #[derive(Debug, Default, PartialEq, Eq)]

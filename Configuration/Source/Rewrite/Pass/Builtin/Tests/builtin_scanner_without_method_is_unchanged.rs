@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Tests::builtin_scanner_without_method_is_unchanged
+//! # Rewrite::Pass::Builtin::Tests::builtin_scanner_without_method_is_unchanged: a module without the method is left unchanged
 
 /// A module without the method is left unchanged.
 #[test]

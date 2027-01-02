@@ -1,4 +1,4 @@
-//! # Schema::Operation::Fn_With_API
+//! # Schema::Operation::Fn_With_API: parses the VS Code schema with an explicit `vscode.d.ts` path and writes `<Out>/Schema.json`
 
 /// Parses the VS Code schema with an explicit `vscode.d.ts` path and writes
 /// `<Out>/Schema.json`.

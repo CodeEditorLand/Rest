@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Tests::Method_Is_Replaced_Once
+//! # Rewrite::Shapes::Terminal::Tests::Method_Is_Replaced_Once: the method is replaced once and a second run is `Satisfied`
 
 /// The method is replaced once and a second run is `Satisfied`.
 #[test]

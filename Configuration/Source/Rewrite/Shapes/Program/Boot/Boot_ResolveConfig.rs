@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_ResolveConfig
+//! # Rewrite::Shapes::Program::Boot::Boot_ResolveConfig: boot resolve config
 
 pub(crate) const Const: &str = Program!("Boot/ResolveConfig");
 

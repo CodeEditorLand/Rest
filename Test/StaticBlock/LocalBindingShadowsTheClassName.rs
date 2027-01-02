@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::LocalBindingShadowsTheClassName: a binding the block declares shadows the class name
+
 /// A binding the block declares shadows the class name.
 #[test]
 pub fn Fn() {

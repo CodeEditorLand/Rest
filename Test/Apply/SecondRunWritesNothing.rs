@@ -1,3 +1,5 @@
+//! # Test::Apply::SecondRunWritesNothing: a second application over the same tree writes nothing and reports one unchanged module
+
 /// A second application over the same tree writes nothing and reports one
 /// unchanged module.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline::RelativeURLIsRebasedToTheApplicationRoot: a relative `url(...)` in an inlined stylesheet is rebased to the application root
+
 /// A relative `url(...)` in an inlined stylesheet is rebased to the application
 /// root.
 #[test]

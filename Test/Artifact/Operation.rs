@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation: operation
+
 #[path = "Operation/ChangedSizeIsPublished.rs"]
 pub mod ChangedSizeIsPublished;
 

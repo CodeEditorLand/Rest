@@ -1,3 +1,5 @@
+//! # Test::Disable::SelectionOwnsItsModuleOnly: a caller-supplied selection disables its own module and leaves another module `NotOwned`
+
 /// A caller-supplied selection disables its own module and leaves another
 /// module `NotOwned`.
 #[test]

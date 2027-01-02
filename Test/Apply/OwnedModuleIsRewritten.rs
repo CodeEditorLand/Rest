@@ -1,3 +1,5 @@
+//! # Test::Apply::OwnedModuleIsRewritten: an owned module is replaced with the re-export of the selected contract
+
 /// An owned module is replaced with the re-export of the selected contract.
 #[test]
 pub fn Fn() {

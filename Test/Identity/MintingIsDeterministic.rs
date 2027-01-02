@@ -1,3 +1,5 @@
+//! # Test::Identity::MintingIsDeterministic: two snapshots minted from the same name sequence compare equal
+
 /// Two snapshots minted from the same name sequence compare equal.
 #[test]
 pub fn Fn() {

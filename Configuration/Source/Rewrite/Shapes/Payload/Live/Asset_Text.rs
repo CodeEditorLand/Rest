@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Asset_Text
+//! # Rewrite::Shapes::Payload::Live::Asset_Text: the asset text: live from `Live/Style/<Name>.css` when present, else the embedded asset
 
 /// The asset text: live from `Live/Style/<Name>.css` when present, else the
 /// embedded asset.

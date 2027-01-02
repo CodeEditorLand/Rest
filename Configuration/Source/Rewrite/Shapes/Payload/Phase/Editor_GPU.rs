@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Editor_GPU
+//! # Rewrite::Shapes::Payload::Phase::Editor_GPU: editor gpu
 
 pub(crate) const Const: &str =
 	include_str!("../../../Style/EditorGPULayer.css");

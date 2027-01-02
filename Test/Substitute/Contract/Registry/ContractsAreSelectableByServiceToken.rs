@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Registry::ContractsAreSelectableByServiceToken: `ForService("searchService")` returns both surfaces and an unknown token returns none
+
 /// `ForService("searchService")` returns both surfaces and an unknown token
 /// returns none.
 #[test]

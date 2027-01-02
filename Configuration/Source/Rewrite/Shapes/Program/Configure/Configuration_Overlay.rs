@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Configuration_Overlay
+//! # Rewrite::Shapes::Program::Configure::Configuration_Overlay: configuration overlay
 
 pub(crate) const Const: &str = Program!("Configuration/Overlay");
 

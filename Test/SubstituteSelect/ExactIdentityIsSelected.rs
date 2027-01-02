@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::ExactIdentityIsSelected: an exact module identity selects its contract
+
 /// An exact module identity selects its contract.
 #[test]
 pub fn Fn() {

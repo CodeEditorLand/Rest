@@ -1,3 +1,5 @@
+//! # Test::WatchLive::ReloadBroadcastsOneEventToAnSseClient: one broadcast reaches a connected SSE client as one `data: reload` line
+
 /// One broadcast reaches a connected SSE client as one `data: reload` line.
 #[tokio::test]
 pub async fn Fn() {

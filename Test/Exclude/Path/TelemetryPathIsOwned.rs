@@ -1,3 +1,5 @@
+//! # Test::Exclude::Path::TelemetryPathIsOwned: a telemetry module path is owned by the `Telemetry` family
+
 /// A telemetry module path is owned by the `Telemetry` family.
 #[test]
 pub fn Fn() {

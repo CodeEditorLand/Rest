@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Shape_Digits
+//! # Schema::Inventory::Shape_Digits: whether `Name` ends with `Shape` followed by one or more ASCII digits
 
 /// Whether `Name` ends with `Shape` followed by one or more ASCII digits.
 pub(crate) fn Fn(Name: &str) -> bool {

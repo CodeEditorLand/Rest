@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::OtherOptionIsNotFlipped: a registration for another option id is not changed
+
 /// A registration for another option id is not changed.
 #[test]
 pub fn Fn() {

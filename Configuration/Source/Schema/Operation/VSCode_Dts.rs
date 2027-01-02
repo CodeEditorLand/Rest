@@ -1,4 +1,4 @@
-//! # Schema::Operation::VSCode_Dts
+//! # Schema::Operation::VSCode_Dts: derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path
 
 /// Derives the vendored `vscode.d.ts` path from an `extHost.api.impl.ts` path.
 pub(crate) fn Fn(ExtHost: &Path) -> Result<PathBuf, String> {

@@ -1,4 +1,4 @@
-//! # Substitute::Materialize::Specifier
+//! # Substitute::Materialize::Specifier: the relative ESM specifier from the original module to the provider
 
 /// The relative ESM specifier from the original module to the provider.
 ///

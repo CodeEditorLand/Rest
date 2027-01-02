@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Checkpoint::CheckpointAmbiguousAnchorIsReported: a repeated checkpoint anchor is reported as `Ambiguous` with its shape and count
+
 /// A repeated checkpoint anchor is reported as `Ambiguous` with its shape and
 /// count.
 #[test]

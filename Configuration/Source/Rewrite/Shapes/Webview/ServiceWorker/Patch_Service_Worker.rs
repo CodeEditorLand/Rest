@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker
+//! # Rewrite::Shapes::Webview::ServiceWorker::Patch_Service_Worker: default `disableServiceWorker` and soften the handshake checks
 
 /// Default `disableServiceWorker` and soften the handshake checks.
 ///

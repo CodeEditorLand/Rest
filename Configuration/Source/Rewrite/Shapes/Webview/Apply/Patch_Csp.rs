@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Patch_Csp
+//! # Rewrite::Shapes::Webview::Apply::Patch_Csp: loosen the shell CSP so the inline bootstrap and blob assets run
 
 /// Loosen the shell CSP so the inline bootstrap and blob assets run.
 pub(crate) fn Fn(Text: &str) -> Step {

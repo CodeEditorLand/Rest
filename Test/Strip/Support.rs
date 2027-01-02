@@ -1,3 +1,5 @@
+//! # Test::Strip::Support: support
+
 #[path = "Support/Found.rs"]
 pub mod Found;
 

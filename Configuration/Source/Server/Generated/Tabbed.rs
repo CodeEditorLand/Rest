@@ -1,4 +1,4 @@
-//! # Server::Generated::Tabbed
+//! # Server::Generated::Tabbed: serialise a JSON value with tab indentation, the way upstream's `JSON.stringify(value, null, '\t')` writes `nls.metadata.json`
 
 use std::path::Path;
 

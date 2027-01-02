@@ -1,3 +1,5 @@
+//! # Test::Style::LowersNestingForATargetThatNeedsIt: a modern target keeps nesting, an older target lowers it, and minification removes newlines and shrinks the output
+
 /// A modern target keeps nesting, an older target lowers it, and minification
 /// removes newlines and shrinks the output.
 #[test]

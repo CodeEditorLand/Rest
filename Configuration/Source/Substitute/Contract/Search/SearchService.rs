@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Search::SearchService
+//! # Substitute::Contract::Search::SearchService: the electron-browser search registration declared for the Mountain-backed provider
 
 /// The electron-browser search registration declared for the Mountain-backed
 /// provider.

@@ -1,3 +1,5 @@
+//! # Test::Exclude::Path::SubtreePrefixIsOwned: a path deeper in the telemetry subtree is owned by `Telemetry`
+
 /// A path deeper in the telemetry subtree is owned by `Telemetry`.
 #[test]
 pub fn Fn() {

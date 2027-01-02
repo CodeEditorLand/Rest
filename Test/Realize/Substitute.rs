@@ -1,3 +1,5 @@
+//! # Test::Realize::Substitute: substitute
+
 #[path = "Substitute/OnlyTheSelectedServiceIsSubstituted.rs"]
 pub mod OnlyTheSelectedServiceIsSubstituted;
 

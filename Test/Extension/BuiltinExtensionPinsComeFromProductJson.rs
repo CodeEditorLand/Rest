@@ -1,3 +1,5 @@
+//! # Test::Extension::BuiltinExtensionPinsComeFromProductJson: the pinned built-ins are read from the product document's `builtInExtensions`, the download URL follows the configured gallery shape, and
+
 /// The pinned built-ins are read from the product document's
 /// `builtInExtensions`, the download URL follows the configured gallery
 /// shape, and the mode parser keeps the default safe.

@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::MatchingContractVerifies: a contract whose names exist on both sides yields no gaps
+
 /// A contract whose names exist on both sides yields no gaps.
 #[test]
 pub fn Fn() {

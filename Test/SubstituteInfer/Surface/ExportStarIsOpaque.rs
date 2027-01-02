@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::ExportStarIsOpaque: `export *` marks the surface `Opaque`
+
 /// `export *` marks the surface `Opaque`.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Shape::API_Param
+//! # Schema::Shape::API_Param: one parameter of an exported VS Code API function
 
 /// One parameter of an exported VS Code API function.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,3 +1,5 @@
+//! # Test::Strip::SourceMap::CommentOnlyModuleBecomesOneNewline: a comment-only module becomes a single newline
+
 /// A comment-only module becomes a single newline.
 #[test]
 pub fn Fn() {

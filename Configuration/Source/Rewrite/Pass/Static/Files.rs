@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Static::Files
+//! # Rewrite::Pass::Static::Files: rewrite the compiled Node web client server so `/Static/*` requests reach the Rest tree through the same resolver the bundled shell uses
 
 /// Rewrite the compiled Node web client server so `/Static/*` requests reach
 /// the Rest tree through the same resolver the bundled shell uses.

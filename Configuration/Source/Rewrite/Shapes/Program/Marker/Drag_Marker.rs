@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Marker::Drag_Marker
+//! # Rewrite::Shapes::Program::Marker::Drag_Marker: the `Drag` marker; its presence means the program already ran
 
 /// The `Drag` marker; its presence means the program already ran.
 pub const Const: &str =

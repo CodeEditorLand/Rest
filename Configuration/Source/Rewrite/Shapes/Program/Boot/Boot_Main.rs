@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_Main
+//! # Rewrite::Shapes::Program::Boot::Boot_Main: boot main
 
 pub(crate) const Const: &str = Program!("Boot/Main");
 

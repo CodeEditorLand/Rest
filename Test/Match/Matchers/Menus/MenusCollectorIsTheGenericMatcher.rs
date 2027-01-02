@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::Menus::MenusCollectorIsTheGenericMatcher: the generic matcher reports a menu item with its `command`, `group` and `when` properties
+
 /// The generic matcher reports a menu item with its `command`, `group` and
 /// `when` properties.
 #[test]

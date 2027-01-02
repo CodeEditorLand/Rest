@@ -1,4 +1,4 @@
-//! # Schema::Collect::Target_Collector
+//! # Schema::Collect::Target_Collector: collects `extHostLanguageFeatures.register*Provider` calls in a method body
 
 /// Collects `extHostLanguageFeatures.register*Provider` calls in a method
 /// body.

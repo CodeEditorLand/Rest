@@ -1,3 +1,5 @@
+//! # Test::LifecyclePhase::UpstreamLifecyclePhaseIsReflected: reflect VS Code's `LifecyclePhase` and assert its members and values
+
 /// Reflect VS Code's `LifecyclePhase` and assert its members and values.
 #[test]
 pub fn Fn() {

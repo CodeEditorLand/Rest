@@ -1,3 +1,5 @@
+//! # Test::WatchLive::DevServerServesAppAssetsStateAnd404: the mounted server serves the app and its assets, injects the reload client into HTML, answers `/_dev/state` and 404s a miss as JSON
+
 /// The mounted server serves the app and its assets, injects the reload
 /// client into HTML, answers `/_dev/state` and 404s a miss as JSON.
 #[tokio::test]

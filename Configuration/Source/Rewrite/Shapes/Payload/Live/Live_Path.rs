@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Live_Path
+//! # Rewrite::Shapes::Payload::Live::Live_Path: where one entry's live program lives inside the payload directory
 
 /// Where one entry's live program lives inside the payload directory.
 pub(crate) fn Fn(Dir: &Path, Name: &str) -> PathBuf {

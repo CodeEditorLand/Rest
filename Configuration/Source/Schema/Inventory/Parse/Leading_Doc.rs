@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Leading_Doc
+//! # Schema::Inventory::Parse::Leading_Doc: reads the raw JSDoc block immediately preceding one declaration offset
 //!
 //! ## Contract
 //!

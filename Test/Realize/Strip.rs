@@ -1,3 +1,5 @@
+//! # Test::Realize::Strip: strip
+
 #[path = "Strip/CSSImportBecomesALoaderCall.rs"]
 pub mod CSSImportBecomesALoaderCall;
 

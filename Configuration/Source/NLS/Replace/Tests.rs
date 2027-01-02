@@ -1,3 +1,5 @@
+//! # NLS::Replace::Tests: a bundle with the outer and inner keys the nested-call probes translate
+
 use bbtree::unsync::BBTreeMap;
 
 use super::Rewrite::Fn::Fn as Rewrite;

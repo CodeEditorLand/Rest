@@ -1,3 +1,5 @@
+//! # Test::TauriConfig::TauriConfigTableIsWritten: writing the reflected rows publishes a non-empty typed store table
+
 /// Writing the reflected rows publishes a non-empty typed store table.
 #[test]
 pub fn Fn() {

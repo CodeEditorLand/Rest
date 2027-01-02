@@ -1,3 +1,5 @@
+//! # Test::Configure::Support::Source: a registration shaped like `editorOptions.js`
+
 /// A registration shaped like `editorOptions.js`.
 pub const Const: &str = concat!(
 	"register(new EditorBooleanOption(\n",

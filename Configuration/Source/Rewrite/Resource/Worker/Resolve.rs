@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::Resolve
+//! # Rewrite::Resource::Worker::Resolve: resolve a relative worker entry against the module that names it
 
 /// Resolve a relative worker entry against the module that names it.
 pub(crate) fn Fn(File: &str, Relative: &str) -> Option<String> {

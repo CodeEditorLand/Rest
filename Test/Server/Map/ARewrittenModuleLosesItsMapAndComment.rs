@@ -1,3 +1,5 @@
+//! # Test::Server::Map::ARewrittenModuleLosesItsMapAndComment: `Map::Fn` removes the sibling map and the source-map comment, returning the number of maps removed
+
 /// `Map::Fn` removes the sibling map and the source-map comment, returning the
 /// number of maps removed.
 #[test]

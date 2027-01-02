@@ -1,4 +1,4 @@
-//! # Server::Generated::Serialize_Data
+//! # Server::Generated::Serialize_Data: a compact JSON formatter that writes every non-ASCII scalar as its UTF-16 `\uXXXX` escape(s), so the JavaScript and JSON files stay ASCII
 
 use std::io;
 

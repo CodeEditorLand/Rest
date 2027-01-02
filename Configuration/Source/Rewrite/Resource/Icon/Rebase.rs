@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Icon::Rebase
+//! # Rewrite::Resource::Icon::Rebase: the persisted-stylesheet URL rebase fragment for `fileIconThemeData.js`
 
 /// The persisted-stylesheet URL rebase fragment for `fileIconThemeData.js`.
 pub fn Fn() -> String {

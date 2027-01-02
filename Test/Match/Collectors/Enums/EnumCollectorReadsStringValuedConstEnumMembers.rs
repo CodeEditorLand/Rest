@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Enums::EnumCollectorReadsStringValuedConstEnumMembers: string-valued enum members become `Enum.Member` pairs and numeric members are skipped
+
 /// String-valued enum members become `Enum.Member` pairs and numeric members
 /// are skipped.
 #[test]

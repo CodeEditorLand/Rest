@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Program::Replacement
+//! # Rewrite::Pass::Builtin::Program::Replacement: the method text from the compiled `Builtin/Scanner` program
 
 /// The method text from the compiled `Builtin/Scanner` program.
 ///

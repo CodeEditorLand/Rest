@@ -1,3 +1,5 @@
+//! # Test::Helper::InlinesRequireFormOfRuntimeHelpers: the CommonJS require form the server emitter also produces is inlined rather than left as a `require` call inside ESM output
+
 /// The CommonJS require form the server emitter also produces is inlined
 /// rather than left as a `require` call inside ESM output.
 #[test]

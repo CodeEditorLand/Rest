@@ -1,3 +1,5 @@
+//! # Test::Policy::EverySensitiveOperationIsRefused: every operation `Policy::Sensitive` names is refused by `Review`
+
 /// Every operation `Policy::Sensitive` names is refused by `Review`.
 #[test]
 pub fn Fn() {

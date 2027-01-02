@@ -1,3 +1,5 @@
+//! # Test::ExtensionPoint::ExtractsTheCommittedNames: the extracted extension-point names equal the committed registry and resolve every descriptor
+
 /// The extracted extension-point names equal the committed registry and
 /// resolve every descriptor.
 #[test]

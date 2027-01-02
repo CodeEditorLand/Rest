@@ -1,3 +1,5 @@
+//! # Test::Server::Support: support
+
 #[path = "Support/Fixture.rs"]
 pub mod Fixture;
 

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Element_Strips_Sandbox_And_Second_Run_Is_Satisfied
+//! # Rewrite::Shapes::Webview::Tests::Element_Strips_Sandbox_And_Second_Run_Is_Satisfied: element strips sandbox and second run is satisfied
 
 #[test]
 fn Element_Strips_Sandbox_And_Second_Run_Is_Satisfied() {

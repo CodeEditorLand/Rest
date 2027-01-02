@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Icon::ChainFollowsThePlacement: the chain follows a supplied placement and `Witness()` matches `Chain()`
+
 /// The chain follows a supplied placement and `Witness()` matches `Chain()`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Policy::NoGrantDoesNotPermit: a sensitive operation with no grants is refused
+
 /// A sensitive operation with no grants is refused.
 #[test]
 pub fn Fn() {

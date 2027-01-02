@@ -1,4 +1,4 @@
-//! # Server::Dependency::Sides
+//! # Server::Dependency::Sides: the sides a compiled module belongs to, from its path in the tree
 
 use bbtree::unsync::BBTreeMap;
 use bbtree::unsync::BBTreeSet;

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Boot::BootMainRendersAnchorAndHostInvoke: Boot/Main renders the real `result.main(configuration)` anchor and the bridge host invoke, with no placeholders left behind
+
 /// Boot/Main renders the real `result.main(configuration)` anchor and the
 /// bridge host invoke, with no placeholders left behind.
 #[test]

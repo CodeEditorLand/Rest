@@ -1,3 +1,5 @@
+//! # Test::Replace::PartiallyAbsentRuleIsReported: one applied rule and one absent rule produce `Changed` with the absent literal listed
+
 /// One applied rule and one absent rule produce `Changed` with the absent
 /// literal listed.
 #[test]

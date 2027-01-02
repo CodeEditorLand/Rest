@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Collector
+//! # Rewrite::Resource::Loader::Collector: collects the span of the first matching `new URL` argument
 
 /// Collects the span of the first matching `new URL` argument.
 pub(crate) struct LoaderCollectorRow<'a> {

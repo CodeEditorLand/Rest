@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Script_Lines
+//! # Rewrite::Shapes::Program::Render::Script_Lines: one line per script, then the entry, rendered from an import program
 
 /// One line per script, then the entry, rendered from an import program.
 pub(crate) fn Fn(Program: &str, Entry: &str, Scripts: &[String]) -> String {

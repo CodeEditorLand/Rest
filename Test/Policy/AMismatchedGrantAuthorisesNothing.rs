@@ -1,3 +1,5 @@
+//! # Test::Policy::AMismatchedGrantAuthorisesNothing: a grant for another operation authorises nothing
+
 /// A grant for another operation authorises nothing.
 #[test]
 pub fn Fn() {

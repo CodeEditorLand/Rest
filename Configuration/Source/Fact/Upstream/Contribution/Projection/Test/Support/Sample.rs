@@ -1,3 +1,5 @@
+//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample: sample
+
 pub fn Fn() -> Value {
 	serde_json::json!({
 		"ConfigurationKeys": [],

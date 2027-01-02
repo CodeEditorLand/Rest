@@ -1,3 +1,5 @@
+//! # Test::Replace::AnotherLayoutProducesAnotherRuleSet: a different deployment layout produces different rules, without code edits
+
 /// A different deployment layout produces different rules, without code edits.
 #[test]
 pub fn Fn() {

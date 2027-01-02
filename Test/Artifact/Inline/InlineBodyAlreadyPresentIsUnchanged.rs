@@ -1,3 +1,5 @@
+//! # Test::Artifact::Inline::InlineBodyAlreadyPresentIsUnchanged: a second identical inline body reports `Unchanged` and does not move the destination mtime
+
 /// A second identical inline body reports `Unchanged` and does not move the
 /// destination mtime.
 #[test]

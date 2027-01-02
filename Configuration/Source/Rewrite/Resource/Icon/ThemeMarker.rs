@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Icon::ThemeMarker
+//! # Rewrite::Resource::Icon::ThemeMarker: the marker the file-icon-theme module carries
 
 /// The marker the file-icon-theme module carries.
 pub const Const: &str =

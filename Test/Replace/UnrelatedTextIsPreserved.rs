@@ -1,3 +1,5 @@
+//! # Test::Replace::UnrelatedTextIsPreserved: a rule that does not match its literal leaves the other paths intact
+
 /// A rule that does not match its literal leaves the other paths intact.
 #[test]
 pub fn Fn() {

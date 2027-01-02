@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Update
+//! # Substitute::Install::Provider::Update: install the update provider over both workbench update modules on the Land host (the Tauri-rendered workbench) only
 
 /// Install the update provider over both workbench update modules on the Land
 /// host (the Tauri-rendered workbench) only.

@@ -1,4 +1,4 @@
-//! # Server::Gate::Exclude
+//! # Server::Gate::Exclude: the fragments the compile skips
 
 /// The fragments the compile skips.
 ///

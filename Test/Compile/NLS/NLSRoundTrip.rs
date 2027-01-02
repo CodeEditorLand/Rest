@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSRoundTrip: NLS extraction, replacement, bundle generation and metadata round-trip one localized string
+
 /// NLS extraction, replacement, bundle generation and metadata round-trip one
 /// localized string.
 #[test]

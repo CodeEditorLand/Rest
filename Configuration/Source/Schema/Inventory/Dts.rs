@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Dts
+//! # Schema::Inventory::Dts: inventory of `vscode.d.ts` declarations and namespace surfaces
 
 /// Inventory of `vscode.d.ts` declarations and namespace surfaces.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

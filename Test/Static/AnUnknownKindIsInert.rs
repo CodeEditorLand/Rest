@@ -1,3 +1,5 @@
+//! # Test::Static::AnUnknownKindIsInert: an unknown callee matches no declared kind
+
 /// An unknown callee matches no declared kind.
 #[test]
 pub fn Fn() {

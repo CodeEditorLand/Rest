@@ -1,3 +1,5 @@
+//! # Fact::Upstream::Contribution::Projection::Test::Derive::Reports_Unresolved_References_As_Warnings: reports unresolved references as warnings
+
 #[test]
 pub fn Fn() {
 	let Menus = serde_json::json!([

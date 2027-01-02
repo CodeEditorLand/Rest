@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Gate_Fixture
+//! # Schema::Fixture::Build::Gate_Fixture: type-checks one generated fixture through the shared tsrs gate, prefixing the minimal ambient prelude for external type names
 
 /// Type-checks one generated fixture through the shared tsrs gate, prefixing
 /// the minimal ambient prelude for external type names.

@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Marker
+//! # Rewrite::Resource::Loader::Marker: the marker the rewritten module carries
 
 /// The marker the rewritten module carries.
 pub const Const: &str = Store::Foundation::Vocabulary::Marker::Loader::Const;

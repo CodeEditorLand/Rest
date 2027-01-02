@@ -1,3 +1,5 @@
+//! # Test::Policy::AGrantWithoutTargetOrScopeAuthorisesNothing: a grant with a blank target authorises nothing
+
 /// A grant with a blank target authorises nothing.
 #[test]
 pub fn Fn() {

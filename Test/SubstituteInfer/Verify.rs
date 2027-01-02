@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify: verify
+
 #[path = "Verify/AbsentDefaultIsRefused.rs"]
 pub mod AbsentDefaultIsRefused;
 

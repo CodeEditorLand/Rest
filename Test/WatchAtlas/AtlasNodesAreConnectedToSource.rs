@@ -1,3 +1,5 @@
+//! # Test::WatchAtlas::AtlasNodesAreConnectedToSource: atlas nodes are connected to source
+
 #[test]
 pub fn Fn() {
 	let Nodes =

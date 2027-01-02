@@ -1,3 +1,5 @@
+//! # Test::Sequential::BoundImportIsNotASideEffect: a bound import is not rewritten; only the side-effect import is awaited
+
 /// A bound import is not rewritten; only the side-effect import is awaited.
 #[test]
 pub fn Fn() {

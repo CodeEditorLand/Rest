@@ -1,4 +1,4 @@
-//! # Strip::Loader_Program
+//! # Strip::Loader_Program: the compiled `Strip/Loader.ts` program: the runtime CSS loader call
 
 /// The compiled `Strip/Loader.ts` program: the runtime CSS loader call.
 pub(crate) const Const: &str =

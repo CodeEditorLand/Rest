@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::MissingSourcesAreMissing: a candidate whose source does not exist reports `Missing`
+
 /// A candidate whose source does not exist reports `Missing`.
 #[test]
 pub fn Fn() {

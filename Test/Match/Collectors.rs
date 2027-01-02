@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors: collectors
+
 #[path = "Collectors/Channels.rs"]
 pub mod Channels;
 

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Apply::Files
+//! # Rewrite::Shapes::Payload::Apply::Files: append the stylesheet payloads to every owned sheet under `Root`, emit the standalone payload stylesheets into the workbench media
 
 /// Append the stylesheet payloads to every owned sheet under `Root`, emit the
 /// standalone payload stylesheets into the workbench media directory, and

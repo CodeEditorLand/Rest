@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::DeterministicReplayProducesTheSameTrace: deterministic replay produces the same trace
+
 #[test]
 pub fn Fn() {
 	let Script = [

@@ -1,4 +1,4 @@
-//! # Substitute::Materialize::Source
+//! # Substitute::Materialize::Source: the ESM text that replaces one upstream module
 
 /// The ESM text that replaces one upstream module.
 pub fn Fn(

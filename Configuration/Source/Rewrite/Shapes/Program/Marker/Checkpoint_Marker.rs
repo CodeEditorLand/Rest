@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Marker::Checkpoint_Marker
+//! # Rewrite::Shapes::Program::Marker::Checkpoint_Marker: the `Checkpoint` marker; its presence means the programs already ran
 
 /// The `Checkpoint` marker; its presence means the programs already ran.
 pub const Const: &str =

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Tests::telemetry_appender_guard_rewrites_once
+//! # Rewrite::Pass::Telemetry::Tests::telemetry_appender_guard_rewrites_once: the guard rewrites both anchors once, keeps `track`, and refuses unrelated text without inventing an anchor
 
 const Original: &str = concat!(
 	"export class AbstractOneDataSystemAppender {\n",

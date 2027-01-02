@@ -1,3 +1,5 @@
+//! # Test::Realize::Outcome::WorkbenchStartupWithoutTheLoaderConstructionIsRefused: a workbench module without the loader construction is refused with a reason naming the base URL
+
 /// A workbench module without the loader construction is refused with a reason
 /// naming the base URL.
 #[test]

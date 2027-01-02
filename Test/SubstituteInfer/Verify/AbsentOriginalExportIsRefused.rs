@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::AbsentOriginalExportIsRefused: an original module missing the required name yields an `Absent` gap on `Original`
+
 /// An original module missing the required name yields an `Absent` gap on
 /// `Original`.
 #[test]

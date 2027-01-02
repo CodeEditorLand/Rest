@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Render_Program
+//! # Rewrite::Shapes::Program::Render::Render_Program: render one whole program module: substitute the anchor and named values and keep the trailing `;` of the last statement
 
 /// Render one whole program module: substitute the anchor and named values and
 /// keep the trailing `;` of the last statement.

@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Names::Collect_Union_Names
+//! # Schema::Protocol::Names::Collect_Union_Names: collects names from every member of a union type
 
 /// Collects names from every member of a union type.
 pub(crate) fn Fn(Union: &TSUnionType<'_>, Out: &mut BBTreeSet<String>) {

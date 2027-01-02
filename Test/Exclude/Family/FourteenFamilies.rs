@@ -1,3 +1,5 @@
+//! # Test::Exclude::Family::FourteenFamilies: the exclude-family registry is a non-empty set of unique, patterned families: every family has a non-empty identity and at least one
+
 /// The exclude-family registry is a non-empty set of unique, patterned
 /// families: every family has a non-empty identity and at least one pattern,
 /// and no two families share an identity (one owner per family).

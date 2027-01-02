@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Asset::Files
+//! # Rewrite::Pass::Asset::Files: rewrite `network.js` under `Root` so extension assets load from the https dev origin instead of `vscode-file://`
 
 /// Rewrite `network.js` under `Root` so extension assets load from the https
 /// dev origin instead of `vscode-file://`.

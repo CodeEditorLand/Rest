@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::NonBooleanDefaultIsRefused: a non-boolean default is refused with an error rather than overwritten
+
 /// A non-boolean default is refused with an error rather than overwritten.
 #[test]
 pub fn Fn() {

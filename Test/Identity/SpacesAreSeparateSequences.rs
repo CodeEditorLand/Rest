@@ -1,3 +1,5 @@
+//! # Test::Identity::SpacesAreSeparateSequences: module and resource spaces mint from separate sequences, and an index past a space is not resolved
+
 /// Module and resource spaces mint from separate sequences, and an index
 /// past a space is not resolved.
 #[test]

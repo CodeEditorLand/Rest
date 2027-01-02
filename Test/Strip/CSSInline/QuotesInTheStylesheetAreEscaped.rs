@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline::QuotesInTheStylesheetAreEscaped: quotes in the embedded stylesheet are escaped in the emitted string
+
 /// Quotes in the embedded stylesheet are escaped in the emitted string.
 #[test]
 pub fn Fn() {

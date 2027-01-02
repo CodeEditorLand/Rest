@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Drag::DragProgramStampsTitlebarOnce: the drag-region program is prepended to a titlebar module once, stamps the Tauri attribute and marks the module with its marker
+
 /// The drag-region program is prepended to a titlebar module once, stamps the
 /// Tauri attribute and marks the module with its marker.
 #[test]

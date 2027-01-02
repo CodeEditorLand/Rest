@@ -1,3 +1,5 @@
+//! # Test::Disable::RetainedMatchesModuleSuffixWithSegmentBoundary: `Disable::Retained::Fn` withholds the retained issue contribution modules whether the selection carries a leading slash or not, and never
+
 /// `Disable::Retained::Fn` withholds the retained issue contribution modules
 /// whether the selection carries a leading slash or not, and never withholds a
 /// module that only shares the tail of a retained suffix without a segment

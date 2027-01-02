@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Ambient_Alias
+//! # Schema::Fixture::Build::Ambient_Alias: one ambient type alias that accepts up to four type arguments, so a prelude never shadows a generic global (`Array`, `Promise`, `Thenable`)
 
 /// One ambient type alias that accepts up to four type arguments, so a
 /// prelude never shadows a generic global (`Array`, `Promise`, `Thenable`).

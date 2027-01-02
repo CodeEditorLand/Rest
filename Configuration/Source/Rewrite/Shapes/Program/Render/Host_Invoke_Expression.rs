@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Host_Invoke_Expression
+//! # Rewrite::Shapes::Program::Render::Host_Invoke_Expression: the `Invoke` binding expression of the active host template (or the bridge-provided host seam when no active template or no `Invoke`
 
 /// The `Invoke` binding expression of the active host template (or the
 /// bridge-provided host seam when no active template or no `Invoke` binding

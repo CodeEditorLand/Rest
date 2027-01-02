@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Shape_Argument
+//! # Schema::Protocol::Parse::Shape_Argument: reads the shape type argument from `createProxyIdentifier<Shape>('Name')`
 
 /// Reads the shape type argument from `createProxyIdentifier<Shape>('Name')`.
 pub(crate) fn Fn(Call: &CallExpression<'_>) -> Option<String> {

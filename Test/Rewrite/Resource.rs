@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource: resource
+
 #[path = "Resource/Icon.rs"]
 pub mod Icon;
 

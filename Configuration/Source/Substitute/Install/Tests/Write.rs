@@ -1,4 +1,4 @@
-//! # Substitute::Install::Tests::Write
+//! # Substitute::Install::Tests::Write: write one fixture module
 
 /// Write one fixture module.
 pub(crate) fn Fn(Root: &Path, Module: &str, Text: &str) {

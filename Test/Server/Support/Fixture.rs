@@ -1,3 +1,5 @@
+//! # Test::Server::Support::Fixture: a scratch directory removed when the test ends
+
 #[path = "Fixture/At.rs"]
 pub mod At;
 

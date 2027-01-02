@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels::ChannelsCollectorIsTheGenericMatcher: the `Channels` collector reads the channel id, the service heuristic and the target text
+
 /// The `Channels` collector reads the channel id, the service heuristic and
 /// the target text.
 #[test]

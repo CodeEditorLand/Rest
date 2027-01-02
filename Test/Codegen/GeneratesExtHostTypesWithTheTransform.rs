@@ -1,3 +1,5 @@
+//! # Test::Codegen::GeneratesExtHostTypesWithTheTransform: `extHostTypes.ts` parses, transforms and generates with the program kept borrowed, isolating the transformer from the transmute
+
 /// `extHostTypes.ts` parses, transforms and generates with the program kept
 /// borrowed, isolating the transformer from the transmute.
 #[test]

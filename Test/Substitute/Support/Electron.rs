@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support::Electron: the Electron IPC contract as declared
+
 /// The Electron IPC contract as declared.
 pub fn Fn() -> Substitute::Type::Substitution::TypeSubstitution {
 	Substitute::Contract::Service::ElectronIPCMainProcessService::Fn()

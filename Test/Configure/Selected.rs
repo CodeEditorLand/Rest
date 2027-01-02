@@ -1,3 +1,5 @@
+//! # Test::Configure::Selected: selected
+
 #[path = "Selected/MissingDefaultIsUnchanged.rs"]
 pub mod MissingDefaultIsUnchanged;
 

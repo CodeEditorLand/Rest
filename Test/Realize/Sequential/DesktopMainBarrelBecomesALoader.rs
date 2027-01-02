@@ -1,3 +1,5 @@
+//! # Test::Realize::Sequential::DesktopMainBarrelBecomesALoader: the desktop main barrel becomes a sequential loader
+
 /// The desktop main barrel becomes a sequential loader.
 #[test]
 pub fn Fn() {

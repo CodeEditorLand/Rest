@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Placeholder
+//! # Rewrite::Shapes::Program::Contract::Placeholder: the placeholder a template program uses for the matched source text
 
 /// The placeholder a template program uses for the matched source text.
 pub const Const: &str =

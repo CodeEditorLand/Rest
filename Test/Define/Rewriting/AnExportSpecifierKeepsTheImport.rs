@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AnExportSpecifierKeepsTheImport: an export specifier of a folded binding keeps the import and returns `Ok(None)`
+
 /// An export specifier of a folded binding keeps the import and returns
 /// `Ok(None)`.
 #[test]

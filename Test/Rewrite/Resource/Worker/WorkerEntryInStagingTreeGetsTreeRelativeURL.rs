@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::WorkerEntryInStagingTreeGetsTreeRelativeURL: a staging-tree path is stripped at the tree root, not left in the URL
+
 /// A staging-tree path is stripped at the tree root, not left in the URL.
 #[test]
 pub fn Fn() {

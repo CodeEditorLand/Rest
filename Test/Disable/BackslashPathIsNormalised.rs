@@ -1,3 +1,5 @@
+//! # Test::Disable::BackslashPathIsNormalised: a backslash-separated module path is normalised and owned
+
 /// A backslash-separated module path is normalised and owned.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Pipeline::Support::Write: write one fixture module
+
 /// Write one fixture module.
 pub fn Fn(Root: &Path, Module: &str, Text: &str) {
 	let Path = Root.join(Module);

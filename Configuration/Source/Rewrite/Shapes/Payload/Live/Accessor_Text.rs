@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Accessor_Text
+//! # Rewrite::Shapes::Payload::Live::Accessor_Text: the standalone `CELExposeAccessor` module text, live when the watch compiled it (`Program/Payload/CELExposeAccessor.js`), else the embedded
 
 /// The standalone `CELExposeAccessor` module text, live when the watch compiled
 /// it (`Program/Payload/CELExposeAccessor.js`), else the embedded copy.

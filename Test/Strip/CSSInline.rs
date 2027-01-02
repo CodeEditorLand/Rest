@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline: css inline
+
 #[path = "CSSInline/InlineCSSEmbedsTheStylesheet.rs"]
 pub mod InlineCSSEmbedsTheStylesheet;
 

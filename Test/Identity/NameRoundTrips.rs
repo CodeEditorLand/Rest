@@ -1,3 +1,5 @@
+//! # Test::Identity::NameRoundTrips: a handle resolves back to the name it was minted for
+
 /// A handle resolves back to the name it was minted for.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::NonWorkerURLIsAbsent: a relative URL that names no worker entry is `Absent`
+
 /// A relative URL that names no worker entry is `Absent`.
 #[test]
 pub fn Fn() {

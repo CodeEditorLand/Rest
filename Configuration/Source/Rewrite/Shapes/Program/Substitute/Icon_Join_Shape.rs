@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Icon_Join_Shape
+//! # Rewrite::Shapes::Program::Substitute::Icon_Join_Shape: the icon rules join expression for one collection name (from `Icon/JoinShape.ts`)
 
 /// The icon rules join expression for one collection name (from
 /// `Icon/JoinShape.ts`).

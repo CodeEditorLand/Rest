@@ -1,4 +1,4 @@
-//! # Schema::Operation::Fn_With_Model
+//! # Schema::Operation::Fn_With_Model: writes `<Out>/Schema.json` from an already parsed model and returns the extracted language-feature declaration count
 
 /// Writes `<Out>/Schema.json` from an already parsed model and returns the
 /// extracted language-feature declaration count.

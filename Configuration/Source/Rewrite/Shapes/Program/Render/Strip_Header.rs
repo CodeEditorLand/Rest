@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Strip_Header
+//! # Rewrite::Shapes::Program::Render::Strip_Header: drop the leading comment header of a compiled program
 
 /// Drop the leading comment header of a compiled program.
 ///

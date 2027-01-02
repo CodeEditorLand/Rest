@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::ReExportSpecifiersAreVisible: re-export specifiers appear under their exported names, including aliases
+
 /// Re-export specifiers appear under their exported names, including aliases.
 #[test]
 pub fn Fn() {

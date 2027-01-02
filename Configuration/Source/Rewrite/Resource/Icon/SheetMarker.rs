@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Icon::SheetMarker
+//! # Rewrite::Resource::Icon::SheetMarker: the marker the stylesheet module carries
 
 /// The marker the stylesheet module carries.
 pub const Const: &str =

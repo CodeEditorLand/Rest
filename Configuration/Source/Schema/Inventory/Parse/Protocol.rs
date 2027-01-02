@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Protocol
+//! # Schema::Inventory::Parse::Protocol: parses the shape interfaces and proxy calls from `Text`
 
 /// Parses the shape interfaces and proxy calls from `Text`.
 ///

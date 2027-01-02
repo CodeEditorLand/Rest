@@ -1,3 +1,5 @@
+//! # Test::Compile::Mangle::MangleRenamesPrivateMembersAcrossTheModule: the AST-based `#private` rename renames declarations and reads but not a same-spelled string literal
+
 /// The AST-based `#private` rename renames declarations and reads but not a
 /// same-spelled string literal.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::Artifact::Inline::InlineBodyIsWritten: an inline `data:` body is written to the destination path
+
 /// An inline `data:` body is written to the destination path.
 #[test]
 pub fn Fn() {

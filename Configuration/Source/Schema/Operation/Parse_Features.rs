@@ -1,4 +1,4 @@
-//! # Schema::Operation::Parse_Features
+//! # Schema::Operation::Parse_Features: parse `ILanguageFeaturesService` from `languageFeatures.ts`
 
 /// Parse `ILanguageFeaturesService` from `languageFeatures.ts`.
 pub(crate) fn Fn(Text: &str, Path: &Path) -> Result<Interface, String> {

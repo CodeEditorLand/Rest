@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Telemetry
+//! # Substitute::Install::Provider::Telemetry: install the telemetry provider, copying the upstream module beside it first, and re-export the provider from the upstream module
 
 /// Install the telemetry provider, copying the upstream module beside it
 /// first, and re-export the provider from the upstream module.

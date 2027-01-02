@@ -1,3 +1,5 @@
+//! # Test::Fact::Events::EventsNestedTypeLiteralIsNotAttributedToEnclosingService: the events collector reads only direct interface/class members: a nested object type literal in a constructor/options parameter is not
+
 /// The events collector reads only direct interface/class members: a nested
 /// object type literal in a constructor/options parameter is not attributed to
 /// the enclosing class (Prime-assist events oracle, the 30 facts-only rows).

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::TitlebarIcon_Selects_Theme_Assets
+//! # Rewrite::Shapes::Payload::Tests::TitlebarIcon_Selects_Theme_Assets: the TitlebarIcon payload is enabled for the workbench entries and links the real compiled titlebar stylesheet instead of assembling CSS at
 
 /// The TitlebarIcon payload is enabled for the workbench entries and links
 /// the real compiled titlebar stylesheet instead of assembling CSS at runtime.

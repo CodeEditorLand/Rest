@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::Support: support
+
 #[path = "Support/Replay.rs"]
 pub mod Replay;
 

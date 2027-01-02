@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Describe
+//! # Rewrite::Shapes::Program::Render::Describe: a readable name for the shape, used in the refusal message
 
 /// A readable name for the shape, used in the refusal message.
 pub(crate) fn Fn(Find: &Find) -> String {

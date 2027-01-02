@@ -1,3 +1,5 @@
+//! # Test::Fact::Commands::CosmeticPoisonLeavesCommandsUnchanged: cosmetic poison (an appended comment) leaves the extracted commands equal
+
 /// Cosmetic poison (an appended comment) leaves the extracted commands equal.
 #[test]
 pub fn Fn() {

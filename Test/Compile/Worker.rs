@@ -1,3 +1,5 @@
+//! # Test::Compile::Worker: worker
+
 #[path = "Worker/WorkerScanFindsAWorker.rs"]
 pub mod WorkerScanFindsAWorker;
 

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Alias
+//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Alias: one aliased re-export statement (from `Substitute/ReExportAlias.ts`)
 
 /// One aliased re-export statement (from `Substitute/ReExportAlias.ts`).
 pub fn Fn(Replacement: &str, Original: &str, Specifier: &str) -> String {

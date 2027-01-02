@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Icon::StylesheetChainFollowsTheJoin: the stylesheet join expression receives the marker and URL chain
+
 /// The stylesheet join expression receives the marker and URL chain.
 #[test]
 pub fn Fn() {

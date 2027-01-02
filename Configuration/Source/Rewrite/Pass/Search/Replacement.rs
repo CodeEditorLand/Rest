@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Replacement
+//! # Rewrite::Pass::Search::Replacement: the compiled `Search/Service.ts` replacement module: a `SearchService` subclass registering the Mountain-backed file and text providers
 
 /// The compiled `Search/Service.ts` replacement module: a `SearchService`
 /// subclass registering the Mountain-backed file and text providers. Live

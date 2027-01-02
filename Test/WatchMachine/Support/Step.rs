@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::Support::Step: advance once and expect the declared next state
+
 /// Advance once and expect the declared next state.
 pub fn Fn(From: &str, Event: &str, To: &str) {
 	let Next = Machine::Advance::Fn(From, Event)

@@ -1,3 +1,5 @@
+//! # Test::Apply::BinaryArtifactIsNotReadAsAModule: a non-JavaScript artifact under the root is not read as a module
+
 /// A non-JavaScript artifact under the root is not read as a module.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Backslash_Module_Path_Is_Normalised
+//! # Rewrite::Shapes::Webview::Tests::Backslash_Module_Path_Is_Normalised: backslash module path is normalised
 
 #[test]
 fn Backslash_Module_Path_Is_Normalised() {

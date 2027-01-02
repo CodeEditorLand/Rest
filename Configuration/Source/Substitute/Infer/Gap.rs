@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Gap
+//! # Substitute::Infer::Gap: one name a contract requires and a module does not establish
 
 /// One name a contract requires and a module does not establish.
 #[derive(Debug, Clone, PartialEq, Eq)]

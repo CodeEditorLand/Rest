@@ -1,4 +1,4 @@
-//! # Schema::Collect::Languages_Collector
+//! # Schema::Collect::Languages_Collector: collects the `languages` namespace object and its `register*Provider` methods
 
 /// Collects the `languages` namespace object and its `register*Provider`
 /// methods.

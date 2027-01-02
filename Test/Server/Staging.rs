@@ -1,3 +1,5 @@
+//! # Test::Server::Staging: staging
+
 #[path = "Staging/AFirstSwapIntoAnAbsentTreeSucceeds.rs"]
 pub mod AFirstSwapIntoAnAbsentTreeSucceeds;
 

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Support: support
+
 #[path = "Support/Source.rs"]
 pub mod Source;
 

@@ -1,4 +1,4 @@
-//! # Schema::Types::Parse::Is_Event
+//! # Schema::Types::Parse::Is_Event: whether a variable type is an `Event` reference (or a union/parenthesized form containing one)
 
 /// Whether a variable type is an `Event` reference (or a
 /// union/parenthesized form containing one).

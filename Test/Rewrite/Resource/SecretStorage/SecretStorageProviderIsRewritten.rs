@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::SecretStorage::SecretStorageProviderIsRewritten: the browser workbench construction option is replaced with the route-installed native secret provider global and the marker is prepended
+
 /// The browser workbench construction option is replaced with the
 /// route-installed native secret provider global and the marker is prepended.
 #[test]

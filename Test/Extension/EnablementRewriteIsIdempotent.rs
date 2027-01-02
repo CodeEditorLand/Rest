@@ -1,3 +1,5 @@
+//! # Test::Extension::EnablementRewriteIsIdempotent: the enablement programs inject both bridges and are idempotent
+
 /// The enablement programs inject both bridges and are idempotent.
 #[test]
 pub fn Fn() {

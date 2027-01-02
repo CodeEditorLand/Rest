@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline::MissingStylesheetFallsBackToTheLoader: a missing stylesheet falls back to the loader call
+
 /// A missing stylesheet falls back to the loader call.
 #[test]
 pub fn Fn() {

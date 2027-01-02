@@ -1,3 +1,5 @@
+//! # Test::Sequential::BarrelBecomesALoader: a side-effect barrel becomes the marked loader with each import awaited and the `main` re-export
+
 /// A side-effect barrel becomes the marked loader with each import awaited and
 /// the `main` re-export.
 #[test]

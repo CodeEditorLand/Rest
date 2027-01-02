@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Icon::Tests::titlebar_icons_overlay_with_theme_variants
+//! # Rewrite::Pass::Icon::Tests::titlebar_icons_overlay_with_theme_variants: the pass overlays both theme-aware titlebar icons next to the generic product logo, and a repeat run reports them unchanged
 
 /// The pass overlays both theme-aware titlebar icons next to the generic
 /// product logo, and a repeat run reports them unchanged.

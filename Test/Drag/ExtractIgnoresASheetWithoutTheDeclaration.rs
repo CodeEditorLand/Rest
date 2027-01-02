@@ -1,3 +1,5 @@
+//! # Test::Drag::ExtractIgnoresASheetWithoutTheDeclaration: a sheet without the declaration yields two empty lists
+
 /// A sheet without the declaration yields two empty lists.
 #[test]
 pub fn Fn() {

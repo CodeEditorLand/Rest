@@ -1,4 +1,4 @@
-//! # Substitute::Select::Selection
+//! # Substitute::Select::Selection: the answer to "which contract owns this module"
 
 /// The answer to "which contract owns this module".
 #[derive(Debug, Clone, PartialEq, Eq)]

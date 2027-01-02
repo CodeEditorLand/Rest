@@ -1,3 +1,5 @@
+//! # Test::Substitute::Install::GalleryProviderFallsBackToMountain: the Mountain-backed gallery provider enables itself from the Land host invoke, reads README/CHANGELOG through Mountain's
+
 /// The Mountain-backed gallery provider enables itself from the Land host
 /// invoke, reads README/CHANGELOG through Mountain's `extensionGallery:*`
 /// routes when the product names no resource template, and derives its

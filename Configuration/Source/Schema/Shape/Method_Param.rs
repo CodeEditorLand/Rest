@@ -1,4 +1,4 @@
-//! # Schema::Shape::Method_Param
+//! # Schema::Shape::Method_Param: one parameter of a schema method signature
 
 /// One parameter of a schema method signature.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

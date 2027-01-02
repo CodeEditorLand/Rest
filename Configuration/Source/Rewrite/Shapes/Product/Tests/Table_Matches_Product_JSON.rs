@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Tests::Table_Matches_Product_JSON
+//! # Rewrite::Shapes::Product::Tests::Table_Matches_Product_JSON: every product.json identity the derived table carries maps to the value `Element/Sky/Public/product.json` declares today
 
 /// Every product.json identity the derived table carries maps to the value
 /// `Element/Sky/Public/product.json` declares today.

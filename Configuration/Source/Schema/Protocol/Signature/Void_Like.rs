@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Void_Like
+//! # Schema::Protocol::Signature::Void_Like: whether a type is `void`, or a union of only `void`/`undefined`
 
 /// Whether a type is `void`, or a union of only `void`/`undefined`.
 pub(crate) fn Fn(Type: &TSType<'_>) -> bool {

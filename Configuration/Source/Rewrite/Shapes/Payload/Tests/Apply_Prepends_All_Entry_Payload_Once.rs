@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Apply_Prepends_All_Entry_Payload_Once
+//! # Rewrite::Shapes::Payload::Tests::Apply_Prepends_All_Entry_Payload_Once: `Apply` prepends every enabled payload in order to a workbench entry and a second run is `Satisfied`; centrally disabled payloads are left
 
 /// `Apply` prepends every enabled payload in order to a workbench entry and a
 /// second run is `Satisfied`; centrally disabled payloads are left out.

@@ -1,3 +1,5 @@
+//! # Test::Extension::BuiltinExtensionStagesFromVerifiedCache: a pin whose cached VSIX matches the product SHA-256 is extracted into the staged extensions root with `__metadata`, and the existing
+
 /// A pin whose cached VSIX matches the product SHA-256 is extracted into the
 /// staged extensions root with `__metadata`, and the existing manifest scan
 /// records it as a built-in at its relative path.

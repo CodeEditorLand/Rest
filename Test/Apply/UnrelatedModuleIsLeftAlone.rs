@@ -1,3 +1,5 @@
+//! # Test::Apply::UnrelatedModuleIsLeftAlone: a module no contract owns keeps its bytes and is not counted
+
 /// A module no contract owns keeps its bytes and is not counted.
 #[test]
 pub fn Fn() {

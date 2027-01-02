@@ -1,4 +1,4 @@
-//! # Schema::Build::Render_Signature
+//! # Schema::Build::Render_Signature: renders `<Name>(<Params>): <Return>` through OXC codegen
 
 /// Renders `<Name>(<Params>): <Return>` through OXC codegen.
 pub(crate) fn Fn(

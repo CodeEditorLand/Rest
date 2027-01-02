@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Collect_Shapes
+//! # Schema::Protocol::Parse::Collect_Shapes: collects every `*Shape` interface and its method signatures without requiring `MainContext` entries
 
 /// Collects every `*Shape` interface and its method signatures without
 /// requiring `MainContext` entries.

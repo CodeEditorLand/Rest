@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::ServiceWorker::Step
+//! # Rewrite::Shapes::Webview::ServiceWorker::Step: one step of a patch pipeline
 
 /// One step of a patch pipeline.
 pub(crate) enum ServiceWorkerStepEnum {

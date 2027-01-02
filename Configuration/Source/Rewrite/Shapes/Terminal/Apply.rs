@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Apply
+//! # Rewrite::Shapes::Terminal::Apply: replace `_connectToDirectProxy` with the `_localPtyService` body
 
 /// Replace `_connectToDirectProxy` with the `_localPtyService` body.
 ///

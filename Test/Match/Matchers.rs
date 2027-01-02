@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers: matchers
+
 #[path = "Matchers/ExtensionPoints.rs"]
 pub mod ExtensionPoints;
 

@@ -1,3 +1,5 @@
+//! # Test::Constants::PreferencesAndExtensionsConstantsAreReflected: the preferences folder settings path and the workspace extensions config name are reflected
+
 /// The preferences folder settings path and the workspace extensions config
 /// name are reflected.
 #[test]

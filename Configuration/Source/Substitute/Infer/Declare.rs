@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Declare
+//! # Substitute::Infer::Declare: record the names one declaration binds
 
 /// Record the names one declaration binds.
 pub(crate) fn Fn(Each: &Declaration, Surface: &mut Surface) {

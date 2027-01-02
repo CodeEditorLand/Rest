@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Patch::Sandbox_Replacement
+//! # Rewrite::Shapes::Webview::Patch::Sandbox_Replacement: the comment that replaces the sandbox call
 
 /// The comment that replaces the sandbox call.
 pub(crate) const Const: &str =

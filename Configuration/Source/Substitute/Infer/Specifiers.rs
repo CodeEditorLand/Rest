@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Specifiers
+//! # Substitute::Infer::Specifiers: record one specifier list, split by export kind
 
 /// Record one specifier list, split by export kind.
 pub(crate) fn Fn(

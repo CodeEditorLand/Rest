@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Type_Name
+//! # Schema::Protocol::Signature::Type_Name: reads a type name from an identifier or qualified name (last segment)
 
 /// Reads a type name from an identifier or qualified name (last segment).
 pub fn Fn(Name: &TSTypeName<'_>) -> Option<String> {

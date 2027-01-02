@@ -1,3 +1,5 @@
+//! # Test::Fact::Menus::MenuRowsAllExtractDistinctKeysAndPreserveOldRows: the whole pinned tree yields the oracle's 608 menu items, every key distinct (`Command@Group@Module@Line`), and every one of the previous
+
 /// The whole pinned tree yields the oracle's 608 menu items, every key distinct
 /// (`Command@Group@Module@Line`), and every one of the previous 504 rows in
 /// the shared `Knowledge.redb` `Menu` table preserved.

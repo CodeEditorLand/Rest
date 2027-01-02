@@ -1,3 +1,5 @@
+//! # Test::Replace::EveryLiteralAbsentIsAbsent: with every literal absent the outcome is `Absent` with all four finds
+
 /// With every literal absent the outcome is `Absent` with all four finds.
 #[test]
 pub fn Fn() {

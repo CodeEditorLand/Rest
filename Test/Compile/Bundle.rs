@@ -1,3 +1,5 @@
+//! # Test::Compile::Bundle: bundle
+
 #[path = "Bundle/BundleConfigurationDefaultsAndModes.rs"]
 pub mod BundleConfigurationDefaultsAndModes;
 

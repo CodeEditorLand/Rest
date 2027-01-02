@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::DefaultIsRecorded: an anonymous default export sets `Default`
+
 /// An anonymous default export sets `Default`.
 #[test]
 pub fn Fn() {

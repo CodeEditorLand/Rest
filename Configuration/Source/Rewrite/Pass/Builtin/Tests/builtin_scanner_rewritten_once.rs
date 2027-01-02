@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Tests::builtin_scanner_rewritten_once
+//! # Rewrite::Pass::Builtin::Tests::builtin_scanner_rewritten_once: the pass rewrites once, then reports the module unchanged
 
 /// The pass rewrites once, then reports the module unchanged.
 #[test]

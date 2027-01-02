@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Apply
+//! # Rewrite::Shapes::Product::Apply: replace VS Code's product identity strings with Land's, or `None` when nothing matched
 
 /// Replace VS Code's product identity strings with Land's, or `None` when
 /// nothing matched.

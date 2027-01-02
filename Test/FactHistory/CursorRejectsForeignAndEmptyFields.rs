@@ -1,3 +1,5 @@
+//! # Test::FactHistory::CursorRejectsForeignAndEmptyFields: the cursor record accepts only the exact external schema and refuses empty fields
+
 /// The cursor record accepts only the exact external schema and refuses empty
 /// fields.
 #[test]

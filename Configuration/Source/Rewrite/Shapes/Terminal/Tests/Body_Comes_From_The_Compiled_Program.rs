@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Tests::Body_Comes_From_The_Compiled_Program
+//! # Rewrite::Shapes::Terminal::Tests::Body_Comes_From_The_Compiled_Program: the compiled program carries the method with its marker
 
 /// The compiled program carries the method with its marker.
 #[test]

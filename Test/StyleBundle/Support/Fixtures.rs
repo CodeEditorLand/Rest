@@ -1,3 +1,5 @@
+//! # Test::StyleBundle::Support::Fixtures: write the fixtures and return the entry path and the fixture root
+
 /// Write the fixtures and return the entry path and the fixture root.
 pub fn Fn() -> (PathBuf, PathBuf) {
 	let Root = Scratch::Dir::Fn("rest-style-bundle", "fixture");

@@ -1,3 +1,5 @@
+//! # Bundle::Rolldown::Tests: one bundle request whose target can be changed per assertion
+
 use super::BundleRolldown;
 use crate::Configuration;
 

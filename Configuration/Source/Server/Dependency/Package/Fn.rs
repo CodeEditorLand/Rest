@@ -1,4 +1,4 @@
-//! # Server::Dependency::Package::Fn
+//! # Server::Dependency::Package::Fn: the package a specifier names, or `None` for a relative or absolute path
 
 /// The package a specifier names, or `None` for a relative or absolute path.
 pub(crate) fn Fn(Specifier:&str) -> Option<String> {

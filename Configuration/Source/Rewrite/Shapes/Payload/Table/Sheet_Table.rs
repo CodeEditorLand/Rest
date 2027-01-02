@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Table::Sheet_Table
+//! # Rewrite::Shapes::Payload::Table::Sheet_Table: the stylesheet payload table
 
 /// The stylesheet payload table.
 pub(crate) const Const: [Sheet; 2] = [

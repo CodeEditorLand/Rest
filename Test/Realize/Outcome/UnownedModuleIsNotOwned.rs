@@ -1,3 +1,5 @@
+//! # Test::Realize::Outcome::UnownedModuleIsNotOwned: a module no family owns is `NotOwned`
+
 /// A module no family owns is `NotOwned`.
 #[test]
 pub fn Fn() {

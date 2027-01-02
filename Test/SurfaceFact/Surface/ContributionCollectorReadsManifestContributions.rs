@@ -1,3 +1,5 @@
+//! # Test::SurfaceFact::Surface::ContributionCollectorReadsManifestContributions: a manifest's command and configuration contributions become surface rows with the extension owner and `Upstream` provider
+
 /// A manifest's command and configuration contributions become surface rows
 /// with the extension owner and `Upstream` provider.
 #[test]

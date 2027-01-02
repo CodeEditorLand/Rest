@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSLocalize2ReplacementKeepsValueAndOriginal: `localize2` keeps the `{ value, original }` shape and the original message even when the bundle carries a different translation
+
 /// `localize2` keeps the `{ value, original }` shape and the original message
 /// even when the bundle carries a different translation.
 #[test]

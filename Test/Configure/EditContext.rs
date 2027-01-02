@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext: edit context
+
 #[path = "EditContext/AlreadyFalseIsUnchanged.rs"]
 pub mod AlreadyFalseIsUnchanged;
 

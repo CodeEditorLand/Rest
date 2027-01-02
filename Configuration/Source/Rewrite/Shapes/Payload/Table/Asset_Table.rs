@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Table::Asset_Table
+//! # Rewrite::Shapes::Payload::Table::Asset_Table: the standalone stylesheet assets, in declared order
 
 /// The standalone stylesheet assets, in declared order.
 pub(crate) const Const: [Asset; 3] = [

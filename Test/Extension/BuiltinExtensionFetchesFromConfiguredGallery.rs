@@ -1,3 +1,5 @@
+//! # Test::Extension::BuiltinExtensionFetchesFromConfiguredGallery: a missing cache entry is fetched from a mock marketplace-style gallery, verified against the pin, written to the cache, staged, and then
+
 /// A missing cache entry is fetched from a mock marketplace-style gallery,
 /// verified against the pin, written to the cache, staged, and then reusable
 /// offline from that cache.

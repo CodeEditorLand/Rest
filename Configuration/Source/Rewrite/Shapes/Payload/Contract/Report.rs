@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Contract::Report
+//! # Rewrite::Shapes::Payload::Contract::Report: what the stylesheet payload pass wrote
 
 /// What the stylesheet payload pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

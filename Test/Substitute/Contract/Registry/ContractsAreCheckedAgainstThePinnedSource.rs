@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Registry::ContractsAreCheckedAgainstThePinnedSource: the contracts are checked against the pinned source tree, not assumed
+
 /// The contracts are checked against the pinned source tree, not assumed.
 ///
 /// Both update contracts name the real workbench modules under

@@ -1,4 +1,4 @@
-//! # Rewrite::Contract::Witness
+//! # Rewrite::Contract::Witness: the placement this product currently realises
 
 /// The placement this product currently realises.
 pub fn Fn() -> Placement {

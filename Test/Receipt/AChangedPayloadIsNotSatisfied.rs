@@ -1,3 +1,5 @@
+//! # Test::Receipt::AChangedPayloadIsNotSatisfied: a different payload is not satisfied for the same output
+
 /// A different payload is not satisfied for the same output.
 #[test]
 pub fn Fn() {

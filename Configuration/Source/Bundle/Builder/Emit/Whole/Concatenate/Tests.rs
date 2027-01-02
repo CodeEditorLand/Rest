@@ -1,3 +1,5 @@
+//! # Bundle::Builder::Emit::Whole::Concatenate::Tests: two one-line maps combine with the second source and name shifted, and the generated lines offset
+
 use super::{Chunk, Fn};
 
 fn Make(

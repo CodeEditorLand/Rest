@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader: loader
+
 #[path = "Loader/BaseURLFollowsThePlacement.rs"]
 pub mod BaseURLFollowsThePlacement;
 

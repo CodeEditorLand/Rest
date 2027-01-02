@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler: compiler
+
 #[path = "Compiler/CommentsFollowTheCompilerOption.rs"]
 pub mod CommentsFollowTheCompilerOption;
 

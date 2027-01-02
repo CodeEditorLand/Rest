@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::AbstractUpdateService
+//! # Substitute::Contract::Service::AbstractUpdateService: the browser workbench update service, replaced by the same Mountain-backed provider on a `LandHost` build only
 
 /// The browser workbench update service, replaced by the same Mountain-backed
 /// provider on a `LandHost` build only (`Flavor::ServiceOwner::Of_Process`:

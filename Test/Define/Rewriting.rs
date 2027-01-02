@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting: rewriting
+
 #[path = "Rewriting/ABareProductServiceReadBecomesItsLiteral.rs"]
 pub mod ABareProductServiceReadBecomesItsLiteral;
 

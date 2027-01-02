@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Eager_Lifecycle
+//! # Rewrite::Shapes::Payload::Phase::Eager_Lifecycle: eager lifecycle
 
 pub(crate) const Const: &str = Payload!("EagerLifecyclePhase");
 

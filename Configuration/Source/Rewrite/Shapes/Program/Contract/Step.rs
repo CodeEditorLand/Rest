@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Step
+//! # Rewrite::Shapes::Program::Contract::Step: one program and where it goes
 
 /// One program and where it goes.
 #[derive(Debug, Clone, Copy)]

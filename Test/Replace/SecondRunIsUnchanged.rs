@@ -1,3 +1,5 @@
+//! # Test::Replace::SecondRunIsUnchanged: a second run over the marker-carrying text is `Unchanged`
+
 /// A second run over the marker-carrying text is `Unchanged`.
 #[test]
 pub fn Fn() {

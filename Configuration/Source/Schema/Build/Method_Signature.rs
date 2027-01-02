@@ -1,4 +1,4 @@
-//! # Schema::Build::Method_Signature
+//! # Schema::Build::Method_Signature: reads one interface method signature into a structured `Method`
 
 /// Reads one interface method signature into a structured `Method`.
 pub(crate) fn Fn(

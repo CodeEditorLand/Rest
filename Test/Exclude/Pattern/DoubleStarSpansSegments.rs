@@ -1,3 +1,5 @@
+//! # Test::Exclude::Pattern::DoubleStarSpansSegments: `**` spans any number of segments; the previous matcher treated it literally
+
 /// `**` spans any number of segments; the previous matcher treated it
 /// literally.
 #[test]

@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Shape::Param_Signature
+//! # Schema::Protocol::Shape::Param_Signature: one parsed parameter of a shape method signature
 
 /// One parsed parameter of a shape method signature.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]

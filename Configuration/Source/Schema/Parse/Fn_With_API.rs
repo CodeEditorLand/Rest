@@ -1,4 +1,4 @@
-//! # Schema::Parse::Fn_With_API
+//! # Schema::Parse::Fn_With_API: parse `LanguageFeatures`, `ExtHost` and `VSCodeDts` into a `Model`
 
 /// Parse `LanguageFeatures`, `ExtHost` and `VSCodeDts` into a `Model`.
 ///

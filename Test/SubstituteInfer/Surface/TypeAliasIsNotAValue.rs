@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface::TypeAliasIsNotAValue: a type alias lands in `Types` and not in `Names`
+
 /// A type alias lands in `Types` and not in `Names`.
 #[test]
 pub fn Fn() {

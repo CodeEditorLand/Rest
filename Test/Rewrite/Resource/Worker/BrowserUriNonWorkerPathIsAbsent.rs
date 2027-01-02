@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::BrowserUriNonWorkerPathIsAbsent: a `FileAccess.asBrowserUri` call that names no worker entry is `Absent`
+
 /// A `FileAccess.asBrowserUri` call that names no worker entry is `Absent`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Drag::DragPayloadRendersTheExtractedSelectors: the drag set renders the extracted selector lists into the payload
+
 /// The drag set renders the extracted selector lists into the payload.
 #[test]
 pub fn Fn() {

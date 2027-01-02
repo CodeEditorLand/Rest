@@ -1,3 +1,5 @@
+//! # Fact::Upstream::Contribution::Projection::Test::Store::Check_Accepts_Fresh_Bytes_And_Refuses_Stale_Bytes: check accepts fresh bytes and refuses stale bytes
+
 #[test]
 pub fn Fn() {
 	let Facts = std::env::temp_dir()

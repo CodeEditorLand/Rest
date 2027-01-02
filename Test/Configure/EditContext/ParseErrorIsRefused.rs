@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::ParseErrorIsRefused: a source that does not parse is refused with an error
+
 /// A source that does not parse is refused with an error.
 #[test]
 pub fn Fn() {

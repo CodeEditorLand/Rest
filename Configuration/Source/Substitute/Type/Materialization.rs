@@ -1,4 +1,4 @@
-//! # Substitute::Type::Materialization::TypeMaterialization
+//! # Substitute::Type::Materialization::TypeMaterialization: the result of materialising one substitution
 
 /// The result of materialising one substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]

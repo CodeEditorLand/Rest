@@ -1,3 +1,5 @@
+//! # Test::Insert::SecondInsertionIsAlreadyPresent: a second insertion of the same payload reports `AlreadyPresent`
+
 /// A second insertion of the same payload reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

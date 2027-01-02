@@ -1,3 +1,5 @@
+//! # Test::Define::Folding: folding
+
 #[path = "Folding/AFalseIfWithoutElseBecomesAnEmptyStatement.rs"]
 pub mod AFalseIfWithoutElseBecomesAnEmptyStatement;
 

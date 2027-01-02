@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::LowerCaseWorkerMainEntryBecomesAnAbsoluteURL: a lowercase `workerMain` entry is recognised by both the `new URL` and the `FileAccess.asBrowserUri` rewrites
+
 /// A lowercase `workerMain` entry is recognised by both the `new URL` and the
 /// `FileAccess.asBrowserUri` rewrites.
 #[test]

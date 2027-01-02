@@ -1,3 +1,5 @@
+//! # Test::Server::Product::ProductResolvesDeclaredSelectionsAndFreezeContracts: `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects and sequential selections, and a `Substitute` Freeze row
+
 /// `Server::Product::Fn::Fn` resolves the declared contracts, disabled subjects
 /// and sequential selections, and a `Substitute` Freeze row selects its
 /// contract.

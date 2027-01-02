@@ -1,3 +1,5 @@
+//! # Test::Extension::BrowserEntryCompilesFromSrc: `Extension::Compile` compiles a declared `browser` entry from its `src/` tree into `out/`
+
 /// `Extension::Compile` compiles a declared `browser` entry from its `src/`
 /// tree into `out/`.
 #[tokio::test]

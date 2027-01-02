@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Boot::BootMarksAndBackfillAreInserted: the boot marks and configuration backfill are inserted and a second run is `AlreadyPresent`
+
 /// The boot marks and configuration backfill are inserted and a second run is
 /// `AlreadyPresent`.
 #[test]

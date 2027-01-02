@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker: worker
+
 #[path = "Worker/NonWorkerURLIsAbsent.rs"]
 pub mod NonWorkerURLIsAbsent;
 

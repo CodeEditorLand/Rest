@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::_Member_Guard
+//! # Rewrite::Shapes::Program::Match::_Member_Guard: keep the otherwise unused `MemberExpression` import referenced
 
 /// Keep the otherwise unused `MemberExpression` import referenced.
 #[allow(dead_code)]

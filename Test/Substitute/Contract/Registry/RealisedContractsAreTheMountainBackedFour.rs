@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Registry::RealisedContractsAreTheMountainBackedFour: `Realised` is the registry of services Rest ships a real provider for: identities are unique and non-empty, every contract carries a
+
 /// `Realised` is the registry of services Rest ships a real provider for:
 /// identities are unique and non-empty, every contract carries a provider
 /// module and materialises to `Ok`, and both Export and Registration surfaces

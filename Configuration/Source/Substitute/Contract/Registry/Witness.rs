@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Registry::Witness
+//! # Substitute::Contract::Registry::Witness: whether each contract's original module exists in a pinned source tree
 
 /// Whether each contract's original module exists in a pinned source tree.
 ///

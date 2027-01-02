@@ -1,3 +1,5 @@
+//! # Test::Hoist::NestedDeclarationStaysPut: a nested declaration stays inside its enclosing function
+
 /// A nested declaration stays inside its enclosing function.
 #[test]
 pub fn Fn() {

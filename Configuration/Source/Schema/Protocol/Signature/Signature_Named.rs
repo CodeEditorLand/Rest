@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Signature_Named
+//! # Schema::Protocol::Signature::Signature_Named: builds a host method signature with the exact method name, setting `Event` (`$on*`) and `Register` (`$register*`) flags
 
 /// Builds a host method signature with the exact method name, setting `Event`
 /// (`$on*`) and `Register` (`$register*`) flags.

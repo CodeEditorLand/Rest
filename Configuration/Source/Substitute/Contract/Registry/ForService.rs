@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Registry::ForService
+//! # Substitute::Contract::Registry::ForService: the contracts about one service token
 
 /// The contracts about one service token.
 ///

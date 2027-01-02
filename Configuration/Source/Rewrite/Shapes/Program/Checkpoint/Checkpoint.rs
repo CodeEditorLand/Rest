@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint: the `Checkpoint` programs and shapes
 
 /// The `Checkpoint` programs and shapes.
 pub fn Fn() -> &'static [Step] { &Checkpoint_Steps }

@@ -1,3 +1,5 @@
+//! # Test::Constants::FolderConfigurationConstantsAreReflected: the folder configuration constants are reflected, including the template built from the two folder names
+
 /// The folder configuration constants are reflected, including the template
 /// built from the two folder names.
 #[test]

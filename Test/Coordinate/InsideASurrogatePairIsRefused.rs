@@ -1,3 +1,5 @@
+//! # Test::Coordinate::InsideASurrogatePairIsRefused: a UTF-16 offset inside a surrogate pair converts to `None`
+
 /// A UTF-16 offset inside a surrogate pair converts to `None`.
 #[test]
 pub fn Fn() {

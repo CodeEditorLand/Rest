@@ -1,4 +1,4 @@
-//! # Schema::Build::Build_Method_Signature
+//! # Schema::Build::Build_Method_Signature: builds one OXC method signature from the structured name, parameters and return type
 
 /// Builds one OXC method signature from the structured name, parameters and
 /// return type.

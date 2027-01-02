@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Module::EmptyExportsIsRefused: a substitution with no exports is refused with its reason
+
 /// A substitution with no exports is refused with its reason.
 #[test]
 pub fn Fn() {

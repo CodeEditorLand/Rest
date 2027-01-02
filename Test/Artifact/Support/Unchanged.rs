@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support::Unchanged: assert that an outcome is unchanged
+
 /// Assert that an outcome is unchanged.
 pub fn Fn(Each: Artifact::Model::Outcome::ModelOutcomeEnum) {
 	match Each {

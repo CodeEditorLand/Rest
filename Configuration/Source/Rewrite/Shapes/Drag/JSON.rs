@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::JSON
+//! # Rewrite::Shapes::Drag::JSON: one selector list as a JSON array of strings
 
 /// One selector list as a JSON array of strings.
 pub(crate) fn Fn(List: &[String]) -> String {

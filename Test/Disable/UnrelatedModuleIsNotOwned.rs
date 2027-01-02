@@ -1,3 +1,5 @@
+//! # Test::Disable::UnrelatedModuleIsNotOwned: a module no selection names is `NotOwned`
+
 /// A module no selection names is `NotOwned`.
 #[test]
 pub fn Fn() {

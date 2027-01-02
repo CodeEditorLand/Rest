@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSExtractRefusesNonStringLiterals: NLS extraction ignores calls whose key or value is not a string literal, unrelated receivers, and keeps the first default for duplicate keys
+
 /// NLS extraction ignores calls whose key or value is not a string literal,
 /// unrelated receivers, and keeps the first default for duplicate keys.
 #[test]

@@ -1,4 +1,4 @@
-//! # Server::Gate::Product
+//! # Server::Gate::Product: the capability this build realises, read from the `Product` gate
 
 /// The capability this build realises, read from the `Product` gate.
 ///

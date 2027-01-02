@@ -1,3 +1,5 @@
+//! # Test::Configure::Support::Schema: a schema object shaped like `terminalConfiguration.js`: the setting id is the property key and `default` is a member of its value
+
 /// A schema object shaped like `terminalConfiguration.js`: the setting id is
 /// the property key and `default` is a member of its value.
 pub const Const: &str = concat!(

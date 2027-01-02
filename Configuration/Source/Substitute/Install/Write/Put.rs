@@ -1,4 +1,4 @@
-//! # Substitute::Install::Write::Put
+//! # Substitute::Install::Write::Put: write `Text` to `Path` only when the bytes differ, creating parents
 
 /// Write `Text` to `Path` only when the bytes differ, creating parents.
 pub(crate) fn Fn(Path: &Path, Text: &str) -> Outcome {

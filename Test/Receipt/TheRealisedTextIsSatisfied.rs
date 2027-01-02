@@ -1,3 +1,5 @@
+//! # Test::Receipt::TheRealisedTextIsSatisfied: a receipt is satisfied by the output it was built from, with or without a payload check
+
 /// A receipt is satisfied by the output it was built from, with or without a
 /// payload check.
 #[test]

@@ -1,4 +1,4 @@
-//! # Schema::Collect::Is_Registry
+//! # Schema::Collect::Is_Registry: whether a type annotation is `LanguageFeatureRegistry<T>`
 
 /// Whether a type annotation is `LanguageFeatureRegistry<T>`.
 pub(crate) fn Fn(Type: &TSType<'_>) -> bool {

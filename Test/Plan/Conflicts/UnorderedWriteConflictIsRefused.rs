@@ -1,3 +1,5 @@
+//! # Test::Plan::Conflicts::UnorderedWriteConflictIsRefused: two unordered writers of one resource are refused with the overlapping resource named
+
 /// Two unordered writers of one resource are refused with the overlapping
 /// resource named.
 #[test]

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Render::Template
+//! # Rewrite::Shapes::Program::Render::Template: substitute the matched source text for the template placeholder, and the host invoke token for the active host template's `Invoke` binding
 
 /// Substitute the matched source text for the template placeholder, and the
 /// host invoke token for the active host template's `Invoke` binding.

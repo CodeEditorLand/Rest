@@ -1,4 +1,4 @@
-//! # Substitute::Install::Write::Record
+//! # Substitute::Install::Write::Record: record one outcome in the report
 
 /// Record one outcome in the report.
 pub(crate) fn Fn(Report: &mut Report, Path: &Path, Outcome: Outcome) {

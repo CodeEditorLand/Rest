@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AnObjectShorthandBecomesAKeyedProperty: a folded object shorthand becomes an explicit keyed property
+
 /// A folded object shorthand becomes an explicit keyed property.
 #[test]
 pub fn Fn() {

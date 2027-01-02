@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::TextAreaFocus::TextAreaFocusAnchorAbsentIsReported: a module without the exact emitted `isFocused` method is refused
+
 /// A module without the exact emitted `isFocused` method is refused.
 #[test]
 pub fn Fn() {

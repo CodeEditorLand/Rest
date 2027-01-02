@@ -1,4 +1,4 @@
-//! # Style::Compile::Struct
+//! # Style::Compile::Struct: one compiled stylesheet
 
 /// One compiled stylesheet.
 pub struct StyleCompileRow {

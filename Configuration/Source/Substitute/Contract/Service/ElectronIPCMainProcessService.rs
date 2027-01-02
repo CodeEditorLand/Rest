@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::ElectronIPCMainProcessService
+//! # Substitute::Contract::Service::ElectronIPCMainProcessService: `ElectronIPCMainProcessService` declared for the Tauri-backed provider
 
 /// `ElectronIPCMainProcessService` declared for the Tauri-backed provider.
 ///

@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Scanner::ExtensionScannerService
+//! # Substitute::Contract::Scanner::ExtensionScannerService: the electron-browser extension scanner declared for the common Mountain-backed provider
 
 /// The electron-browser extension scanner declared for the common
 /// Mountain-backed provider.

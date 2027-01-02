@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Checkpoint::CheckpointMarksWrapEveryAnchorOnce: each checkpoint anchor receives its marker once and a second run is `AlreadyPresent`
+
 /// Each checkpoint anchor receives its marker once and a second run is
 /// `AlreadyPresent`.
 #[test]

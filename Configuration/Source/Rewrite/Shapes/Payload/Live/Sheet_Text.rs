@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Sheet_Text
+//! # Rewrite::Shapes::Payload::Live::Sheet_Text: the sheet text: live from `Live/Style/<Name>.css` when present, else the embedded sheet
 
 /// The sheet text: live from `Live/Style/<Name>.css` when present, else the
 /// embedded sheet.

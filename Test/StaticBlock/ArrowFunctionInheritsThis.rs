@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::ArrowFunctionInheritsThis: an arrow function inside the block gets `this`, because it inherits it
+
 /// An arrow function inside the block gets `this`, because it inherits it.
 #[test]
 pub fn Fn() {

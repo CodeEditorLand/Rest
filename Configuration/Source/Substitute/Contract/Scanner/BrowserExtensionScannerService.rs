@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Scanner::BrowserExtensionScannerService
+//! # Substitute::Contract::Scanner::BrowserExtensionScannerService: the browser extension scanner declared for the same provider
 
 /// The browser extension scanner declared for the same provider.
 ///

@@ -1,3 +1,5 @@
+//! # Test::Extension::BlockedUpstreamOriginalsStayExcluded: product exclusions that remain blocked stay excluded from the product tree: the bundled `copilot` extension whose dependency closure is not
+
 /// Product exclusions that remain blocked stay excluded from the product tree:
 /// the bundled `copilot` extension whose dependency closure is not installed,
 /// the remote `tunnel-forwarding` built-in whose tunnel service, CLI and

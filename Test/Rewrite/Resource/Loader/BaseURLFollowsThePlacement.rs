@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::BaseURLFollowsThePlacement: the loader replacement follows the supplied placement's application path
+
 /// The loader replacement follows the supplied placement's application path.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Loader_Base_URL_For
+//! # Rewrite::Shapes::Program::Substitute::Loader_Base_URL_For: the loader base URL for one application path (from `Loader/BaseURL.ts`)
 
 /// The loader base URL for one application path (from `Loader/BaseURL.ts`).
 pub fn Fn(Application: &str) -> String {

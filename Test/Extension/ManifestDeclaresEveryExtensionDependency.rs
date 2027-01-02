@@ -1,3 +1,5 @@
+//! # Test::Extension::ManifestDeclaresEveryExtensionDependency: the Rest package manifest declares every runtime package the shipped extensions depend on
+
 /// The Rest package manifest declares every runtime package the shipped
 /// extensions depend on.
 #[test]

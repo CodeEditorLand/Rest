@@ -1,4 +1,4 @@
-//! # Schema::Build::Build_Params
+//! # Schema::Build::Build_Params: builds one OXC formal parameter list from structured parameters
 
 /// Builds one OXC formal parameter list from structured parameters.
 pub(crate) fn Fn<'a>(

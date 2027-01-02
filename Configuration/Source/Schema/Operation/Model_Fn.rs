@@ -1,4 +1,4 @@
-//! # Schema::Operation::Model_Fn
+//! # Schema::Operation::Model_Fn: parses all three VS Code sources, deriving `vscode.d.ts` from `ExtHost`, and returns the model including `API`
 
 /// Parses all three VS Code sources, deriving `vscode.d.ts` from `ExtHost`,
 /// and returns the model including `API`.

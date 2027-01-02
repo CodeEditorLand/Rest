@@ -1,4 +1,4 @@
-//! # Substitute::Install::Provider::Update_Text
+//! # Substitute::Install::Provider::Update_Text: the compiled update provider
 
 /// The compiled update provider.
 pub(crate) fn Fn() -> &'static str {

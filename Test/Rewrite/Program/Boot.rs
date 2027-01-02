@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Boot: boot
+
 #[path = "Boot/BootAnchorAbsentIsReported.rs"]
 pub mod BootAnchorAbsentIsReported;
 

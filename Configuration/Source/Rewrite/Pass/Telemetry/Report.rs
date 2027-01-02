@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Report
+//! # Rewrite::Pass::Telemetry::Report: what the telemetry pass wrote
 
 /// What the telemetry pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

@@ -1,3 +1,5 @@
+//! # Test::SurfaceFact::Surface::TheSurfaceCollectorsFindEveryKindInOneProgram: every surface collector emits its expected row id from one parsed program
+
 /// Every surface collector emits its expected row id from one parsed program.
 #[test]
 pub fn Fn() {

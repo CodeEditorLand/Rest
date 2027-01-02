@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Configuration
+//! # Rewrite::Shapes::Program::Configure::Configuration: the `Configuration` programs and shapes
 
 /// The `Configuration` programs and shapes.
 pub fn Fn() -> &'static [Step] { &Configuration_Steps }

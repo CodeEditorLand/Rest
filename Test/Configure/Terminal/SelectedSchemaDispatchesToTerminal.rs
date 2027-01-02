@@ -1,3 +1,5 @@
+//! # Test::Configure::Terminal::SelectedSchemaDispatchesToTerminal: a `Subject::Schema` selection reaches `Terminal::Default` through `Configure::Selected::Fn`
+
 /// A `Subject::Schema` selection reaches `Terminal::Default` through
 /// `Configure::Selected::Fn`.
 #[test]

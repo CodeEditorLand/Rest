@@ -1,3 +1,5 @@
+//! # Test::Disable::AlreadyDisabledIsNotRewritten: a module already holding the inert body reports `AlreadyDisabled`
+
 /// A module already holding the inert body reports `AlreadyDisabled`.
 #[test]
 pub fn Fn() {

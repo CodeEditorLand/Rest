@@ -1,3 +1,5 @@
+//! # Test::Define::Fn::AModuleNoRuleNamesIsUntouched: a module no rule names returns `Ok(None)`
+
 /// A module no rule names returns `Ok(None)`.
 #[test]
 pub fn Fn() {

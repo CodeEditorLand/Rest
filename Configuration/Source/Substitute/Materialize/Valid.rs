@@ -1,4 +1,4 @@
-//! # Substitute::Materialize::Valid
+//! # Substitute::Materialize::Valid: whether a logical module identity is root-relative and stays inside it
 
 /// Whether a logical module identity is root-relative and stays inside it.
 pub(crate) fn Fn(Module: &str) -> Result<(), String> {

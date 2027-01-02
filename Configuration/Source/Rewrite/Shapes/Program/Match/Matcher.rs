@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Matcher
+//! # Rewrite::Shapes::Program::Match::Matcher: the visitor that collects the spans of the nodes matching one shape
 
 /// The visitor that collects the spans of the nodes matching one shape.
 pub(crate) struct MatchMatcher {

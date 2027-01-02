@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Apply::Owned_Modules
+//! # Rewrite::Shapes::Program::Apply::Owned_Modules: the tree-relative modules the program sets own (the one table `Apply` reads), for a live watch to recompile from source before realising
 
 /// The tree-relative modules the program sets own (the one table `Apply`
 /// reads), for a live watch to recompile from source before realising.

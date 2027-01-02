@@ -1,3 +1,5 @@
+//! # Test::Pipeline::SecondRunWritesNothing: a second run writes nothing, refuses nothing and reports eight unchanged
+
 /// A second run writes nothing, refuses nothing and reports eight unchanged.
 #[test]
 pub fn Fn() {

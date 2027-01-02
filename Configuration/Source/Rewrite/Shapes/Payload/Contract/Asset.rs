@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Contract::Asset
+//! # Rewrite::Shapes::Payload::Contract::Asset: one standalone stylesheet asset Rest emits into the compiled workbench tree beside the upstream media sheets
 
 /// One standalone stylesheet asset Rest emits into the compiled workbench
 /// tree beside the upstream media sheets.

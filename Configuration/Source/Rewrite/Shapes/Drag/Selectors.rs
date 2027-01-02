@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Selectors
+//! # Rewrite::Shapes::Drag::Selectors: the selector lists extracted from the tree's CSS
 
 /// The selector lists extracted from the tree's CSS.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

@@ -1,3 +1,5 @@
+//! # Test::Insert::AmbiguousAnchorIsRefused: two occurrences of the anchor are refused, not resolved by order
+
 /// Two occurrences of the anchor are refused, not resolved by order.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Static::Tests::static_alias_rewritten_once
+//! # Rewrite::Pass::Static::Tests::static_alias_rewritten_once: the pass routes `/Static/*` through the resolver once, then reports the module unchanged
 
 /// The pass routes `/Static/*` through the resolver once, then reports the
 /// module unchanged.

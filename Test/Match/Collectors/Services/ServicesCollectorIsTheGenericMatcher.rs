@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Services::ServicesCollectorIsTheGenericMatcher: the `Services` collector reads the service id, symbol and referenced names
+
 /// The `Services` collector reads the service id, symbol and referenced names.
 #[test]
 pub fn Fn() {

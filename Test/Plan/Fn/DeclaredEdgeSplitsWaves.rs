@@ -1,3 +1,5 @@
+//! # Test::Plan::Fn::DeclaredEdgeSplitsWaves: a declared `After` edge puts the predecessor in an earlier wave
+
 /// A declared `After` edge puts the predecessor in an earlier wave.
 #[test]
 pub fn Fn() {

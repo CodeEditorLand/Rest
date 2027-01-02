@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::ParseErrorIsRefused: a module that does not parse is refused as `Err`
+
 /// A module that does not parse is refused as `Err`.
 #[test]
 pub fn Fn() {

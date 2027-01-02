@@ -1,3 +1,5 @@
+//! # Test::Server::Staging::AFirstSwapIntoAnAbsentTreeSucceeds: a swap into an absent final tree succeeds
+
 /// A swap into an absent final tree succeeds.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Build::Method_From
+//! # Schema::Build::Method_From: builds one structured method from its name, formal parameters, return type and source text; the signature is rendered through OXC codegen
 
 /// Builds one structured method from its name, formal parameters, return type
 /// and source text; the signature is rendered through OXC codegen.

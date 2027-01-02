@@ -1,4 +1,4 @@
-//! # Worker::Detect::Imports
+//! # Worker::Detect::Imports: the dependencies one worker names
 
 /// The dependencies one worker names.
 pub(crate) fn Fn(Path: &Path) -> Vec<String> {

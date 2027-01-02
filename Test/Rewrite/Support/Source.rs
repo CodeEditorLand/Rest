@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Support::Source: the construction as `workbench.js` emits it
+
 /// The construction as `workbench.js` emits it.
 pub const Const: &str = concat!(
 	"const baseUrl = new URL(\n",

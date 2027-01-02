@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Collect_Rule
+//! # Rewrite::Shapes::Drag::Collect_Rule: collect one style rule's selectors into the bucket its declaration names
 
 /// Collect one style rule's selectors into the bucket its declaration names.
 pub(crate) fn Fn(Style: &StyleRule<'_>, Out: &mut Selectors) {

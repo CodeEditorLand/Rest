@@ -1,3 +1,5 @@
+//! # Test::Compile::Build::BuildCompilesOneEntry: `Build::Fn` compiles one entry into the requested output directory and reports one built file
+
 /// `Build::Fn` compiles one entry into the requested output directory and
 /// reports one built file.
 #[tokio::test]

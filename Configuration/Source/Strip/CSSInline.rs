@@ -1,4 +1,4 @@
-//! # Strip::CSSInline
+//! # Strip::CSSInline: rewrite every side-effect CSS import into an inline `<style>` insertion
 
 #[path = "CSSInline/Prefix.rs"]
 pub mod Prefix;

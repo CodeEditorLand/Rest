@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Module::EmptyModuleIsRefused: an empty original module is refused with its reason
+
 /// An empty original module is refused with its reason.
 #[test]
 pub fn Fn() {

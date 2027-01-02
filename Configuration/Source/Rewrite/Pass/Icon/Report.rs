@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Icon::Report
+//! # Rewrite::Pass::Icon::Report: what the workbench icon pass wrote
 
 /// What the workbench icon pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

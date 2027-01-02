@@ -1,3 +1,5 @@
+//! # Test::Effective::AbsentTreeIsNotAnEmptyConfiguration: a nonexistent editor root returns `None` rather than an empty config
+
 /// A nonexistent editor root returns `None` rather than an empty config.
 #[test]
 pub fn Fn() {

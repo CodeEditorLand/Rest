@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostAPIBinding::Tests
+//! # Rewrite::Pass::ExtHostAPIBinding::Tests: static gate: the canonical attribution fix must stay in the authored Editor TypeScript sources, not only in stale compiled output
 
 const Interceptor: &str =
 	"vs/workbench/api/common/extHostRequireInterceptor.js";

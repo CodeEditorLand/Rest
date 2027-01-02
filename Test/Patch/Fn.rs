@@ -1,3 +1,5 @@
+//! # Test::Patch::Fn: fn
+
 #[path = "Fn/EmptyEditSetReturnsTheSource.rs"]
 pub mod EmptyEditSetReturnsTheSource;
 

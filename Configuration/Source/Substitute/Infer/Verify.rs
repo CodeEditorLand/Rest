@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Verify
+//! # Substitute::Infer::Verify: the names a contract requires that a module does not establish
 
 /// The names a contract requires that a module does not establish.
 ///

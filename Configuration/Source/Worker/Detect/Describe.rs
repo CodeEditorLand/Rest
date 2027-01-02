@@ -1,4 +1,4 @@
-//! # Worker::Detect::Describe
+//! # Worker::Detect::Describe: the facts one worker file carries
 
 /// The facts one worker file carries.
 pub(crate) fn Fn(

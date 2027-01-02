@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSModulesAndMetadataDocuments: `NLS::Extract::Read::Modules` derives module ids, keys and messages in sorted file order and keeps `{ key, comment }` metadata, and
+
 /// `NLS::Extract::Read::Modules` derives module ids, keys and messages in
 /// sorted file order and keeps `{ key, comment }` metadata, and
 /// `NLS::Metadata::Document`/`Keys` project that model into the loader shapes.

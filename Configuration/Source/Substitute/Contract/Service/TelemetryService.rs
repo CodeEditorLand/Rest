@@ -1,4 +1,4 @@
-//! # Substitute::Contract::Service::TelemetryService
+//! # Substitute::Contract::Service::TelemetryService: `TelemetryService` replaced by the Mountain-forwarding provider
 
 /// `TelemetryService` replaced by the Mountain-forwarding provider.
 ///

@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels::ChannelsCollectorResolvesALocalObjectConstChannelID: a member of a local string-literal object const resolves to its value
+
 /// A member of a local string-literal object const resolves to its value.
 #[test]
 pub fn Fn() {

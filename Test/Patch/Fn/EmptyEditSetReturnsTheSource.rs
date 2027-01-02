@@ -1,3 +1,5 @@
+//! # Test::Patch::Fn::EmptyEditSetReturnsTheSource: an empty edit set returns the source unchanged
+
 /// An empty edit set returns the source unchanged.
 #[test]
 pub fn Fn() {

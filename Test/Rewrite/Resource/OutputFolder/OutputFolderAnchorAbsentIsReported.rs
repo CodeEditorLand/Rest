@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::OutputFolder::OutputFolderAnchorAbsentIsReported: a promise chain with another `.then` anchor is `Absent`
+
 /// A promise chain with another `.then` anchor is `Absent`.
 #[test]
 pub fn Fn() {

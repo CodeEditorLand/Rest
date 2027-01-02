@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier::ProviderOutsideRootIsRefused: a provider outside the module root yields `None`
+
 /// A provider outside the module root yields `None`.
 #[test]
 pub fn Fn() {

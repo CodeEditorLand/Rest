@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation::DuplicateExportIsRefused: forwarding the same original export name twice is refused
+
 /// Forwarding the same original export name twice is refused.
 #[test]
 pub fn Fn() {

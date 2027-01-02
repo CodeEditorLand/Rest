@@ -1,3 +1,5 @@
+//! # Test::Compile::Worker::WorkerScanFindsAWorker: `Worker::Detect::Fn` finds a `*.worker.ts` file and derives its name and default kind
+
 /// `Worker::Detect::Fn` finds a `*.worker.ts` file and derives its name and
 /// default kind.
 #[test]

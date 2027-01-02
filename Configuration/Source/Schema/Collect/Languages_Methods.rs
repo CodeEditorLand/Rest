@@ -1,4 +1,4 @@
-//! # Schema::Collect::Languages_Methods
+//! # Schema::Collect::Languages_Methods: reads the `register*Provider` methods out of the `languages` object
 
 /// Reads the `register*Provider` methods out of the `languages` object.
 pub(crate) fn Fn(

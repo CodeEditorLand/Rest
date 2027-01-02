@@ -1,3 +1,5 @@
+//! # Server::Map::Tests: the existing sibling behaviour is unchanged: `<module>.map` is removed and the trailing comment stripped, returning one removed map
+
 use super::Fn;
 
 fn Fixture(Name: &str) -> tempfile::TempDir {

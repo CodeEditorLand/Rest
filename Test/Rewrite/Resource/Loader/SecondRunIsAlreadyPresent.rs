@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::SecondRunIsAlreadyPresent: a second rewrite of the loader reports `AlreadyPresent`
+
 /// A second rewrite of the loader reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

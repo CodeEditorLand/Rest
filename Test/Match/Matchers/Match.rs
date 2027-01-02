@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::Match: match
+
 #[path = "Match/GenericMatcherAgreesWithTheCommandsCollector.rs"]
 pub mod GenericMatcherAgreesWithTheCommandsCollector;
 

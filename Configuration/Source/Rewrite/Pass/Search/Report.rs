@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Report
+//! # Rewrite::Pass::Search::Report: what the search-provider pass wrote
 
 /// What the search-provider pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

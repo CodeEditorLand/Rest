@@ -1,3 +1,5 @@
+//! # Test::Apply::Support::Write: write the module under a root and return its path
+
 /// Write the module under a root and return its path.
 pub fn Fn(Root: &Path, Text: &str) -> PathBuf {
 	let Path = Root.join(Module);

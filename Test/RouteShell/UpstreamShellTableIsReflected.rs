@@ -1,3 +1,5 @@
+//! # Test::RouteShell::UpstreamShellTableIsReflected: project the canonical shell table and assert its representative rows
+
 /// Project the canonical shell table and assert its representative rows.
 #[test]
 pub fn Fn() {

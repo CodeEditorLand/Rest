@@ -1,4 +1,4 @@
-//! # Schema::API::Params::Type_Text
+//! # Schema::API::Params::Type_Text: reads one parameter type annotation as compact text
 
 /// Reads one parameter type annotation as compact text.
 pub(crate) fn Fn(

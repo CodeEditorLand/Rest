@@ -1,3 +1,5 @@
+//! # Test::EffectClaims::PrefixAliasesDeriveFromWires: domain-prefix compatibility is derived from the channel wire vocabulary; no hand alias table exists, and unrelated prefixes/suffixes stay
+
 /// Domain-prefix compatibility is derived from the channel wire vocabulary;
 /// no hand alias table exists, and unrelated prefixes/suffixes stay false.
 #[test]

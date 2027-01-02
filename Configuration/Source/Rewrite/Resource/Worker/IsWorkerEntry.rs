@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::IsWorkerEntry
+//! # Rewrite::Resource::Worker::IsWorkerEntry: whether a relative URL names a worker entry
 
 /// Whether a relative URL names a worker entry.
 pub(crate) fn Fn(Relative: &str) -> bool {

@@ -1,3 +1,5 @@
+//! # Modules::Engines::Tests: focused unit tests
+
 use super::{Check, Declares};
 
 fn Manifest() -> serde_json::Value {

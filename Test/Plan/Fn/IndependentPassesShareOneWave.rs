@@ -1,3 +1,5 @@
+//! # Test::Plan::Fn::IndependentPassesShareOneWave: two passes with disjoint resources share one wave
+
 /// Two passes with disjoint resources share one wave.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Text::Texts
+//! # Schema::Fixture::Text::Texts: returns `(file name, text)` pairs for both generated fixtures without writing them
 
 /// Returns `(file name, text)` pairs for both generated fixtures without
 /// writing them.

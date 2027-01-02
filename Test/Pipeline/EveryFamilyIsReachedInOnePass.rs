@@ -1,3 +1,5 @@
+//! # Test::Pipeline::EveryFamilyIsReachedInOnePass: one pass reaches every family, writes ten modules and leaves each with the bytes its family produces
+
 /// One pass reaches every family, writes ten modules and leaves each with the
 /// bytes its family produces.
 #[test]

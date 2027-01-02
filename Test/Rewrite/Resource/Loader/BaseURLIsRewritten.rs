@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::BaseURLIsRewritten: the loader base URL is rewritten to the application origin with the marker
+
 /// The loader base URL is rewritten to the application origin with the marker.
 #[test]
 pub fn Fn() {

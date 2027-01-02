@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Text::Without_Field
+//! # Schema::Fixture::Text::Without_Field: returns a copy of `Model` with every interface field named `Name` removed
 
 /// Returns a copy of `Model` with every interface field named `Name` removed.
 pub fn Fn(Model: &Model, Name: &str) -> Model {

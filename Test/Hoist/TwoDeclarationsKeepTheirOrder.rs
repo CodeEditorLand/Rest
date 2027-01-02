@@ -1,3 +1,5 @@
+//! # Test::Hoist::TwoDeclarationsKeepTheirOrder: two hoisted declarations keep their relative order
+
 /// Two hoisted declarations keep their relative order.
 #[test]
 pub fn Fn() {

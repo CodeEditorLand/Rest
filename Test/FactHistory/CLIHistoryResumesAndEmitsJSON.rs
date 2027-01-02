@@ -1,3 +1,5 @@
+//! # Test::FactHistory::CLIHistoryResumesAndEmitsJSON: the `History` CLI verb replays with a resumable cursor and emits JSON
+
 /// The `History` CLI verb replays with a resumable cursor and emits JSON.
 #[test]
 pub fn Fn() {

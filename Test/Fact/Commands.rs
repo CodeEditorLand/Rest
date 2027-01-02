@@ -1,3 +1,5 @@
+//! # Test::Fact::Commands: commands
+
 #[path = "Commands/ConstResolvedCommandLineIsCallSiteAndAliasRead.rs"]
 pub mod ConstResolvedCommandLineIsCallSiteAndAliasRead;
 

@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::SecondRunIsAlreadyPresent: a second run over the marked text is `AlreadyPresent`
+
 /// A second run over the marked text is `AlreadyPresent`.
 #[test]
 pub fn Fn() {

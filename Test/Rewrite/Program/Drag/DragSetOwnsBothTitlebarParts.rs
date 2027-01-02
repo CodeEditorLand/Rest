@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Drag::DragSetOwnsBothTitlebarParts: `Apply` owns both titlebar-part module suffixes and no other module
+
 /// `Apply` owns both titlebar-part module suffixes and no other module.
 #[test]
 pub fn Fn() {

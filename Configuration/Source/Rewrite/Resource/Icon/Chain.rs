@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Icon::Chain
+//! # Rewrite::Resource::Icon::Chain: the chain the current placement produces
 
 /// The chain the current placement produces.
 pub fn Fn() -> String { ChainFor(&Witness()) }

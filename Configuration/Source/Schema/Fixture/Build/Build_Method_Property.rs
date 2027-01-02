@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Build_Method_Property
+//! # Schema::Fixture::Build::Build_Method_Property: builds one `languages` object method from a structured `Method`
 
 /// Builds one `languages` object method from a structured `Method`.
 pub(crate) fn Fn<'a>(

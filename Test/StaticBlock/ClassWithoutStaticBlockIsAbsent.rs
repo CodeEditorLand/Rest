@@ -1,3 +1,5 @@
+//! # Test::StaticBlock::ClassWithoutStaticBlockIsAbsent: a class with no static block is `Absent`
+
 /// A class with no static block is `Absent`.
 #[test]
 pub fn Fn() {

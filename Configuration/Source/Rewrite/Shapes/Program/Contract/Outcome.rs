@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Outcome
+//! # Rewrite::Shapes::Program::Contract::Outcome: what one application did
 
 /// What one application did.
 #[derive(Debug, Clone, PartialEq, Eq)]

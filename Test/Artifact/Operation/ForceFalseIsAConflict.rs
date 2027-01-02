@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::ForceFalseIsAConflict: a differing destination with `Force` false reports `Conflict` and keeps its bytes
+
 /// A differing destination with `Force` false reports `Conflict` and keeps
 /// its bytes.
 #[test]

@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Shape::Host_Method
+//! # Schema::Protocol::Shape::Host_Method: a parsed shape method signature from `extHost.protocol.ts`
 
 /// A parsed shape method signature from `extHost.protocol.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Program::Scanner_Program
+//! # Rewrite::Pass::Builtin::Program::Scanner_Program: the compiled `Builtin/Scanner.ts` program: a class wrapper around the method so esbuild parses it; only the method text is spliced
 
 /// The compiled `Builtin/Scanner.ts` program: a class wrapper around the
 /// method so esbuild parses it; only the method text is spliced. Live when the

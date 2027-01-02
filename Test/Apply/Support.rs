@@ -1,3 +1,5 @@
+//! # Test::Apply::Support: support
+
 #[path = "Support/Module.rs"]
 pub mod Module;
 

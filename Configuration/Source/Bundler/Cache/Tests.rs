@@ -1,3 +1,5 @@
+//! # Bundler::Cache::Tests: one isolated cache/output pair in a temporary directory
+
 use std::path::PathBuf;
 
 use super::*;

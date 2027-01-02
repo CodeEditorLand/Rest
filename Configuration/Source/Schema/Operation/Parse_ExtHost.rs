@@ -1,4 +1,4 @@
-//! # Schema::Operation::Parse_ExtHost
+//! # Schema::Operation::Parse_ExtHost: parse the `languages` namespace object from `extHost.api.impl.ts`
 
 /// Parse the `languages` namespace object from `extHost.api.impl.ts`.
 pub(crate) fn Fn(Text: &str, Path: &Path) -> Result<Vec<Method>, String> {

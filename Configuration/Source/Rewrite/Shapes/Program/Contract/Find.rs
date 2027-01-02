@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Find
+//! # Rewrite::Shapes::Program::Contract::Find: what the compiler looks for: one AST shape named by identifiers
 
 /// What the compiler looks for: one AST shape named by identifiers.
 #[derive(Debug, Clone, Copy)]

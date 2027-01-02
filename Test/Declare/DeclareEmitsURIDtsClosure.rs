@@ -1,3 +1,5 @@
+//! # Test::Declare::DeclareEmitsURIDtsClosure: `tsrs` emits the `uri.d.ts` closure beside the compiled module
+
 /// `tsrs` emits the `uri.d.ts` closure beside the compiled module.
 #[test]
 pub fn Fn() {

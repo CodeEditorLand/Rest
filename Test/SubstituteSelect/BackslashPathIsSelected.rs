@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::BackslashPathIsSelected: a backslash path selects the contract after normalisation
+
 /// A backslash path selects the contract after normalisation.
 #[test]
 pub fn Fn() {

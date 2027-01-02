@@ -1,3 +1,5 @@
+//! # Extension::Tree_Archive::Tests: focused unit tests
+
 use super::*;
 
 #[test]

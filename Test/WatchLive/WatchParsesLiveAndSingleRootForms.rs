@@ -1,3 +1,5 @@
+//! # Test::WatchLive::WatchParsesLiveAndSingleRootForms: both the live and single-root forms parse
+
 /// Both the live and single-root forms parse.
 #[test]
 pub fn Fn() {

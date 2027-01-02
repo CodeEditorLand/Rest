@@ -1,3 +1,5 @@
+//! # Test::Effective::PinnedUpstreamDeclaresES2024: the pinned upstream `tsconfig` declares `ES2024`, `nodenext` and the expected boolean options
+
 /// The pinned upstream `tsconfig` declares `ES2024`, `nodenext` and the
 /// expected boolean options.
 #[test]

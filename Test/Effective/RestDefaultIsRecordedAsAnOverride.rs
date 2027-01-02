@@ -1,3 +1,5 @@
+//! # Test::Effective::RestDefaultIsRecordedAsAnOverride: an explicit `ESNext` is recorded as `Origin::Override` against the declared `ES2024`
+
 /// An explicit `ESNext` is recorded as `Origin::Override` against the declared
 /// `ES2024`.
 #[test]

@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Feature::Language_Features_With_Prelude
+//! # Schema::Fixture::Feature::Language_Features_With_Prelude: builds `languageFeatures.ts` and its Gate ambient prelude from one OXC AST
 
 /// Builds `languageFeatures.ts` and its Gate ambient prelude from one OXC AST.
 pub(crate) fn Fn(Model: &Model) -> Result<(String, String), String> {

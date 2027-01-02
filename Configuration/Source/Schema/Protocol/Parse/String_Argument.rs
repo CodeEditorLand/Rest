@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::String_Argument
+//! # Schema::Protocol::Parse::String_Argument: reads the first string literal argument from `createProxyIdentifier('Name')`
 
 /// Reads the first string literal argument from
 /// `createProxyIdentifier('Name')`.

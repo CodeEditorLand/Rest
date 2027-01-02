@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Worker_URL_For
+//! # Rewrite::Shapes::Program::Worker::Worker_URL_For: one worker entry URL for one application path and resolved entry (from `Worker/URL.ts`)
 
 /// One worker entry URL for one application path and resolved entry (from
 /// `Worker/URL.ts`).

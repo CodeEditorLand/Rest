@@ -1,3 +1,5 @@
+//! # Test::Define::Support::Rule: a rule folding `isMacintosh` from `./platform.js` to `true`
+
 /// A rule folding `isMacintosh` from `./platform.js` to `true`.
 pub fn Fn() -> Define::Rule::DefineRuleRow {
 	Define::Rule::DefineRuleRow {

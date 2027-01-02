@@ -16,13 +16,13 @@ pub fn Fn() {
 		Upstream.display()
 	);
 
-	assert!(!Extension::Suites.is_empty());
+	assert!(!Extension::Catalog::Suites::Const.is_empty());
 
-	assert!(!Extension::Compiles.is_empty());
+	assert!(!Extension::Catalog::Compiles::Const.is_empty());
 
-	assert!(!Extension::Carries.is_empty());
+	assert!(!Extension::Catalog::Carries::Const.is_empty());
 
-	assert!(!Extension::Runner.is_empty());
+	assert!(!Extension::Catalog::Runner::Const.is_empty());
 
 	// Per-suite source inventory: runnable `.test.ts`, static test/suite
 	// definitions and helper/entry `.ts` inside each suite's test root.
@@ -32,8 +32,8 @@ pub fn Fn() {
 
 	let mut Total_Static_Suites = 0usize;
 
-	for (Index, Suite) in Extension::Suites.iter().enumerate() {
-		let Compile = Extension::Compiles
+	for (Index, Suite) in Extension::Catalog::Suites::Const.iter().enumerate() {
+		let Compile = Extension::Catalog::Compiles::Const
 			.iter()
 			.find(|Each| Each.ID == Suite.Compile)
 			.expect("suite compile root");
@@ -106,7 +106,7 @@ pub fn Fn() {
 
 	let mut Compiled_Helpers = 0usize;
 
-	for Compile in Extension::Compiles {
+	for Compile in Extension::Catalog::Compiles::Const {
 		let Root = Upstream.join(Compile.Source);
 
 		let mut Files: Vec<PathBuf> = Vec::new();
@@ -157,7 +157,7 @@ pub fn Fn() {
 		);
 	}
 
-	let Typescript_Root = Extension::Compiles
+	let Typescript_Root = Extension::Catalog::Compiles::Const
 		.iter()
 		.find(|Each| Each.ID == "typescript-language-features")
 		.expect("typescript compile root");
@@ -249,7 +249,7 @@ pub fn Fn() {
 
 	let mut Staged_Tests = 0usize;
 
-	for Suite in Extension::Suites {
+	for Suite in Extension::Catalog::Suites::Const {
 		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Collect_Js(&Target.join(Suite.Tests_Path), &mut Files);
@@ -270,13 +270,13 @@ pub fn Fn() {
 				.unwrap_or_else(|Why| panic!("{}: {Why}", File.display()));
 
 			assert!(
-				!Extension::Has_Esm_Syntax(&Text),
+				!Extension::Syntax::Has_Esm_Syntax::Fn(&Text),
 				"staged extension test {} still contains static ESM syntax",
 				File.display()
 			);
 
 			assert!(
-				Extension::Has_Strict_Directive(&Text),
+				Extension::Syntax::Has_Strict_Directive::Fn(&Text),
 				"staged extension test {} does not begin with a use strict directive",
 				File.display()
 			);
@@ -287,7 +287,7 @@ pub fn Fn() {
 
 	let mut Staged_Helpers = 0usize;
 
-	for Compile in Extension::Compiles {
+	for Compile in Extension::Catalog::Compiles::Const {
 		let Root = Target.join(Compile.Output);
 
 		let mut Files: Vec<PathBuf> = Vec::new();
@@ -308,13 +308,13 @@ pub fn Fn() {
 				.unwrap_or_else(|Why| panic!("{}: {Why}", File.display()));
 
 			assert!(
-				!Extension::Has_Esm_Syntax(&Text),
+				!Extension::Syntax::Has_Esm_Syntax::Fn(&Text),
 				"staged extension helper {} still contains static ESM syntax",
 				File.display()
 			);
 
 			assert!(
-				Extension::Has_Strict_Directive(&Text),
+				Extension::Syntax::Has_Strict_Directive::Fn(&Text),
 				"staged extension helper {} does not begin with a use strict directive",
 				File.display()
 			);

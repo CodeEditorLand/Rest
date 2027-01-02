@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Contract::Pre_Index_Suffix
+//! # Rewrite::Shapes::Webview::Contract::Pre_Index_Suffix: the inner webview shell that hosts extension HTML
 
 /// The inner webview shell that hosts extension HTML.
 pub(crate) const Const: &str =

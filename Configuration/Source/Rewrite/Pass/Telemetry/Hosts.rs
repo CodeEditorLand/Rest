@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Hosts
+//! # Rewrite::Pass::Telemetry::Hosts: the endpoint host literals the rewrite replaces
 
 /// The endpoint host literals the rewrite replaces.
 pub(crate) const Const: &[(&str, &str)] = &[

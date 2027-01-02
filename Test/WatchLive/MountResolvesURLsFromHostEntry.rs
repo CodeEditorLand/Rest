@@ -1,3 +1,5 @@
+//! # Test::WatchLive::MountResolvesURLsFromHostEntry: the mount table comes from `Store::Interface::Host::Declaration::Entry::Host_Entry` and maps URLs to the working tree, refusing misses and
+
 /// The mount table comes from
 /// `Store::Interface::Host::Declaration::Entry::Host_Entry` and maps URLs to
 /// the working tree, refusing misses and traversal.

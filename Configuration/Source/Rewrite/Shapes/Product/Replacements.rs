@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Replacements
+//! # Rewrite::Shapes::Product::Replacements: the replacement pairs, longest `From` first so a specific identity (`.vscode-oss`) is not eaten by its generic suffix (`code-oss`)
 
 /// The replacement pairs, longest `From` first so a specific identity
 /// (`.vscode-oss`) is not eaten by its generic suffix (`code-oss`).

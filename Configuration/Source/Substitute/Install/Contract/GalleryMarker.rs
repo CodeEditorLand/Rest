@@ -1,4 +1,4 @@
-//! # Substitute::Install::Contract::GalleryMarker
+//! # Substitute::Install::Contract::GalleryMarker: the marker the gallery provider and its re-export carry
 
 /// The marker the gallery provider and its re-export carry.
 pub const Const: &str = "LAND_SUBSTITUTE_GALLERY";

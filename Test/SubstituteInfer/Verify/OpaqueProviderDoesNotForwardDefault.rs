@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Verify::OpaqueProviderDoesNotForwardDefault: an open provider surface reports the required name `Unresolved` and the default `Absent`
+
 /// An open provider surface reports the required name `Unresolved` and the
 /// default `Absent`.
 #[test]

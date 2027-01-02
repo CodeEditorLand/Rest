@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Apply_Element
+//! # Rewrite::Shapes::Webview::Apply::Apply_Element: strip the outer iframe's sandbox call in `webviewElement.js`
 
 /// Strip the outer iframe's sandbox call in `webviewElement.js`.
 pub(crate) fn Fn(Text: &str) -> Effect {

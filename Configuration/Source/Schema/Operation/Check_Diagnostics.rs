@@ -1,4 +1,4 @@
-//! # Schema::Operation::Check_Diagnostics
+//! # Schema::Operation::Check_Diagnostics: refuse a parse with diagnostics, naming the file and every diagnostic
 
 /// Refuse a parse with diagnostics, naming the file and every diagnostic.
 pub(crate) fn Fn<T: std::fmt::Display>(

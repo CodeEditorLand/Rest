@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Icon::ChainFor
+//! # Rewrite::Resource::Icon::ChainFor: the chain that rewrites scheme URLs, for one placement
 
 /// The chain that rewrites scheme URLs, for one placement.
 pub fn Fn(Placement: &Placement) -> String {

@@ -1,3 +1,5 @@
+//! # Test::StyleBundle::FollowsImportsAndEmitsEachPartOnce: the shared sheet is emitted once and every part is present
+
 /// The shared sheet is emitted once and every part is present.
 #[test]
 pub fn Fn() {

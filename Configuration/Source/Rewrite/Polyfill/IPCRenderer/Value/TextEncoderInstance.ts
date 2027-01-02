@@ -5,6 +5,5 @@
  */
 
 /** Encoder shared by `SerializeIPC`. */
-const TextEncoderInstance = new TextEncoder();
 
-export default TextEncoderInstance;
+export default new TextEncoder();

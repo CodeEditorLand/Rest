@@ -1,3 +1,5 @@
+//! # Test::Coordinate::NonBmpCharacterIsFourBytesAndTwoUnits: a non-BMP character counts as four UTF-8 bytes and two UTF-16 units
+
 /// A non-BMP character counts as four UTF-8 bytes and two UTF-16 units.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::WatchLive::MountedTLSServesHTTPSAndPersistsCertificate: `Fn_Mounted_TLS` serves HTTPS with the persisted loopback certificate
+
 /// `Fn_Mounted_TLS` serves HTTPS with the persisted loopback certificate.
 #[tokio::test]
 pub async fn Fn() {

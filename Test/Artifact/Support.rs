@@ -1,3 +1,5 @@
+//! # Test::Artifact::Support: support
+
 #[path = "Support/Conflict.rs"]
 pub mod Conflict;
 

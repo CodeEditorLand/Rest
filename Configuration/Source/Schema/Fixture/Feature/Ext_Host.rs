@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Feature::Ext_Host
+//! # Schema::Fixture::Feature::Ext_Host: builds the `extHost.api.impl.ts` fixture text from `Model.Methods`
 
 /// Builds the `extHost.api.impl.ts` fixture text from `Model.Methods`.
 pub fn Fn(Model: &Model) -> Result<String, String> {

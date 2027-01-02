@@ -1,3 +1,5 @@
+//! # Test::PromptLocations::UpstreamPromptFoldersAreReflected: reflect the pinned upstream file and assert its agent and hook rows
+
 /// Reflect the pinned upstream file and assert its agent and hook rows.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Contract::Refusal
+//! # Rewrite::Shapes::Payload::Contract::Refusal: one file whose shell rewrite refused, with the reason
 
 /// One file whose shell rewrite refused, with the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]

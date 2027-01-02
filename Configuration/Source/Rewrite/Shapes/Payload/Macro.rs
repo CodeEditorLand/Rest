@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Macro
+//! # Rewrite::Shapes::Payload::Macro: include one compiled payload program from `OUT_DIR/Rewrite/Program/Payload`
 
 /// Include one compiled payload program from
 /// `OUT_DIR/Rewrite/Program/Payload`.

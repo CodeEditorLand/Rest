@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Program::Electron_Program
+//! # Rewrite::Pass::Builtin::Program::Electron_Program: the compiled `Builtin/Electron.ts` program: the imports and wrapper
 
 /// The compiled `Builtin/Electron.ts` program: the imports and wrapper. Reads
 /// the live payload directory when a watch session set `RestPayloadDir`, else

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Drag
+//! # Rewrite::Shapes::Program::Configure::Drag: the `Drag` programs and shapes
 
 /// The `Drag` programs and shapes.
 pub fn Fn() -> &'static [Step] { &Drag_Steps }

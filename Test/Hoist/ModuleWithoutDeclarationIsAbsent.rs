@@ -1,3 +1,5 @@
+//! # Test::Hoist::ModuleWithoutDeclarationIsAbsent: a module with no declaration reports `Absent`
+
 /// A module with no declaration reports `Absent`.
 #[test]
 pub fn Fn() {

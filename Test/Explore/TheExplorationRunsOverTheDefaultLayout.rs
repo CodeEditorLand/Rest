@@ -1,3 +1,5 @@
+//! # Test::Explore::TheExplorationRunsOverTheDefaultLayout: `Explore::Render` runs over the default layout and the product's entry set without refusing and without rewriting the committed projection
+
 /// `Explore::Render` runs over the default layout and the product's entry set
 /// without refusing and without rewriting the committed projection.
 #[test]

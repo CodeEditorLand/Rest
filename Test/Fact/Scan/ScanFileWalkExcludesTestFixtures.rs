@@ -1,3 +1,5 @@
+//! # Test::Fact::Scan::ScanFileWalkExcludesTestFixtures: the candidate-file walk skips test fixtures and keeps product source
+
 /// The candidate-file walk skips test fixtures and keeps product source.
 #[test]
 pub fn Fn() {

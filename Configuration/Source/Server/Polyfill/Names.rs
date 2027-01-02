@@ -1,4 +1,4 @@
-//! # Server::Polyfill::Names
+//! # Server::Polyfill::Names: the four shell polyfill entries, by file stem
 
 /// The four shell polyfill entries, by file stem.
 pub const Const: [&str; 4] =

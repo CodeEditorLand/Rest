@@ -1,3 +1,5 @@
+//! # Test::Insert::PayloadFollowsTheAnchor: the payload lands after the anchor under a marker that names the operation and stamps the payload fingerprint
+
 /// The payload lands after the anchor under a marker that names the
 /// operation and stamps the payload fingerprint.
 #[test]

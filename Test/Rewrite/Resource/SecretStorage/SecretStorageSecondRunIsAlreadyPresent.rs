@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::SecretStorage::SecretStorageSecondRunIsAlreadyPresent: a second run on the rewritten text reports `AlreadyPresent`
+
 /// A second run on the rewritten text reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

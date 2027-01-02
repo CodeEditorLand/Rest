@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Decl_Kind
+//! # Schema::Inventory::Parse::Decl_Kind: reads the declared member kind of one exported namespace member
 //!
 //! ## Contract
 //!

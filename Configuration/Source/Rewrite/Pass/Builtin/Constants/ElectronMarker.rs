@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Constants::ElectronMarker
+//! # Rewrite::Pass::Builtin::Constants::ElectronMarker: the marker the electron scanner patch carries
 
 /// The marker the electron scanner patch carries.
 pub(crate) const Const: &str =

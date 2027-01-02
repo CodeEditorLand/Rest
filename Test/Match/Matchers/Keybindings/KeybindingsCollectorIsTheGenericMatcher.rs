@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::Keybindings::KeybindingsCollectorIsTheGenericMatcher: the generic matcher resolves a const keybinding id and keeps its key text
+
 /// The generic matcher resolves a const keybinding id and keeps its key text.
 #[test]
 pub fn Fn() {

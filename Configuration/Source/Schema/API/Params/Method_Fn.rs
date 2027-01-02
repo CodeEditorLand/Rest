@@ -1,4 +1,4 @@
-//! # Schema::API::Params::Method_Fn
+//! # Schema::API::Params::Method_Fn: reads one method's formal parameter list into structured `Method_Param` rows, including the trailing rest parameter
 
 /// Reads one method's formal parameter list into structured `Method_Param`
 /// rows, including the trailing rest parameter.

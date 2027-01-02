@@ -1,3 +1,5 @@
+//! # Test::Replace::Support::Rule: one rule
+
 /// One rule.
 pub fn Fn(Find: &str, With: &str) -> Replace::Literal::Rule::LiteralRuleRow {
 	Replace::Literal::Rule::LiteralRuleRow {

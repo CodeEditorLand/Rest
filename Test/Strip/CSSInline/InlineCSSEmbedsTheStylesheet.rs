@@ -1,3 +1,5 @@
+//! # Test::Strip::CSSInline::InlineCSSEmbedsTheStylesheet: a found stylesheet is embedded in a `style` element instead of the loader
+
 /// A found stylesheet is embedded in a `style` element instead of the loader.
 #[test]
 pub fn Fn() {

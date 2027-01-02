@@ -1,3 +1,5 @@
+//! # Test::TauriConfig::UpstreamTauriConfigIsReflected: reflect Mountain's `tauri.conf.json` and assert its representative rows
+
 /// Reflect Mountain's `tauri.conf.json` and assert its representative rows.
 #[test]
 pub fn Fn() {

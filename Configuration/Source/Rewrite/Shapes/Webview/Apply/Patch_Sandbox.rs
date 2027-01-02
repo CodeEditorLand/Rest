@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox
+//! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox: replace the sandbox call with the explanatory comment
 
 /// Replace the sandbox call with the explanatory comment.
 pub(crate) fn Fn(Text: &str, Pattern: &str, Label: &str) -> Step {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Absent_Service_Worker_Anchor_Is_Refused
+//! # Rewrite::Shapes::Webview::Tests::Absent_Service_Worker_Anchor_Is_Refused: absent service worker anchor is refused
 
 #[test]
 fn Absent_Service_Worker_Anchor_Is_Refused() {

@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Parse::Decl_Name
+//! # Schema::Inventory::Parse::Decl_Name: reads the declared name of an exported namespace member
 
 /// Reads the declared name of an exported namespace member.
 pub(crate) fn Fn(Declaration: &Declaration<'_>) -> Option<String> {

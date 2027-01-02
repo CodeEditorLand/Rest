@@ -1,4 +1,4 @@
-//! # Schema::Operation::Fn
+//! # Schema::Operation::Fn: parses the VS Code schema and writes `<Out>/Schema.json`
 
 /// Parses the VS Code schema and writes `<Out>/Schema.json`.
 ///

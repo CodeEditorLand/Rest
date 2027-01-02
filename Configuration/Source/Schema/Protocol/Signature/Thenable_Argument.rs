@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Thenable_Argument
+//! # Schema::Protocol::Signature::Thenable_Argument: returns the first type argument of `Thenable<T>` / `Promise<T>`
 
 /// Returns the first type argument of `Thenable<T>` / `Promise<T>`.
 pub(crate) fn Fn<'a>(Type: &'a TSType<'a>) -> Option<&'a TSType<'a>> {

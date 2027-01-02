@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::SplitCodePointIsRefused: a span that splits a multi-byte code point is refused as `Boundary`
+
 /// A span that splits a multi-byte code point is refused as `Boundary`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Insert::SingleAnchorStillInserts: one occurrence still inserts, so the refusal is about ambiguity only
+
 /// One occurrence still inserts, so the refusal is about ambiguity only.
 #[test]
 pub fn Fn() {

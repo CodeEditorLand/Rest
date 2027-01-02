@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Extract
+//! # Rewrite::Shapes::Drag::Extract: extract the drag and no-drag selectors from every stylesheet under `Root`
 
 /// Extract the drag and no-drag selectors from every stylesheet under `Root`.
 pub fn Fn(Root: &Path) -> Selectors {

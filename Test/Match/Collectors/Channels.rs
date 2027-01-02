@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels: channels
+
 #[path = "Channels/ChannelsCollectorIsTheGenericMatcher.rs"]
 pub mod ChannelsCollectorIsTheGenericMatcher;
 

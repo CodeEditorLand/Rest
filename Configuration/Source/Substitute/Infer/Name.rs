@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Name
+//! # Substitute::Infer::Name: the text of one export name
 
 /// The text of one export name.
 pub(crate) fn Fn(Each: &ModuleExportName) -> String {

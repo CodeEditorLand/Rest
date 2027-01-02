@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::AlreadyFalseIsUnchanged: a registration whose default is already false is left unchanged
+
 /// A registration whose default is already false is left unchanged.
 #[test]
 pub fn Fn() {

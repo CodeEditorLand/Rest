@@ -1,3 +1,5 @@
+//! # Test::Helper::Support: support
+
 #[path = "Support/Emitted.rs"]
 pub mod Emitted;
 

@@ -1,3 +1,5 @@
+//! # Test::Strip::CSS::JavaScriptImportIsLeftAlone: a JavaScript import is left `None`
+
 /// A JavaScript import is left `None`.
 #[test]
 pub fn Fn() {

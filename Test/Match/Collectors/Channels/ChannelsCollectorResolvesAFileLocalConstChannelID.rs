@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Channels::ChannelsCollectorResolvesAFileLocalConstChannelID: a channel id held in a file-local const resolves to its string value
+
 /// A channel id held in a file-local const resolves to its string value.
 #[test]
 pub fn Fn() {

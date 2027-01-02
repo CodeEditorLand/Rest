@@ -1,3 +1,5 @@
+//! # Test::Hoist::SecondHoistIsAlreadyPresent: hoisting already hoisted text reports `AlreadyPresent`
+
 /// Hoisting already hoisted text reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

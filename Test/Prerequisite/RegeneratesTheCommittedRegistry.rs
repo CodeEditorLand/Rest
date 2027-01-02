@@ -1,3 +1,5 @@
+//! # Test::Prerequisite::RegeneratesTheCommittedRegistry: the regenerated registry matches the committed file byte for byte after line-ending normalisation
+
 /// The regenerated registry matches the committed file byte for byte after
 /// line-ending normalisation.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::ReversedSpanIsRefused: a span whose end precedes its start is refused as `Range`
+
 /// A span whose end precedes its start is refused as `Range`.
 #[test]
 pub fn Fn() {

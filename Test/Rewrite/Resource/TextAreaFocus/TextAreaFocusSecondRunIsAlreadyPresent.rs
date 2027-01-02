@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::TextAreaFocus::TextAreaFocusSecondRunIsAlreadyPresent: a module that already carries the marker is left alone
+
 /// A module that already carries the marker is left alone.
 #[test]
 pub fn Fn() {

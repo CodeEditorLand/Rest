@@ -1,3 +1,5 @@
+//! # Test::Disable::LivenessGuard: the liveness guard keeps every module the compiled tree still needs and rusts only a compiled module nothing imports or mentions
+
 /// The liveness guard keeps every module the compiled tree still needs and
 /// rusts only a compiled module nothing imports or mentions.
 #[test]

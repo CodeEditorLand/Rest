@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_Steps
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_Steps: the programs and shapes for `workbench/electron-browser/desktop.main.js`
 
 /// The programs and shapes for
 /// `workbench/electron-browser/desktop.main.js`.

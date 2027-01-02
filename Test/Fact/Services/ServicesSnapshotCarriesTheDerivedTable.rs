@@ -1,3 +1,5 @@
+//! # Test::Fact::Services::ServicesSnapshotCarriesTheDerivedTable: the derived Service table carries the expected membership
+
 /// The derived Service table carries the expected membership.
 #[test]
 pub fn Fn() {

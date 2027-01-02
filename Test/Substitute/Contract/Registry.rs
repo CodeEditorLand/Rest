@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Registry: registry
+
 #[path = "Registry/ContractsAreCheckedAgainstThePinnedSource.rs"]
 pub mod ContractsAreCheckedAgainstThePinnedSource;
 

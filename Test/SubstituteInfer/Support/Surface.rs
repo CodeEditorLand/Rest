@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Support::Surface: a surface from a TypeScript module
+
 /// A surface from a TypeScript module.
 pub fn Fn(Text: &str) -> Substitute::Infer::Surface::InferSurface {
 	Substitute::Infer::Fn(Text, "Module.ts").expect("the fixture parses")

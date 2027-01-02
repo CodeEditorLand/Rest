@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Contract::SameInputSameBytes: two registry materialisations are equal: seven export contracts materialise and three registration contracts refuse
+
 /// Two registry materialisations are equal: seven export contracts materialise
 /// and three registration contracts refuse.
 #[test]

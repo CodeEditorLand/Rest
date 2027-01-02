@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Resolution
+//! # Substitute::Infer::Resolution: what one name's presence could be established as
 
 /// What one name's presence could be established as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,3 +1,5 @@
+//! # Test::Patch::Fn::UnrelatedBytesArePreserved: CRLF line endings and neighbouring lines survive an edit
+
 /// CRLF line endings and neighbouring lines survive an edit.
 #[test]
 pub fn Fn() {

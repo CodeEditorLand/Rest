@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Icon::Tests
+//! # Rewrite::Pass::Icon::Tests: focused unit tests
 
 mod icon_overlay_applied_once;
 

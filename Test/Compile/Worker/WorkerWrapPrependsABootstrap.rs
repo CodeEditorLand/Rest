@@ -1,3 +1,5 @@
+//! # Test::Compile::Worker::WorkerWrapPrependsABootstrap: `Worker::Fn` prepends the module bootstrap and the worker-source marker
+
 /// `Worker::Fn` prepends the module bootstrap and the worker-source marker.
 #[test]
 pub fn Fn() {

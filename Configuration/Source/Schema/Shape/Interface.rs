@@ -1,4 +1,4 @@
-//! # Schema::Shape::Interface
+//! # Schema::Shape::Interface: one TypeScript interface from the schema
 
 /// One TypeScript interface from the schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

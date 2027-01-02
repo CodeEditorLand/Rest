@@ -1,4 +1,4 @@
-//! # Server::Stylesheet::Prefix
+//! # Server::Stylesheet::Prefix: the relative path from one directory to another, with a trailing slash
 
 /// The relative path from one directory to another, with a trailing slash.
 pub(crate) fn Fn(From: &std::path::Path, To: &std::path::Path) -> String {

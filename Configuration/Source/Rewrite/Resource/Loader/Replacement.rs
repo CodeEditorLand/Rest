@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Replacement
+//! # Rewrite::Resource::Loader::Replacement: the base URL the current placement produces
 
 /// The base URL the current placement produces.
 pub fn Fn() -> String { ReplacementFor(&Witness()) }

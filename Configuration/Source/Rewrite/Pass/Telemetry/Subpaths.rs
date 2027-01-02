@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Subpaths
+//! # Rewrite::Pass::Telemetry::Subpaths: the 1DS browser bundle subpaths the installed `@microsoft/1ds-core-js` / `@microsoft/1ds-post-js` 4.x layout actually ships
 
 /// The 1DS browser bundle subpaths the installed `@microsoft/1ds-core-js` /
 /// `@microsoft/1ds-post-js` 4.x layout actually ships.

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Telemetry_Off
+//! # Rewrite::Shapes::Payload::Entry::Telemetry_Off: telemetry off
 
 pub(crate) const Const: &str = Payload!("TelemetryConsentOff");
 

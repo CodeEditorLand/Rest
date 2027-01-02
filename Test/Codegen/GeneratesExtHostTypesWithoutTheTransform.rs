@@ -1,3 +1,5 @@
+//! # Test::Codegen::GeneratesExtHostTypesWithoutTheTransform: `extHostTypes.ts` parses and generates through OXC alone
+
 /// `extHostTypes.ts` parses and generates through OXC alone.
 #[test]
 pub fn Fn() {

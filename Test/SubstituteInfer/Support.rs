@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Support: support
+
 #[path = "Support/Electron.rs"]
 pub mod Electron;
 

@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Icon::UnrelatedModuleIsAbsent: an unowned module is `Absent`
+
 /// An unowned module is `Absent`.
 #[test]
 pub fn Fn() {

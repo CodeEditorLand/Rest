@@ -1,3 +1,5 @@
+//! # Test::Policy::OrdinaryOperationIsAllowed: an ordinary operation is allowed by `Review`
+
 /// An ordinary operation is allowed by `Review`.
 #[test]
 pub fn Fn() {

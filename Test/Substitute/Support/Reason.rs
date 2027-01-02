@@ -1,3 +1,5 @@
+//! # Test::Substitute::Support::Reason: the refusal reason of a contract
+
 /// The refusal reason of a contract.
 ///
 /// # Panics

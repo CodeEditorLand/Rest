@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Patch::Service_Worker_Edits
+//! # Rewrite::Shapes::Webview::Patch::Service_Worker_Edits: the five anchored rewrites of the service-worker patch, in upstream order
 
 /// The five anchored rewrites of the service-worker patch, in upstream order.
 ///

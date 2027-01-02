@@ -1,4 +1,4 @@
-//! # Worker::Detect::Marker
+//! # Worker::Detect::Marker: whether a file's text carries a worker marker
 
 /// Whether a file's text carries a worker marker.
 pub(crate) fn Fn(Path: &Path) -> bool {

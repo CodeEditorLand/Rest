@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Module: module
+
 #[path = "Module/EmptyExportsIsRefused.rs"]
 pub mod EmptyExportsIsRefused;
 

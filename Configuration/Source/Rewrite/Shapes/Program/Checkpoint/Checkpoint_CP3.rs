@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP3
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP3: checkpoint 3
 
 pub(crate) const Const: &str = Program!("Checkpoint/SharedProcessService");
 

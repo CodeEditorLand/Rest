@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Contract: contract
+
 #[path = "Contract/EveryMovedContractKeepsItsPlacement.rs"]
 pub mod EveryMovedContractKeepsItsPlacement;
 

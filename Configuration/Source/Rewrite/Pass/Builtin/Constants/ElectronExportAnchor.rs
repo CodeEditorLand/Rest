@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Constants::ElectronExportAnchor
+//! # Rewrite::Pass::Builtin::Constants::ElectronExportAnchor: the export anchor in the electron scanner module, embedded from `ElectronExportAnchor.js`
 
 /// The export anchor in the electron scanner module, embedded from
 /// `ElectronExportAnchor.js`.

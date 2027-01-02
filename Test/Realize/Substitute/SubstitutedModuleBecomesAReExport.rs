@@ -1,3 +1,5 @@
+//! # Test::Realize::Substitute::SubstitutedModuleBecomesAReExport: a substituted service module becomes the re-export text
+
 /// A substituted service module becomes the re-export text.
 #[test]
 pub fn Fn() {

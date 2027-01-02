@@ -1,3 +1,5 @@
+//! # Test::Effective::CompilerOptionsInheritThePinnedProfile: the compile stage inherits the pinned values instead of its own default
+
 /// The compile stage inherits the pinned values instead of its own default.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Element
+//! # Rewrite::Shapes::Webview::Tests::Element: element
 
 pub(crate) const Const: &str =
 	include_str!("../../../../Webview/Test/Element.js");

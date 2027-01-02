@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Registry::EveryContractNamesAService: every registry contract has a non-empty `Service` token
+
 /// Every registry contract has a non-empty `Service` token.
 #[test]
 pub fn Fn() {

@@ -217,7 +217,7 @@ pub fn Fn() {
 	);
 
 	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(&Module_Compiled),
+		!LibraryRest::Test::Build::Extension::Syntax::Has_Esm_Syntax::Fn(&Module_Compiled),
 		"ESM text inside a template literal is not static ESM syntax"
 	);
 
@@ -833,7 +833,7 @@ fn Write_Extension_Tree(Upstream: &std::path::Path) {
 #[test]
 pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
+		!LibraryRest::Test::Build::Extension::Syntax::Has_Esm_Syntax::Fn(
 			"const require_runtime = require(\"./_virtual/_rolldown/runtime.js\");\n\
 		suite(\"vscode API - Module Interception\", () => {\n\
 		\ttest(\"writes an ESM fixture\", () => {\n\
@@ -849,21 +849,21 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 	);
 
 	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
+		!LibraryRest::Test::Build::Extension::Syntax::Has_Esm_Syntax::Fn(
 			"const m = import(\"node:module\");\nmodule.exports = { m };\n"
 		),
 		"dynamic import is valid CommonJS"
 	);
 
 	assert!(
-		LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
+		LibraryRest::Test::Build::Extension::Syntax::Has_Esm_Syntax::Fn(
 			"import * as vscode from 'vscode';\nexport function runTest() {}\n"
 		),
 		"real static import/export declarations are flagged"
 	);
 
 	assert!(
-		LibraryRest::Test::Build::Extension::Has_Esm_Syntax(
+		LibraryRest::Test::Build::Extension::Syntax::Has_Esm_Syntax::Fn(
 			"module.exports = import.meta.url;\n"
 		),
 		"import.meta is ESM-only"
@@ -872,24 +872,24 @@ pub fn CommonJs_With_Template_Literal_Esm_Text_Passes() {
 
 #[test]
 pub fn Converted_Modules_Begin_With_Use_Strict() {
-	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+	assert!(LibraryRest::Test::Build::Extension::Syntax::Has_Strict_Directive::Fn(
 		"\"use strict\";\nconst x = 1;\n"
 	));
 
-	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+	assert!(LibraryRest::Test::Build::Extension::Syntax::Has_Strict_Directive::Fn(
 		"'use strict';\nconst x = 1;\n"
 	));
 
-	assert!(LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+	assert!(LibraryRest::Test::Build::Extension::Syntax::Has_Strict_Directive::Fn(
 		"\u{feff}\n\"use strict\";\nconst x = 1;\n"
 	));
 
-	assert!(!LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+	assert!(!LibraryRest::Test::Build::Extension::Syntax::Has_Strict_Directive::Fn(
 		"const x = 1;\n"
 	));
 
 	assert!(
-		!LibraryRest::Test::Build::Extension::Has_Strict_Directive(
+		!LibraryRest::Test::Build::Extension::Syntax::Has_Strict_Directive::Fn(
 			"// comment\n\"use strict\";\nconst x = 1;\n"
 		),
 		"the directive must be the first statement, not after a comment"

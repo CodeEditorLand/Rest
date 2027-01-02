@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Worker_Module_Bootstrap
+//! # Rewrite::Shapes::Program::Worker::Worker_Module_Bootstrap: the module-worker bootstrap for one entry and script list (from `Worker/ModuleBootstrap.ts`)
 
 /// The module-worker bootstrap for one entry and script list (from
 /// `Worker/ModuleBootstrap.ts`).

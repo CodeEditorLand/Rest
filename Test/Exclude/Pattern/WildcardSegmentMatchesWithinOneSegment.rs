@@ -1,3 +1,5 @@
+//! # Test::Exclude::Pattern::WildcardSegmentMatchesWithinOneSegment: a wildcard inside a segment matches that segment only
+
 /// A wildcard inside a segment matches that segment only.
 #[test]
 pub fn Fn() {

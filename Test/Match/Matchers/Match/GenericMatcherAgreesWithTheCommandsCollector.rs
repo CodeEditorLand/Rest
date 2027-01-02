@@ -1,3 +1,5 @@
+//! # Test::Match::Matchers::Match::GenericMatcherAgreesWithTheCommandsCollector: the generic matcher and the `Commands` collector find the same command key
+
 /// The generic matcher and the `Commands` collector find the same command key.
 #[test]
 pub fn Fn() {

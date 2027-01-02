@@ -1,3 +1,5 @@
+//! # Test::Plan::Fn: fn
+
 #[path = "Fn/DeclaredEdgeSplitsWaves.rs"]
 pub mod DeclaredEdgeSplitsWaves;
 

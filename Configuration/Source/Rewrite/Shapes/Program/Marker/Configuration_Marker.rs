@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Marker::Configuration_Marker
+//! # Rewrite::Shapes::Program::Marker::Configuration_Marker: the `Configuration` marker; its presence means the program already ran
 
 /// The `Configuration` marker; its presence means the program already ran.
 pub const Const: &str =

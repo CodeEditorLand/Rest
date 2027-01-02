@@ -1,4 +1,4 @@
-//! # Server::Stylesheet::Rewrite
+//! # Server::Stylesheet::Rewrite: rewrite the relative `url(...)` references in a stylesheet so they still resolve from the bundle's location
 
 /// Rewrite the relative `url(...)` references in a stylesheet so they still
 /// resolve from the bundle's location.

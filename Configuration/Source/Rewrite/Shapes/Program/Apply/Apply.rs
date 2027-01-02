@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Apply::Apply
+//! # Rewrite::Shapes::Program::Apply::Apply: apply the program set that owns `Module`, if one does
 
 /// Apply the program set that owns `Module`, if one does.
 pub fn Fn(

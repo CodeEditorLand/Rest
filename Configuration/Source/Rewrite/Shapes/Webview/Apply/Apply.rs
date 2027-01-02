@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Apply
+//! # Rewrite::Shapes::Webview::Apply::Apply: apply every webview transform owned by `Module`, or `None` when unowned
 
 /// Apply every webview transform owned by `Module`, or `None` when unowned.
 pub fn Fn(Module: &str, Text: &str) -> Option<Effect> {

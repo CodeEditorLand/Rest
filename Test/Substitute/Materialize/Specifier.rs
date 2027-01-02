@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier: specifier
+
 #[path = "Specifier/BackslashIdentityIsNormalised.rs"]
 pub mod BackslashIdentityIsNormalised;
 

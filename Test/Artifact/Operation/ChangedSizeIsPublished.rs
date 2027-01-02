@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::ChangedSizeIsPublished: a source whose bytes changed is published over the destination
+
 /// A source whose bytes changed is published over the destination.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Match::Collectors::Proxies::ProxiesCollectorIsTheGenericMatcher: the `Proxies` collector reads the proxy id and its type argument
+
 /// The `Proxies` collector reads the proxy id and its type argument.
 #[test]
 pub fn Fn() {

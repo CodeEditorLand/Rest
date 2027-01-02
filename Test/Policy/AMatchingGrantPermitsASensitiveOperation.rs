@@ -1,3 +1,5 @@
+//! # Test::Policy::AMatchingGrantPermitsASensitiveOperation: a grant naming the operation with a non-empty target and scope permits it
+
 /// A grant naming the operation with a non-empty target and scope permits it.
 #[test]
 pub fn Fn() {

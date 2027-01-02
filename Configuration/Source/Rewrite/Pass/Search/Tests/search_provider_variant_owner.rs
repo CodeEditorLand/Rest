@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Tests::search_provider_variant_owner
+//! # Rewrite::Pass::Search::Tests::search_provider_variant_owner: the Node server and server-served routes keep the upstream search service; the pass neither rewrites nor accepts a stale Land shim on them
 
 /// The Node server and server-served routes keep the upstream search service;
 /// the pass neither rewrites nor accepts a stale Land shim on them, and the

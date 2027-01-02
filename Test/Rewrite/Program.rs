@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program: program
+
 #[path = "Program/Boot.rs"]
 pub mod Boot;
 

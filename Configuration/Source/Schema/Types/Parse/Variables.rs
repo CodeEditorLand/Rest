@@ -1,4 +1,4 @@
-//! # Schema::Types::Parse::Variables
+//! # Schema::Types::Parse::Variables: records `const` variable names and the subset whose type references `Event`
 
 /// Records `const` variable names and the subset whose type references
 /// `Event`.

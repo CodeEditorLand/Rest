@@ -1,3 +1,5 @@
+//! # Test::Insert::ImportAtTheTopOfAModule: an import anchor at the start of the module keeps the payload on its own line after it
+
 /// An import anchor at the start of the module keeps the payload on its own
 /// line after it.
 #[test]

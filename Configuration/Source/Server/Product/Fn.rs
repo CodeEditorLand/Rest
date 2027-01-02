@@ -1,4 +1,4 @@
-//! # Server::Product::Fn
+//! # Server::Product::Fn: resolve the policy for `Out` under the caller's gates
 
 /// Resolve the policy for `Out` under the caller's gates.
 pub fn Fn(Out: &Path, Disable: bool, DisableUIFixes: bool) -> ServerProduct {

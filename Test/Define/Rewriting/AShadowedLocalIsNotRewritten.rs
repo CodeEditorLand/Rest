@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AShadowedLocalIsNotRewritten: a local binding that shadows a rule name is not rewritten
+
 /// A local binding that shadows a rule name is not rewritten.
 #[test]
 pub fn Fn() {

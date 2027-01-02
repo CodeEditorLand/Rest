@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::LeadingDotSlashIsIgnored: a leading `./` is ignored before matching
+
 /// A leading `./` is ignored before matching.
 #[test]
 pub fn Fn() {

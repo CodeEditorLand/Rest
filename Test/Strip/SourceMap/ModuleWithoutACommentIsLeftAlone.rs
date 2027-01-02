@@ -1,3 +1,5 @@
+//! # Test::Strip::SourceMap::ModuleWithoutACommentIsLeftAlone: a module with no source-map comment is `None`
+
 /// A module with no source-map comment is `None`.
 #[test]
 pub fn Fn() {

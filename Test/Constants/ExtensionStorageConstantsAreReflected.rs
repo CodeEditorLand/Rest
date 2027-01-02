@@ -1,3 +1,5 @@
+//! # Test::Constants::ExtensionStorageConstantsAreReflected: the extension storage path constants are reflected
+
 /// The extension storage path constants are reflected.
 #[test]
 pub fn Fn() {

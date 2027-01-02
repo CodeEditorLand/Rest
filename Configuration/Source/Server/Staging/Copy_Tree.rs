@@ -1,4 +1,4 @@
-//! # Server::Staging::Copy_Tree
+//! # Server::Staging::Copy_Tree: copy one tree to another, creating directories as it goes
 
 /// Copy one tree to another, creating directories as it goes.
 ///

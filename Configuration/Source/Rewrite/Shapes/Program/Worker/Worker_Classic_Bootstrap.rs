@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Worker_Classic_Bootstrap
+//! # Rewrite::Shapes::Program::Worker::Worker_Classic_Bootstrap: the classic-worker bootstrap for one entry and script list (from `Worker/ClassicBootstrap.ts`)
 
 /// The classic-worker bootstrap for one entry and script list (from
 /// `Worker/ClassicBootstrap.ts`).

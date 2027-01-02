@@ -1,3 +1,5 @@
+//! # Test::Pipeline::Support::Tree: the fixture tree
+
 /// The fixture tree.
 pub fn Fn(Root: &Path) {
 	Write(

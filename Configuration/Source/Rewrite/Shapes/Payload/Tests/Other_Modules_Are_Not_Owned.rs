@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Other_Modules_Are_Not_Owned
+//! # Rewrite::Shapes::Payload::Tests::Other_Modules_Are_Not_Owned: a non-entry module is not owned
 
 /// A non-entry module is not owned.
 #[test]

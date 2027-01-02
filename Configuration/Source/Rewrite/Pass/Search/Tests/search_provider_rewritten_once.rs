@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Tests::search_provider_rewritten_once
+//! # Rewrite::Pass::Search::Tests::search_provider_rewritten_once: on the Land host the pass rewrites once, then reports the module unchanged
 
 /// On the Land host the pass rewrites once, then reports the module unchanged.
 #[test]

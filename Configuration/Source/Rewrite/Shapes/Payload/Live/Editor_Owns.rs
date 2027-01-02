@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Live::Editor_Owns
+//! # Rewrite::Shapes::Payload::Live::Editor_Owns: whether `Module` is an `editor/browser/**/*.css` sheet
 
 /// Whether `Module` is an `editor/browser/**/*.css` sheet.
 pub(crate) fn Fn(Module: &str) -> bool {

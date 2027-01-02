@@ -1,3 +1,5 @@
+//! # Test::Replace::Support::Source: the four paths, in the form `network.js` emits
+
 /// The four paths, in the form `network.js` emits.
 pub const Const: &str = concat!(
 	"const builtinExtensionsPath = 'vs/../../extensions';\n",

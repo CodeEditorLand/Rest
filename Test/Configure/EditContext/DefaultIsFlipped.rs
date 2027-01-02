@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::DefaultIsFlipped: `EditContext::Fn` prepends its marker and flips `editContext` to false
+
 /// `EditContext::Fn` prepends its marker and flips `editContext` to false.
 #[test]
 pub fn Fn() {

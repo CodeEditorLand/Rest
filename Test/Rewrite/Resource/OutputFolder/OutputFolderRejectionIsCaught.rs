@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::OutputFolder::OutputFolderRejectionIsCaught: the output-folder promise chain gains `.catch(() => undefined)` and the marker
+
 /// The output-folder promise chain gains `.catch(() => undefined)` and the
 /// marker.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::Server::Staging::AnInterruptedSwapKeepsThePreviousTreeAndRecovers: `Recover` restores the previous tree when the final tree is absent, and is a no-op when it exists
+
 /// `Recover` restores the previous tree when the final tree is absent, and is
 /// a no-op when it exists.
 #[test]

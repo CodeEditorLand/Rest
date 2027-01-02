@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Match
+//! # Substitute::Infer::Match: record one name's resolution, when it is not present
 
 /// Record one name's resolution, when it is not present.
 pub(crate) fn Fn(

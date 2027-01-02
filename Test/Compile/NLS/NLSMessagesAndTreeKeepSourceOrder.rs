@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS::NLSMessagesAndTreeKeepSourceOrder: `NLS::Extract::Read::Messages` keeps every default in source order (repeats included) and `NLS::Extract::Read::Tree` walks a compiled tree
+
 /// `NLS::Extract::Read::Messages` keeps every default in source order (repeats
 /// included) and `NLS::Extract::Read::Tree` walks a compiled tree while
 /// skipping generated message files and declaration files.

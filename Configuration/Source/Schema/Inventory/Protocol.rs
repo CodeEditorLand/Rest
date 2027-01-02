@@ -1,4 +1,4 @@
-//! # Schema::Inventory::Protocol
+//! # Schema::Inventory::Protocol: inventory of `extHost.protocol.ts` shapes and proxy calls
 
 /// Inventory of `extHost.protocol.ts` shapes and proxy calls.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

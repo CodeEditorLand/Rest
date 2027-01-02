@@ -1,3 +1,5 @@
+//! # Test::Hoist::DeclarationMovesToTheFront: a top-level declaration moves before the call with the marker prepended
+
 /// A top-level declaration moves before the call with the marker prepended.
 #[test]
 pub fn Fn() {

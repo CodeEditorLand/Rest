@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Asset::Tests::network_asset_uri_rewritten_once
+//! # Rewrite::Pass::Asset::Tests::network_asset_uri_rewritten_once: the pass rewrites once, then reports the module unchanged
 
 /// The pass rewrites once, then reports the module unchanged.
 #[test]

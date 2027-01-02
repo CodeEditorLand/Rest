@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Region_Value
+//! # Rewrite::Shapes::Drag::Region_Value: the `-webkit-app-region` or unprefixed `app-region` value of a style rule, when it declares one
 
 /// The `-webkit-app-region` or unprefixed `app-region` value of a style rule,
 /// when it declares one.

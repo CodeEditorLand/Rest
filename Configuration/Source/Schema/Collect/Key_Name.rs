@@ -1,4 +1,4 @@
-//! # Schema::Collect::Key_Name
+//! # Schema::Collect::Key_Name: reads an exact property key name from the AST
 
 /// Reads an exact property key name from the AST.
 pub fn Fn(Key: &PropertyKey<'_>) -> Option<String> {

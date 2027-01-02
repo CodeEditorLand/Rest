@@ -1,4 +1,4 @@
-//! # Substitute::Select::Normalise
+//! # Substitute::Select::Normalise: one spelling of a module path: forward slashes, no leading `./`
 
 /// One spelling of a module path: forward slashes, no leading `./`.
 pub(crate) fn Fn(Module: &str) -> std::borrow::Cow<'_, str> {

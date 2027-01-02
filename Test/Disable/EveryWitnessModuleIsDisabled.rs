@@ -1,3 +1,5 @@
+//! # Test::Disable::EveryWitnessModuleIsDisabled: every module named by the witness selections is disabled to the inert body
+
 /// Every module named by the witness selections is disabled to the inert body.
 #[test]
 pub fn Fn() {

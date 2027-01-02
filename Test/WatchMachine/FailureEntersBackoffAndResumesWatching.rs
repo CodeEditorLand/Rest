@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::FailureEntersBackoffAndResumesWatching: failure enters backoff and resumes watching
+
 #[test]
 pub fn Fn() {
 	for From in ["Compiling", "Realizing", "Applying"] {

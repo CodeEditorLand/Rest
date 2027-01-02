@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Specifier::CrossTreeProviderClimbsOut: a provider in another tree yields a parent-relative specifier
+
 /// A provider in another tree yields a parent-relative specifier.
 #[test]
 pub fn Fn() {

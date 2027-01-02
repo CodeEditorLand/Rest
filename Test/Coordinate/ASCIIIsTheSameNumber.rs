@@ -1,3 +1,5 @@
+//! # Test::Coordinate::ASCIIIsTheSameNumber: ASCII offsets convert to the same number in both directions
+
 /// ASCII offsets convert to the same number in both directions.
 #[test]
 pub fn Fn() {

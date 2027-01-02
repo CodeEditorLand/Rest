@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation::ParentTraversalIsRefused: a module identity traversing above the root is refused
+
 /// A module identity traversing above the root is refused.
 #[test]
 pub fn Fn() {

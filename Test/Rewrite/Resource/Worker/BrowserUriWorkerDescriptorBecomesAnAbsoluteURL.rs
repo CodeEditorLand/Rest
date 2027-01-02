@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::BrowserUriWorkerDescriptorBecomesAnAbsoluteURL: a `FileAccess.asBrowserUri` worker descriptor becomes an origin-based URL under `/Static/Application/`
+
 /// A `FileAccess.asBrowserUri` worker descriptor becomes an origin-based URL
 /// under `/Static/Application/`.
 #[test]

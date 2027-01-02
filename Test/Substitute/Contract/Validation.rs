@@ -1,3 +1,5 @@
+//! # Test::Substitute::Contract::Validation: validation
+
 #[path = "Validation/AbsoluteModuleIsRefused.rs"]
 pub mod AbsoluteModuleIsRefused;
 

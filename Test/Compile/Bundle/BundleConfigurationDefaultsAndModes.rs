@@ -1,3 +1,5 @@
+//! # Test::Compile::Bundle::BundleConfigurationDefaultsAndModes: `Configuration::Stage::Bundle::Struct` defaults and constructors keep every option explicit, and only `SingleFile` skips bundling
+
 /// `Configuration::Stage::Bundle::Struct` defaults and constructors keep every
 /// option explicit, and only `SingleFile` skips bundling.
 #[test]

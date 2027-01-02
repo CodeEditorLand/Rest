@@ -1,3 +1,5 @@
+//! # Test::Plan::Refusal: refusal
+
 #[path = "Refusal/CycleIsRefused.rs"]
 pub mod CycleIsRefused;
 

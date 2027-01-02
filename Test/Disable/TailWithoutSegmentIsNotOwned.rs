@@ -1,3 +1,5 @@
+//! # Test::Disable::TailWithoutSegmentIsNotOwned: a path ending in the same file name without a segment boundary is `NotOwned`
+
 /// A path ending in the same file name without a segment boundary is
 /// `NotOwned`.
 #[test]

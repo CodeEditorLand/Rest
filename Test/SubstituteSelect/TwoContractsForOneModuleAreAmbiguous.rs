@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::TwoContractsForOneModuleAreAmbiguous: two contracts naming one module report both identities as ambiguous
+
 /// Two contracts naming one module report both identities as ambiguous.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Tests::Identity_Strings_Are_Replaced_Once
+//! # Rewrite::Shapes::Product::Tests::Identity_Strings_Are_Replaced_Once: identity strings are replaced once and a second pass is `None`
 
 /// Identity strings are replaced once and a second pass is `None`.
 #[test]

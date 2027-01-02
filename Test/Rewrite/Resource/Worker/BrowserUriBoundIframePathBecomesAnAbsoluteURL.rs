@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Worker::BrowserUriBoundIframePathBecomesAnAbsoluteURL: a `FileAccess.asBrowserUri` call naming a file-local iframe path constant becomes an origin-based URL under `/Static/Application/`
+
 /// A `FileAccess.asBrowserUri` call naming a file-local iframe path constant
 /// becomes an origin-based URL under `/Static/Application/`.
 #[test]

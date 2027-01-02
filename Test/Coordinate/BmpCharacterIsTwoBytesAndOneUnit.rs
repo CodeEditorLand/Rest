@@ -1,3 +1,5 @@
+//! # Test::Coordinate::BmpCharacterIsTwoBytesAndOneUnit: a BMP character counts as two UTF-8 bytes and one UTF-16 unit
+
 /// A BMP character counts as two UTF-8 bytes and one UTF-16 unit.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Schema::Shape::Model
+//! # Schema::Shape::Model: the derived VS Code language-feature schema
 
 /// The derived VS Code language-feature schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

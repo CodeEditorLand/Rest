@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Static::Report
+//! # Rewrite::Pass::Static::Report: what the static-alias pass wrote
 
 /// What the static-alias pass wrote.
 #[derive(Debug, Default, PartialEq, Eq)]

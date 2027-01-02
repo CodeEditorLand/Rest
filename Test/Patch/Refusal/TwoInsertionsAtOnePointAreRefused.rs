@@ -1,3 +1,5 @@
+//! # Test::Patch::Refusal::TwoInsertionsAtOnePointAreRefused: two insertions at the same point are refused as `AmbiguousInsertion`
+
 /// Two insertions at the same point are refused as `AmbiguousInsertion`.
 #[test]
 pub fn Fn() {

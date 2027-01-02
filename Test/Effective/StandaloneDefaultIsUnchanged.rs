@@ -1,3 +1,5 @@
+//! # Test::Effective::StandaloneDefaultIsUnchanged: a standalone invocation keeps its own default, deliberately
+
 /// A standalone invocation keeps its own default, deliberately.
 #[test]
 pub fn Fn() {

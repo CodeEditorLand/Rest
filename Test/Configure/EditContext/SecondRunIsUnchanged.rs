@@ -1,3 +1,5 @@
+//! # Test::Configure::EditContext::SecondRunIsUnchanged: a second `EditContext::Fn` run returns `Ok(None)`
+
 /// A second `EditContext::Fn` run returns `Ok(None)`.
 #[test]
 pub fn Fn() {

@@ -1,3 +1,5 @@
+//! # Test::Server::Product::ProductConfiguredFlipsEditContextWithoutConfigureRows: with no `Configure` Freeze row the product resolves the declared `editContext` witness, and `Product::Configured` flips the real-shaped
+
 /// With no `Configure` Freeze row the product resolves the declared
 /// `editContext` witness, and `Product::Configured` flips the real-shaped
 /// `editorOptions.js` registration and writes the marker.

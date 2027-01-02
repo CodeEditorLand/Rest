@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Return_Signature
+//! # Schema::Protocol::Signature::Return_Signature: builds return type facts from the return annotation
 
 /// Builds return type facts from the return annotation.
 pub(crate) fn Fn(

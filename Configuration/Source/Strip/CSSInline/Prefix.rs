@@ -1,4 +1,4 @@
-//! # Strip::CSSInline::Prefix
+//! # Strip::CSSInline::Prefix: the root-relative URL prefix for a stylesheet inlined into the document
 
 /// The root-relative URL prefix for a stylesheet inlined into the document.
 ///

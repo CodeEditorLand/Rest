@@ -1,4 +1,4 @@
-//! # Substitute::Infer::Surface
+//! # Substitute::Infer::Surface: the runtime export surface of one module
 
 /// The runtime export surface of one module.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

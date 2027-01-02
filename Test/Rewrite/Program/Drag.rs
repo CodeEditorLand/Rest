@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Program::Drag: drag
+
 #[path = "Drag/DragPayloadRendersTheExtractedSelectors.rs"]
 pub mod DragPayloadRendersTheExtractedSelectors;
 

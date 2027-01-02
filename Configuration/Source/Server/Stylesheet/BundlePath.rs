@@ -1,4 +1,4 @@
-//! # Server::Stylesheet::BundlePath
+//! # Server::Stylesheet::BundlePath: the stylesheet bundle's own path, beside the compiled tree rather than inside it
 
 /// The stylesheet bundle's own path, beside the compiled tree rather than
 /// inside it.

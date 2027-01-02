@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Land_Program_Embedded
+//! # Rewrite::Shapes::Terminal::Land_Program_Embedded: the embedded `Program/Terminal/Body.ts` program: a class wrapper around the method so esbuild parses it; only the method text is spliced
 
 /// The embedded `Program/Terminal/Body.ts` program: a class wrapper around
 /// the method so esbuild parses it; only the method text is spliced. Used as

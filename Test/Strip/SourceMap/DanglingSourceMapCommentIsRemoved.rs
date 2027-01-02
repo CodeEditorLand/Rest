@@ -1,3 +1,5 @@
+//! # Test::Strip::SourceMap::DanglingSourceMapCommentIsRemoved: a dangling source-map comment is removed with its line
+
 /// A dangling source-map comment is removed with its line.
 #[test]
 pub fn Fn() {

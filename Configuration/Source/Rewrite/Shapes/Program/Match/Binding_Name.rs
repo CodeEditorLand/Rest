@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Match::Binding_Name
+//! # Rewrite::Shapes::Program::Match::Binding_Name: the binding identifier of a simple declarator
 
 /// The binding identifier of a simple declarator.
 pub(crate) fn Fn<'s>(Pattern: &'s BindingPattern<'_>) -> Option<&'s str> {

@@ -1,3 +1,5 @@
+//! # Test::Define::Rules: rules
+
 #[path = "Rules/RulesAreScopedToTheRequestedVariant.rs"]
 pub mod RulesAreScopedToTheRequestedVariant;
 

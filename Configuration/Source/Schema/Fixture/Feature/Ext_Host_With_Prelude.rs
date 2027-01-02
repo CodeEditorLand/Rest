@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Feature::Ext_Host_With_Prelude
+//! # Schema::Fixture::Feature::Ext_Host_With_Prelude: builds `extHost.api.impl.ts` and its Gate ambient prelude from one OXC AST
 
 /// Builds `extHost.api.impl.ts` and its Gate ambient prelude from one OXC AST.
 pub(crate) fn Fn(Model: &Model) -> Result<(String, String), String> {

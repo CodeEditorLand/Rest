@@ -1,3 +1,5 @@
+//! # Test::Realize::Strip::DanglingSourceMapIsRemoved: a dangling source-map comment is removed
+
 /// A dangling source-map comment is removed.
 #[test]
 pub fn Fn() {

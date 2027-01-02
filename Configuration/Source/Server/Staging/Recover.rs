@@ -1,4 +1,4 @@
-//! # Server::Staging::Recover
+//! # Server::Staging::Recover: put the previous tree back when a swap was interrupted between its two renames
 
 /// Put the previous tree back when a swap was interrupted between its two
 /// renames.

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Apply::Fn_Values
+//! # Rewrite::Shapes::Program::Apply::Fn_Values: apply one program set to a module, rendering `Values` into every step's program before it is placed
 
 /// Apply one program set to a module, rendering `Values` into every step's
 /// program before it is placed.

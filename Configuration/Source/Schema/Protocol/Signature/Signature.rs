@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Signature::Signature
+//! # Schema::Protocol::Signature::Signature: builds a host method signature from a `TSMethodSignature`
 
 /// Builds a host method signature from a `TSMethodSignature`.
 pub fn Fn(Method: &TSMethodSignature<'_>, Text: &str) -> Host_Method {

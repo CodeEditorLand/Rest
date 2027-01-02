@@ -1,3 +1,5 @@
+//! # Test::Realize::Outcome::BundledProductKeepsItsStaticCSSImports: a bundled product keeps its static CSS import as `NotOwned`
+
 /// A bundled product keeps its static CSS import as `NotOwned`.
 #[test]
 pub fn Fn() {

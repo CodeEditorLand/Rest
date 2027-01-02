@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP4
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP4: checkpoint 4
 
 pub(crate) const Const: &str = Program!("Checkpoint/FileService");
 

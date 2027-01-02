@@ -1,3 +1,5 @@
+//! # Test::Exclude::Content::ContentFamilyNeedsText: a path query does not answer for a content family, while a content query finds `ChromiumIPC` from `ipcRenderer`
+
 /// A path query does not answer for a content family, while a content query
 /// finds `ChromiumIPC` from `ipcRenderer`.
 #[test]

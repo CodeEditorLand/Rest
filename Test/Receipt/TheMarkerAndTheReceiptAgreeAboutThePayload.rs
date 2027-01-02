@@ -1,3 +1,5 @@
+//! # Test::Receipt::TheMarkerAndTheReceiptAgreeAboutThePayload: the receipt's `Payload` equals the fingerprint of the payload
+
 /// The receipt's `Payload` equals the fingerprint of the payload.
 #[test]
 pub fn Fn() {

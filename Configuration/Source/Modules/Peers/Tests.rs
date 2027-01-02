@@ -1,3 +1,5 @@
+//! # Modules::Peers::Tests: focused unit tests
+
 use super::Warnings;
 
 fn Peer(Directory: &std::path::Path, Name: &str, Version: &str) {

@@ -1,3 +1,5 @@
+//! # Test::Exclude::Content: content
+
 #[path = "Content/ContentFamilyNeedsText.rs"]
 pub mod ContentFamilyNeedsText;
 

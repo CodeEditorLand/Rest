@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Icon::Files
+//! # Rewrite::Pass::Icon::Files: the prepared asset file names overlaid on the compiled tree, read from the prepared directory Maintain publishes
 
 /// The prepared asset file names overlaid on the compiled tree, read from the
 /// prepared directory Maintain publishes (`Element/Rest/Target/Icon`) instead

@@ -1,3 +1,5 @@
+//! # Extension::Compile::Esm_Syntax::Tests: focused unit tests
+
 use super::Fn;
 
 #[test]

@@ -1,4 +1,4 @@
-//! # Server::Dependency::Package::Struct
+//! # Server::Dependency::Package::Struct: the runtime packages the compiled tree actually references
 
 use bbtree::unsync::BBTreeSet;
 

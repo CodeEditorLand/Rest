@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::Loader::DifferentURLIsAbsent: a loader URL whose last template chunk ends in `/dist/` is `Absent`
+
 /// A loader URL whose last template chunk ends in `/dist/` is `Absent`.
 #[test]
 pub fn Fn() {

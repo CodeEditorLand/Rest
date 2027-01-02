@@ -1,3 +1,5 @@
+//! # Test::Artifact::Operation::RecursiveTreeIsCopied: a recursive candidate copies nested files to the destination tree
+
 /// A recursive candidate copies nested files to the destination tree.
 #[test]
 pub fn Fn() {

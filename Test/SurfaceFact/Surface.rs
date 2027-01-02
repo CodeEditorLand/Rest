@@ -1,3 +1,5 @@
+//! # Test::SurfaceFact::Surface: surface
+
 #[path = "Surface/ContributionCollectorReadsManifestContributions.rs"]
 pub mod ContributionCollectorReadsManifestContributions;
 

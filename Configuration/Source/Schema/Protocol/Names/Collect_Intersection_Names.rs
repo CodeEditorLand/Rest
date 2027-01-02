@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Names::Collect_Intersection_Names
+//! # Schema::Protocol::Names::Collect_Intersection_Names: collects names from every member of an intersection type
 
 /// Collects names from every member of an intersection type.
 pub(crate) fn Fn(

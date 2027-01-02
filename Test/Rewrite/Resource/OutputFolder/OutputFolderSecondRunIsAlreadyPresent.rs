@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::OutputFolder::OutputFolderSecondRunIsAlreadyPresent: a second output-folder rewrite reports `AlreadyPresent`
+
 /// A second output-folder rewrite reports `AlreadyPresent`.
 #[test]
 pub fn Fn() {

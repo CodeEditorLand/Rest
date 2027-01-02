@@ -1,3 +1,5 @@
+//! # Test::WatchMachine::EveryRowIsGuardedAndStatesAreDerived: every row is guarded and states are derived
+
 #[test]
 pub fn Fn() {
 	for Row in Machine::Rows::Fn() {

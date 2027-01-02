@@ -1,3 +1,5 @@
+//! # Test::Exclude::Path: path
+
 #[path = "Path/EntryNameIsOwned.rs"]
 pub mod EntryNameIsOwned;
 

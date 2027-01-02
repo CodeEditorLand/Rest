@@ -1,3 +1,5 @@
+//! # Test::Define::Rewriting::AThisProductServiceReadBecomesItsLiteral: a receiver rule folds `this.productService.<Member>` to its literal
+
 /// A receiver rule folds `this.productService.<Member>` to its literal.
 #[test]
 pub fn Fn() {

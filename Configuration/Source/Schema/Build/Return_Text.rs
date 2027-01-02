@@ -1,4 +1,4 @@
-//! # Schema::Build::Return_Text
+//! # Schema::Build::Return_Text: reads the return type text of one method signature (without the `:`)
 
 /// Reads the return type text of one method signature (without the `:`).
 pub(crate) fn Fn(

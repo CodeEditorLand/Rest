@@ -1,3 +1,5 @@
+//! # Test::Realize::Outcome: outcome
+
 #[path = "Outcome/BundledProductKeepsItsStaticCSSImports.rs"]
 pub mod BundledProductKeepsItsStaticCSSImports;
 

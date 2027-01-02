@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Patch_Blob
+//! # Rewrite::Shapes::Webview::Apply::Patch_Blob: inject the blob-URL rewrite script before the closing `</body>`
 
 /// Inject the blob-URL rewrite script before the closing `</body>`.
 pub(crate) fn Fn(Text: &str) -> Step {

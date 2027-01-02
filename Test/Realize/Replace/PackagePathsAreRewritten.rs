@@ -1,3 +1,5 @@
+//! # Test::Realize::Replace::PackagePathsAreRewritten: package paths are shortened and the marker prepended
+
 /// Package paths are shortened and the marker prepended.
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::ExtHostAPIBinding::Files
+//! # Rewrite::Pass::ExtHostAPIBinding::Files: rewrite the two Node extension-host modules under `Root`
 
 /// Rewrite the two Node extension-host modules under `Root`.
 pub fn Fn(Root: &Path, Skip: bool) -> Report {

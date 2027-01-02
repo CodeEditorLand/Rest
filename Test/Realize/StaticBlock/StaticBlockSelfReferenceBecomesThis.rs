@@ -1,3 +1,5 @@
+//! # Test::Realize::StaticBlock::StaticBlockSelfReferenceBecomesThis: a static block self-reference becomes `this`
+
 /// A static block self-reference becomes `this`.
 #[test]
 pub fn Fn() {

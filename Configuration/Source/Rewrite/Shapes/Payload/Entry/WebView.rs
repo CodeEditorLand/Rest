@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::WebView
+//! # Rewrite::Shapes::Payload::Entry::WebView: web view
 
 // The shell polyfill bundles are not embedded here: `Server::Polyfill`
 // bundles `Rewrite/Polyfill/*.ts` into the tree's `rewrite/Polyfill/` at

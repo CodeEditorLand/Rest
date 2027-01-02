@@ -1,3 +1,5 @@
+//! # Test::SubstituteSelect::SimilarSuffixIsNotASelection: a path ending in a longer name is not selected
+
 /// A path ending in a longer name is not selected.
 #[test]
 pub fn Fn() {

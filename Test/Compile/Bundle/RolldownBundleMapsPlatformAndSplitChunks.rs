@@ -1,3 +1,5 @@
+//! # Test::Compile::Bundle::RolldownBundleMapsPlatformAndSplitChunks: `Bundle::Rolldown` maps the platform spelling and the split-chunks gate
+
 /// `Bundle::Rolldown` maps the platform spelling and the split-chunks gate.
 #[test]
 pub fn Fn() {

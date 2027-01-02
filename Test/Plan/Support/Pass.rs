@@ -1,3 +1,5 @@
+//! # Test::Plan::Support::Pass: a pass with one resource read and one written
+
 /// A pass with one resource read and one written.
 pub fn Fn(
 	Identity: &str,

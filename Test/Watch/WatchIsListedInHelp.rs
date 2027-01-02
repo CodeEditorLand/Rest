@@ -1,3 +1,5 @@
+//! # Test::Watch::WatchIsListedInHelp: a verb the parser does not name cannot be invoked: `--help` is the whole contract for what a person may ask for
+
 /// A verb the parser does not name cannot be invoked: `--help` is the whole
 /// contract for what a person may ask for.
 #[test]

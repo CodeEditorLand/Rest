@@ -1,3 +1,5 @@
+//! # Test::Rewrite::Resource::OutputFolder: output folder
+
 #[path = "OutputFolder/OutputFolderAnchorAbsentIsReported.rs"]
 pub mod OutputFolderAnchorAbsentIsReported;
 

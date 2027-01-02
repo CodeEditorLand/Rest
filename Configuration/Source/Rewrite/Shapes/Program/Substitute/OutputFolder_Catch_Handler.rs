@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::OutputFolder_Catch_Handler
+//! # Rewrite::Shapes::Program::Substitute::OutputFolder_Catch_Handler: the output-folder rejection handler (from `OutputFolder/Catch.ts`)
 
 /// The output-folder rejection handler (from `OutputFolder/Catch.ts`).
 pub fn Fn() -> String {

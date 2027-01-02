@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Files_Append_Owned_Sheets_Once
+//! # Rewrite::Shapes::Payload::Tests::Files_Append_Owned_Sheets_Once: the stylesheet payloads append once to owned CSS files only, and the standalone payload stylesheets are emitted once into the workbench
 
 /// The stylesheet payloads append once to owned CSS files only, and the
 /// standalone payload stylesheets are emitted once into the workbench media

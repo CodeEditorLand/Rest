@@ -1,3 +1,5 @@
+//! # Bundle::Builder::Tests: one builder with the default bundle options and the given output directory
+
 use std::path::Path;
 
 use super::BundleBuilder;

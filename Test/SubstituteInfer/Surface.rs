@@ -1,3 +1,5 @@
+//! # Test::SubstituteInfer::Surface: surface
+
 #[path = "Surface/ConstAndClassAreVisible.rs"]
 pub mod ConstAndClassAreVisible;
 

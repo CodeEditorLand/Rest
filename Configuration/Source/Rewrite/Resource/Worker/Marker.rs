@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::Marker
+//! # Rewrite::Resource::Worker::Marker: the marker the worker-URL rewrite leaves behind
 
 /// The marker the worker-URL rewrite leaves behind.
 pub const Const: &str = Store::Foundation::Vocabulary::Marker::Worker::Const;

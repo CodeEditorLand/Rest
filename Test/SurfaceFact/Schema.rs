@@ -1,3 +1,5 @@
+//! # Test::SurfaceFact::Schema: schema
+
 #[path = "Schema/DeclaredAPICollectorMapsModelAPIToSurfaceRows.rs"]
 pub mod DeclaredAPICollectorMapsModelAPIToSurfaceRows;
 

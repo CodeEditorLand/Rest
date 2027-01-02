@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::CommentsFollowTheCompilerOption: the default compiler strips comments and `Comments: true` keeps them
+
 /// The default compiler strips comments and `Comments: true` keeps them.
 #[test]
 pub fn Fn() {

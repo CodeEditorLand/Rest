@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::OutputFolder::Marker
+//! # Rewrite::Resource::OutputFolder::Marker: the marker the output-services module carries
 
 /// The marker the output-services module carries.
 pub const Const: &str =

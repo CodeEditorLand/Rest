@@ -1,4 +1,4 @@
-//! # Schema::Build::Parse_Type
+//! # Schema::Build::Parse_Type: parses one type text into an OXC type node through the shared `Syntactic::TypeScript::Parse::Type` boundary
 
 /// Parses one type text into an OXC type node through the shared
 /// `Syntactic::TypeScript::Parse::Type` boundary.

@@ -1,3 +1,5 @@
+//! # Test::Apply::AmbiguousContractIsRefused: two contracts owning one module are refused and the module is left alone
+
 /// Two contracts owning one module are refused and the module is left alone.
 #[test]
 pub fn Fn() {

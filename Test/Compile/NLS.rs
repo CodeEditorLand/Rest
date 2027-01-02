@@ -1,3 +1,5 @@
+//! # Test::Compile::NLS: nls
+
 #[path = "NLS/NLSExtractReadsObjectKeyForm.rs"]
 pub mod NLSExtractReadsObjectKeyForm;
 

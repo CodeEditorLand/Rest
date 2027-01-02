@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::OutputFolder_Shape
+//! # Rewrite::Shapes::Program::Substitute::OutputFolder_Shape: the output-folder promise shape (from `OutputFolder/Shape.ts`)
 
 /// The output-folder promise shape (from `OutputFolder/Shape.ts`).
 pub fn Fn() -> String {

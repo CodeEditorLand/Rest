@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Worker::Worker_Classic_Import_Program
+//! # Rewrite::Shapes::Program::Worker::Worker_Classic_Import_Program: worker classic import program
 
 pub(crate) const Const: &str = Program!("Worker/ClassicImport");
 

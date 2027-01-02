@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Apply::Collect
+//! # Rewrite::Shapes::Payload::Apply::Collect: walk `Dir` collecting every `.css` and `.html` file
 
 /// Walk `Dir` collecting every `.css` and `.html` file.
 pub(crate) fn Fn(Dir: &Path, Out: &mut Vec<PathBuf>) {

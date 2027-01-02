@@ -1,3 +1,5 @@
+//! # Test::Define::Rules::RulesAreScopedToTheRequestedVariant: `Define::Rules` with a variant returns only that variant's rows; without one it returns all rows
+
 /// `Define::Rules` with a variant returns only that variant's rows; without
 /// one it returns all rows.
 #[test]

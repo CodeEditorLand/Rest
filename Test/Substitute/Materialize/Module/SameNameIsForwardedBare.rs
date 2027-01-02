@@ -1,3 +1,5 @@
+//! # Test::Substitute::Materialize::Module::SameNameIsForwardedBare: a same-name export is re-exported bare and the default is forwarded
+
 /// A same-name export is re-exported bare and the default is forwarded.
 #[test]
 pub fn Fn() {

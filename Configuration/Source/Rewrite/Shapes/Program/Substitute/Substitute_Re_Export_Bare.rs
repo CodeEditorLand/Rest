@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Bare
+//! # Rewrite::Shapes::Program::Substitute::Substitute_Re_Export_Bare: one bare re-export statement (from `Substitute/ReExportBare.ts`)
 
 /// One bare re-export statement (from `Substitute/ReExportBare.ts`).
 pub fn Fn(Original: &str, Specifier: &str) -> String {

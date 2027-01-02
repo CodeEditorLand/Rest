@@ -1,3 +1,5 @@
+//! # Test::Extension::EveryMainEntryHasASourceRoot: every shipped extension that declares a node entry has a source root
+
 /// Every shipped extension that declares a node entry has a source root.
 #[test]
 pub fn Fn() {

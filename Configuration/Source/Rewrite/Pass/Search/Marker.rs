@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Marker
+//! # Rewrite::Pass::Search::Marker: the marker the rewritten module carries (`/*
 
 /// The marker the rewritten module carries (`/*! LAND_SEARCH_PROVIDER */`);
 /// the bare text also recognises the plain-comment marker an earlier build

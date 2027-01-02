@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Static::Tests::static_alias_skipped_and_absent_are_unchanged
+//! # Rewrite::Pass::Static::Tests::static_alias_skipped_and_absent_are_unchanged: a skip and an absent server module both leave the report empty
 
 /// A skip and an absent server module both leave the report empty.
 #[test]
