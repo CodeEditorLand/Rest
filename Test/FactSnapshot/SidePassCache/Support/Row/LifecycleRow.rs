@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Name, Value) -> Store::Upstream::LifecyclePhase::Type`: one lifecycle
-//!   phase row with origin `lifecycle.ts:1`.
+//!   phase row with origin
+//!   `vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.<Name>`.
 
-/// One lifecycle phase row with origin `lifecycle.ts:1`.
+/// One lifecycle phase row with origin
+/// `vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.<Name>`.
 pub(crate) fn Fn(
 	Name: &str,
 
@@ -16,6 +18,8 @@ pub(crate) fn Fn(
 
 		Value,
 
-		Origin: String::from("lifecycle.ts:1"),
+		Origin: format!(
+			"vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.{Name}"
+		),
 	}
 }

@@ -11,4 +11,4 @@
 
 /// The default path fragments the walk skips; projects
 /// `CLI::Parser::Registry::Default_Exclude`.
-pub const Const: &str = crate::CLI::Parser::Registry::Default_Exclude;
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Exclude::Const;

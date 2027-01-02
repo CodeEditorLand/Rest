@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `ExtensionRow`: the `pub.ext` extension catalog row in `ext.a`.
-//! - `LifecycleRow`: one lifecycle phase row with origin `lifecycle.ts:1`.
+//! - `LifecycleRow`: one lifecycle phase row with origin
+//!   `vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.<Name>`.
 //! - `SurfaceRow`: the `RendererMain/registerChannel/surface.demo` surface row.
 //!
 //! ## Limits

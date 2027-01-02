@@ -24,7 +24,7 @@ pub fn Fn() {
 		assert_eq!(One.Value, Value, "{Name} resolves to the exact value");
 
 		assert!(
-			One.Origin.contains("copilotManagedSettings.ts:"),
+			One.Origin.contains("copilotManagedSettings.ts#"),
 			"{Name} carries its origin: {}",
 			One.Origin
 		);

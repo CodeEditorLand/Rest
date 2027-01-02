@@ -45,9 +45,13 @@ pub fn Fn() {
 
 	assert_eq!(ClaudeAgents.Storage, "user");
 
-	assert!(
-		ClaudeAgents.Origin.ends_with("promptFileLocations.ts:205"),
-		"the origin points at the declaring line: {}",
+	assert_eq!(
+		ClaudeAgents.Origin,
+		format!(
+			"vs/workbench/contrib/chat/common/promptSyntax/config/promptFileLocations.ts#DEFAULT_AGENT_SOURCE_FOLDERS.{}",
+			ClaudeAgents.Name
+		),
+		"the origin names the declaring file and row identity: {}",
 		ClaudeAgents.Origin
 	);
 

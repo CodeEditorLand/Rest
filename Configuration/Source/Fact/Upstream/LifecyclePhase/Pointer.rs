@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Const: &str`: the upstream VS Code pointer
-//!   `vs/workbench/services/lifecycle/common/lifecycle.ts`, used as the origin
-//!   prefix of every reflected row.
-//! - `MUST` name the real file: the origin string is checked against it.
+//!   `vs/workbench/services/lifecycle/common/lifecycle.ts`, used as the file
+//!   prefix of every row origin (`<file>#LifecyclePhase.<Name>`).
+//! - `MUST` name the real file: every row origin starts with it.
 //!
 //! ## Limits
 //!

@@ -855,7 +855,9 @@ mod Test {
 			Store::Upstream::LifecyclePhase::Type {
 				Name: String::from("Starting"),
 				Value: 0,
-				Origin: String::from("lifecycle.ts:1"),
+				Origin: String::from(
+					"vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.Starting",
+				),
 			},
 		])
 	}

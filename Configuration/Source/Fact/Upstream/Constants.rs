@@ -13,7 +13,8 @@
 //!   (substitution-free or with identifier expressions), a constant identifier,
 //!   `a + b` or parentheses around one of those. Non-exported top-level
 //!   constants feed the resolution table but are never emitted as rows.
-//! - `MUST` carry the origin of every row so a consumer can point back to the
+//! - `MUST` carry the symbol origin of every row as `<Relative>#<Name>` (the
+//!   declaring file plus exported symbol) so a consumer can point back to the
 //!   upstream declaration (mechanism: `Origin`) and the declaring file path as
 //!   `Family`; duplicate symbol names across files each produce their own row.
 //! - Refuses a symbol that cannot be resolved by skipping it (mechanism:
@@ -31,7 +32,7 @@
 //!
 //! Because: upstream path constants are VS Code knowledge; deriving them from
 //! the scanned files removes the hand-maintained pointer list while keeping the
-//! exact declaring file and line in every row.
+//! declaring file and exported symbol identity in every row.
 
 pub mod Resolve;
 
@@ -41,7 +42,7 @@ pub mod Template;
 
 /// Collect every exported string constant of one upstream file.
 pub fn Fn(
-	Text: &str,
+	_Text: &str,
 
 	Program: &Program<'_>,
 
@@ -49,7 +50,7 @@ pub fn Fn(
 ) -> Vec<Row::ConstantsRowRow> {
 	let mut Table: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Exported: Vec<(String, String, u32)> = Vec::new();
+	let mut Exported: Vec<(String, String)> = Vec::new();
 
 	for Each in &Program.body {
 		let Is_Export = matches!(Each, Statement::ExportDeclaration(_));
@@ -80,11 +81,7 @@ pub fn Fn(
 				&& Decl.kind == VariableDeclarationKind::Const
 				&& !Value.is_empty()
 			{
-				Exported.push((
-					Ident.name.as_str().to_string(),
-					Value,
-					Init.span().start,
-				));
+				Exported.push((Ident.name.as_str().to_string(), Value));
 			}
 		}
 	}
@@ -93,14 +90,11 @@ pub fn Fn(
 		return Vec::new();
 	}
 
-	let Lines =
-		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
-			Text,
-		);
-
 	Exported
 		.into_iter()
-		.map(|(Name, Value, Offset)| {
+		.map(|(Name, Value)| {
+			let Origin = format!("{Relative}#{Name}");
+
 			Row::ConstantsRowRow {
 				Name,
 
@@ -108,16 +102,13 @@ pub fn Fn(
 
 				Family: Relative.to_string(),
 
-				Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
-					&Lines, Relative, Offset,
-				),
+				Origin,
 			}
 		})
 		.collect()
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{BindingPattern, Program, Statement, VariableDeclarationKind},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	BindingPattern, Program, Statement, VariableDeclarationKind,
 };

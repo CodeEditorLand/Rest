@@ -11,4 +11,4 @@
 
 /// The default directory the walk starts from; projects
 /// `CLI::Parser::Registry::Default_Root`.
-pub const Const: &str = crate::CLI::Parser::Registry::Default_Root;
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Root::Const;

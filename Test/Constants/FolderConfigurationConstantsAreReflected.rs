@@ -21,7 +21,7 @@ pub fn Fn() {
 		assert_eq!(One.Value, Value, "{Name} resolves to the exact value");
 
 		assert!(
-			One.Origin.contains("configuration.ts:"),
+			One.Origin.contains("configuration.ts#"),
 			"{Name} carries its origin: {}",
 			One.Origin
 		);

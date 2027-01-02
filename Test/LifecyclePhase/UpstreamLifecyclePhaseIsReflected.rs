@@ -24,11 +24,12 @@ pub fn Fn() {
 
 		assert_eq!(Row.Value, Value, "{Name} keeps its upstream value");
 
-		assert!(
-			Row.Origin.starts_with(
-				"vs/workbench/services/lifecycle/common/lifecycle.ts:"
+		assert_eq!(
+			Row.Origin,
+			format!(
+				"vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.{Name}"
 			),
-			"{Name} carries its upstream origin: {}",
+			"{Name} carries its upstream symbol identity: {}",
 			Row.Origin
 		);
 	}

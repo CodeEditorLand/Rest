@@ -34,7 +34,7 @@
 //!   `FixturesVerbatim`, `HelpersCompiled`, `RuntimeStaged`, `TestOnlyOutputs`;
 //!   metadata with every digest/count. The certificate is verified structurally
 //!   (`Hosted::Certificate::Verify`) and freshness-checked through
-//!   `Verify_Freshness` (`Hosted::Certificate::Fresh_With`) before it is
+//!   `Verify_Freshness` (`Hosted::Certificate::Fresh::With`) before it is
 //!   written: module/fixture input rows are re-hashed from the upstream source
 //!   root, harness rows from the harness source directory, the two `config/*`
 //!   sections against the recorded config/defines digests, and output rows
@@ -1503,7 +1503,7 @@ pub fn Verify_Freshness(
 
 	Defines_Digest: &str,
 ) -> Vec<Hosted::Certificate::Problem> {
-	Hosted::Certificate::Fresh_With(
+	Hosted::Certificate::Fresh::With(
 		Certificate,
 		Path::new(Target),
 		|Row, _Root| {

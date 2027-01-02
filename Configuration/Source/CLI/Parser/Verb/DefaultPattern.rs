@@ -11,4 +11,4 @@
 
 /// The default suffix an entry must carry; projects
 /// `CLI::Parser::Registry::Default_Pattern`.
-pub const Const: &str = crate::CLI::Parser::Registry::Default_Pattern;
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Pattern::Const;

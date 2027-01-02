@@ -10,7 +10,7 @@
 //!   `<Target>/out/vs/land-test/test-build.certificate.json`, verifies it
 //!   structurally (`Hosted::Certificate::Verify`: structure, key fold,
 //!   invariants) and freshness-checks every `BuildOnly` output row below
-//!   `<Target>` through `Hosted::Certificate::Fresh_With`. Input rows are
+//!   `<Target>` through `Hosted::Certificate::Fresh::With`. Input rows are
 //!   generator-owned and live outside `<Target>` (upstream `src/`, the harness
 //!   source directory, in-memory config sections), so a read-only check on
 //!   `<Target>` alone self-attests them; the build-time
@@ -88,7 +88,7 @@ pub fn Fn(Target: &str) -> anyhow::Result<Report> {
 	// verifier.
 	let mut Found = Hosted::Certificate::Verify(&Certificate);
 
-	Found.extend(Hosted::Certificate::Fresh_With(
+	Found.extend(Hosted::Certificate::Fresh::With(
 		&Certificate,
 		Root,
 		|Row, _Root| {

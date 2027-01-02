@@ -4,8 +4,8 @@
 //!
 //! - `Fact::Upstream::Constants::Fn(<Text>, <Program>, <Relative>)` over any
 //!   upstream file returns its exported string constants with exact values and
-//!   an `Origin` (`<file>:<line>`) ending in the declaring file name; no hand
-//!   pointer list gates which files contribute.
+//!   an `Origin` (`<file>#<Name>`) naming the declaring file and exported
+//!   symbol; no hand pointer list gates which files contribute.
 //! - `MUST` resolve `export const` declarations, constant identifiers and
 //!   template literals with identifier substitutions (`configuration.ts`'s
 //!   `FOLDER_SETTINGS_PATH`).

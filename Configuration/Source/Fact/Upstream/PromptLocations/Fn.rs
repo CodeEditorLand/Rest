@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Text>, &Program, <Relative>) ->
-//!   Vec<Common::Agent::Directory::Type::Row::Struct>`: resolves every
+//!   Vec<Common::Agent::Directory::Type::Row::TypeRowRow>`: resolves every
 //!   top-level `const NAME = '...'` string and every top-level `const NAME = [
 //!   { path, source, storage } ]` row; a `path` resolves through a string
 //!   literal, a substitution-free template, a constant identifier, `a + b` or
 //!   parentheses around one of those.
-//! - `MUST` carry the origin of every row so a consumer can point back to the
-//!   upstream declaration.
+//! - `MUST` carry the symbol origin of every row as
+//!   `<Relative>#<Family>.<Name>` (the declaring file plus declaration family
+//!   and name) so a consumer can point back to the upstream declaration.
 //! - `MUST` keep declaration order: constants first, then array rows in array
 //!   order.
 //! - Refuses a row whose `path` cannot be resolved by skipping it.
@@ -23,7 +24,7 @@
 
 /// Collect every prompt and agent path the pointer file declares.
 pub fn Fn<'a>(
-	Text: &str,
+	_Text: &str,
 
 	Program: &Program<'a>,
 
@@ -33,11 +34,6 @@ pub fn Fn<'a>(
 
 	let mut Out: Vec<Common::Agent::Directory::Type::Row::TypeRowRow> =
 		Vec::new();
-
-	let Lines =
-		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
-			Text,
-		);
 
 	// Pass 1: top-level string constants (`const NAME = '...'`, bare or
 	// exported).
@@ -72,6 +68,8 @@ pub fn Fn<'a>(
 				continue;
 			}
 
+			let Origin = format!("{Relative}#{}.{}", Family::Const, Name);
+
 			Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
 				Family: String::from(Family::Const),
 
@@ -83,11 +81,7 @@ pub fn Fn<'a>(
 
 				Storage: String::new(),
 
-				Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
-					&Lines,
-					Relative,
-					Init.span().start,
-				),
+				Origin,
 			});
 		}
 	}
@@ -125,8 +119,6 @@ pub fn Fn<'a>(
 
 				let mut Storage = String::new();
 
-				let mut Offset = Element.span().start;
-
 				for Prop in &Object.properties {
 					let ObjectPropertyKind::ObjectProperty(Prop) = Prop else {
 						continue;
@@ -139,8 +131,6 @@ pub fn Fn<'a>(
 					match Key.name.as_str() {
 						Key_Path::Const => {
 							Path = Resolve::Fn(&Prop.value, &Constants);
-
-							Offset = Prop.value.span().start;
 						},
 
 						Key_Source::Const => {
@@ -161,10 +151,14 @@ pub fn Fn<'a>(
 					continue;
 				};
 
+				let Name = format!("{Family}[{Index}]");
+
+				let Origin = format!("{Relative}#{Family}.{Name}");
+
 				Out.push(Common::Agent::Directory::Type::Row::TypeRowRow {
 					Family: Family.clone(),
 
-					Name: format!("{Family}[{Index}]"),
+					Name,
 
 					Path,
 
@@ -172,9 +166,7 @@ pub fn Fn<'a>(
 
 					Storage,
 
-					Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
-						&Lines, Relative, Offset,
-					),
+					Origin,
 				});
 			}
 		}
@@ -184,16 +176,13 @@ pub fn Fn<'a>(
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{
-		ArrayExpressionElement,
-		BindingPattern,
-		Expression,
-		ObjectPropertyKind,
-		Program,
-		PropertyKey,
-	},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	ArrayExpressionElement,
+	BindingPattern,
+	Expression,
+	ObjectPropertyKind,
+	Program,
+	PropertyKey,
 };
 
 use super::{

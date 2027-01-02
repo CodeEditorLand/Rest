@@ -4,8 +4,10 @@
 //!
 //! - `ConstantsRowRow`: `{ Name, Value, Family, Origin }` where `Family` is the
 //!   declaring file's root-relative path, `Value` is the resolved string
-//!   constant and `Origin` is the `<file>:<line>` of the declaring initializer.
-//! - `MUST` carry the origin of every row (mechanism: the `Origin` field).
+//!   constant and `Origin` is `<Relative>#<Name>`, the declaring file plus the
+//!   exported constant symbol.
+//! - `MUST` carry the symbol origin of every row (mechanism: the `Origin`
+//!   field).
 //!
 //! ## Limits
 //!
@@ -24,6 +26,6 @@ pub struct ConstantsRowRow {
 	/// The declaring file's root-relative path.
 	pub Family: String,
 
-	/// The upstream origin: `<Relative>:<line>`.
+	/// The upstream origin: `<Relative>#<Name>`.
 	pub Origin: String,
 }

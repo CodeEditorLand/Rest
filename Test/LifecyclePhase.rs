@@ -5,7 +5,7 @@
 //! - `Fact::Upstream::LifecyclePhase::Fn(<lifecycle.ts>)` reflects every member
 //!   of VS Code's `LifecyclePhase` enum into `Common::LifecyclePhase::Row::Row`
 //!   with `Name`, `Value` and `Origin`
-//!   (`vs/workbench/services/lifecycle/common/lifecycle.ts:<line>`).
+//!   (`vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.<Name>`).
 //! - `MUST` keep the upstream values and declaration order: `Starting = 1`,
 //!   `Ready = 2`, `Restored = 3`, `Eventually = 4`.
 //! - `MUST` carry an origin on every row.

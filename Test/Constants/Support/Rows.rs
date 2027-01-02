@@ -30,9 +30,10 @@ pub fn Fn(Relative: &str) -> Vec<Constants::Row::ConstantsRowRow> {
 	for Each in &Rows {
 		assert!(!Each.Origin.is_empty(), "every row carries its origin");
 
-		assert!(
-			Each.Origin.contains(&format!("{Relative}:")),
-			"the origin points at the declaring file: {}",
+		assert_eq!(
+			Each.Origin,
+			format!("vs/{Relative}#{}", Each.Name),
+			"the origin names the declaring file and symbol: {}",
 			Each.Origin
 		);
 	}

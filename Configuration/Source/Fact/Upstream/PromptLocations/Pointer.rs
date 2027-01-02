@@ -4,7 +4,8 @@
 //!
 //! - `Const: &str`: the suffix of the one upstream file this collector reads
 //!   (`promptSyntax/config/promptFileLocations.ts`); the scan runs this
-//!   collector only on that file.
+//!   collector only on that file and passes the full relative path as the
+//!   origin file identity (`<Relative>#<Family>.<Name>`).
 //! - `MUST` name the real file: the scan matches a path ending with it.
 //!
 //! ## Limits

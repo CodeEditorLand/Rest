@@ -11,4 +11,4 @@
 
 /// The default directory a `Walk` run writes its compiled files under; projects
 /// `CLI::Parser::Registry::Default_Output`.
-pub const Const: &str = crate::CLI::Parser::Registry::Default_Output;
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Output::Const;

@@ -18,7 +18,7 @@
 /// Returns the registry's unknown-shell message when `Shell` is not one of the
 /// supported shells.
 pub fn Fn(Shell: &str) -> anyhow::Result<()> {
-	let Script = crate::CLI::Parser::Registry::Render_Completions(Shell)
+	let Script = crate::CLI::Parser::Registry::Render_Completions::Fn(Shell)
 		.map_err(anyhow::Error::msg)?;
 
 	print!("{Script}");

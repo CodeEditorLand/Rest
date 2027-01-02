@@ -58,11 +58,11 @@ pub enum ParserVerbEnum {
 	#[command(name = "Walk")]
 	Walk {
 		/// The directory the walk starts from
-		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Registry::Default_Root, alias = "root")]
+		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Registry::Default_Root::Const, alias = "root")]
 		Root: String,
 
 		/// The suffix an entry must carry
-		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Registry::Default_Pattern, alias = "pattern")]
+		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Registry::Default_Pattern::Const, alias = "pattern")]
 		Pattern: String,
 
 		/// Path fragments the walk skips (comma-separated)
@@ -70,7 +70,7 @@ pub enum ParserVerbEnum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Registry::Default_Exclude,
+			default_value = crate::CLI::Parser::Registry::Default_Exclude::Const,
 			alias = "exclude"
 		)]
 		Exclude: Vec<String>,
@@ -80,7 +80,7 @@ pub enum ParserVerbEnum {
 		Parallel: bool,
 
 		/// Output directory for compiled JavaScript files
-		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Registry::Default_Output, alias = "output")]
+		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Registry::Default_Output::Const, alias = "output")]
 		Output: String,
 	},
 
@@ -96,11 +96,11 @@ pub enum ParserVerbEnum {
 		Output: String,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target::Const, alias = "target")]
 		Target: String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
+		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module::Const, alias = "module")]
 		Module: String,
 
 		/// Enable source maps
@@ -140,7 +140,7 @@ pub enum ParserVerbEnum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Registry::Default_Compile_Exclude,
+			default_value = crate::CLI::Parser::Registry::Default_Compile_Exclude::Const,
 			alias = "exclude"
 		)]
 		Exclude: Vec<String>,
@@ -166,15 +166,15 @@ pub enum ParserVerbEnum {
 		Out: String,
 
 		/// Output format (esm, cjs, iife, umd)
-		#[arg(long = "Format", default_value = crate::CLI::Parser::Registry::Default_Bundle_Format, alias = "format")]
+		#[arg(long = "Format", default_value = crate::CLI::Parser::Registry::Default_Bundle_Format::Const, alias = "format")]
 		Format: String,
 
 		/// Target platform (node, browser, neutral)
-		#[arg(long = "Platform", default_value = crate::CLI::Parser::Registry::Default_Platform, alias = "platform")]
+		#[arg(long = "Platform", default_value = crate::CLI::Parser::Registry::Default_Platform::Const, alias = "platform")]
 		Platform: String,
 
 		/// Target environment for the transform (for example esnext, es2015)
-		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target::Const, alias = "target")]
 		Target: String,
 
 		/// Minify the output
@@ -236,11 +236,11 @@ pub enum ParserVerbEnum {
 		Output: Option<String>,
 
 		/// ECMAScript target (for example esnext)
-		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target, alias = "target")]
+		#[arg(long = "Target", default_value = crate::CLI::Parser::Registry::Default_Target::Const, alias = "target")]
 		Target: String,
 
 		/// Module system (commonjs, esmodule)
-		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module, alias = "module")]
+		#[arg(long = "Module", default_value = crate::CLI::Parser::Registry::Default_Module::Const, alias = "module")]
 		Module: String,
 
 		/// Enable source maps
@@ -357,7 +357,7 @@ pub enum ParserVerbEnum {
 		/// The shell the completion script targets (bash, zsh, powershell)
 		#[arg(
 			long = "Shell",
-			default_value = crate::CLI::Parser::Registry::Default_Shell,
+			default_value = crate::CLI::Parser::Registry::Default_Shell::Const,
 			value_parser = clap::builder::PossibleValuesParser::new(["bash", "zsh", "powershell"]),
 			alias = "shell"
 		)]

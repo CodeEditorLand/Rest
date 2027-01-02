@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, &Program) -> Vec<Row>`: finds the top-level `LifecyclePhase`
+//! - `Fn(&Program) -> Vec<Row>`: finds the top-level `LifecyclePhase`
 //!   enum declaration and reflects its members in declaration order through
 //!   `Rows::Fn`.
 //! - Refuses a program with no such enum with an empty list (mechanism: loop

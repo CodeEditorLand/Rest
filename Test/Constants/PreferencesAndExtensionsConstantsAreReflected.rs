@@ -15,7 +15,7 @@ pub fn Fn() {
 	assert_eq!(Settings.Value, ".vscode/settings.json");
 
 	assert!(
-		Settings.Origin.contains("preferences.ts:"),
+		Settings.Origin.contains("preferences.ts#"),
 		"the origin points at preferences.ts: {}",
 		Settings.Origin
 	);
@@ -28,7 +28,7 @@ pub fn Fn() {
 	assert_eq!(Authority.Value, "settings");
 
 	assert!(
-		Authority.Origin.contains("preferences.ts:"),
+		Authority.Origin.contains("preferences.ts#"),
 		"the origin points at preferences.ts: {}",
 		Authority.Origin
 	);
@@ -45,7 +45,7 @@ pub fn Fn() {
 	assert_eq!(Config.Value, ".vscode/extensions.json");
 
 	assert!(
-		Config.Origin.contains("workspaceExtensionsConfig.ts:"),
+		Config.Origin.contains("workspaceExtensionsConfig.ts#"),
 		"the origin points at workspaceExtensionsConfig.ts: {}",
 		Config.Origin
 	);

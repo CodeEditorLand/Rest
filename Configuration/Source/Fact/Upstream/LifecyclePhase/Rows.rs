@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&TSEnumDeclaration, <Text>) -> Vec<Row>`: one row per enum member with
+//! - `Fn(&TSEnumDeclaration<'_>) -> Vec<Row>`: one row per enum member with
 //!   a non-negative integer literal initializer, in declaration order: `Name`,
-//!   `Value` and `Origin` (`<Pointer>:<line>` of the member).
-//! - `MUST` carry the origin of every row through one line index of `<Text>`
-//!   (mechanism: `Extract::Index` + `Extract::Origin`).
+//!   `Value` and `Origin` (`<Pointer>#LifecyclePhase.<Name>`, the declaring file
+//!   plus the member identity).
+//! - `MUST` carry the symbol origin of every row (mechanism: the parsed member
+//!   name plus `Pointer`).
 //! - Refuses a member without a numeric initializer, or with a negative,
 //!   fractional or out-of-range value, by skipping it (mechanism: `continue`).
 //!
@@ -19,15 +20,8 @@
 /// Build the rows of one enum body in declaration order.
 pub fn Fn(
 	Decl: &TSEnumDeclaration<'_>,
-
-	Text: &str,
 ) -> Vec<Common::LifecyclePhase::Row::Row> {
 	let mut Out: Vec<Common::LifecyclePhase::Row::Row> = Vec::new();
-
-	let Lines =
-		crate::Fact::Analysis::Match::Extract::Index::ExtractIndexRow::New(
-			Text,
-		);
 
 	for Member in &Decl.body.members {
 		let Name = match &Member.id {
@@ -57,23 +51,21 @@ pub fn Fn(
 			continue;
 		}
 
+		let Origin =
+			format!("{}#LifecyclePhase.{Name}", super::Pointer::Const);
+
 		Out.push(Common::LifecyclePhase::Row::Row {
 			Name,
 
 			Value: Lit.value as u32,
 
-			Origin: crate::Fact::Analysis::Match::Extract::Origin::Fn(
-				&Lines,
-				super::Pointer::Const,
-				Member.span().start,
-			),
+			Origin,
 		});
 	}
 
 	Out
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{Expression, TSEnumDeclaration, TSEnumMemberName},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Expression, TSEnumDeclaration, TSEnumMemberName,
 };

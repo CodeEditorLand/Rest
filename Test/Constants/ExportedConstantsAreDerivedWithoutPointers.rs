@@ -28,7 +28,7 @@ pub fn Fn() {
 
 	assert_eq!(Shown.Family, "vs/example/constants.ts");
 
-	assert!(Shown.Origin.contains("constants.ts:"));
+	assert_eq!(Shown.Origin, "vs/example/constants.ts#Shown");
 
 	assert!(
 		Rows.iter().any(|Each| Each.Name == "Plain" && Each.Value == "plain"),

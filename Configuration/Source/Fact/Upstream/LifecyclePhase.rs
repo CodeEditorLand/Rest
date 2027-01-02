@@ -10,8 +10,8 @@
 //!   parses it with OXC and reflects every member of the `LifecyclePhase` enum
 //!   into `Common::LifecyclePhase::Row::Row`: `Name` (the enum member name),
 //!   `Value` (its numeric value) and `Origin`
-//!   (`vs/workbench/services/lifecycle/common/lifecycle.ts:<line>` of the
-//!   declaring member).
+//!   (`vs/workbench/services/lifecycle/common/lifecycle.ts#LifecyclePhase.<Name>`,
+//!   the declaring file plus the enum member identity).
 //! - `MUST` carry the origin of every row so a consumer can point back to the
 //!   upstream enum member (mechanism: `Origin`).
 //! - `MUST` keep declaration order (mechanism: iterate the enum body in source
@@ -71,7 +71,7 @@ pub fn Fn(
 		));
 	}
 
-	Ok(From::Fn::Fn(&Text, &Parsed.program))
+	Ok(From::Fn::Fn(&Parsed.program))
 }
 
 use std::path::Path;

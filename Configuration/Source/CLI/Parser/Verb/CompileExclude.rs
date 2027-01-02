@@ -11,4 +11,4 @@
 
 /// The default exclude list a `Compile` run skips; projects
 /// `CLI::Parser::Registry::Default_Compile_Exclude`.
-pub const Const: &str = crate::CLI::Parser::Registry::Default_Compile_Exclude;
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Compile_Exclude::Const;

@@ -25,7 +25,7 @@ fn Constant(Name: &str) -> Store::Upstream::Constant::Type {
 
 		Family: String::from("family"),
 
-		Origin: String::from("origin:1"),
+		Origin: format!("family#{Name}"),
 	}
 }
 

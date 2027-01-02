@@ -12,8 +12,9 @@
 //!   { path, source, storage } ]` row; a `path` resolves through a string
 //!   literal, a substitution-free template, a constant identifier, `a + b` or
 //!   parentheses around one of those.
-//! - `MUST` carry the origin of every row so a consumer can point back to the
-//!   upstream declaration (mechanism: `Origin`).
+//! - `MUST` carry the symbol origin of every row as `<Relative>#<Family>.<Name>`
+//!   (the declaring file plus declaration family and name) so a consumer can
+//!   point back to the upstream declaration (mechanism: `Origin`).
 //! - `MUST` keep declaration order: constants first, then array rows in array
 //!   order (mechanism: two passes over `Program.body`).
 //! - Refuses a row whose `path` cannot be resolved by skipping it (mechanism:
@@ -26,8 +27,9 @@
 //! - Does not evaluate arbitrary expressions: only literals, plain templates,
 //!   identifiers and `+` concatenation.
 //!
-//! Because: the paths are upstream knowledge; a few lines (the pointer) let
-//! the build re-derive them whenever VSCode updates the file.
+//! Because: the paths are upstream knowledge; the pointer file and the stable
+//! declaration identities let the build re-derive them whenever VSCode updates
+//! the file.
 
 pub mod Family;
 
