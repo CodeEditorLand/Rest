@@ -733,10 +733,10 @@ Check("auth:* wires are served natively, never forwarded to Cocoon", () => {
 		"Mountain must not gate auth on a compile-time TierAuth baseline",
 	);
 	for (const Constant of [
-		"Auth_Get_Sessions",
-		"Auth_Create_Session",
-		"Auth_Remove_Session",
-		"Auth_Validate_Token",
+		"Auth::Get_Sessions::Const",
+		"Auth::Create_Session::Const",
+		"Auth::Remove_Session::Const",
+		"Auth::Validate_Token::Const",
 	]) {
 		assert.ok(
 			AuthWire.includes(
@@ -778,7 +778,9 @@ Check(
 const ChannelRegistry = Read(
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 );
-const Vocabulary = Read("Substrate/Store/Source/Foundation/Vocabulary.rs");
+const Vocabulary = Read(
+	"Substrate/Store/Source/Foundation/Vocabulary/IPC/Secrets/Workbench.rs",
+);
 const SecretRewrite = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Resource/SecretStorage.rs",
 );
@@ -807,7 +809,7 @@ Check(
 		);
 		assert.match(
 			Vocabulary,
-			/pub const Secrets_Workbench:&str = "secrets:workbench";/,
+			/pub const Const: &str = "secrets:workbench";/,
 		);
 	},
 );

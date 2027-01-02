@@ -215,7 +215,9 @@ const IconRebaseRs = Read(
 const IconStorageMarker = Read(
 	"Element/Rest/Configuration/Source/Rewrite/Resource/Icon/StorageMarker.rs",
 );
-const Vocabulary = Read("Substrate/Store/Source/Foundation/Vocabulary.rs");
+const Vocabulary = Read(
+	"Substrate/Store/Source/Foundation/Vocabulary/Marker/Icon_Theme_Storage.rs",
+);
 
 Check(
 	"the icon rewrite inserts the storage rebase after fromStorageData parses storage",
@@ -235,7 +237,7 @@ Check(
 		assert.match(IconStorageMarker, /Marker::Icon_Theme_Storage/);
 		assert.match(
 			Vocabulary,
-			/pub const Icon_Theme_Storage:&str =\s*"\/\* __LAND_FILE_ICON_THEME_STORAGE_REBASE_V1__ \*\/";/s,
+			/pub const Const: &str =\s*"\/\* __LAND_FILE_ICON_THEME_STORAGE_REBASE_V1__ \*\/";/s,
 		);
 		assert.match(IconRebase, /__LAND_FILE_ICON_THEME_STORAGE_REBASE_V1__/);
 	},
