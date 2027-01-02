@@ -121,14 +121,18 @@ Check(
 
 // --- 2. other.value.startsWith is not a function ---------------------------
 
-const SkyLanguage = Read(
-	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+const SkyLanguageMetadata = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/Metadata/ApplyRegistrationMetadata.ts",
+);
+
+const SkyKindValueOf = Read(
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/Normalize/KindValueOf.ts",
 );
 
 Check("Sky code-action provider metadata maps kinds to strings", () => {
-	const CodeActionBlock = SkyLanguage.slice(
-		SkyLanguage.indexOf("const CodeAction = Metadata.codeAction;"),
-		SkyLanguage.indexOf("const CodeAction = Metadata.codeAction;") + 900,
+	const CodeActionBlock = SkyLanguageMetadata.slice(
+		SkyLanguageMetadata.indexOf("const CodeAction = Metadata.codeAction;"),
+		SkyLanguageMetadata.indexOf("const CodeAction = Metadata.codeAction;") + 900,
 	);
 	assert.ok(CodeActionBlock.length > 0, "code action metadata block missing");
 	assert.match(
@@ -142,8 +146,8 @@ Check("Sky code-action provider metadata maps kinds to strings", () => {
 		"KindOf objects are not valid code-action kinds",
 	);
 	assert.match(
-		SkyLanguage,
-		/const KindValueOf = \(Value: any\): string => \{/,
+		SkyKindValueOf,
+		/export default \(Value: any\): string => \{/,
 	);
 });
 
