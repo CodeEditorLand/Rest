@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the default suffix an entry must carry.
+//! - `Const`: projects `CLI::Parser::Registry::Default_Pattern`, the default
+//!   suffix an entry must carry.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: one constant.
+//! - Nothing at this level: one constant projection.
 
-/// The default suffix an entry must carry.
-pub const Const: &str = ".ts";
+/// The default suffix an entry must carry; projects
+/// `CLI::Parser::Registry::Default_Pattern`.
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Pattern;

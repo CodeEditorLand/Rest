@@ -306,9 +306,9 @@ impl Kind {
 					"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
 				));
 
-				Parts.push(File_Part(
+				Parts.push(Directory_Part(
 					Root,
-					"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
+					"Element/Common/Configuration/Source/Domain/Route/Routes",
 				));
 			},
 

@@ -28,6 +28,17 @@
 //! - Verb runtime validation stays in the owning `CLI::Run` module; `Values`
 //!   mirrors the closed set that module refuses and `Suggestions` never rejects
 //!   a free-form value.
+//! - The structural rows remain a deliberate authored mirror of
+//!   `CLI::Parser::Verb::ParserVerbEnum` after task-351 (task-299 class B;
+//!   task-337 decision): a `CommandFactory` projection cannot reproduce the
+//!   public `&'static` API, the Registry-only closed `Format`/`Platform` value
+//!   sets, free-form `Target`/`Module` suggestions, exact descriptions and row
+//!   order without runtime clap introspection; a macro-generated clap enum
+//!   needs a new row DSL plus regenerated completion/prepublish artifacts and
+//!   Rest/Cargo verification unavailable in this static-only lane. Minimal
+//!   owner-backed projection: every default value is declared once by the
+//!   `Default_*` constants below, and the `Verb::Default*` leaves plus clap
+//!   `default_value` attributes project them; parity tests own structural sync.
 //!
 //! Because: flags, defaults, aliases and completion candidates used to live
 //! only inside clap attributes and shell scripts; one typed table is the
@@ -120,6 +131,21 @@ const fn Optional(Flag: &'static Flag) -> Verb_Flag {
 const fn Default_To(Flag: &'static Flag, Default: &'static str) -> Verb_Flag {
 	Verb_Flag { Flag, Default: Some(Default), Required: false }
 }
+
+/// The default `Walk --Root` value.
+pub const Default_Root: &str = ".";
+
+/// The default `Walk --Pattern` value.
+pub const Default_Pattern: &str = ".ts";
+
+/// The default `Walk --Exclude` value.
+pub const Default_Exclude: &str = "node_modules";
+
+/// The default `Walk --Output` value.
+pub const Default_Output: &str = "Target/Walk";
+
+/// The default `Compile --Exclude` value.
+pub const Default_Compile_Exclude: &str = "node_modules,.d.ts";
 
 /// The default `--Target` value.
 pub const Default_Target: &str = "esnext";
@@ -706,20 +732,11 @@ pub fn Verbs() -> &'static [Verb] {
 			Description: "Walk the tree and compile every matching TypeScript source",
 
 			Flags: &[
-				Default_To(&Root, crate::CLI::Parser::Verb::DefaultRoot::Const),
-				Default_To(
-					&Pattern,
-					crate::CLI::Parser::Verb::DefaultPattern::Const,
-				),
-				Default_To(
-					&Exclude,
-					crate::CLI::Parser::Verb::DefaultExclude::Const,
-				),
+				Default_To(&Root, Default_Root),
+				Default_To(&Pattern, Default_Pattern),
+				Default_To(&Exclude, Default_Exclude),
 				Optional(&Parallel),
-				Default_To(
-					&Output,
-					crate::CLI::Parser::Verb::DefaultOutput::Const,
-				),
+				Default_To(&Output, Default_Output),
 			],
 
 			Positionals: &[],
@@ -742,10 +759,7 @@ pub fn Verbs() -> &'static [Verb] {
 				Optional(&StripComments),
 				Optional(&Generated),
 				Optional(&Parallel),
-				Default_To(
-					&Exclude,
-					crate::CLI::Parser::Verb::CompileExclude::Const,
-				),
+				Default_To(&Exclude, Default_Compile_Exclude),
 				Optional(&Define),
 				Optional(&DefineFile),
 			],

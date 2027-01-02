@@ -98,9 +98,9 @@ const Shell_Table: Source = Source {
 };
 
 const Route_Catalog: Source = Source {
-	Kind: Source_Kind::File,
+	Kind: Source_Kind::Directory,
 
-	Value: "Element/Common/Configuration/Source/Domain/Route/Routes.rs",
+	Value: "Element/Common/Configuration/Source/Domain/Route/Routes",
 };
 
 const Lifecycle_File: Source = Source {

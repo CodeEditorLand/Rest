@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the default exclude list a `Compile` run skips.
+//! - `Const`: projects `CLI::Parser::Registry::Default_Compile_Exclude`, the
+//!   default exclude list a `Compile` run skips.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: one constant.
+//! - Nothing at this level: one constant projection.
 
-/// The default exclude list a `Compile` run skips.
-pub const Const: &str = "node_modules,.d.ts";
+/// The default exclude list a `Compile` run skips; projects
+/// `CLI::Parser::Registry::Default_Compile_Exclude`.
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Compile_Exclude;

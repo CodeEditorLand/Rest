@@ -61,7 +61,7 @@ fn Seed_Upstream(Root: &Path) -> PathBuf {
 	Write_File(
 		&Root.join("Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs"),
 
-		"let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New(\"cocoon\", Command);\n",
+		"let Specification = Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New(\"cocoon\", Command);\n",
 	);
 
 	Write_File(
@@ -156,7 +156,7 @@ fn Process_Model_Digest_Tracks_Scanned_Inputs_And_Publishes() {
 	Write_File(
 		&Root.join("Element/Mountain/Configuration/Source/ProcessManagement/GroveManagement/Launch/LaunchAndManageGroveSideCar/Fn.rs"),
 
-		"let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New(\"grove\", Command);\n",
+		"let Specification = Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New(\"grove\", Command);\n",
 	);
 
 	let After =

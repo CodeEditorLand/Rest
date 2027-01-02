@@ -55,7 +55,6 @@ pub const Upstream_Root: &str = crate::Fact::Upstream::Identity::Default_Root;
 pub const Inputs: &[&str] = &[
 	Common::Profile::Layout::Manifest::TauriConfiguration::Const,
 	"Element/Common/Configuration/Source/Domain/RouteShell/Table.rs",
-	"Element/Common/Configuration/Source/Domain/Route/Routes.rs",
 	"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/services/lifecycle/common/lifecycle.ts",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/services/languageFeatures.ts",
@@ -68,6 +67,7 @@ pub const Inputs: &[&str] = &[
 
 /// Directory inputs whose every file is digested, relative to the Land root.
 pub const Input_Directories: &[&str] = &[
+	"Element/Common/Configuration/Source/Domain/Route/Routes",
 	"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
 ];
 

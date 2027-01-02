@@ -23,6 +23,14 @@
 //!   and the `CLI::Run` modules own the work.
 //! - `Watch` carries no `--Parallel` and no `--Exclude`: a watched rebuild
 //!   rebuilds the changed file, not a selected set.
+//! - `CLI::Parser::Registry`'s structural rows remain a deliberate authored
+//!   mirror of this clap declaration after task-351 (task-299 class B): runtime
+//!   `CommandFactory` rows cannot preserve the registry's public `&'static`
+//!   API, closed `Format`/`Platform` value sets or free-form
+//!   `Target`/`Module` suggestions, and a macro-generated enum needs a new row
+//!   DSL plus regenerated outputs and Cargo verification unavailable here.
+//!   Default leaves below project Registry-owned `Default_*` constants; parity
+//!   tests own the structural sync.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
@@ -44,11 +52,11 @@ pub enum ParserVerbEnum {
 	#[command(name = "Walk")]
 	Walk {
 		/// The directory the walk starts from
-		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Verb::DefaultRoot::Const, alias = "root")]
+		#[arg(long = "Root", short = 'R', default_value = crate::CLI::Parser::Registry::Default_Root, alias = "root")]
 		Root: String,
 
 		/// The suffix an entry must carry
-		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Verb::DefaultPattern::Const, alias = "pattern")]
+		#[arg(long = "Pattern", default_value = crate::CLI::Parser::Registry::Default_Pattern, alias = "pattern")]
 		Pattern: String,
 
 		/// Path fragments the walk skips (comma-separated)
@@ -56,7 +64,7 @@ pub enum ParserVerbEnum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Verb::DefaultExclude::Const,
+			default_value = crate::CLI::Parser::Registry::Default_Exclude,
 			alias = "exclude"
 		)]
 		Exclude: Vec<String>,
@@ -66,7 +74,7 @@ pub enum ParserVerbEnum {
 		Parallel: bool,
 
 		/// Output directory for compiled JavaScript files
-		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Verb::DefaultOutput::Const, alias = "output")]
+		#[arg(long = "Output", short = 'o', default_value = crate::CLI::Parser::Registry::Default_Output, alias = "output")]
 		Output: String,
 	},
 
@@ -126,7 +134,7 @@ pub enum ParserVerbEnum {
 			long = "Exclude",
 			short = 'E',
 			value_delimiter = ',',
-			default_value = crate::CLI::Parser::Verb::CompileExclude::Const,
+			default_value = crate::CLI::Parser::Registry::Default_Compile_Exclude,
 			alias = "exclude"
 		)]
 		Exclude: Vec<String>,

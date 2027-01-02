@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the default path fragments the walk skips.
+//! - `Const`: projects `CLI::Parser::Registry::Default_Exclude`, the default
+//!   path fragments the walk skips.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: one constant.
+//! - Nothing at this level: one constant projection.
 
-/// The default path fragments the walk skips.
-pub const Const: &str = "node_modules";
+/// The default path fragments the walk skips; projects
+/// `CLI::Parser::Registry::Default_Exclude`.
+pub const Const: &str = crate::CLI::Parser::Registry::Default_Exclude;

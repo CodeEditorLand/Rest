@@ -19,9 +19,10 @@
  * - `vscode-resource://` resolves an extension only by its `<publisher>.<name>` identifier in the URL authority; a resource URI whose authority is an encoded extension path is not resolved.
  * - `vscode-remote://` serves only local authorities; no remote extension host exists to read a remote path.
  * - Any failure inside the interceptor falls back to the original `window.fetch`; the error is not surfaced to the caller.
- * - MIME types are inferred from the path extension only, with `application/octet-stream` as the fallback.
+ * - MIME types come from the generated Common `Hosted::MIME` bare lookup (`@codeeditorland/common/Generated/MIME.js`), plus the single Rest protocol override `ts -> application/typescript`; the fallback is `application/octet-stream`.
  */
 
+import { BareMIMEOf } from "@codeeditorland/common/Generated/MIME.js";
 import DecodeBase64 from "@codeeditorland/common/Target/Function/DecodeBase64.js";
 import EncodeBytesBase64 from "@codeeditorland/common/Target/Function/EncodeBytesBase64.js";
 import Channel from "@codeeditorland/wind/Target/IPC/Channel.js";
@@ -876,66 +877,27 @@ function parseProtocolURL(url: string): FileSystemRequest {
 // ============================================================================
 
 /**
+ * Rest-specific HTTP media type overrides layered over the shared generated
+ * `Hosted::MIME` bare lookup. `.ts` stays out of `Hosted::MIME` because Air's
+ * source-language classification owns it as an explicit `Policy` row; Rest's
+ * protocol shim still publishes `application/typescript` for fetched `.ts`
+ * assets, preserving the previous response header exactly.
+ */
+const RestBareMIMEOverrides: Readonly<Record<string, string>> = {
+	ts: "application/typescript",
+};
+
+/**
  * Infer MIME type from file path
  */
 function inferMIMEType(path: string): string {
-	const extension = path.split(".").pop()?.toLowerCase();
+	const extension = path.split(".").pop()?.toLowerCase() ?? "";
 
-	// No shared MIME table exists elsewhere in Rest (checked Common/Sky and
-	// Configuration/Source), so this map stays local until one is introduced.
-	const mimeMap: Record<string, string> = {
-		css: "text/css",
-
-		eot: "application/vnd.ms-fontobject",
-
-		gif: "image/gif",
-
-		htm: "text/html",
-
-		html: "text/html",
-
-		ico: "image/x-icon",
-
-		jpeg: "image/jpeg",
-
-		jpg: "image/jpeg",
-
-		js: "application/javascript",
-
-		json: "application/json",
-
-		map: "application/json",
-
-		md: "text/markdown",
-
-		mjs: "application/javascript",
-
-		otf: "font/otf",
-
-		png: "image/png",
-
-		svg: "image/svg+xml",
-
-		ts: "application/typescript",
-
-		ttf: "font/ttf",
-
-		txt: "text/plain",
-
-		wasm: "application/wasm",
-
-		webmanifest: "application/manifest+json",
-
-		webp: "image/webp",
-
-		woff: "font/woff",
-
-		woff2: "font/woff2",
-
-		xml: "application/xml",
-	};
-
-	return mimeMap[extension ?? ""] ?? "application/octet-stream";
+	return (
+		RestBareMIMEOverrides[extension] ??
+		BareMIMEOf(extension) ??
+		"application/octet-stream"
+	);
 }
 
 // ============================================================================
