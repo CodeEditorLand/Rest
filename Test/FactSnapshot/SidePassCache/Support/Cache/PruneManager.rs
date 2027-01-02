@@ -10,7 +10,7 @@ pub(crate) fn Fn(Root: &Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Cache::Manager::Manager::New(
 		Root.join("stage-cache"),
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(
-			Hosted::Cache::Limits {
+			Hosted::Cache::Limits::Limits {
 				Temp_Grace: std::time::Duration::ZERO,
 				..Default::default()
 			},

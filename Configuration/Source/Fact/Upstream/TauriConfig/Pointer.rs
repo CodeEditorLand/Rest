@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Const: &str`: the Land-relative path `Element/Mountain/tauri.conf.json`,
-//!   used as the origin prefix of every reflected row.
-//! - `MUST` name the real file: the origin string is checked against it.
+//!   used as the file prefix of every row origin (`<file>#<Key>`).
+//! - `MUST` name the real file: every row origin starts with it.
 //!
 //! ## Limits
 //!

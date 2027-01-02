@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Root>) -> Vec<Row>`: reflects every entry of the root object
-//!   in parent-before-children order; the root object itself has no row.
-//! - `MUST` keep the origin of every row through one per-call line cache
+//! - `Fn(<Root>) -> Vec<Row>`: reflects every entry of the root object in
+//!   parent-before-children order; the root object itself has no row.
+//! - `MUST` carry the origin of every row as the file plus the row's key path
 //!   (mechanism: `Walk::Fn` with `Origin::Fn`).
 //! - Refuses a non-object root with an empty list (mechanism: `match`).
 //!
@@ -15,15 +15,13 @@
 
 /// Collect every entry of a parsed config value in parent-before-children
 /// order.
-pub fn Fn(Text: &str, Root: &Value) -> Vec<Common::TauriConfig::Row::Row> {
+pub fn Fn(Root: &Value) -> Vec<Common::TauriConfig::Row::Row> {
 	let mut Out: Vec<Common::TauriConfig::Row::Row> = Vec::new();
-
-	let mut Cache: BBTreeMap<String, u32> = BBTreeMap::new();
 
 	match Root {
 		Value::Object(Map) => {
 			for (Key, Each) in Map {
-				super::Walk::Fn(Text, Key, Key, Each, &mut Cache, &mut Out);
+				super::Walk::Fn(Key, Each, &mut Out);
 			}
 		},
 
@@ -33,5 +31,4 @@ pub fn Fn(Text: &str, Root: &Value) -> Vec<Common::TauriConfig::Row::Row> {
 	Out
 }
 
-use bbtree::unsync::BBTreeMap;
 use serde_json::Value;

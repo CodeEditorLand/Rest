@@ -638,7 +638,7 @@ fn Busy_Lock_Still_Writes_Output_And_Records_Atomically() {
 
 	std::fs::create_dir_all(&F.Cache).expect("cache");
 
-	let Held = Hosted::Cache::Lock::Acquire(
+	let Held = Hosted::Cache::Lock::Lock::Acquire(
 		&F.Cache,
 		Hosted::Cache::Manager::Lock_File,
 		Duration::ZERO,

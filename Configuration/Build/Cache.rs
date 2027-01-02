@@ -152,7 +152,7 @@ pub(crate) const BUNDLE_NAMESPACE: &str = "rest-bundle";
 const TEMP_PREFIX: &str = Hosted::Cache::Manager::Temp_Prefix;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Hosted::Cache::Limits;
+use Hosted::Cache::Limits::Limits;
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool { Hosted::Cache::Enabled::Fn() }

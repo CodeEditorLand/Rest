@@ -4,10 +4,11 @@
 //!
 //! - `Fact::Upstream::TauriConfig::Fn(<tauri.conf.json>)` reflects every config
 //!   entry into `Common::TauriConfig::Row` with `Key`, `Value`, `Kind` and
-//!   `Origin` (`Element/Mountain/tauri.conf.json:<line>`).
+//!   `Origin` (`Element/Mountain/tauri.conf.json#<Key>`).
 //! - `MUST` reflect `identifier`, `productName` and the bundle entries (e.g.
 //!   `bundle.icon`, `bundle.externalBin[0]`), including container rows.
-//! - `MUST` carry an origin on every row ending in `tauri.conf.json:<digits>`.
+//! - `MUST` carry an origin on every row naming the Mountain config file and
+//!   the row's dotted key path.
 //! - `MUST` publish the rows into the typed `Store::Upstream::TauriConfig` redb
 //!   table.
 //!

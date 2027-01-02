@@ -44,7 +44,7 @@ use std::{fs, path::Path};
 
 use Hosted::Cache::{
 	Key::Key as Cache_Key,
-	Limits,
+	Limits::Limits,
 	Manager::{Manager, Read},
 	Policy::CachePolicyRow as Policy,
 };

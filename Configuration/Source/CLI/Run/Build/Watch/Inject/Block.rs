@@ -18,7 +18,7 @@ pub(super) fn Fn(Port: u16) -> String {
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Out.Text(Marker_Begin::Const)
-		.Text(&Hosted::HTML::Tag::Fn("script", &[], &Script))
+		.Text(&Hosted::HTML::Elements::Tag::Fn("script", &[], &Script))
 		.Text(Marker_End::Const);
 
 	Out.Finish()

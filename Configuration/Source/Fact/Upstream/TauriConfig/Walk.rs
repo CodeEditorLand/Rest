@@ -2,11 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>, <Path>, <LineKey>, <Value>, <Cache>, <Out>)`: pushes one row
-//!   for `<Value>` at `<Path>` (origin attributed to `<LineKey>`), then one row
-//!   per nested object property (`<Path>.<Key>`) or array element
+//! - `Fn(<Path>, <Value>, <Out>)`: pushes one row for `<Value>` at `<Path>`,
+//!   then one row per nested object property (`<Path>.<Key>`) or array element
 //!   (`<Path>[<Index>]`), parent before children.
-//! - `MUST` carry the origin of every row through the shared cache (mechanism:
+//! - `MUST` carry the origin of every row as the file plus `<Path>` (mechanism:
 //!   `Origin::Fn`).
 //! - Refuses no value: a scalar pushes its own row and stops (mechanism:
 //!   `match`).
@@ -15,19 +14,13 @@
 //!
 //! - Recursive over the JSON tree; a deeply nested config can exhaust the
 //!   stack.
-//! - An array element reuses the enclosing key's origin line, not its own.
+//! - An array element's origin names its indexed path, not its own line.
 
-/// Walk one config value at `Path`, attributing its origin to `LineKey`.
+/// Walk one config value at `Path` and push its rows.
 pub fn Fn(
-	Text: &str,
-
 	Path: &str,
 
-	LineKey: &str,
-
 	Value: &Value,
-
-	Cache: &mut BBTreeMap<String, u32>,
 
 	Out: &mut Vec<Common::TauriConfig::Row::Row>,
 ) {
@@ -38,26 +31,19 @@ pub fn Fn(
 
 		Kind: super::Kind::Fn(Value),
 
-		Origin: super::Origin::Fn(Cache, Text, LineKey),
+		Origin: super::Origin::Fn(Path),
 	});
 
 	match Value {
 		Value::Object(Map) => {
 			for (Key, Each) in Map {
-				Fn(Text, &format!("{Path}.{Key}"), Key, Each, Cache, Out);
+				Fn(&format!("{Path}.{Key}"), Each, Out);
 			}
 		},
 
 		Value::Array(Items) => {
 			for (Index, Each) in Items.iter().enumerate() {
-				Fn(
-					Text,
-					&format!("{Path}[{Index}]"),
-					LineKey,
-					Each,
-					Cache,
-					Out,
-				);
+				Fn(&format!("{Path}[{Index}]"), Each, Out);
 			}
 		},
 
@@ -65,5 +51,4 @@ pub fn Fn(
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
 use serde_json::Value;

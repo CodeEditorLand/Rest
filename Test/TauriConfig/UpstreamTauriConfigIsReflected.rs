@@ -13,22 +13,10 @@ pub fn Fn() {
 	for Each in &Rows {
 		assert!(!Each.Origin.is_empty(), "every row carries its origin");
 
-		assert!(
-			Each.Origin.starts_with("Element/Mountain/tauri.conf.json:"),
-			"every origin names the Mountain config: {}",
-			Each.Origin
-		);
-
-		let Line = Each
-			.Origin
-			.rsplit_once(':')
-			.map(|(_, Digits)| Digits)
-			.expect("the origin carries a line number");
-
-		assert!(
-			!Line.is_empty() && Line.bytes().all(|Each| Each.is_ascii_digit()),
-			"the origin line is numeric: {}",
-			Each.Origin
+		assert_eq!(
+			Each.Origin,
+			format!("Element/Mountain/tauri.conf.json#{}", Each.Key),
+			"every origin names the Mountain config and the row key"
 		);
 
 		assert!(!Each.Key.is_empty(), "every row carries a dotted key");

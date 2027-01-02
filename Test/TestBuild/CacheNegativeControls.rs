@@ -250,7 +250,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 	assert_eq!(fs::read_to_string(&Destination).expect("code"), "untouched\n");
 
 	// Collection sweeps the stale temp; the cache is still cold.
-	let mut Limits = Hosted::Cache::Limits::default();
+	let mut Limits = Hosted::Cache::Limits::Limits::default();
 
 	Limits.Max_Entries = 0;
 
@@ -305,7 +305,7 @@ fn Interrupted_Write_And_Eviction_Miss_Until_Stored_Again() {
 fn Manager_Of(Out: &str) -> Hosted::Cache::Manager::Manager {
 	let Root = Cache::Directory(Out);
 
-	let mut Limits = Hosted::Cache::Limits::default();
+	let mut Limits = Hosted::Cache::Limits::Limits::default();
 
 	Limits.Max_Entries = 0;
 
