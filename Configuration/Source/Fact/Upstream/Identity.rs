@@ -108,7 +108,7 @@ pub fn Commit_Of(Upstream: &Path) -> String {
 	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(["-C", Upstream_Text.as_str(), "rev-parse", "HEAD"]);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	match Hosted::Process::Run::Block(&Specification, &Cancel) {
 		Ok(Outcome) if Outcome.Success => {

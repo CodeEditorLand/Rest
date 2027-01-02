@@ -10,7 +10,7 @@
 //!   (`Kind::Modify`) path between two snapshots, sorted by path.
 //! - `Fn(Root, Options, Interval) -> anyhow::Result<()>`: opens one shared
 //!   `Scope` over `Hosted::Watch::Session::Session`, spawns a background task that
-//!   snapshots at `Interval` using `Hosted::Time::Sleep`, submits the events to
+//!   snapshots at `Interval` using `Hosted::Time::Sleep::Fn`, submits the events to
 //!   the shared session, and runs `Loop::Fn` over the same scope. The task
 //!   stops when the scope is disposed; a rebuild failure keeps the loop
 //!   listening or stops it exactly as in `Loop`.
@@ -28,7 +28,7 @@
 //!   cannot. Rolldown's watcher lives in the separate `rolldown_watcher` crate,
 //!   which Rest does not depend on; the vendored `rolldown` crate exposes no
 //!   watcher API and no watcher feature.
-//! - The polling interval is a shared `Hosted::Time::Sleep`, not a bespoke
+//! - The polling interval is a shared `Hosted::Time::Sleep::Fn`, not a bespoke
 //!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session::Session`
 //!   and `Hosted::Debounce::Timer::Timer`.
 //! - An initial snapshot failure disposes the shared scope so the loop ends
@@ -143,10 +143,10 @@ pub(crate) async fn Fn(
 				},
 			};
 
-			let Sleep_Cancel = Hosted::Time::Cancellation::New();
+			let Sleep_Cancel = Hosted::Time::Scope::Scope::New();
 
 			loop {
-				Hosted::Time::Sleep(Period, &Sleep_Cancel).await;
+				Hosted::Time::Sleep::Fn(Period, &Sleep_Cancel).await;
 
 				if Task_Scope.Is_Closed() {
 					break;

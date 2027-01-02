@@ -40,8 +40,11 @@
 //!   constant.
 //!
 //! ## Limits
-//! - Scans Rust source text for the shared descriptor constructors; a
-//!   descriptor whose name is a variable (not a string literal) is not a row.
+//! - Upstream TypeScript host/entry modules are parsed through the shared OXC
+//!   boundary (`Syntactic::TypeScript`); a file with parse diagnostics
+//!   contributes no upstream row. Land Rust source text is still scanned for
+//!   the shared descriptor constructors; a descriptor whose name is a variable
+//!   (not a string literal) is not a row.
 //! - Rows are deduplicated by process name in input order, so the first scanned
 //!   call site names the process instance and provenance.
 //! - The upstream host scan reads only the platform `electron-main` process
@@ -277,7 +280,7 @@ fn Upstream_Rows(
 	if Relative.starts_with("src/vs/platform/")
 		&& Relative.contains("/electron-main/")
 	{
-		for Module in Entry_Points(Text)? {
+		for Module in Entry_Points(Text) {
 			Push_Module_Row(
 				Editor,
 				&Module,
@@ -314,7 +317,7 @@ fn Upstream_Rows(
 	}
 
 	if Relative.starts_with("src/") && !Relative.starts_with("src/vs/") {
-		for Module in Bootstrap_Imports(Text)? {
+		for Module in Bootstrap_Imports(Text) {
 			Push_Module_Row(
 				Editor,
 				&Module,
@@ -472,16 +475,49 @@ fn Push_Row(
 	});
 }
 
-fn Entry_Points(Text: &str) -> Result<Vec<String>, String> {
-	let Found = Matches(Text, r#"entryPoint\s*:\s*['"]([^'"]+)['"]"#)?;
+fn Entry_Points(Text: &str) -> Vec<String> {
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	Ok(Found.into_iter().filter(|Module| Module.starts_with("vs/")).collect())
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		"entry-point.ts",
+	);
+
+	if !Parsed.diagnostics.is_empty() {
+		return Vec::new();
+	}
+
+	let mut Collector = Entry_Point_Collector::default();
+
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+
+	Collector
+		.Out
+		.into_iter()
+		.filter(|Module| Module.starts_with("vs/"))
+		.collect()
 }
 
-fn Bootstrap_Imports(Text: &str) -> Result<Vec<String>, String> {
-	let Found = Matches(Text, r#"['"]\./vs/([^'"]+)['"]"#)?;
+fn Bootstrap_Imports(Text: &str) -> Vec<String> {
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	Ok(Found
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		Text,
+		"bootstrap.ts",
+	);
+
+	if !Parsed.diagnostics.is_empty() {
+		return Vec::new();
+	}
+
+	let mut Collector = Bootstrap_Import_Collector::default();
+
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+
+	Collector
+		.Out
 		.into_iter()
 		.map(|Module| {
 			format!(
@@ -489,7 +525,7 @@ fn Bootstrap_Imports(Text: &str) -> Result<Vec<String>, String> {
 				Module.trim_end_matches(".js").trim_end_matches(".ts")
 			)
 		})
-		.collect())
+		.collect()
 }
 
 fn Matches(Text: &str, Pattern: &str) -> Result<Vec<String>, String> {
@@ -645,3 +681,94 @@ fn Relative_To(Base: &Path, Path: &Path) -> Option<String> {
 }
 
 use std::path::{Path, PathBuf};
+
+#[derive(Default)]
+struct Entry_Point_Collector {
+	Out: Vec<String>,
+}
+
+impl<'a> Visit<'a> for Entry_Point_Collector {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
+		let Is_Entry_Point = match &It.key {
+			PropertyKey::StaticIdentifier(Key) => {
+				Key.name.as_str() == "entryPoint"
+			},
+
+			PropertyKey::StaticStringLiteral(Key) => {
+				Key.value.as_str() == Some("entryPoint")
+			},
+
+			_ => false,
+		};
+
+		if Is_Entry_Point {
+			if let Expression::StringLiteral(Lit) = &It.value {
+				if let Some(Module) = Lit.value.as_str() {
+					self.Out.push(Module.to_string());
+				}
+			}
+		}
+
+		walk::walk_object_property(self, It);
+	}
+}
+
+#[derive(Default)]
+struct Bootstrap_Import_Collector {
+	Out: Vec<String>,
+}
+
+impl Bootstrap_Import_Collector {
+	fn Spec(&mut self, Spec: Option<&str>) {
+		if let Some(Raw) = Spec {
+			if Raw.starts_with("./vs/") {
+				self.Out.push(Raw.to_string());
+			}
+		}
+	}
+}
+
+impl<'a> Visit<'a> for Bootstrap_Import_Collector {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
+		self.Spec(It.source.value.as_str());
+
+		walk::walk_import_declaration(self, It);
+	}
+
+	fn visit_export_from_declaration(
+		&mut self,
+
+		It: &ExportFromDeclaration<'a>,
+	) {
+		self.Spec(It.source.value.as_str());
+
+		walk::walk_export_from_declaration(self, It);
+	}
+
+	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
+		self.Spec(It.source.value.as_str());
+
+		walk::walk_export_all_declaration(self, It);
+	}
+
+	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
+		if let Expression::StringLiteral(Lit) = &It.source {
+			self.Spec(Lit.value.as_str());
+		}
+
+		walk::walk_import_expression(self, It);
+	}
+}
+
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{
+		ExportAllDeclaration,
+		ExportFromDeclaration,
+		Expression,
+		ImportDeclaration,
+		ImportExpression,
+		ObjectProperty,
+		PropertyKey,
+	},
+	Traverse::{Visit, walk},
+};

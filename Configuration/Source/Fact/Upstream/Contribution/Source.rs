@@ -9,6 +9,11 @@
 //!   when the key was computed from one.
 //! - `MUST` read the TypeScript candidate list from `Fact::Scan::File::Fn::Fn`,
 //!   the same walk the fact scan uses (mechanism: one call).
+//! - Workbench import adjacency (static imports/re-exports and dynamic
+//!   `import('...')`), API proposal entries and `new RawContextKey(...)` context
+//!   keys come from the shared OXC parse/traversal (`Syntactic::TypeScript`); a
+//!   candidate file with parse diagnostics contributes no rows and a proposal
+//!   parse failure is refused with its path.
 //! - Refuses a missing API proposal registry or unreadable candidate file with
 //!   `Err` naming the path (mechanism: `Result`).
 //!
@@ -18,6 +23,9 @@
 //!   identifiers (including relative re-exports, `export *` and spread property
 //!   maps) resolve through `Symbols`; unresolved computed keys are omitted
 //!   rather than guessed.
+//! - The `properties`/view/container extraction and `Symbols` resolution still
+//!   use the retained source-text scanners; context-key `References` stay a raw
+//!   token count, not an AST identifier-reference count.
 
 use std::{collections::VecDeque, path::Path};
 
@@ -119,33 +127,37 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 		.map(|(Index, (Relative, _))| (Relative.clone(), Index))
 		.collect();
 
-	let Import = Re(
-		r#"(?s)(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]"#,
-	)?;
-
-	let Dynamic = Re(r#"import\(\s*['"]([^'"]+)['"]\s*\)"#)?;
-
 	// Each module's resolved static and dynamic relative imports are
-	// independent; precompute the sorted target sets concurrently so the
-	// breadth-first reachability walk below only traverses them.
+	// independent; parse each file once through the shared OXC boundary and
+	// precompute the sorted target sets concurrently so the breadth-first
+	// reachability walk below only traverses them.
 	let Adjacency: Vec<Vec<String>> =
 		super::Parallel_Map(&Files, |(Relative, Text)| {
+			let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+
+			let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+				&Allocator,
+				Text,
+				Relative,
+			);
+
 			let mut Targets: BBTreeSet<String> = BBTreeSet::new();
 
-			for Captures in Import.captures_iter(Text) {
-				if let Some(Spec) = Captures.get(1) {
-					if let Some(Target) =
-						Resolve(Relative, Spec.as_str(), &Known)
-					{
-						Targets.insert(Target);
-					}
-				}
-			}
+			if Parsed.diagnostics.is_empty() {
+				let mut Collector = Specifier_Collector::default();
 
-			for Captures in Dynamic.captures_iter(Text) {
-				if let Some(Spec) = Captures.get(1) {
+				Syntactic::TypeScript::Traverse::Fn(
+					&Parsed.program,
+					&mut Collector,
+				);
+
+				for Spec in Collector
+					.Static
+					.iter()
+					.chain(Collector.Dynamic.iter())
+				{
 					if let Some(Target) =
-						Resolve(Relative, Spec.as_str(), &Known)
+						Resolve(Relative, Spec, &Known)
 					{
 						Targets.insert(Target);
 					}
@@ -243,8 +255,6 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 	let Properties_Ref =
 		Re(r"properties\s*:\s*([A-Za-z_$][A-Za-z0-9_$.]*)\s*[,}]")?;
 
-	let Context =
-		Re(r#"new\s+RawContextKey\s*(?:<[^>]*>)?\s*\(\s*['"]([^'"]+)['"]"#)?;
 
 	let View_Call = Re(r"registerViews\s*\(\s*\[")?;
 
@@ -266,7 +276,6 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 				Text,
 				&Properties,
 				&Properties_Ref,
-				&Context,
 				&View_Call,
 				&Container_Call,
 				&ID,
@@ -338,18 +347,30 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 			)
 		})?;
 
-	let Proposal = Re(
-		r#"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*\{\s*\n?\s*proposal\s*:\s*['"]([^'"]+)['"]"#,
-	)?;
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-	let mut Proposals: Vec<Value> = Proposal
-		.captures_iter(&Proposal_Text)
-		.filter_map(|Captures| {
-			Some(json!({
-				"ID": Captures.get(1)?.as_str(),
-				"Proposal": Captures.get(2)?.as_str(),
-			}))
-		})
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+		&Allocator,
+		&Proposal_Text,
+		"extensionsApiProposals.ts",
+	);
+
+	if !Parsed.diagnostics.is_empty() {
+		return Err(format!(
+			"contribution api proposals {}: TypeScript parse error: {}",
+			Proposal_Path.display(),
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")
+		));
+	}
+
+	let mut Collector = Proposal_Collector::default();
+
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+
+	let mut Proposals: Vec<Value> = Collector
+		.Out
+		.into_iter()
+		.map(|(ID, Proposal)| json!({"ID": ID, "Proposal": Proposal}))
 		.collect();
 
 	Proposals.sort_by(|A, B| {
@@ -443,8 +464,6 @@ fn Extract(
 
 	Properties_Ref: &regex::Regex,
 
-	Context: &regex::Regex,
-
 	View_Call: &regex::Regex,
 
 	Container_Call: &regex::Regex,
@@ -513,12 +532,24 @@ fn Extract(
 	}
 
 	if Mutated.contains("new RawContextKey") {
-		for Captures in Context.captures_iter(Mutated) {
-			if let Some(Key) = Captures.get(1) {
-				let Start =
-					Captures.get(0).map(|Each| Each.start()).unwrap_or(0);
+		let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
-				Local.Contexts.entry(Key.as_str().to_string()).or_insert((
+		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
+			&Allocator,
+			Mutated,
+			Relative,
+		);
+
+		if Parsed.diagnostics.is_empty() {
+			let mut Collector = Context_Collector::default();
+
+			Syntactic::TypeScript::Traverse::Fn(
+				&Parsed.program,
+				&mut Collector,
+			);
+
+			for (Key, Start) in Collector.Out {
+				Local.Contexts.entry(Key).or_insert((
 					Relative.to_string(),
 					TextScan::Line(Mutated, Start),
 				));
@@ -752,3 +783,127 @@ mod Test {
 		let _ = std::fs::remove_dir_all(&Editor);
 	}
 }
+
+#[derive(Default)]
+struct Specifier_Collector {
+	Static: Vec<String>,
+
+	Dynamic: Vec<String>,
+}
+
+impl<'a> Visit<'a> for Specifier_Collector {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Static.push(Each.to_string());
+		}
+
+		walk::walk_import_declaration(self, It);
+	}
+
+	fn visit_export_from_declaration(
+		&mut self,
+
+		It: &ExportFromDeclaration<'a>,
+	) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Static.push(Each.to_string());
+		}
+
+		walk::walk_export_from_declaration(self, It);
+	}
+
+	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
+		if let Some(Each) = It.source.value.as_str() {
+			self.Static.push(Each.to_string());
+		}
+
+		walk::walk_export_all_declaration(self, It);
+	}
+
+	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
+		if let Expression::StringLiteral(Each) = &It.source {
+			if let Some(Spec) = Each.value.as_str() {
+				self.Dynamic.push(Spec.to_string());
+			}
+		}
+
+		walk::walk_import_expression(self, It);
+	}
+}
+
+#[derive(Default)]
+struct Proposal_Collector {
+	Out: Vec<(String, String)>,
+}
+
+impl<'a> Visit<'a> for Proposal_Collector {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
+		if let PropertyKey::StaticIdentifier(Key) = &It.key {
+			if let Expression::ObjectExpression(Object) = &It.value {
+				for Kind in &Object.properties {
+					if let ObjectPropertyKind::ObjectProperty(Property) = Kind {
+						if let (
+							PropertyKey::StaticIdentifier(Name),
+							Expression::StringLiteral(Lit),
+						) = (&Property.key, &Property.value)
+						{
+							if Name.name.as_str() == "proposal" {
+								if let Some(Value) = Lit.value.as_str() {
+									self.Out.push((
+										Key.name.as_str().to_string(),
+										Value.to_string(),
+									));
+								}
+
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		walk::walk_object_property(self, It);
+	}
+}
+
+#[derive(Default)]
+struct Context_Collector {
+	Out: Vec<(String, usize)>,
+}
+
+impl<'a> Visit<'a> for Context_Collector {
+	fn visit_new_expression(&mut self, It: &NewExpression<'a>) {
+		if let Expression::Identifier(Ident) = &It.callee {
+			if Ident.name.as_str() == "RawContextKey" {
+				if let Some(Argument::StringLiteral(Lit)) =
+					It.arguments.first()
+				{
+					if let Some(Key) = Lit.value.as_str() {
+						self
+							.Out
+							.push((Key.to_string(), It.span.start as usize));
+					}
+				}
+			}
+		}
+
+		walk::walk_new_expression(self, It);
+	}
+}
+
+use Syntactic::TypeScript::{
+	Oxc::Ast::ast::{
+		Argument,
+		ExportAllDeclaration,
+		ExportFromDeclaration,
+		Expression,
+		ImportDeclaration,
+		ImportExpression,
+		NewExpression,
+		ObjectProperty,
+		ObjectPropertyKind,
+		PropertyKey,
+	},
+	Traverse::{Visit, walk},
+};

@@ -39,7 +39,7 @@
 pub fn Fn(
 	Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Clock: &dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock::Clock,
 ) -> Result<usize, String> {
 	if Config.Enabled
 		&& !Config.Directory.as_os_str().is_empty()

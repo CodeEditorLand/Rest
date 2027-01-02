@@ -188,7 +188,7 @@ pub fn Fn() {
 	assert_eq!(
 		Cache::Store::Prune::Fn(
 			&Budget,
-			&Hosted::Time::Manual_Clock::New(1_700_000_000_000),
+			&Hosted::Time::Manual_Clock::Manual_Clock::New(1_700_000_000_000),
 		)
 		.expect("prune"),
 		RECORDS
@@ -301,7 +301,7 @@ pub fn Fn() {
 
 		// Prune to the kept records through the session: freed pages stay in
 		// the file because only the stateless leaf compacts.
-		let Clock = Hosted::Time::Manual_Clock::New(1_700_000_000_000);
+		let Clock = Hosted::Time::Manual_Clock::Manual_Clock::New(1_700_000_000_000);
 
 		assert_eq!(
 			Session.Prune(Bloat_Kept as u64 * Bloat_Bytes, &Clock),

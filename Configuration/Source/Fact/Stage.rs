@@ -84,7 +84,7 @@ pub fn Begin(Final: &Path, Store_Path: &Path) -> Result<Stage, String> {
 		Lock_Wait,
 		Lock_Stale,
 		None,
-		&Hosted::Time::System_Clock::New(),
+		&Hosted::Time::System_Clock::System_Clock::New(),
 	)?;
 
 	Clean_Stale_Staging(Final);

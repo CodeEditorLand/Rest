@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Config) -> Struct`: builds a compiler with zeroed totals over a fresh
-//!   `Hosted::Time::System_Clock`.
+//!   `Hosted::Time::System_Clock::System_Clock`.
 //! - `With_Clock(Config, Clock) -> Struct`: builds a compiler over an injected
-//!   `Hosted::Time::Clock`.
+//!   `Hosted::Time::Clock::Clock`.
 //!
 //! ## Limits
 //!
@@ -16,14 +16,14 @@ impl RestCompiler {
 	pub fn Fn(
 		Config: Configuration::Request::Compiler::RequestCompilerRow,
 	) -> Self {
-		Self::With_Clock(Config, Arc::new(Hosted::Time::System_Clock::New()))
+		Self::With_Clock(Config, Arc::new(Hosted::Time::System_Clock::System_Clock::New()))
 	}
 
 	/// Create a compiler with the given options and monotonic clock.
 	pub fn With_Clock(
 		Config: Configuration::Request::Compiler::RequestCompilerRow,
 
-		Clock: Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 	) -> Self {
 		Self {
 			Config,

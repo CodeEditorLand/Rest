@@ -11,7 +11,7 @@
 //! - `MUST` resolve a bare identifier handler to its `const`/`let` initializer
 //!   in the same file (whitespace-normalised, capped at 160 chars) and take the
 //!   service from the hit or the first service-shaped identifier in the handler
-//!   text (mechanism: `Initializer::Fn`/`Match::Target::Service::Fn`).
+//!   text (mechanism: `Initializer::From_Program`/`Match::Target::Service::Fn`).
 //! - Refuses a hit whose `ID` is not `Channels` and a `registerChannel` call
 //!   whose first argument is not a constant key (mechanism: filter/`Option`).
 //!

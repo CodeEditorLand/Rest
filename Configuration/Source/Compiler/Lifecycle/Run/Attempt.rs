@@ -6,7 +6,7 @@
 //!   Failure::RunFailure>`: walks the roots (`Walk`), compiles every file
 //!   (`Driver`), prints the summary (`Summary`) and returns the verdict.
 //! - `With_Clock(<Options>, <Parallel>, <Clock>, <Report>)`: the same run over
-//!   an injected `Hosted::Time::Clock` (tests pass a `Manual_Clock`).
+//!   an injected `Hosted::Time::Clock::Clock` (tests pass a `Manual_Clock`).
 //! - Refuses a build with no root: returns `Failure::RunFailure::Pipeline`
 //!   (mechanism: `Result`).
 //! - Refuses a failed file as success: any diagnostic makes `Attempt` return
@@ -48,7 +48,7 @@ pub async fn Fn<Report: FnMut(Diagnostic::RunDiagnostic) + Send>(
 	With_Clock(
 		Options,
 		Parallel,
-		Arc::new(Hosted::Time::System_Clock::New()),
+		Arc::new(Hosted::Time::System_Clock::System_Clock::New()),
 		Report,
 	)
 	.await
@@ -70,7 +70,7 @@ pub async fn With_Clock<Report: FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 	Parallel: bool,
 
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 
 	mut Report: Report,
 ) -> Result<(), Failure::RunFailure> {
@@ -192,7 +192,7 @@ pub async fn With_Clock<Report: FnMut(Diagnostic::RunDiagnostic) + Send>(
 
 use std::sync::Arc;
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use crate::{
 	Compiler::{self, Metric},

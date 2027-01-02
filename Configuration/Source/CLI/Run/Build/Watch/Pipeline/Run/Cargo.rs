@@ -109,8 +109,8 @@ pub(crate) fn Build(
 	Outcome
 }
 
+use Hosted::Time::Scope::Scope as Cancellation;
 use Hosted::Process::{
-	Cancellation,
 	Output::Output,
 	Run as Process_Run,
 	Specification::Specification,

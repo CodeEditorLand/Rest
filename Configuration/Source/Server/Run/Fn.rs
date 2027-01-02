@@ -285,7 +285,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Each phase is timed where it runs. These run one after another on one
 	// thread, so the spans are additive - unlike the per-file compile, whose
 	// sum counts every worker at once.
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let CarryStarted = Clock.Uptime();
 

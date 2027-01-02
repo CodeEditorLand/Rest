@@ -12,3 +12,6 @@
 pub mod Names;
 
 pub mod Sources;
+
+#[cfg(test)]
+mod Tests;

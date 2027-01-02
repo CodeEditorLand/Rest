@@ -27,7 +27,7 @@ pub fn Fn(
 		.With_WorkingDirectory(GitRoot)
 		.With_OutputLimit(usize::MAX);
 
-	let Cancel = Hosted::Process::Cancellation::New();
+	let Cancel = Hosted::Time::Scope::Scope::New();
 
 	let Out = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| format!("git show: {Cause}"))?;

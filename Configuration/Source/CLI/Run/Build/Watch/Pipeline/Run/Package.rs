@@ -92,7 +92,7 @@ impl Runner {
 					Hosted::Process::Run::Block(
 						&Specification,
 
-						&Hosted::Process::Cancellation::New(),
+						&Hosted::Time::Scope::Scope::New(),
 					)
 				) |> Context("turbo"))?;
 

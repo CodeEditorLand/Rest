@@ -188,7 +188,7 @@ mod Tests;
 
 use std::path::Path;
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use crate::{Compiler::Lifecycle::Run::Rebase, Configuration};
 use super::{

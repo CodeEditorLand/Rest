@@ -110,7 +110,7 @@ pub fn Fn() {
 
 	assert!(Store::Cache::FactScan::Shard::Present::Fn(&Config));
 
-	let Clock = Hosted::Time::Manual_Clock::New(1_700_000_000_000);
+	let Clock = Hosted::Time::Manual_Clock::Manual_Clock::New(1_700_000_000_000);
 
 	let _ = LibraryRest::Fact::Scan::Cache::Store::Prune::Fn(&Config, &Clock)
 		.expect("prune fact cache");

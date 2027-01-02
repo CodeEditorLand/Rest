@@ -36,7 +36,7 @@ pub fn Fn<'a>(
 	.filter(|Hit| Hit.ID == "Channels")
 	.map(|Hit| {
 		let Target = R!(Take_Some_Or(
-			Initializer::Fn(Text, &Hit.Target),
+			Initializer::From_Program(Text, Program, &Hit.Target),
 			Resolved,
 			Hit.Target
 		));

@@ -22,7 +22,7 @@
 //!   are still reused and writes/prune are skipped.
 //! - `Configured_With_Clock(<Paths>, <Kinds>, <CacheConfig>, <Clock>)`: the
 //!   same walk whose phase timings and cache prune read the injected
-//!   `Hosted::Time::Clock` monotonic uptime.
+//!   `Hosted::Time::Clock::Clock` monotonic uptime.
 //! - `MUST` skip unchanged files without reading, hashing or reparsing them:
 //!   the path-keyed per-file index record (trusted metadata `Stamp`: size,
 //!   mtime, change/ctime, creation, file id, volume, attributes; content hash,
@@ -127,7 +127,7 @@ pub fn Configured(
 
 	Cache_Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	Configured_With_Clock(Paths, Kinds, Cache_Config, &Clock)
 }
@@ -141,7 +141,7 @@ pub fn Configured_With_Clock(
 
 	Cache_Config: &Hosted::FactScan::Configuration::FactScanConfigurationRow,
 
-	Clock: &dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock::Clock,
 ) -> anyhow::Result<super::super::Outcome::ScanOutcomeRow> {
 	let Root = Path::new(Paths.Dependency).join(Paths.Source);
 
@@ -940,7 +940,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use rayon::prelude::*;
 use Hosted::{
 	FactScan::{Parallel, Stats},
-	Time::Clock as _,
+	Time::Clock::Clock as _,
 };
 use Store::Cache::FactScan::Shard;
 
