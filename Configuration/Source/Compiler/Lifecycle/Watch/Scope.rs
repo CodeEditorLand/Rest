@@ -7,7 +7,7 @@
 //!   `Hosted::Watch::Session` behind a poison-recovering mutex plus a
 //!   `tokio::sync::Notify` wake signal.
 //! - `New(Options) -> Struct`: opens an empty shared `Hosted::Watch::Session`
-//!   over `Hosted::Debounce::Options`.
+//!   over `Hosted::Debounce::Options::Options`.
 //! - `Submit(Event) -> Submit_Outcome`: forwards one `Hosted::Watch::Event` to
 //!   the shared session and wakes `Loop` when the event was `Accepted` or
 //!   `Coalesced`; the session's outcome is returned unchanged.
@@ -19,8 +19,8 @@
 //!   lock is never held across an await.
 //! - `MUST NOT` own a second pending map, coalescer or timer: pending work,
 //!   per-path coalescing, bounded capacity and generations belong to
-//!   `Hosted::Watch::Session` (`Hosted::Debounce::Coalescer`), and ticks belong
-//!   to `Loop`'s `Hosted::Debounce::Timer`.
+//!   `Hosted::Watch::Session` (`Hosted::Debounce::Coalescer::Coalescer`), and ticks belong
+//!   to `Loop`'s `Hosted::Debounce::Timer::Timer`.
 //!
 //! ## Limits
 //!
@@ -33,7 +33,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use tokio::sync::Notify;
 use Hosted::{
-	Debounce::{Dispose_Outcome, Options},
+	Debounce::{Dispose_Outcome::Dispose_Outcome, Options},
 	Watch::{Event, Session, Submit_Outcome},
 };
 
@@ -99,7 +99,7 @@ mod Tests {
 	use std::{path::PathBuf, time::Duration};
 
 	use Hosted::{
-		Debounce::Options,
+		Debounce::Options::Options,
 		Watch::{Event, Kind, Submit_Outcome, Tick_Outcome},
 	};
 

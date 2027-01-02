@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Scope, Options, Builder) -> anyhow::Result<()>`: owns one
-//!   `Hosted::Debounce::Timer`, waits for the shared `Hosted::Watch::Session`
+//!   `Hosted::Debounce::Timer::Timer`, waits for the shared `Hosted::Watch::Session`
 //!   wake signal, ticks the session with the armed generation, and rebuilds
 //!   once per ready TypeScript path the notify adapter says to rebuild.
 //! - `MUST` use the shared `Hosted::Watch::Session` for pending work, per-path
 //!   coalescing, bounded capacity (drop-newest, no eviction), the shared skip
-//!   predicate and generation-checked ticks, and `Hosted::Debounce::Timer` for
+//!   predicate and generation-checked ticks, and `Hosted::Debounce::Timer::Timer` for
 //!   the tick timer; this module owns no second queue, slot, channel or timer.
 //! - `MUST` keep listening after a compile error:
 //!   `Failure::RunFailure::Diagnostic` is logged per diagnostic and the loop
@@ -49,7 +49,7 @@ pub(crate) async fn Fn<Build: Rebuild::WatchRebuild>(
 ) -> anyhow::Result<()> {
 	let Wake = Scope.Wake();
 
-	let mut Timer = Hosted::Debounce::Timer::New();
+	let mut Timer = Hosted::Debounce::Timer::Timer::New();
 
 	loop {
 		let Arm = {

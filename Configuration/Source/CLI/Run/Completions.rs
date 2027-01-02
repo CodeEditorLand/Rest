@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Shell) -> anyhow::Result<()>`: print the completion script
-//!   `CLI::Parser::Registry::Render_Completions` renders for the parsed shell
+//!   `CLI::Parser::Registry::Render_Completions::Fn` renders for the parsed shell
 //!   (`bash`, `zsh` or `powershell`); a shell the registry does not know is
 //!   returned as an error.
 //!

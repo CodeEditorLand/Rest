@@ -13,7 +13,7 @@
 //!   skipped), while a `Remove` or non-TypeScript path never rebuilds.
 //! - `Is_TypeScript(&Path) -> bool`: the one TypeScript extension predicate.
 //! - `MUST NOT` own pending work, coalescing, timers or a rebuild loop: the
-//!   shared `Hosted::Watch::Session` and `Hosted::Debounce::Timer` own those.
+//!   shared `Hosted::Watch::Session` and `Hosted::Debounce::Timer::Timer` own those.
 //!
 //! ## Limits
 //!

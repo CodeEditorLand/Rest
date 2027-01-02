@@ -34,7 +34,7 @@
 //! - `Bundle --Format/--Platform` intentionally stay free-form `String` clap
 //!   arguments: `CLI::Run::Build::Bundle::Fn` accepts their closed values
 //!   case-insensitively with its own errors, preserving parse/help/error bytes.
-//!   `Registry::Owner_Validated_Value_Flags` records that explicit exception;
+//!   `Registry::Owner_Validated_Value_Flags::Const` records that explicit exception;
 //!   `Validate_Invocation`, completions and parity tests enforce the closed
 //!   `Format`/`Platform` sets.
 //!

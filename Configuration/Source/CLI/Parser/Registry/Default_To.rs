@@ -12,12 +12,8 @@ pub(super) const fn Fn(Flag: &'static Flag, Default: &'static str) -> Verb_Flag 
 	Verb_Flag { Flag, Default: Some(Default), Required: false }
 }
 
-/// The default `Walk --Root` value.
-pub const Default_Root: &str = ".";
-
 
 use super::Required::Fn as Required;
-use super::Default_Root::Const as Default_Root;
 use super::Flag::Struct as Flag;
 use super::Verb_Flag::Struct as Verb_Flag;
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: opens one shared `Scope`
-//!   over a `Hosted::Watch::Session` (`Hosted::Debounce::Options`: zero delay,
+//!   over a `Hosted::Watch::Session` (`Hosted::Debounce::Options::Options`: zero delay,
 //!   bounded pending paths), attaches a recursive `notify` watcher whose
 //!   callback maps each raw event through `Adapter::Events` and submits it to
 //!   the shared session, then runs `Loop::Fn` over that scope and
@@ -18,7 +18,7 @@
 //! - `MUST` keep pending watch work, per-path coalescing, bounded capacity
 //!   (drop-newest, no eviction), the shared skip predicate
 //!   (`Hosted::Watch::Ignore::Default`) and generation-checked ticks in
-//!   `Hosted::Watch::Session`, and timer ticks in `Hosted::Debounce::Timer`
+//!   `Hosted::Watch::Session`, and timer ticks in `Hosted::Debounce::Timer::Timer`
 //!   (mechanism: `Scope` + `Loop`); no bespoke queue, coalescing slot, channel
 //!   or timer remains in this module.
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
@@ -63,8 +63,8 @@ pub(crate) const Pending_Capacity: usize = 1024;
 
 /// Shared debounce options for the compiler watcher: zero delay (rebuild on
 /// the next tick) with bounded per-path coalescing.
-pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options {
-	Hosted::Debounce::Options::New(std::time::Duration::ZERO, Pending_Capacity)
+pub(crate) fn Debounce_Options() -> Hosted::Debounce::Options::Options {
+	Hosted::Debounce::Options::Options::New(std::time::Duration::ZERO, Pending_Capacity)
 }
 
 /// The `watch` verb's work: recompile a single changed file whenever it is

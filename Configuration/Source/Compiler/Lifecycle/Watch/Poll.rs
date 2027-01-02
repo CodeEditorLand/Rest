@@ -30,7 +30,7 @@
 //!   watcher API and no watcher feature.
 //! - The polling interval is a shared `Hosted::Time::Sleep`, not a bespoke
 //!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session`
-//!   and `Hosted::Debounce::Timer`.
+//!   and `Hosted::Debounce::Timer::Timer`.
 //! - An initial snapshot failure disposes the shared scope so the loop ends
 //!   instead of parking with no event producer.
 
