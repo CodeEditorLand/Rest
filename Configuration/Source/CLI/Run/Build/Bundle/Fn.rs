@@ -135,6 +135,51 @@ pub fn Fn(Options: &BuildBundle) -> anyhow::Result<()> {
 	.map_err(anyhow::Error::msg)
 }
 
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+	use crate::CLI::Run::Build::Bundle::BuildBundle;
+
+	fn Request(Format: &str, Platform: &str) -> BuildBundle {
+		BuildBundle {
+			Entry: String::from("entry.js"),
+			Out: String::from("out.js"),
+			Format: Format.to_string(),
+			Platform: Platform.to_string(),
+			Target: String::from("esnext"),
+			Minify: false,
+			SourceMaps: false,
+			External: Vec::new(),
+			Define: Vec::new(),
+			DefineFile: None,
+			Alias: Vec::new(),
+			Banner: None,
+			KeepNames: false,
+		}
+	}
+
+	#[test]
+	fn UnknownFormatAndPlatformKeepOwnerErrorsBeforeBundling() {
+		let Format_Error = Fn(&Request("system", "node")).expect_err("unknown format");
+
+		assert!(
+			Format_Error
+				.to_string()
+				.contains("unknown bundle format `system` (esm, cjs, iife, umd)"),
+			"{Format_Error}"
+		);
+
+		let Platform_Error = Fn(&Request("esm", "deno")).expect_err("unknown platform");
+
+		assert!(
+			Platform_Error
+				.to_string()
+				.contains("unknown bundle platform `deno` (node, browser, neutral)"),
+			"{Platform_Error}"
+		);
+	}
+}
+
 use rolldown::{OutputFormat, Platform, SourceMapType};
 
 use crate::Bundler;

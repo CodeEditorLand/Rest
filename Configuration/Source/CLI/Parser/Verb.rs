@@ -31,6 +31,12 @@
 //!   DSL plus regenerated outputs and Cargo verification unavailable here.
 //!   Default leaves below project Registry-owned `Default_*` constants; parity
 //!   tests own the structural sync.
+//! - `Bundle --Format/--Platform` intentionally stay free-form `String` clap
+//!   arguments: `CLI::Run::Build::Bundle::Fn` accepts their closed values
+//!   case-insensitively with its own errors, preserving parse/help/error bytes.
+//!   `Registry::Owner_Validated_Value_Flags` records that explicit exception;
+//!   `Validate_Invocation`, completions and parity tests enforce the closed
+//!   `Format`/`Platform` sets.
 //!
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.

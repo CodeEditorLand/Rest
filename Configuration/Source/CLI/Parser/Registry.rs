@@ -23,8 +23,15 @@
 //!
 //! - `CLI::Parser::Verb::ParserVerbEnum` and its clap attributes remain the
 //!   Rust declaration; the tests compare the clap command tree (verbs, flags,
-//!   shorts, aliases, defaults, possible values, positionals) against these
-//!   rows so a hand edit that diverges fails.
+//!   shorts, aliases, defaults, clap-declared possible values, positionals)
+//!   against these rows so a hand edit that diverges fails.
+//! - `Owner_Validated_Value_Flags` names the closed-value flags whose clap
+//!   arguments intentionally stay free-form (`Bundle --Format/--Platform`):
+//!   owning `CLI::Run::Build::Bundle::Fn` accepts spellings
+//!   case-insensitively and returns its own unknown-value errors, preserving
+//!   parse/help/validation bytes; `Validate_Invocation`, completions and the
+//!   parity tests still enforce their closed `Flag.Values`. Every other
+//!   closed-value flag must declare matching clap possible values (`Shell`).
 //! - Verb runtime validation stays in the owning `CLI::Run` module; `Values`
 //!   mirrors the closed set that module refuses and `Suggestions` never rejects
 //!   a free-form value.
@@ -161,6 +168,17 @@ pub const Default_Platform: &str = "node";
 
 /// The default `Completions --Shell` value.
 pub const Default_Shell: &str = "bash";
+
+/// Closed-value flags whose clap arguments intentionally stay free-form.
+///
+/// `Bundle --Format/--Platform` are validated case-insensitively by
+/// `CLI::Run::Build::Bundle::Fn` (which returns its own unknown-value errors);
+/// keeping them free-form preserves parse/help/error bytes while
+/// `Validate_Invocation`, completions and the registry tests still enforce
+/// their closed `Flag.Values`. All other closed-value flags must declare
+/// matching clap possible values.
+pub const Owner_Validated_Value_Flags: &[(&str, &str)] =
+	&[("Bundle", "Format"), ("Bundle", "Platform")];
 
 /// The `--Root` flag.
 pub static Root: Flag = Flag {
@@ -1132,19 +1150,24 @@ pub fn Render_Prepublish_Script() -> Result<String, String> {
 
 	let mut Script = String::new();
 
-	Script.push_str(r#"#!/usr/bin/env sh
+	Script.push_str(r#"#!/usr/bin/env bash
 
 # Compile this package's TypeScript into Target/ with Rest.
 # Generated from Rest CLI::Parser::Registry::Render_Prepublish_Script; edit the registry, not this script.
 #
 # Like the other Elements' prepublishOnly scripts, this one knows only about
 # TypeScript and the compiler that produces it: no cargo, no Rust. Building the
-# binary is a separate step, and a script that silently ran `cargo build` would
+# binary is a separate step, and a script that silently ran 'cargo build' would
 # be a Rust script wearing a TypeScript name.
 #
-# The binary is taken from REST_BINARY_PATH when set, then from `Rest` on PATH,
+# The binary is taken from REST_BINARY_PATH when set, then from 'Rest' on PATH,
 # then from the workspace target directory - a developer, a published package
 # and CI respectively have one of those.
+#
+# This script requires @codeeditorland/common to be built (Target/Generated must
+# exist) because the compiled TypeScript imports from it. If Common is not yet
+# built (e.g., during initial 'pnpm install'), compilation is skipped with a
+# warning. Run the build manually after Common is available.
 
 set -eu
 
@@ -1152,10 +1175,10 @@ Rest="${REST_BINARY_PATH:-}"
 
 if [ -z "$Rest" ]; then
 	# Prefer the workspace target binary before PATH: inside a pnpm script
-	# `Rest` on PATH is the node_modules/.bin shim pointing at
+	# 'Rest' on PATH is the node_modules/.bin shim pointing at
 	# Target/Bin/Rest.js, which is exactly what this script is about to
 	# produce - picking it up first fails with MODULE_NOT_FOUND on a fresh
-	# checkout (or after `cargo clean`).
+	# checkout (or after 'cargo clean').
 	if [ -x ../../Target/debug/Rest ]; then
 		Rest="../../Target/debug/Rest"
 	elif [ -x ../../Target/release/Rest ]; then
@@ -1171,7 +1194,16 @@ if [ -z "$Rest" ]; then
 	exit 1
 fi
 
-printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
+# Check if @codeeditorland/common has been built (Target/Generated exists).
+# The compiled Rest.ts imports from @codeeditorland/common/Generated/EnvironmentRegistry/Rest.js
+CommonGenerated="../../../Common/Target/Generated/EnvironmentRegistry/Rest.js"
+if [ ! -f "$CommonGenerated" ]; then
+	printf "[Rest] Skipping compilation: @codeeditorland/common not built yet (missing %s).\n" "$CommonGenerated" >&2
+	printf "[Rest] Build Common first (cd ../Common && sh Source/prepublishOnly.sh) or run cargo build -p Rest.\n" >&2
+	exit 0
+fi
+
+printf "[Rest] Compiling Source/NPM with %s\n" "$Rest"
 
 "#);
 	Script.push_str(&NPM);
@@ -1186,7 +1218,6 @@ printf '[Rest] Compiling Source/NPM with %s\n' "$Rest"
 # executable bit is set here rather than assumed from the output.
 chmod +x Target/Bin/Rest.js
 "#);
-
 	Ok(Script)
 }
 
@@ -1744,11 +1775,31 @@ mod Tests {
 					.map(|Each| Each.to_string())
 					.collect();
 
-				assert_eq!(
-					Possible, Expected_Possible,
-					"{} --{} possible values",
-					Verb.Name, Each.Flag.Name
-				);
+				let Owner_Validated = Owner_Validated_Value_Flags
+					.iter()
+					.any(|(Verb_Name, Flag_Name)| {
+						*Verb_Name == Verb.Name && *Flag_Name == Each.Flag.Name
+					});
+
+				if Owner_Validated {
+					assert!(
+						!Each.Flag.Values.is_empty(),
+						"{} --{} owner-validated values must be non-empty",
+						Verb.Name, Each.Flag.Name
+					);
+
+					assert!(
+						Possible.is_empty(),
+						"{} --{} must stay clap free-form so parse/help/errors are unchanged",
+						Verb.Name, Each.Flag.Name
+					);
+				} else {
+					assert_eq!(
+						Possible, Expected_Possible,
+						"{} --{} possible values",
+						Verb.Name, Each.Flag.Name
+					);
+				}
 			}
 
 			let Clap_Positionals: Vec<String> = Args
@@ -1897,6 +1948,82 @@ mod Tests {
 		);
 
 		assert!(Validate_Invocation(Compile, &["--Input", "in"]).is_err());
+	}
+
+	#[test]
+	fn Owner_Validated_Value_Flags_Enforce_Closed_Sets_Case_Insensitively() {
+		for (Verb_Name, Flag_Name) in Owner_Validated_Value_Flags {
+			let Flag = Flag_Of(*Verb_Name, *Flag_Name)
+				.expect("owner-validated flag exists in the registry");
+
+			assert!(
+				!Flag.Flag.Values.is_empty(),
+				"{Verb_Name} --{Flag_Name} must declare closed values"
+			);
+
+			for Value in Flag.Flag.Values {
+				let Value = *Value;
+
+				assert!(Flag.Flag.Accepts(Value));
+
+				assert!(Flag.Flag.Accepts(&Value.to_ascii_uppercase()));
+			}
+
+			assert!(!Flag.Flag.Accepts("__not_a_registered_value__"));
+		}
+
+		for (Format_Value, Platform_Value) in [
+			("esm", "node"),
+			("ESMODULE", "BROWSER"),
+			("commonjs", "Neutral"),
+			("UMD", "browser"),
+		] {
+			assert!(
+				Validate_Invocation(
+					"Bundle",
+					&[
+						"--Entry", "entry.js",
+						"--Out", "out.js",
+						"--Format", Format_Value,
+						"--Platform", Platform_Value,
+					],
+				)
+				.is_ok(),
+				"Bundle --Format {Format_Value} --Platform {Platform_Value}"
+			);
+		}
+
+		assert!(
+			Validate_Invocation(
+				"Bundle",
+				&["--Entry", "entry.js", "--Out", "out.js", "--Format", "system"]
+			)
+			.is_err()
+		);
+
+		assert!(
+			Validate_Invocation(
+				"Bundle",
+				&["--Entry", "entry.js", "--Out", "out.js", "--Platform", "deno"]
+			)
+			.is_err()
+		);
+	}
+
+	#[test]
+	fn Prepublish_Script_Matches_CheckedIn_File() {
+		let Script = Render_Prepublish_Script().expect("prepublish script");
+
+		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("Configuration/Source/prepublishOnly.sh");
+
+		let Checked_In = std::fs::read_to_string(&Path)
+			.expect("read checked-in Configuration/Source/prepublishOnly.sh");
+
+		assert_eq!(
+			Script, Checked_In,
+			"prepublishOnly.sh drifted from Registry::Render_Prepublish_Script; update the renderer or regenerate through its owner"
+		);
 	}
 }
 
