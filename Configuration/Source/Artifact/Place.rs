@@ -22,16 +22,16 @@
 
 /// Realise every candidate the config declares, in order.
 pub fn Fn(Path: &Path) -> Result<()> {
-	let File = std::fs::File::open(Path).with_context(|| {
-		format!("Cannot read artifact config: {}", Path.display())
-	})?;
+	let Text = Hosted::File::Reads::Read::Fn(Path)
+		.map_err(anyhow::Error::msg)
+		.with_context(|| {
+			format!("Cannot read artifact config: {}", Path.display())
+		})?;
 
-	let Declared = serde_json::from_reader::<_, Vec<Candidate>>(
-		std::io::BufReader::new(File),
-	)
-	.with_context(|| {
-		format!("Cannot parse artifact config: {}", Path.display())
-	})?;
+	let Declared = serde_json::from_str::<Vec<Candidate>>(&Text)
+		.with_context(|| {
+			format!("Cannot parse artifact config: {}", Path.display())
+		})?;
 
 	if Declared.is_empty() {
 		anyhow::bail!(

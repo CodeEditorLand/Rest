@@ -19,11 +19,11 @@
 pub fn Fn(Source: &Path, Destination: &Path, Force: bool) -> Step {
 	match Destination.parent() {
 		Some(Parent) => {
-			match std::fs::create_dir_all(Parent) {
+			match Hosted::File::Writes::Ensure::Fn(Parent) {
 				Ok(_) => {},
 
 				Err(Cause) => {
-					return Step::Refused(Cause.to_string());
+					return Step::Refused(Cause);
 				},
 			}
 		},
