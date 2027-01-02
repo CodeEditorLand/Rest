@@ -110,7 +110,7 @@
 		"@xterm/xterm": "6.1.0-beta.340",
 		"byline": "5.0.0",
 		"chrome-remote-interface": "0.34.0",
-		"detect-indent": "6.1.0",
+		"detect-indent": "8.0.0",
 		"detect-libc": "2.1.2",
 		"dompurify": "3.5.2",
 		"file-type": "22.4.0",
