@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Mac_Titlebar_Offset: mac titlebar offset
+//! # Rewrite::Shapes::Payload::Phase::Mac_Titlebar_Offset: the `MacTitlebarOffset` stylesheet payload phase
 
 pub(crate) const Const: &str =
 	include_str!("../../../Style/MacTitlebarOffset.css");

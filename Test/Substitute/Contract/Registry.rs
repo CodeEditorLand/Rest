@@ -1,4 +1,4 @@
-//! # Test::Substitute::Contract::Registry: registry
+//! # Test::Substitute::Contract::Registry: substitute registry tests: pinned-source checks, selectable tokens, service names and realised contracts
 
 #[path = "Registry/ContractsAreCheckedAgainstThePinnedSource.rs"]
 pub mod ContractsAreCheckedAgainstThePinnedSource;

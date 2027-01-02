@@ -1,4 +1,4 @@
-//! # Test::EffectClaims::WarmStoreAppendsNewArmsAsExact: pure policy reflection: warm Store rows are never read, current CreateEffect arms (including nested family constructors) are reflected
+//! # Test::EffectClaims::WarmStoreAppendsNewArmsAsExact: pure policy reflection: warm Store rows are never read and current `CreateEffect` arms are reflected fresh; retired exact and non-literal pattern claims never appear
 
 /// Pure policy reflection: warm Store rows are never read, current CreateEffect
 /// arms (including nested family constructors) are reflected fresh, a retired

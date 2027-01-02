@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Drag_Titlebar: drag titlebar
+//! # Rewrite::Shapes::Program::Configure::Drag_Titlebar: the `Drag/Titlebar` rewrite program
 
 pub(crate) const Const: &str = Program!("Drag/Titlebar");
 

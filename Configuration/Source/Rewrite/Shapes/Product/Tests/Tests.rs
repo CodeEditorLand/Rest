@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Tests: unit tests
+//! # Rewrite::Shapes::Product::Tests: product rewrite tests: identity strings, plain text, table and gallery program
 
 pub mod Identity_Strings_Are_Replaced_Once;
 

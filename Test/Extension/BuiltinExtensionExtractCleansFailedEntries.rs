@@ -1,4 +1,4 @@
-//! # Test::Extension::BuiltinExtensionExtractCleansFailedEntries: a failed extraction removes the in-flight temporary, publishes no partial entry, and staging removes its hidden temporary directory when an
+//! # Test::Extension::BuiltinExtensionExtractCleansFailedEntries: a failed extraction removes the in-flight temporary, publishes no partial entry, and staging removes its hidden temporary directory
 
 /// A failed extraction removes the in-flight temporary, publishes no partial
 /// entry, and staging removes its hidden temporary directory when an archive

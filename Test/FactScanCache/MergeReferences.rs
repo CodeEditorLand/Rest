@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::MergeReferences: two-part merge keeps reference sets
-//! and walk order
+//! # Test::FactScanCache::MergeReferences: two-part merge keeps reference sets and walk order
 //!
 //! ## Contract
 //!

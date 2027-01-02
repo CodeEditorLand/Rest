@@ -1,4 +1,4 @@
-//! # Test::Fact::Match::HelperParameterExtensionPointsResolveFromCallSites: a key that is a parameter of a same-file helper function resolves through the helper's call sites: the 4 `ChatContributionPoint` extension
+//! # Test::Fact::Match::HelperParameterExtensionPointsResolveFromCallSites: a key that is a parameter of a same-file helper function resolves through the helper's call sites: the 4 `ChatContributionPoint` extension points
 
 /// A key that is a parameter of a same-file helper function resolves through
 /// the helper's call sites: the 4 `ChatContributionPoint` extension points.

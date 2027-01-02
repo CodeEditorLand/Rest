@@ -1,4 +1,4 @@
-//! # Test::Match::Matchers: matchers
+//! # Test::Match::Matchers: matcher tests: extension points, keybindings, menus and the generic matcher
 
 #[path = "Matchers/ExtensionPoints.rs"]
 pub mod ExtensionPoints;

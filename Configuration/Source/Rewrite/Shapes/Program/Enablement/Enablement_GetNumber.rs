@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_GetNumber: enablement get number
+//! # Rewrite::Shapes::Program::Enablement::Enablement_GetNumber: the `Enablement/GetNumber` rewrite program
 
 pub(crate) const Const: &str = Program!("Enablement/GetNumber");
 

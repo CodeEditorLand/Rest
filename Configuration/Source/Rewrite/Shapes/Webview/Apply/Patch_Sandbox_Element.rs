@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox_Element: gate the outer iframe's `element.sandbox.add(...)` call in `webviewElement.js` behind a Tauri-only runtime check, keeping the explanatory
+//! # Rewrite::Shapes::Webview::Apply::Patch_Sandbox_Element: gate the outer iframe's `element.sandbox.add(...)` call in `webviewElement.js` behind a Tauri-only runtime check, keeping the explanatory comment
 
 /// Gate the outer iframe's `element.sandbox.add(...)` call in
 /// `webviewElement.js` behind a Tauri-only runtime check, keeping the

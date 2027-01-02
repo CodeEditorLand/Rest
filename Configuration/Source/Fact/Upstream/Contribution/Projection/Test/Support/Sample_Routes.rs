@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Routes: sample routes
+//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Routes: sample command route rows for the projection tests
 
 pub fn Fn() -> Vec<Row::Route_Row::Struct> {
 	vec![Row::Route_Row::Struct {

@@ -1,3 +1,5 @@
+//! # Test::TestBuild::FreshnessVerifiesInputRoots: generator-aware certificate freshness re-hashes real input files after edits
+//!
 //! Generator-aware certificate freshness re-hashes real input files: a source
 //! edit after assembly is a `StaleInput`, a wrong config section is a
 //! `StaleInput`, a harness asset edit is a `StaleInput`, and restoring the

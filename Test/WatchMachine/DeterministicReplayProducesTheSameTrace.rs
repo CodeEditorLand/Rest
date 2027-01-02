@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::DeterministicReplayProducesTheSameTrace: deterministic replay produces the same trace
+//! # Test::WatchMachine::DeterministicReplayProducesTheSameTrace: watch machine test: deterministic replay produces the expected state trace
 
 #[test]
 pub fn Fn() {

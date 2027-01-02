@@ -1,5 +1,4 @@
-//! # Extension::Webview: bundle the declared notebook renderer, preview and
-//! # webview scripts
+//! # Extension::Webview: bundle the declared notebook renderer, preview and webview scripts
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_Listeners: boot listeners
+//! # Rewrite::Shapes::Program::Boot::Boot_Listeners: the `Boot/Listeners` rewrite program
 
 pub(crate) const Const: &str = Program!("Boot/Listeners");
 

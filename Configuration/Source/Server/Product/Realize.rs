@@ -1,4 +1,4 @@
-//! # Server::Product::Realize: Realize
+//! # Server::Product::Realize: realise one module through the same policy the tree build applies
 
 impl ServerProduct {
 	/// Realise one module through the same policy the tree build applies.

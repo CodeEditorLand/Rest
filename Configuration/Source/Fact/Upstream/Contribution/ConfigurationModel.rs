@@ -692,6 +692,34 @@ fn Header(Model: &Model) -> String {
 	);
 
 	[
+		String::from("//! # Generated::ConfigurationModel: the typed configuration model from the contribution fact"),
+
+		String::from("//!"),
+
+		String::from("//! ## Contract"),
+
+		String::from("//!"),
+
+		String::from("//! - `PROPERTIES`: one row per configuration key declared by a built-in extension manifest or by TypeScript source, sorted by key."),
+
+		String::from("//! - `DEFAULTS`: one row per `contributes.configurationDefaults` entry, sorted by key then extension."),
+
+		String::from("//! - `DIGEST`: SHA-256 of the canonical model text (`Canonical` in the generator)."),
+
+		String::from("//! - `MUST NOT` be edited by hand."),
+
+		String::from("//!"),
+
+		String::from("//! ## Limits"),
+
+		String::from("//!"),
+
+		String::from("//! - Only as current as the last `Rest Inspect Fact` run; `Check` refuses stale committed bytes."),
+
+		String::from("//! - Source-only keys (`Source` = `source`) carry `Default` `None` and empty `Scope` and `Enum`."),
+
+		String::from("//! - `PROPERTIES` covers configuration keys only; language-scoped `configurationDefaults` are projected into `DEFAULTS` and merged by Mountain."),
+
 		Hosted::Provenance::Line::Fn(&Producer),
 
 		format!("// Schema: {}", Model.Schema),
@@ -703,20 +731,6 @@ fn Header(Model: &Model) -> String {
 		),
 
 		String::from("// Regenerate: cargo run -q -p Rest -- Inspect Fact"),
-
-		String::from("//"),
-
-		String::from("// ## Contract"),
-
-		String::from("//"),
-
-		String::from("// - `PROPERTIES`: one row per configuration key declared by a built-in extension manifest or by TypeScript source, sorted by key."),
-
-		String::from("// - `DEFAULTS`: one row per `contributes.configurationDefaults` entry, sorted by key then extension."),
-
-		String::from("// - `DIGEST`: SHA-256 of the canonical model text (`Canonical` in the generator)."),
-
-		String::from("// - `MUST NOT` be edited by hand."),
 
 		String::new(),
 	]

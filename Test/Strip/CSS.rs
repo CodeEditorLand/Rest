@@ -1,4 +1,4 @@
-//! # Test::Strip::CSS: css
+//! # Test::Strip::CSS: CSS strip tests: imports, side-effect imports, bindings and parse errors
 
 #[path = "CSS/CSSStringInACallIsLeftAlone.rs"]
 pub mod CSSStringInACallIsLeftAlone;

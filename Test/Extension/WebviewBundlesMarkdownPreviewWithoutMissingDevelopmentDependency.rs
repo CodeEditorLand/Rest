@@ -1,4 +1,4 @@
-//! # Test::Extension::WebviewBundlesMarkdownPreviewWithoutMissingDevelopmentDependency: the pinned upstream `markdown-language-features/preview-src/index.ts` imports `lodash.throttle`, an upstream devDependency that upstream's
+//! # Test::Extension::WebviewBundlesMarkdownPreviewWithoutMissingDevelopmentDependency: the pinned `markdown-language-features/preview-src/index.ts` imports `lodash.throttle`, an upstream devDependency that upstream bundles into `media/index.js`
 
 /// The pinned upstream `markdown-language-features/preview-src/index.ts`
 /// imports `lodash.throttle`, an upstream devDependency that upstream's

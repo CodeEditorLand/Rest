@@ -5,4 +5,5 @@
 crate::Define_Rest_Projection!(pub Fn, Struct, Preset, crate::Test::Stage::Runtime::Fixtures
 		.iter(), |Row| format!("TestFixture@{}", Row.Path), |Row| *Row);
 
+#[cfg(feature = "TestStage")]
 use super::{Kind::Struct, Preset::Struct as Preset};

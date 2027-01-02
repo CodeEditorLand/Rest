@@ -1,3 +1,5 @@
+//! # Test::TestBuild::Support: shared synthetic-tree helpers for the `TestBuild` integration cases
+//!
 //! Shared synthetic-tree helpers for the `TestBuild` integration cases.
 
 use std::path::{Path, PathBuf};

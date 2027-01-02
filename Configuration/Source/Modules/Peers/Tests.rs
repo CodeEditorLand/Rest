@@ -1,4 +1,4 @@
-//! # Modules::Peers::Tests: focused unit tests
+//! # Modules::Peers::Tests: peer dependency tests: missing required or optional peers, incompatible versions and resolution from the requiring package
 
 use super::Warnings;
 

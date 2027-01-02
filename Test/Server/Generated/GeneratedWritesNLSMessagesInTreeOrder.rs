@@ -1,3 +1,5 @@
+//! # Test::Server::Generated::GeneratedWritesNLSMessagesInTreeOrder: `Server::Generated` writes the NLS message array in sorted tree order and keeps JSON and `_VSCODE_NLS_MESSAGES` in sync
+
 use std::path::{Path, PathBuf};
 
 use crate::Support::Fixture::SupportFixtureRow as Fixture;

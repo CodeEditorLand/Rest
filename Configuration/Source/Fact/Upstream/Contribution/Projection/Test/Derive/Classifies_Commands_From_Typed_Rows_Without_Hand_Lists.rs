@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Derive::Classifies_Commands_From_Typed_Rows_Without_Hand_Lists: classifies commands from typed rows without hand lists
+//! # Fact::Upstream::Contribution::Projection::Test::Derive::Classifies_Commands_From_Typed_Rows_Without_Hand_Lists: derives command classification from typed rows without hand lists
 
 #[test]
 pub fn Fn() {

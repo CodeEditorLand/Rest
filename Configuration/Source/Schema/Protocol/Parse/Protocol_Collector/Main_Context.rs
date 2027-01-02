@@ -1,4 +1,4 @@
-//! # Schema::Protocol::Parse::Protocol_Collector::Main_Context: Main_Context
+//! # Schema::Protocol::Parse::Protocol_Collector::Main_Context: read `key: createProxyIdentifier<Shape>('Name')` entries
 
 impl<'a> ParseProtocol_Collector<'a> {
 	/// Reads `key: createProxyIdentifier<Shape>('Name')` entries.

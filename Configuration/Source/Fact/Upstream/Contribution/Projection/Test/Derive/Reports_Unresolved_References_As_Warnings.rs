@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Derive::Reports_Unresolved_References_As_Warnings: reports unresolved references as warnings
+//! # Fact::Upstream::Contribution::Projection::Test::Derive::Reports_Unresolved_References_As_Warnings: derive test: reports unresolved references as warnings
 
 #[test]
 pub fn Fn() {

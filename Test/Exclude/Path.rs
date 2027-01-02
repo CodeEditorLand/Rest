@@ -1,4 +1,4 @@
-//! # Test::Exclude::Path: path
+//! # Test::Exclude::Path: exclusion path tests: entry names, subtree prefixes, telemetry paths and the shipped worker host
 
 #[path = "Path/EntryNameIsOwned.rs"]
 pub mod EntryNameIsOwned;

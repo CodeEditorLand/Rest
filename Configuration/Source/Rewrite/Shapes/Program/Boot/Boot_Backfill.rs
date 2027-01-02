@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_Backfill: the generated gallery constant (from the authored product document) is placed in the same boot scope immediately before the backfill
+//! # Rewrite::Shapes::Program::Boot::Boot_Backfill: the generated gallery constant is placed in the boot scope before the backfill fragment that installs it when the product document omits the gallery
 
 /// The generated gallery constant (from the authored product document) is
 /// placed in the same boot scope immediately before the backfill fragment,

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Interactivity: interactivity
+//! # Rewrite::Shapes::Payload::Entry::Interactivity: the `WorkbenchInteractivity` payload entry
 
 pub(crate) const Const: &str = Payload!("WorkbenchInteractivity");
 

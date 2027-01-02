@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests: unit tests
+//! # Rewrite::Shapes::Webview::Tests: webview rewrite tests: pre-index and element patches, anchors, backslash paths and refusals
 
 pub mod Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied;
 

@@ -1,4 +1,4 @@
-//! # Test::Realize::Outcome: outcome
+//! # Test::Realize::Outcome: realize outcome tests: bundled static CSS imports, unowned modules and startup without the loader construction
 
 #[path = "Outcome/BundledProductKeepsItsStaticCSSImports.rs"]
 pub mod BundledProductKeepsItsStaticCSSImports;

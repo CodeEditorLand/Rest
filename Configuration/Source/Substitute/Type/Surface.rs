@@ -1,4 +1,4 @@
-//! # Substitute::Type::Surface::TypeSurfaceEnum: which surface of a module the contract is about
+//! # Substitute::Type::Surface: which surface of a module the contract is about
 
 /// Which surface of a module the contract is about.
 ///

@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::Workers::Match: Match
+//! # Rewrite::Resource::Worker::Workers::Match: record one construction when it names a worker entry
 
 impl<'a> WorkerWorkers<'a> {
 	/// Record one construction when it names a worker entry.

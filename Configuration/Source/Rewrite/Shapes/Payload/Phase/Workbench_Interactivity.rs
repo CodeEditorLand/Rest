@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Workbench_Interactivity: workbench interactivity
+//! # Rewrite::Shapes::Payload::Phase::Workbench_Interactivity: the `WorkbenchInteractivity` stylesheet payload phase
 
 pub(crate) const Const: &str =
 	include_str!("../../../Style/WorkbenchInteractivity.css");

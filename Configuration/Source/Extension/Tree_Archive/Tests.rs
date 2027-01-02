@@ -1,4 +1,4 @@
-//! # Extension::Tree_Archive::Tests: focused unit tests
+//! # Extension::Tree_Archive::Tests: tree archive tag tests: absent or empty trees use `-` and large sources stream equivalently
 
 use super::*;
 

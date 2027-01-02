@@ -1,4 +1,4 @@
-//! # Test::Helper::Support: support
+//! # Test::Helper::Support: emitted-output and fixture helpers for the helper tests
 
 #[path = "Support/Emitted.rs"]
 pub mod Emitted;

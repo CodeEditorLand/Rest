@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::Workers: collects every `new URL("<worker entry>", import.meta.url)` construction and every `FileAccess.asBrowserUri("<worker entry>")` descriptor
+//! # Rewrite::Resource::Worker::Workers: collects every `new URL("<worker entry>", import.meta.url)` construction and `FileAccess.asBrowserUri` descriptor call, plus their file-local string constants
 
 /// Collects every `new URL("<worker entry>", import.meta.url)` construction and
 /// every `FileAccess.asBrowserUri("<worker entry>")` descriptor call, plus the

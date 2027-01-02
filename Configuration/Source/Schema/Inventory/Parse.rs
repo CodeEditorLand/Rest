@@ -1,3 +1,5 @@
+//! # Schema::Inventory::Parse: declaration and protocol inventory AST parsers
+//!
 //! AST parsers for the declaration and protocol inventories.
 
 #[path = "Parse/Protocol.rs"]

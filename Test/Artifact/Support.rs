@@ -1,4 +1,4 @@
-//! # Test::Artifact::Support: support
+//! # Test::Artifact::Support: conflict, file, published, root and unchanged fixtures for the artifact tests
 
 #[path = "Support/Conflict.rs"]
 pub mod Conflict;

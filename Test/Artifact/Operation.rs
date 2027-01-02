@@ -1,4 +1,4 @@
-//! # Test::Artifact::Operation: operation
+//! # Test::Artifact::Operation: artifact operation tests: candidate order, copies, conflicts, missing sources and recursive trees
 
 #[path = "Operation/ChangedSizeIsPublished.rs"]
 pub mod ChangedSizeIsPublished;

@@ -1,4 +1,4 @@
-//! # Test::Compile::NLS: nls
+//! # Test::Compile::NLS: NLS tests: extraction, localize replacement, source order and metadata documents
 
 #[path = "NLS/NLSExtractReadsObjectKeyForm.rs"]
 pub mod NLSExtractReadsObjectKeyForm;

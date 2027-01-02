@@ -1,4 +1,4 @@
-//! # Test::Apply::Support: support
+//! # Test::Apply::Support: synthetic module, root, selected and write fixtures for the apply tests
 
 #[path = "Support/Module.rs"]
 pub mod Module;

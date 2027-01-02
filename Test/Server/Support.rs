@@ -1,4 +1,4 @@
-//! # Test::Server::Support: support
+//! # Test::Server::Support: fixture and write helpers for the server tests
 
 #[path = "Support/Fixture.rs"]
 pub mod Fixture;

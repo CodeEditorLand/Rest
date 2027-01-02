@@ -1,3 +1,5 @@
+//! # Test::TestBuild::ConfigForcesSourceMaps: test compile policy forces source maps and readable output while keeping the product dialect and bounded worker count
+//!
 //! The test compile policy forces source maps and readable output while keeping
 //! the product dialect; the worker count is bounded.
 

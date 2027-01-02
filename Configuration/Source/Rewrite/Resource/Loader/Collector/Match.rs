@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Collector::Match: Match
+//! # Rewrite::Resource::Loader::Collector::Match: record the span when a node is the loader's base URL
 
 impl<'a> LoaderCollectorRow<'a> {
 	/// Record the span when the node is the loader's base URL.

@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::IndexGarbageCollect: content-addressed record GC and
-//! stale-generation integration with the per-file index
+//! # Test::FactScanCache::IndexGarbageCollect: content-addressed record GC and stale-generation integration with the per-file index
 //!
 //! ## Contract
 //!

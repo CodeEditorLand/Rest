@@ -1,4 +1,4 @@
-//! # Test::Disable::UpstreamUpdateDeliveryRestored: the upstream update contribution is not a disable witness: Mountain delivers updates through the `CELUpdateService` substitute, so the
+//! # Test::Disable::UpstreamUpdateDeliveryRestored: the upstream update contribution is not a disable witness: Mountain delivers updates through the `CELUpdateService` substitute, so the upstream original stays compiled
 
 /// The upstream update contribution is not a disable witness: Mountain
 /// delivers updates through the `CELUpdateService` substitute, so the upstream

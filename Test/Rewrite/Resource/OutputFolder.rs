@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::OutputFolder: output folder
+//! # Test::Rewrite::Resource::OutputFolder: output-folder rewrite tests: absent anchors, rejections and second runs
 
 #[path = "OutputFolder/OutputFolderAnchorAbsentIsReported.rs"]
 pub mod OutputFolderAnchorAbsentIsReported;

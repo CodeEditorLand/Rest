@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Blob_Script_Rewrites_CDN_URLs: blob script rewrites ur ls
+//! # Rewrite::Shapes::Webview::Tests::Blob_Script_Rewrites_CDN_URLs: blob script rewrites CDN URLs
 
 #[test]
 fn Blob_Script_Rewrites_CDN_URLs() {

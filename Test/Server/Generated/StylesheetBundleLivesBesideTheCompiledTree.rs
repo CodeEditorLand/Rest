@@ -1,3 +1,5 @@
+//! # Test::Server::Generated::StylesheetBundleLivesBesideTheCompiledTree: the generated stylesheet bundle lives beside `out`, never inside it, and stays stable across repeated runs
+
 use std::path::Path;
 
 use crate::Support::Write::Fn as Write;

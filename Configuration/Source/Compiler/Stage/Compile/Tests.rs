@@ -1,4 +1,4 @@
-//! # Compiler::Stage::Compile::Tests: a failed compile increments `Metric.Error` and leaves the success totals alone; a following successful compile increments `Count` and
+//! # Compiler::Stage::Compile::Tests: a failed compile increments `Metric.Error` and leaves the success totals alone; a following success increments `Count` and leaves `Error` unchanged
 
 use crate::{Compiler, Configuration};
 

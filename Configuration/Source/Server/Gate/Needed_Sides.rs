@@ -1,4 +1,4 @@
-//! # Server::Gate::Needed_Sides: the module sides a product's tree serves: a `Static`/`IPC` tree serves the web and desktop workbenches and the node extension host (the
+//! # Server::Gate::Needed_Sides: the module sides a product's tree serves: `Static`/`IPC` serves web and desktop workbenches and node host, `ExtensionHost` only the host, `Server` every side
 
 /// The module sides a product's tree serves: a `Static`/`IPC` tree serves the
 /// web and desktop workbenches and the node extension host (the Sidecar/Cocoon

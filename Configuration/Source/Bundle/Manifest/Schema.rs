@@ -1,4 +1,4 @@
-//! # Bundle::Manifest::Schema: the one typed Rest–Sky bundle manifest schema and TS projection
+//! # Bundle::Manifest::Schema: the one typed Rest-Sky bundle manifest schema and TypeScript projection
 //!
 //! ## Contract
 //!

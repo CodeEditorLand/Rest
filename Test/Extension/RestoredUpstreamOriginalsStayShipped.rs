@@ -1,4 +1,4 @@
-//! # Test::Extension::RestoredUpstreamOriginalsStayShipped: restored upstream built-ins stay outside the `BuiltIn` exclusion family and keep a source root for every declared per-file `out/` entry, so
+//! # Test::Extension::RestoredUpstreamOriginalsStayShipped: restored upstream built-ins stay outside the `BuiltIn` exclusion family and keep a source root for every declared per-file `out/` entry
 
 /// Restored upstream built-ins stay outside the `BuiltIn` exclusion family and
 /// keep a source root for every declared per-file `out/` entry, so the thin

@@ -1,4 +1,4 @@
-//! # Server::Product::Configured: Configured
+//! # Server::Product::Configured: apply the policy to every module under `Out`
 
 impl ServerProduct {
 	/// Apply the policy to every module under `Out`.

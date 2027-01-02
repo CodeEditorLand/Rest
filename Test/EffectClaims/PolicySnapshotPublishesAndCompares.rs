@@ -1,4 +1,4 @@
-//! # Test::EffectClaims::PolicySnapshotPublishesAndCompares: the canonical policy rows produce a deterministic parity snapshot, publish and read the typed provenance row, and `Parity::Compare` reports
+//! # Test::EffectClaims::PolicySnapshotPublishesAndCompares: the canonical policy rows produce a deterministic parity snapshot, publish and read provenance, and `Parity::Compare` reports missing, extra and changed members
 
 /// The canonical policy rows produce a deterministic parity snapshot, publish
 /// and read the typed provenance row, and `Parity::Compare` reports missing,

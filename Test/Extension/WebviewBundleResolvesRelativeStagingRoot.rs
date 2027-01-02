@@ -1,4 +1,4 @@
-//! # Test::Extension::WebviewBundleResolvesRelativeStagingRoot: a relative staging root (the shape `Server::Run` passes: `Paths.Target` is the relative `Target/Microsoft/VSCode.staging` sibling) still
+//! # Test::Extension::WebviewBundleResolvesRelativeStagingRoot: a relative staging root still bundles the declared notebook renderer from `src/index.ts`; Rolldown needs absolute paths
 
 /// A relative staging root (the shape `Server::Run` passes: `Paths.Target` is
 /// the relative `Target/Microsoft/VSCode.staging` sibling) still bundles the

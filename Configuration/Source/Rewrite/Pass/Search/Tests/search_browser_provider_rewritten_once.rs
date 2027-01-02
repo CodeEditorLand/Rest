@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Tests::search_browser_provider_rewritten_once: on the Land host the browser search module (the web workbench registration surface) is rewritten by the same compiled shim as the
+//! # Rewrite::Pass::Search::Tests::search_browser_provider_rewritten_once: on the Land host the browser search module is rewritten once by the same compiled shim as the electron-browser module
 
 /// On the Land host the browser search module (the web workbench registration
 /// surface) is rewritten by the same compiled shim as the electron-browser

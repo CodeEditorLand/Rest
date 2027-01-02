@@ -1,4 +1,4 @@
-//! # Server::Product::Policy: Policy
+//! # Server::Product::Policy: the whole-tree policy `Apply::Configured::Fn` takes
 
 impl ServerProduct {
 	/// The whole-tree policy `Apply::Configured::Fn` takes.

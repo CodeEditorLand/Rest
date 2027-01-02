@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Apply::Assets: emit the standalone payload stylesheets into `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates them into the one
+//! # Rewrite::Shapes::Payload::Apply::Assets: emit the standalone payload stylesheets into `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates them into the one `workbench.css` bundle
 
 /// Emit the standalone payload stylesheets into
 /// `<Root>/vs/workbench/browser/media/` so `Server::Stylesheet` concatenates

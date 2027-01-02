@@ -1,4 +1,4 @@
-//! # Substitute::Install::Tests: unit tests
+//! # Substitute::Install::Tests: substitute install tests: provider writes and single replacement
 
 pub mod Write;
 

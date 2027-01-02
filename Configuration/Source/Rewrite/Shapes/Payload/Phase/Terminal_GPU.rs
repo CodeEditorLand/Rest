@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Terminal_GPU: terminal gpu
+//! # Rewrite::Shapes::Payload::Phase::Terminal_GPU: the `TerminalGPULayer` stylesheet payload phase
 
 pub(crate) const Const: &str =
 	include_str!("../../../Style/TerminalGPULayer.css");

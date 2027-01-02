@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::ApplyingIsOnlyReachableAfterRealize: applying is only reachable after realize
+//! # Test::WatchMachine::ApplyingIsOnlyReachableAfterRealize: watch machine test: `Applying` is reachable only after `Realized`
 
 #[test]
 pub fn Fn() {

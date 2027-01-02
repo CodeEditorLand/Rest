@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Loader::Owns: whether the loader/boot/payload rewrite owns `Module`: the Electron workbench entry and the Sessions desktop entry, which both boot a
+//! # Rewrite::Resource::Loader::Owns: whether the loader/boot/payload rewrite owns `Module`: the Electron workbench and Sessions desktop entries
 
 /// Whether the loader/boot/payload rewrite owns `Module`: the Electron
 /// workbench entry and the Sessions desktop entry, which both boot a workbench

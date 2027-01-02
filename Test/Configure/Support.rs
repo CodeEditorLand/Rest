@@ -1,4 +1,4 @@
-//! # Test::Configure::Support: support
+//! # Test::Configure::Support: schema and source fixtures for the configure tests
 
 #[path = "Support/Schema.rs"]
 pub mod Schema;

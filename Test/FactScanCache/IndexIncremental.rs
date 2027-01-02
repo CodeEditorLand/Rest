@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::IndexIncremental: per-file index fast path, index
-//! updates, removals, renames and corrupt index records
+//! # Test::FactScanCache::IndexIncremental: per-file index fast path, index updates, removals, renames and corrupt index records
 //!
 //! ## Contract
 //!

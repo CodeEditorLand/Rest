@@ -1,4 +1,4 @@
-//! # Test::Substitute::Materialize: materialize
+//! # Test::Substitute::Materialize: substitute materialization tests: contracts, modules and specifiers
 
 #[path = "Materialize/Contract.rs"]
 pub mod Contract;

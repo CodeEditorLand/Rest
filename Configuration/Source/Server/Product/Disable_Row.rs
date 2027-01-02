@@ -1,4 +1,4 @@
-//! # Server::Product::Disable_Row: one `Disable` Freeze row as a disable selection: `Target` is the module, `Key` the subject name and `Value` the JSON string `Capability` or
+//! # Server::Product::Disable_Row: one `Disable` Freeze row as a disable selection: `Target` is the module, `Key` the subject name and `Value` the JSON string `Capability` or `Contribution`
 
 /// One `Disable` Freeze row as a disable selection: `Target` is the module,
 /// `Key` the subject name and `Value` the JSON string `Capability` or

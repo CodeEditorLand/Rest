@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Absent_Csp_Anchor_Is_Refused: absent csp anchor is refused
+//! # Rewrite::Shapes::Webview::Tests::Absent_Csp_Anchor_Is_Refused: absent CSP anchor is refused
 
 #[test]
 fn Absent_Csp_Anchor_Is_Refused() {

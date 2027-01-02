@@ -1,3 +1,5 @@
+//! # Test::TestBuild::CheckDetectsDrift: read-only check detects output, map, artifact and manifest drift and refuses a missing certificate
+//!
 //! The read-only check detects output, map, artifact and manifest drift and
 //! refuses a missing certificate.
 

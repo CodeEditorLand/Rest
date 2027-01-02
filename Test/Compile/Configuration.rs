@@ -1,4 +1,4 @@
-//! # Test::Compile::Configuration: configuration
+//! # Test::Compile::Configuration: compiler configuration tests: generator options and module-format spellings
 
 #[path = "Configuration/GeneratorOptionsFollowTheCompilerOptions.rs"]
 pub mod GeneratorOptionsFollowTheCompilerOptions;

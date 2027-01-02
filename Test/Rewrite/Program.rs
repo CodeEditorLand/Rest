@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Program: program
+//! # Test::Rewrite::Program: rewrite-program tests: boot, checkpoints, drag, enablement and render
 
 #[path = "Program/Boot.rs"]
 pub mod Boot;

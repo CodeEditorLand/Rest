@@ -1,4 +1,4 @@
-//! # Test::WatchAtlas::AtlasNodesMatchMachineRows: atlas nodes match machine rows
+//! # Test::WatchAtlas::AtlasNodesMatchMachineRows: watch atlas test: node states and transitions match the machine states and rows
 
 #[test]
 pub fn Fn() {

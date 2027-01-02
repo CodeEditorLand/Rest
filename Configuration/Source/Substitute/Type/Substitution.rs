@@ -1,4 +1,4 @@
-//! # Substitute::Type::Substitution::TypeSubstitution: one selected module substitution
+//! # Substitute::Type::Substitution: one selected module substitution
 
 /// One selected module substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]

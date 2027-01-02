@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::TitlebarIcon: titlebar icon
+//! # Rewrite::Shapes::Payload::Entry::TitlebarIcon: the `TitlebarIcon` payload entry
 
 pub(crate) const Const: &str = Payload!("TitlebarIcon");
 

@@ -1,4 +1,4 @@
-//! # Extension::Compile::Esm_Syntax::Tests: focused unit tests
+//! # Extension::Compile::Esm_Syntax::Tests: ESM syntax detection tests: static imports/exports, `import.meta` and non-ESM fallbacks
 
 use super::Fn;
 

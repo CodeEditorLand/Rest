@@ -5,4 +5,5 @@
 crate::Define_Rest_Projection!(pub Fn, Struct, Preset, crate::Test::Stage::Runtime::Extension_Packages
 		.iter(), |Row| format!("TestExtensionPackage@{}", Row.Name), |Row| *Row);
 
+#[cfg(feature = "TestStage")]
 use super::{ExtensionPreset::Struct as Preset, Kind::Struct};

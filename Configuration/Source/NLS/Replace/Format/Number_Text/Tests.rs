@@ -1,4 +1,4 @@
-//! # NLS::Replace::Format::Number_Text::Tests: focused unit tests
+//! # NLS::Replace::Format::Number_Text::Tests: JavaScript number formatting tests: exponents and special values
 
 use super::Fn;
 

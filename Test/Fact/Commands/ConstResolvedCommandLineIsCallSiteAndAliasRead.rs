@@ -1,4 +1,4 @@
-//! # Test::Fact::Commands::ConstResolvedCommandLineIsCallSiteAndAliasRead: the pinned VS Code modules: a const-resolved `registerCommand` records the call-site line (not the const declaration), and
+//! # Test::Fact::Commands::ConstResolvedCommandLineIsCallSiteAndAliasRead: the pinned VS Code modules: a const-resolved `registerCommand` records the call-site line, and `registerCommandAlias` is read with its own derivation
 
 /// The pinned VS Code modules: a const-resolved `registerCommand` records the
 /// call-site line (not the const declaration), and `registerCommandAlias` is

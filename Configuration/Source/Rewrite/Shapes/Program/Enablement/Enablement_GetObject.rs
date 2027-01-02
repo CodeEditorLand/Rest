@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_GetObject: enablement get object
+//! # Rewrite::Shapes::Program::Enablement::Enablement_GetObject: the `Enablement/GetObject` rewrite program
 
 pub(crate) const Const: &str = Program!("Enablement/GetObject");
 

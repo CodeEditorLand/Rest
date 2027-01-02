@@ -1,4 +1,4 @@
-//! # Worker::Kind::As_str: As_str
+//! # Worker::Kind::As_str: the lowercase identifier this kind serialises as
 
 impl WorkerKindEnum {
 	/// The lowercase identifier this kind serialises as.

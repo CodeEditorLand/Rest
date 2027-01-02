@@ -1,4 +1,4 @@
-//! # Test::Strip::SourceMap: source map
+//! # Test::Strip::SourceMap: source-map strip tests: comment-only modules, dangling comments and existing maps
 
 #[path = "SourceMap/CommentOnlyModuleBecomesOneNewline.rs"]
 pub mod CommentOnlyModuleBecomesOneNewline;

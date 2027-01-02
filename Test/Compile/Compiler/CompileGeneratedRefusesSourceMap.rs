@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::CompileGeneratedRefusesSourceMap: `Generated` refuses a source map because inserted lines and banner would make every mapping stale
+
 /// `Generated` refuses a source map because the inserted lines and banner
 /// would leave every mapping stale.
 #[test]

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Configure::Drag_Steps: the programs and shapes for the titlebar parts: one module-level program that stamps the Tauri drag region as the workbench mounts its
+//! # Rewrite::Shapes::Program::Configure::Drag_Steps: the programs and shapes for the titlebar parts: a module-level program that stamps the Tauri drag region as the workbench mounts its titlebar
 
 /// The programs and shapes for the titlebar parts: one module-level program
 /// that stamps the Tauri drag region as the workbench mounts its titlebar.

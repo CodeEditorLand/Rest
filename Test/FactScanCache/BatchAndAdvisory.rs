@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::BatchAndAdvisory: bounded batch commits and the
-//! read-only advisory fallback of the shared fact-scan cache
+//! # Test::FactScanCache::BatchAndAdvisory: bounded batch commits and the read-only advisory fallback of the shared fact-scan cache
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::FailureEntersBackoffAndResumesWatching: failure enters backoff and resumes watching
+//! # Test::WatchMachine::FailureEntersBackoffAndResumesWatching: watch machine test: failures enter backoff and resume watching
 
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Worker::Info::Fn: Fn
+//! # Worker::Info::Fn: a worker for the given source and kind
 
 impl WorkerInfo {
 	/// A worker for the given source and kind.

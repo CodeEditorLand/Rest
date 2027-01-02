@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Paint_Prime: paint prime
+//! # Rewrite::Shapes::Payload::Entry::Paint_Prime: the `WorkbenchPaintPrime` payload entry
 
 pub(crate) const Const: &str = Payload!("WorkbenchPaintPrime");
 

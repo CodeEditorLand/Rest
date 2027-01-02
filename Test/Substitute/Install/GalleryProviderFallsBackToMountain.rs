@@ -1,4 +1,4 @@
-//! # Test::Substitute::Install::GalleryProviderFallsBackToMountain: the Mountain-backed gallery provider enables itself from the Land host invoke, reads README/CHANGELOG through Mountain's
+//! # Test::Substitute::Install::GalleryProviderFallsBackToMountain: the Mountain-backed gallery provider enables itself from the Land host invoke and reads README/CHANGELOG through Mountain's `extensionGallery:*` routes
 
 /// The Mountain-backed gallery provider enables itself from the Land host
 /// invoke, reads README/CHANGELOG through Mountain's `extensionGallery:*`

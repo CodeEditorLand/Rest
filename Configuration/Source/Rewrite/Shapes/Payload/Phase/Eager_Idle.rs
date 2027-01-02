@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Phase::Eager_Idle: eager idle
+//! # Rewrite::Shapes::Payload::Phase::Eager_Idle: the `EagerIdleValue` payload phase entry
 
 pub(crate) const Const: &str = Payload!("EagerIdleValue");
 

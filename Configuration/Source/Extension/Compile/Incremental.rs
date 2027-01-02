@@ -1,5 +1,4 @@
-//! # Extension::Compile::Incremental: content-addressed reuse for extension
-//! output trees
+//! # Extension::Compile::Incremental: content-addressed reuse for extension output trees
 //!
 //! ## Contract
 //!

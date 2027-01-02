@@ -1,4 +1,4 @@
-//! # Test::Compile::Bundle: bundle
+//! # Test::Compile::Bundle: bundle tests: configuration defaults, single-file output and Rolldown platform/split-chunk mapping
 
 #[path = "Bundle/BundleConfigurationDefaultsAndModes.rs"]
 pub mod BundleConfigurationDefaultsAndModes;

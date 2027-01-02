@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP1: checkpoint 1
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_CP1: the `Checkpoint/ElectronIPCMainProcessService` rewrite program
 
 pub(crate) const Const: &str =
 	Program!("Checkpoint/ElectronIPCMainProcessService");

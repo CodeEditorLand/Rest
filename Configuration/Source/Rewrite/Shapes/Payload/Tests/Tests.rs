@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests: unit tests
+//! # Rewrite::Shapes::Payload::Tests: payload pass tests: prepending, gates, owned sheet files, sessions entries and theme assets
 
 pub mod Apply_Prepends_All_Entry_Payload_Once;
 

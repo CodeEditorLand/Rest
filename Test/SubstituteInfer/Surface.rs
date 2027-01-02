@@ -1,4 +1,4 @@
-//! # Test::SubstituteInfer::Surface: surface
+//! # Test::SubstituteInfer::Surface: substitute-infer surface tests: const/class, default, star exports, functions, re-exports, type aliases and parse errors
 
 #[path = "Surface/ConstAndClassAreVisible.rs"]
 pub mod ConstAndClassAreVisible;

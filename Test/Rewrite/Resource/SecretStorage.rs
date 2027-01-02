@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::SecretStorage: secret storage
+//! # Test::Rewrite::Resource::SecretStorage: secret-storage rewrite tests: absent option, provider rewrite and second runs
 
 #[path = "SecretStorage/SecretStorageAbsentWhenNoOption.rs"]
 pub mod SecretStorageAbsentWhenNoOption;

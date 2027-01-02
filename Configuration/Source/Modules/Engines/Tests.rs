@@ -1,4 +1,4 @@
-//! # Modules::Engines::Tests: focused unit tests
+//! # Modules::Engines::Tests: engine declaration tests: node and npm string engines, mismatch warnings and conservative unknown ranges
 
 use super::{Check, Declares};
 

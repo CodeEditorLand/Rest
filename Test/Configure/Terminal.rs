@@ -1,4 +1,4 @@
-//! # Test::Configure::Terminal: terminal
+//! # Test::Configure::Terminal: terminal configuration tests: schema defaults and selected-schema dispatch
 
 #[path = "Terminal/SchemaDefaultIsFlipped.rs"]
 pub mod SchemaDefaultIsFlipped;

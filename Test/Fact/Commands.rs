@@ -1,4 +1,4 @@
-//! # Test::Fact::Commands: commands
+//! # Test::Fact::Commands: command collector tests: registration forms, referenced command sets, call sites and poisoned input
 
 #[path = "Commands/ConstResolvedCommandLineIsCallSiteAndAliasRead.rs"]
 pub mod ConstResolvedCommandLineIsCallSiteAndAliasRead;

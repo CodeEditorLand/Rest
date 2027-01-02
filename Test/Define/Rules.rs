@@ -1,4 +1,4 @@
-//! # Test::Define::Rules: rules
+//! # Test::Define::Rules: define rule tests: variant scoping, global, platform and product freezes, and member reads
 
 #[path = "Rules/RulesAreScopedToTheRequestedVariant.rs"]
 pub mod RulesAreScopedToTheRequestedVariant;

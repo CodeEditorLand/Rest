@@ -1,4 +1,4 @@
-//! # Test::Compile::Compiler: compiler
+//! # Test::Compile::Compiler: compiler tests: JavaScript output, comments, source maps and generated-module formatting
 
 #[path = "Compiler/CommentsFollowTheCompilerOption.rs"]
 pub mod CommentsFollowTheCompilerOption;

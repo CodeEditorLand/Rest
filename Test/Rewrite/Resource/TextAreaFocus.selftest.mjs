@@ -5,8 +5,9 @@
 // rewrite that makes TextAreaInput.isFocused reconcile _hasFocus with the
 // textarea's actual DOM focus). It needs no cargo build:
 //
-//   1. checks the Rust rewrite source still carries the exact emitted anchor
-//      and the replacement lines;
+//   1. the rewrite's anchored source contract is owned by the Rust tests in
+//      Element/Rest/Test/Rewrite/Resource/TextAreaFocus.rs (the Rust source is
+//      not re-read here);
 //   2. when the compiled upstream module exists in Target, applies the same
 //      literal replacement once, asserts the marker and the new method, and
 //      asserts a second pass is a no-op;
@@ -21,10 +22,6 @@ import { fileURLToPath } from "node:url";
 
 const Here = path.dirname(fileURLToPath(import.meta.url));
 const Rest = path.resolve(Here, "../../..");
-const RewriteSource = path.join(
-	Rest,
-	"Configuration/Source/Rewrite/Resource/TextAreaFocus.rs",
-);
 const CompiledModule = path.join(
 	Rest,
 	"Target/Microsoft/VSCode/out/vs/editor/browser/controller/editContext/textArea/textAreaEditContextInput.js",
@@ -49,20 +46,6 @@ function Check(Name, Condition, Detail) {
 		Failures++;
 		console.log(`FAIL ${Name}${Detail ? ": " + Detail : ""}`);
 	}
-}
-
-const Rust = fs.readFileSync(RewriteSource, "utf8");
-for (const Line of [
-	'"\\tisFocused() {\\n"',
-	'"\\t\\treturn this._hasFocus;\\n"',
-	'"\\t\\tconst focused = this._textArea.hasFocus();\\n"',
-	'"\\t\\tif (this._hasFocus !== focused) {\\n"',
-	'"\\t\\t\\tthis._setHasFocus(focused);\\n"',
-	'"\\t\\treturn this._hasFocus;\\n"',
-	'pub const Marker:&str = "/* __LAND_TEXTAREA_FOCUS_REFRESH__ */";',
-	"Some(Marker)",
-]) {
-	Check(`Rust source carries ${Line}`, Rust.includes(Line));
 }
 
 let RewrittenMethod = With;

@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Program::Drag: drag
+//! # Test::Rewrite::Program::Drag: drag program tests: payload selectors, titlebar stamping and both titlebar parts
 
 #[path = "Drag/DragPayloadRendersTheExtractedSelectors.rs"]
 pub mod DragPayloadRendersTheExtractedSelectors;

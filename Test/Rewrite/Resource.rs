@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource: resource
+//! # Test::Rewrite::Resource: resource rewrite tests: icons, loader, output folder, secret storage, text area focus and workers
 
 #[path = "Resource/Icon.rs"]
 pub mod Icon;

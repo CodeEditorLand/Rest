@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Render::Renders_Typed_Rust_And_TypeScript_With_Provenance: renders typed rust and type script with provenance
+//! # Fact::Upstream::Contribution::Projection::Test::Render::Renders_Typed_Rust_And_TypeScript_With_Provenance: renders typed Rust and TypeScript outputs with provenance
 
 #[test]
 pub fn Fn() {

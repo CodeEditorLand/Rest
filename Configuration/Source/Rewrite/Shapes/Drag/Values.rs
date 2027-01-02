@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Values: the placeholder values `Rewrite::Shapes::Program` renders the `Drag` payload with
+//! # Rewrite::Shapes::Drag::Values: the drag and no-drag selector JSON values the program substitutes for the `Drag` payload placeholders
 
 /// The placeholder values `Rewrite::Shapes::Program` renders the `Drag` payload
 /// with.

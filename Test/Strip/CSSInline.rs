@@ -1,4 +1,4 @@
-//! # Test::Strip::CSSInline: css inline
+//! # Test::Strip::CSSInline: inline CSS strip tests: embedding, fallback, escaping and relative URL rebasing
 
 #[path = "CSSInline/InlineCSSEmbedsTheStylesheet.rs"]
 pub mod InlineCSSEmbedsTheStylesheet;

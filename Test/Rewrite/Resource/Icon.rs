@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::Icon: icon
+//! # Test::Rewrite::Resource::Icon: icon rewrite tests: placement chains, icon themes, stylesheets and unrelated modules
 
 #[path = "Icon/ChainFollowsThePlacement.rs"]
 pub mod ChainFollowsThePlacement;

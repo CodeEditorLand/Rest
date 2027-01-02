@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Telemetry::Files: rewrite the 1DS endpoint literals under `Root` to an unreachable host and the web appender's AMD bundle subpaths to the installed 4.x
+//! # Rewrite::Pass::Telemetry::Files: rewrite the 1DS endpoint literals under `Root` to an unreachable host and the web appender's AMD bundle subpaths to the installed 4.x layout
 
 /// Rewrite the 1DS endpoint literals under `Root` to an unreachable host and
 /// the web appender's AMD bundle subpaths to the installed 4.x layout, then

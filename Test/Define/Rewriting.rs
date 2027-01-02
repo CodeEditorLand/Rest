@@ -1,4 +1,4 @@
-//! # Test::Define::Rewriting: rewriting
+//! # Test::Define::Rewriting: rewriting tests: product service reads, negated/global rules, shadowed locals and imports
 
 #[path = "Rewriting/ABareProductServiceReadBecomesItsLiteral.rs"]
 pub mod ABareProductServiceReadBecomesItsLiteral;

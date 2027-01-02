@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Tests: unit tests
+//! # Rewrite::Pass::Builtin::Tests: built-in pass tests: scanner rewrites and legacy-marker repair
 
 pub mod builtin_scanner_rewritten_once;
 

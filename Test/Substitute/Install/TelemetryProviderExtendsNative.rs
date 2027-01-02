@@ -1,4 +1,4 @@
-//! # Test::Substitute::Install::TelemetryProviderExtendsNative: the telemetry provider subclasses the upstream module copied beside it (`CELNativeTelemetryService.js`), keeps only Land's host overrides
+//! # Test::Substitute::Install::TelemetryProviderExtendsNative: the telemetry provider subclasses the upstream module copied beside it (`CELNativeTelemetryService.js`), keeps only Land's host overrides, and a second install run leaves it intact
 
 /// The telemetry provider subclasses the upstream module copied beside it
 /// (`CELNativeTelemetryService.js`), keeps only Land's host overrides, and a

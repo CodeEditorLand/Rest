@@ -1,4 +1,4 @@
-//! # Test::Fact::Commands::CollectorCoversReferencedCommandSet: the collector over the pinned tree produces every ID Mountain references through `Command::Registry::ID::*`; the 3906-row baseline also
+//! # Test::Fact::Commands::CollectorCoversReferencedCommandSet: the collector over the pinned tree produces every ID Mountain references through `Command::Registry::ID::*`
 
 /// The collector over the pinned tree produces every ID Mountain references
 /// through `Command::Registry::ID::*`; the 3906-row baseline also contains

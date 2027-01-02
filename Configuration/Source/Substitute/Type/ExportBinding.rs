@@ -1,4 +1,4 @@
-//! # Substitute::Type::ExportBinding::TypeExportBinding: one exported name, before and after the substitution
+//! # Substitute::Type::ExportBinding: one exported name, before and after the substitution
 
 /// One exported name, before and after the substitution.
 #[derive(Debug, Clone, PartialEq, Eq)]

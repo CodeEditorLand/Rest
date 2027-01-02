@@ -1,3 +1,5 @@
+//! # Test::Explore::TheGeneratedMatchArmsClassifyBuiltinsContextsAndTopics: generated arms classify builtins, contexts and topics, and `Topics` has eleven entries
+
 /// The generated arms classify builtins, contexts and topics, and `Topics`
 /// has eleven entries.
 #[test]

@@ -1,3 +1,5 @@
+//! # Test::Compile::Compiler::CompileGeneratedFormatsAndStamps: `Generated` formats the emitted module canonically and stamps the provenance banner once
+
 /// `Generated` formats the emitted module with the canonical rules and stamps
 /// the provenance banner so the generated-file fence skips it: the banner is
 /// stamped exactly once at the head, formatting orders object keys, and two

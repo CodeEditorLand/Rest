@@ -1,4 +1,4 @@
-//! # Test::Exclude::Pattern: pattern
+//! # Test::Exclude::Pattern: exclusion pattern tests: wildcard segments, literal boundaries, subtrees and `**` spans
 
 #[path = "Pattern/DoubleStarSpansSegments.rs"]
 pub mod DoubleStarSpansSegments;

@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Builtin::Program::Electron_Parts: the imports and wrapper of the compiled `Builtin/Electron` program, split at its marker: the import lines inserted after the `URI` import
+//! # Rewrite::Pass::Builtin::Program::Electron_Parts: the imports and wrapper of the compiled `Builtin/Electron` program, split at its marker: import lines after the `URI` import anchor and a wrapper at the module tail
 
 /// The imports and wrapper of the compiled `Builtin/Electron` program, split
 /// at its marker: the import lines inserted after the `URI` import anchor and

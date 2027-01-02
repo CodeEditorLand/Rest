@@ -1,4 +1,4 @@
-//! # Bundle::Manifest::Tests: focused unit tests
+//! # Bundle::Manifest::Tests: manifest hashing tests: a large multi-chunk file hashes like the in-memory bytes
 
 use super::Hash::File as Hash_File;
 

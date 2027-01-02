@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Product::Tests::Gallery_Program_Matches_Product_JSON: the rendered boot gallery program carries exactly the authored product document's `extensionsGallery`, refuses a document without one, and
+//! # Rewrite::Shapes::Product::Tests::Gallery_Program_Matches_Product_JSON: the rendered boot gallery program carries the product document's `extensionsGallery`, refuses a document without one, and `Backfill` installs the generated constant
 
 /// The rendered boot gallery program carries exactly the authored product
 /// document's `extensionsGallery`, refuses a document without one, and the

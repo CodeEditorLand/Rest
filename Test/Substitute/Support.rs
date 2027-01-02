@@ -1,4 +1,4 @@
-//! # Test::Substitute::Support: support
+//! # Test::Substitute::Support: contract, Electron, reason, shared and write fixtures for the substitute tests
 
 #[path = "Support/Contract.rs"]
 pub mod Contract;

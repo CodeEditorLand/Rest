@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::LegalTransitionsFollowThePipeline: legal transitions follow the pipeline
+//! # Test::WatchMachine::LegalTransitionsFollowThePipeline: watch machine test: legal transitions follow the compile/realize/apply pipeline
 
 #[test]
 pub fn Fn() {

@@ -1,4 +1,4 @@
-//! # Define::Folding::Constant::Tests: focused unit tests
+//! # Define::Folding::Constant::Tests: constant folding tests: numeric, bitwise, relational, typeof and equality rules render valid JavaScript
 
 use Syntactic::TypeScript::Oxc::Syntax::operator::{
 	BinaryOperator,

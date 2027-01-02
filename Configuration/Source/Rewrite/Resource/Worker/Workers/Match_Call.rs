@@ -1,4 +1,4 @@
-//! # Rewrite::Resource::Worker::Workers::Match_Call: Match_Call
+//! # Rewrite::Resource::Worker::Workers::Match_Call: record one `FileAccess.asBrowserUri` descriptor call when it names a worker entry or the extension-host iframe
 
 impl<'a> WorkerWorkers<'a> {
 	/// Record one `FileAccess.asBrowserUri("<worker entry>")` descriptor call

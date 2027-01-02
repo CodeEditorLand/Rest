@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Keybindings: sample keybindings
+//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Keybindings: sample keybinding fact rows for the projection tests
 
 pub fn Fn() -> Value {
 	serde_json::json!([

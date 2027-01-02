@@ -1,4 +1,4 @@
-//! # Test::WatchAtlas::AtlasNodesAreConnectedToSource: atlas nodes are connected to source
+//! # Test::WatchAtlas::AtlasNodesAreConnectedToSource: watch atlas test: node parents and attributes point at their source files
 
 #[test]
 pub fn Fn() {

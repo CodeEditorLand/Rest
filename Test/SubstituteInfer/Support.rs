@@ -1,4 +1,4 @@
-//! # Test::SubstituteInfer::Support: support
+//! # Test::SubstituteInfer::Support: Electron, name-set and surface fixtures for the substitute-infer tests
 
 #[path = "Support/Electron.rs"]
 pub mod Electron;

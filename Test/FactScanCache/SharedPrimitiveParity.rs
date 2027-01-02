@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::SharedPrimitiveParity: shared primitive keeps Rest's
-//! exact key material and record envelope
+//! # Test::FactScanCache::SharedPrimitiveParity: shared primitive keeps Rest's exact key material and record envelope
 //!
 //! ## Contract
 //!

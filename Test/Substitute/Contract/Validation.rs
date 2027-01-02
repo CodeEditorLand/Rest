@@ -1,4 +1,4 @@
-//! # Test::Substitute::Contract::Validation: validation
+//! # Test::Substitute::Contract::Validation: substitute validation tests: absolute, duplicate, parent, volume and self-substitution refusals
 
 #[path = "Validation/AbsoluteModuleIsRefused.rs"]
 pub mod AbsoluteModuleIsRefused;

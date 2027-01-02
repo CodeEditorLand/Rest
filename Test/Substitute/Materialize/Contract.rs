@@ -1,4 +1,4 @@
-//! # Test::Substitute::Materialize::Contract: contract
+//! # Test::Substitute::Materialize::Contract: materialized contract tests: placement, export surface, registration surface and determinism
 
 #[path = "Contract/EveryMovedContractKeepsItsPlacement.rs"]
 pub mod EveryMovedContractKeepsItsPlacement;

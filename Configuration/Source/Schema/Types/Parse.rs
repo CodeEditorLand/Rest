@@ -1,3 +1,5 @@
+//! # Schema::Types::Parse: typed declarations parsed from `vscode.d.ts`
+//!
 //! Parses `vscode.d.ts` declarations.
 
 #[path = "Parse/Module_Body.rs"]

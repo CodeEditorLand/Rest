@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::Worker: worker
+//! # Test::Rewrite::Resource::Worker: worker rewrite tests: browser URIs, worker entries, non-worker paths and second runs
 
 #[path = "Worker/NonWorkerURLIsAbsent.rs"]
 pub mod NonWorkerURLIsAbsent;

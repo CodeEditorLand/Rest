@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::Sessions_Entry_Gets_Payloads: the Sessions desktop entry receives every enabled payload and a second run is `Satisfied`, so the sessions bundle variant boots the same
+//! # Rewrite::Shapes::Payload::Tests::Sessions_Entry_Gets_Payloads: the Sessions desktop entry receives every enabled payload and a second run is `Satisfied`, like the browser and Electron entries
 
 /// The Sessions desktop entry receives every enabled payload and a second run
 /// is `Satisfied`, so the sessions bundle variant boots the same shell payloads

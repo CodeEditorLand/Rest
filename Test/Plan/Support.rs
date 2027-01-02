@@ -1,4 +1,4 @@
-//! # Test::Plan::Support: support
+//! # Test::Plan::Support: name, pass and wave fixtures for the plan tests
 
 #[path = "Support/Names.rs"]
 pub mod Names;

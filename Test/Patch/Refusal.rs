@@ -1,4 +1,4 @@
-//! # Test::Patch::Refusal: refusal
+//! # Test::Patch::Refusal: patch refusal tests: drifted bytes, overlaps, reversed spans, bounds, code points and duplicate insertions
 
 #[path = "Refusal/DriftedBytesAreRefused.rs"]
 pub mod DriftedBytesAreRefused;

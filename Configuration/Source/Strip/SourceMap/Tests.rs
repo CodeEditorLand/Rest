@@ -1,4 +1,4 @@
-//! # Strip::SourceMap::Tests: the existing line-comment behaviour is unchanged: a dangling line comment is removed with its line and a comment-only module becomes one
+//! # Strip::SourceMap::Tests: the existing line-comment behaviour is unchanged: a dangling line comment is removed with its line and a comment-only module becomes one newline
 
 use super::Fn;
 

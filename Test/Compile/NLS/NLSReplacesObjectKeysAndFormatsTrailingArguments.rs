@@ -1,4 +1,4 @@
-//! # Test::Compile::NLS::NLSReplacesObjectKeysAndFormatsTrailingArguments: object-key localization calls are replaced, literal trailing arguments format `{n}` placeholders at build time, and dynamic trailing
+//! # Test::Compile::NLS::NLSReplacesObjectKeysAndFormatsTrailingArguments: object-key localization calls are replaced, literal trailing arguments format `{n}` at build time, and dynamic ones keep the inline run-time formatter
 
 /// Object-key localization calls are replaced, literal trailing arguments
 /// format `{n}` placeholders at build time, and dynamic trailing arguments

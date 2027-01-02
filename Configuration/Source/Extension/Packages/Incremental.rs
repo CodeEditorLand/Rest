@@ -1,5 +1,4 @@
-//! # Extension::Packages::Incremental: content-addressed reuse for runtime
-//! package placement
+//! # Extension::Packages::Incremental: content-addressed reuse for runtime package placement
 //!
 //! ## Contract
 //!

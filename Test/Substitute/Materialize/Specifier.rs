@@ -1,4 +1,4 @@
-//! # Test::Substitute::Materialize::Specifier: specifier
+//! # Test::Substitute::Materialize::Specifier: materialized specifier tests: backslash identity, cross-tree providers, roots and siblings
 
 #[path = "Specifier/BackslashIdentityIsNormalised.rs"]
 pub mod BackslashIdentityIsNormalised;

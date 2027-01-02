@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Terminal::Tests: unit tests
+//! # Rewrite::Shapes::Terminal::Tests: terminal rewrite tests: method replacement, compiled body and absent-method refusal
 
 pub mod Method_Is_Replaced_Once;
 

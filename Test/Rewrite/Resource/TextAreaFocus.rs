@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::TextAreaFocus: text area focus
+//! # Test::Rewrite::Resource::TextAreaFocus: text-area-focus rewrite tests: absent anchors, stale DOM focus and second runs
 
 #[path = "TextAreaFocus/TextAreaFocusAnchorAbsentIsReported.rs"]
 pub mod TextAreaFocusAnchorAbsentIsReported;

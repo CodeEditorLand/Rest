@@ -1,4 +1,4 @@
-//! # Test::Extension::BuiltinExtensionExtractStreamsLargeEntry: a large VSIX entry is streamed through the atomic writer into the destination with bounded copy buffering, its bytes match, and no sibling
+//! # Test::Extension::BuiltinExtensionExtractStreamsLargeEntry: a large VSIX entry is streamed through the atomic writer into the destination with bounded copy buffering, its bytes match, and no sibling temporary remains
 
 /// A large VSIX entry is streamed through the atomic writer into the
 /// destination with bounded copy buffering, its bytes match, and no sibling

@@ -1,3 +1,5 @@
+//! # Schema::Unified::Parse: schema and protocol sources parsed once into one unified document
+//!
 //! Parses the schema and protocol sources once.
 
 /// Parse language features, API methods, `vscode.d.ts` and the protocol

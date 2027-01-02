@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Derive::Folds_All_Contribution_Categories_And_Route_Metadata: folds all contribution categories and route metadata
+//! # Fact::Upstream::Contribution::Projection::Test::Derive::Folds_All_Contribution_Categories_And_Route_Metadata: derive test: folds all contribution categories and route metadata
 
 #[test]
 pub fn Fn() {

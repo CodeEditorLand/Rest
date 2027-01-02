@@ -1,3 +1,5 @@
+//! # Test::TestBuild::ExtensionStage: extension-host staging compiles upstream extension test suites to CommonJS and records tamper-evident provenance
+//!
 //! The extension-host staging pass compiles the upstream extension test suites
 //! to CommonJS, stages the `vscode-api-tests` tree and runner closure, records
 //! provenance in manifest/artifact/certificate and stays tamper-evident.

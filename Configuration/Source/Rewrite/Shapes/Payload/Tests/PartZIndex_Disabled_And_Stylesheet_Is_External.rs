@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Tests::PartZIndex_Disabled_And_Stylesheet_Is_External: `PartZIndex` is disabled centrally, so its marker and z-index ladder never reach generated workbench output, while its injector and
+//! # Rewrite::Shapes::Payload::Tests::PartZIndex_Disabled_And_Stylesheet_Is_External: `PartZIndex` is disabled centrally, so its marker and z-index ladder never reach workbench output while its injector and stylesheet asset stay intact
 
 /// `PartZIndex` is disabled centrally, so its marker and z-index ladder never
 /// reach generated workbench output, while its injector and external stylesheet

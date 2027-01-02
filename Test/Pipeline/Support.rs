@@ -1,4 +1,4 @@
-//! # Test::Pipeline::Support: support
+//! # Test::Pipeline::Support: root, selected, tree and write fixtures for the pipeline tests
 
 #[path = "Support/Root.rs"]
 pub mod Root;

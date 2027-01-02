@@ -1,5 +1,4 @@
-//! # Test::FactScanCache::CorruptionAndPruning: corrupt records miss, prune
-//! bounds the cache
+//! # Test::FactScanCache::CorruptionAndPruning: corrupt records miss and pruning bounds the cache
 //!
 //! ## Contract
 //!

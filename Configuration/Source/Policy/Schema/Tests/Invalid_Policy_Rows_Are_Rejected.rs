@@ -56,10 +56,13 @@ fn Fn() {
 		.is_err()
 	);
 
+	#[cfg(feature = "TestStage")]
 	assert!(TestHarnessFileKind::Validate(&"").is_err());
 
+	#[cfg(feature = "TestStage")]
 	assert!(TestRunnerKind::Validate(&"").is_err());
 
+	#[cfg(feature = "TestStage")]
 	assert!(
 		TestFixtureKind::Validate(
 			&crate::Test::Stage::Runtime::Fixture {
@@ -70,6 +73,7 @@ fn Fn() {
 		.is_err()
 	);
 
+	#[cfg(feature = "TestStage")]
 	assert!(
 		TestPackageKind::Validate(
 			&crate::Test::Stage::Runtime::Package {
@@ -82,6 +86,7 @@ fn Fn() {
 		.is_err()
 	);
 
+	#[cfg(feature = "TestStage")]
 	assert!(
 		TestCompileKind::Validate(
 			&crate::Test::Build::Extension::Catalog::Compile::Struct {
@@ -96,6 +101,7 @@ fn Fn() {
 		.is_err()
 	);
 
+	#[cfg(feature = "TestStage")]
 	assert!(
 		TestSuiteKind::Validate(
 			&crate::Test::Build::Extension::Catalog::Suite::Struct {
@@ -111,6 +117,7 @@ fn Fn() {
 		.is_err()
 	);
 
+	#[cfg(feature = "TestStage")]
 	assert!(
 		TestCarryKind::Validate(
 			&crate::Test::Build::Extension::Catalog::Carry::Struct {
@@ -137,13 +144,15 @@ use crate::Policy::Schema::{
 		PayloadDisabled::Kind::Struct as PayloadDisabledKind,
 	},
 	Telemetry::Host::Kind::Struct as TelemetryHostKind,
-	Test::{
-		Carry::Kind::Struct as TestCarryKind,
-		Compile::Kind::Struct as TestCompileKind,
-		Fixture::Kind::Struct as TestFixtureKind,
-		HarnessFile::Kind::Struct as TestHarnessFileKind,
-		Package::Kind::Struct as TestPackageKind,
-		Runner::Kind::Struct as TestRunnerKind,
-		Suite::Kind::Struct as TestSuiteKind,
-	},
+};
+
+#[cfg(feature = "TestStage")]
+use crate::Policy::Schema::Test::{
+	Carry::Kind::Struct as TestCarryKind,
+	Compile::Kind::Struct as TestCompileKind,
+	Fixture::Kind::Struct as TestFixtureKind,
+	HarnessFile::Kind::Struct as TestHarnessFileKind,
+	Package::Kind::Struct as TestPackageKind,
+	Runner::Kind::Struct as TestRunnerKind,
+	Suite::Kind::Struct as TestSuiteKind,
 };

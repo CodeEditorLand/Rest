@@ -1,4 +1,4 @@
-//! # Test::Match::Collectors::Channels: channels
+//! # Test::Match::Collectors::Channels: channel collector tests: generic matcher, local constants, handlers, object constants and enum members
 
 #[path = "Channels/ChannelsCollectorIsTheGenericMatcher.rs"]
 pub mod ChannelsCollectorIsTheGenericMatcher;

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_Store: enablement store
+//! # Rewrite::Shapes::Program::Enablement::Enablement_Store: the `Enablement/Store` rewrite program
 
 pub(crate) const Const: &str = Program!("Enablement/Store");
 

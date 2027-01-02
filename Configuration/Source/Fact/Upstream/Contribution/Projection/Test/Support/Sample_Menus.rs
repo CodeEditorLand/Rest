@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Menus: sample menus
+//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample_Menus: sample menu fact rows for the projection tests
 
 pub fn Fn() -> Value {
 	serde_json::json!([

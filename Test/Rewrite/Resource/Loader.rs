@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Resource::Loader: loader
+//! # Test::Rewrite::Resource::Loader: loader rewrite tests: base URL placement and rewrites, absence, parse errors and second runs
 
 #[path = "Loader/BaseURLFollowsThePlacement.rs"]
 pub mod BaseURLFollowsThePlacement;

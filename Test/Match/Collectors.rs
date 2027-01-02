@@ -1,4 +1,4 @@
-//! # Test::Match::Collectors: collectors
+//! # Test::Match::Collectors: collector tests: channels, enums, miners, proxies and services
 
 #[path = "Collectors/Channels.rs"]
 pub mod Channels;

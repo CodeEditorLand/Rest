@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement: the `Enablement` programs and shapes; the set is named `storage` in `Sets` because its module is the storage service and it carries the
+//! # Rewrite::Shapes::Program::Enablement::Enablement: the `Enablement` programs and shapes; the set is named `storage` in `Sets` because its module is the storage service and it carries the overlay reads too
 
 /// The `Enablement` programs and shapes; the set is named `storage` in `Sets`
 /// because its module is the storage service and it carries the overlay reads

@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Part_Z: the `PartZIndex` payload program: the compiled `Payload/PartZIndex.ts` injector with the sibling `Payload/PartZIndex.css` stylesheet
+//! # Rewrite::Shapes::Payload::Entry::Part_Z: the `PartZIndex` payload program: the compiled injector with the sibling `PartZIndex.css` stylesheet inlined at its placeholder
 //!
 //! The `PartZIndex` payload program: the compiled `Payload/PartZIndex.ts`
 //! injector with the sibling `Payload/PartZIndex.css` stylesheet inlined at

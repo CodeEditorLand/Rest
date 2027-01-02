@@ -1,4 +1,4 @@
-//! # Test::Define::Fn: fn
+//! # Test::Define::Fn: define pass tests: modules without rule names and repeated runs stay untouched
 
 #[path = "Fn/AModuleNoRuleNamesIsUntouched.rs"]
 pub mod AModuleNoRuleNamesIsUntouched;

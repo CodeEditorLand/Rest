@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_Workbench: checkpoint workbench
+//! # Rewrite::Shapes::Program::Checkpoint::Checkpoint_Workbench: the `Checkpoint/Workbench` rewrite program
 
 pub(crate) const Const: &str = Program!("Checkpoint/Workbench");
 

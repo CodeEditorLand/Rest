@@ -1,4 +1,4 @@
-//! # Test::Extension::BuiltinExtensionRejectsUnverifiedArchive: a cache archive that does not match the pin is ignored in soft mode and fails strict mode, and an archive entry that escapes the
+//! # Test::Extension::BuiltinExtensionRejectsUnverifiedArchive: a cache archive that does not match the pin is ignored in soft mode and fails strict mode; an archive entry that escapes the destination is refused
 
 /// A cache archive that does not match the pin is ignored in soft mode and
 /// fails strict mode, and an archive entry that escapes the destination is

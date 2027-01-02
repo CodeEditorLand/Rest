@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_GetBoolean: enablement get boolean
+//! # Rewrite::Shapes::Program::Enablement::Enablement_GetBoolean: the `Enablement/GetBoolean` rewrite program
 
 pub(crate) const Const: &str = Program!("Enablement/GetBoolean");
 

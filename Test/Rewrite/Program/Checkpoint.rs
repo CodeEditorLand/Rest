@@ -1,4 +1,4 @@
-//! # Test::Rewrite::Program::Checkpoint: checkpoint
+//! # Test::Rewrite::Program::Checkpoint: checkpoint program tests: absent or ambiguous anchors and wrapping each anchor once
 
 #[path = "Checkpoint/CheckpointAmbiguousAnchorIsReported.rs"]
 pub mod CheckpointAmbiguousAnchorIsReported;

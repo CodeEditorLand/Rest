@@ -1,4 +1,4 @@
-//! # Test::FactScanEnvironment::RecursorPoisonedTree: the recursor over a poisoned scratch tree: test paths, non-TypeScript files and a syntax-error module are handled - product files are
+//! # Test::FactScanEnvironment::RecursorPoisonedTree: the recursor over a poisoned scratch tree handles test paths, non-TypeScript files and a syntax-error module while returning product files deterministically
 
 /// The recursor over a poisoned scratch tree: test paths, non-TypeScript
 /// files and a syntax-error module are handled - product files are returned,

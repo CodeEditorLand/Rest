@@ -1,4 +1,4 @@
-//! # Test::Match::Matchers::Match: match
+//! # Test::Match::Matchers::Match: generic matcher tests: agreement with the commands collector and odd inputs
 
 #[path = "Match/GenericMatcherAgreesWithTheCommandsCollector.rs"]
 pub mod GenericMatcherAgreesWithTheCommandsCollector;

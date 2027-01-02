@@ -1,4 +1,4 @@
-//! # Test::Substitute::Install: install
+//! # Test::Substitute::Install: substitute install tests: provider writes, gallery fallback and telemetry extension
 
 #[path = "Install/InstallWritesProvidersAndReplacesOnce.rs"]
 pub mod InstallWritesProvidersAndReplacesOnce;

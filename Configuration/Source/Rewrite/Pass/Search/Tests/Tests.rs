@@ -1,4 +1,4 @@
-//! # Rewrite::Pass::Search::Tests: unit tests
+//! # Rewrite::Pass::Search::Tests: search pass tests: provider rewrites, browser shim and variant ownership
 
 pub mod search_provider_rewritten_once;
 

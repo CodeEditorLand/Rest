@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::Tests::Upstream_1_152_Service_Worker_Anchors_Apply: editor 1.152.0 emits the `crypto.subtle` throw on a single line, unlike the Prettier-wrapped form in `Test/PreIndex.html`
+//! # Rewrite::Shapes::Webview::Tests::Upstream_1_152_Service_Worker_Anchors_Apply: upstream 1.152 service worker anchors apply
 
 /// Editor 1.152.0 emits the `crypto.subtle` throw on a single line, unlike the
 /// Prettier-wrapped form in `Test/PreIndex.html`. Every one of the five

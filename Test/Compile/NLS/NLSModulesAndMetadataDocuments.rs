@@ -1,4 +1,4 @@
-//! # Test::Compile::NLS::NLSModulesAndMetadataDocuments: `NLS::Extract::Read::Modules` derives module ids, keys and messages in sorted file order and keeps `{ key, comment }` metadata, and
+//! # Test::Compile::NLS::NLSModulesAndMetadataDocuments: `NLS::Extract::Read::Modules` derives module ids, keys and messages in sorted file order and keeps `{ key, comment }` metadata; `Metadata::Document`/`Keys` project it
 
 /// `NLS::Extract::Read::Modules` derives module ids, keys and messages in
 /// sorted file order and keeps `{ key, comment }` metadata, and

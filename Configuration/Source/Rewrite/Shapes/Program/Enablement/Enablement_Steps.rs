@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Enablement::Enablement_Steps: the programs and shapes for `platform/storage/common/storage.js`: the disabled-extensions bridge (`store`/`remove`) and the storage overlay
+//! # Rewrite::Shapes::Program::Enablement::Enablement_Steps: the programs and shapes for `platform/storage/common/storage.js`: the disabled-extensions bridge (`store`/`remove`) and the storage overlay reads
 
 /// The programs and shapes for `platform/storage/common/storage.js`: the
 /// disabled-extensions bridge (`store`/`remove`) and the storage overlay reads

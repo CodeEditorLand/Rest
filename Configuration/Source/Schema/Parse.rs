@@ -1,3 +1,5 @@
+//! # Schema::Parse: typed schema model parsed from the VS Code sources
+//!
 //! Parses the VS Code sources into the typed schema model.
 
 #[path = "Parse/Fn_With_API.rs"]

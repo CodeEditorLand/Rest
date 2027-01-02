@@ -1,3 +1,5 @@
+//! # Test::TestBuild::ProgramDeclaration: element-local test program declarations agree with the Rest build constants
+//!
 //! The element-local test program declarations agree with the Rest build
 //! constants.
 

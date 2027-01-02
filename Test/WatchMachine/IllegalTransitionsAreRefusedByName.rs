@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::IllegalTransitionsAreRefusedByName: illegal transitions are refused by name
+//! # Test::WatchMachine::IllegalTransitionsAreRefusedByName: watch machine test: undeclared transitions are refused by machine, state and event
 
 #[test]
 pub fn Fn() {

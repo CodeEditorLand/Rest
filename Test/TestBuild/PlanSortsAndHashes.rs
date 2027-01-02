@@ -1,3 +1,5 @@
+//! # Test::TestBuild::PlanSortsAndHashes: discovery is sorted, classified, hashed and de-duplicated
+//!
 //! Discovery is sorted, classified, hashed and de-duplicated.
 
 use LibraryRest::Test::Build::Plan;

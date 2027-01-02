@@ -1,4 +1,4 @@
-//! # Test::Replace::Support: support
+//! # Test::Replace::Support: rule and source fixtures for the replace tests
 
 #[path = "Support/Rule.rs"]
 pub mod Rule;

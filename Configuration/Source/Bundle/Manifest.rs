@@ -1,4 +1,4 @@
-//! # Bundle::Manifest: the request and manifest of the Rest–Sky bundle protocol
+//! # Bundle::Manifest: the request and manifest of the Rest-Sky bundle protocol
 //!
 //! ## Contract
 //!

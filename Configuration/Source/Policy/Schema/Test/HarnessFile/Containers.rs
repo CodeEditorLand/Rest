@@ -5,4 +5,5 @@
 crate::Define_Rest_Projection!(pub Fn, Struct, Preset, crate::Test::Stage::Harness::Files
 		.iter(), |File| format!("TestHarnessFile@{File}"), |File| *File);
 
+#[cfg(feature = "TestStage")]
 use super::{Kind::Struct, Preset::Struct as Preset};

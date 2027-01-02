@@ -1,4 +1,4 @@
-//! # Test::Substitute::Materialize::Module: module
+//! # Test::Substitute::Materialize::Module: materialized module tests: empty exports/module refusals and alias/bare forwarding
 
 #[path = "Module/EmptyExportsIsRefused.rs"]
 pub mod EmptyExportsIsRefused;

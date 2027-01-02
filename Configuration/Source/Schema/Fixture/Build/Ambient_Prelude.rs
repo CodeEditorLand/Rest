@@ -1,4 +1,4 @@
-//! # Schema::Fixture::Build::Ambient_Prelude: builds the minimal ambient prelude for either fixture's Gate: `declare namespace <Name>` aliases for every qualified type reference and
+//! # Schema::Fixture::Build::Ambient_Prelude: builds the minimal ambient prelude for either fixture's Gate: `declare namespace <Name>` aliases and `type <Name> = unknown;` for undeclared bare type references
 
 /// Builds the minimal ambient prelude for either fixture's Gate:
 /// `declare namespace <Name>` aliases for every qualified type reference and

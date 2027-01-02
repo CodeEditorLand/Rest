@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Derive::Refuses_Native_Commands_Without_Handler_Keys: refuses native commands without handler keys
+//! # Fact::Upstream::Contribution::Projection::Test::Derive::Refuses_Native_Commands_Without_Handler_Keys: derive test: refuses native commands without handler keys
 
 #[test]
 pub fn Fn() {

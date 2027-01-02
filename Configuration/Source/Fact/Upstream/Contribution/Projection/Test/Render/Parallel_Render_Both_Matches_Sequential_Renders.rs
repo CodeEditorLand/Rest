@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Render::Parallel_Render_Both_Matches_Sequential_Renders: parallel render both matches sequential renders
+//! # Fact::Upstream::Contribution::Projection::Test::Render::Parallel_Render_Both_Matches_Sequential_Renders: `Render::Both` matches sequential Rust and TypeScript renders, including under concurrency
 
 #[test]
 pub fn Fn() {

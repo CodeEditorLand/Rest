@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Contract::Effect::Of: Of
+//! # Rewrite::Shapes::Program::Contract::Effect::Of: classify one rewrite outcome as `Rewritten`, `Satisfied` or `Refused`
 
 impl ContractEffectEnum {
 	/// Map one outcome to the effect its caller acts on.

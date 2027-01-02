@@ -1,3 +1,5 @@
+//! # Test::TestBuild::DeterministicAndCacheHit: identical inputs produce byte-identical artifact and certificate; a second pass hits the compile cache and a fresh target gets the same bytes
+//!
 //! Identical inputs produce byte-identical artifact and certificate; a second
 //! pass is served by the content-addressed compile cache; a fresh target gets
 //! the same bytes.

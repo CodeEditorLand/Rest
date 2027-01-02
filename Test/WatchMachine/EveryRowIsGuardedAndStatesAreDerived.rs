@@ -1,4 +1,4 @@
-//! # Test::WatchMachine::EveryRowIsGuardedAndStatesAreDerived: every row is guarded and states are derived
+//! # Test::WatchMachine::EveryRowIsGuardedAndStatesAreDerived: watch machine test: every row is guarded and names derived states
 
 #[test]
 pub fn Fn() {

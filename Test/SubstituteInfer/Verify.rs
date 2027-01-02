@@ -1,4 +1,4 @@
-//! # Test::SubstituteInfer::Verify: verify
+//! # Test::SubstituteInfer::Verify: substitute-infer verify tests: absent defaults/exports, matching contracts and opaque providers
 
 #[path = "Verify/AbsentDefaultIsRefused.rs"]
 pub mod AbsentDefaultIsRefused;

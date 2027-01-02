@@ -1,4 +1,4 @@
-//! # Test::Configure::EditContext: edit context
+//! # Test::Configure::EditContext: edit-context configuration tests: default flipping, refusals and idempotence
 
 #[path = "EditContext/AlreadyFalseIsUnchanged.rs"]
 pub mod AlreadyFalseIsUnchanged;

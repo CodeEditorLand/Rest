@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor: find one service-worker anchor in `Text`, tolerating the whitespace, quote and trailing-comma differences Prettier introduces in the `.md`
+//! # Rewrite::Shapes::Webview::ServiceWorker::Find_Anchor: find one service-worker anchor in `Text`, tolerating the whitespace, quote and trailing-comma differences Prettier and upstream reformatting produce
 
 /// Find one service-worker anchor in `Text`, tolerating the whitespace, quote
 /// and trailing-comma differences Prettier introduces in the `.md` asset and

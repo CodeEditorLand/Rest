@@ -1,4 +1,4 @@
-//! # Test::SurfaceFact::Schema: schema
+//! # Test::SurfaceFact::Schema: surface-fact schema tests: API, proxies, types, dts inventory round-trip and ambient namespaces
 
 #[path = "Schema/DeclaredAPICollectorMapsModelAPIToSurfaceRows.rs"]
 pub mod DeclaredAPICollectorMapsModelAPIToSurfaceRows;

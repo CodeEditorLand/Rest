@@ -1,4 +1,4 @@
-//! # Fact::Upstream::FeatureArea: the upstream feature and capability area taxonomy
+//! # Fact::Upstream::FeatureArea::Fn: derives the upstream feature and capability area rows
 //!
 //! ## Contract
 //!

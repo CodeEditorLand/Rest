@@ -1,3 +1,5 @@
+//! # Test::TestBuild::ExtensionInventory: read-only inventory of the pinned upstream extension-host suites and staged CommonJS outputs
+//!
 //! Read-only inventory of the pinned upstream extension-host suites and, when
 //! the Rest target carries them, of the staged CommonJS outputs.
 

@@ -4,7 +4,9 @@
 //!
 //! - `Fn(&str, &Model::Struct) -> String`: renders the provenance line,
 //!   language, schema, digest, generator, regenerate command, contract notes
-//!   and finding counts for one generated artifact.
+//!   and finding counts for one generated artifact. The Rust artifact also
+//!   carries a `// # Generated::ContributionRegistry: ...` title because the
+//!   file is `include!`d into Mountain; the TypeScript artifact does not.
 //!
 //! ## Limits
 //!
@@ -17,7 +19,7 @@ pub(super) fn Fn(Language: &str, Model: &Model::Struct) -> String {
 		Constant::Source_Path::Const
 	);
 
-	[
+	let mut Lines: Vec<String> = vec![
 		Hosted::Provenance::Line::Fn(&Producer),
 
 		format!("// Language: {Language}"),
@@ -57,8 +59,17 @@ pub(super) fn Fn(Language: &str, Model: &Model::Struct) -> String {
 		),
 
 		String::new(),
-	]
-	.join("\n")
+	];
+
+	if Language == "Rust" {
+		Lines.insert(
+			1,
+
+			String::from("// # Generated::ContributionRegistry: the derived contribution registry"),
+		);
+	}
+
+	Lines.join("\n")
 }
 
 use super::super::{Constant, Model};

@@ -1,4 +1,4 @@
-//! # Modules::Semver::Tests: focused unit tests
+//! # Modules::Semver::Tests: semver range tests: engine ranges, prerelease ordering, unknown ranges and placement helpers
 
 use super::{Accepts, Exact_Pin, Normalize_Range, Satisfies, Version_Order};
 

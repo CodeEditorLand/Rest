@@ -1,4 +1,4 @@
-//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample: sample
+//! # Fact::Upstream::Contribution::Projection::Test::Support::Sample: sample contribution facts for the projection tests
 
 pub fn Fn() -> Value {
 	serde_json::json!({

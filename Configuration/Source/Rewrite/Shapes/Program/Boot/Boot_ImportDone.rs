@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Program::Boot::Boot_ImportDone: boot import done
+//! # Rewrite::Shapes::Program::Boot::Boot_ImportDone: the `Boot/ImportDone` rewrite program
 
 pub(crate) const Const: &str = Program!("Boot/ImportDone");
 

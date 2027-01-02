@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Drag::Drag_Token: the placeholder `Rewrite::Shapes::Program` renders the drag selector list into
+//! # Rewrite::Shapes::Drag::Drag_Token: the `__LAND_DRAG_SELECTORS__` placeholder the program replaces with the drag selector list
 
 /// The placeholder `Rewrite::Shapes::Program` renders the drag selector list
 /// into.

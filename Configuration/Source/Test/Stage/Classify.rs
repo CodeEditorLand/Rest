@@ -1,5 +1,4 @@
-//! # Test::Stage::Classify: the upstream runner eligibility and direct
-//! requirements of one unit-test module
+//! # Test::Stage::Classify: the upstream runner eligibility and direct requirements of one unit-test module
 //!
 //! ## Contract
 //!

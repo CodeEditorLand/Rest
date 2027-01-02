@@ -1,4 +1,4 @@
-//! # Rewrite::Shapes::Payload::Entry::Mac_Titlebar: mac titlebar
+//! # Rewrite::Shapes::Payload::Entry::Mac_Titlebar: the `MacTitlebarOffset` payload entry
 
 pub(crate) const Const: &str = Payload!("MacTitlebarOffset");
 

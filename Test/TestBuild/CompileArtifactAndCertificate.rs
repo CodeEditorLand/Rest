@@ -1,3 +1,5 @@
+//! # Test::TestBuild::CompileArtifactAndCertificate: full build-time import emits JavaScript, manifest provenance, content-addressed artifact and a verifiable certificate
+//!
 //! The full build-time import emits JavaScript, the manifest provenance, the
 //! content-addressed artifact and a verifiable canonical certificate.
 
