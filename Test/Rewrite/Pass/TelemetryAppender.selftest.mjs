@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-186): compiled-module rewrite/behaviour selftest. Anchor shapes and Guard rewrite/idempotence/absence are owned by the inline Rust tests in Rewrite/Pass/Telemetry/Tests; this selftest extracts the anchor literals only to drive the compiled 1dsAppender.js rewrite and getter/setter/throw client behavior checks. Carrier Ontology Migration Manifest Rest.rs references these test IDs; add Rust owner rewrite tests before pruning.
 // Element/Rest/Test/Rewrite/Pass/TelemetryAppender.selftest.mjs
 //
 // Authored selftest for Rewrite::Pass::Telemetry::Appender (the build-time
@@ -6,8 +7,10 @@
 // assignment and the promise returned by its async _withAIClient callback).
 // It needs no cargo build:
 //
-//   1. extracts the four exact anchor/replacement strings from the authored
-//      Rust module and checks they are non-empty and carry the expected shapes;
+//   1. extracts the four anchor/replacement strings from the authored Rust
+//      module to drive the compiled-module rewrite; their shapes and the Guard
+//      branches are owned by Rewrite/Pass/Telemetry/Tests tests instead of
+//      source assertions here;
 //   2. applies those exact strings to the real compiled 1dsAppender.js in
 //      memory, asserting a marker-preserving rewrite, idempotence and
 //      missing-anchor refusal;
@@ -68,51 +71,6 @@ const Anchors = {
 	PromiseFind: ExtractConcat(Rust, "Promise_Find"),
 	PromiseWith: ExtractConcat(Rust, "Promise_With"),
 };
-
-Check(
-	"Rust Promise_Find is the exact emitted then-chain",
-	Anchors.PromiseFind.includes(
-		"\t\tthis._asyncAiCore.then((aiClient) => {\n",
-	) &&
-		Anchors.PromiseFind.includes("\t\t});\n") &&
-		Anchors.PromiseFind.endsWith("\t\t});\n"),
-);
-Check(
-	"Rust Promise_With appends a catch handler on the derived promise",
-	Anchors.PromiseWith ===
-		Anchors.PromiseFind.replace(
-			"\t\t});\n",
-			"\t\t}).catch((err) => {\n\t\t\tonUnexpectedError(err);\n\t\t\tconsole.error(err);\n\t\t});\n",
-		),
-);
-Check(
-	"Rust Log_Find is the unguarded pluginVersionString assignment plus track",
-	Anchors.LogFind.includes(
-		'aiClient.pluginVersionString = validatedData?.properties.version ?? "Unknown";',
-	) && Anchors.LogFind.includes("aiClient.track({"),
-);
-Check(
-	"Rust Log_With feature-detects the descriptor and keeps track",
-	Anchors.LogWith.includes(
-		'Object.getOwnPropertyDescriptor(target, "pluginVersionString")',
-	) &&
-		Anchors.LogWith.includes("descriptor.writable === true") &&
-		Anchors.LogWith.includes('typeof descriptor.set === "function"') &&
-		Anchors.LogWith.includes("Object.isExtensible(aiClient)") &&
-		Anchors.LogWith.includes("} catch {") &&
-		Anchors.LogWith.includes("aiClient.track({"),
-);
-Check(
-	"Rust Log_With no longer contains the unguarded assignment",
-	!Anchors.LogWith.includes(
-		'aiClient.pluginVersionString = validatedData?.properties.version ?? "Unknown";',
-	),
-);
-Check(
-	"Rust Guard has AlreadyPresent and Absent branches",
-	Rust.includes("Outcome::AlreadyPresent") &&
-		Rust.includes("Outcome::Absent"),
-);
 
 function ApplyGuard(Text) {
 	const PromisePresent = Text.includes(Anchors.PromiseFind);

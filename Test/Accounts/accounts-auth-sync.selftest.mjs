@@ -1,3 +1,4 @@
+// Classification (task-160): cross-package integration selftest: mixes build/asset contract checks (pinned upstream manifests, product.json, pnpm lockfile, compiled extension bundles) with source-wiring checks over Mountain/Common/Wind/Maintain/Sky owners. Keep the source-wiring checks until each owner has an equivalent behavior/import test.
 // Authored static wiring selftest for accounts/auth, settings sync and update
 // delivery sources. It reads the pinned upstream manifests and sources, the
 // Rest product/policy and the Mountain handlers; it builds nothing and touches
@@ -568,7 +569,7 @@ const UpstreamSync = Read(
 const UpstreamSyncTypes = Read(
 	"Dependency/Microsoft/Dependency/Editor/src/vs/platform/userDataSync/common/userDataSync.ts",
 );
-const Product = Read("Element/Sky/Public/product.json");
+const ProductText = Read("Element/Sky/Public/product.json");
 
 Check(
 	"settings sync answers the shared-process channel surface and names its store",
@@ -601,7 +602,7 @@ Check(
 			/"userDataSyncMachines:getMachines" => \{?\s*Some\(Ok\(Operations::Machines::Fn\(\)\)\)/,
 		);
 		assert.match(
-			Product,
+			ProductText,
 			/"configurationSync\.store": \{[\s\S]*?"url": "fiddee:\/\/sync-store"/,
 			"product.json advertises the Land sync store URL",
 		);

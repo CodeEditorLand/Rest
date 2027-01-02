@@ -73,6 +73,16 @@
 //! - `MUST NOT` run without `TestStage`: this module is declared only below
 //!   `Test::Build`, which is compiled only with the off-by-default `TestStage`
 //!   feature and called only from `Test::Build::Run::Fn_With`.
+//! - Declares the leaves under `Extension/`: `Catalog` (`Compile`/`Compiles`
+//!   compile roots, `Suite`/`Suites` suites, `Carry`/`Carries` fixtures,
+//!   `Runner` runner closure), `Launch` (the four derived launch helpers),
+//!   `Policy` (`Config`, `Fingerprint`, `Version`), `Plan` (`Entry`, `Plan`,
+//!   `Output_Relative`, `Suite_Of`), `Row` (`Module_Row`, `File_Row`), `Report`
+//!   (`Model`, `Empty`, `Tests`, `Helpers`, `Generated`, `Compiled`, `Is_Empty`),
+//!   `Stage` (`Clean`, `Copy_One`, `Carry`, `Collect_Js`, `Copy_Js`), `Convert`
+//!   (`Convert_Tree`, `Remove_Maps`), `Syntax` (`Has_Esm_Syntax`, `Esm_Heuristic`,
+//!   `Detector`, `Has_Strict_Directive`, `Ensure_Strict`), `Run` (`Fn`) and
+//!   `Manifest` (`Compile_Of`, `Manifest_Value`).
 //!
 //! ## Limits
 //!
@@ -96,19 +106,6 @@
 //!   and runner copy, exposing wall, CPU and peak working set for the Compiler
 //!   and Asset workloads; telemetry is best-effort observation and never
 //!   changes the emitted modules, fixtures or returned errors.
-//!
-//! ## Structure
-//!
-//! - Declares the leaves under `Extension/`: `Catalog` (`Compile`/`Compiles`
-//!   compile roots, `Suite`/`Suites` suites, `Carry`/`Carries` fixtures,
-//!   `Runner` runner closure), `Launch` (the four derived launch helpers),
-//!   `Policy` (`Config`, `Fingerprint`, `Version`), `Plan` (`Entry`, `Plan`,
-//!   `Output_Relative`, `Suite_Of`), `Row` (`Module_Row`, `File_Row`), `Report`
-//!   (`Model`, `Empty`, `Tests`, `Helpers`, `Generated`, `Compiled`, `Is_Empty`),
-//!   `Stage` (`Clean`, `Copy_One`, `Carry`, `Collect_Js`, `Copy_Js`), `Convert`
-//!   (`Convert_Tree`, `Remove_Maps`), `Syntax` (`Has_Esm_Syntax`, `Esm_Heuristic`,
-//!   `Detector`, `Has_Strict_Directive`, `Ensure_Strict`), `Run` (`Fn`) and
-//!   `Manifest` (`Compile_Of`, `Manifest_Value`).
 
 pub mod Catalog;
 

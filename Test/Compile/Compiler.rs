@@ -3,6 +3,9 @@
 #[path = "Compiler/CommentsFollowTheCompilerOption.rs"]
 pub mod CommentsFollowTheCompilerOption;
 
+#[path = "Compiler/CompileGeneratedEmitsModuleHeader.rs"]
+pub mod CompileGeneratedEmitsModuleHeader;
+
 #[path = "Compiler/CompileGeneratedFormatsAndStamps.rs"]
 pub mod CompileGeneratedFormatsAndStamps;
 

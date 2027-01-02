@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-186): build/asset rewrite contract selftest. The Rust Pass::Static anchor/injection and idempotence are owned by inline Rust tests Rewrite/Pass/Static/Tests; this selftest exercises the authored Alias resolver on observed URLs and smoke-checks the compiled web client server injection.
 // Element/Rest/Test/Rewrite/Resource/StaticAliases.selftest.mjs
 //
 // Authored selftest for Rewrite::Pass::Static (the build-time rewrite that
@@ -6,7 +7,8 @@
 // `/Static/*` layout the bundled shell and Rest's worker/iframe rewrites use).
 // It needs no cargo build:
 //
-//   1. checks the Rust pass source still carries the anchor and injection;
+//   1. the Rust pass anchor/injection is owned by the inline Rust tests in
+//      Rewrite/Pass/Static/Tests (not re-read from source here);
 //   2. exercises `Rewrite/Static/Alias.ts` on every observed 404 URL and the
 //      tree aliases Maintain Serve serves;
 //   3. when a compiled upstream webClientServer.js is given (or exists in
@@ -29,15 +31,6 @@ const AliasSource = path.join(
 	Rest,
 	"Configuration/Source/Rewrite/Static/Alias.ts",
 );
-const FilesSource = path.join(
-	Rest,
-	"Configuration/Source/Rewrite/Pass/Static/Files.rs",
-);
-const MarkerSource = path.join(
-	Rest,
-	"Configuration/Source/Rewrite/Pass/Static/Marker.rs",
-);
-
 const Marker = "/* LAND_STATIC_ALIASES */";
 
 let Failures = 0;
@@ -48,21 +41,6 @@ function Check(Name, Condition, Detail) {
 		Failures++;
 		console.log(`FAIL ${Name}${Detail ? ": " + Detail : ""}`);
 	}
-}
-
-const Files = fs.readFileSync(FilesSource, "utf8");
-Check(
-	"pass marker matches the rewritten module marker",
-	fs.readFileSync(MarkerSource, "utf8").includes(`"${Marker}"`),
-);
-for (const Line of [
-	'"handle(req, res, parsedUrl, pathname)"',
-	'"try {"',
-	"const LandStaticPath = ResolveStaticPath(pathname);",
-	"return this._handleStatic(req, res, LandStaticPath);",
-	'Compiled!("Static", "Alias")',
-]) {
-	Check(`Rust pass carries ${Line}`, Files.includes(Line));
 }
 
 const { ResolveStaticPath } = await import(pathToFileURL(AliasSource).href);

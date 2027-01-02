@@ -1,3 +1,4 @@
+// Classification (task-160): build/asset staging selftest for the restored upstream github built-in (pinned upstream package/source, installed staging layout, telemetry facade and Node ESM import behavior). No Element source-body readers; keep as an asset/staging contract.
 // Authored deterministic selftest for the restored upstream `github` built-in
 // staging shape:
 //   - the pinned upstream manifest/source is an ESM package whose `auth.ts`

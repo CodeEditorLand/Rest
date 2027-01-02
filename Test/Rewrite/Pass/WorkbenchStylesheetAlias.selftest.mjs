@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-160): compiled-module/TypeScript resolver behavior selftest (no source-body readers); executes the authored resolver directly with Node type stripping.
 // Element/Rest/Test/Rewrite/Pass/WorkbenchStylesheetAlias.selftest.mjs
 //
 // Authored selftest for Rewrite::Static::Alias (the resolver Rest appends to

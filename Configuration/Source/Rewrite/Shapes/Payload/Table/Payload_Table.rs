@@ -22,7 +22,7 @@
 //!   through `Table::Asset_Table`. Their payload programs link the emitted
 //!   asset instead of assembling CSS strings at runtime.
 //!
-//! ## Disabled for now
+//! ## Limits
 //!
 //! - `PartZIndex` is disabled: the injected z-index ladder broke workbench
 //!   layering, leaving HTML `.monaco-action-bar` menus rendering behind the

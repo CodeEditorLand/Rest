@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-160): build/asset contract selftest for the AgentHostCrypto generator wiring (Rust source anchors) plus optional generated-module behavior (exports/libsodium/HPKE roundtrips). Keep generator wiring checks until a build-integral gate covers them.
 // Element/Rest/Test/Server/AgentHostCrypto.selftest.mjs
 //
 // Authored selftest for Server::Generated::Agent_Host_Crypto (the Rest tree

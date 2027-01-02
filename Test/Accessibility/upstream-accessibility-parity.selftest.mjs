@@ -1,3 +1,4 @@
+// Classification (task-160): cross-package parity selftest: checks a Rest CSS asset contract, Mountain sandbox/OS accessibility probes, Wind configuration propagation and the Sky DOM gap filler against pinned upstream Editor sources. Keep the owner wiring checks until owner behavior tests cover them.
 // Authored static regression selftest for the Land-owned accessibility parity
 // fixes for the upstream axe-core smoke suite:
 //

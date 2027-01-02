@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-160): compiled-module/fake-DOM behavior selftest; the rewrite anchor contract is owned by Element/Rest/Test/Rewrite/Resource/TextAreaFocus.rs (Rust owner tests). No source-body readers remain here.
 // Element/Rest/Test/Rewrite/Resource/TextAreaFocus.selftest.mjs
 //
 // Authored selftest for Rewrite::Resource::TextAreaFocus (the build-time

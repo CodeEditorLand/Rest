@@ -13,6 +13,8 @@
 //! - `MUST NOT` let the AST outlive its allocator: parse, transform and
 //!   generate share one scope (mechanism: `Parse::Compile` owns the
 //!   `Allocator`).
+//! - Under `Generated`, stamps the provenance banner and writes the retitled
+//!   JSDoc module header derived from the source module header below it.
 //! - Refuses a stage failure: parse, transform, codegen or write errors return
 //!   an `anyhow` error naming the stage (mechanism: `Result`/`?`).
 //!
@@ -80,11 +82,20 @@ impl RestCompiler {
 
 		Rebase: Option<&Rebase::Context::RebaseContextRow<'_>>,
 	) -> anyhow::Result<String> {
-		let Begin = self.Clock.Uptime();
+	let Begin = self.Clock.Uptime();
 
-		// The body lives in one closure so a failed parse, transform, emit,
-		// format or write reaches the single `Error` counter below instead of
-		// returning past it.
+	// The generated JSDoc module header is read from the source text before the
+	// emitter formats the output; a source without a module header keeps the
+	// plain provenance banner.
+	let Header = match self.Config.Generated {
+		true => Header::Fn(&Input),
+
+		false => None,
+	};
+
+	// The body lives in one closure so a failed parse, transform, emit,
+	// format or write reaches the single `Error` counter below instead of
+	// returning past it.
 		let Result = (|| -> anyhow::Result<String> {
 			let Emitted = {
 				let Parser =
@@ -129,7 +140,7 @@ impl RestCompiler {
 			};
 
 			let Emitted = match self.Config.Generated {
-				true => Formatted::Fn(Emitted, Output)?,
+				true => Formatted::Fn(Emitted, Output, Header.as_deref())?,
 
 				false => Emitted,
 			};
@@ -185,6 +196,6 @@ use super::{
 		Output::{Emit, Write},
 		RestCompiler,
 	},
-	Format::Formatted,
+	Format::{Formatted, Header},
 	Parse,
 };

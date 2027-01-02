@@ -1,3 +1,4 @@
+// Classification (task-160): local behavioural selftest for the Mountain-backed gallery provider plus source-level route checks over Mountain/Rest/Common/Sky wiring. Provider behaviour is the primary coverage; keep the route source checks until owner behavior tests replace them.
 // Authored local behavioural selftest for the Mountain-backed extension gallery
 // (`Element/Rest/Configuration/Source/Substitute/Provider/ExtensionGalleryService.ts`)
 // and the source wiring around it.

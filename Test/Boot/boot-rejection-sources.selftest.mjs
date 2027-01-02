@@ -1,3 +1,4 @@
+// Classification (task-160): cross-package integration selftest: mixes behaviour mirrors (idempotent start wrapper, loopback font rebase) with source-wiring checks across Cocoon/Mountain/Sky/Rest/Store owners. Keep the source-wiring checks until owner behavior tests cover those paths.
 // Authored static/behavioural source selftest for the attempt-14 boot residuals:
 // duplicate extension-host start, non-string code-action kinds, auto-sync
 // trigger refusal and the persisted file-icon-theme origin port.

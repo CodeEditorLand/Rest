@@ -1,3 +1,4 @@
+// Classification (task-160): build/asset version-pin selftest (upstream package.json, pnpm lockfiles, workspace alias manifest and installed module behavior). No Element source-body readers; keep as a dependency-pin contract.
 // Authored deterministic selftest for the Emmet HTML matcher pin:
 //   - upstream `extensions/emmet` declares `@emmetio/html-matcher@^0.3.3` and
 //     the upstream editor lockfile resolves that range to 0.3.3;

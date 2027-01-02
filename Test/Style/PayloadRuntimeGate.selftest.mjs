@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Classification (task-160): build/asset contract selftest for the appended CSS payload stylesheets plus the Rust BundlePath/Stylesheet bundle-location anchors. CSS asset and Rust stylesheet-location contracts stay until a Maintain gate covers them.
 // Element/Rest/Test/Style/PayloadRuntimeGate.selftest.mjs
 //
 // Authored selftest for the stylesheets Rest appends to product CSS modules

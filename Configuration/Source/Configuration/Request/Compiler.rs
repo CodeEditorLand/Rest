@@ -6,7 +6,8 @@
 //!   `Target`, `Module`, `EmitDecoratorsMetadata`, `ExperimentalDecorators`,
 //!   `UseDefineForClassFields`, `JSX`, `Minify`, `ModuleFormat`, `SourceMap`
 //!   and `Comments`, plus `Generated` for a tracked generated tree whose
-//!   emitted modules must be formatted and provenance-stamped.
+//!   emitted modules must be formatted, provenance-stamped and carry the
+//!   retitled JSDoc module header of their source module.
 //! - `Struct::From(&Declared) -> Self`: builds the options from the pinned
 //!   upstream declarations, keeping the `Default` value for each setting the
 //!   declaration does not state.
@@ -71,8 +72,8 @@ pub struct RequestCompilerRow {
 	pub Comments: bool,
 
 	/// Treat the emitted modules as generated: format them with the canonical
-	/// TypeScript rules and stamp the provenance banner so `dum Format` skips
-	/// them.
+	/// TypeScript rules, stamp the provenance banner and write the retitled
+	/// source module JSDoc header below the banner so `dum Format` skips them.
 	#[serde(default)]
 	pub Generated: bool,
 }

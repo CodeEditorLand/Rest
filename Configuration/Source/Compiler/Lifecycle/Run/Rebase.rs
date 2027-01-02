@@ -10,9 +10,6 @@
 //! - `MUST` read specifiers from the OXC AST, never from a text regex.
 //! - `MUST` leave unparseable text untouched so the compiler reports the parse
 //!   error.
-//!
-//! ## Modules
-//!
 //! - `Fn`: the entry point that collects and applies the specifier edits.
 //! - `Context`: the file, root and destination a single-parse rebase borrows.
 //! - `Program`: the feature-gated AST rewrite applied inside the one parse.
