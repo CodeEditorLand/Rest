@@ -29,6 +29,23 @@ const themeRoot =
 const readText = (relative) =>
 	fs.readFileSync(path.join(root, relative), "utf8");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
+const readTree = (relative) => {
+	const files = [];
+	const walk = (directory) => {
+		for (const entry of fs.readdirSync(path.join(root, directory), {
+			withFileTypes: true,
+		})) {
+			const child = path.join(directory, entry.name);
+			if (entry.isDirectory()) walk(child);
+			else if (entry.name.endsWith(".ts")) files.push(child);
+		}
+	};
+	walk(relative);
+	return files
+		.sort()
+		.map((file) => readText(file))
+		.join("\n");
+};
 
 // Stock VS Code color themes are JSONC (comments/trailing commas). Strip both
 // outside string literals before JSON.parse.
@@ -359,8 +376,8 @@ check(
 
 // --- Platform/stock accessibility handling -----------------------------------
 
-const skyBridge = readText(
-	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
+const skyBridge = readTree(
+	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge",
 );
 const windConfiguration = readText(
 	"Element/Wind/Source/Function/Install/Function/ResolveConfiguration.ts",
@@ -383,11 +400,11 @@ const skyShim = readText(
 );
 
 check("Sky accessibility gap filler installs through InstallSkyBridge", () => {
-	assert.ok(skyBridge.includes('RunInstaller("InstallAccessibility"'));
-	assert.ok(skyBridge.includes('import("../InstallAccessibility.js")'));
+	assert.ok(skyBridge.includes('case "InstallAccessibility":'));
+	assert.ok(skyBridge.includes('import("../../../../InstallAccessibility.js")'));
 	assert.ok(
 		skyBridge.includes(
-			"RegisterCleanup: (Cleanup) => Cleanups.push(Cleanup)",
+			"RegisterCleanup: (Cleanup) => Session.Cleanups.push(Cleanup)",
 		),
 	);
 });
