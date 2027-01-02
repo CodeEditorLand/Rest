@@ -20,9 +20,10 @@
 //! - Source configuration keys resolve literals, same-file and imported
 //!   constants/enums/namespaces/object maps (including relative re-exports,
 //!   `export *` and spread property maps) through `Contribution::Symbols`;
-//!   views, view containers and context keys still resolve literals and
-//!   same-file constants. Unresolved computed identifiers are holes, never
-//!   guessed.
+//!   views and view containers resolve literal or same-file `const` `id`s from
+//!   exact `registerViews`/`registerViewContainer` calls, and context keys are
+//!   literal `new RawContextKey(...)` arguments. Unresolved computed identifiers
+//!   are holes, never guessed.
 //! - The workbench module graph covers static/dynamic relative imports of the
 //!   three workbench entry modules, not package imports or runtime loaders.
 
@@ -37,8 +38,6 @@ pub mod Projection;
 pub mod Source;
 
 pub mod Symbols;
-
-pub mod Text;
 
 pub mod Write;
 

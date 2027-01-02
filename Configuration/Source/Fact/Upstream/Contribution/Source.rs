@@ -9,11 +9,16 @@
 //!   when the key was computed from one.
 //! - `MUST` read the TypeScript candidate list from `Fact::Scan::File::Fn::Fn`,
 //!   the same walk the fact scan uses (mechanism: one call).
-//! - Workbench import adjacency (static imports/re-exports and dynamic
-//!   `import('...')`), API proposal entries and `new RawContextKey(...)` context
-//!   keys come from the shared OXC parse/traversal (`Syntactic::TypeScript`); a
-//!   candidate file with parse diagnostics contributes no rows and a proposal
-//!   parse failure is refused with its path.
+//! - Each candidate module is parsed once through the shared OXC boundary
+//!   (`Symbols::Scan`): workbench import adjacency, configuration `properties`
+//!   objects/references, view/container registrations and `new RawContextKey`
+//!   context keys all come from the AST visitors. View and container
+//!   registrations are exact `registerViews`/`registerViewContainer` calls (a
+//!   `deregister*` call or substring match is not a registration); each view
+//!   descriptor or container resolves a literal or same-file `const` `id`.
+//! - API proposal entries are parsed through the same OXC boundary; a candidate
+//!   file with parse diagnostics contributes no rows and a proposal parse
+//!   failure is refused with its path.
 //! - Refuses a missing API proposal registry or unreadable candidate file with
 //!   `Err` naming the path (mechanism: `Result`).
 //!
@@ -23,21 +28,14 @@
 //!   identifiers (including relative re-exports, `export *` and spread property
 //!   maps) resolve through `Symbols`; unresolved computed keys are omitted
 //!   rather than guessed.
-//! - The `properties`/view/container extraction and `Symbols` resolution still
-//!   use the retained source-text scanners; context-key `References` stay a raw
-//!   token count, not an AST identifier-reference count.
+//! - View and container registrations resolve literal or same-file `const` `id`
+//!   values only (not imported/dotted ids or descriptor variables); context-key
+//!   `References` stay a raw token count, not an AST identifier-reference count.
 
 use std::{collections::VecDeque, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};
-
-use super::Text as TextScan;
-
-fn Re(Pattern: &str) -> Result<std::sync::Arc<regex::Regex>, String> {
-	Hosted::Regex::Cache::Fn(Pattern)
-		.map_err(|Why| format!("contribution regex {Pattern}: {Why}"))
-}
 
 pub(super) fn Resolve(
 	From: &str,
@@ -127,45 +125,26 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 		.map(|(Index, (Relative, _))| (Relative.clone(), Index))
 		.collect();
 
-	// Each module's resolved static and dynamic relative imports are
-	// independent; parse each file once through the shared OXC boundary and
-	// precompute the sorted target sets concurrently so the breadth-first
-	// reachability walk below only traverses them.
-	let Adjacency: Vec<Vec<String>> =
-		super::Parallel_Map(&Files, |(Relative, Text)| {
-			let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+	let (Symbols, Parsed_Files) = super::Symbols::Scan(&Files, &Known);
 
-			let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-				&Allocator,
-				Text,
-				Relative,
-			);
-
+	// Resolve each module's static and dynamic relative imports from the
+	// AST-collected specifiers so the breadth-first reachability walk below
+	// depends only on the sorted target sets.
+	let Adjacency: Vec<Vec<String>> = Files
+		.iter()
+		.zip(Parsed_Files.iter())
+		.map(|((Relative, _), Parsed)| {
 			let mut Targets: BBTreeSet<String> = BBTreeSet::new();
 
-			if Parsed.diagnostics.is_empty() {
-				let mut Collector = Specifier_Collector::default();
-
-				Syntactic::TypeScript::Traverse::Fn(
-					&Parsed.program,
-					&mut Collector,
-				);
-
-				for Spec in Collector
-					.Static
-					.iter()
-					.chain(Collector.Dynamic.iter())
-				{
-					if let Some(Target) =
-						Resolve(Relative, Spec, &Known)
-					{
-						Targets.insert(Target);
-					}
+			for Spec in &Parsed.Specifiers {
+				if let Some(Target) = Resolve(Relative, Spec, &Known) {
+					Targets.insert(Target);
 				}
 			}
 
 			Targets.into_iter().collect()
-		});
+		})
+		.collect();
 
 	let mut Reach: BBTreeMap<String, u8> = BBTreeMap::new();
 
@@ -250,37 +229,15 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 		}));
 	}
 
-	let Properties = Re(r"properties\s*:\s*\{")?;
-
-	let Properties_Ref =
-		Re(r"properties\s*:\s*([A-Za-z_$][A-Za-z0-9_$.]*)\s*[,}]")?;
-
-	let View_Call = Re(r"registerViews\s*\(\s*\[")?;
-
-	let Container_Call = Re(r"registerViewContainer\s*\(\s*\{")?;
-
-	let ID = Re(
-		r#"(?m)^\s*id\s*:\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][A-Za-z0-9_$]*))"#,
-	)?;
-
-	let Symbols = super::Symbols::Build(&Files, &Known);
-
-	// Each file's declared configuration keys, context keys, containers and
-	// views are independent; extract the files concurrently on the shared
-	// Hosted Rayon pool and fold in file order with first-wins inserts below.
-	let Extracted_Files: Vec<Extracted> =
-		super::Parallel_Map(&Files, |(Relative, Text)| {
-			Extract(
-				Relative,
-				Text,
-				&Properties,
-				&Properties_Ref,
-				&View_Call,
-				&Container_Call,
-				&ID,
-				&Symbols,
-			)
-		});
+	// Each file's AST-derived source rows are independent; fold the files in
+	// walk order with first-wins inserts below.
+	let Extracted_Files: Vec<Extracted> = Files
+		.iter()
+		.zip(Parsed_Files.iter())
+		.map(|((Relative, Text), Parsed)| {
+			Extract(Relative, Text, &Symbols, Parsed)
+		})
+		.collect();
 
 	let mut Configurations: BBTreeMap<(String, String), (String, u64, String)> =
 		BBTreeMap::new();
@@ -376,7 +333,8 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 		A["ID"].as_str().unwrap_or("").cmp(B["ID"].as_str().unwrap_or(""))
 	});
 
-	let Token = Re(r"[A-Za-z_][A-Za-z0-9_.-]*")?;
+	let Token = Hosted::Regex::Cache::Fn(r"[A-Za-z_][A-Za-z0-9_.-]*")
+		.map_err(|Why| format!("contribution token regex: {Why}"))?;
 
 	// Context-key reference counts are additive across files; count each file
 	// concurrently on the shared Hosted Rayon pool and sum in file order.
@@ -452,163 +410,65 @@ struct Extracted {
 	Views: BBTreeMap<String, (String, u64)>,
 }
 
-/// Extract one source file's configuration keys, context keys, containers and
-/// views from its text.
+/// Extract one source file's AST-derived configuration keys, context keys,
+/// containers and views.
 fn Extract(
 	Relative: &str,
 
 	Text: &str,
 
-	Properties: &regex::Regex,
-
-	Properties_Ref: &regex::Regex,
-
-	View_Call: &regex::Regex,
-
-	Container_Call: &regex::Regex,
-
-	ID: &regex::Regex,
-
 	Symbols: &super::Symbols::Index,
+
+	Parsed: &super::Symbols::Parsed_File,
 ) -> Extracted {
 	let mut Local = Extracted::default();
 
-	let Mutated = Text;
-
-	let Qualified = Mutated.contains("registerConfiguration(")
-		|| Relative.ends_with("ConfigurationSchema.ts")
-		|| Mutated.contains("IConfigurationNode");
-
-	if Qualified && Mutated.contains("properties") {
-		for Matched in Properties.find_iter(Mutated) {
-			let Open = Matched.end() - 1;
-
-			for Entry in super::Symbols::Extract_Properties(
-				Symbols, Relative, Mutated, Open,
-			) {
-				if !Entry.Key.contains('.') {
-					continue;
-				}
-
-				Local
-					.Configurations
-					.entry((Relative.to_string(), Entry.Key.clone()))
-					.or_insert((
-						Entry.Type,
-						TextScan::Line(Mutated, Entry.Index),
-						Entry.Symbol,
-					));
-			}
+	for Entry in super::Symbols::Resolve_Configurations(Symbols, Relative, Parsed) {
+		if !Entry.Key.contains('.') {
+			continue;
 		}
 
-		for Captures in Properties_Ref.captures_iter(Mutated) {
-			let Some(Expr) = Captures.get(1) else {
-				continue;
-			};
-
-			let Start = Captures.get(0).map(|Each| Each.start()).unwrap_or(0);
-
-			for Entry in super::Symbols::Extract_Properties_Reference(
-				Symbols,
-				Relative,
-				Expr.as_str(),
-				Start,
-			) {
-				if !Entry.Key.contains('.') {
-					continue;
-				}
-
-				Local
-					.Configurations
-					.entry((Relative.to_string(), Entry.Key.clone()))
-					.or_insert((
-						Entry.Type,
-						TextScan::Line(Mutated, Entry.Index),
-						Entry.Symbol,
-					));
-			}
-		}
+		Local
+			.Configurations
+			.entry((Relative.to_string(), Entry.Key.clone()))
+			.or_insert((
+				Entry.Type,
+				Line(Text, Entry.Index),
+				Entry.Symbol,
+			));
 	}
 
-	if Mutated.contains("new RawContextKey") {
-		let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
-
-		let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-			&Allocator,
-			Mutated,
-			Relative,
-		);
-
-		if Parsed.diagnostics.is_empty() {
-			let mut Collector = Context_Collector::default();
-
-			Syntactic::TypeScript::Traverse::Fn(
-				&Parsed.program,
-				&mut Collector,
-			);
-
-			for (Key, Start) in Collector.Out {
-				Local.Contexts.entry(Key).or_insert((
-					Relative.to_string(),
-					TextScan::Line(Mutated, Start),
-				));
-			}
-		}
+	for (Key, Start) in &Parsed.Contexts {
+		Local
+			.Contexts
+			.entry(Key.clone())
+			.or_insert((Relative.to_string(), Line(Text, *Start)));
 	}
 
-	if Mutated.contains("registerViewContainer") {
-		let Consts = TextScan::Consts(Mutated);
-
-		for Matched in Container_Call.find_iter(Mutated) {
-			let End = (Matched.end() + 900).min(Mutated.len());
-
-			let Slice = &Mutated[Matched.start()..End];
-
-			if let Some(Captures) = ID.captures(Slice) {
-				if let Some(ID) = Captures
-					.get(1)
-					.map(|Each| Each.as_str().to_string())
-					.or_else(|| {
-						Captures
-							.get(2)
-							.and_then(|Each| Consts.get(Each.as_str()).cloned())
-					}) {
-					Local.Containers.entry(ID).or_insert((
-						Relative.to_string(),
-						TextScan::Line(Mutated, Matched.start()),
-					));
-				}
-			}
-		}
+	for (ID, Start) in &Parsed.Containers {
+		Local
+			.Containers
+			.entry(ID.clone())
+			.or_insert((Relative.to_string(), Line(Text, *Start)));
 	}
 
-	if Mutated.contains("registerViews") {
-		let Consts = TextScan::Consts(Mutated);
-
-		for Matched in View_Call.find_iter(Mutated) {
-			let End = (Matched.end() + 600).min(Mutated.len());
-
-			let Slice = &Mutated[Matched.start()..End];
-
-			if let Some(Captures) = ID.captures(Slice) {
-				if let Some(ID) = Captures
-					.get(1)
-					.map(|Each| Each.as_str().to_string())
-					.or_else(|| {
-						Captures
-							.get(2)
-							.and_then(|Each| Consts.get(Each.as_str()).cloned())
-					}) {
-					Local.Views.entry(ID).or_insert((
-						Relative.to_string(),
-						TextScan::Line(Mutated, Matched.start()),
-					));
-				}
-			}
-		}
+	for (ID, Start) in &Parsed.Views {
+		Local
+			.Views
+			.entry(ID.clone())
+			.or_insert((Relative.to_string(), Line(Text, *Start)));
 	}
 
 	Local
+}
+
+/// 1-based line of one byte offset.
+fn Line(Text: &str, Offset: usize) -> u64 {
+	Text[..Offset.min(Text.len())]
+		.bytes()
+		.filter(|Each| *Each == b'\n')
+		.count() as u64
+		+ 1
 }
 
 #[cfg(test)]
@@ -700,6 +560,12 @@ mod Test {
 		)
 		.expect("write chat contribution");
 
+		std::fs::write(
+			Workbench.join("gamma.ts"),
+			"const ViewId = 'gamma.view';\nconst Shared = { 'gamma.setting': { type: 'string' } };\nregisterViews([{ id: ViewId, name: 'Gamma' }]);\nregisterViewContainer({ id: 'gamma.container' });\nregisterConfiguration({ properties: Shared });\nderegisterViews([{ id: 'ignored.deregister' }]);\n",
+		)
+		.expect("write gamma");
+
 		Editor
 	}
 
@@ -761,6 +627,30 @@ mod Test {
 
 		assert_eq!(Chat["Symbol"], "ChatAIDisabledSettingId");
 
+		let Views = Sequential["Views"].as_array().expect("view rows");
+
+		assert!(
+			Views.iter().any(|Each| Each["ID"] == "gamma.view"),
+			"same-file const view id is collected"
+		);
+
+		assert!(
+			!Views.iter().any(|Each| Each["ID"] == "ignored.deregister"),
+			"deregisterViews is not a registration"
+		);
+
+		let Containers =
+			Sequential["ViewContainers"].as_array().expect("container rows");
+
+		assert!(Containers.iter().any(|Each| Each["ID"] == "gamma.container"));
+
+		assert!(
+			Configurations.iter().any(|Each| {
+				Each["Key"] == "gamma.setting" && Each["Type"] == "string"
+			}),
+			"properties reference resolves object entries"
+		);
+
 		let Concurrent: Vec<_> = std::thread::scope(|Scope| {
 			let Handles: Vec<_> =
 				(0..4).map(|_| Scope.spawn(|| Fn(&Editor))).collect();
@@ -780,53 +670,6 @@ mod Test {
 		}
 
 		let _ = std::fs::remove_dir_all(&Editor);
-	}
-}
-
-#[derive(Default)]
-struct Specifier_Collector {
-	Static: Vec<String>,
-
-	Dynamic: Vec<String>,
-}
-
-impl<'a> Visit<'a> for Specifier_Collector {
-	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Static.push(Each.to_string());
-		}
-
-		walk::walk_import_declaration(self, It);
-	}
-
-	fn visit_export_from_declaration(
-		&mut self,
-
-		It: &ExportFromDeclaration<'a>,
-	) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Static.push(Each.to_string());
-		}
-
-		walk::walk_export_from_declaration(self, It);
-	}
-
-	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
-		if let Some(Each) = It.source.value.as_str() {
-			self.Static.push(Each.to_string());
-		}
-
-		walk::walk_export_all_declaration(self, It);
-	}
-
-	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
-		if let Expression::StringLiteral(Each) = &It.source {
-			if let Some(Spec) = Each.value.as_str() {
-				self.Dynamic.push(Spec.to_string());
-			}
-		}
-
-		walk::walk_import_expression(self, It);
 	}
 }
 
@@ -866,43 +709,7 @@ impl<'a> Visit<'a> for Proposal_Collector {
 	}
 }
 
-#[derive(Default)]
-struct Context_Collector {
-	Out: Vec<(String, usize)>,
-}
-
-impl<'a> Visit<'a> for Context_Collector {
-	fn visit_new_expression(&mut self, It: &NewExpression<'a>) {
-		if let Expression::Identifier(Ident) = &It.callee {
-			if Ident.name.as_str() == "RawContextKey" {
-				if let Some(Argument::StringLiteral(Lit)) =
-					It.arguments.first()
-				{
-					if let Some(Key) = Lit.value.as_str() {
-						self
-							.Out
-							.push((Key.to_string(), It.span.start as usize));
-					}
-				}
-			}
-		}
-
-		walk::walk_new_expression(self, It);
-	}
-}
-
 use Syntactic::TypeScript::{
-	Oxc::Ast::ast::{
-		Argument,
-		ExportAllDeclaration,
-		ExportFromDeclaration,
-		Expression,
-		ImportDeclaration,
-		ImportExpression,
-		NewExpression,
-		ObjectProperty,
-		ObjectPropertyKind,
-		PropertyKey,
-	},
+	Oxc::Ast::ast::{Expression, ObjectProperty, ObjectPropertyKind, PropertyKey},
 	Traverse::{Visit, walk},
 };
