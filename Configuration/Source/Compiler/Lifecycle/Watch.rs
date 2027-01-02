@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Root>, <Options>) -> anyhow::Result<()>`: opens one shared `Scope`
-//!   over a `Hosted::Watch::Session` (`Hosted::Debounce::Options::Options`: zero delay,
+//!   over a `Hosted::Watch::Session::Session` (`Hosted::Debounce::Options::Options`: zero delay,
 //!   bounded pending paths), attaches a recursive `notify` watcher whose
 //!   callback maps each raw event through `Adapter::Events` and submits it to
 //!   the shared session, then runs `Loop::Fn` over that scope and
@@ -11,14 +11,14 @@
 //! - `MUST` fall back to `Poll::Fn` (the dependency-free polling helper) when
 //!   the native watcher cannot be created: it snapshots the TypeScript files
 //!   under `Root` and submits the same synthetic create/modify/remove events to
-//!   the shared `Hosted::Watch::Session` and `Loop` contract.
+//!   the shared `Hosted::Watch::Session::Session` and `Loop` contract.
 //! - `MUST` rebuild on a create, a `Modify(Data)` or a rename whose path is a
 //!   TypeScript file (`.ts`, `.tsx`, `.mts`, `.cts`) (mechanism: `Adapter` maps
 //!   the raw event and `Loop` asks `Adapter::Rebuilds`).
 //! - `MUST` keep pending watch work, per-path coalescing, bounded capacity
 //!   (drop-newest, no eviction), the shared skip predicate
 //!   (`Hosted::Watch::Ignore::Default`) and generation-checked ticks in
-//!   `Hosted::Watch::Session`, and timer ticks in `Hosted::Debounce::Timer::Timer`
+//!   `Hosted::Watch::Session::Session`, and timer ticks in `Hosted::Debounce::Timer::Timer`
 //!   (mechanism: `Scope` + `Loop`); no bespoke queue, coalescing slot, channel
 //!   or timer remains in this module.
 //! - Refuses a rebuild that stops the loop: a compile diagnostic is reported
@@ -246,7 +246,7 @@ mod Test {
 				Path: PathBuf::from("A.ts"),
 				Kind: Kind::Modify,
 			}),
-			Hosted::Watch::Submit_Outcome::Closed,
+			Hosted::Watch::Submit_Outcome::Submit_Outcome::Closed,
 			"a disposed session must refuse later events"
 		);
 	}
@@ -469,7 +469,7 @@ mod Test {
 					Path: PathBuf::from(format!("Fill{Index}.ts")),
 					Kind: Kind::Modify,
 				}),
-				Hosted::Watch::Submit_Outcome::Accepted
+				Hosted::Watch::Submit_Outcome::Submit_Outcome::Accepted
 			);
 		}
 
@@ -568,7 +568,7 @@ mod Test {
 		assert_eq!(
 			Scope
 				.Submit(Watch_Event { Path: File.clone(), Kind: Kind::Create }),
-			Hosted::Watch::Submit_Outcome::Accepted
+			Hosted::Watch::Submit_Outcome::Submit_Outcome::Accepted
 		);
 
 		Scope.Submit(Watch_Event {
@@ -634,7 +634,7 @@ mod Test {
 	};
 
 	use tokio::time::timeout;
-	use Hosted::Watch::{Event as Watch_Event, Kind};
+	use Hosted::Watch::{Event::Event as Watch_Event, Kind::Kind};
 
 	use super::{Actual, Debounce_Options, Loop, Rebuild, Scope};
 	use crate::Compiler::Lifecycle::Run::{Diagnostic, Failure};

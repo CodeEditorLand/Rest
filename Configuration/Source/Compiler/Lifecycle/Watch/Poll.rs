@@ -5,11 +5,11 @@
 //! - `Snapshot(Root) -> Result<BBTreeMap<PathBuf, Stamp>>`: the modification
 //!   time and byte length of every TypeScript file (`.ts`, `.tsx`, `.mts`,
 //!   `.cts`) under `Root`, sorted by path.
-//! - `Events(Previous, Next) -> Vec<Hosted::Watch::Event>`: one shared watch
+//! - `Events(Previous, Next) -> Vec<Hosted::Watch::Event::Event>`: one shared watch
 //!   event per created (`Kind::Create`), removed (`Kind::Remove`) or changed
 //!   (`Kind::Modify`) path between two snapshots, sorted by path.
 //! - `Fn(Root, Options, Interval) -> anyhow::Result<()>`: opens one shared
-//!   `Scope` over `Hosted::Watch::Session`, spawns a background task that
+//!   `Scope` over `Hosted::Watch::Session::Session`, spawns a background task that
 //!   snapshots at `Interval` using `Hosted::Time::Sleep`, submits the events to
 //!   the shared session, and runs `Loop::Fn` over the same scope. The task
 //!   stops when the scope is disposed; a rebuild failure keeps the loop
@@ -29,7 +29,7 @@
 //!   which Rest does not depend on; the vendored `rolldown` crate exposes no
 //!   watcher API and no watcher feature.
 //! - The polling interval is a shared `Hosted::Time::Sleep`, not a bespoke
-//!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session`
+//!   timer; debounce ticks and pending work stay in `Hosted::Watch::Session::Session`
 //!   and `Hosted::Debounce::Timer::Timer`.
 //! - An initial snapshot failure disposes the shared scope so the loop ends
 //!   instead of parking with no event producer.
@@ -85,7 +85,7 @@ pub(crate) fn Events(
 	Previous: &BBTreeMap<PathBuf, Stamp>,
 
 	Next: &BBTreeMap<PathBuf, Stamp>,
-) -> Vec<Hosted::Watch::Event> {
+) -> Vec<Hosted::Watch::Event::Event> {
 	let Paths: BBTreeSet<&PathBuf> =
 		Previous.keys().chain(Next.keys()).collect();
 
@@ -93,18 +93,18 @@ pub(crate) fn Events(
 
 	for Path in Paths {
 		let Kind = match (Previous.get(Path), Next.get(Path)) {
-			(None, Some(_)) => Hosted::Watch::Kind::Create,
+			(None, Some(_)) => Hosted::Watch::Kind::Kind::Create,
 
-			(Some(_), None) => Hosted::Watch::Kind::Remove,
+			(Some(_), None) => Hosted::Watch::Kind::Kind::Remove,
 
 			(Some(Before), Some(After)) if Before != After => {
-				Hosted::Watch::Kind::Modify
+				Hosted::Watch::Kind::Kind::Modify
 			},
 
 			_ => continue,
 		};
 
-		Events.push(Hosted::Watch::Event { Path: (*Path).clone(), Kind });
+		Events.push(Hosted::Watch::Event::Event { Path: (*Path).clone(), Kind });
 	}
 
 	Events
@@ -288,7 +288,7 @@ mod Tests {
 
 		let Rows: Vec<(String, bool, bool)> = Found
 			.iter()
-			.map(|Event: &Hosted::Watch::Event| -> (String, bool, bool) {
+			.map(|Event: &Hosted::Watch::Event::Event| -> (String, bool, bool) {
 				let Path = Hosted::Path::Slash::Fn(
 					&Event
 						.Path
@@ -300,7 +300,7 @@ mod Tests {
 				(
 					Path,
 					Adapter::Rebuilds(Event),
-					Event.Kind == Hosted::Watch::Kind::Remove,
+					Event.Kind == Hosted::Watch::Kind::Kind::Remove,
 				)
 			})
 			.collect();
@@ -319,6 +319,6 @@ mod Tests {
 			.find(|Each| Each.Path.ends_with("created.ts"))
 			.expect("created event");
 
-		assert_eq!(Created.Kind, Hosted::Watch::Kind::Create);
+		assert_eq!(Created.Kind, Hosted::Watch::Kind::Kind::Create);
 	}
 }

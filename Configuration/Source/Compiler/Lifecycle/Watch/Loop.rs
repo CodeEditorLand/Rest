@@ -1,12 +1,12 @@
-//! # Compiler::Lifecycle::Watch::Loop: the rebuild loop over Hosted::Watch::Session
+//! # Compiler::Lifecycle::Watch::Loop: the rebuild loop over Hosted::Watch::Session::Session
 //!
 //! ## Contract
 //!
 //! - `Fn(Scope, Options, Builder) -> anyhow::Result<()>`: owns one
-//!   `Hosted::Debounce::Timer::Timer`, waits for the shared `Hosted::Watch::Session`
+//!   `Hosted::Debounce::Timer::Timer`, waits for the shared `Hosted::Watch::Session::Session`
 //!   wake signal, ticks the session with the armed generation, and rebuilds
 //!   once per ready TypeScript path the notify adapter says to rebuild.
-//! - `MUST` use the shared `Hosted::Watch::Session` for pending work, per-path
+//! - `MUST` use the shared `Hosted::Watch::Session::Session` for pending work, per-path
 //!   coalescing, bounded capacity (drop-newest, no eviction), the shared skip
 //!   predicate and generation-checked ticks, and `Hosted::Debounce::Timer::Timer` for
 //!   the tick timer; this module owns no second queue, slot, channel or timer.
@@ -88,12 +88,12 @@ pub(crate) async fn Fn<Build: Rebuild::WatchRebuild>(
 			match Arm {
 				Some(Arm) => {
 					match Session.Tick(Arm.Generation) {
-						Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
+						Hosted::Watch::Tick_Outcome::Tick_Outcome::Ready { Events } => Events,
 
-						Hosted::Watch::Tick_Outcome::Pending
-						| Hosted::Watch::Tick_Outcome::Stale => continue,
+						Hosted::Watch::Tick_Outcome::Tick_Outcome::Pending
+						| Hosted::Watch::Tick_Outcome::Tick_Outcome::Stale => continue,
 
-						Hosted::Watch::Tick_Outcome::Closed => break,
+						Hosted::Watch::Tick_Outcome::Tick_Outcome::Closed => break,
 					}
 				},
 

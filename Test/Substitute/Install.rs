@@ -8,3 +8,6 @@ pub mod GalleryProviderFallsBackToMountain;
 
 #[path = "Install/TelemetryProviderExtendsNative.rs"]
 pub mod TelemetryProviderExtendsNative;
+
+#[path = "Install/GalleryLeavesWriteInOrder.rs"]
+pub mod GalleryLeavesWriteInOrder;

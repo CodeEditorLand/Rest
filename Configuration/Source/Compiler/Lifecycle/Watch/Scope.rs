@@ -1,14 +1,14 @@
-//! # Compiler::Lifecycle::Watch::Scope: one shared Hosted::Watch::Session plus its wake signal
+//! # Compiler::Lifecycle::Watch::Scope: one shared Hosted::Watch::Session::Session plus its wake signal
 //!
 //! ## Contract
 //!
 //! - `WatchScopeRow`: the single watch scope shared between the event producer
 //!   (the notify callback or the polling task) and `Loop`: one
-//!   `Hosted::Watch::Session` behind a poison-recovering mutex plus a
+//!   `Hosted::Watch::Session::Session` behind a poison-recovering mutex plus a
 //!   `tokio::sync::Notify` wake signal.
-//! - `New(Options) -> Struct`: opens an empty shared `Hosted::Watch::Session`
+//! - `New(Options) -> Struct`: opens an empty shared `Hosted::Watch::Session::Session`
 //!   over `Hosted::Debounce::Options::Options`.
-//! - `Submit(Event) -> Submit_Outcome`: forwards one `Hosted::Watch::Event` to
+//! - `Submit(Event) -> Submit_Outcome`: forwards one `Hosted::Watch::Event::Event` to
 //!   the shared session and wakes `Loop` when the event was `Accepted` or
 //!   `Coalesced`; the session's outcome is returned unchanged.
 //! - `Dispose() -> Dispose_Outcome`: permanently closes the shared session and
@@ -19,7 +19,7 @@
 //!   lock is never held across an await.
 //! - `MUST NOT` own a second pending map, coalescer or timer: pending work,
 //!   per-path coalescing, bounded capacity and generations belong to
-//!   `Hosted::Watch::Session` (`Hosted::Debounce::Coalescer::Coalescer`), and ticks belong
+//!   `Hosted::Watch::Session::Session` (`Hosted::Debounce::Coalescer::Coalescer`), and ticks belong
 //!   to `Loop`'s `Hosted::Debounce::Timer::Timer`.
 //!
 //! ## Limits
@@ -34,7 +34,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use tokio::sync::Notify;
 use Hosted::{
 	Debounce::{Dispose_Outcome::Dispose_Outcome, Options::Options},
-	Watch::{Event, Session, Submit_Outcome},
+	Watch::{Event::Event, Session::Session, Submit_Outcome::Submit_Outcome},
 };
 
 /// The shared watch scope: one Hosted session plus its wake signal.
@@ -100,7 +100,7 @@ mod Tests {
 
 	use Hosted::{
 		Debounce::Options::Options,
-		Watch::{Event, Kind, Submit_Outcome, Tick_Outcome},
+		Watch::{Event::Event, Kind::Kind, Submit_Outcome::Submit_Outcome, Tick_Outcome::Tick_Outcome},
 	};
 
 	/// Capacity drops the newest path without evicting pending paths; a

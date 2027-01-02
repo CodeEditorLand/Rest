@@ -241,14 +241,14 @@ pub async fn Fn(Options: &WatchLive) -> anyhow::Result<()> {
 
 				for Each in Watch_Events_Of(&Event) {
 					match Session.Notify(&Each.Path, Each.Kind) {
-						Hosted::Watch::Submit_Outcome::Full => {
+						Hosted::Watch::Submit_Outcome::Submit_Outcome::Full => {
 							println!(
 								"[watch] warning: pending change limit \
 								 {Debounce_Capacity} reached; dropping change"
 							);
 						},
 
-						Hosted::Watch::Submit_Outcome::Closed => break,
+						Hosted::Watch::Submit_Outcome::Submit_Outcome::Closed => break,
 
 						_ => {},
 					}
@@ -269,16 +269,16 @@ pub async fn Fn(Options: &WatchLive) -> anyhow::Result<()> {
 				};
 
 				let Events = match Session.Drain(Generation) {
-					Hosted::Watch::Tick_Outcome::Ready { Events } => Events,
+					Hosted::Watch::Tick_Outcome::Tick_Outcome::Ready { Events } => Events,
 
-					Hosted::Watch::Tick_Outcome::Pending => Vec::new(),
+					Hosted::Watch::Tick_Outcome::Tick_Outcome::Pending => Vec::new(),
 
 					// A superseded timer wake carries no work; fall through to
 					// re-arm from the session's current generation so pending
 					// paths can never be left without a timer.
-					Hosted::Watch::Tick_Outcome::Stale => Vec::new(),
+					Hosted::Watch::Tick_Outcome::Tick_Outcome::Stale => Vec::new(),
 
-					Hosted::Watch::Tick_Outcome::Closed => break,
+					Hosted::Watch::Tick_Outcome::Tick_Outcome::Closed => break,
 				};
 
 				if let Some(Arm) = Session.Arm_After() {
@@ -488,15 +488,15 @@ pub async fn Fn(Options: &WatchLive) -> anyhow::Result<()> {
 
 /// Map one notify event to the shared watch vocabulary; event kinds the live
 /// loop does not consume map to no events.
-fn Watch_Events_Of(Event: &notify::Event) -> Vec<Hosted::Watch::Event> {
+fn Watch_Events_Of(Event: &notify::Event) -> Vec<Hosted::Watch::Event::Event> {
 	let Kind = match &Event.kind {
-		notify::EventKind::Modify(_) => Hosted::Watch::Kind::Modify,
+		notify::EventKind::Modify(_) => Hosted::Watch::Kind::Kind::Modify,
 
-		notify::EventKind::Create(_) => Hosted::Watch::Kind::Create,
+		notify::EventKind::Create(_) => Hosted::Watch::Kind::Kind::Create,
 
-		notify::EventKind::Remove(_) => Hosted::Watch::Kind::Remove,
+		notify::EventKind::Remove(_) => Hosted::Watch::Kind::Kind::Remove,
 
-		notify::EventKind::Any => Hosted::Watch::Kind::Modify,
+		notify::EventKind::Any => Hosted::Watch::Kind::Kind::Modify,
 
 		_ => return Vec::new(),
 	};
@@ -504,7 +504,7 @@ fn Watch_Events_Of(Event: &notify::Event) -> Vec<Hosted::Watch::Event> {
 	Event
 		.paths
 		.iter()
-		.map(|Path| Hosted::Watch::Event { Path: Path.clone(), Kind })
+		.map(|Path| Hosted::Watch::Event::Event { Path: Path.clone(), Kind })
 		.collect()
 }
 
@@ -527,7 +527,7 @@ mod Test {
 
 		assert_eq!(Created.len(), 1);
 
-		assert_eq!(Created[0].Kind, Hosted::Watch::Kind::Create);
+		assert_eq!(Created[0].Kind, Hosted::Watch::Kind::Kind::Create);
 
 		assert_eq!(Created[0].Path, PathBuf::from("a.ts"));
 
@@ -543,7 +543,7 @@ mod Test {
 		assert!(
 			Modified
 				.iter()
-				.all(|Each| Each.Kind == Hosted::Watch::Kind::Modify)
+				.all(|Each| Each.Kind == Hosted::Watch::Kind::Kind::Modify)
 		);
 
 		let Removed = Watch_Events_Of(&Event_Of(
@@ -553,13 +553,13 @@ mod Test {
 
 		assert_eq!(Removed.len(), 1);
 
-		assert_eq!(Removed[0].Kind, Hosted::Watch::Kind::Remove);
+		assert_eq!(Removed[0].Kind, Hosted::Watch::Kind::Kind::Remove);
 
 		let Any = Watch_Events_Of(&Event_Of(notify::EventKind::Any, &["e.ts"]));
 
 		assert_eq!(Any.len(), 1);
 
-		assert_eq!(Any[0].Kind, Hosted::Watch::Kind::Modify);
+		assert_eq!(Any[0].Kind, Hosted::Watch::Kind::Kind::Modify);
 
 		assert!(
 			Watch_Events_Of(&Event_Of(
