@@ -154,7 +154,7 @@ fn Process_Model_Digest_Tracks_Scanned_Inputs_And_Publishes() {
 		LibraryRest::Fact::Upstream::VSCodeProcessModel::Input_Digest(&Root);
 
 	Write_File(
-		&Root.join("Element/Mountain/Configuration/Source/ProcessManagement/GroveManagement/Launch/LaunchAndManageGroveSideCar.rs"),
+		&Root.join("Element/Mountain/Configuration/Source/ProcessManagement/GroveManagement/Launch/LaunchAndManageGroveSideCar/Fn.rs"),
 
 		"let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New(\"grove\", Command);\n",
 	);
