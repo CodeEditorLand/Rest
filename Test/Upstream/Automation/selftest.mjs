@@ -18,6 +18,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+	RestoreEnvironment,
+	SetEnvironment,
+} from "../../../../../Script/Test/lib/env.mjs";
+
+import {
 	applyOracleDiffClassification,
 	checkPort,
 	classifyHarnessReport,
@@ -152,10 +157,8 @@ function stageRecord(overrides = {}) {
 // ---------------------------------------------------------------------------
 
 test("parseArguments selects stages in fixed order with defaults", () => {
-	const savedBrowserMode = process.env.LAND_TEST_BROWSER_MODE;
-	const savedReplPort = process.env.LAND_REPL_PORT;
-	delete process.env.LAND_TEST_BROWSER_MODE;
-	delete process.env.LAND_REPL_PORT;
+	SetEnvironment("LAND_TEST_BROWSER_MODE", undefined);
+	SetEnvironment("LAND_REPL_PORT", undefined);
 	try {
 		const options = parseArguments(["--node", "--prepare"]);
 		assert.deepEqual(options.stages, ["prepare", "node"]);
@@ -172,16 +175,7 @@ test("parseArguments selects stages in fixed order with defaults", () => {
 			...DEFAULT_CONFORMANCE_SCENARIOS,
 		]);
 	} finally {
-		if (savedBrowserMode === undefined) {
-			delete process.env.LAND_TEST_BROWSER_MODE;
-		} else {
-			process.env.LAND_TEST_BROWSER_MODE = savedBrowserMode;
-		}
-		if (savedReplPort === undefined) {
-			delete process.env.LAND_REPL_PORT;
-		} else {
-			process.env.LAND_REPL_PORT = savedReplPort;
-		}
+		RestoreEnvironment();
 	}
 });
 

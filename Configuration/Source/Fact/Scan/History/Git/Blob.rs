@@ -3,14 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(<GitRoot>, <Path>, <Rev>) -> Result<(String, String), String>`: runs
-//!   `git show <Rev>:<Path>` in `<GitRoot>` and returns the blob text and its
-//!   SHA-256.
+//!   `git show <Rev>:<Path>` in `<GitRoot>` through
+//!   `Hosted::Process::Run::Block` and returns the blob text and its SHA-256.
 //! - Refuses a failed `git show` with the command's stderr (mechanism:
 //!   `Result`).
 //!
 //! ## Limits
 //!
-//! - The blob is decoded as UTF-8 with lossy replacement.
+//! - The blob is decoded as UTF-8 with lossy replacement; the capture is
+//!   unbounded (`usize::MAX`) to match `std::process::Command::output()`.
 //! - Reads one file at one revision; a tree or directory answers `Err`.
 
 /// The blob text of `Path` at `Rev` and its SHA-256.
@@ -21,23 +22,28 @@ pub fn Fn(
 
 	Rev: &str,
 ) -> Result<(String, String), String> {
-	let Out = R!((Command::new("git")
-		.args(["show", &format!("{Rev}:{Path}")])
-		.current_dir(GitRoot)
-		.output()) |> Context("git show"))?;
+	let Specification = Hosted::Process::Specification::New("git")
+		.With_Arguments(["show".to_string(), format!("{Rev}:{Path}")])
+		.With_WorkingDirectory(GitRoot)
+		.With_OutputLimit(usize::MAX);
 
-	if !Out.status.success() {
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	let Out = Hosted::Process::Run::Block(&Specification, &Cancel)
+		.map_err(|Cause| format!("git show: {Cause}"))?;
+
+	if !Out.Success {
 		return Err(format!(
 			"git show {Rev}:{Path} failed: {}",
-			String::from_utf8_lossy(&Out.stderr).trim()
+			Out.Stderr.Text().trim()
 		));
 	}
 
-	let Text = String::from_utf8_lossy(&Out.stdout).into_owned();
+	let Text = Out.Stdout.Text();
 
 	let Blob = Projective::File::Digest_Of::Fn(&Text);
 
 	Ok((Text, Blob))
 }
 
-use std::{path::Path, process::Command};
+use std::path::Path;

@@ -22,12 +22,12 @@ pub fn Fn() {
 	std::fs::write(&Polyfill, "console.log('live polyfill');\n")
 		.expect("write");
 
-	let Previous = std::env::var("RestPayloadDir").ok();
+	let _Serial = TestSupport::Serial::Fn();
 
-	// SAFETY: this test is the only writer of the variable in its process.
-	unsafe {
-		std::env::set_var("RestPayloadDir", Directory.path());
-	}
+	let Payload_Text = Directory.path().to_string_lossy().to_string();
+
+	let Payload_Guard =
+		TestSupport::Environment::Set::Fn("RestPayloadDir", Some(Payload_Text.as_str()));
 
 	let Entries = Rewrite::Shapes::Payload::Live::Entries::Fn();
 
@@ -53,11 +53,7 @@ pub fn Fn() {
 		"the live polyfill bundle is read from the payload dir"
 	);
 
-	match &Previous {
-		Some(Value) => unsafe { std::env::set_var("RestPayloadDir", Value) },
-
-		None => unsafe { std::env::remove_var("RestPayloadDir") },
-	}
+	drop(Payload_Guard);
 
 	let Embedded = Rewrite::Shapes::Payload::Live::Entries::Fn();
 

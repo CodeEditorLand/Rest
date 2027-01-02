@@ -18,6 +18,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { Walk } from "../../../../../Script/Test/lib/source-tree.mjs";
+
 const Here = path.dirname(fileURLToPath(import.meta.url));
 const Root = path.resolve(Here, "../../../../..");
 const ProviderSource = path.join(
@@ -34,22 +36,14 @@ function Write(Relative, Text) {
 }
 
 function CopyLeaves(SourceDirectory, DestinationRelative) {
-	for (const Entry of fs.readdirSync(SourceDirectory, { withFileTypes: true })) {
-		const Source = path.join(SourceDirectory, Entry.name);
-		if (Entry.isDirectory()) {
-			CopyLeaves(
-				Source,
-				path.posix.join(DestinationRelative, Entry.name),
-			);
-			continue;
-		}
-		if (!Entry.name.endsWith(".ts")) continue;
+	for (const Source of Walk(SourceDirectory, { Extensions: [".ts"] })) {
+		const Relative = path
+			.relative(SourceDirectory, Source)
+			.replace(/\\/g, "/")
+			.replace(/\.ts$/, ".js");
 		// Rest's TypeScript build strips this one type assertion before install.
 		Write(
-			path.posix.join(
-				DestinationRelative,
-				Entry.name.replace(/\.ts$/, ".js"),
-			),
+			path.posix.join(DestinationRelative, Relative),
 			fs
 				.readFileSync(Source, "utf8")
 				.replace(/\(globalThis as any\)/g, "globalThis"),
@@ -890,26 +884,14 @@ Test(
 			Root,
 			"Element/Rest/Configuration/Source/Substitute/Provider",
 		);
-		const CollectLeaves = (Directory, Files) => {
-			for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
-				const Full = path.join(Directory, Entry.name);
-				if (Entry.isDirectory()) {
-					CollectLeaves(Full, Files);
-				} else if (Entry.name.endsWith(".ts")) {
-					Files.push(Full);
-				}
-			}
-			return Files;
-		};
 		const Source = [
 			fs.readFileSync(
 				path.join(ProviderRoot, "ExtensionGalleryService.ts"),
 				"utf8",
 			),
-			...CollectLeaves(
-				path.join(ProviderRoot, "ExtensionGalleryService"),
-				[],
-			).map((File) => fs.readFileSync(File, "utf8")),
+			...Walk(path.join(ProviderRoot, "ExtensionGalleryService"), {
+				Extensions: [".ts"],
+			}).map((File) => fs.readFileSync(File, "utf8")),
 		].join("\n");
 		assert.equal(Source.includes("open-vsx.org"), false);
 		assert.equal(Source.includes("__LAND_EXTENSIONS_GALLERY__"), true);

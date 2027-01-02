@@ -23,35 +23,27 @@ pub fn Fn() {
 	)
 	.expect("write editorOptions.js");
 
-	let Previous_Store = std::env::var("LAND_STORE").ok();
+	let _Serial = TestSupport::Serial::Fn();
 
-	let Previous_Flavor = std::env::var("ProductFlavor").ok();
+	let Store_Text = Temp
+		.path()
+		.join("absent-Knowledge.redb")
+		.to_string_lossy()
+		.to_string();
 
-	// SAFETY: this test is the only writer of these variables in its process.
-	unsafe {
-		std::env::set_var(
-			"LAND_STORE",
-			Temp.path().join("absent-Knowledge.redb"),
-		);
+	let Store_Guard =
+		TestSupport::Environment::Set::Fn("LAND_STORE", Some(Store_Text.as_str()));
 
-		std::env::set_var("ProductFlavor", "test");
-	}
+	let Flavor_Guard =
+		TestSupport::Environment::Set::Fn("ProductFlavor", Some("test"));
 
 	let Product = LibraryRest::Server::Product::Fn::Fn(&Out, false, false);
 
 	let Report = Product.Configured(&Out);
 
-	match Previous_Store {
-		Some(Value) => unsafe { std::env::set_var("LAND_STORE", Value) },
+	drop(Store_Guard);
 
-		None => unsafe { std::env::remove_var("LAND_STORE") },
-	}
-
-	match Previous_Flavor {
-		Some(Value) => unsafe { std::env::set_var("ProductFlavor", Value) },
-
-		None => unsafe { std::env::remove_var("ProductFlavor") },
-	}
+	drop(Flavor_Guard);
 
 	assert_eq!(
 		Product.Configure_Selections,
