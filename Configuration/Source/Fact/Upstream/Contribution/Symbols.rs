@@ -197,7 +197,7 @@ fn Path_From_Expression(Expr: &Expression) -> Option<Path_Ref> {
 
 fn Path_From_Key(Key: &PropertyKey) -> Option<Path_Ref> {
 	match Key {
-		PropertyKey::IdentifierReference(Ident) => Some(Path_Ref {
+		PropertyKey::Identifier(Ident) => Some(Path_Ref {
 			Base: Ident.name.as_str().to_string(),
 
 			Segments: Vec::new(),
