@@ -80,13 +80,13 @@ impl Runner {
 				}
 
 				let Specification =
-					Hosted::Process::Specification::New(Program::Fn("pnpm"))
+					Hosted::Process::Specification::Specification::New(Program::Fn("pnpm"))
 						.With_Arguments(Arguments)
 						.With_WorkingDirectory(Land.as_path())
 						.With_Environment(Environment)
-						.With_Stdin(Hosted::Process::Stdin::Inherit)
-						.With_Stdout(Hosted::Process::Output::Inherit)
-						.With_Stderr(Hosted::Process::Output::Inherit);
+						.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+						.With_Stdout(Hosted::Process::Output::Output::Inherit)
+						.With_Stderr(Hosted::Process::Output::Output::Inherit);
 
 				let Outcome = R!((
 					Hosted::Process::Run::Block(

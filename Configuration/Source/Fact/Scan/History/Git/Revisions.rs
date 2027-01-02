@@ -23,7 +23,7 @@ pub fn Fn(
 
 	Path: &str,
 ) -> Result<Vec<super::super::Contract::Revision::ContractRevision>, String> {
-	let Specification = Hosted::Process::Specification::New("git")
+	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(["log", "--format=%H|%aI", "--", Path])
 		.With_WorkingDirectory(GitRoot)
 		.With_OutputLimit(usize::MAX);

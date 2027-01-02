@@ -111,11 +111,11 @@ pub(crate) fn Build(
 
 use Hosted::Process::{
 	Cancellation,
-	Output,
+	Output::Output,
 	Run as Process_Run,
-	Specification,
-	Status,
-	Stdin,
+	Specification::Specification,
+	Status::Status,
+	Stdin::Stdin,
 };
 
 use super::super::Owner::Program;

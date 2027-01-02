@@ -68,7 +68,7 @@ fn Seed_Upstream(Root: &Path) -> PathBuf {
 		&Root.join(
 			"Element/Rest/Configuration/Source/Fact/Upstream/Identity.rs",
 		),
-		"let Specification = Hosted::Process::Specification::New(\"git\").With_Arguments([\"rev-parse\", \"HEAD\"]);\n",
+		"let Specification = Hosted::Process::Specification::Specification::New(\"git\").With_Arguments([\"rev-parse\", \"HEAD\"]);\n",
 	);
 
 	Editor

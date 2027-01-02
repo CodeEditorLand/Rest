@@ -22,7 +22,7 @@ pub fn Fn(
 
 	Rev: &str,
 ) -> Result<(String, String), String> {
-	let Specification = Hosted::Process::Specification::New("git")
+	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(["show".to_string(), format!("{Rev}:{Path}")])
 		.With_WorkingDirectory(GitRoot)
 		.With_OutputLimit(usize::MAX);

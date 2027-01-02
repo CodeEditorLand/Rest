@@ -24,7 +24,7 @@
 //!     scanned root through `Fact::Upstream::Identity::Resolve_Path`;
 //!   - Land runtime: every `ChildSpecification::New("<name>"` derives a
 //!     supervised child node and every
-//!     `Process::Specification::New("<program>"` derives an external or
+//!     `Process::Specification::Specification::New("<program>"` derives an external or
 //!     runtime-probe node, with role, owner and host derived from the scanned
 //!     path and program name. Runtime control stays with
 //!     `Hosted::Platform::Process`/`Supervisor`; the rows describe the call
@@ -395,7 +395,7 @@ fn Runtime_Rows(
 	}
 
 	for Name in
-		Matches(Text, r#"Process::Specification::New\s*\(\s*"([^"]+)""#)?
+		Matches(Text, r#"Process::Specification::Specification::New\s*\(\s*"([^"]+)""#)?
 	{
 		let External = Is_External_Program(&Name);
 

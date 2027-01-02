@@ -23,6 +23,12 @@
 //!   disabled.
 //! - `MUST` be called by `Server::Product::Fn` only through `Fn`, so the
 //!   witness and store `Disable` rows stay the default selection source.
+//! - The table is a bounded compile-time Rust projection owned by
+//!   `Maintain.ContributionGraph` (regen `cargo run -q -p Maintain --
+//!   ContributionGraph Emit`) and compiled into Rest through `#[path]`; it is
+//!   not a `Store::Derived` row set or runtime redb lookup because the guard
+//!   runs per compiled tree at build time and the plan is bound to the
+//!   profile/graph digests. Do not hand-edit the generated table.
 //!
 //! ## Limits
 //!

@@ -105,7 +105,7 @@ pub fn Version_Of(Package_JSON: &str) -> String {
 pub fn Commit_Of(Upstream: &Path) -> String {
 	let Upstream_Text = Upstream.to_string_lossy().into_owned();
 
-	let Specification = Hosted::Process::Specification::New("git")
+	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(["-C", Upstream_Text.as_str(), "rev-parse", "HEAD"]);
 
 	let Cancel = Hosted::Process::Cancellation::New();
