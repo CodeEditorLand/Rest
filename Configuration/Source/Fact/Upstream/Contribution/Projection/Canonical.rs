@@ -9,8 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Findings are not part of the canonical text; row order is the model
-//!   order.
+//! - Findings are not part of the canonical text; row order is the model order.
 
 /// Canonical text hashed into `Model.Digest`; deterministic and
 /// language-neutral.

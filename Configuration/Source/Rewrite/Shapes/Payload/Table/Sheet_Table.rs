@@ -7,7 +7,8 @@ pub(crate) const Const: [Sheet; 2] = [
 
 		Owns: Editor_Owns,
 
-		Marker: Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const,
+		Marker:
+			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const,
 
 		Text: Editor_GPU,
 	},
@@ -16,7 +17,8 @@ pub(crate) const Const: [Sheet; 2] = [
 
 		Owns: Terminal_Owns,
 
-		Marker: Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU::Const,
+		Marker:
+			Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU::Const,
 
 		Text: Terminal_GPU,
 	},

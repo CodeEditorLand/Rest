@@ -132,7 +132,8 @@ const SkyKindValueOf = Read(
 Check("Sky code-action provider metadata maps kinds to strings", () => {
 	const CodeActionBlock = SkyLanguageMetadata.slice(
 		SkyLanguageMetadata.indexOf("const CodeAction = Metadata.codeAction;"),
-		SkyLanguageMetadata.indexOf("const CodeAction = Metadata.codeAction;") + 900,
+		SkyLanguageMetadata.indexOf("const CodeAction = Metadata.codeAction;") +
+			900,
 	);
 	assert.ok(CodeActionBlock.length > 0, "code action metadata block missing");
 	assert.match(
@@ -145,10 +146,7 @@ Check("Sky code-action provider metadata maps kinds to strings", () => {
 		/Provider\.providedCodeActionKinds\s*=\s*CodeAction\.providedCodeActionKinds\.map\(\(Kind: any\)\s*=>\s*KindOf\(Kind\)/s,
 		"KindOf objects are not valid code-action kinds",
 	);
-	assert.match(
-		SkyKindValueOf,
-		/export default \(Value: any\): string => \{/,
-	);
+	assert.match(SkyKindValueOf, /export default \(Value: any\): string => \{/);
 });
 
 Check("the renderer expects code-action kinds as plain strings", () => {

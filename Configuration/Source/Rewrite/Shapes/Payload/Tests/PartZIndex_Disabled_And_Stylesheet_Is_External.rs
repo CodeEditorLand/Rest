@@ -19,7 +19,9 @@ fn PartZIndex_Disabled_And_Stylesheet_Is_External() {
 	};
 
 	assert!(
-		!First.contains(Store::Foundation::Vocabulary::Marker::Payload_Part_Z::Const),
+		!First.contains(
+			Store::Foundation::Vocabulary::Marker::Payload_Part_Z::Const
+		),
 		"the disabled PartZIndex payload marker must not reach workbench output"
 	);
 

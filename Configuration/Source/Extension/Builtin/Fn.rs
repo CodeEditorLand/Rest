@@ -465,11 +465,14 @@ fn Stage_Archive(
 			},
 		};
 
-	let Parsed = Hosted::ExtensionManifest::Parse::Fn(&Pin.Name, &ManifestValue);
+	let Parsed =
+		Hosted::ExtensionManifest::Parse::Fn(&Pin.Name, &ManifestValue);
 
 	match Hosted::ExtensionCompatibility::VSIX::Pin_Matches_Manifest::Fn(
 		&Pin.Name,
+
 		&Pin.Version,
+
 		&Parsed,
 	) {
 		Hosted::ExtensionCompatibility::Answer::Compatibility::Enum::Compatible => {},
@@ -482,8 +485,11 @@ fn Stage_Archive(
 
 			return Err(format!(
 				"pin {}@{} does not match staged manifest: {}",
+
 				Pin.Name,
+
 				Pin.Version,
+
 				Detail.join("; ")
 			));
 		},

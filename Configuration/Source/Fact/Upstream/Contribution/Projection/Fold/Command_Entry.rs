@@ -15,12 +15,12 @@ pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn<'A>(
 
 	ID: &str,
 ) -> &'A mut Row::Command::Struct {
-	Commands
-		.entry(ID.to_string())
-		.or_insert_with(|| Row::Command::Struct {
+	Commands.entry(ID.to_string()).or_insert_with(|| {
+		Row::Command::Struct {
 			ID: ID.to_string(),
 			..Row::Command::Struct::default()
-		})
+		}
+	})
 }
 
 use bbtree::unsync::BBTreeMap;

@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: sharded fact-cache legacy migration, prune and compaction leave
-//!   the side-pass marker, entries and stage-cache root untouched.
+//! - `Fn`: sharded fact-cache legacy migration, prune and compaction leave the
+//!   side-pass marker, entries and stage-cache root untouched.
 
-/// Sharded fact-cache migration, prune and compaction leave the side-pass cache untouched.
+/// Sharded fact-cache migration, prune and compaction leave the side-pass cache
+/// untouched.
 #[test]
 pub fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn(
@@ -166,9 +167,10 @@ pub fn Fn() {
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{PruneManager::Fn as Prune_Manager, SnapshotOf::Fn as Snapshot_Of},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

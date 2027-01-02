@@ -6,7 +6,8 @@
 //!   stale envelope key over a current payload all miss and are evicted by
 //!   prune; `Record` heals each.
 
-/// Empty outputs, wrong selectors or digests and stale envelope keys miss and are evicted.
+/// Empty outputs, wrong selectors or digests and stale envelope keys miss and
+/// are evicted.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -337,10 +338,14 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

@@ -38,7 +38,8 @@
 /// Returns the parse diagnostics, a message when the property span is outside
 /// the source, or the `Patch` refusal formatted with `Debug`.
 pub fn Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>> {
-	let Marker = Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider::Const;
+	let Marker =
+		Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider::Const;
 
 	match Text.contains(Marker) {
 		true => {
@@ -87,6 +88,7 @@ pub fn Fn(Text: &str, FilePath: &str) -> Result<Outcome, Vec<String>> {
 
 	let Replacement = format!(
 		"globalThis.{}",
+
 		Store::Foundation::Vocabulary::Marker::Secret_Storage_Provider_Global::Const
 	);
 

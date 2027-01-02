@@ -31,6 +31,7 @@ pub fn Fn() {
 	}
 }
 
-use super::super::super::{Derive, Render};
-
-use super::super::Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Menus};
+use super::super::{
+	super::{Derive, Render},
+	Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Menus},
+};

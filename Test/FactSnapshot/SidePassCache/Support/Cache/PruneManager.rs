@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root) -> Hosted::Cache::Manager::Manager`: a persistent manager
-//!   rooted at `Root/stage-cache` with zero temp grace.
+//! - `Fn(Root) -> Hosted::Cache::Manager::Manager`: a persistent manager rooted
+//!   at `Root/stage-cache` with zero temp grace.
 
 /// A persistent manager rooted at `Root/stage-cache` with zero temp grace.
 pub(crate) fn Fn(Root: &Path) -> Hosted::Cache::Manager::Manager {

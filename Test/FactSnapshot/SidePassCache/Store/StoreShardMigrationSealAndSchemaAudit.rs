@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn`: unsealed-store shard migration, shard manifest tamper/reseal and
-//!   `Seal::All` preserve the side-pass hit because the marker verifies
-//!   family tables, not manifests.
+//!   `Seal::All` preserve the side-pass hit because the marker verifies family
+//!   tables, not manifests.
 
-/// Store shard migration, manifest tamper/reseal and seal-all preserve the side-pass hit.
+/// Store shard migration, manifest tamper/reseal and seal-all preserve the
+/// side-pass hit.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -122,8 +123,7 @@ pub fn Fn() {
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+	Cache::{PruneManager::Fn as Prune_Manager, SnapshotOf::Fn as Snapshot_Of},
 	Input::LifecycleInput::Fn as Lifecycle_Input,
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

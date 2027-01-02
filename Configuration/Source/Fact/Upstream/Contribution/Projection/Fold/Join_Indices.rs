@@ -8,6 +8,8 @@
 //!
 //! - Keeps the given order; no sorting or deduplication.
 
-pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Items: &[usize]) -> String {
+pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
+	Items: &[usize],
+) -> String {
 	Items.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
 }

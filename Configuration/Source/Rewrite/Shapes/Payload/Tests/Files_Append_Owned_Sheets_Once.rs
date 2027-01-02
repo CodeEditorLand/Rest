@@ -29,23 +29,17 @@ fn Files_Append_Owned_Sheets_Once() {
 
 	assert_eq!(First.Unchanged, 0);
 
-	assert!(
-		std::fs::read_to_string(&Editor).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
-		)
-	);
+	assert!(std::fs::read_to_string(&Editor).unwrap().contains(
+		Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
+	));
 
-	assert!(
-		std::fs::read_to_string(&Terminal).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU::Const
-		)
-	);
+	assert!(std::fs::read_to_string(&Terminal).unwrap().contains(
+		Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU::Const
+	));
 
-	assert!(
-		!std::fs::read_to_string(&Other).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
-		)
-	);
+	assert!(!std::fs::read_to_string(&Other).unwrap().contains(
+		Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
+	));
 
 	for (File, Marker) in [
 		(

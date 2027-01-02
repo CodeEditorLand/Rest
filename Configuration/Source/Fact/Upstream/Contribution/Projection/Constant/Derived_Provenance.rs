@@ -9,5 +9,4 @@
 //! - A constant declaration; no runtime behavior.
 
 /// Provenance stamped into the model and both generated headers.
-pub const Const: &str =
-	"Rest.Fact.Upstream.Contribution.Projection";
+pub const Const: &str = "Rest.Fact.Upstream.Contribution.Projection";

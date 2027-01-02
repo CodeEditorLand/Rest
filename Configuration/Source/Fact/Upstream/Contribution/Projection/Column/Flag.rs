@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, bool) -> Store::Derived::Column::DerivedColumn`: one `Flag` value.
+//! - `Fn(&str, bool) -> Store::Derived::Column::DerivedColumn`: one `Flag`
+//!   value.
 //!
 //! ## Limits
 //!

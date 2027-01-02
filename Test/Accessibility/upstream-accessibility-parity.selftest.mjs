@@ -401,7 +401,9 @@ const skyShim = readText(
 
 check("Sky accessibility gap filler installs through InstallSkyBridge", () => {
 	assert.ok(skyBridge.includes('case "InstallAccessibility":'));
-	assert.ok(skyBridge.includes('import("../../../../InstallAccessibility.js")'));
+	assert.ok(
+		skyBridge.includes('import("../../../../InstallAccessibility.js")'),
+	);
 	assert.ok(
 		skyBridge.includes(
 			"RegisterCleanup: (Cleanup) => Session.Cleanups.push(Cleanup)",

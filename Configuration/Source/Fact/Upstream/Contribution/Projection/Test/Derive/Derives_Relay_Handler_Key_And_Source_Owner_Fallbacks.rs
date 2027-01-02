@@ -74,6 +74,4 @@ pub fn Fn() {
 
 use serde_json::Value;
 
-use super::super::super::Derive;
-
-use super::super::Support::Sample;
+use super::super::{super::Derive, Support::Sample};

@@ -77,14 +77,12 @@ pub fn Fn() {
 	.expect("derive unknown section");
 
 	assert!(Unknown_Model.Findings.iter().any(|Each| {
-		Each.Code == "UnknownContributionSection"
-			&& Each.Severity == "Error"
+		Each.Code == "UnknownContributionSection" && Each.Severity == "Error"
 	}));
 
 	let mut Mismatch = Fact.clone();
 
-	Mismatch["Extensions"][0]["Sections"][0]["Count"] =
-		serde_json::json!(2);
+	Mismatch["Extensions"][0]["Sections"][0]["Count"] = serde_json::json!(2);
 
 	let Mismatch_Model = Derive::Fn(
 		&Mismatch,
@@ -100,6 +98,13 @@ pub fn Fn() {
 	}));
 }
 
-use super::super::super::{Derive, Render};
-
-use super::super::Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Menus, Sample_Routes};
+use super::super::{
+	super::{Derive, Render},
+	Support::{
+		Sample,
+		Sample_Commands,
+		Sample_Keybindings,
+		Sample_Menus,
+		Sample_Routes,
+	},
+};

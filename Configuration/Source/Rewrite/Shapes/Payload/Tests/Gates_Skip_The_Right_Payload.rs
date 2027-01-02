@@ -15,21 +15,17 @@ fn Gates_Skip_The_Right_Payload() {
 		},
 	};
 
-	assert!(
-		Text.contains(Store::Foundation::Vocabulary::Marker::Payload_WebView::Const)
-	);
+	assert!(Text.contains(
+		Store::Foundation::Vocabulary::Marker::Payload_WebView::Const
+	));
 
-	assert!(
-		!Text.contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint::Const
-		)
-	);
+	assert!(!Text.contains(
+		Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint::Const
+	));
 
-	assert!(
-		!Text.contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Eager_Idle::Const
-		)
-	);
+	assert!(!Text.contains(
+		Store::Foundation::Vocabulary::Marker::Payload_Eager_Idle::Const
+	));
 }
 
 use std::{

@@ -1,9 +1,7 @@
 #[test]
 pub fn Fn() {
-	let Facts = std::env::temp_dir().join(format!(
-		"land-contribution-projection-{}",
-		std::process::id()
-	));
+	let Facts = std::env::temp_dir()
+		.join(format!("land-contribution-projection-{}", std::process::id()));
 
 	std::fs::create_dir_all(&Facts).expect("temp facts dir");
 
@@ -77,8 +75,7 @@ pub fn Fn() {
 	let _ = std::fs::remove_dir_all(&Facts);
 }
 
-use super::super::super::{Derive, Render};
-
-use super::super::super::Store::Check;
-
-use super::super::Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Menus};
+use super::super::{
+	super::{Derive, Render, Store::Check},
+	Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Menus},
+};

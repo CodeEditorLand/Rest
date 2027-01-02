@@ -10,8 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its own
-//!   contract.
+//! - Nothing at this level: declaration file; each child owns its own contract.
 
 #[path = "Metrics/RecordStageHitEmitsZeroSummary.rs"]
 pub mod RecordStageHitEmitsZeroSummary;

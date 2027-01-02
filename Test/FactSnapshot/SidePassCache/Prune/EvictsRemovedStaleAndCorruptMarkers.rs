@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: bounded GC removes markers for removed kinds, stale
-//!   inputs/outputs, stale owner/schema payloads, corrupt payloads and
-//!   corrupt envelopes, keeps valid markers and unrelated stage-cache
-//!   namespaces, and heals through `Record`.
+//! - `Fn`: bounded GC removes markers for removed kinds, stale inputs/outputs,
+//!   stale owner/schema payloads, corrupt payloads and corrupt envelopes, keeps
+//!   valid markers and unrelated stage-cache namespaces, and heals through
+//!   `Record`.
 
-/// Bounded prune evicts removed-kind, stale and corrupt markers while keeping valid ones.
+/// Bounded prune evicts removed-kind, stale and corrupt markers while keeping
+/// valid ones.
 #[test]
 pub fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "prune");
@@ -366,12 +367,16 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::MarkerPath::Fn as Marker_Path,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::AllInputs::Fn as All_Inputs,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		MarkerPath::Fn as Marker_Path,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		AllInputs::Fn as All_Inputs,
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

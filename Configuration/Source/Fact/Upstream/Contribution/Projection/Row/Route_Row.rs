@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one typed route row supplied to the pure derivation; fields carry the typed values named by the original row contract.
+//! - `Struct`: one typed route row supplied to the pure derivation; fields
+//!   carry the typed values named by the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One typed `Store::Contract::Route` row supplied to the pure derivation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: VSCodeSchema output digest covers its generated files; deleting
-//!   one file misses until the file is restored.
+//! - `Fn`: VSCodeSchema output digest covers its generated files; deleting one
+//!   file misses until the file is restored.
 
 /// The VSCodeSchema output digest covers its generated files.
 #[test]
@@ -140,7 +140,6 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+	Cache::{Manager::Fn as Manager, SnapshotOf::Fn as Snapshot_Of},
 	Input::InputsWith::Fn as Inputs_With,
 };

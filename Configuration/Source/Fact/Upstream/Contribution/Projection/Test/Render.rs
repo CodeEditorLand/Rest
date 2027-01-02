@@ -4,7 +4,8 @@
 //!
 //! - Declares the leaves: `Renders_Typed_Rust_And_TypeScript_With_Provenance`
 //!   (typed Rust and TypeScript artifact shape, constants and provenance) and
-//!   `Parallel_Render_Both_Matches_Sequential_Renders` (concurrent render parity).
+//!   `Parallel_Render_Both_Matches_Sequential_Renders` (concurrent render
+//!   parity).
 //!
 //! ## Limits
 //!

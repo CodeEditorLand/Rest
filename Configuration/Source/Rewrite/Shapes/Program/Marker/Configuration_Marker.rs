@@ -1,7 +1,8 @@
 //! # Rewrite::Shapes::Program::Marker::Configuration_Marker
 
 /// The `Configuration` marker; its presence means the program already ran.
-pub const Const: &str = Store::Foundation::Vocabulary::Marker::Override_Config::Const;
+pub const Const: &str =
+	Store::Foundation::Vocabulary::Marker::Override_Config::Const;
 
 use Syntactic::{
 	Text::Patch,

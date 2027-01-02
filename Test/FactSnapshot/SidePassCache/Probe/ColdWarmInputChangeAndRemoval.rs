@@ -6,13 +6,14 @@
 //!   the exact stored rows; changing the semantic input file misses with
 //!   `Input_Changed` and a new record makes it warm again; removing/changing
 //!   the store output misses with `Output_Changed`/`Output_Missing` and
-//!   restoring rows returns to a hit; removing/recreating the input file
-//!   misses then hits; removing the store file misses with `Output_Missing`
-//!   and rewriting the same rows returns to a hit. Hit probes leave the table
+//!   restoring rows returns to a hit; removing/recreating the input file misses
+//!   then hits; removing the store file misses with `Output_Missing` and
+//!   rewriting the same rows returns to a hit. Hit probes leave the table
 //!   digest and rows unchanged (equivalence with uncached rows and
 //!   idempotency).
 
-/// Cold misses, warm hits, semantic input changes and input or output removal decisions hold.
+/// Cold misses, warm hits, semantic input changes and input or output removal
+/// decisions hold.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -237,8 +238,7 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+	Cache::{Manager::Fn as Manager, SnapshotOf::Fn as Snapshot_Of},
 	Input::LifecycleInput::Fn as Lifecycle_Input,
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

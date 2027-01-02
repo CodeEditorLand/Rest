@@ -30,13 +30,13 @@ pub fn Fn() {
 	.expect("derive projection with findings");
 
 	assert!(Model.Findings.iter().any(|Each| {
-		Each.Code == "NativeCommandWithoutHandler"
-			&& Each.Severity == "Error"
+		Each.Code == "NativeCommandWithoutHandler" && Each.Severity == "Error"
 	}));
 }
 
 use serde_json::Value;
 
-use super::super::super::{Derive, Row};
-
-use super::super::Support::Sample;
+use super::super::{
+	super::{Derive, Row},
+	Support::Sample,
+};

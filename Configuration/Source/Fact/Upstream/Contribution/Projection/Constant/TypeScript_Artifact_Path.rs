@@ -9,5 +9,4 @@
 //! - A constant declaration; no runtime behavior.
 
 /// Repository-relative path of the generated TypeScript projection.
-pub const Const: &str =
-	"Element/Sky/Source/Generated/ContributionRegistry.ts";
+pub const Const: &str = "Element/Sky/Source/Generated/ContributionRegistry.ts";

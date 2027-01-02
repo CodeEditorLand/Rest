@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, &Path, &Path, &Value) -> Result<usize, String>`: reads the typed
-//!   command, menu and keybinding rows from the shared redb store, reads the
-//!   typed route rows, derives once, refuses error findings, replaces the
+//! - `Fn(&Path, &Path, &Path, &Value) -> Result<usize, String>`: reads the
+//!   typed command, menu and keybinding rows from the shared redb store, reads
+//!   the typed route rows, derives once, refuses error findings, replaces the
 //!   `Derived::ContributionRegistry` rows, renders both artifacts concurrently
 //!   and writes each only when its bytes changed; returns 1.
 //! - `MUST` invalidate the scan cache for each written artifact path.
@@ -91,6 +91,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{Read_Routes, Refuse_Errors};
-
-use super::super::{Constant, Derive, Render, Rows};
+use super::{
+	super::{Constant, Derive, Render, Rows},
+	Read_Routes,
+	Refuse_Errors,
+};

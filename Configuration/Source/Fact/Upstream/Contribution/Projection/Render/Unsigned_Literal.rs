@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(usize) -> syn::LitInt`: parses the decimal count into one Rust
-//!   integer literal token.
+//! - `Fn(usize) -> syn::LitInt`: parses the decimal count into one Rust integer
+//!   literal token.
 //!
 //! ## Limits
 //!

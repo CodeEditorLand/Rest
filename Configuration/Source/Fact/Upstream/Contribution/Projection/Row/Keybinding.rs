@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one keybinding row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one keybinding row; fields carry the typed values named by the
+//!   original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One keybinding from a built-in extension manifest or the source scan.
 #[derive(

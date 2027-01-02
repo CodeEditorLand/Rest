@@ -30,8 +30,4 @@ pub fn Fn() {
 
 use bbtree::unsync::BBTreeSet;
 
-use super::super::super::Fold;
-
-use super::super::super::Row;
-
-use super::super::super::super::ConfigurationModel::Finding;
+use super::super::super::{super::ConfigurationModel::Finding, Fold, Row};

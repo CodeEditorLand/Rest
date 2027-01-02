@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one unique when-clause row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one unique when-clause row; fields carry the typed values named
+//!   by the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One unique when-clause with the kind and subject that use it.
 #[derive(

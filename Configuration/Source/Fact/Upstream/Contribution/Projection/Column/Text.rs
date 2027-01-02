@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &str) -> Store::Derived::Column::DerivedColumn`: one `Text` value.
+//! - `Fn(&str, &str) -> Store::Derived::Column::DerivedColumn`: one `Text`
+//!   value.
 //!
 //! ## Limits
 //!
-//! - Wraps the given panics-free wrapper of one text value only; no formatting or validation.
+//! - Wraps the given panics-free wrapper of one text value only; no formatting
+//!   or validation.
 
 pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
 	Name: &str,

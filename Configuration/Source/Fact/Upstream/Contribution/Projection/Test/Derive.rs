@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the leaves: `Folds_All_Contribution_Categories_And_Route_Metadata`,
+//! - Declares the leaves:
+//!   `Folds_All_Contribution_Categories_And_Route_Metadata`,
 //!   `Derives_Relay_Handler_Key_And_Source_Owner_Fallbacks`,
 //!   `Reports_Unresolved_References_As_Warnings`,
 //!   `Classifies_Commands_From_Typed_Rows_Without_Hand_Lists`,

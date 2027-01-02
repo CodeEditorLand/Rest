@@ -11,10 +11,10 @@
 //! - Pure renders of one model; writing files stays in `Store::Write`.
 
 /// Render the Rust and TypeScript registries concurrently from one model.
-pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Model: &Model::Struct) -> (String, String) {
+pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
+	Model: &Model::Struct,
+) -> (String, String) {
 	rayon::join(|| Rust::Fn(Model), || TypeScript::Fn(Model))
 }
 
-use super::{Rust, TypeScript};
-
-use super::super::Model;
+use super::{super::Model, Rust, TypeScript};

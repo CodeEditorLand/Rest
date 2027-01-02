@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Pure text rendering through the shared `Syntactic::TypeScript` emitter;
-//!   no file or store access.
+//! - Pure text rendering through the shared `Syntactic::TypeScript` emitter; no
+//!   file or store access.
 
 /// Render the folded TypeScript projection: the typed command dispatch rows,
 /// keybinding rows and classified contributes section rows plus the schema,
@@ -35,13 +35,19 @@ pub fn Fn(Model: &Model::Struct) -> String {
 				(String::from("Side"), TypeScript_String::Fn(&Row.Side)),
 				(String::from("Source"), TypeScript_String::Fn(&Row.Source)),
 				(String::from("Owner"), TypeScript_String::Fn(&Row.Owner)),
-				(String::from("Dispatch"), TypeScript_String::Fn(&Row.Dispatch)),
+				(
+					String::from("Dispatch"),
+					TypeScript_String::Fn(&Row.Dispatch),
+				),
 				(String::from("Reply"), TypeScript_String::Fn(&Row.Reply)),
 				(
 					String::from("Handler_Key"),
 					TypeScript_String::Fn(&Row.Handler_Key),
 				),
-				(String::from("Arguments"), TypeScript_String::Fn(&Row.Arguments)),
+				(
+					String::from("Arguments"),
+					TypeScript_String::Fn(&Row.Arguments),
+				),
 				(String::from("Routed"), TypeScript_Value::Bool(Row.Routed)),
 				(
 					String::from("Capability"),
@@ -84,7 +90,10 @@ pub fn Fn(Model: &Model::Struct) -> String {
 				(String::from("Command"), TypeScript_String::Fn(&Row.Command)),
 				(String::from("Key"), TypeScript_String::Fn(&Row.Key)),
 				(String::from("When"), TypeScript_String::Fn(&Row.When)),
-				(String::from("Platform"), TypeScript_String::Fn(&Row.Platform)),
+				(
+					String::from("Platform"),
+					TypeScript_String::Fn(&Row.Platform),
+				),
 				(String::from("Owner"), TypeScript_String::Fn(&Row.Owner)),
 			])
 		})
@@ -255,6 +264,9 @@ use Syntactic::TypeScript::{
 	},
 };
 
-use super::{Header, TypeScript_Interface, TypeScript_String};
-
-use super::super::{Constant, Model};
+use super::{
+	super::{Constant, Model},
+	Header,
+	TypeScript_Interface,
+	TypeScript_String,
+};

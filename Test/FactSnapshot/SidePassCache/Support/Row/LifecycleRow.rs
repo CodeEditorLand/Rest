@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name, Value) -> Store::Upstream::LifecyclePhase::Type`: one
-//!   lifecycle phase row with origin `lifecycle.ts:1`.
+//! - `Fn(Name, Value) -> Store::Upstream::LifecyclePhase::Type`: one lifecycle
+//!   phase row with origin `lifecycle.ts:1`.
 
 /// One lifecycle phase row with origin `lifecycle.ts:1`.
 pub(crate) fn Fn(

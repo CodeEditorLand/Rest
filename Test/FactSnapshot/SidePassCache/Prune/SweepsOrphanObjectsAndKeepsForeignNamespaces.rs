@@ -7,7 +7,8 @@
 //!   and colliding foreign names survive prune, kind invalidation and full
 //!   invalidation.
 
-/// Orphan objects sweep while foreign namespaces and colliding foreign names survive.
+/// Orphan objects sweep while foreign namespaces and colliding foreign names
+/// survive.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -307,10 +308,11 @@ pub fn Fn() {
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+	Cache::{
+		Manager::Fn as Manager,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
 	Input::AllInputs::Fn as All_Inputs,
-	Row::ExtensionRow::Fn as Extension_Row,
-	Row::SurfaceRow::Fn as Surface_Row,
+	Row::{ExtensionRow::Fn as Extension_Row, SurfaceRow::Fn as Surface_Row},
 };

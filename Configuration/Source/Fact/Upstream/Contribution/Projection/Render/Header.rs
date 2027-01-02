@@ -19,25 +19,43 @@ pub(super) fn Fn(Language: &str, Model: &Model::Struct) -> String {
 
 	[
 		Hosted::Provenance::Line::Fn(&Producer),
+
 		format!("// Language: {Language}"),
+
 		format!("// Schema: {}", Model.Schema),
+
 		format!("// Digest: {}", Model.Digest),
+
 		format!("// Generator: {}", Constant::Derived_Provenance::Const),
+
 		String::from("// Regenerate: cargo run -q -p Rest -- Inspect Fact"),
+
 		String::from("//"),
+
 		String::from("// ## Contract"),
+
 		String::from("//"),
+
 		String::from("// - One typed projection of commands, menus, keybindings, when-clauses, configuration, views and activation events."),
+
 		String::from("// - `DIGEST` hashes the canonical typed rows; a drift check compares rendered bytes with this file."),
+
 		String::from("// - `MUST NOT` be edited by hand."),
+
 		String::from("//"),
+
 		String::from("// ## Limits"),
+
 		String::from("//"),
+
 		format!(
 			"// - Findings: {} warnings, {} errors (not embedded as row data).",
+
 			Model.Findings.iter().filter(|Each| Each.Severity == "Warning").count(),
+
 			Model.Findings.iter().filter(|Each| Each.Severity == "Error").count()
 		),
+
 		String::new(),
 	]
 	.join("\n")

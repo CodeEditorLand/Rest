@@ -43,7 +43,8 @@ pub fn Fn(
 
 	let mut Findings: Vec<Finding> = Vec::new();
 
-	let mut Command_Map: BBTreeMap<String, Row::Command::Struct> = BBTreeMap::new();
+	let mut Command_Map: BBTreeMap<String, Row::Command::Struct> =
+		BBTreeMap::new();
 
 	let mut Catalog_IDs: BBTreeSet<String> = BBTreeSet::new();
 
@@ -124,7 +125,11 @@ pub fn Fn(
 				None => {
 					let Named = Fold::Text::Fn(Raw, "Command");
 
-					if Named.is_empty() { Fold::Text::Fn(Raw, "ID") } else { Named }
+					if Named.is_empty() {
+						Fold::Text::Fn(Raw, "ID")
+					} else {
+						Named
+					}
 				},
 			};
 
@@ -235,12 +240,16 @@ pub fn Fn(
 			let Event = Event.as_str().unwrap_or("").to_string();
 
 			if !Event.is_empty() {
-				Activations.push(Row::Activation::Struct { Event, Owner: Owner.clone() });
+				Activations.push(Row::Activation::Struct {
+					Event,
+					Owner: Owner.clone(),
+				});
 			}
 		}
 	}
 
-	let mut Section_Aggregate: BBTreeMap<String, Row::Section::Struct> = BBTreeMap::new();
+	let mut Section_Aggregate: BBTreeMap<String, Row::Section::Struct> =
+		BBTreeMap::new();
 
 	for Extension in Contributions
 		.get("Extensions")
@@ -285,11 +294,15 @@ pub fn Fn(
 				None => {
 					Fold::Push::Fn(
 						&mut Findings,
+
 						"Error",
+
 						"UnknownContributionSection",
+
 						format!(
 							"extension {Owner}: contributes section `{Name}` is not classified by Hosted::ExtensionManifest::ContributionSection"
 						),
+
 						Some(Name.clone()),
 					);
 
@@ -351,7 +364,8 @@ pub fn Fn(
 		}
 	}
 
-	let mut Sections: Vec<Row::Section::Struct> = Section_Aggregate.into_values().collect();
+	let mut Sections: Vec<Row::Section::Struct> =
+		Section_Aggregate.into_values().collect();
 
 	Sections.sort();
 
@@ -501,7 +515,8 @@ pub fn Fn(
 		}
 	}
 
-	let mut Commands: Vec<Row::Command::Struct> = Command_Map.into_values().collect();
+	let mut Commands: Vec<Row::Command::Struct> =
+		Command_Map.into_values().collect();
 
 	let mut Menu_Indices: BBTreeMap<String, Vec<usize>> = BBTreeMap::new();
 
@@ -787,6 +802,11 @@ pub fn Fn(
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 
-use super::super::ConfigurationModel::{self, Finding};
-
-use super::{Canonical, Constant, Fold, Model, Row};
+use super::{
+	super::ConfigurationModel::{self, Finding},
+	Canonical,
+	Constant,
+	Fold,
+	Model,
+	Row,
+};

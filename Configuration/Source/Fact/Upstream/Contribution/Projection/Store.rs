@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the leaves: `Read_Routes` (read typed route rows), `Refuse_Errors`
-//!   (refuse error findings), `Write` (derive once and write both artifacts)
-//!   and `Check` (refuse stale committed artifacts without writing).
+//! - Declares the leaves: `Read_Routes` (read typed route rows),
+//!   `Refuse_Errors` (refuse error findings), `Write` (derive once and write
+//!   both artifacts) and `Check` (refuse stale committed artifacts without
+//!   writing).
 //!
 //! ## Limits
 //!

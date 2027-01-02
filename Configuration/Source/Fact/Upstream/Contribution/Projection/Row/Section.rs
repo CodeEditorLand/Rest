@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one classified contributes section aggregate row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one classified contributes section aggregate row; fields carry
+//!   the typed values named by the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One classified contributes section aggregate row: the upstream contributes
 /// key, its delivery route (`Typed`, `Stock` or the error cell `Unknown`), the

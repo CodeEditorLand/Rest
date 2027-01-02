@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: a shard-published/sealed store equals the direct store (rows,
-//!   shard digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact`
-//!   preserve the side-pass hit, while a sharded row change invalidates and
-//!   is pruned.
+//! - `Fn`: a shard-published/sealed store equals the direct store (rows, shard
+//!   digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact`
+//!   preserve the side-pass hit, while a sharded row change invalidates and is
+//!   pruned.
 
-/// A sharded store equals the direct store and preserves the side-pass hit across migration and compaction.
+/// A sharded store equals the direct store and preserves the side-pass hit
+/// across migration and compaction.
 #[test]
 pub fn Fn() {
 	let Dir = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "shards");
@@ -287,9 +288,10 @@ use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 use Store::Shard::Enum::StoreShardEnum as Shard;
 
 use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{Manager::Fn as Manager, SnapshotOf::Fn as Snapshot_Of},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

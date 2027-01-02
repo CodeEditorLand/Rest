@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Data declaration only; `Derive::Fn` fills it and `Canonical::Fn` hashes it.
+//! - Data declaration only; `Derive::Fn` fills it and `Canonical::Fn` hashes
+//!   it.
 
 /// The typed contribution registry derived from the existing facts.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -35,6 +36,4 @@ pub struct Struct {
 	pub Findings: Vec<Finding>,
 }
 
-use super::Row;
-
-use super::super::ConfigurationModel::Finding;
+use super::{super::ConfigurationModel::Finding, Row};

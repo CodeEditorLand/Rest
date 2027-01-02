@@ -4,8 +4,7 @@
 //!
 //! - `Metrics`: `Summary::Line`, the process-local `Counters` holder and
 //!   `Hosted::Cache::Metrics::Shared` counters reflect probe/record/prune
-//!   decisions, and a whole-stage Fact cache hit records a fresh zero
-//!   summary.
+//!   decisions, and a whole-stage Fact cache hit records a fresh zero summary.
 //! - `Probe`: per-derivation semantic input/output digests give cold, warm,
 //!   input-change, input-removal, output-change/removal, store-removal and
 //!   generated-file/object-removal decisions while leaving rows and digests
@@ -13,12 +12,12 @@
 //!   payload misses, is pruned and heals through `Record`.
 //! - `Prune`: bounded GC removes removed-kind, stale and corrupt markers,
 //!   sweeps orphaned/replaced cached objects, preserves unrelated namespaces
-//!   and leased markers, validates marker outputs and envelope identity,
-//!   keeps unlisted kinds on partial inputs, and supports
+//!   and leased markers, validates marker outputs and envelope identity, keeps
+//!   unlisted kinds on partial inputs, and supports
 //!   `Invalidate_Kind`/`Invalidate`.
 //! - `Store`: a shard-published/sealed store equals the direct store; shard
-//!   migration, compaction, seal and schema audit preserve the side-pass hit;
-//!   a failed batched side-pass publish rolls back; sharded fact-cache
+//!   migration, compaction, seal and schema audit preserve the side-pass hit; a
+//!   failed batched side-pass publish rolls back; sharded fact-cache
 //!   migration/compaction leaves side-pass markers untouched.
 //! - `Support`: shared side-pass cache fixtures, inputs and cache helpers.
 //! - `MUST` use temporary directories only; no repository store or cache is
@@ -26,8 +25,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its own
-//!   contract.
+//! - Nothing at this level: declaration file; each child owns its own contract.
 //!
 //! Schema index: declares the category modules `Metrics`, `Probe`, `Prune`,
 //! `Store` and `Support`; each leaf owns one test or one shared support

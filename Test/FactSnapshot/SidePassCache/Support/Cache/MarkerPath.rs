@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Manager, Kind, Input) -> PathBuf`: the marker path from the cache
-//!   key relative path under the manager root.
+//! - `Fn(Manager, Kind, Input) -> PathBuf`: the marker path from the cache key
+//!   relative path under the manager root.
 
 /// The marker path from the cache key relative path under the manager root.
 pub(crate) fn Fn(

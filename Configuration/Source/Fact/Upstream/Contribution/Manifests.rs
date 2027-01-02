@@ -104,12 +104,14 @@ pub fn Fn(
 			.ok()
 			.and_then(|Scanned| {
 				match Scanned.as_ref() {
-					Ok(Manifest) => {
-						Some(Hosted::ExtensionManifest::Projection::ToFactRow::Fn(
-							&Hosted::ExtensionManifest::Parse::Fn(Name, Manifest),
+					Ok(Manifest) => Some(
+						Hosted::ExtensionManifest::Projection::ToFactRow::Fn(
+							&Hosted::ExtensionManifest::Parse::Fn(
+								Name, Manifest,
+							),
 							Name,
-						))
-					},
+						),
+					),
 
 					Err(_) => None,
 				}
@@ -152,14 +154,15 @@ pub fn Fn(
 				format!("contribution manifest {ID} sections: {Why}")
 			})?;
 
-		let Entries: Vec<Hosted::ExtensionManifest::Row::SectionEntryRow::Struct> =
-			serde_json::from_value(Row["SectionEntries"].clone()).map_err(
-				|Why| {
-					format!("contribution manifest {ID} section entries: {Why}")
-				},
-			)?;
+		let Entries: Vec<
+			Hosted::ExtensionManifest::Row::SectionEntryRow::Struct,
+		> = serde_json::from_value(Row["SectionEntries"].clone()).map_err(
+			|Why| format!("contribution manifest {ID} section entries: {Why}"),
+		)?;
 
-		Hosted::ExtensionManifest::Section::Validate_Sections::Fn(ID, &Sections, &Entries)?;
+		Hosted::ExtensionManifest::Section::Validate_Sections::Fn(
+			ID, &Sections, &Entries,
+		)?;
 	}
 
 	Ok((Rows, Scanned, Skipped, Skipped_Directories))
@@ -168,9 +171,13 @@ pub fn Fn(
 #[cfg(test)]
 mod Test {
 	use bbtree::unsync::BBTreeSet;
-	use Hosted::ExtensionManifest::Activation::Implicit_Activation_Events::Fn as Implicit_Activation_Events;
-	use Hosted::ExtensionManifest::Activation::Normalized_Activation_Events::Fn as Normalized_Activation_Events;
-	use Hosted::ExtensionManifest::Generator_Sections::Const as Generator_Sections;
+	use Hosted::ExtensionManifest::{
+		Activation::{
+			Implicit_Activation_Events::Fn as Implicit_Activation_Events,
+			Normalized_Activation_Events::Fn as Normalized_Activation_Events,
+		},
+		Generator_Sections::Const as Generator_Sections,
+	};
 
 	use super::*;
 
@@ -512,8 +519,9 @@ mod Test {
 				continue;
 			};
 
-			Runtime_IDs
-				.push(Hosted::ExtensionManifest::Parse::Fn(&Name, &Manifest).ID);
+			Runtime_IDs.push(
+				Hosted::ExtensionManifest::Parse::Fn(&Name, &Manifest).ID,
+			);
 		}
 
 		Runtime_IDs.sort();

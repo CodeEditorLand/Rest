@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: `Element/Mountain/Configuration/Generated/ContributionRegistry.rs`.
+//! - `Const`: `Element/Mountain/Configuration/Generated/ContributionRegistry.
+//!   rs`.
 //!
 //! ## Limits
 //!

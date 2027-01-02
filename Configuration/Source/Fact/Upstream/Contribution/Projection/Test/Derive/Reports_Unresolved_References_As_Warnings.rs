@@ -25,6 +25,7 @@ pub fn Fn() {
 	);
 }
 
-use super::super::super::Derive;
-
-use super::super::Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Routes};
+use super::super::{
+	super::Derive,
+	Support::{Sample, Sample_Commands, Sample_Keybindings, Sample_Routes},
+};

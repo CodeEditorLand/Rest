@@ -7,7 +7,8 @@
 //!   generator is rejected and pruned even without a store snapshot; `Record`
 //!   heals both.
 
-/// A foreign stage or stale current-key payload misses, is pruned and heals through Record.
+/// A foreign stage or stale current-key payload misses, is pruned and heals
+/// through Record.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -209,10 +210,14 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

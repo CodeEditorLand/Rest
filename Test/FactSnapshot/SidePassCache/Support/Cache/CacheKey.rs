@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Kind, Input) -> Hosted::Cache::Key::Key`: the side-pass cache key
-//!   over `SidePassCache::Namespace`, kind name, generator, semantic input
-//!   and configuration digest.
+//! - `Fn(Kind, Input) -> Hosted::Cache::Key::Key`: the side-pass cache key over
+//!   `SidePassCache::Namespace`, kind name, generator, semantic input and
+//!   configuration digest.
 
 /// The side-pass cache key for a kind and semantic input.
 pub(crate) fn Fn(

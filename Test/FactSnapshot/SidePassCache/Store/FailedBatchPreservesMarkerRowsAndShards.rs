@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: a failed batched side-pass publish rolls back rows/shards and
-//!   leaves the prior marker valid; a committed batch requires a fresh
-//!   `Record` to hit.
+//! - `Fn`: a failed batched side-pass publish rolls back rows/shards and leaves
+//!   the prior marker valid; a committed batch requires a fresh `Record` to
+//!   hit.
 
-/// A failed batched side-pass publish rolls back and leaves the prior marker valid.
+/// A failed batched side-pass publish rolls back and leaves the prior marker
+/// valid.
 #[test]
 pub fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "atomic");
@@ -200,8 +201,7 @@ use LibraryRest::CLI::Run::Inspect::Fact::{SidePass, SidePassCache};
 use Store::Shard::Enum::StoreShardEnum as Shard;
 
 use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+	Cache::{Manager::Fn as Manager, SnapshotOf::Fn as Snapshot_Of},
 	Input::LifecycleInput::Fn as Lifecycle_Input,
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

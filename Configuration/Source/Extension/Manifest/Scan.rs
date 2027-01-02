@@ -49,7 +49,10 @@ pub(super) fn Fn(Base: &Path) -> Vec<Found> {
 					|> Default);
 
 		if !NLS.is_empty() {
-			Hosted::ExtensionManifest::Localization::Resolve::Fn(&mut Manifest, &NLS);
+			Hosted::ExtensionManifest::Localization::Resolve::Fn(
+				&mut Manifest,
+				&NLS,
+			);
 		}
 
 		let Parsed = Hosted::ExtensionManifest::Parse::Fn(&Entry, &Manifest);
@@ -59,7 +62,9 @@ pub(super) fn Fn(Base: &Path) -> Vec<Found> {
 
 			ID: Parsed.ID.clone(),
 
-			Normalized: Hosted::ExtensionManifest::Projection::Normalized::Fn(&Parsed),
+			Normalized: Hosted::ExtensionManifest::Projection::Normalized::Fn(
+				&Parsed,
+			),
 
 			Path: Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})

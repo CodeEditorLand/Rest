@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: a whole-stage Fact cache hit records a fresh zero summary instead
-//!   of retaining a stale one.
+//! - `Fn`: a whole-stage Fact cache hit records a fresh zero summary instead of
+//!   retaining a stale one.
 
 /// A whole-stage Fact cache hit records a fresh zero summary.
 #[test]

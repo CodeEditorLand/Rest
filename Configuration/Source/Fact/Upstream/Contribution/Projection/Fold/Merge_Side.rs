@@ -7,12 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - Only `browser`, `node` and `both` are known; any other non-empty
-//!   value counts as `unknown`.
+//! - Only `browser`, `node` and `both` are known; any other non-empty value
+//!   counts as `unknown`.
 
 /// Merges two side facts into one runtime side: `both` when a common row or
 /// both a browser and a node row exists, else the known side, else `unknown`.
-pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Left: &str, Right: &str) -> String {
+pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
+	Left: &str,
+	Right: &str,
+) -> String {
 	let mut Browser = false;
 
 	let mut Node = false;

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one projected configuration key row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one projected configuration key row; fields carry the typed
+//!   values named by the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One configuration key projected from the existing configuration model.
 #[derive(

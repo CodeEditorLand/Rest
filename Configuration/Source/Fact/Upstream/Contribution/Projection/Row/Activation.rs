@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one activation event row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one activation event row; fields carry the typed values named by
+//!   the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One activation event declared by a built-in extension manifest.
 #[derive(

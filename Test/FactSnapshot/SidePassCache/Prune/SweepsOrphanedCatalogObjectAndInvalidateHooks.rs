@@ -7,7 +7,8 @@
 //!   `Invalidate_Kind` evicts only the named kind and `Invalidate` evicts all
 //!   side-pass markers and sweeps unreferenced objects.
 
-/// Prune sweeps orphaned catalog objects and explicit invalidation evicts by kind or all.
+/// Prune sweeps orphaned catalog objects and explicit invalidation evicts by
+/// kind or all.
 #[test]
 pub fn Fn() {
 	let Root =
@@ -363,11 +364,17 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::AllInputs::Fn as All_Inputs,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
-	Row::ExtensionRow::Fn as Extension_Row,
-	Row::LifecycleRow::Fn as Lifecycle_Row,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		AllInputs::Fn as All_Inputs,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
+	Row::{
+		ExtensionRow::Fn as Extension_Row,
+		LifecycleRow::Fn as Lifecycle_Row,
+	},
 };

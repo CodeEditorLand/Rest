@@ -6,21 +6,19 @@
 //!   publish rolls back rows/shards and leaves the prior marker valid; a
 //!   committed batch requires a fresh `Record` to hit.
 //! - `ShardMigrationCompactionAndShardedStoreEquivalence`: a
-//!   shard-published/sealed store equals the direct store (rows, shard
-//!   digests, `Shard::Verify`); `Shard::Migrate` and `Derived::Compact`
-//!   preserve the side-pass hit, while a sharded row change invalidates and
-//!   is pruned.
+//!   shard-published/sealed store equals the direct store (rows, shard digests,
+//!   `Shard::Verify`); `Shard::Migrate` and `Derived::Compact` preserve the
+//!   side-pass hit, while a sharded row change invalidates and is pruned.
 //! - `StoreShardMigrationSealAndSchemaAudit`: unsealed-store shard migration,
 //!   shard manifest tamper/reseal and `Seal::All` preserve the side-pass hit
 //!   because the marker verifies family tables, not manifests.
 //! - `UnaffectedByShardedFactCacheMigrationAndCompaction`: sharded fact-cache
-//!   legacy migration, prune and compaction leave the side-pass marker,
-//!   entries and stage-cache root untouched.
+//!   legacy migration, prune and compaction leave the side-pass marker, entries
+//!   and stage-cache root untouched.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; each child owns its own
-//!   contract.
+//! - Nothing at this level: declaration file; each child owns its own contract.
 
 #[path = "Store/FailedBatchPreservesMarkerRowsAndShards.rs"]
 pub mod FailedBatchPreservesMarkerRowsAndShards;

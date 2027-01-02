@@ -127,12 +127,11 @@ pub fn Fn() {
 	)
 	.expect("derive dispatch");
 
-	fn Find<'A>(Model: &'A Model::Struct, ID: &str) -> &'A Row::Command::Struct {
-		Model
-			.Commands
-			.iter()
-			.find(|Each| Each.ID == ID)
-			.expect("command row")
+	fn Find<'A>(
+		Model: &'A Model::Struct,
+		ID: &str,
+	) -> &'A Row::Command::Struct {
+		Model.Commands.iter().find(|Each| Each.ID == ID).expect("command row")
 	}
 
 	let Public = Find(&Model, "workbench.sample.public");
@@ -254,6 +253,7 @@ pub fn Fn() {
 
 use serde_json::Value;
 
-use super::super::super::{Derive, Model, Row};
-
-use super::super::Support::Sample;
+use super::super::{
+	super::{Derive, Model, Row},
+	Support::Sample,
+};

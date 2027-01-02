@@ -4,8 +4,8 @@
 //!
 //! - `Fn(&[Row::Command::Struct], &BBTreeSet<String>, &mut Vec<Finding>)`:
 //!   reports closed classification values, handler keys, reply/owner/state
-//!   consistency, unique ids and completeness against the typed catalog ids
-//!   as `Error` findings.
+//!   consistency, unique ids and completeness against the typed catalog ids as
+//!   `Error` findings.
 //!
 //! ## Limits
 //!
@@ -227,8 +227,7 @@ pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
 
 use bbtree::unsync::BBTreeSet;
 
-use super::super::super::ConfigurationModel::Finding;
-
-use super::super::Row;
-
-use super::Push;
+use super::{
+	super::{super::ConfigurationModel::Finding, Row},
+	Push,
+};

@@ -770,6 +770,9 @@ pub fn Fn(Model: &Model::Struct) -> String {
 
 use quote::quote;
 
-use super::{Header, Rust_Literal, Unsigned_Literal};
-
-use super::super::{Constant, Model};
+use super::{
+	super::{Constant, Model},
+	Header,
+	Rust_Literal,
+	Unsigned_Literal,
+};

@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one command gateway descriptor row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one command gateway descriptor row; fields carry the typed
+//!   values named by the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One command gateway descriptor row: id, handler key, argument contract,
 /// enablement, contribution references and source owner.

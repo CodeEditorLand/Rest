@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one menu item row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one menu item row; fields carry the typed values named by the
+//!   original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One menu item from a built-in extension manifest or the source scan.
 #[derive(

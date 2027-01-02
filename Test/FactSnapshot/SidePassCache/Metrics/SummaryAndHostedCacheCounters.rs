@@ -6,7 +6,8 @@
 //!   `Hosted::Cache::Metrics::Shared` hit/miss/write/pruned counters reflect
 //!   probe/record/prune decisions.
 
-/// Summary lines, process-local counters and Hosted cache counters reflect probe, record and prune.
+/// Summary lines, process-local counters and Hosted cache counters reflect
+/// probe, record and prune.
 #[test]
 pub fn Fn() {
 	let Summary = SidePassCache::Summary {
@@ -160,10 +161,14 @@ pub fn Fn() {
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

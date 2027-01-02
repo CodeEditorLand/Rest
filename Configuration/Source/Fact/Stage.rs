@@ -38,9 +38,10 @@
 //! - The lock is advisory between processes that both use `Fact::Stage`; it is
 //!   not a filesystem lock shared with arbitrary readers.
 //! - It does not fsync; see `Hosted::File::WriteAtomic`.
-//! - Liveness is delegated to `Hosted::Platform::Process::Native::Is_Alive::Fn`: a staging
-//!   directory whose PID has been reused by a newer process is left alone, and
-//!   an unparseable staging name is never removed.
+//! - Liveness is delegated to
+//!   `Hosted::Platform::Process::Native::Is_Alive::Fn`: a staging directory
+//!   whose PID has been reused by a newer process is left alone, and an
+//!   unparseable staging name is never removed.
 
 use std::{
 	path::{Path, PathBuf},
@@ -143,7 +144,8 @@ fn Clean_Stale_Staging(Final: &Path) {
 		let Is_Directory =
 			Entry.file_type().map(|Each| Each.is_dir()).unwrap_or(false);
 
-		if Is_Directory && !Hosted::Platform::Process::Native::Is_Alive::Fn(PID) {
+		if Is_Directory && !Hosted::Platform::Process::Native::Is_Alive::Fn(PID)
+		{
 			let _ = std::fs::remove_dir_all(Entry.path());
 		}
 	}

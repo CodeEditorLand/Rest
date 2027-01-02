@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, &[String]) -> Store::Derived::Column::DerivedColumn`: one `TextList` value.
+//! - `Fn(&str, &[String]) -> Store::Derived::Column::DerivedColumn`: one
+//!   `TextList` value.
 //!
 //! ## Limits
 //!

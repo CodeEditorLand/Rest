@@ -6,7 +6,8 @@
 //!   (Probe reports `Input_Changed`), and after lease release prune evicts it
 //!   and `Record` heals it. touched.
 
-/// An active slot lease keeps a stale marker until release, then prune evicts it.
+/// An active slot lease keeps a stale marker until release, then prune evicts
+/// it.
 #[test]
 pub fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "lease");
@@ -145,10 +146,14 @@ use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
 use crate::SidePassCache::Support::{
-	Cache::CacheKey::Fn as Cache_Key,
-	Cache::PruneManager::Fn as Prune_Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
-	Input::InputsWith::Fn as Inputs_With,
-	Input::LifecycleInput::Fn as Lifecycle_Input,
+	Cache::{
+		CacheKey::Fn as Cache_Key,
+		PruneManager::Fn as Prune_Manager,
+		SnapshotOf::Fn as Snapshot_Of,
+	},
+	Input::{
+		InputsWith::Fn as Inputs_With,
+		LifecycleInput::Fn as Lifecycle_Input,
+	},
 	Row::LifecycleRow::Fn as Lifecycle_Row,
 };

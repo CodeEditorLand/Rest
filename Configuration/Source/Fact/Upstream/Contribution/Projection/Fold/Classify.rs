@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(&mut Row::Command::Struct)`: sets the derived dispatch contract from
-//!   the typed facts already folded onto the row: a route row owns
-//!   native/relay execution; a `_workbench.*` id is the Sky relay; an
-//!   ext-host API command is proxied to the extension host; an API target
-//!   awaits the stock renderer; a manifest-contributed command is proxied to
-//!   the extension host; other workbench source commands and the remainder
-//!   are forwarded to the stock renderer.
+//!   the typed facts already folded onto the row: a route row owns native/relay
+//!   execution; a `_workbench.*` id is the Sky relay; an ext-host API command
+//!   is proxied to the extension host; an API target awaits the stock renderer;
+//!   a manifest-contributed command is proxied to the extension host; other
+//!   workbench source commands and the remainder are forwarded to the stock
+//!   renderer.
 //!
 //! ## Limits
 //!
@@ -23,7 +23,9 @@
 /// other workbench source commands are forwarded to the stock renderer; and
 /// anything left is forwarded to the stock renderer by default. No command id
 /// lists or prefixes are consulted.
-pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Row: &mut Row::Command::Struct) {
+pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(
+	Row: &mut Row::Command::Struct,
+) {
 	let Api_Command =
 		Row.Derivations.iter().any(|Each| Each == "oxc:APICommand");
 
@@ -65,9 +67,23 @@ pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Row: &mut Row::Com
 	}
 
 	if Row.ID.starts_with("_workbench.") {
-		Set_Dispatch::Fn(Row, "Workbench", "StockRenderer", "Relay", "Reply", "");
+		Set_Dispatch::Fn(
+			Row,
+			"Workbench",
+			"StockRenderer",
+			"Relay",
+			"Reply",
+			"",
+		);
 	} else if Api_Command {
-		Set_Dispatch::Fn(Row, "ExtHostAPI", "ExtHost", "ExtHostProxy", "Reply", "");
+		Set_Dispatch::Fn(
+			Row,
+			"ExtHostAPI",
+			"ExtHost",
+			"ExtHostProxy",
+			"Reply",
+			"",
+		);
 	} else if Api_Target {
 		Set_Dispatch::Fn(
 			Row,
@@ -78,9 +94,23 @@ pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Row: &mut Row::Com
 			"",
 		);
 	} else if !Row.Manifest_Owners.is_empty() {
-		Set_Dispatch::Fn(Row, "Extension", "ExtHost", "ExtHostProxy", "Reply", "");
+		Set_Dispatch::Fn(
+			Row,
+			"Extension",
+			"ExtHost",
+			"ExtHostProxy",
+			"Reply",
+			"",
+		);
 	} else if Ext_Host_Module {
-		Set_Dispatch::Fn(Row, "ExtHostAPI", "ExtHost", "ExtHostProxy", "Reply", "");
+		Set_Dispatch::Fn(
+			Row,
+			"ExtHostAPI",
+			"ExtHost",
+			"ExtHostProxy",
+			"Reply",
+			"",
+		);
 	} else if !Row.Modules.is_empty() {
 		Set_Dispatch::Fn(
 			Row,
@@ -102,6 +132,4 @@ pub(in crate::Fact::Upstream::Contribution::Projection) fn Fn(Row: &mut Row::Com
 	}
 }
 
-use super::Set_Dispatch;
-
-use super::super::Row;
+use super::{super::Row, Set_Dispatch};

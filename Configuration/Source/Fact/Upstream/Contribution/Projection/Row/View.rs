@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one view declaration row; fields carry the typed values named by the original row contract.
+//! - `Struct`: one view declaration row; fields carry the typed values named by
+//!   the original row contract.
 //!
 //! ## Limits
 //!
-//! - Data declaration only; folding, classification and rendering live in sibling leaves.
+//! - Data declaration only; folding, classification and rendering live in
+//!   sibling leaves.
 
 /// One view declaration from a manifest or the source scan.
 #[derive(

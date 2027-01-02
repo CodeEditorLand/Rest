@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Declares the helper leaves: `Text` and `Line` (string and line fields from
-//!   a fact row), `Push` (one typed finding), `Merge_Side` (runtime side merge),
-//!   `Command_Entry` (one command row), `Set_Dispatch` (owner, dispatch, reply,
-//!   source and reason), `Classify` (dispatch class from typed facts),
-//!   `Validate_Dispatch` (closed-value and completeness findings) and
+//!   a fact row), `Push` (one typed finding), `Merge_Side` (runtime side
+//!   merge), `Command_Entry` (one command row), `Set_Dispatch` (owner,
+//!   dispatch, reply, source and reason), `Classify` (dispatch class from typed
+//!   facts), `Validate_Dispatch` (closed-value and completeness findings) and
 //!   `Join_Indices` (comma-joined indices).
 //!
 //! ## Limits

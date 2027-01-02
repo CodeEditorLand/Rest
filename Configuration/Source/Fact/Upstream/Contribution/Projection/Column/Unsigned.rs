@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str, usize) -> Store::Derived::Column::DerivedColumn`: one `Unsigned` value as `u64`.
+//! - `Fn(&str, usize) -> Store::Derived::Column::DerivedColumn`: one `Unsigned`
+//!   value as `u64`.
 //!
 //! ## Limits
 //!

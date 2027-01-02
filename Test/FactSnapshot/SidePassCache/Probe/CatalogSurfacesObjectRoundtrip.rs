@@ -7,7 +7,8 @@
 //!   deleting the object turns the next probe into `Output_Missing` until
 //!   re-recorded.
 
-/// Catalog surfaces roundtrip as a content-addressed object and miss when the object is deleted.
+/// Catalog surfaces roundtrip as a content-addressed object and miss when the
+/// object is deleted.
 #[test]
 pub fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn("rest-sidepass-cache", "catalog");
@@ -135,7 +136,7 @@ pub fn Fn() {
 use Hosted::Stage::Why_Rebuilt;
 use LibraryRest::CLI::Run::Inspect::Fact::SidePassCache;
 
-use crate::SidePassCache::Support::{
-	Cache::Manager::Fn as Manager,
-	Cache::SnapshotOf::Fn as Snapshot_Of,
+use crate::SidePassCache::Support::Cache::{
+	Manager::Fn as Manager,
+	SnapshotOf::Fn as Snapshot_Of,
 };
