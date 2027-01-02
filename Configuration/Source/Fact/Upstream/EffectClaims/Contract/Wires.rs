@@ -2,50 +2,29 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Channel>) -> Result<BBTreeSet<String>, String>`: parses the channel
-//!   source with `syn` and collects the wire strings of every `DefineChannels!`
-//!   `Variant => "wire"` row.
-//! - Refuses an unreadable or unparseable file, and a `DefineChannels!` token
-//!   stream that is not a punctuated row list, as `Err` (mechanism: `Result`).
+//! - `Fn(<Channel>) -> Result<BBTreeSet<String>, String>`: collects the wire
+//!   strings of every `Common::IPC::Descriptor::Table::Channels()` row; the
+//!   `Channel` path is retained only for the signature/error context because
+//!   the canonical descriptor table is the one wire owner.
+//! - Refuses an empty descriptor channel set as `Err` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Reads only `DefineChannels!` macro items; a wire declared another way is
-//!   not collected.
-//! - Returns a set, so duplicate wires collapse.
+//! - Reads the canonical Descriptor table only; duplicate wires collapse in the
+//!   returned set.
 
-/// The wire strings declared in `Common::IPC::Channel`'s `DefineChannels!`
-/// `Variant => "wire"` table.
+/// The wire strings declared by the canonical `Common::IPC::Descriptor::Table::Channels()` rows.
 pub fn Fn(Channel: &Path) -> Result<BBTreeSet<String>, String> {
-	let Text = Hosted::Scan::File::Text(Channel).map_err(|Cause| {
-		format!("effect claims {}: {Cause}", Channel.display())
-	})?;
+	let Wires: BBTreeSet<String> = Common::IPC::Descriptor::Table::Channels()
+		.iter()
+		.map(|Each| Each.Wire.to_string())
+		.collect();
 
-	let Source = R!((syn::parse_file(&Text)) |> Context(Channel.display()))?;
-
-	let mut Wires: BBTreeSet<String> = BBTreeSet::new();
-
-	for Item in &Source.items {
-		let syn::Item::Macro(Each) = Item else {
-			continue;
-		};
-
-		if !Each.mac.path.is_ident("DefineChannels") {
-			continue;
-		}
-
-		let Rows = syn::punctuated::Punctuated::<
-			super::WireRow::ContractWireRow,
-			syn::Token![,],
-		>::parse_terminated
-			.parse2(Each.mac.tokens.clone())
-			.map_err(|Cause| {
-				format!("{}: DefineChannels!: {Cause}", Channel.display())
-			})?;
-
-		for Row in Rows {
-			Wires.insert(Row.Wire.value());
-		}
+	if Wires.is_empty() {
+		return Err(format!(
+			"effect claims {}: Common::IPC::Descriptor::Table::Channels() returned no wires",
+			Channel.display()
+		));
 	}
 
 	Ok(Wires)
@@ -54,4 +33,3 @@ pub fn Fn(Channel: &Path) -> Result<BBTreeSet<String>, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use syn::parse::Parser as _;

@@ -25,14 +25,14 @@
 
 /// Project the canonical shell table rows.
 pub fn Fn() -> Result<Vec<Common::RouteShell::Row::Row>, String> {
-	Common::Domain::Route::Routes::Validate()?;
+	Common::Domain::Route::Routes::Validate::Fn()?;
 
 	Common::Domain::RouteShell::Table::Validate()?;
 
 	Ok(Common::Domain::RouteShell::Table::Const
 		.iter()
 		.map(|Row| {
-			let Shell = Common::Domain::Route::Routes::Find(Row.RouteID)
+			let Shell = Common::Domain::Route::Routes::Find::Fn(Row.RouteID)
 				.map(|Each| Each.Shell);
 
 			let Desktop = match Shell {

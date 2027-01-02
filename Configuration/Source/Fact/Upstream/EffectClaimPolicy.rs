@@ -8,7 +8,7 @@
 //!   `Track/Effect/CreateEffectForRequest` policy sources (the domain `Matches`
 //!   predicates and the literal `CreateEffect` arms, including MainThread's
 //!   nested family constructors) and resolves each exact claim against the
-//!   channel wire vocabulary owned by `Common::IPC::Channel`.
+//!   channel wire vocabulary owned by `Common::IPC::Descriptor::Table::Channels()`.
 //! - The derivation is pure: it never reads a previous
 //!   `Store::Upstream::EffectClaim` row and never reads the generated
 //!   `Surface::Projection::EffectClaims` lookup, so the claim facts no longer

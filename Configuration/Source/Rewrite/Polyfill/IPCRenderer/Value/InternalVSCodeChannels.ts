@@ -4,15 +4,7 @@
  * @module Rewrite/Polyfill/IPCRenderer/Value/InternalVSCodeChannels
  */
 
-/** Control channels served internally by this polyfill, never by a Tauri event. */
-const InternalVSCodeChannels: ReadonlySet<string> = new Set([
-	"vscode:hello",
+import { InternalVSCodeChannels } from "../Generated/DescriptorTables.js";
 
-	"vscode:message",
-
-	"vscode:createSharedProcessChannelConnection",
-
-	"vscode:createSharedProcessChannelConnectionResult",
-]);
-
+/** Control channels served internally by this polyfill, never by a Tauri event (generated Descriptor rows). */
 export default InternalVSCodeChannels;

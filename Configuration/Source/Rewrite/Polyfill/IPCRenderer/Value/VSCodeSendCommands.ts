@@ -4,13 +4,7 @@
  * @module Rewrite/Polyfill/IPCRenderer/Value/VSCodeSendCommands
  */
 
-/** `vscode:*` control channels forwarded to real Mountain `nativeHost:*` handlers. */
-const VSCodeSendCommands: Record<string, string> = {
-	"vscode:openDevTools": "nativeHost:openDevTools",
+import { VSCodeSendCommands } from "../Generated/DescriptorTables.js";
 
-	"vscode:reloadWindow": "nativeHost:reload",
-
-	"vscode:toggleDevTools": "nativeHost:toggleDevTools",
-};
-
+/** `vscode:*` control channels forwarded to real Mountain `nativeHost:*` handlers (generated Descriptor rows). */
 export default VSCodeSendCommands;

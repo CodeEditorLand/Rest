@@ -6,54 +6,60 @@
 
 import type ChannelEventWire from "../Interface/ChannelEventWire.js";
 
-/** Electron main-to-renderer channels whose Tauri event wire differs from their name. */
-const VSCodeEventWires: Record<string, ChannelEventWire> = {
-	"vscode:runAction": {
-		Channel: "sky://command/execute",
+import { VSCodeEventWireChannels } from "../Generated/DescriptorTables.js";
 
-		Map: (Payload) => {
-			const Obj = Payload as
-				| {
-						Payload?: { args?: unknown; id?: unknown };
+type GeneratedEventChannel = keyof typeof VSCodeEventWireChannels;
 
-						args?: unknown;
+/** Authored payload reshapers keyed exactly by the generated Descriptor event rows; extra or missing keys are type errors. */
+const Reshapers: Record<GeneratedEventChannel, (Payload: unknown, Argument?: unknown) => unknown> = {
+	"vscode:runAction": (Payload) => {
+		const Obj = Payload as
+			| {
+					Payload?: { args?: unknown; id?: unknown };
 
-						id?: unknown;
-				  }
-				| null
-				| undefined;
+					args?: unknown;
 
-			const Inner = Obj?.Payload ?? Obj;
+					id?: unknown;
+			  }
+			| null
+			| undefined;
 
-			if (!Inner || typeof Inner.id !== "string") return undefined;
+		const Inner = Obj?.Payload ?? Obj;
 
-			const Args = Inner.args;
+		if (!Inner || typeof Inner.id !== "string") return undefined;
 
-			return {
-				args: Array.isArray(Args)
-					? Args
-					: Args === undefined || Args === null
-						? []
-						: [Args],
+		const Args = Inner.args;
 
-				from: "api",
+		return {
+			args: Array.isArray(Args)
+				? Args
+				: Args === undefined || Args === null
+					? []
+					: [Args],
 
-				id: Inner.id,
-			};
-		},
+			from: "api",
+
+			id: Inner.id,
+		};
 	},
 
-	"vscode:showInfoMessage": {
-		Channel: "sky://notification/show",
+	"vscode:showInfoMessage": (Payload) => {
+		const Obj = Payload as { message?: unknown } | null | undefined;
 
-		Map: (Payload) => {
-			const Obj = Payload as { message?: unknown } | null | undefined;
-
-			return Obj && typeof Obj.message === "string"
-				? Obj.message
-				: undefined;
-		},
+		return Obj && typeof Obj.message === "string"
+			? Obj.message
+			: undefined;
 	},
 };
+
+/** Electron main-to-renderer channels whose Tauri event wire differs from their name. */
+const VSCodeEventWires: Record<string, ChannelEventWire> = {};
+
+for (const Name of Object.keys(VSCodeEventWireChannels) as GeneratedEventChannel[]) {
+	VSCodeEventWires[Name] = {
+		Channel: VSCodeEventWireChannels[Name],
+		Map: Reshapers[Name],
+	};
+}
 
 export default VSCodeEventWires;

@@ -17,7 +17,7 @@ pub fn Fn() {
 
 	assert!(
 		Rows.iter().all(|Each| {
-			Common::Domain::Route::Routes::Find(&Each.RouteID).is_some()
+			Common::Domain::Route::Routes::Find::Fn(&Each.RouteID).is_some()
 		}),
 		"every row names a known canonical route"
 	);
