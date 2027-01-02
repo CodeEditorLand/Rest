@@ -2,31 +2,38 @@
 //!
 //! ## Contract
 //!
-//! - `Build(Files, Known) -> Index`: parses each TypeScript source module into
-//!   its local string constants, string enums, namespaces, object-literal
-//!   string maps, import bindings and export bindings.
+//! - `Scan(Files, Known) -> (Index, Vec<Parsed_File>)`: parses each TypeScript
+//!   source module once through the shared OXC boundary (`Parse::File`/AST
+//!   traversal), builds its local string constants, string enums, namespaces,
+//!   object-literal string maps, import bindings and export bindings, and
+//!   collects the AST-derived source rows (import specifiers, context keys,
+//!   view/container ids, configuration `properties` objects/references).
+//! - `Build(Files, Known) -> Index`: the same symbol index without the source
+//!   rows.
 //! - `Resolve_Expression(Index, Module, Expr) -> Option<String>`: resolves one
-//!   computed property-key expression through local declarations, relative
-//!   imports, re-exports, `export *`, aliases and member access.
+//!   expression through local declarations, relative imports, re-exports,
+//!   `export *`, aliases and member access.
 //! - `Resolve_Object_Entries(Index, Module, Expr) ->
 //!   Option<Vec<Resolved_Entry>>`: resolves an object literal declaration
 //!   (local or imported) into its property entries, including computed keys and
 //!   spreads.
-//! - `Extract_Properties(Index, Module, Text, Open) -> Vec<Resolved_Entry>`:
-//!   resolves the top-level property entries of a `properties: { ... }` object
-//!   literal, inlining spread objects from the same or imported modules.
-//! - Refuses malformed or unterminated text with empty/None results; an
-//!   unresolved computed key is a hole, never guessed.
+//! - `Resolve_Configurations(Index, Module, Parsed) -> Vec<Resolved_Entry>`:
+//!   resolves the AST-collected `properties` object/reference occurrences into
+//!   entries, inlining spread objects from the same or imported modules.
+//! - Refuses malformed or unterminated source with empty results (a file with
+//!   OXC parse diagnostics contributes no module or source rows); an unresolved
+//!   computed key is a hole, never guessed.
 //!
 //! ## Limits
 //!
-//! - Not a full TypeScript parser: template interpolation, bracket indexing,
+//! - Not a full TypeScript evaluator: template interpolation, bracket indexing,
 //!   class static members and arbitrary runtime expressions are not evaluated.
 //! - Relative imports only; package imports and path aliases are unresolved.
+//! - Top-level `const` string/alias/object declarations, enums, namespaces and
+//!   object-literal maps contribute; computed keys resolve identifier/member
+//!   paths, not calls or template expressions.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::Text as TextScan;
 
 /// One resolved configuration property entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,7 +53,7 @@ struct Module {
 
 	Containers: BBTreeMap<String, BBTreeMap<String, String>>,
 
-	Aliases: BBTreeMap<String, String>,
+	Aliases: BBTreeMap<String, Path_Ref>,
 
 	Imports: BBTreeMap<String, Import_Binding>,
 
@@ -69,12 +76,21 @@ struct Import_Binding {
 }
 
 #[derive(Clone, Debug)]
+struct Path_Ref {
+	Base: String,
+
+	Segments: Vec<String>,
+}
+
+#[derive(Clone, Debug)]
 enum Object_Key {
 	Literal(String),
 
-	Computed(String),
+	Computed { Symbol: String, Target: Path_Ref },
 
-	Spread(String),
+	Computed_Literal { Symbol: String, Value: String },
+
+	Spread { Symbol: String, Target: Path_Ref },
 }
 
 #[derive(Clone, Debug)]
@@ -88,679 +104,1039 @@ struct Object_Entry {
 	Index: usize,
 }
 
+#[derive(Clone, Debug)]
+enum Id_Value {
+	Literal(String),
+
+	Identifier(String),
+}
+
 /// The symbol index over every candidate source module.
 #[derive(Clone, Debug, Default)]
 pub struct Index {
 	Modules: BBTreeMap<String, Module>,
 }
 
-fn Re(Pattern: &str) -> Option<std::sync::Arc<regex::Regex>> {
-	Hosted::Regex::Cache::Fn(Pattern).ok()
+/// AST-derived source rows collected alongside one module's symbol index.
+#[derive(Clone, Debug, Default)]
+pub(super) struct Parsed_File {
+	pub(super) Specifiers: Vec<String>,
+
+	pub(super) Contexts: Vec<(String, usize)>,
+
+	pub(super) Views: BBTreeMap<String, usize>,
+
+	pub(super) Containers: BBTreeMap<String, usize>,
+
+	Properties: Vec<Vec<Object_Entry>>,
+
+	References: Vec<(Path_Ref, usize)>,
 }
 
-/// Replace comments with spaces while preserving byte offsets and newlines.
-pub fn Strip_Comments(Text: &str) -> String {
-	let Bytes = Text.as_bytes();
+fn Slice(Text: &str, Start: u32, End: u32) -> Option<String> {
+	Text.get(Start as usize..End as usize)
+		.map(|Each| Each.trim().to_string())
+		.filter(|Each| !Each.is_empty())
+}
 
-	let mut Out = Bytes.to_vec();
+fn Literal_String(Expr: &Expression) -> Option<String> {
+	match Expr {
+		Expression::StringLiteral(Lit) => Lit.value.as_str().map(str::to_string),
 
-	let mut At = 0usize;
+		Expression::TSAsExpression(As) => Literal_String(&As.expression),
 
-	while At < Bytes.len() {
-		let Byte = Bytes[At];
+		Expression::TSSatisfiesExpression(Satisfies) => {
+			Literal_String(&Satisfies.expression)
+		},
 
-		if Byte == b'/' && Bytes.get(At + 1) == Some(&b'/') {
-			let mut End = At + 2;
+		Expression::TSNonNullExpression(NonNull) => {
+			Literal_String(&NonNull.expression)
+		},
 
-			while End < Bytes.len() && Bytes[End] != b'\n' {
-				Out[End] = b' ';
-
-				End += 1;
-			}
-
-			At = End;
-
-			continue;
-		}
-
-		if Byte == b'/' && Bytes.get(At + 1) == Some(&b'*') {
-			let mut End = At + 2;
-
-			Out[At] = b' ';
-
-			Out[At + 1] = b' ';
-
-			while End < Bytes.len() {
-				if Bytes[End] == b'*' && Bytes.get(End + 1) == Some(&b'/') {
-					Out[End] = b' ';
-
-					Out[End + 1] = b' ';
-
-					End += 2;
-
-					break;
-				}
-
-				if Bytes[End] != b'\n' {
-					Out[End] = b' ';
-				}
-
-				End += 1;
-			}
-
-			At = End;
-
-			continue;
-		}
-
-		if Byte == b'\'' || Byte == b'"' || Byte == b'`' {
-			At = TextScan::Skip(Text, At).unwrap_or(Bytes.len());
-
-			continue;
-		}
-
-		At += 1;
+		_ => None,
 	}
-
-	String::from_utf8(Out).unwrap_or_default()
 }
 
-fn Read_Ident(Text: &str, At: usize) -> Option<(String, usize)> {
-	let Bytes = Text.as_bytes();
+fn Path_From_Member(Member: &StaticMemberExpression) -> Option<Path_Ref> {
+	let mut Path = Path_From_Expression(&Member.object)?;
 
-	let First = *Bytes.get(At)?;
+	Path
+		.Segments
+		.push(Member.property.name.as_str().to_string());
 
-	if !(First.is_ascii_alphabetic() || First == b'_' || First == b'$') {
+	Some(Path)
+}
+
+fn Path_From_Expression(Expr: &Expression) -> Option<Path_Ref> {
+	match Expr {
+		Expression::Identifier(Ident) => Some(Path_Ref {
+			Base: Ident.name.as_str().to_string(),
+
+			Segments: Vec::new(),
+		}),
+
+		Expression::StaticMemberExpression(Member) => Path_From_Member(Member),
+
+		Expression::TSNonNullExpression(NonNull) => {
+			Path_From_Expression(&NonNull.expression)
+		},
+
+		Expression::TSAsExpression(As) => Path_From_Expression(&As.expression),
+
+		Expression::TSSatisfiesExpression(Satisfies) => {
+			Path_From_Expression(&Satisfies.expression)
+		},
+
+		Expression::ParenthesizedExpression(Paren) => {
+			Path_From_Expression(&Paren.expression)
+		},
+
+		_ => None,
+	}
+}
+
+fn Path_From_Key(Key: &PropertyKey) -> Option<Path_Ref> {
+	match Key {
+		PropertyKey::IdentifierReference(Ident) => Some(Path_Ref {
+			Base: Ident.name.as_str().to_string(),
+
+			Segments: Vec::new(),
+		}),
+
+		PropertyKey::StaticMemberExpression(Member) => Path_From_Member(Member),
+
+		PropertyKey::TSNonNullExpression(NonNull) => {
+			Path_From_Expression(&NonNull.expression)
+		},
+
+		PropertyKey::TSAsExpression(As) => Path_From_Expression(&As.expression),
+
+		PropertyKey::TSSatisfiesExpression(Satisfies) => {
+			Path_From_Expression(&Satisfies.expression)
+		},
+
+		PropertyKey::ParenthesizedExpression(Paren) => {
+			Path_From_Expression(&Paren.expression)
+		},
+
+		_ => None,
+	}
+}
+
+fn Path_From_Text(Expr: &str) -> Option<Path_Ref> {
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::Expression::Fn(
+		&Allocator,
+		Expr,
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
+	)
+	.ok()?;
+
+	if Literal_String(&Parsed).is_some() {
 		return None;
 	}
 
-	let mut End = At + 1;
-
-	while End < Bytes.len() {
-		let Byte = Bytes[End];
-
-		if Byte.is_ascii_alphanumeric() || Byte == b'_' || Byte == b'$' {
-			End += 1;
-		} else {
-			break;
-		}
-	}
-
-	Some((Text[At..End].to_string(), End))
+	Path_From_Expression(&Parsed)
 }
 
-fn Skip_Trivia(Text: &str, At: usize) -> usize {
-	let Bytes = Text.as_bytes();
-
-	let mut Index = At;
-
-	while Index < Bytes.len()
-		&& (Bytes[Index].is_ascii_whitespace() || Bytes[Index] == b',')
-	{
-		Index += 1;
-	}
-
-	Index
-}
-
-fn Matching_Bracket(Text: &str, Open: usize) -> Option<usize> {
-	let Bytes = Text.as_bytes();
-
-	let mut Depth = 0isize;
-
-	let mut At = Open;
-
-	while At < Bytes.len() {
-		if let Some(Next) = TextScan::Skip(Text, At) {
-			At = Next;
-
-			continue;
-		}
-
-		match Bytes[At] {
-			b'[' => Depth += 1,
-
-			b']' => {
-				Depth -= 1;
-
-				if Depth == 0 {
-					return Some(At);
-				}
-			},
-
-			_ => {},
-		}
-
-		At += 1;
-	}
-
-	None
-}
-
-fn Value_End(Text: &str, At: usize, Close: usize) -> usize {
-	let Bytes = Text.as_bytes();
-
-	let mut Depth = 0isize;
-
-	let mut Index = At;
-
-	while Index < Close {
-		if let Some(Next) = TextScan::Skip(Text, Index) {
-			Index = Next;
-
-			continue;
-		}
-
-		match Bytes[Index] {
-			b'{' | b'[' | b'(' => Depth += 1,
-
-			b'}' | b']' | b')' => {
-				if Depth > 0 {
-					Depth -= 1;
-				}
-			},
-
-			b',' if Depth == 0 => return Index,
-
-			_ => {},
-		}
-
-		Index += 1;
-	}
-
-	Close
-}
-
-fn Value_Type(Raw: &str) -> String {
-	if !Raw.starts_with('{') {
-		return String::new();
-	}
-
-	let Pattern = Re(r#"type\s*:\s*(?:\[\s*)?['"]([^'"]+)['"]"#);
-
-	let Some(Pattern) = Pattern else {
+fn Value_Type(Expr: &Expression) -> String {
+	let Expression::ObjectExpression(Object) = Expr else {
 		return String::new();
 	};
 
-	Pattern
-		.captures(Raw)
-		.and_then(|Captures| Captures.get(1))
-		.map(|Each| Each.as_str().to_string())
-		.unwrap_or_default()
+	for Kind in &Object.properties {
+		let ObjectPropertyKind::ObjectProperty(Property) = Kind else {
+			continue;
+		};
+
+		let Is_Type = match &Property.key {
+			PropertyKey::StaticIdentifier(Key) => Key.name.as_str() == "type",
+
+			PropertyKey::StaticStringLiteral(Key) => {
+				Key.value.as_str() == Some("type")
+			},
+
+			_ => false,
+		};
+
+		if !Is_Type {
+			continue;
+		}
+
+		if let Some(Value) = Literal_String(&Property.value) {
+			return Value;
+		}
+
+		if let Expression::ArrayExpression(Array) = &Property.value {
+			if let Some(ArrayExpressionElement::StringLiteral(Lit)) =
+				Array.elements.first()
+			{
+				if let Some(Value) = Lit.value.as_str() {
+					return Value.to_string();
+				}
+			}
+		}
+
+		break;
+	}
+
+	String::new()
 }
 
-fn Parse_Object(Text: &str, Open: usize) -> Vec<Object_Entry> {
-	let Some(Close) = TextScan::Matching(Text, Open) else {
-		return Vec::new();
-	};
-
-	let Bytes = Text.as_bytes();
-
+fn Entries_From_Object(Object: &ObjectExpression, Text: &str) -> Vec<Object_Entry> {
 	let mut Out: Vec<Object_Entry> = Vec::new();
 
-	let mut At = Open + 1;
+	for Kind in &Object.properties {
+		match Kind {
+			ObjectPropertyKind::ObjectProperty(Property) => {
+				if Property.shorthand {
+					continue;
+				}
 
-	while At < Close {
-		At = Skip_Trivia(Text, At);
+				let Key = match &Property.key {
+					PropertyKey::StaticIdentifier(Key) => {
+						Object_Key::Literal(Key.name.as_str().to_string())
+					},
 
-		if At >= Close {
-			break;
-		}
+					PropertyKey::StaticStringLiteral(Key) => {
+						let Some(Value) = Key.value.as_str() else {
+							continue;
+						};
 
-		if Bytes[At..].starts_with(b"...") {
-			let Start = At;
+						Object_Key::Literal(Value.to_string())
+					},
 
-			let Expr_Start = Skip_Trivia(Text, At + 3);
+					PropertyKey::StringLiteral(Lit) => {
+						let Some(Value) = Lit.value.as_str() else {
+							continue;
+						};
 
-			let End = Value_End(Text, Expr_Start, Close);
+						let Span = Property.key.span();
 
-			let Expr = Text[Expr_Start..End].trim().to_string();
+						let Some(Symbol) = Slice(Text, Span.start, Span.end) else {
+							continue;
+						};
 
-			if !Expr.is_empty() {
+						Object_Key::Computed_Literal {
+							Symbol,
+
+							Value: Value.to_string(),
+						}
+					},
+
+					_ => {
+						let Span = Property.key.span();
+
+						let Some(Symbol) = Slice(Text, Span.start, Span.end) else {
+							continue;
+						};
+
+						let Some(Target) = Path_From_Key(&Property.key) else {
+							continue;
+						};
+
+						Object_Key::Computed { Symbol, Target }
+					},
+				};
+
 				Out.push(Object_Entry {
-					Key: Object_Key::Spread(Expr),
+					Key,
+
+					Value_String: Literal_String(&Property.value),
+
+					Type: Value_Type(&Property.value),
+
+					Index: Property.span.start as usize,
+				});
+			},
+
+			ObjectPropertyKind::SpreadProperty(Spread) => {
+				let Some(Target) = Path_From_Expression(&Spread.argument) else {
+					continue;
+				};
+
+				let Some(Symbol) =
+					Slice(Text, Spread.argument.span().start, Spread.argument.span().end)
+				else {
+					continue;
+				};
+
+				Out.push(Object_Entry {
+					Key: Object_Key::Spread { Symbol, Target },
 
 					Value_String: None,
 
 					Type: String::new(),
 
-					Index: Start,
+					Index: Spread.span.start as usize,
 				});
-			}
+			},
 
-			At = End + 1;
-
-			continue;
+			ObjectPropertyKind::MethodProperty(_) => {},
 		}
+	}
 
-		let (Key, Key_End, Key_Start) = match Bytes[At] {
-			b'\'' | b'"' => {
-				let Some((Key, End)) = TextScan::String_At(Text, At) else {
-					break;
-				};
+	Out
+}
 
-				(Object_Key::Literal(Key), End, At)
+fn Id_Value_From_Expression(Expr: &Expression) -> Option<Id_Value> {
+	if let Some(Value) = Literal_String(Expr) {
+		return Some(Id_Value::Literal(Value));
+	}
+
+	if let Expression::Identifier(Ident) = Expr {
+		return Some(Id_Value::Identifier(Ident.name.as_str().to_string()));
+	}
+
+	None
+}
+
+fn Object_Id_Value(Object: &ObjectExpression) -> Option<Id_Value> {
+	for Kind in &Object.properties {
+		let ObjectPropertyKind::ObjectProperty(Property) = Kind else {
+			continue;
+		};
+
+		let Is_Id = match &Property.key {
+			PropertyKey::StaticIdentifier(Key) => Key.name.as_str() == "id",
+
+			PropertyKey::StaticStringLiteral(Key) => {
+				Key.value.as_str() == Some("id")
 			},
 
-			b'[' => {
-				let Some(End) = Matching_Bracket(Text, At) else {
-					break;
-				};
+			_ => false,
+		};
 
-				let Expr = Text[At + 1..End].trim().to_string();
+		if Is_Id {
+			return Id_Value_From_Expression(&Property.value);
+		}
+	}
 
-				(Object_Key::Computed(Expr), End + 1, At)
-			},
+	None
+}
 
-			_ => {
-				let Some((Name, End)) = Read_Ident(Text, At) else {
-					At = Value_End(Text, At, Close) + 1;
+fn Export_Name(Name: &ModuleExportName) -> Option<String> {
+	match Name {
+		ModuleExportName::IdentifierName(Each) => {
+			Some(Each.name.as_str().to_string())
+		},
 
+		ModuleExportName::IdentifierReference(Each) => {
+			Some(Each.name.as_str().to_string())
+		},
+
+		_ => None,
+	}
+}
+
+fn Resolve_Id(
+	Consts: &BBTreeMap<String, String>,
+
+	ID: Id_Value,
+) -> Option<String> {
+	match ID {
+		Id_Value::Literal(Value) => Some(Value),
+
+		Id_Value::Identifier(Name) => Consts.get(&Name).cloned(),
+	}
+}
+
+fn Insert_Field(Module: &mut Module, Name: &str, Key: &str, Value: String) {
+	Module.Values.insert(format!("{Name}.{Key}"), Value.clone());
+
+	Module
+		.Containers
+		.entry(Name.to_string())
+		.or_default()
+		.insert(Key.to_string(), Value);
+}
+
+fn Handle_Import(
+	Module: &mut Module,
+
+	It: &ImportDeclaration,
+
+	Relative: &str,
+
+	Known: &BBTreeMap<String, usize>,
+) {
+	let Some(Source) = It.source.value.as_str() else {
+		return;
+	};
+
+	let Some(Target) = super::Source::Resolve(Relative, Source, Known) else {
+		return;
+	};
+
+	let Some(Specifiers) = &It.specifiers else {
+		return;
+	};
+
+	for Specifier in Specifiers {
+		match Specifier {
+			ImportDeclarationSpecifier::ImportSpecifier(Specifier) => {
+				if Specifier.import_kind == ImportOrExportKind::Type {
+					continue;
+				}
+
+				let Some(Imported) = Export_Name(&Specifier.imported) else {
 					continue;
 				};
 
-				(Object_Key::Literal(Name), End, At)
+				Module.Imports.insert(
+					Specifier.local.name.as_str().to_string(),
+					Import_Binding {
+						Target: Target.clone(),
+
+						Imported: Some(Imported),
+
+						Namespace: false,
+					},
+				);
 			},
-		};
 
-		let After_Key = Skip_Trivia(Text, Key_End);
+			ImportDeclarationSpecifier::ImportDefaultSpecifier(Specifier) => {
+				Module.Imports.insert(
+					Specifier.local.name.as_str().to_string(),
+					Import_Binding {
+						Target: Target.clone(),
 
-		if Bytes.get(After_Key) != Some(&b':') {
-			At = Value_End(Text, Key_End, Close) + 1;
+						Imported: Some(String::from("default")),
 
+						Namespace: false,
+					},
+				);
+			},
+
+			ImportDeclarationSpecifier::ImportNamespaceSpecifier(Specifier) => {
+				Module.Imports.insert(
+					Specifier.local.name.as_str().to_string(),
+					Import_Binding {
+						Target: Target.clone(),
+
+						Imported: None,
+
+						Namespace: true,
+					},
+				);
+			},
+		}
+	}
+}
+
+fn Handle_Export_From(
+	Module: &mut Module,
+
+	It: &ExportFromDeclaration,
+
+	Relative: &str,
+
+	Known: &BBTreeMap<String, usize>,
+) {
+	if It.export_kind == ImportOrExportKind::Type {
+		return;
+	}
+
+	let Some(Source) = It.source.value.as_str() else {
+		return;
+	};
+
+	let Some(Target) = super::Source::Resolve(Relative, Source, Known) else {
+		return;
+	};
+
+	for Specifier in &It.specifiers {
+		if Specifier.export_kind == ImportOrExportKind::Type {
 			continue;
 		}
 
-		let Value_Start = Skip_Trivia(Text, After_Key + 1);
-
-		let End = Value_End(Text, Value_Start, Close);
-
-		let Raw = Text[Value_Start..End].trim();
-
-		let Value_String = if Raw.starts_with('\'') || Raw.starts_with('"') {
-			TextScan::String_At(Raw, 0).map(|(Value, _)| Value)
-		} else {
-			None
+		let (Some(Imported), Some(Exported)) = (
+			Export_Name(&Specifier.local),
+			Export_Name(&Specifier.exported),
+		) else {
+			continue;
 		};
 
-		Out.push(Object_Entry {
-			Key,
-
-			Value_String,
-
-			Type: Value_Type(Raw),
-
-			Index: Key_Start,
-		});
-
-		At = End + 1;
+		Module
+			.ReExports
+			.insert(Exported, (Target.clone(), Imported));
 	}
-
-	Out
 }
 
-fn Parse_Named_List(List: &str) -> Vec<(String, String)> {
-	let mut Out: Vec<(String, String)> = Vec::new();
+fn Handle_Export_All(
+	Module: &mut Module,
 
-	for Part in List.split(',') {
-		let Trimmed = Part.trim();
+	It: &ExportAllDeclaration,
 
-		if Trimmed.is_empty() || Trimmed.starts_with("type ") {
+	Relative: &str,
+
+	Known: &BBTreeMap<String, usize>,
+) {
+	if It.export_kind == ImportOrExportKind::Type || It.exported.is_some() {
+		return;
+	}
+
+	let Some(Source) = It.source.value.as_str() else {
+		return;
+	};
+
+	let Some(Target) = super::Source::Resolve(Relative, Source, Known) else {
+		return;
+	};
+
+	if !Module.Star.contains(&Target) {
+		Module.Star.push(Target);
+	}
+}
+
+fn Handle_Named_Export(Module: &mut Module, It: &ExportNamedDeclaration) {
+	if It.export_kind == ImportOrExportKind::Type {
+		return;
+	}
+
+	for Specifier in &It.specifiers {
+		if Specifier.export_kind == ImportOrExportKind::Type {
 			continue;
 		}
 
-		let Clean = Trimmed.trim_start_matches("type ").trim();
+		let (Some(Local), Some(Exported)) = (
+			Export_Name(&Specifier.local),
+			Export_Name(&Specifier.exported),
+		) else {
+			continue;
+		};
 
-		let Mut = Clean.split(" as ");
+		Module.Exported_Local.insert(Exported, Local);
+	}
+}
 
-		let Mut_Items: Vec<&str> = Mut.collect();
+fn Handle_Const_Declaration(
+	Module: &mut Module,
 
-		match Mut_Items.as_slice() {
-			[One] => {
-				if let Some((Name, _)) = Read_Ident(One.trim(), 0) {
-					Out.push((Name.clone(), Name));
+	Decl: &VariableDeclaration,
+
+	Text: &str,
+
+	Exported: bool,
+) {
+	if Decl.kind != VariableDeclarationKind::Const {
+		return;
+	}
+
+	for Declarator in &Decl.declarations {
+		let BindingPattern::BindingIdentifier(Ident) = &Declarator.id else {
+			continue;
+		};
+
+		let Name = Ident.name.as_str().to_string();
+
+		let Some(Init) = &Declarator.init else {
+			continue;
+		};
+
+		let mut Recognized = false;
+
+		if let Some(Value) = Literal_String(Init) {
+			Module.Values.insert(Name.clone(), Value);
+
+			Recognized = true;
+		} else if let Expression::ObjectExpression(Object) = Init {
+			let Entries = Entries_From_Object(Object, Text);
+
+			for Entry in &Entries {
+				if let (Object_Key::Literal(Key), Some(Value)) =
+					(&Entry.Key, &Entry.Value_String)
+				{
+					Insert_Field(Module, &Name, Key, Value.clone());
 				}
+			}
+
+			Module.Objects.insert(Name.clone(), Entries);
+
+			Recognized = true;
+		} else if let Some(Path) = Path_From_Expression(Init) {
+			Module.Aliases.insert(Name.clone(), Path);
+
+			Recognized = true;
+		}
+
+		if Exported && Recognized {
+			Module.Exported_Local.insert(Name.clone(), Name);
+		}
+	}
+}
+
+fn Handle_Enum(Module: &mut Module, Enum: &TSEnumDeclaration, Exported: bool) {
+	let Name = Enum.id.name.as_str().to_string();
+
+	for Member in &Enum.body.members {
+		let TSEnumMemberName::Identifier(Ident) = &Member.id else {
+			continue;
+		};
+
+		let Some(Expression::StringLiteral(Lit)) = &Member.initializer else {
+			continue;
+		};
+
+		let Some(Value) = Lit.value.as_str() else {
+			continue;
+		};
+
+		Insert_Field(Module, &Name, Ident.name.as_str(), Value.to_string());
+	}
+
+	if Exported {
+		Module.Exported_Local.insert(Name.clone(), Name);
+	}
+}
+
+fn Handle_Namespace(
+	Module: &mut Module,
+
+	Namespace: &TSNamespaceDeclaration,
+
+	Exported: bool,
+) {
+	if Namespace.kind != TSNamespaceDeclarationKind::Namespace {
+		return;
+	}
+
+	let TSNamespaceDeclarationBody::TSModuleBlock(Block) = &Namespace.body else {
+		return;
+	};
+
+	let Name = Namespace.id.name.as_str().to_string();
+
+	for Statement in &Block.body {
+		let Variable = match Statement {
+			Statement::VariableDeclaration(Decl) => Some(&**Decl),
+
+			Statement::ExportDeclaration(Export) => match &Export.declaration {
+				Declaration::VariableDeclaration(Decl) => Some(&**Decl),
+
+				_ => None,
 			},
 
-			[Imported, Local] => {
-				if let (Some((From, _)), Some((To, _))) = (
-					Read_Ident(Imported.trim(), 0),
-					Read_Ident(Local.trim(), 0),
-				) {
-					Out.push((From, To));
-				}
-			},
+			_ => None,
+		};
 
-			_ => {},
+		let Some(Variable) = Variable else {
+			continue;
+		};
+
+		if Variable.kind != VariableDeclarationKind::Const {
+			continue;
+		}
+
+		for Declarator in &Variable.declarations {
+			let BindingPattern::BindingIdentifier(Ident) = &Declarator.id else {
+				continue;
+			};
+
+			let Some(Init) = &Declarator.init else {
+				continue;
+			};
+
+			let Some(Value) = Literal_String(Init) else {
+				continue;
+			};
+
+			Insert_Field(Module, &Name, Ident.name.as_str(), Value);
 		}
 	}
 
-	Out
+	if Exported {
+		Module.Exported_Local.insert(Name.clone(), Name);
+	}
 }
 
-fn Parse_Module(
+fn Module_From_Program(
+	Program: &Program,
+
 	Relative: &str,
 
 	Text: &str,
 
 	Known: &BBTreeMap<String, usize>,
 ) -> Module {
-	let Stripped = Strip_Comments(Text);
-
 	let mut Module = Module::default();
 
-	if let Some(Import) = Re(
-		r#"(?ms)^[ \t]*import\s+(?!['"])(?:type\s+)?([^;]+?)\s+from\s+['"]([^'"]+)['"]"#,
-	) {
-		for Captures in Import.captures_iter(&Stripped) {
-			let Some(Clause) = Captures.get(1) else {
-				continue;
-			};
+	for Statement in &Program.body {
+		match Statement {
+			Statement::ImportDeclaration(It) => {
+				Handle_Import(&mut Module, It, Relative, Known);
+			},
 
-			let Some(Spec) = Captures.get(2) else {
-				continue;
-			};
+			Statement::ExportFromDeclaration(It) => {
+				Handle_Export_From(&mut Module, It, Relative, Known);
+			},
 
-			let Some(Target) =
-				super::Source::Resolve(Relative, Spec.as_str(), Known)
-			else {
-				continue;
-			};
+			Statement::ExportAllDeclaration(It) => {
+				Handle_Export_All(&mut Module, It, Relative, Known);
+			},
 
-			let Clause_Text = Clause.as_str();
+			Statement::ExportNamedDeclaration(It) => {
+				Handle_Named_Export(&mut Module, It);
+			},
 
-			let Mut_Brace = Clause_Text.find('{');
+			Statement::ExportDeclaration(Export) => match &Export.declaration {
+				Declaration::VariableDeclaration(Decl) => {
+					Handle_Const_Declaration(&mut Module, Decl, Text, true);
+				},
 
-			let Prefix = match Mut_Brace {
-				Some(Open) => &Clause_Text[..Open],
+				Declaration::TSEnumDeclaration(Enum) => {
+					Handle_Enum(&mut Module, Enum, true);
+				},
 
-				None => Clause_Text,
-			};
+				Declaration::TSNamespaceDeclaration(Namespace) => {
+					Handle_Namespace(&mut Module, Namespace, true);
+				},
 
-			if let Some(Open) = Mut_Brace {
-				if let Some(Close) = Clause_Text[Open..].find('}') {
-					let Named = &Clause_Text[Open + 1..Open + Close];
+				_ => {},
+			},
 
-					for (Imported, Local) in Parse_Named_List(Named) {
-						Module.Imports.insert(
-							Local,
-							Import_Binding {
-								Target: Target.clone(),
+			Statement::VariableDeclaration(Decl) => {
+				Handle_Const_Declaration(&mut Module, Decl, Text, false);
+			},
 
-								Imported: Some(Imported),
+			Statement::TSEnumDeclaration(Enum) => {
+				Handle_Enum(&mut Module, Enum, false);
+			},
 
-								Namespace: false,
-							},
-						);
-					}
-				}
-			}
+			Statement::TSNamespaceDeclaration(Namespace) => {
+				Handle_Namespace(&mut Module, Namespace, false);
+			},
 
-			for Part in Prefix.split(',') {
-				let Trimmed = Part.trim();
-
-				if Trimmed.is_empty() || Trimmed.starts_with("type ") {
-					continue;
-				}
-
-				if let Some(Rest) = Trimmed.strip_prefix("* as ") {
-					if let Some((Name, _)) = Read_Ident(Rest.trim(), 0) {
-						Module.Imports.insert(
-							Name,
-							Import_Binding {
-								Target: Target.clone(),
-
-								Imported: None,
-
-								Namespace: true,
-							},
-						);
-					}
-				} else if let Some((Name, _)) = Read_Ident(Trimmed, 0) {
-					Module.Imports.insert(
-						Name,
-						Import_Binding {
-							Target: Target.clone(),
-
-							Imported: Some(String::from("default")),
-
-							Namespace: false,
-						},
-					);
-				}
-			}
-		}
-	}
-
-	if let Some(ReExport) =
-		Re(r#"(?ms)^[ \t]*export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]"#)
-	{
-		for Captures in ReExport.captures_iter(&Stripped) {
-			let (Some(Names), Some(Spec)) = (Captures.get(1), Captures.get(2))
-			else {
-				continue;
-			};
-
-			let Some(Target) =
-				super::Source::Resolve(Relative, Spec.as_str(), Known)
-			else {
-				continue;
-			};
-
-			for (Imported, Exported) in Parse_Named_List(Names.as_str()) {
-				Module.ReExports.insert(Exported, (Target.clone(), Imported));
-			}
-		}
-	}
-
-	if let Some(Star) =
-		Re(r#"(?ms)^[ \t]*export\s*\*\s*from\s*['"]([^'"]+)['"]"#)
-	{
-		for Captures in Star.captures_iter(&Stripped) {
-			if let Some(Spec) = Captures.get(1) {
-				if let Some(Target) =
-					super::Source::Resolve(Relative, Spec.as_str(), Known)
-				{
-					if !Module.Star.contains(&Target) {
-						Module.Star.push(Target);
-					}
-				}
-			}
-		}
-	}
-
-	if let Some(Local_Export) =
-		Re(r#"(?m)^[ \t]*export\s*\{([^}]*)\}\s*;?[ \t]*$"#)
-	{
-		for Captures in Local_Export.captures_iter(&Stripped) {
-			if let Some(Names) = Captures.get(1) {
-				for (Local, Exported) in Parse_Named_List(Names.as_str()) {
-					Module.Exported_Local.insert(Exported, Local);
-				}
-			}
-		}
-	}
-
-	if let Some(Const) = Re(
-		r#"(?m)^(export\s+)?(?:declare\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::\s*[^=\n]+)?=\s*(?:'([^'\n]*)'|"([^"\n]*)"|([A-Za-z_$][A-Za-z0-9_$.]*)\s*(?:;|$))"#,
-	) {
-		for Captures in Const.captures_iter(&Stripped) {
-			let Name = Captures
-				.get(2)
-				.map(|Each| Each.as_str().to_string())
-				.unwrap_or_default();
-
-			if Name.is_empty() {
-				continue;
-			}
-
-			let Exported = Captures.get(1).is_some();
-
-			if let Some(Value) = Captures
-				.get(3)
-				.or_else(|| Captures.get(4))
-				.map(|Each| Each.as_str().to_string())
-			{
-				Module.Values.insert(Name.clone(), Value);
-			} else if let Some(Alias) = Captures.get(5) {
-				Module.Aliases.insert(Name.clone(), Alias.as_str().to_string());
-			}
-
-			if Exported {
-				Module.Exported_Local.insert(Name.clone(), Name);
-			}
-		}
-	}
-
-	if let Some(Enum) = Re(
-		r#"(?m)^(export\s+)?(?:declare\s+)?(?:const\s+)?enum\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\{"#,
-	) {
-		for Captures in Enum.captures_iter(&Stripped) {
-			let Some(Name) = Captures.get(2) else {
-				continue;
-			};
-
-			let Name = Name.as_str().to_string();
-
-			let Open = Captures.get(0).map(|Each| Each.end()).unwrap_or(0) - 1;
-
-			let Some(Close) = TextScan::Matching(&Stripped, Open) else {
-				continue;
-			};
-
-			let Body = &Stripped[Open + 1..Close];
-
-			let Member = Re(
-				r#"([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:'([^'\n]*)'|"([^"\n]*)")"#,
-			);
-
-			if let Some(Member) = Member {
-				for Part in Member.captures_iter(Body) {
-					let Some(Key) = Part.get(1) else {
-						continue;
-					};
-
-					let Some(Value) = Part
-						.get(2)
-						.or_else(|| Part.get(3))
-						.map(|Each| Each.as_str().to_string())
-					else {
-						continue;
-					};
-
-					Module.Values.insert(
-						format!("{Name}.{}", Key.as_str()),
-						Value.clone(),
-					);
-
-					Module
-						.Containers
-						.entry(Name.clone())
-						.or_default()
-						.insert(Key.as_str().to_string(), Value);
-				}
-			}
-
-			if Captures.get(1).is_some() {
-				Module.Exported_Local.insert(Name.clone(), Name);
-			}
-		}
-	}
-
-	if let Some(Namespace) =
-		Re(r#"(?m)^(export\s+)?namespace\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\{"#)
-	{
-		for Captures in Namespace.captures_iter(&Stripped) {
-			let Some(Name) = Captures.get(2) else {
-				continue;
-			};
-
-			let Name = Name.as_str().to_string();
-
-			let Open = Captures.get(0).map(|Each| Each.end()).unwrap_or(0) - 1;
-
-			let Some(Close) = TextScan::Matching(&Stripped, Open) else {
-				continue;
-			};
-
-			let Body = &Stripped[Open + 1..Close];
-
-			if let Some(Inner) = Re(
-				r#"(?m)^[ \t]*(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::\s*[^=\n]+)?=\s*(?:'([^'\n]*)'|"([^"\n]*)")"#,
-			) {
-				for Part in Inner.captures_iter(Body) {
-					let Some(Key) = Part.get(1) else {
-						continue;
-					};
-
-					let Some(Value) = Part
-						.get(2)
-						.or_else(|| Part.get(3))
-						.map(|Each| Each.as_str().to_string())
-					else {
-						continue;
-					};
-
-					Module.Values.insert(
-						format!("{Name}.{}", Key.as_str()),
-						Value.clone(),
-					);
-
-					Module
-						.Containers
-						.entry(Name.clone())
-						.or_default()
-						.insert(Key.as_str().to_string(), Value);
-				}
-			}
-
-			if Captures.get(1).is_some() {
-				Module.Exported_Local.insert(Name.clone(), Name);
-			}
-		}
-	}
-
-	if let Some(Object) = Re(
-		r#"(?m)^(export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::\s*[^=\n]+)?=\s*\{"#,
-	) {
-		for Captures in Object.captures_iter(&Stripped) {
-			let Some(Name) = Captures.get(2) else {
-				continue;
-			};
-
-			let Name = Name.as_str().to_string();
-
-			let Open = Captures.get(0).map(|Each| Each.end()).unwrap_or(0) - 1;
-
-			let Entries = Parse_Object(&Stripped, Open);
-
-			Module.Objects.insert(Name.clone(), Entries);
-
-			if let Some(Parsed) = Module.Objects.get(&Name).cloned() {
-				for Entry in Parsed {
-					if let (Object_Key::Literal(Key), Some(Value)) =
-						(&Entry.Key, &Entry.Value_String)
-					{
-						Module
-							.Values
-							.insert(format!("{Name}.{Key}"), Value.clone());
-
-						Module
-							.Containers
-							.entry(Name.clone())
-							.or_default()
-							.insert(Key.clone(), Value.clone());
-					}
-				}
-			}
-
-			if Captures.get(1).is_some() {
-				Module.Exported_Local.insert(Name.clone(), Name);
-			}
+			_ => {},
 		}
 	}
 
 	Module
+}
+
+struct File_Collector<'a> {
+	Text: &'a str,
+
+	Qualified: bool,
+
+	Specifiers: Vec<String>,
+
+	Contexts: Vec<(String, usize)>,
+
+	Const_Strings: BBTreeMap<String, String>,
+
+	Raw_Views: Vec<(Id_Value, usize)>,
+
+	Raw_Containers: Vec<(Id_Value, usize)>,
+
+	Object_Properties: Vec<Vec<Object_Entry>>,
+
+	References: Vec<(Path_Ref, usize)>,
+}
+
+impl<'a> File_Collector<'a> {
+	fn New(Relative: &str, Text: &'a str) -> Self {
+		Self {
+			Text,
+
+			Qualified: Relative.ends_with("ConfigurationSchema.ts"),
+
+			Specifiers: Vec::new(),
+
+			Contexts: Vec::new(),
+
+			Const_Strings: BBTreeMap::new(),
+
+			Raw_Views: Vec::new(),
+
+			Raw_Containers: Vec::new(),
+
+			Object_Properties: Vec::new(),
+
+			References: Vec::new(),
+		}
+	}
+
+	fn Finish(self) -> Parsed_File {
+		let File_Collector {
+			Qualified,
+			Specifiers,
+			Contexts,
+			Const_Strings,
+			Raw_Views,
+			Raw_Containers,
+			Object_Properties,
+			References,
+			..
+		} = self;
+
+		let mut Views: BBTreeMap<String, usize> = BBTreeMap::new();
+
+		for (ID, Start) in Raw_Views {
+			if let Some(ID) = Resolve_Id(&Const_Strings, ID) {
+				Views.entry(ID).or_insert(Start);
+			}
+		}
+
+		let mut Containers: BBTreeMap<String, usize> = BBTreeMap::new();
+
+		for (ID, Start) in Raw_Containers {
+			if let Some(ID) = Resolve_Id(&Const_Strings, ID) {
+				Containers.entry(ID).or_insert(Start);
+			}
+		}
+
+		let (Properties, References) = if Qualified {
+			(Object_Properties, References)
+		} else {
+			(Vec::new(), Vec::new())
+		};
+
+		Parsed_File {
+			Specifiers,
+			Contexts,
+			Views,
+			Containers,
+			Properties,
+			References,
+		}
+	}
+}
+
+fn Type_Name_Matches(Name: &TSTypeName, Expected: &str) -> bool {
+	match Name {
+		TSTypeName::IdentifierReference(Ident) => Ident.name.as_str() == Expected,
+
+		TSTypeName::QualifiedName(Qualified) => {
+			Type_Name_Matches(&Qualified.left, Expected)
+				|| Qualified.right.name.as_str() == Expected
+		},
+
+		_ => false,
+	}
+}
+
+impl<'a> Visit<'a> for File_Collector<'_> {
+	fn visit_import_declaration(&mut self, It: &ImportDeclaration<'a>) {
+		if let Some(Source) = It.source.value.as_str() {
+			self.Specifiers.push(Source.to_string());
+		}
+
+		walk::walk_import_declaration(self, It);
+	}
+
+	fn visit_export_from_declaration(
+		&mut self,
+
+		It: &ExportFromDeclaration<'a>,
+	) {
+		if let Some(Source) = It.source.value.as_str() {
+			self.Specifiers.push(Source.to_string());
+		}
+
+		walk::walk_export_from_declaration(self, It);
+	}
+
+	fn visit_export_all_declaration(&mut self, It: &ExportAllDeclaration<'a>) {
+		if let Some(Source) = It.source.value.as_str() {
+			self.Specifiers.push(Source.to_string());
+		}
+
+		walk::walk_export_all_declaration(self, It);
+	}
+
+	fn visit_import_expression(&mut self, It: &ImportExpression<'a>) {
+		if let Expression::StringLiteral(Lit) = &It.source {
+			if let Some(Source) = Lit.value.as_str() {
+				self.Specifiers.push(Source.to_string());
+			}
+		}
+
+		walk::walk_import_expression(self, It);
+	}
+
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
+		let Callee = match &It.callee {
+			Expression::Identifier(Ident) => {
+				Some((Ident.name.as_str(), Ident.span.start as usize))
+			},
+
+			Expression::StaticMemberExpression(Member) => Some((
+				Member.property.name.as_str(),
+				Member.property.span.start as usize,
+			)),
+
+			_ => None,
+		};
+
+		if let Some((Name, Start)) = Callee {
+			match Name {
+				"registerConfiguration" => self.Qualified = true,
+
+				"registerViewContainer" => {
+					if let Some(Argument::ObjectExpression(Object)) =
+						It.arguments.first()
+					{
+						if let Some(ID) = Object_Id_Value(Object) {
+							self.Raw_Containers.push((ID, Start));
+						}
+					}
+				},
+
+				"registerViews" => {
+					if let Some(Argument::ArrayExpression(Array)) =
+						It.arguments.first()
+					{
+						for Element in &Array.elements {
+							let ArrayExpressionElement::ObjectExpression(Object) =
+								Element
+							else {
+								continue;
+							};
+
+							if let Some(ID) = Object_Id_Value(Object) {
+								self.Raw_Views.push((ID, Start));
+							}
+						}
+					}
+				},
+
+				_ => {},
+			}
+		}
+
+		walk::walk_call_expression(self, It);
+	}
+
+	fn visit_new_expression(&mut self, It: &NewExpression<'a>) {
+		if let Expression::Identifier(Ident) = &It.callee {
+			if Ident.name.as_str() == "RawContextKey" {
+				if let Some(Argument::StringLiteral(Lit)) =
+					It.arguments.first()
+				{
+					if let Some(Key) = Lit.value.as_str() {
+						self
+							.Contexts
+							.push((Key.to_string(), It.span.start as usize));
+					}
+				}
+			}
+		}
+
+		walk::walk_new_expression(self, It);
+	}
+
+	fn visit_variable_declaration(&mut self, It: &VariableDeclaration<'a>) {
+		if It.kind == VariableDeclarationKind::Const {
+			for Declarator in &It.declarations {
+				if let BindingPattern::BindingIdentifier(Ident) = &Declarator.id {
+					if let Some(Init) = &Declarator.init {
+						if let Some(Value) = Literal_String(Init) {
+							self.Const_Strings
+								.insert(Ident.name.as_str().to_string(), Value);
+						}
+					}
+				}
+			}
+		}
+
+		walk::walk_variable_declaration(self, It);
+	}
+
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
+		if !It.shorthand {
+			let Key_Name = match &It.key {
+				PropertyKey::StaticIdentifier(Key) => Some(Key.name.as_str()),
+
+				PropertyKey::StaticStringLiteral(Key) => Key.value.as_str(),
+
+				_ => None,
+			};
+
+			if Key_Name == Some("properties") {
+				match &It.value {
+					Expression::ObjectExpression(Object) => {
+						self.Object_Properties
+							.push(Entries_From_Object(Object, self.Text));
+					},
+
+					Other => {
+						if let Some(Path) = Path_From_Expression(Other) {
+							self.References
+								.push((Path, It.span.start as usize));
+						}
+					},
+				}
+			}
+		}
+
+		walk::walk_object_property(self, It);
+	}
+
+	fn visit_identifier_reference(&mut self, It: &IdentifierReference<'a>) {
+		if It.name.as_str() == "IConfigurationNode" {
+			self.Qualified = true;
+		}
+
+		walk::walk_identifier_reference(self, It);
+	}
+
+	fn visit_ts_type_reference(&mut self, It: &TSTypeReference<'a>) {
+		if Type_Name_Matches(&It.type_name, "IConfigurationNode") {
+			self.Qualified = true;
+		}
+
+		walk::walk_ts_type_reference(self, It);
+	}
+}
+
+fn Parse_File(
+	Relative: &str,
+
+	Text: &str,
+
+	Known: &BBTreeMap<String, usize>,
+) -> (Module, Parsed_File) {
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative);
+
+	if !Parsed.diagnostics.is_empty() {
+		return (Module::default(), Parsed_File::default());
+	}
+
+	let Module = Module_From_Program(&Parsed.program, Relative, Text, Known);
+
+	let mut Collector = File_Collector::New(Relative, Text);
+
+	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
+
+	(Module, Collector.Finish())
+}
+
+/// Parse all candidate files once and return the symbol index plus per-file rows.
+pub(super) fn Scan(
+	Files: &[(String, String)],
+
+	Known: &BBTreeMap<String, usize>,
+) -> (Index, Vec<Parsed_File>) {
+	let Parsed: Vec<(Module, Parsed_File)> =
+		super::Parallel_Map(Files, |(Relative, Text)| {
+			Parse_File(Relative, Text, Known)
+		});
+
+	let mut Out: Index = Index::default();
+
+	let mut Rows: Vec<Parsed_File> = Vec::with_capacity(Files.len());
+
+	for ((Relative, _), (Module, Parsed)) in Files.iter().zip(Parsed) {
+		Out.Modules.insert(Relative.clone(), Module);
+
+		Rows.push(Parsed);
+	}
+
+	(Out, Rows)
 }
 
 /// Build the symbol index over all candidate source files.
@@ -769,62 +1145,7 @@ pub fn Build(
 
 	Known: &BBTreeMap<String, usize>,
 ) -> Index {
-	let Modules: Vec<(String, Module)> =
-		super::Parallel_Map(Files, |(Relative, Text)| {
-			(Relative.clone(), Parse_Module(Relative, Text, Known))
-		});
-
-	let mut Out: Index = Index::default();
-
-	for (Relative, Module) in Modules {
-		Out.Modules.insert(Relative, Module);
-	}
-
-	Out
-}
-
-fn Path_Segments(Expr: &str) -> Option<(String, Vec<String>)> {
-	let Text = Expr.trim();
-
-	let (Base, mut At) = Read_Ident(Text, 0)?;
-
-	let mut Segments: Vec<String> = Vec::new();
-
-	let Bytes = Text.as_bytes();
-
-	loop {
-		while At < Bytes.len() && Bytes[At].is_ascii_whitespace() {
-			At += 1;
-		}
-
-		if At >= Bytes.len() {
-			break;
-		}
-
-		match Bytes[At] {
-			b'.' => {
-				let (Member, End) = Read_Ident(Text, At + 1)?;
-
-				Segments.push(Member);
-
-				At = End;
-			},
-
-			b'!' | b'?' => {
-				At += 1;
-			},
-
-			_ => {
-				if Text[At..].starts_with("as ") {
-					break;
-				}
-
-				return None;
-			},
-		}
-	}
-
-	Some((Base, Segments))
+	Scan(Files, Known).0
 }
 
 fn Resolve_Local(
@@ -880,8 +1201,7 @@ fn Resolve_Local_Binding(
 				return None;
 			}
 
-			let Out =
-				Resolve_Expression_Visited(Index, Module_Key, Alias, Visited);
+			let Out = Resolve_Path_Visited(Index, Module_Key, Alias, Visited);
 
 			Visited.remove(&Guard);
 
@@ -968,35 +1288,26 @@ fn Resolve_Export_Visited(
 	Out
 }
 
-fn Resolve_Expression_Visited(
+fn Resolve_Path_Visited(
 	Index: &Index,
 
 	Module_Key: &str,
 
-	Expr: &str,
+	Path: &Path_Ref,
 
 	Visited: &mut BBTreeSet<String>,
 ) -> Option<String> {
-	let Expr = Expr.trim();
-
-	if Expr.starts_with('\'') || Expr.starts_with('"') {
-		return TextScan::String_At(Expr, 0).map(|(Value, _)| Value);
-	}
-
-	let (Base, Segments) = Path_Segments(Expr)?;
-
 	let Module = Index.Modules.get(Module_Key)?;
 
-	if let Some(Alias) = Module.Aliases.get(&Base) {
-		if Segments.is_empty() {
-			let Guard = format!("{Module_Key}#alias:{Base}");
+	if let Some(Alias) = Module.Aliases.get(&Path.Base) {
+		if Path.Segments.is_empty() {
+			let Guard = format!("{Module_Key}#alias:{}", Path.Base);
 
 			if !Visited.insert(Guard.clone()) {
 				return None;
 			}
 
-			let Out =
-				Resolve_Expression_Visited(Index, Module_Key, Alias, Visited);
+			let Out = Resolve_Path_Visited(Index, Module_Key, Alias, Visited);
 
 			Visited.remove(&Guard);
 
@@ -1004,10 +1315,17 @@ fn Resolve_Expression_Visited(
 		}
 	}
 
-	Resolve_Local_Binding(Index, Module_Key, Module, &Base, &Segments, Visited)
+	Resolve_Local_Binding(
+		Index,
+		Module_Key,
+		Module,
+		&Path.Base,
+		&Path.Segments,
+		Visited,
+	)
 }
 
-/// Resolve one computed property-key expression in `Module`.
+/// Resolve one expression in `Module`.
 pub fn Resolve_Expression(
 	Index: &Index,
 
@@ -1015,7 +1333,22 @@ pub fn Resolve_Expression(
 
 	Expr: &str,
 ) -> Option<String> {
-	Resolve_Expression_Visited(Index, Module, Expr, &mut BBTreeSet::new())
+	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+
+	let Parsed = Syntactic::TypeScript::Parse::Expression::Fn(
+		&Allocator,
+		Expr,
+		Syntactic::TypeScript::Oxc::SourceType::ts(),
+	)
+	.ok()?;
+
+	if let Some(Value) = Literal_String(&Parsed) {
+		return Some(Value);
+	}
+
+	let Path = Path_From_Expression(&Parsed)?;
+
+	Resolve_Path_Visited(Index, Module, &Path, &mut BBTreeSet::new())
 }
 
 fn Resolve_Object_Target(
@@ -1023,35 +1356,27 @@ fn Resolve_Object_Target(
 
 	Module_Key: &str,
 
-	Expr: &str,
+	Path: &Path_Ref,
 
 	Visited: &mut BBTreeSet<String>,
 ) -> Option<(String, String)> {
-	let Expr = Expr.trim();
-
-	if Expr.starts_with('\'') || Expr.starts_with('"') {
-		return None;
-	}
-
-	let (Base, Segments) = Path_Segments(Expr)?;
-
 	let Module = Index.Modules.get(Module_Key)?;
 
-	if Segments.is_empty() && Module.Objects.contains_key(&Base) {
-		return Some((Module_Key.to_string(), Base));
+	if Path.Segments.is_empty() && Module.Objects.contains_key(&Path.Base) {
+		return Some((Module_Key.to_string(), Path.Base.clone()));
 	}
 
-	if Segments.is_empty() {
-		if let Some(Local) = Module.Exported_Local.get(&Base) {
+	if Path.Segments.is_empty() {
+		if let Some(Local) = Module.Exported_Local.get(&Path.Base) {
 			if Module.Objects.contains_key(Local) {
 				return Some((Module_Key.to_string(), Local.clone()));
 			}
 		}
 	}
 
-	if let Some(Binding) = Module.Imports.get(&Base) {
+	if let Some(Binding) = Module.Imports.get(&Path.Base) {
 		if Binding.Namespace {
-			let (First, Rest) = Segments.split_first()?;
+			let (First, Rest) = Path.Segments.split_first()?;
 
 			if !Rest.is_empty() {
 				return None;
@@ -1065,7 +1390,7 @@ fn Resolve_Object_Target(
 			);
 		}
 
-		if !Segments.is_empty() {
+		if !Path.Segments.is_empty() {
 			return None;
 		}
 
@@ -1168,28 +1493,40 @@ fn Resolve_Object_Entries_At(
 				});
 			},
 
-			Object_Key::Computed(Expr) => {
+			Object_Key::Computed { Symbol, Target } => {
 				if let Some(Key) =
-					Resolve_Expression_Visited(Index, Module_Key, Expr, Visited)
+					Resolve_Path_Visited(Index, Module_Key, Target, Visited)
 				{
 					Out.push(Resolved_Entry {
 						Key,
 
 						Type: Entry.Type.clone(),
 
-						Symbol: Expr.trim().to_string(),
+						Symbol: Symbol.clone(),
 
 						Index: Entry.Index,
 					});
 				}
 			},
 
-			Object_Key::Spread(Expr) => {
+			Object_Key::Computed_Literal { Symbol, Value } => {
+				Out.push(Resolved_Entry {
+					Key: Value.clone(),
+
+					Type: Entry.Type.clone(),
+
+					Symbol: Symbol.clone(),
+
+					Index: Entry.Index,
+				});
+			},
+
+			Object_Key::Spread { Symbol, Target } => {
 				if let Some((Target_Module, Target_Object)) =
-					Resolve_Object_Target(Index, Module_Key, Expr, Visited)
+					Resolve_Object_Target(Index, Module_Key, Target, Visited)
 				{
-					if let Some(Target) = Index.Modules.get(&Target_Module) {
-						if let Some(Inner) = Target.Objects.get(&Target_Object)
+					if let Some(Target_Data) = Index.Modules.get(&Target_Module) {
+						if let Some(Inner) = Target_Data.Objects.get(&Target_Object)
 						{
 							let Guard = format!(
 								"{Target_Module}#object-entry:{Target_Object}"
@@ -1209,8 +1546,7 @@ fn Resolve_Object_Entries_At(
 									Each.Index = Entry.Index;
 
 									if Each.Symbol.is_empty() {
-										Each.Symbol =
-											format!("{Expr}.{}", Each.Key);
+										Each.Symbol = format!("{Symbol}.{}", Each.Key);
 									}
 
 									Out.push(Each);
@@ -1234,8 +1570,10 @@ pub fn Resolve_Object_Entries(
 
 	Expr: &str,
 ) -> Option<Vec<Resolved_Entry>> {
+	let Path = Path_From_Text(Expr)?;
+
 	let (Target_Module, Target_Object) =
-		Resolve_Object_Target(Index, Module, Expr, &mut BBTreeSet::new())?;
+		Resolve_Object_Target(Index, Module, &Path, &mut BBTreeSet::new())?;
 
 	let Target = Index.Modules.get(&Target_Module)?;
 
@@ -1249,38 +1587,52 @@ pub fn Resolve_Object_Entries(
 	))
 }
 
-/// Resolve the top-level entries of a `properties: { ... }` object literal.
-pub fn Extract_Properties(
+/// Resolve the AST-collected `properties` objects and references for one file.
+pub(super) fn Resolve_Configurations(
 	Index: &Index,
 
 	Module: &str,
 
-	Text: &str,
-
-	Open: usize,
+	Parsed: &Parsed_File,
 ) -> Vec<Resolved_Entry> {
-	let Stripped = Strip_Comments(Text);
+	let mut Out: Vec<Resolved_Entry> = Vec::new();
 
-	let Entries = Parse_Object(&Stripped, Open);
+	for Entries in &Parsed.Properties {
+		Out.extend(Resolve_Object_Entries_At(
+			Index,
+			Module,
+			Entries,
+			&mut BBTreeSet::new(),
+		));
+	}
 
-	Resolve_Object_Entries_At(Index, Module, &Entries, &mut BBTreeSet::new())
-}
+	for (Path, Index_At) in &Parsed.References {
+		let Some((Target_Module, Target_Object)) =
+			Resolve_Object_Target(Index, Module, Path, &mut BBTreeSet::new())
+		else {
+			continue;
+		};
 
-/// Resolve a `properties: SomeObject` reference into its entries.
-pub fn Extract_Properties_Reference(
-	Index: &Index,
+		let Some(Target) = Index.Modules.get(&Target_Module) else {
+			continue;
+		};
 
-	Module: &str,
+		let Some(Entries) = Target.Objects.get(&Target_Object) else {
+			continue;
+		};
 
-	Expr: &str,
+		let mut Resolved = Resolve_Object_Entries_At(
+			Index,
+			&Target_Module,
+			Entries,
+			&mut BBTreeSet::new(),
+		);
 
-	Index_At: usize,
-) -> Vec<Resolved_Entry> {
-	let mut Out =
-		Resolve_Object_Entries(Index, Module, Expr).unwrap_or_default();
+		for Each in &mut Resolved {
+			Each.Index = *Index_At;
+		}
 
-	for Each in &mut Out {
-		Each.Index = Index_At;
+		Out.extend(Resolved);
 	}
 
 	Out
@@ -1384,16 +1736,53 @@ mod Tests {
 			"registerConfiguration({ properties: { [MissingSymbol]: { type: 'string' } } });\n",
 		)]);
 
-		let Index = Build(&Files, &Known);
+		let (Index, Parsed) = Scan(&Files, &Known);
 
 		let Module = "vs/workbench/contrib/x/browser/x.ts";
 
-		let Text = Strip_Comments(&Files[0].1);
-
-		let Open = Text.find("{ [MissingSymbol]").expect("properties open");
-
-		let Entries = Extract_Properties(&Index, Module, &Text, Open);
+		let Entries = Resolve_Configurations(&Index, Module, &Parsed[0]);
 
 		assert!(Entries.is_empty(), "unresolved key must not be guessed");
 	}
 }
+
+use Syntactic::TypeScript::{
+	Oxc::{
+		Ast::ast::{
+			Argument,
+			ArrayExpressionElement,
+			BindingPattern,
+			CallExpression,
+			Declaration,
+			ExportAllDeclaration,
+			ExportFromDeclaration,
+			ExportNamedDeclaration,
+			Expression,
+			IdentifierReference,
+			ImportDeclaration,
+			ImportDeclarationSpecifier,
+			ImportExpression,
+			ImportOrExportKind,
+			ModuleExportName,
+			NewExpression,
+			ObjectExpression,
+			ObjectProperty,
+			ObjectPropertyKind,
+			Program,
+			PropertyKey,
+			Statement,
+			StaticMemberExpression,
+			TSEnumDeclaration,
+			TSEnumMemberName,
+			TSNamespaceDeclaration,
+			TSNamespaceDeclarationBody,
+			TSNamespaceDeclarationKind,
+			TSTypeName,
+			TSTypeReference,
+			VariableDeclaration,
+			VariableDeclarationKind,
+		},
+		GetSpan,
+	},
+	Traverse::{Visit, walk},
+};
