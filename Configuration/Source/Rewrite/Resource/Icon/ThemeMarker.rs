@@ -1,7 +1,7 @@
 //! # Rewrite::Resource::Icon::ThemeMarker
 
 /// The marker the file-icon-theme module carries.
-pub const Const: &str = Store::Foundation::Vocabulary::Marker::Icon_Theme;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Icon_Theme::Const;
 
 use crate::Rewrite::Contract::{
 	Outcome::ContractOutcomeEnumType as Outcome,

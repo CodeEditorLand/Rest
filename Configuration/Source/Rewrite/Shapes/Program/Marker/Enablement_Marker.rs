@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Marker::Enablement_Marker
 
 /// The `Enablement` marker; its presence means the programs already ran.
-pub const Const: &str = Store::Foundation::Vocabulary::Marker::Enablement;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Enablement::Const;
 
 use Syntactic::{
 	Text::Patch,

@@ -121,7 +121,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_WebView,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_WebView::Const,
 
 			Program:Cow::Borrowed(WebView),
 
@@ -133,7 +133,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint::Const,
 
 			Program:Cow::Borrowed(Lazy_Paint),
 
@@ -145,7 +145,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Interactivity::Const,
 
 			Program:Cow::Borrowed(Interactivity),
 
@@ -157,7 +157,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Paint_Prime,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Paint_Prime::Const,
 
 			Program:Cow::Borrowed(Paint_Prime),
 
@@ -169,7 +169,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar::Const,
 
 			Program:Cow::Borrowed(Mac_Titlebar),
 
@@ -181,7 +181,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Titlebar_Icon,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Titlebar_Icon::Const,
 
 			Program:Cow::Borrowed(Titlebar_Icon),
 
@@ -193,7 +193,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Part_Z::Const,
 
 			// `PartZIndex` is disabled in `Policy::Schema::PayloadDisabledKind`;
 			// `Live::Entries` filters it out before reading `Program`. Only
@@ -214,7 +214,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Telemetry_Off,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Telemetry_Off::Const,
 
 			Program:Cow::Borrowed(Telemetry_Off),
 
@@ -226,7 +226,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polling,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polling::Const,
 
 			Program:Cow::Borrowed(Polling),
 
@@ -238,7 +238,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Eager_Lifecycle,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Eager_Lifecycle::Const,
 
 			Program:Cow::Borrowed(Eager_Lifecycle),
 
@@ -250,7 +250,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Eager_Idle,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Eager_Idle::Const,
 
 			Program:Cow::Borrowed(Eager_Idle),
 
@@ -262,7 +262,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_Telemetry,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_Telemetry::Const,
 
 			Program:Cow::Borrowed(""),
 
@@ -274,7 +274,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_Process,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_Process::Const,
 
 			Program:Cow::Borrowed(""),
 
@@ -286,7 +286,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_File_Protocol,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_File_Protocol::Const,
 
 			Program:Cow::Borrowed(""),
 
@@ -298,7 +298,7 @@ pub(crate) fn PayloadTable_Containers() -> Vec<Container<PayloadTableKind>> {
 
 			Modules:Workbench_Entries,
 
-			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_IPC,
+			Marker:Store::Foundation::Vocabulary::Marker::Payload_Polyfill_IPC::Const,
 
 			Program:Cow::Borrowed(""),
 

@@ -31,34 +31,34 @@ fn Files_Append_Owned_Sheets_Once() {
 
 	assert!(
 		std::fs::read_to_string(&Editor).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU
+			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
 		)
 	);
 
 	assert!(
 		std::fs::read_to_string(&Terminal).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU
+			Store::Foundation::Vocabulary::Marker::Payload_Terminal_GPU::Const
 		)
 	);
 
 	assert!(
 		!std::fs::read_to_string(&Other).unwrap().contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU
+			Store::Foundation::Vocabulary::Marker::Payload_Editor_GPU::Const
 		)
 	);
 
 	for (File, Marker) in [
 		(
 			"vs/workbench/browser/media/land-disable-lazy-paint.css",
-			Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
+			Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint::Const,
 		),
 		(
 			"vs/workbench/browser/media/land-workbench-interactivity.css",
-			Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
+			Store::Foundation::Vocabulary::Marker::Payload_Interactivity::Const,
 		),
 		(
 			"vs/workbench/browser/media/land-mac-titlebar-offset.css",
-			Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
+			Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar::Const,
 		),
 	] {
 		assert!(

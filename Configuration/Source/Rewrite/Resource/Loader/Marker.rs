@@ -1,7 +1,7 @@
 //! # Rewrite::Resource::Loader::Marker
 
 /// The marker the rewritten module carries.
-pub const Const: &str = Store::Foundation::Vocabulary::Marker::Loader;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Loader::Const;
 
 use Syntactic::{
 	Text::Patch,

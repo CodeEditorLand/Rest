@@ -1,7 +1,7 @@
 //! # Rewrite::Shapes::Program::Marker::Boot_Marker
 
 /// The `Boot` marker; its presence means the programs already ran.
-pub const Const: &str = Store::Foundation::Vocabulary::Marker::Boot;
+pub const Const: &str = Store::Foundation::Vocabulary::Marker::Boot::Const;
 
 use Syntactic::{
 	Text::Patch,

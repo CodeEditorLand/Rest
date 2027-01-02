@@ -26,7 +26,7 @@ fn Interactivity_Leaves_Menu_Check_Visibility_To_VSCode() {
 
 	assert!(
 		Stylesheet.contains(
-			Store::Foundation::Vocabulary::Marker::Payload_Interactivity
+			Store::Foundation::Vocabulary::Marker::Payload_Interactivity::Const
 		),
 		"the interactivity stylesheet carries its build-time marker"
 	);

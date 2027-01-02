@@ -7,7 +7,7 @@ pub(crate) const Const: [Asset; 3] = [
 
 		File: "vs/workbench/browser/media/land-disable-lazy-paint.css",
 
-		Marker: Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint,
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Lazy_Paint::Const,
 
 		Text: Disable_Lazy_Paint,
 
@@ -18,7 +18,7 @@ pub(crate) const Const: [Asset; 3] = [
 
 		File: "vs/workbench/browser/media/land-workbench-interactivity.css",
 
-		Marker: Store::Foundation::Vocabulary::Marker::Payload_Interactivity,
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Interactivity::Const,
 
 		Text: Workbench_Interactivity,
 
@@ -29,7 +29,7 @@ pub(crate) const Const: [Asset; 3] = [
 
 		File: "vs/workbench/browser/media/land-mac-titlebar-offset.css",
 
-		Marker: Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar,
+		Marker: Store::Foundation::Vocabulary::Marker::Payload_Mac_Titlebar::Const,
 
 		Text: Mac_Titlebar_Offset,
 
