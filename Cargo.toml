@@ -81,6 +81,7 @@ Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Operational = { workspace = true }
 Projective = { workspace = true }
+Spatial = { workspace = true }
 Store = { workspace = true }
 Style = { workspace = true }
 Syntactic = { workspace = true }

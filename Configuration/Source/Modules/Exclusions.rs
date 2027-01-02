@@ -55,7 +55,7 @@ pub fn Fn(Package: &str) -> Vec<String> {
 /// any path segment equal to `name`; anything else is a substring of the
 /// slash-normalised relative path.
 pub(crate) fn Matches(Relative: &Path, Patterns: &[String]) -> bool {
-	let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+	let Text = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 	Patterns.iter().any(|Each| {
 		if Each.is_empty() {

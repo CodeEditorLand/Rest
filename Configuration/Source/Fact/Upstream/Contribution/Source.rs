@@ -255,7 +255,6 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 	let Properties_Ref =
 		Re(r"properties\s*:\s*([A-Za-z_$][A-Za-z0-9_$.]*)\s*[,}]")?;
 
-
 	let View_Call = Re(r"registerViews\s*\(\s*\[")?;
 
 	let Container_Call = Re(r"registerViewContainer\s*\(\s*\{")?;

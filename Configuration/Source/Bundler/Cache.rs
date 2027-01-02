@@ -449,7 +449,7 @@ pub(crate) fn Base_Identity(Options: &Options) -> Option<String> {
 		Field(
 			&mut Material,
 			"entry",
-			&Hosted::Path::Slash::Fn(&Entry.to_string_lossy()),
+			&Spatial::Path::Slash::Fn(&Entry.to_string_lossy()),
 		);
 
 		Field(
@@ -469,7 +469,7 @@ pub(crate) fn Base_Identity(Options: &Options) -> Option<String> {
 		&Options
 			.CWD
 			.as_ref()
-			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+			.map(|Each| Spatial::Path::Slash::Fn(&Each.to_string_lossy()))
 			.unwrap_or_default(),
 	);
 
@@ -479,7 +479,7 @@ pub(crate) fn Base_Identity(Options: &Options) -> Option<String> {
 		&Options
 			.OutDir
 			.as_ref()
-			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+			.map(|Each| Spatial::Path::Slash::Fn(&Each.to_string_lossy()))
 			.unwrap_or_default(),
 	);
 
@@ -489,7 +489,7 @@ pub(crate) fn Base_Identity(Options: &Options) -> Option<String> {
 		&Options
 			.OutFile
 			.as_ref()
-			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+			.map(|Each| Spatial::Path::Slash::Fn(&Each.to_string_lossy()))
 			.unwrap_or_default(),
 	);
 
@@ -598,7 +598,7 @@ pub(crate) fn Identity(
 	Field(
 		&mut Material,
 		"normalized-cwd",
-		&Hosted::Path::Slash::Fn(&CWD.to_string_lossy()),
+		&Spatial::Path::Slash::Fn(&CWD.to_string_lossy()),
 	);
 
 	Field(&mut Material, "normalized-out-dir", Out_Directory);

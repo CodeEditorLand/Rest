@@ -288,7 +288,7 @@ pub fn Fn(Options: Options) -> Result<(), String> {
 			.iter()
 			.map(|Asset| {
 				(
-					Hosted::Path::Slash::Fn(Asset.filename()),
+					Spatial::Path::Slash::Fn(Asset.filename()),
 					Asset.content_as_bytes().to_vec(),
 				)
 			})

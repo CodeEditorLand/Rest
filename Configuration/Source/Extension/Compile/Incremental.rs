@@ -248,7 +248,7 @@ fn Sources_Of(Source: &Path) -> Option<Vec<(String, PathBuf, String)>> {
 
 		let Text = Path.to_string_lossy();
 
-		let Normalised = Hosted::Path::Slash::Fn(&Text);
+		let Normalised = Spatial::Path::Slash::Fn(&Text);
 
 		if COMPILE_EXCLUDES.iter().any(|Each| Normalised.contains(*Each)) {
 			continue;
@@ -265,7 +265,7 @@ fn Sources_Of(Source: &Path) -> Option<Vec<(String, PathBuf, String)>> {
 			continue;
 		};
 
-		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Relative = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		if Relative.is_empty() || !Tree_Archive::Safe_Relative(&Relative) {
 			return None;
@@ -329,7 +329,7 @@ fn Collect_Js(
 		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("js")
 		{
 			if let Ok(Relative) = Path.strip_prefix(Root) {
-				Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
+				Out.push(Spatial::Path::Slash::Fn(&Relative.to_string_lossy()));
 			}
 		}
 	}

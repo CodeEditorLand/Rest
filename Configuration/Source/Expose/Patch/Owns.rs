@@ -2,7 +2,7 @@
 
 /// Whether `Path` is one of the three modules that create a workbench.
 pub fn Fn(Path: &str) -> bool {
-	let Normalised = Hosted::Path::Slash::Fn(Path);
+	let Normalised = Spatial::Path::Slash::Fn(Path);
 
 	Normalised.ends_with("vs/workbench/browser/web.main.js")
 		|| Normalised.ends_with("vs/workbench/browser/web.factory.js")

@@ -51,7 +51,7 @@ pub(in crate::Bundle::Workbench) fn Fn(
 			anyhow!("bundle relative {}: {Cause}", Path.display())
 		})?;
 
-		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Relative = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		if Relative == "manifest.json" {
 			continue;

@@ -14,7 +14,7 @@ pub fn Fn(
 		return None;
 	}
 
-	let Normalised = Hosted::Path::Slash::Fn(Module);
+	let Normalised = Spatial::Path::Slash::Fn(Module);
 
 	let Table = Entries();
 

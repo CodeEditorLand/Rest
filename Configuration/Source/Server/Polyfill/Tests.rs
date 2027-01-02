@@ -24,84 +24,28 @@
 //!   request with a hard-coded `Result: null`.
 
 /// The bundled shell polyfill source: the entry and its decomposed leaves.
-const IPCRenderer: &str = concat!(
-	include_str!("../../Rewrite/Polyfill/IPCRenderer.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Class/IPCRendererImpl.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/ChannelEvent/ResolveChannelEvent.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/ChannelEvent/SubscribeChannelEvent.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/ChannelEvent/SubscribeWire.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/BufferValue.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/BuildIPCMessage.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/DecodeWireBuffer.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/IsVSBuffer.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/ParseIPCMessage.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/SerializeIPC.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Codec/ShapeBinaryResult.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/GetIPCRenderer.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/InstallIPCRendererShim.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Routing/CoerceTauriParameters.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Routing/InvokeMountainRaw.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Routing/MapChannelMethodToTauri.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Routing/ToTauriValue.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/SharedProcess/ServeSharedProcessPort.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Watch/RecordWatchHandle.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Function/Watch/WatchRequestKey.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Generated/DescriptorTables.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Interface/ChannelEventWire.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Interface/IPCRenderer.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Interface/IPCRendererEvent.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Interface/SendToRequest.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Type/ReplyHandler.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/FileSystemWirePrefix.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/InternalVSCodeChannels.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/ServedSharedProcessNonces.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/SharedProcessResponseChannel.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/TextDecoderInstance.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/TextEncoderInstance.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/UtilityProcessWorkerResponseChannel.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/VSCodeEventWires.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/VSCodeSendCommands.ts"),
-	"\n",
-	include_str!("../../Rewrite/Polyfill/IPCRenderer/Value/WatchHandles.ts"),
-);
+/// Read at test time through TestSupport::SourceTree (Walk sorted by path) so the
+/// order follows the source tree instead of a hand include list.
+fn IPCRenderer_Source() -> String {
+	let Rest = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+	let Root = Rest.join("Configuration/Source/Rewrite/Polyfill");
+	let Entry = Root.join("IPCRenderer.ts");
+	let Tree = Root.join("IPCRenderer");
+
+	let mut Source = std::fs::read_to_string(&Entry).expect("IPCRenderer entry is readable");
+
+	for Leaf in TestSupport::SourceTree::Walk::Fn(&Tree, &["ts"], &[]) {
+		Source.push('\n');
+		Source.push_str(&std::fs::read_to_string(&Leaf).unwrap_or_else(|Why| panic!("{}: {Why}", Leaf.display())));
+	}
+
+	Source
+}
 
 #[test]
 fn InstallEventCarriesLocalAndProfileLocation() {
+	let IPCRenderer = IPCRenderer_Source();
+
 	assert!(IPCRenderer.contains("function MapInstallExtensionsEvent"));
 
 	assert!(IPCRenderer.contains("Result.local = Obj.local"));
@@ -117,6 +61,8 @@ fn InstallEventCarriesLocalAndProfileLocation() {
 
 #[test]
 fn UninstallEventCarriesProfileLocation() {
+	let IPCRenderer = IPCRenderer_Source();
+
 	let Start = IPCRenderer
 		.find("function MapUninstallExtensionEvent")
 		.expect("MapUninstallExtensionEvent is declared");
@@ -134,11 +80,15 @@ fn UninstallEventCarriesProfileLocation() {
 
 #[test]
 fn NoExtensionEventSendsUndefinedProfileLocation() {
+	let IPCRenderer = IPCRenderer_Source();
+
 	assert!(!IPCRenderer.contains("profileLocation: undefined"));
 }
 
 #[test]
 fn RunActionReplyIsOwnedByCommandBridge() {
+	let IPCRenderer = IPCRenderer_Source();
+
 	let Start = IPCRenderer
 		.find("private registerRunActionListener(")
 		.expect("registerRunActionListener is declared");
@@ -161,6 +111,8 @@ fn RunActionReplyIsOwnedByCommandBridge() {
 
 #[test]
 fn DescriptorTablesMatchGeneratedRowsAndRejectUnknownChannels() {
+	let IPCRenderer = IPCRenderer_Source();
+
 	let Generated = IPCRenderer
 		.find("Generated by Maintain Codegen Sync from Common::IPC::Descriptor::Table::Renderer")
 		.expect("generated DescriptorTables module is included");

@@ -172,7 +172,7 @@ fn Compiled_Files(Out: &Path) -> Vec<(String, PathBuf)> {
 			continue;
 		};
 
-		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Relative = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		Files.push((Relative, Path.to_path_buf()));
 	}

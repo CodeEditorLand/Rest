@@ -234,7 +234,7 @@ mod Tests {
 		let Names: Vec<String> = Snapshot
 			.keys()
 			.map(|Each| {
-				Hosted::Path::Slash::Fn(
+				Spatial::Path::Slash::Fn(
 					&Each
 						.strip_prefix(Directory.path())
 						.expect("relative")
@@ -289,7 +289,7 @@ mod Tests {
 		let Rows: Vec<(String, bool, bool)> = Found
 			.iter()
 			.map(|Event: &Hosted::Watch::Event::Event| -> (String, bool, bool) {
-				let Path = Hosted::Path::Slash::Fn(
+				let Path = Spatial::Path::Slash::Fn(
 					&Event
 						.Path
 						.strip_prefix(Directory.path())

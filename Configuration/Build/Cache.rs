@@ -600,7 +600,7 @@ fn Key_Of(
 		_ => "preserve",
 	};
 
-	let Name = Hosted::Path::Slash::Fn(&File.to_string_lossy());
+	let Name = Spatial::Path::Slash::Fn(&File.to_string_lossy());
 
 	let Tag = Generator_Tag()?;
 
@@ -651,7 +651,7 @@ fn Key_Path(Out: &Path, Target: &Path) -> Option<String> {
 		.map(Path::to_path_buf)
 		.unwrap_or(Cleaned);
 
-	let Text = Hosted::Path::Slash::Fn(&Shown.to_string_lossy());
+	let Text = Spatial::Path::Slash::Fn(&Shown.to_string_lossy());
 
 	if Text.is_empty()
 		|| Text.contains('\t')

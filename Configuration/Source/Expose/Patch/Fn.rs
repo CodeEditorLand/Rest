@@ -14,7 +14,7 @@ pub fn Fn(Text: &str, Path: &str) -> Outcome {
 		return Outcome::Unchanged;
 	}
 
-	let Normalised = Hosted::Path::Slash::Fn(Path);
+	let Normalised = Spatial::Path::Slash::Fn(Path);
 
 	let Factory = Normalised.ends_with("vs/workbench/browser/web.factory.js");
 

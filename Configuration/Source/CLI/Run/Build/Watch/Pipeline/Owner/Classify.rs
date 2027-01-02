@@ -67,7 +67,7 @@ pub fn Fn(
 			return None;
 		}
 
-		let Text = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
+		let Text = Spatial::Path::Slash::Fn(&Path.to_string_lossy());
 
 		if Text.contains("/Target/")
 			|| Text.contains("/node_modules/")

@@ -7,7 +7,7 @@
 /// compiled method text through `Patch`. This handles braces, strings and
 /// comments inside the method body without a manual brace scan.
 pub fn Fn(Module: &str, Text: &str) -> Option<Effect> {
-	if !Hosted::Path::Slash::Fn(Module).ends_with(Module_Suffix) {
+	if !Spatial::Path::Slash::Fn(Module).ends_with(Module_Suffix) {
 		return None;
 	}
 

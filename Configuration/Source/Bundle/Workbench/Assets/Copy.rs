@@ -75,7 +75,7 @@ fn Fn_Inner(Tree: &Path, Staging: &Path) -> Result<Vec<Asset>> {
 			anyhow!("asset relative {}: {Cause}", Path.display())
 		})?;
 
-		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Relative = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		let Some(Kind) = super::Kind::Fn(&Relative) else {
 			continue;

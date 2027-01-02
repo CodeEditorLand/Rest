@@ -86,7 +86,7 @@ pub(crate) fn Unwrap(Candidate: &Candidate) -> Option<Candidate> {
 
 	let Main = Main.trim();
 
-	let Relative = Hosted::Path::Module::Fn(Main);
+	let Relative = Spatial::Path::Module::Fn(Main);
 
 	if Relative.is_empty() || Relative.contains("..") {
 		return None;

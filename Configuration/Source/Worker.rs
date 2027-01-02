@@ -45,7 +45,7 @@ pub fn Fn(
 
 	// The source path becomes the bootstrap's import specifier, which is
 	// generated JavaScript text and therefore uses `/` on every host.
-	let Entry = Hosted::Path::Slash::Fn(&Source.to_string_lossy());
+	let Entry = Spatial::Path::Slash::Fn(&Source.to_string_lossy());
 
 	let mut Result = Hosted::Text::Builder::TextBuilderRow::New();
 

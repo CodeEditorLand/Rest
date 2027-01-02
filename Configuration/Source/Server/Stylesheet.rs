@@ -95,7 +95,7 @@ pub fn Fn(Paths: &Layout::RestLayoutRow) -> anyhow::Result<usize> {
 
 		let mut Comment = Hosted::Text::Builder::TextBuilderRow::New();
 
-		let Label = Hosted::Path::Slash::Fn(&Each.to_string_lossy());
+		let Label = Spatial::Path::Slash::Fn(&Each.to_string_lossy());
 
 		Comment.Text("/* ").Text(&Label).Text(" */");
 

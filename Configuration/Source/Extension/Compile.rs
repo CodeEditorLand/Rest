@@ -142,7 +142,7 @@ async fn Run(
 		}
 
 		for Entry in Entries {
-			let Relative = Hosted::Path::Module::Fn(&Entry);
+			let Relative = Spatial::Path::Module::Fn(&Entry);
 
 			if Relative.is_empty() {
 				continue;
@@ -303,7 +303,7 @@ fn Server_Project(Directory: &Path) -> Option<Server_Tree> {
 
 	let Main = Main.trim();
 
-	let Relative = Hosted::Path::Module::Fn(Main);
+	let Relative = Spatial::Path::Module::Fn(Main);
 
 	if Relative.is_empty() {
 		return None;
@@ -507,7 +507,7 @@ async fn Run_Gated(Base: &Path, Context: &Rest_Cache::Context) -> Result<()> {
 		}
 
 		for Entry in Entries {
-			let Relative = Hosted::Path::Module::Fn(&Entry);
+			let Relative = Spatial::Path::Module::Fn(&Entry);
 
 			if Relative.is_empty() {
 				continue;

@@ -64,7 +64,7 @@ impl<'a> WorkerWorkers<'a> {
 			return;
 		}
 
-		let Normalised = Hosted::Path::Slash::Fn(&Relative);
+		let Normalised = Spatial::Path::Slash::Fn(&Relative);
 
 		let Trimmed = Normalised
 			.strip_prefix("./")

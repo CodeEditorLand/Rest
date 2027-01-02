@@ -37,7 +37,7 @@ pub fn Fn(Root: &Path) -> Vec<(PathBuf, String)> {
 
 		let Relative = R!(Path
 			.strip_prefix(Root)
-			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+			.map(|Each| Spatial::Path::Slash::Fn(&Each.to_string_lossy()))
 			|> Default);
 
 		if !super::Is_Candidate::Fn(&Relative) {

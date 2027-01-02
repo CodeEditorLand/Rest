@@ -21,7 +21,7 @@ impl Runner {
 			return Ok(());
 		};
 
-		self.Realize_File(&Hosted::Path::Slash::Fn(
+		self.Realize_File(&Spatial::Path::Slash::Fn(
 			&Relative.with_extension("js").to_string_lossy(),
 		))?;
 

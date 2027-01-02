@@ -164,7 +164,7 @@ impl Plan {
 
 			let Target = Placement.Target.strip_prefix(Root).ok()?;
 
-			let Prefix = Hosted::Path::Slash::Fn(&Target.to_string_lossy());
+			let Prefix = Spatial::Path::Slash::Fn(&Target.to_string_lossy());
 
 			if Prefix.is_empty() || !Tree_Archive::Safe_Relative(&Prefix) {
 				return None;
@@ -197,7 +197,7 @@ impl Plan {
 				}
 
 				let Relative =
-					Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+					Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 				if Relative.is_empty()
 					|| !Tree_Archive::Safe_Relative(&Relative)
@@ -241,7 +241,7 @@ impl Plan {
 						.Target
 						.strip_prefix(Root)
 						.map(|Target| {
-							Hosted::Path::Slash::Fn(&Target.to_string_lossy())
+							Spatial::Path::Slash::Fn(&Target.to_string_lossy())
 						})
 						.unwrap_or_default(),
 					Placement.Name.clone(),

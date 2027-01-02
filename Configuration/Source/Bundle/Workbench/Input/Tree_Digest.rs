@@ -33,7 +33,7 @@ pub(in crate::Bundle::Workbench) fn Fn(Root: &Path) -> Result<String> {
 			anyhow!("tree relative {}: {Cause}", Path.display())
 		})?;
 
-		let Relative = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Relative = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		Hasher.Update(Relative.as_bytes());
 

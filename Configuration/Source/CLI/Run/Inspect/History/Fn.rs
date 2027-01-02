@@ -46,7 +46,7 @@ pub fn Fn(
 	// A repository-relative path names git entries and the receipt slug, both
 	// of which are `/`-separated; a Windows shell may hand the path over with
 	// `\` separators.
-	let Path = Hosted::Path::Slash::Fn(Path);
+	let Path = Spatial::Path::Slash::Fn(Path);
 
 	let Layout = crate::Layout::Default::Fn::Fn();
 

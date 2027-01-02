@@ -22,7 +22,7 @@ impl Runner {
 		let Relative =
 			File.strip_prefix(&Rewrite).map_err(|Each| Each.to_string())?;
 
-		let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Text = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		if Text.ends_with(".css") {
 			let Dest = self.Dev.join("Style").join(

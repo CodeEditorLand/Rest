@@ -59,7 +59,7 @@
 /// module under `out/` (or `<prefix>/out/`), or `None` when the entry is not a
 /// bundle target or no compiled module exists for it.
 pub fn Entry(Directory: &Path, Entry: &str) -> Option<PathBuf> {
-	let Relative = Hosted::Path::Module::Fn(Entry);
+	let Relative = Spatial::Path::Module::Fn(Entry);
 
 	let Name =
 		Directory.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
@@ -121,7 +121,7 @@ pub fn Entry(Directory: &Path, Entry: &str) -> Option<PathBuf> {
 /// The file a declared browser entry names: `<entry>.js` when the manifest
 /// omits the suffix, otherwise the declared path.
 pub fn Target(Directory: &Path, Entry: &str) -> PathBuf {
-	let Relative = Hosted::Path::Module::Fn(Entry);
+	let Relative = Spatial::Path::Module::Fn(Entry);
 
 	let Relative = match Relative.ends_with(".js") {
 		true => Relative,

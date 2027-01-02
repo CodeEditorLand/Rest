@@ -83,7 +83,7 @@ fn Fn_Inner(
 		let Relative =
 			R!(Take_Ok_Or(Entry.path().strip_prefix(From), Each, _, continue));
 
-		let Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+		let Text = Spatial::Path::Slash::Fn(&Relative.to_string_lossy());
 
 		if Exclusions
 			.iter()

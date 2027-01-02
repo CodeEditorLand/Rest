@@ -34,7 +34,7 @@ pub fn Fn(
 
 		let Module = R!(Path
 			.strip_prefix(Root)
-			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+			.map(|Each| Spatial::Path::Slash::Fn(&Each.to_string_lossy()))
 			|> Default);
 
 		match crate::Define::Fn::Fn(&Text, &Module, Defines) {

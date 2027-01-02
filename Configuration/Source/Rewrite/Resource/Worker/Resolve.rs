@@ -16,7 +16,7 @@ pub(crate) fn Fn(File: &str, Relative: &str) -> Option<String> {
 		},
 	};
 
-	let Directory = Hosted::Path::Slash::Fn(File);
+	let Directory = Spatial::Path::Slash::Fn(File);
 
 	let Directory = match Directory.rfind('/') {
 		Some(Each) => Directory[..Each].to_string(),
@@ -30,7 +30,7 @@ pub(crate) fn Fn(File: &str, Relative: &str) -> Option<String> {
 	// `/`, so normalise the joined text before splitting.
 	let Joined = Join!(Directory, Path);
 
-	let Joined = Hosted::Path::Slash::Fn(&Joined);
+	let Joined = Spatial::Path::Slash::Fn(&Joined);
 
 	for Each in Joined.split('/') {
 		match Each {

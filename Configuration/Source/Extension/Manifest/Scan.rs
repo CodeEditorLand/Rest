@@ -66,7 +66,7 @@ pub(super) fn Fn(Base: &Path) -> Vec<Found> {
 				&Parsed,
 			),
 
-			Path: Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
+			Path: Spatial::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})
 	})
 	.collect()

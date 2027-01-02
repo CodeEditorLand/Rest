@@ -143,7 +143,7 @@ pub fn Fn(Paths: &Layout::RestLayoutRow) -> Vec<Candidate> {
 	// file that exists to mislead. One difference, expressed where the
 	// difference lives.
 	.filter(|Each| {
-		!Hosted::Path::Slash::Fn(&Each.To).ends_with("/serve.js")
+		!Spatial::Path::Slash::Fn(&Each.To).ends_with("/serve.js")
 			|| crate::Server::Gate::Serve::Fn()
 	})
 	.collect();
