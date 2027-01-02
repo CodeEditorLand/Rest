@@ -586,11 +586,13 @@ pub fn Of(File: &str) -> Vec<&'static Family> {
 		return Vec::new();
 	}
 
-	if Normal == "Target/Knowledge.redb" {
+	if Normal == Common::Profile::Layout::Build::StoreFile::Const {
 		return Families().iter().collect();
 	}
 
-	if let Some(Section) = Normal.strip_prefix("Target/Knowledge.redb#") {
+	if let Some(Section) =
+		Common::Profile::Layout::Build::StoreFile::Strip_Selector(Normal)
+	{
 		return Of_Section(Section);
 	}
 
@@ -616,8 +618,7 @@ pub fn Of(File: &str) -> Vec<&'static Family> {
 pub fn Of_Section(Section: &str) -> Vec<&'static Family> {
 	let Section = Section.trim();
 
-	let Section = Section
-		.strip_prefix("Target/Knowledge.redb#")
+	let Section = Common::Profile::Layout::Build::StoreFile::Strip_Selector(Section)
 		.unwrap_or(Section)
 		.trim();
 

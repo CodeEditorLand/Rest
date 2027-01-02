@@ -6,7 +6,7 @@
 //!   read once for both the symbol pre-pass and the per-file collector, the
 //!   byte length of that text, its SHA-256 computed once from the same text
 //!   (the cache key and every row's `SourceSHA256` use this one digest), the
-//!   file metadata `Stamp` (`Hosted::Derivation::Incremental::Stamp`: size,
+//!   file metadata `Stamp` (`Hosted::Scan::Stamp`: size,
 //!   mtime, change/ctime, creation, file id, volume, attributes and trust), and
 //!   the per-file index entry read for the path.
 //! - `Ensure_Text`: reads the file text on demand when the index fast path
@@ -47,7 +47,7 @@ pub(super) struct RunSourceRow {
 
 	/// Metadata stamp of the file (size, mtime, change/ctime, creation, file
 	/// id, volume, attributes, trust); `None` when the metadata read failed.
-	pub(super) Stamp: Option<Hosted::Derivation::Incremental::Stamp>,
+	pub(super) Stamp: Option<Hosted::Scan::Stamp>,
 
 	/// The valid per-file index entry read for this path, when the cache is
 	/// enabled and the record is present and well formed.

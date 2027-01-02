@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Entry`: one file's persisted scan index: the file's metadata `Stamp`
-//!   (`Hosted::Derivation::Incremental::Stamp`: size, modification time
+//!   (`Hosted::Scan::Stamp`: size, modification time
 //!   nanoseconds, change/ctime time, creation time, file id/inode,
 //!   volume/device, attributes, `Is_File` and `Trusted`), whether the file
 //!   needs the symbol pre-pass, and its coverage summary (`Scanned` or
@@ -19,7 +19,7 @@
 //! - `MUST` treat any stamp field mismatch or an untrusted stored/current stamp
 //!   as an index miss; the content hash is trusted only after full equality of
 //!   two trusted stamps. The metadata reader and platform trust rules stay with
-//!   the shared `Hosted::Derivation::Incremental::Stamp` owner (Unix ctime,
+//!   the shared `Hosted::Scan::Stamp` owner (Unix ctime,
 //!   inode and device; Windows change time, NTFS file index, volume serial,
 //!   creation time and attributes; other platforms untrusted).
 //!
@@ -39,7 +39,7 @@
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Entry {
 	/// Metadata stamp of the file the entry describes.
-	pub Stamp: Hosted::Derivation::Incremental::Stamp,
+	pub Stamp: Hosted::Scan::Stamp,
 
 	/// Whether the file text mentions `enum ` or a quoted `const ` and needs
 	/// the symbol pre-pass.
@@ -55,7 +55,7 @@ pub struct Entry {
 impl Entry {
 	/// Build the entry of one collected file.
 	pub fn Of_Partial(
-		Stamp: Hosted::Derivation::Incremental::Stamp,
+		Stamp: Hosted::Scan::Stamp,
 
 		Needs_Symbols: bool,
 

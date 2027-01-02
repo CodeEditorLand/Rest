@@ -290,7 +290,7 @@ impl Kind {
 
 		let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-		Hosted::Stage::Digest_Parts(&Refs)
+		Hosted::Digest::Parts::Fn(&Refs)
 	}
 
 	/// Semantic digest of the exact upstream inputs this derivation reads.
@@ -382,7 +382,7 @@ impl Kind {
 
 		let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-		Hosted::Stage::Digest_Parts(&Refs)
+		Hosted::Digest::Parts::Fn(&Refs)
 	}
 }
 
@@ -533,7 +533,7 @@ fn Extension_Manifests_Part(Editor: &Path, Include_Server: bool) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	format!("extensions={}", Hosted::Stage::Digest_Parts(&Refs))
+	format!("extensions={}", Hosted::Digest::Parts::Fn(&Refs))
 }
 
 fn Source_Tree_Part(Editor: &Path) -> String {
@@ -560,7 +560,7 @@ fn Family_Digest(
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Some(Hosted::Stage::Digest_Parts(&Refs))
+	Some(Hosted::Digest::Parts::Fn(&Refs))
 }
 
 fn Combined_Output_Digest(
@@ -585,7 +585,7 @@ fn Combined_Output_Digest(
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Some(Hosted::Stage::Digest_Parts(&Refs))
+	Some(Hosted::Digest::Parts::Fn(&Refs))
 }
 
 fn Outputs_Current(

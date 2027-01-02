@@ -669,7 +669,14 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Record who produced the tree's placed artefacts, at which profile and
 	// under which freeze lock: a ready `.app` can then answer which code made
 	// each dependency. A store that is absent is left absent.
-	let Store = std::path::Path::new("../../Target/Knowledge.redb");
+	let Store = Hosted::File::Workspace_Root::Fn(
+		&std::env::current_dir()
+			.unwrap_or_else(|_| std::path::PathBuf::from(".")),
+	)
+	.unwrap_or_else(|| std::path::PathBuf::from("../.."))
+	.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Store = Store.as_path();
 
 	if crate::Model::Fact::Legacy::Fn() && Store.is_file() {
 		let Variant = Hosted::Environment::Typed::ReadProductFlavor()

@@ -88,8 +88,8 @@ fn Populate(Scratch: &Scratch) {
 	Scratch.Write("vs/product/broken.ts", "export const = ;\n");
 }
 
-fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
-	Hosted::Derivation::Incremental::Stamp {
+fn Stamp() -> Hosted::Scan::Stamp {
+	Hosted::Scan::Stamp {
 		Size: 1,
 
 		Modified: 1,

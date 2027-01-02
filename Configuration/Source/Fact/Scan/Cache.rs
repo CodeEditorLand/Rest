@@ -100,7 +100,7 @@
 //!   miss. A concurrent scan whose writer open is refused falls back to a
 //!   read-only advisory session over the same database: warm records are still
 //!   reused, writes and prune are skipped, and the fallback is counted once.
-//! - The index fast path trusts `Hosted::Derivation::Incremental::Stamp` (Unix
+//! - The index fast path trusts `Hosted::Scan::Stamp` (Unix
 //!   ctime/inode/device; Windows change time/NTFS file index/volume/
 //!   creation/attributes; other platforms untrusted). A content change that
 //!   keeps every stamp field equal (or a writer able to forge every exposed
@@ -144,7 +144,7 @@ pub const Schema: &str = Hosted::FactScan::Schema;
 /// `Record::Codec::Version`; the semantic version `Version::Fn()` composes this
 /// constant with the schema tag and codec version, never with the running
 /// binary's size or modification time. Version `3` carries the trusted
-/// `Hosted::Derivation::Incremental::Stamp` index entry (old size+mtime index
+/// `Hosted::Scan::Stamp` index entry (old size+mtime index
 /// records miss and the bounded prune evicts the stale generation).
 /// Version `4` skips empty-string exported constants in the Constants
 /// collector (the `!Value.is_empty()` emission guard), so a cached

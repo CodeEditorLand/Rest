@@ -90,7 +90,7 @@ pub fn Fn() {
 
 	let A_Text = Read_Text("vs/product/a.ts");
 
-	let A_Stamp = Hosted::Derivation::Incremental::Stamp::Read(
+	let A_Stamp = Hosted::Scan::Stamp::Read(
 		&Scratch.Src.join("vs/product/a.ts"),
 	)
 	.expect("a.ts stamp");

@@ -9,7 +9,7 @@
 //!   claim and resolves every exact claim against the channel wire set.
 //! - `Input_Digest(<Land root>) -> String`: semantic digest of the declared
 //!   policy inputs (`Domains_Relative`, `Channel_Relative`) through the shared
-//!   `Hosted::Digest::Tree` and `Hosted::Stage::Digest_Parts` owners.
+//!   `Hosted::Digest::Tree` and `Hosted::Digest::Parts` owners.
 //! - Refuses an unreadable domain directory, leaf/legacy module, constructor
 //!   directory or channel file, and an unparseable leaf/legacy module or
 //!   channel file with `Err`; a module without its predicate function is
@@ -206,7 +206,7 @@ pub fn Input_Digest(Root: &Path) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 use std::path::{Path, PathBuf};

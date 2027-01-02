@@ -18,25 +18,17 @@
 ///
 /// Returns an error when no ancestor is a Land workspace root.
 pub fn Fn() -> anyhow::Result<PathBuf> {
-	let mut Dir = std::env::current_dir()?;
+	let Start = std::env::current_dir()?;
 
-	loop {
-		if Dir.join("pnpm-workspace.yaml").is_file()
-			&& Dir.join("Element").is_dir()
-		{
-			return Ok(Dir);
-		}
+	match Hosted::Workspace::Root::Walk_Where(&Start, &|Dir| {
+		Hosted::Workspace::Root::Has_Marker(Dir) && Dir.join("Element").is_dir()
+	}) {
+		Some(Root) => Ok(Root),
 
-		match Dir.parent() {
-			Some(Parent) => Dir = Parent.to_path_buf(),
-
-			None => {
-				return Err(anyhow::anyhow!(
-					"Watch: no Land root (pnpm-workspace.yaml + Element) above {}",
-					std::env::current_dir()?.display()
-				));
-			},
-		}
+		None => Err(anyhow::anyhow!(
+			"Watch: no Land root (pnpm-workspace.yaml + Element) above {}",
+			Start.display()
+		)),
 	}
 }
 

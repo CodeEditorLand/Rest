@@ -138,7 +138,7 @@ pub fn Fn() {
 	// Additive index and manifest payloads round-trip through the compact
 	// binary codec without changing the existing contribution/symbol tags.
 	let Entry = Cache::Index::Entry {
-		Stamp: Hosted::Derivation::Incremental::Stamp {
+		Stamp: Hosted::Scan::Stamp {
 			Size: 12,
 
 			Modified: 345,

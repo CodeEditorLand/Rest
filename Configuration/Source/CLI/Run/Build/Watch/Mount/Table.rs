@@ -30,9 +30,7 @@ pub fn Fn(Land: &Path) -> Vec<Entry> {
 	// The user extensions root (`$HOME/.fiddee/extensions`) is served under
 	// `/Local/extensions/` so an https dev page can load user-extension assets
 	// (icons, themes) without a `vscode-file://` mixed-content block.
-	if let Some(Home) = Hosted::Environment::Read::String("HOME")
-		.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
-	{
+	if let Some(Home) = Hosted::Environment::Home::Env_String() {
 		let User = std::path::PathBuf::from(Home).join(".fiddee/extensions");
 
 		if User.is_dir() {

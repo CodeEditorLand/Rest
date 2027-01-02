@@ -30,8 +30,8 @@ const KINDS: &str = "kinds-gc";
 
 const ENUMS: &str = "enums-gc";
 
-fn Stamp() -> Hosted::Derivation::Incremental::Stamp {
-	Hosted::Derivation::Incremental::Stamp {
+fn Stamp() -> Hosted::Scan::Stamp {
+	Hosted::Scan::Stamp {
 		Size: 1,
 
 		Modified: 1,

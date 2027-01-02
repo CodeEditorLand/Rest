@@ -27,9 +27,7 @@ pub fn Fn() -> Vec<PathBuf> {
 		Common::Profile::Layout::Build::BuiltinExtensionCacheDirectory::Const,
 	));
 
-	if let Some(Home) = Hosted::Environment::Read::OS("HOME")
-		.or_else(|| Hosted::Environment::Read::OS("USERPROFILE"))
-	{
+	if let Some(Home) = Hosted::Environment::Home::Env_OS() {
 		let Home = PathBuf::from(Home);
 
 		Directories.push(

@@ -172,7 +172,7 @@ pub fn Input_Digest(Root: &Path) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Derives and publishes VSCodeProcessModel rows from the scanned sources.

@@ -84,7 +84,7 @@
 //!   file (the table digest changed), while editing any other file re-collects
 //!   only that file.
 //! - The index fast path trusts the filesystem's metadata change signals
-//!   through `Hosted::Derivation::Incremental::Stamp` (Unix ctime/inode/device;
+//!   through `Hosted::Scan::Stamp` (Unix ctime/inode/device;
 //!   Windows change time/NTFS file index/volume/creation/attributes; other
 //!   platforms untrusted). A content change that keeps every stamp field equal
 //!   (or a writer able to forge every exposed metadata field) is not detected
@@ -300,7 +300,7 @@ pub fn Configured_With_Clock(
 			.into_par_iter()
 			.map(|(Path, Relative): (std::path::PathBuf, String)| {
 				let Stamp =
-					Hosted::Derivation::Incremental::Stamp::Read(&Path).ok();
+					Hosted::Scan::Stamp::Read(&Path).ok();
 
 				let Trusted = Stamp
 					.as_ref()

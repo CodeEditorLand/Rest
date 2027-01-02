@@ -150,7 +150,7 @@ pub fn Input_Digest(Root: &std::path::Path) -> String {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Hosted::Stage::Digest_Parts(&Refs)
+	Hosted::Digest::Parts::Fn(&Refs)
 }
 
 /// Semantic digest of the committed fact state on `Root`.
@@ -192,9 +192,9 @@ pub fn State_Digest(Root: &std::path::Path) -> Option<String> {
 	let Family_Refs: Vec<&str> =
 		Family_Parts.iter().map(String::as_str).collect();
 
-	let Family_Digest = Hosted::Stage::Digest_Parts(&Family_Refs);
+	let Family_Digest = Hosted::Digest::Parts::Fn(&Family_Refs);
 
-	Some(Hosted::Stage::Digest_Parts(&[
+	Some(Hosted::Digest::Parts::Fn(&[
 		Manifest_Digest.as_str(),
 		Scan_Digest.as_str(),
 		Sealed_Digest.as_str(),
@@ -215,7 +215,7 @@ pub fn Configuration_Digest() -> String {
 		&Version,
 	];
 
-	Hosted::Stage::Digest_Parts(&Parts)
+	Hosted::Digest::Parts::Fn(&Parts)
 }
 
 /// Stage identity of the Rest Fact publish stage.

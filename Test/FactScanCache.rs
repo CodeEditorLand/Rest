@@ -40,7 +40,7 @@
 //!   records, supports partial/resumable GC with `Limit` and equivalence, skips
 //!   GC when `Max_Bytes == 0`, and leaves stale-generation eviction to `Prune`
 //!   with separate counters.
-//! - `IndexTrust`: trusted `Hosted::Derivation::Incremental::Stamp` hardening:
+//! - `IndexTrust`: trusted `Hosted::Scan::Stamp` hardening:
 //!   a same-size content rewrite with restored mtime misses via change time/
 //!   file identity and re-collects (old size+mtime would have hit), untrusted
 //!   stored stamps fall back to read+hash+heal, and a metadata-only touch

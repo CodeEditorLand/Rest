@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - A same-size content rewrite that restores the original modification time
-//!   still changes the trusted `Hosted::Derivation::Incremental::Stamp` change
+//!   still changes the trusted `Hosted::Scan::Stamp` change
 //!   time/file identity, so the index misses, the file is read and
 //!   re-collected, the outcome equals the uncached run on the tampered tree
 //!   (where the old size+mtime match would have returned the stale record), and
@@ -57,7 +57,7 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 
 	let Path = Scratch.Src.join("vs/product/c.ts");
 
-	let Original_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+	let Original_Stamp = Hosted::Scan::Stamp::Read(&Path)
 		.expect("c.ts stamp");
 
 	let Original_Modified = std::fs::metadata(&Path)
@@ -86,7 +86,7 @@ fn Tampered_Same_Size_Restored_Mtime_Invalidates() {
 		File.set_modified(Original_Modified).expect("restore c.ts mtime");
 	}
 
-	let Tampered_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+	let Tampered_Stamp = Hosted::Scan::Stamp::Read(&Path)
 		.expect("tampered c.ts stamp");
 
 	assert_eq!(Tampered_Stamp.Size, Original_Stamp.Size);
@@ -274,7 +274,7 @@ fn Metadata_Only_Touch_Refreshes_Index_Without_Reparse() {
 
 	Scratch.Write("vs/product/c.ts", &Text);
 
-	let Current_Stamp = Hosted::Derivation::Incremental::Stamp::Read(&Path)
+	let Current_Stamp = Hosted::Scan::Stamp::Read(&Path)
 		.expect("c.ts stamp");
 
 	let Touched = Scratch.Run(&Kinds, &Enabled);

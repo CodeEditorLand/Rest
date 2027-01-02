@@ -62,7 +62,7 @@ pub const Artifact_Path: &str =
 
 /// Repository-relative path of the shared knowledge store whose typed
 /// `Store::Upstream::Contribution*` rows the model reads.
-pub const Contribution_Path: &str = "Target/Knowledge.redb";
+pub const Contribution_Path: &str = Common::Profile::Layout::Build::StoreFile::Const;
 
 /// Provenance stamped into every `Kind::ConfigurationModel` derived row.
 pub const Derived_Provenance: &str =
