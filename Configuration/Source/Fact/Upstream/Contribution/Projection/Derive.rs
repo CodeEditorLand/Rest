@@ -269,15 +269,15 @@ pub fn Fn(
 
 			Declared.insert(Name.clone(), Count);
 
-			let Route = match Hosted::ExtensionManifest::ContributionSection::From_Key(
+			let Route = match Hosted::ExtensionManifest::ContributionSection::Enum::From_Key(
 				&Name,
 			) {
 				Some(Class) => match Class.Route() {
-					Hosted::ExtensionManifest::ContributionSectionRoute::Typed => {
+					Hosted::ExtensionManifest::ContributionSectionRoute::Enum::Typed => {
 						"Typed"
 					},
 
-					Hosted::ExtensionManifest::ContributionSectionRoute::Stock => {
+					Hosted::ExtensionManifest::ContributionSectionRoute::Enum::Stock => {
 						"Stock"
 					},
 				},

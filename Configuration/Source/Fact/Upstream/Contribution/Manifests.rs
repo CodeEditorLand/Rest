@@ -16,9 +16,9 @@
 //!   `Themes`, `Sections`) and the typed `SectionEntries` rows covering every
 //!   contributes section.
 //! - `MUST` classify every contributes section key through
-//!   `Hosted::ExtensionManifest::ContributionSection` and refuse an unknown
-//!   section or a per-section entry-count mismatch before returning rows
-//!   (mechanism: `Validate_Sections` over every row).
+//!   `Hosted::ExtensionManifest::ContributionSection::Enum` and refuse an
+//!   unknown section or a per-section entry-count mismatch before returning
+//!   rows (mechanism: `Section::Validate_Sections::Fn` over every row).
 //! - The parsing, activation-event derivation, contribution row projection and
 //!   inventory classification all live in `Hosted::ExtensionManifest`; this
 //!   module only owns the upstream directory walk and the fact row list.
@@ -28,7 +28,7 @@
 //!   only with a language `configuration`, `onView:`, `onTerminalProfile:`,
 //!   `onAuthenticationRequest:`, `onWalkthrough:`, `onCustomEditor:`,
 //!   `onNotebookSerializer:`, `onRenderer:`, chat and language-model
-//!   generators, and the rest of `Generator_Sections`).
+//!   generators, and the rest of `Generator_Sections::Const`).
 //!   `NormalizedActivationEvents` is the sorted union of the declared events
 //!   (with `onUri` rewritten to `onUri:<lowercase extension id>`) and the
 //!   implicit events; both are empty when the manifest has neither `main` nor
@@ -43,9 +43,9 @@
 //!
 //! - `Fn` returns every upstream manifest that parses, including manifests the
 //!   product excludes or treats as test-only; the shipped inventory is the
-//!   subset `Hosted::ExtensionManifest::IsShippedBuiltin` accepts (see the
-//!   inventory test), so contribution facts stay complete while build-time and
-//!   runtime scanners share one classification.
+//!   subset `Hosted::ExtensionManifest::Inventory::IsShippedBuiltin::Fn`
+//!   accepts (see the inventory test), so contribution facts stay complete
+//!   while build-time and runtime scanners share one classification.
 //! - `configurationDefaults` contributes no property definition row; it is
 //!   projected to its own `ConfigurationDefaults` rows and counted in
 //!   `Sections`.
@@ -105,8 +105,8 @@ pub fn Fn(
 			.and_then(|Scanned| {
 				match Scanned.as_ref() {
 					Ok(Manifest) => {
-						Some(Hosted::ExtensionManifest::ToFactRow(
-							&Hosted::ExtensionManifest::Parse(Name, Manifest),
+						Some(Hosted::ExtensionManifest::Projection::ToFactRow::Fn(
+							&Hosted::ExtensionManifest::Parse::Fn(Name, Manifest),
 							Name,
 						))
 					},
@@ -147,19 +147,19 @@ pub fn Fn(
 	for Row in &Rows {
 		let ID = Row["ID"].as_str().unwrap_or_default();
 
-		let Sections: Vec<Hosted::ExtensionManifest::SectionRow> =
+		let Sections: Vec<Hosted::ExtensionManifest::Row::SectionRow::Struct> =
 			serde_json::from_value(Row["Sections"].clone()).map_err(|Why| {
 				format!("contribution manifest {ID} sections: {Why}")
 			})?;
 
-		let Entries: Vec<Hosted::ExtensionManifest::SectionEntryRow> =
+		let Entries: Vec<Hosted::ExtensionManifest::Row::SectionEntryRow::Struct> =
 			serde_json::from_value(Row["SectionEntries"].clone()).map_err(
 				|Why| {
 					format!("contribution manifest {ID} section entries: {Why}")
 				},
 			)?;
 
-		Hosted::ExtensionManifest::Validate_Sections(ID, &Sections, &Entries)?;
+		Hosted::ExtensionManifest::Section::Validate_Sections::Fn(ID, &Sections, &Entries)?;
 	}
 
 	Ok((Rows, Scanned, Skipped, Skipped_Directories))
@@ -168,11 +168,9 @@ pub fn Fn(
 #[cfg(test)]
 mod Test {
 	use bbtree::unsync::BBTreeSet;
-	use Hosted::ExtensionManifest::{
-		Generator_Sections,
-		Implicit_Activation_Events,
-		Normalized_Activation_Events,
-	};
+	use Hosted::ExtensionManifest::Activation::Implicit_Activation_Events::Fn as Implicit_Activation_Events;
+	use Hosted::ExtensionManifest::Activation::Normalized_Activation_Events::Fn as Normalized_Activation_Events;
+	use Hosted::ExtensionManifest::Generator_Sections::Const as Generator_Sections;
 
 	use super::*;
 
@@ -467,7 +465,7 @@ mod Test {
 		let Shipped: Vec<&Value> = Rows
 			.iter()
 			.filter(|Each| {
-				Hosted::ExtensionManifest::IsShippedBuiltin(
+				Hosted::ExtensionManifest::Inventory::IsShippedBuiltin::Fn(
 					Each["Directory"].as_str().unwrap_or_default(),
 					&Excluded,
 					Deny,
@@ -498,7 +496,7 @@ mod Test {
 				continue;
 			};
 
-			if !Hosted::ExtensionManifest::IsShippedBuiltin(
+			if !Hosted::ExtensionManifest::Inventory::IsShippedBuiltin::Fn(
 				&Name, &Excluded, Deny, TestOnly,
 			) {
 				continue;
@@ -515,7 +513,7 @@ mod Test {
 			};
 
 			Runtime_IDs
-				.push(Hosted::ExtensionManifest::Parse(&Name, &Manifest).ID);
+				.push(Hosted::ExtensionManifest::Parse::Fn(&Name, &Manifest).ID);
 		}
 
 		Runtime_IDs.sort();

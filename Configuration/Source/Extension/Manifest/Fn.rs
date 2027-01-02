@@ -84,7 +84,7 @@ pub fn Fn(Paths: &Layout::RestLayoutRow) -> Result<()> {
 				// denied directories unless the `Test` switch admits them;
 				// the build-time manifest must record the same built-in
 				// inventory for the same switch state.
-				if !Hosted::ExtensionManifest::IsIncludedBuiltin(
+				if !Hosted::ExtensionManifest::Inventory::IsIncludedBuiltin::Fn(
 					Directory,
 
 					&Excluded,

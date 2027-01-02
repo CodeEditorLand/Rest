@@ -140,7 +140,7 @@ pub async fn Fn() {
 
 	assert_eq!(
 		Row["normalized"]["schema"].as_str(),
-		Some(Hosted::ExtensionManifest::Schema)
+		Some(Hosted::ExtensionManifest::Schema::Const)
 	);
 
 	assert_eq!(
@@ -156,7 +156,7 @@ pub async fn Fn() {
 
 		assert_eq!(
 			Each["normalized"]["schema"].as_str(),
-			Some(Hosted::ExtensionManifest::Schema)
+			Some(Hosted::ExtensionManifest::Schema::Const)
 		);
 	}
 }

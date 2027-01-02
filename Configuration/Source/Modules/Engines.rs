@@ -72,7 +72,7 @@ pub(in crate::Modules) fn Check(
 			continue;
 		};
 
-		if Hosted::ExtensionCompatibility::Satisfies(Range, Host) == Some(false)
+		if Hosted::ExtensionCompatibility::Range::Satisfies::Fn(Range, Host) == Some(false)
 		{
 			Warnings.push(format!(
 				"declares engines.{Field} `{Range}` but the host {Field} is \

@@ -62,7 +62,7 @@ pub fn Fn(Paths: &Layout::RestLayoutRow) -> Outcome {
 	)> {
 		let Parsed = crate::Modules::Manifest::Read_At(Directory)?;
 
-		let Manifest = Hosted::ExtensionManifest::Parse(Name, &Parsed);
+		let Manifest = Hosted::ExtensionManifest::Parse::Fn(Name, &Parsed);
 
 		let Publisher = Manifest.Publisher.clone();
 

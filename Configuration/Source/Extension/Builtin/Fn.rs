@@ -465,16 +465,16 @@ fn Stage_Archive(
 			},
 		};
 
-	let Parsed = Hosted::ExtensionManifest::Parse(&Pin.Name, &ManifestValue);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(&Pin.Name, &ManifestValue);
 
-	match Hosted::ExtensionCompatibility::Pin_Matches_Manifest(
+	match Hosted::ExtensionCompatibility::VSIX::Pin_Matches_Manifest::Fn(
 		&Pin.Name,
 		&Pin.Version,
 		&Parsed,
 	) {
-		Hosted::ExtensionCompatibility::Compatibility::Compatible => {},
+		Hosted::ExtensionCompatibility::Answer::Compatibility::Enum::Compatible => {},
 
-		Hosted::ExtensionCompatibility::Compatibility::Refused(Reasons) => {
+		Hosted::ExtensionCompatibility::Answer::Compatibility::Enum::Refused(Reasons) => {
 			let _ = std::fs::remove_dir_all(&Temp);
 
 			let Detail: Vec<String> =

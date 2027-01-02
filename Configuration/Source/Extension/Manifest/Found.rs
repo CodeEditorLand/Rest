@@ -17,9 +17,9 @@ pub(super) struct ManifestFound {
 	/// The extension directory path.
 	pub(super) Path: String,
 
-	/// The shared `Hosted::ExtensionManifest::Normalized` projection
-	/// (`Land.ExtensionManifest/1`: identity, entries, metadata, activation
-	/// events and contribution rows) for Cocoon and Mountain.
+	/// The shared `Hosted::ExtensionManifest::Projection::Normalized::Fn`
+	/// projection (`Land.ExtensionManifest/1`: identity, entries, metadata,
+	/// activation events and contribution rows) for Cocoon and Mountain.
 	pub(super) Normalized: Value,
 
 	/// True when the extension came from the built-in tree (the placed

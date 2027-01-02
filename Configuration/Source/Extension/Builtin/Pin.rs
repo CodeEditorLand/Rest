@@ -79,13 +79,13 @@ pub fn Fn(Product: &serde_json::Value) -> Result<Vec<BuiltinPin>, String> {
 			})?
 			.to_ascii_lowercase();
 
-		if !Hosted::ExtensionCompatibility::Is_Safe_Pin_Segment(Name) {
+		if !Hosted::ExtensionCompatibility::VSIX::Is_Safe_Pin_Segment::Fn(Name) {
 			return Err(format!(
 				"builtInExtensions[{Index}] has an unsafe name '{Name}'"
 			));
 		}
 
-		if !Hosted::ExtensionCompatibility::Is_Safe_Pin_Segment(Version) {
+		if !Hosted::ExtensionCompatibility::VSIX::Is_Safe_Pin_Segment::Fn(Version) {
 			return Err(format!(
 				"builtInExtensions[{Index}] ({Name}) has an unsafe version \
 				 '{Version}'"

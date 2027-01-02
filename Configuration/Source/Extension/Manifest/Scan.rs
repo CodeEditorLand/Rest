@@ -45,21 +45,21 @@ pub(super) fn Fn(Base: &Path) -> Vec<Found> {
 						)
 						.ok()
 					})
-					.map(|Each| Hosted::ExtensionManifest::Messages(&Each))
+					.map(|Each| Hosted::ExtensionManifest::Localization::Messages::Fn(&Each))
 					|> Default);
 
 		if !NLS.is_empty() {
-			Hosted::ExtensionManifest::Resolve(&mut Manifest, &NLS);
+			Hosted::ExtensionManifest::Localization::Resolve::Fn(&mut Manifest, &NLS);
 		}
 
-		let Parsed = Hosted::ExtensionManifest::Parse(&Entry, &Manifest);
+		let Parsed = Hosted::ExtensionManifest::Parse::Fn(&Entry, &Manifest);
 
 		Some(Found {
 			Builtin: false,
 
 			ID: Parsed.ID.clone(),
 
-			Normalized: Hosted::ExtensionManifest::Normalized(&Parsed),
+			Normalized: Hosted::ExtensionManifest::Projection::Normalized::Fn(&Parsed),
 
 			Path: Hosted::Path::Slash::Fn(&Directory.to_string_lossy()),
 		})

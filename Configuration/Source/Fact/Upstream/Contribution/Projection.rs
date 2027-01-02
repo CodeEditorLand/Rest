@@ -26,8 +26,8 @@
 //!   views, activation events and one classified contributes section row per
 //!   upstream section key (name, delivery route, extension count, declared unit
 //!   count, typed entry count). Every extension section must classify through
-//!   `Hosted::ExtensionManifest::ContributionSection` and its typed entry rows
-//!   must equal its declared count, else an `Error` finding fails
+//!   `Hosted::ExtensionManifest::ContributionSection::Enum` and its typed entry
+//!   rows must equal its declared count, else an `Error` finding fails
 //!   `Store::Write::Fn` and `Store::Check::Fn`; unknown sections never become
 //!   silent gaps. The dispatch class is derived only from the typed rows (route
 //!   facts, `oxc:APICommand`/`oxc:APICommandTarget` derivations, manifest

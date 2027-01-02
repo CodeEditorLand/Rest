@@ -76,7 +76,7 @@ pub(in crate::Modules) fn Warnings(
 			continue;
 		};
 
-		if Hosted::ExtensionCompatibility::Satisfies(Range, &Version)
+		if Hosted::ExtensionCompatibility::Range::Satisfies::Fn(Range, &Version)
 			== Some(false)
 		{
 			Warnings.push(format!(
