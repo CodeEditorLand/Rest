@@ -33,7 +33,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use tokio::sync::Notify;
 use Hosted::{
-	Debounce::{Dispose_Outcome::Dispose_Outcome, Options},
+	Debounce::{Dispose_Outcome::Dispose_Outcome, Options::Options},
 	Watch::{Event, Session, Submit_Outcome},
 };
 
