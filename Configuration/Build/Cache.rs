@@ -202,7 +202,7 @@ impl Context {
 
 		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
+		let Workspace = Hosted::File::Reads::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		let Target = PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?);
 
@@ -229,7 +229,7 @@ impl Context {
 
 		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
+		let Workspace = Hosted::File::Reads::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		Some(Self {
 			Dir: Self::Dir_Of(&Workspace),
@@ -403,14 +403,14 @@ impl Session {
 
 	/// Write verified object bytes to the output path atomically.
 	pub(crate) fn Restore(&self, Bytes: &[u8]) -> std::io::Result<()> {
-		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Bytes)
+		Hosted::File::Writes::WriteAtomicBytes::Fn(&self.Out, Bytes)
 			.map_err(std::io::Error::other)
 	}
 
 	/// Write the freshly compiled output atomically and record it in the
 	/// cache. Output write errors propagate; cache I/O errors never do.
 	pub(crate) fn Finish(&self, Code: &[u8]) -> std::io::Result<()> {
-		Hosted::File::WriteAtomicBytes::Fn(&self.Out, Code)
+		Hosted::File::Writes::WriteAtomicBytes::Fn(&self.Out, Code)
 			.map_err(std::io::Error::other)?;
 
 		Record(&self.Context, &self.Key, Code);
@@ -499,7 +499,7 @@ fn Generator_Tag() -> Option<&'static str> {
 
 			let Workspace = std::env::current_dir()
 				.ok()
-				.and_then(|CWD| Hosted::File::Workspace_Root::Fn(&CWD));
+				.and_then(|CWD| Hosted::File::Reads::Workspace_Root::Fn(&CWD));
 
 			let Lock = Workspace
 				.as_deref()
@@ -764,7 +764,7 @@ pub(crate) fn Digest(Bytes: &[u8]) -> String { Hash::Digest(Bytes) }
 
 /// Write one file through the cache's sibling temp file and rename.
 pub(crate) fn Write_File(At: &Path, Bytes: &[u8]) -> std::io::Result<()> {
-	Hosted::File::WriteAtomicBytes::Fn(At, Bytes).map_err(std::io::Error::other)
+	Hosted::File::Writes::WriteAtomicBytes::Fn(At, Bytes).map_err(std::io::Error::other)
 }
 
 /// SHA-256 of an existing file's bytes; an I/O error is `Err`.

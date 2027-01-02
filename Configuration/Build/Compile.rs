@@ -156,7 +156,7 @@ pub(super) fn Fn(
 	if let Some(Session) = &Cached {
 		Session.Finish(Code.as_bytes())?;
 	} else {
-		Hosted::File::WriteChanged::Fn(Out, &Code)
+		Hosted::File::Writes::WriteChanged::Fn(Out, &Code)
 			.map_err(std::io::Error::other)?;
 	}
 

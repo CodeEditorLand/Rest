@@ -37,13 +37,13 @@ pub(crate) fn Fn(TLSDir: &Path) -> anyhow::Result<TlsAcceptor> {
 
 			let Key_PEM = Key.serialize_pem();
 
-			Hosted::File::WriteAtomic::Fn(&Cert_Path, &Cert_PEM).map_err(
+			Hosted::File::Writes::WriteAtomic::Fn(&Cert_Path, &Cert_PEM).map_err(
 				|Cause| {
 					anyhow::anyhow!("write {}: {Cause}", Cert_Path.display())
 				},
 			)?;
 
-			Hosted::File::WriteAtomic::Fn(&Key_Path, &Key_PEM).map_err(
+			Hosted::File::Writes::WriteAtomic::Fn(&Key_Path, &Key_PEM).map_err(
 				|Cause| {
 					anyhow::anyhow!("write {}: {Cause}", Key_Path.display())
 				},

@@ -95,7 +95,7 @@ pub fn Outputs(
 		match crate::Realize::Fn::Fn(&Module, &Text, &Context) {
 			crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Next) => {
 				if Next != Text {
-					Hosted::File::WriteChanged::Fn(&Path, &Next).map_err(
+					Hosted::File::Writes::WriteChanged::Fn(&Path, &Next).map_err(
 						|Cause| {
 							anyhow::anyhow!(
 								"test rewrite: cannot write {}: {Cause}",

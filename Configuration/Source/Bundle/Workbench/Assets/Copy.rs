@@ -13,7 +13,7 @@
 //! ## Limits
 //!
 //! - Each selected asset is streamed for its digest and copied through
-//!   `Hosted::File::CopyChanged::Fn` (bounded chunk compare/copy); no asset is
+//!   `Hosted::File::Writes::CopyChanged::Fn` (bounded chunk compare/copy); no asset is
 //!   read whole into memory.
 //! - It does not copy source maps, declarations or built-in extensions.
 //! - Records one `Rest.Asset.Bundle` `Hosted::Stage` row around the copy batch
@@ -94,18 +94,18 @@ fn Fn_Inner(Tree: &Path, Staging: &Path) -> Result<Vec<Asset>> {
 				anyhow!("asset read {}: {Cause}", Path.display())
 			})?;
 
-		match Hosted::File::CopyChanged::Fn(Path, &Destination) {
+		match Hosted::File::Writes::CopyChanged::Fn(Path, &Destination) {
 			Ok(_) => {},
 
-			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. }) => {
 				return Err(anyhow!("asset read {}: {Why}", Path.display()));
 			},
 
-			Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
 				return Err(anyhow!("asset read {}: {Why}", Path.display()));
 			},
 
-			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 				return Err(anyhow!(
 					"asset write {}: {Why}",
 					Destination.display()

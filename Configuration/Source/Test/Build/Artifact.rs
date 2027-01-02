@@ -772,7 +772,7 @@ pub fn Write(
 	let Artifact_At =
 		Path::new(Out).join(super::Program::Artifact_Relative_Out);
 
-	Hosted::File::WriteAtomic::Fn(&Artifact_At, &Assembled.Artifact_Text)
+	Hosted::File::Writes::WriteAtomic::Fn(&Artifact_At, &Assembled.Artifact_Text)
 		.map_err(|Cause| {
 			anyhow::anyhow!(
 				"test artifact: cannot write {}: {Cause}",
@@ -1397,7 +1397,7 @@ pub fn Write(
 	let Certificate_At =
 		Path::new(Out).join(super::Program::Certificate_Relative_Out);
 
-	Hosted::File::WriteAtomic::Fn(&Certificate_At, &Certificate_Text).map_err(
+	Hosted::File::Writes::WriteAtomic::Fn(&Certificate_At, &Certificate_Text).map_err(
 		|Cause| {
 			anyhow::anyhow!(
 				"test build certificate: cannot write {}: {Cause}",

@@ -62,7 +62,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	for Name in Names(&Prepared) {
 		let Target = Target_Dir.join(Name.as_str());
 
-		match Hosted::File::CopyChanged::Fn(
+		match Hosted::File::Writes::CopyChanged::Fn(
 			&Prepared.join(Name.as_str()),
 			&Target,
 		) {
@@ -74,11 +74,11 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 
 			Ok(false) => Unchanged += 1,
 
-			Err(Hosted::File::CopyChanged::Fault::Read { .. }) => {},
+			Err(Hosted::File::Writes::CopyChanged::Fault::Read { .. }) => {},
 
-			Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { .. }) => {},
+			Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { .. }) => {},
 
-			Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 				Refused.push(format!("{}: {Why}", Target.display()))
 			},
 		}
@@ -86,7 +86,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 
 	let Stylesheet_Target = Target_Dir.join(Stylesheet_Name);
 
-	match Hosted::File::WriteChanged::Fn(&Stylesheet_Target, Stylesheet) {
+	match Hosted::File::Writes::WriteChanged::Fn(&Stylesheet_Target, Stylesheet) {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Stylesheet_Target);
 

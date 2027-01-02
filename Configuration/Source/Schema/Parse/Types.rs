@@ -9,7 +9,7 @@
 pub fn Fn(
 	VSCodeDts: &Path,
 ) -> Result<crate::Schema::Types::SchemaTypes, String> {
-	let Text = R!((Hosted::File::Read::Fn(VSCodeDts)) |> Context(VSCodeDts.display()))?;
+	let Text = R!((Hosted::File::Reads::Read::Fn(VSCodeDts)) |> Context(VSCodeDts.display()))?;
 
 	crate::Schema::Types::Parse::Fn(&Text, VSCodeDts)
 }

@@ -24,7 +24,7 @@
 //!   closure match but an output is missing or altered and the archive
 //!   verifies. `Rebuild(Reason)` otherwise, naming the first failing check.
 //! - `Session::Restore(Files) -> Result<(), String>`: writes each verified
-//!   output through `Hosted::File::WriteChangedBytes` (parent directories
+//!   output through `Hosted::File::Writes::WriteChangedBytes` (parent directories
 //!   created, atomic sibling rename, unchanged files untouched).
 //! - `Session::Finish(Files, Dependencies)`: sorts and deduplicates the emitted
 //!   outputs and the verified dependency closure, encodes the canonical archive
@@ -285,7 +285,7 @@ impl Session {
 
 			let At = self.Out_Root.join(Relative);
 
-			Hosted::File::WriteChangedBytes::Fn(&At, Bytes)
+			Hosted::File::Writes::WriteChangedBytes::Fn(&At, Bytes)
 				.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
@@ -826,7 +826,7 @@ fn Rolldown_Identity() -> Option<&'static str> {
 		.get_or_init(|| {
 			let Workspace = std::env::current_dir()
 				.ok()
-				.and_then(|CWD| Hosted::File::Workspace_Root::Fn(&CWD));
+				.and_then(|CWD| Hosted::File::Reads::Workspace_Root::Fn(&CWD));
 
 			let Lock = Workspace
 				.as_deref()

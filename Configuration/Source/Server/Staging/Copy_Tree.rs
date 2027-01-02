@@ -25,7 +25,7 @@ pub fn Fn(From: &Path, To: &Path) -> anyhow::Result<()> {
 				None => {},
 			}
 
-			Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(
+			Hosted::File::Writes::CopyChanged::Fn(Entry.path(), &Target).map_err(
 				|Why| {
 					anyhow::anyhow!(
 						"copy {} to {}: {Why}",

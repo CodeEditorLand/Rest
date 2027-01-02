@@ -54,7 +54,7 @@ pub(in crate::Test::Build::Extension) fn Fn(
 				})?;
 			}
 
-			Hosted::File::CopyChanged::Fn(&Path, &Target).map_err(|Why| {
+			Hosted::File::Writes::CopyChanged::Fn(&Path, &Target).map_err(|Why| {
 				anyhow::anyhow!(
 					"test extension: cannot copy {} -> {}: {Why}",
 					Path.display(),

@@ -19,7 +19,7 @@
 //!   `Contract::Cursor::Validate` plus the history membership check), so a bad
 //!   cursor never silently replays duplicates or nothing.
 //! - `MUST` append the receipt line before rewriting the cursor through
-//!   `Hosted::File::WriteChanged::Fn` (unique temporary sibling plus rename;
+//!   `Hosted::File::Writes::WriteChanged::Fn` (unique temporary sibling plus rename;
 //!   identical bytes are left untouched) so the cursor is the single commit
 //!   point and is never advanced past a failed receipt write (mechanism:
 //!   ordered append, then atomic `WriteChanged`).
@@ -174,7 +174,7 @@ pub fn Fn(
 		let Record_Text =
 			R!((serde_json::to_string(&Record)) |> Context("cursor json"))?;
 
-		Hosted::File::WriteChanged::Fn(Cursor, &Record_Text)
+		Hosted::File::Writes::WriteChanged::Fn(Cursor, &Record_Text)
 			.map_err(|Each| format!("cursor write: {Each}"))?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(Cursor);

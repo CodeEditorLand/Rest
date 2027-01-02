@@ -103,7 +103,7 @@ fn Fn_Inner(
 			None => {},
 		}
 
-		Hosted::File::CopyChanged::Fn(Entry.path(), &Target).map_err(
+		Hosted::File::Writes::CopyChanged::Fn(Entry.path(), &Target).map_err(
 			|Why| {
 				anyhow::anyhow!(
 					"copy {} to {}: {Why}",

@@ -97,11 +97,11 @@ pub fn Fn(Model: &Model, Out: &Path) -> Result<usize, String> {
 		&ExtHost_Path,
 	)?;
 
-	Hosted::File::Ensure::Fn(Out)?;
+	Hosted::File::Writes::Ensure::Fn(Out)?;
 
-	Hosted::File::Write::Fn(&Features_Path, &Features)?;
+	Hosted::File::Writes::Write::Fn(&Features_Path, &Features)?;
 
-	Hosted::File::Write::Fn(&ExtHost_Path, &ExtHost)?;
+	Hosted::File::Writes::Write::Fn(&ExtHost_Path, &ExtHost)?;
 
 	Ok(Model
 		.Interfaces

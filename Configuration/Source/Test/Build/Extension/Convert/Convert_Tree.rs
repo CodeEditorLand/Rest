@@ -41,7 +41,7 @@ pub(in crate::Test::Build::Extension) fn Fn(Out: &Path, Escape: &[&str]) -> anyh
 		return Ok((Files.len(), false));
 	}
 
-	let Absolute = Hosted::File::Canonical::Resolve(Out).map_err(|Cause| {
+	let Absolute = Hosted::File::Reads::Canonical::Resolve(Out).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test extension: canonicalize {}: {Cause}",
 			Out.display()
@@ -186,7 +186,7 @@ pub(in crate::Test::Build::Extension) fn Fn(Out: &Path, Escape: &[&str]) -> anyh
 		}
 
 		if Cleaned != Text {
-			Hosted::File::WriteChanged::Fn(File, &Cleaned).map_err(
+			Hosted::File::Writes::WriteChanged::Fn(File, &Cleaned).map_err(
 				|Cause| {
 					anyhow::anyhow!(
 						"test extension: cannot write {}: {Cause}",

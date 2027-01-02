@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Dependency, Target, Relative) -> anyhow::Result<File_Row>`: hashes the source, creates parents and copies through `Hosted::File::CopyChanged` only when changed.
+//! - `Fn(Dependency, Target, Relative) -> anyhow::Result<File_Row>`: hashes the source, creates parents and copies through `Hosted::File::Writes::CopyChanged` only when changed.
 //!
 //! ## Limits
 //!
@@ -37,7 +37,7 @@ pub(super) fn Fn(
 		})?;
 	}
 
-	Hosted::File::CopyChanged::Fn(&From, &To).map_err(|Why| {
+	Hosted::File::Writes::CopyChanged::Fn(&From, &To).map_err(|Why| {
 		anyhow::anyhow!(
 			"test extension: cannot copy {} -> {}: {Why}",
 			From.display(),

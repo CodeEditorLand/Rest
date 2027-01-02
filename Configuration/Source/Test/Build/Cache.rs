@@ -156,14 +156,14 @@ pub fn Load(Out: &str, Key: &str, Destination: &Path) -> Result<bool, String> {
 		},
 	};
 
-	Hosted::File::WriteChangedBytes::Fn(Destination, Compiled.Code.as_bytes())
+	Hosted::File::Writes::WriteChangedBytes::Fn(Destination, Compiled.Code.as_bytes())
 		.map_err(|Cause| format!("{}: {Cause}", Destination.display()))?;
 
 	let Map_Target = format!("{}.map", Destination.display());
 
 	match Map_Bytes {
 		Some(Bytes) => {
-			Hosted::File::WriteChangedBytes::Fn(
+			Hosted::File::Writes::WriteChangedBytes::Fn(
 				std::path::Path::new(&Map_Target),
 				Bytes,
 			)

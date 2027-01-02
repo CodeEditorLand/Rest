@@ -16,7 +16,7 @@
 //!   directory.
 //! - `Commit(<Scanned>, <Skipped>)`: builds the snapshot from the staged files
 //!   (`Fact::Manifest::Commit_From`), copies any staged table whose bytes
-//!   differ into the final directory through `Hosted::File::CopyChanged::Text`
+//!   differ into the final directory through `Hosted::File::Writes::CopyChanged::Text`
 //!   (bounded streaming compare and atomic copy that still refuses a non-UTF-8
 //!   staged table; the fact pass stages no JSON table, so this is normally
 //!   empty), and publishes the snapshot as the typed
@@ -37,7 +37,7 @@
 //!   the freshness gate reports as `table-digest` and regenerates.
 //! - The lock is advisory between processes that both use `Fact::Stage`; it is
 //!   not a filesystem lock shared with arbitrary readers.
-//! - It does not fsync; see `Hosted::File::WriteAtomic`.
+//! - It does not fsync; see `Hosted::File::Writes::WriteAtomic`.
 //! - Liveness is delegated to
 //!   `Hosted::Platform::Process::Native::Is_Alive::Fn`: a staging directory
 //!   whose PID has been reused by a newer process is left alone, and an
@@ -195,17 +195,17 @@ impl Stage {
 
 			let Target = self.Final.join(Name);
 
-			match Hosted::File::CopyChanged::Text(&Path, &Target) {
+			match Hosted::File::Writes::CopyChanged::Text(&Path, &Target) {
 				Ok(_) => {},
 
-				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+				Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. }) => {
 					return Err(format!(
 						"fact staging read {}: {Why}",
 						Path.display()
 					));
 				},
 
-				Err(Hosted::File::CopyChanged::Fault::Not_Utf8 {
+				Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 {
 					Why, ..
 				}) => {
 					return Err(format!(
@@ -213,7 +213,7 @@ impl Stage {
 					));
 				},
 
-				Err(Hosted::File::CopyChanged::Fault::Write {
+				Err(Hosted::File::Writes::CopyChanged::Fault::Write {
 					Why, ..
 				}) => {
 					return Err(Why);

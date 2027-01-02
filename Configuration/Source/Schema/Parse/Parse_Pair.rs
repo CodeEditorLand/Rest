@@ -8,14 +8,14 @@ pub(crate) fn Fn(
 	ExtHost: &Path,
 ) -> Result<(Vec<Interface>, Vec<Method>), String> {
 	let FeaturesText =
-		Hosted::File::Read::Fn(LanguageFeatures).map_err(|Error| {
+		Hosted::File::Reads::Read::Fn(LanguageFeatures).map_err(|Error| {
 			format!("{}: {}", LanguageFeatures.display(), Error)
 		})?;
 
 	let Features = Parse_Features(&FeaturesText, LanguageFeatures)?;
 
 	let ExtHostText =
-		R!((Hosted::File::Read::Fn(ExtHost)) |> Context(ExtHost.display()))?;
+		R!((Hosted::File::Reads::Read::Fn(ExtHost)) |> Context(ExtHost.display()))?;
 
 	Ok((vec![Features], Parse_ExtHost(&ExtHostText, ExtHost)?))
 }

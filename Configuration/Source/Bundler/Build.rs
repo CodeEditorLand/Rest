@@ -20,7 +20,7 @@ pub fn Fn(
 		let Code =
 			crate::Transpile::Fn(&Source, &Entry.to_string_lossy(), None)?;
 
-		Hosted::File::WriteChanged::Fn(Out, &Code)
+		Hosted::File::Writes::WriteChanged::Fn(Out, &Code)
 			.map_err(|Each| format!("write {}: {Each}", Out.display()))?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(Out);

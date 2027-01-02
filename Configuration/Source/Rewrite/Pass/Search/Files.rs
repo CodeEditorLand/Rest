@@ -95,7 +95,7 @@ fn Rewrite(Root: &Path, Module: &str, Result: &mut Report) {
 			},
 
 			false => {
-				match Hosted::File::WriteChanged::Fn(&Path, &Service) {
+				match Hosted::File::Writes::WriteChanged::Fn(&Path, &Service) {
 					Ok(true) => {
 						let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
@@ -127,7 +127,7 @@ fn Rewrite(Root: &Path, Module: &str, Result: &mut Report) {
 		Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Finder);
 
 		if Finder.Found {
-			match Hosted::File::WriteChanged::Fn(&Path, &Replacement()) {
+			match Hosted::File::Writes::WriteChanged::Fn(&Path, &Replacement()) {
 				Ok(true) => {
 					let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 

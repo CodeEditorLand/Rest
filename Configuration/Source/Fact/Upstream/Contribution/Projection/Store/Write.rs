@@ -66,7 +66,7 @@ pub fn Fn(
 
 	let Rust_Path = RustDir.join(Constant::Artifact_Name::Const);
 
-	Hosted::File::WriteChanged::Fn(&Rust_Path, &Rust_Text).map_err(|Why| {
+	Hosted::File::Writes::WriteChanged::Fn(&Rust_Path, &Rust_Text).map_err(|Why| {
 		format!("contribution projection write {}: {Why}", Rust_Path.display())
 	})?;
 
@@ -74,7 +74,7 @@ pub fn Fn(
 
 	let TypeScript_Path = TypeScriptDir.join(Constant::TypeScript_Name::Const);
 
-	Hosted::File::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text)
+	Hosted::File::Writes::WriteChanged::Fn(&TypeScript_Path, &TypeScript_Text)
 		.map_err(|Why| {
 			format!(
 				"contribution projection write {}: {Why}",

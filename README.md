@@ -365,7 +365,7 @@ The crate is a bounded set of modules rather than one pipeline function:
     (`Configuration/Source/CLI/Run/Inspect/History.rs`); the JSONL report
     (`--Out`) and its resumable cursor (`--Cursor`) are the verb's external
     contract, with the cursor validated against its exact `Blob`/`Date`/`Rev`
-    schema and written atomically through `Hosted::File::WriteChanged`, and
+    schema and written atomically through `Hosted::File::Writes::WriteChanged`, and
     every receipt line validated on read. `Rest Provider` prints the
     provider-owned build defines as shell exports
     (`Configuration/Source/CLI/Run/Service/Provider.rs`).

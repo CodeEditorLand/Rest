@@ -12,7 +12,7 @@
 //!
 //! - Freshness by size and time (`NeedsCopy`) is a fast path, not proof of
 //!   content identity; the copy itself streams through
-//!   `Hosted::File::CopyChanged` in bounded chunks and reports `Unchanged` when
+//!   `Hosted::File::Writes::CopyChanged` in bounded chunks and reports `Unchanged` when
 //!   the bytes already match.
 
 /// Copy one file.
@@ -47,7 +47,7 @@ pub fn Fn(Source: &Path, Destination: &Path, Force: bool) -> Step {
 		false => {},
 	}
 
-	match Hosted::File::CopyChanged::Fn(Source, Destination) {
+	match Hosted::File::Writes::CopyChanged::Fn(Source, Destination) {
 		Ok(true) => Step::Published,
 
 		Ok(false) => Step::Unchanged,

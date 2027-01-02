@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Write!(<Path>, <Text>) -> ()`: writes `<Text>` to `<Path>` through the
-//!   shared `Hosted::File::WriteChanged` owner (atomic replace, missing parents
+//!   shared `Hosted::File::Writes::WriteChanged` owner (atomic replace, missing parents
 //!   created, identical bytes skipped) and maps a failure to an `anyhow::Error`
 //!   that names the path.
 //! - `MUST` bind `<Path>` and `<Text>` once and name the same path in the error
@@ -18,7 +18,7 @@
 //! - Expands to `?`, so the enclosing function must return a compatible
 //!   `Result`.
 //! - Does not normalise the path; parent-directory creation and atomic
-//!   replacement belong to `Hosted::File::WriteChanged`.
+//!   replacement belong to `Hosted::File::Writes::WriteChanged`.
 //!
 //! Because: the `?` on a raw write otherwise loses which of many paths failed
 //! and leaves a torn file behind.
@@ -44,7 +44,7 @@ macro_rules! Write {
 
 		let Text: &str = ::std::convert::AsRef::<str>::as_ref(&Text_Value);
 
-		::Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
+		::Hosted::File::Writes::WriteChanged::Fn(Path, Text).map_err(|Cause| {
 			::anyhow::anyhow!("Cannot write {}: {}", Path.display(), Cause)
 		})?;
 

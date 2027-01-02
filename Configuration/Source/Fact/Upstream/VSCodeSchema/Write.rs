@@ -13,7 +13,7 @@
 //!   compile-time Rust projection of the `vscode-api` rows and the
 //!   `vscode.d.ts` inventory/surface pairs into
 //!   `Element/Mountain/Configuration/Generated/Fact/{VSCodeAPI,VSCodeDts}.rs`
-//!   through `Hosted::File::WriteChanged`; both tables use one shared string
+//!   through `Hosted::File::Writes::WriteChanged`; both tables use one shared string
 //!   pool, index columns and a const `Build_*` builder.
 //! - `MUST` refuse a duplicate protocol method or schema method key naming the
 //!   key.
@@ -882,7 +882,7 @@ pub struct Row {\n\
 
 	Out.push_str("/// Every declared `vscode.d.ts` API signature row, in store key order.\npub const Rows:&[Row] = &Build_Rows();\n");
 
-	Hosted::File::WriteChanged::Fn(
+	Hosted::File::Writes::WriteChanged::Fn(
 		std::path::Path::new(Mountain_API_Path),
 		&Out,
 	)?;
@@ -954,7 +954,7 @@ pub const Members:usize = {};\n\n",
 
 	Out.push_str("/// Every exported namespace member pair, in source order.\npub const Surface:&[Entry] = &Build_Surface();\n");
 
-	Hosted::File::WriteChanged::Fn(
+	Hosted::File::Writes::WriteChanged::Fn(
 		std::path::Path::new(Mountain_Dts_Path),
 		&Out,
 	)?;

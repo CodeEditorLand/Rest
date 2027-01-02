@@ -66,7 +66,7 @@ pub fn Derive() -> Result<Prepared, String> {
 		Editor.join("src/vs/workbench/api/common/extHost.protocol.ts");
 
 	let Protocol_Text =
-		Hosted::File::Read::Fn(&Protocol_Path).map_err(|Cause| {
+		Hosted::File::Reads::Read::Fn(&Protocol_Path).map_err(|Cause| {
 			format!("vscode protocol {}: {Cause}", Protocol_Path.display())
 		})?;
 
@@ -84,7 +84,7 @@ pub fn Derive() -> Result<Prepared, String> {
 
 	let Dts_Path = Editor.join("src/vscode-dts/vscode.d.ts");
 
-	let Dts_Text = Hosted::File::Read::Fn(&Dts_Path).map_err(|Cause| {
+	let Dts_Text = Hosted::File::Reads::Read::Fn(&Dts_Path).map_err(|Cause| {
 		format!("vscode dts {}: {Cause}", Dts_Path.display())
 	})?;
 

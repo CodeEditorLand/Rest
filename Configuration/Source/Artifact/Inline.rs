@@ -6,7 +6,7 @@
 //!   to the candidate's destination, returning `Unchanged` when the destination
 //!   already holds it and `Published` when written.
 //! - `MUST` create the destination's parent directory before writing
-//!   (mechanism: `Hosted::File::WriteChanged`).
+//!   (mechanism: `Hosted::File::Writes::WriteChanged`).
 //! - Refuses a non-`NotFound` read error or a write error with
 //!   `Outcome::Refused` and the cause (mechanism: `Result` matched into
 //!   `Outcome`).
@@ -45,7 +45,7 @@ pub fn Fn(Each: &Candidate) -> Outcome {
 		},
 	}
 
-	match Hosted::File::WriteChanged::Fn(Destination, Body) {
+	match Hosted::File::Writes::WriteChanged::Fn(Destination, Body) {
 		Ok(_) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(Destination);
 

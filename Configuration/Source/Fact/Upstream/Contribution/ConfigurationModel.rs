@@ -1327,7 +1327,7 @@ pub fn Write(
 
 	let Path = Dir.join("ConfigurationModel.rs");
 
-	Hosted::File::WriteChanged::Fn(&Path, &Text).map_err(|Why| {
+	Hosted::File::Writes::WriteChanged::Fn(&Path, &Text).map_err(|Why| {
 		format!("configuration model write {}: {Why}", Path.display())
 	})?;
 

@@ -80,13 +80,13 @@ pub async fn Fn(Options: &WatchLive) -> anyhow::Result<()> {
 			false => TLS.join("cert.pem"),
 		};
 
-		Hosted::File::CopyChanged::Fn(&Cert, &Parent.join("cert.pem"))
+		Hosted::File::Writes::CopyChanged::Fn(&Cert, &Parent.join("cert.pem"))
 			.map_err(|Why| {
 				anyhow::anyhow!("stage certificate {}: {Why}", Cert.display())
 			})?;
 	}
 
-	Hosted::File::WriteChanged::Fn(&URL_File, &format!("{}\n", Reload.URL()))
+	Hosted::File::Writes::WriteChanged::Fn(&URL_File, &format!("{}\n", Reload.URL()))
 		.map_err(|Error| {
 		anyhow::anyhow!("write {}: {Error}", URL_File.display())
 	})?;

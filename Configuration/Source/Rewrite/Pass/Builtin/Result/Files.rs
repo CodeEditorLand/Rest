@@ -22,7 +22,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if let Ok(Text) = Hosted::Scan::File::Text(&Path) {
 		match Browser_Scanner(&Text) {
 			Some(Next) => {
-				match Hosted::File::WriteChanged::Fn(&Path, &Next) {
+				match Hosted::File::Writes::WriteChanged::Fn(&Path, &Next) {
 					Ok(true) => {
 						let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 
@@ -61,7 +61,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 
 		match Electron_Scanner(&Text, &ElectronImports, &ElectronWrapper) {
 			Some(Next) => {
-				match Hosted::File::WriteChanged::Fn(&Electron, &Next) {
+				match Hosted::File::Writes::WriteChanged::Fn(&Electron, &Next) {
 					Ok(true) => {
 						let _ = Hosted::Scan::Cache::Invalidate_Any(&Electron);
 

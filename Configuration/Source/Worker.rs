@@ -6,7 +6,7 @@
 //!   source, prepends `Bootstrap::Fn(<Kind>, <Source>, &[])` with the source
 //!   path rendered with `/` separators and a `// Worker source` line, and
 //!   writes the result to `<Output>` through `Write!` (which creates missing
-//!   parents through `Hosted::File::WriteChanged`).
+//!   parents through `Hosted::File::Writes::WriteChanged`).
 //! - `MUST NOT` compile the worker's TypeScript: the caller compiles it with
 //!   `Compiler::Struct::Compile` first; this function only wraps the text it
 //!   reads.

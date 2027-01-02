@@ -9,7 +9,7 @@
 //!   module's own path with `.map` appended, the name the `sourceMappingURL`
 //!   comment in the code points at (mechanism: shared base name).
 //! - Refuses a silent write failure: `Write!` names the file in the error and
-//!   delegates atomic replacement to `Hosted::File::WriteChanged` (mechanism:
+//!   delegates atomic replacement to `Hosted::File::Writes::WriteChanged` (mechanism:
 //!   `anyhow::Result`/`?`).
 //!
 //! ## Limits

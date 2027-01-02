@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root) -> anyhow::Result<()>`: collects `.js` files sorted and writes `"use strict";\n` through `Hosted::File::WriteChanged` only to files that lack the directive.
+//! - `Fn(Root) -> anyhow::Result<()>`: collects `.js` files sorted and writes `"use strict";\n` through `Hosted::File::Writes::WriteChanged` only to files that lack the directive.
 //!
 //! ## Limits
 //!
@@ -28,7 +28,7 @@ pub(in crate::Test::Build::Extension) fn Fn(Root: &Path) -> anyhow::Result<()> {
 			continue;
 		}
 
-		Hosted::File::WriteChanged::Fn(
+		Hosted::File::Writes::WriteChanged::Fn(
 			&File,
 			&format!("\"use strict\";\n{Text}"),
 		)

@@ -142,7 +142,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 		return Report::default();
 	};
 
-	match Hosted::File::WriteChanged::Fn(&Path, &Rewritten) {
+	match Hosted::File::Writes::WriteChanged::Fn(&Path, &Rewritten) {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 

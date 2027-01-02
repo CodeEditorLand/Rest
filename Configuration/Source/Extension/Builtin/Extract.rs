@@ -5,7 +5,7 @@
 //! - `Fn(&[u8], &Path, Option<&Value>) -> Result<usize, String>`: opens the
 //!   archive in memory, streams every file whose name starts with `extension/`
 //!   below `Destination` with that prefix removed through
-//!   `Hosted::File::WriteAtomicStream::Fn` (unique sibling temporary, then
+//!   `Hosted::File::Writes::WriteAtomicStream::Fn` (unique sibling temporary, then
 //!   atomic replace), skips directory entries, and returns the number of files
 //!   written.
 //! - `MUST` validate an entry name before creating any directory, temporary or
@@ -79,7 +79,7 @@ pub fn Fn(
 
 		let Output = Destination.join(&Relative);
 
-		Hosted::File::WriteAtomicStream::Fn(&Output, &mut Entry)?;
+		Hosted::File::Writes::WriteAtomicStream::Fn(&Output, &mut Entry)?;
 
 		let _ = Hosted::Scan::Cache::Invalidate_Any(&Output);
 
@@ -148,7 +148,7 @@ fn Inject_Metadata(
 		format!("serialize {}: {Cause}", Manifest.display())
 	})?;
 
-	Hosted::File::WriteChangedBytes::Fn(Manifest, &Written)
+	Hosted::File::Writes::WriteChangedBytes::Fn(Manifest, &Written)
 		.map_err(|Cause| format!("write {}: {Cause}", Manifest.display()))?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(Manifest);

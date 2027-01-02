@@ -24,7 +24,7 @@ pub fn Fn(
 		VSCodeDts,
 	)?;
 
-	let Text = R!((Hosted::File::Read::Fn(ProtocolPath)) |> Context(ProtocolPath.display()))?;
+	let Text = R!((Hosted::File::Reads::Read::Fn(ProtocolPath)) |> Context(ProtocolPath.display()))?;
 
 	Ok(SchemaUnified {
 		Model,

@@ -83,7 +83,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Interceptor_Done {
 		Unchanged += 1;
 	} else {
-		match Hosted::File::WriteAtomic::Fn(
+		match Hosted::File::Writes::WriteAtomic::Fn(
 			&Interceptor_Path,
 			&Next_Interceptor,
 		) {
@@ -108,7 +108,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 	if Service_Done {
 		Unchanged += 1;
 	} else {
-		match Hosted::File::WriteAtomic::Fn(&Service_Path, &Next_Service) {
+		match Hosted::File::Writes::WriteAtomic::Fn(&Service_Path, &Next_Service) {
 			Ok(()) => {
 				let _ = Hosted::Scan::Cache::Invalidate_Any(&Service_Path);
 

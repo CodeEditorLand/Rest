@@ -669,7 +669,7 @@ pub async fn Fn() -> anyhow::Result<()> {
 	// Record who produced the tree's placed artefacts, at which profile and
 	// under which freeze lock: a ready `.app` can then answer which code made
 	// each dependency. A store that is absent is left absent.
-	let Store = Hosted::File::Workspace_Root::Fn(
+	let Store = Hosted::File::Reads::Workspace_Root::Fn(
 		&std::env::current_dir()
 			.unwrap_or_else(|_| std::path::PathBuf::from(".")),
 	)

@@ -36,7 +36,7 @@ impl Runner {
 					.map_err(|Each| Each.to_string())?;
 			}
 
-			Hosted::File::CopyChanged::Fn(File, &Dest)
+			Hosted::File::Writes::CopyChanged::Fn(File, &Dest)
 				.map_err(|Why| Why.to_string())?;
 
 			let Sheets = crate::Rewrite::Shapes::Payload::Apply::Files::Fn(

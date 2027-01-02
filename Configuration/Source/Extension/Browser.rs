@@ -144,7 +144,7 @@ pub async fn Fn(Base: &Path) -> Result<usize> {
 	// resolves entries relative to `CWD`, so a relative `CWD` joined with a
 	// relative entry repeats the prefix and cannot be resolved. Canonicalize
 	// the root once and strip the Windows verbatim marker.
-	let Base = Hosted::File::Canonical::Resolve(Base)
+	let Base = Hosted::File::Reads::Canonical::Resolve(Base)
 		.map_err(|Cause| anyhow!("canonicalize {}: {Cause}", Base.display()))?;
 
 	let mut Written = 0usize;
@@ -487,12 +487,12 @@ pub(super) async fn Bundle_With(
 	}
 
 	if let Err(Cause) = std::fs::rename(&Temp, Destination) {
-		match Hosted::File::CopyChanged::Fn(&Temp, Destination) {
+		match Hosted::File::Writes::CopyChanged::Fn(&Temp, Destination) {
 			Ok(_) => {},
 
-			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-			| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-			| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. })
+			| Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { Why, .. })
+			| Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 				return Err(anyhow!(
 					"write {}: {Why} (rename failed: {Cause})",
 					Destination.display()
@@ -508,24 +508,24 @@ pub(super) async fn Bundle_With(
 
 /// Copy `Source` to `Destination` only when the bytes differ (or the
 /// destination is absent), streaming both files in bounded chunks through
-/// `Hosted::File::CopyChanged` and creating the destination's parent first.
+/// `Hosted::File::Writes::CopyChanged` and creating the destination's parent first.
 pub(super) fn Copy_If_Changed(
 	Source: &Path,
 
 	Destination: &Path,
 ) -> Result<bool> {
-	match Hosted::File::CopyChanged::Fn(Source, Destination) {
+	match Hosted::File::Writes::CopyChanged::Fn(Source, Destination) {
 		Ok(Changed) => Ok(Changed),
 
-		Err(Hosted::File::CopyChanged::Fault::Read { Why, .. }) => {
+		Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. }) => {
 			Err(anyhow!("read {}: {Why}", Source.display()))
 		},
 
-		Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
+		Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { Why, .. }) => {
 			Err(anyhow!("read {}: {Why}", Source.display()))
 		},
 
-		Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+		Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 			Err(anyhow!("write {}: {Why}", Destination.display()))
 		},
 	}
@@ -610,7 +610,7 @@ async fn Workers(
 					NEXT.fetch_add(1, Ordering::Relaxed)
 				));
 
-				Hosted::File::WriteChanged::Fn(&Temp, &Text).map_err(
+				Hosted::File::Writes::WriteChanged::Fn(&Temp, &Text).map_err(
 					|Cause| anyhow!("write {}: {Cause}", Temp.display()),
 				)?;
 

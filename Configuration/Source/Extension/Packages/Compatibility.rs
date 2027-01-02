@@ -89,7 +89,7 @@ pub(super) fn Apply(Root: &Path) -> anyhow::Result<()> {
 
 	let Manifest_Path = Target.join("package.json");
 
-	Hosted::File::WriteChanged::Fn(
+	Hosted::File::Writes::WriteChanged::Fn(
 		&Manifest_Path,
 		include_str!("Compatibility/Manifest.json"),
 	)
@@ -104,7 +104,7 @@ pub(super) fn Apply(Root: &Path) -> anyhow::Result<()> {
 
 	let Index_Path = Target.join("index.cjs");
 
-	Hosted::File::WriteChanged::Fn(
+	Hosted::File::Writes::WriteChanged::Fn(
 		&Index_Path,
 		include_str!("Compatibility/Telemetry.cjs"),
 	)
@@ -148,14 +148,14 @@ fn Find_Installed() -> Option<PathBuf> {
 }
 
 /// Copy one vendor file, streaming both files in bounded chunks through
-/// `Hosted::File::CopyChanged` and creating the destination parent first.
+/// `Hosted::File::Writes::CopyChanged` and creating the destination parent first.
 fn Copy_File(Path: &Path, Target: &Path) -> anyhow::Result<()> {
-	match Hosted::File::CopyChanged::Fn(Path, Target) {
+	match Hosted::File::Writes::CopyChanged::Fn(Path, Target) {
 		Ok(_) => Ok(()),
 
-		Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-		| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-		| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+		Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. })
+		| Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { Why, .. })
+		| Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 			Err(anyhow::anyhow!(
 				"copy telemetry vendor {} to {}: {Why}",
 				Path.display(),

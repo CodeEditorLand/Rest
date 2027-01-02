@@ -26,7 +26,7 @@ impl Runner {
 			.Realize(Module, &Text)
 		{
 			crate::Realize::Outcome::RealizeOutcomeEnum::Realized(Next) => {
-				let Changed = Hosted::File::WriteChanged::Fn(&At, &Next)
+				let Changed = Hosted::File::Writes::WriteChanged::Fn(&At, &Next)
 					.map_err(|Each| format!("write {Module}: {Each}"))?;
 
 				if Changed {

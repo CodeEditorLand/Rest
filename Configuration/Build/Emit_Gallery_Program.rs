@@ -31,7 +31,7 @@ pub(super) fn Fn(
 	)
 	.join("Rewrite/Program/Boot/GalleryProduct.js");
 
-	Hosted::File::WriteChanged::Fn(&Out, &Program)
+	Hosted::File::Writes::WriteChanged::Fn(&Out, &Program)
 		.map_err(std::io::Error::other)?;
 
 	Ok(())

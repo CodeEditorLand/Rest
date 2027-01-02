@@ -54,7 +54,7 @@
 //!   pin/range; a missing or non-satisfying version marks its modules
 //!   unavailable instead of staging a different version.
 //! - `MUST` write the manifest last, atomically and only when its bytes changed
-//!   (`Hosted::File::WriteAtomic` after a byte comparison), so a failed or
+//!   (`Hosted::File::Writes::WriteAtomic` after a byte comparison), so a failed or
 //!   interrupted pass never publishes a manifest claiming a complete runtime.
 //!
 //! ## Limits
@@ -980,7 +980,7 @@ fn Previous_Digest(At: &Path) -> Option<String> {
 /// Write the manifest atomically, skipping identical bytes so a cache hit does
 /// not churn the file.
 fn Write_Manifest(At: &Path, Text: &str) -> anyhow::Result<()> {
-	Hosted::File::WriteChanged::Fn(At, Text).map(|_| ()).map_err(|Cause| {
+	Hosted::File::Writes::WriteChanged::Fn(At, Text).map(|_| ()).map_err(|Cause| {
 		anyhow::anyhow!("test runtime: cannot write {}: {Cause}", At.display())
 	})
 }
@@ -992,7 +992,7 @@ fn Package_Digest(Name: &str, Version: &str) -> String {
 
 /// Copy one file, creating its parent directories.
 fn Copy_File(From: &Path, To: &Path) -> anyhow::Result<()> {
-	Hosted::File::Copy::Fn(From, To).map_err(|Cause| {
+	Hosted::File::Writes::Copy::Fn(From, To).map_err(|Cause| {
 		anyhow::anyhow!(
 			"test runtime: cannot copy {} -> {}: {Cause}",
 			From.display(),
@@ -1070,7 +1070,7 @@ fn Plan_Closure(
 
 	By_Name: &mut BBTreeMap<String, PathBuf>,
 ) -> anyhow::Result<()> {
-	let Canonical = Hosted::File::Canonical::Fn(Real);
+	let Canonical = Hosted::File::Reads::Canonical::Fn(Real);
 
 	if !Visited.insert(Canonical.clone()) {
 		return Ok(());
@@ -1153,7 +1153,7 @@ fn Plan_Closure(
 
 		if let Some((_Version, Found)) = Find_Package(Store, &Dep_Name, &Range)
 		{
-			if let Ok(Real) = Hosted::File::Canonical::Resolve(&Found) {
+			if let Ok(Real) = Hosted::File::Reads::Canonical::Resolve(&Found) {
 				if !Dependencies_Dirs.iter().any(|Each| Each == &Real) {
 					Dependencies_Dirs.push(Real);
 				}
@@ -1173,7 +1173,7 @@ fn Plan_Closure(
 /// Push a resolved package directory if it is a package and not the current
 /// one.
 fn Push_Package_Dir(Candidate: &Path, Current: &Path, Into: &mut Vec<PathBuf>) {
-	let Ok(Real) = Hosted::File::Canonical::Resolve(Candidate) else {
+	let Ok(Real) = Hosted::File::Reads::Canonical::Resolve(Candidate) else {
 		return;
 	};
 

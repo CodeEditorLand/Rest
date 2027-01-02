@@ -28,7 +28,7 @@
 //!   and `Fn` stay the unit-only entry points with their existing signatures.
 //! - `Fn(<...same without Build...>) -> anyhow::Result<usize>`: renders without
 //!   a build block and writes `<Out>/vs/land-test/manifest.json` atomically
-//!   through `Hosted::File::WriteAtomic::Fn`; returns the module count.
+//!   through `Hosted::File::Writes::WriteAtomic::Fn`; returns the module count.
 //! - `Fn_With_Build(<...>, <Build>) -> anyhow::Result<(usize, String)>`:
 //!   renders with the build block, writes atomically, and returns `(module
 //!   count, written text)` so `Test::Build::Artifact::Write` can record the
@@ -37,7 +37,7 @@
 //!   build block and the extension block together, writes atomically and
 //!   returns the same `(count, text)` pair.
 //! - `MUST` write the manifest atomically and last through
-//!   `Hosted::File::WriteAtomic::Fn`, so a reader never observes a half-written
+//!   `Hosted::File::Writes::WriteAtomic::Fn`, so a reader never observes a half-written
 //!   manifest and a failed write leaves no committed file.
 //! - `MUST` sort modules by module id byte-wise and de-duplicate them, so the
 //!   manifest is deterministic across runs, hosts and root order (mechanism:
@@ -413,7 +413,7 @@ fn Write(Out: &str, Text: &str) -> anyhow::Result<()> {
 
 	let At = Dir.join("manifest.json");
 
-	Hosted::File::WriteAtomic::Fn(&At, Text).map_err(|Cause| {
+	Hosted::File::Writes::WriteAtomic::Fn(&At, Text).map_err(|Cause| {
 		anyhow::anyhow!("test manifest: cannot write {}: {Cause}", At.display())
 	})
 }

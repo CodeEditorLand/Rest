@@ -191,7 +191,7 @@ pub async fn Fn(Base: &Path) -> Result<usize> {
 	// Rolldown resolves every entry relative to `CWD`; a relative `CWD` joined
 	// with a relative entry repeats the prefix and cannot be resolved. Resolve
 	// the root once, exactly as `Extension::Browser::Fn` does for its bundles.
-	let Base = Hosted::File::Canonical::Resolve(Base)
+	let Base = Hosted::File::Reads::Canonical::Resolve(Base)
 		.map_err(|Cause| anyhow!("canonicalize {}: {Cause}", Base.display()))?;
 
 	let mut Written = 0usize;
@@ -241,7 +241,7 @@ pub async fn Fn(Base: &Path) -> Result<usize> {
 				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 			));
 
-			Hosted::File::WriteAtomicBytes::Fn(&Temp, Source.as_bytes())
+			Hosted::File::Writes::WriteAtomicBytes::Fn(&Temp, Source.as_bytes())
 				.map_err(|Cause| {
 					anyhow!(
 						"write webview shim {} for {Specifier}: {Cause}",
@@ -411,7 +411,7 @@ async fn Mermaid_Webview(Base: &Path) -> Result<usize> {
 		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 	));
 
-	Hosted::File::WriteChanged::Fn(&Temp, &Diagram_CSS)
+	Hosted::File::Writes::WriteChanged::Fn(&Temp, &Diagram_CSS)
 		.map_err(|Cause| anyhow!("write {}: {Cause}", Temp.display()))?;
 
 	let Outcome = Bundle(crate::Bundler::Options::BundlerOptionsRow {
@@ -803,12 +803,12 @@ fn Replace_File(Source: &Path, Destination: &Path) -> Result<()> {
 	}
 
 	if let Err(Cause) = std::fs::rename(Source, Destination) {
-		match Hosted::File::CopyChanged::Fn(Source, Destination) {
+		match Hosted::File::Writes::CopyChanged::Fn(Source, Destination) {
 			Ok(_) => {},
 
-			Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-			| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 { Why, .. })
-			| Err(Hosted::File::CopyChanged::Fault::Write { Why, .. }) => {
+			Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. })
+			| Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 { Why, .. })
+			| Err(Hosted::File::Writes::CopyChanged::Fault::Write { Why, .. }) => {
 				return Err(anyhow!(
 					"write {}: {Why} (rename failed: {Cause})",
 					Destination.display()
@@ -898,7 +898,7 @@ fn Encode_Base64(Data: &[u8]) -> String {
 /// Write `Bytes` to `Destination` only when they differ from the existing
 /// file (or it is absent), creating the destination's parent first.
 fn Write_If_Changed(Destination: &Path, Bytes: &[u8]) -> Result<bool> {
-	let Written = Hosted::File::WriteChangedBytes::Fn(Destination, Bytes)
+	let Written = Hosted::File::Writes::WriteChangedBytes::Fn(Destination, Bytes)
 		.map_err(|Cause| anyhow!("write {}: {Cause}", Destination.display()))?;
 
 	if Written {

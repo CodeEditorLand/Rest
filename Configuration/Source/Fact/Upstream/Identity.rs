@@ -136,7 +136,7 @@ pub fn Resolve(Land_Root: &Path) -> Upstream {
 
 	let Path = Resolve_Path(Land_Root);
 
-	let Version = Hosted::File::Read::Fn(&Path.join("package.json"))
+	let Version = Hosted::File::Reads::Read::Fn(&Path.join("package.json"))
 		.map(|Text| Version_Of(&Text))
 		.unwrap_or_default();
 

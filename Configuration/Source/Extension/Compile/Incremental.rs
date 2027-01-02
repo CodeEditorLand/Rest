@@ -394,7 +394,7 @@ pub(super) fn Generator_Tag() -> Option<&'static str> {
 		.get_or_init(|| {
 			let Workspace = std::env::current_dir()
 				.ok()
-				.and_then(|CWD| Hosted::File::Workspace_Root::Fn(&CWD));
+				.and_then(|CWD| Hosted::File::Reads::Workspace_Root::Fn(&CWD));
 
 			let Lock = Workspace
 				.as_deref()

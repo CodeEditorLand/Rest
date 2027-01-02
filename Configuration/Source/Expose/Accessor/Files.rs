@@ -11,7 +11,7 @@ pub fn Fn(Root: &Path, Skip: bool) -> Report {
 
 	let Text = crate::Rewrite::Shapes::Payload::Live::Accessor_Text::Fn();
 
-	match Hosted::File::WriteChanged::Fn(&Path, &Text) {
+	match Hosted::File::Writes::WriteChanged::Fn(&Path, &Text) {
 		Ok(true) => {
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
 

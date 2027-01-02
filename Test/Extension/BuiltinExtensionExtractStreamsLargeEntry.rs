@@ -83,7 +83,7 @@ pub fn Fn() {
 			.unwrap_or_default();
 
 		assert!(
-			!Hosted::File::WriteAtomicStream::Is_Temp(&Name),
+			!Hosted::File::Writes::WriteAtomicStream::Is_Temp(&Name),
 			"temporary file left behind: {}",
 			File.display()
 		);

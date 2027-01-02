@@ -841,7 +841,7 @@ fn Adapt_Git_Worktree(Base: &Path) -> std::io::Result<()> {
 		));
 	};
 
-	Hosted::File::WriteChanged::Fn(
+	Hosted::File::Writes::WriteChanged::Fn(
 		&File,
 		&Source.replacen(Original, Adapted, 1),
 	)
@@ -983,7 +983,7 @@ async fn CommonJsTree(Out: &Path) -> Result<(usize, bool)> {
 	// `../Rest/Target/...`). Rolldown resolves every entry relative to `CWD`,
 	// so pass it an absolute tree; a relative `CWD` joined with the relative
 	// entries repeats the prefix and cannot be resolved.
-	let Absolute = Hosted::File::Canonical::Resolve(Out).map_err(|Cause| {
+	let Absolute = Hosted::File::Reads::Canonical::Resolve(Out).map_err(|Cause| {
 		anyhow::anyhow!("canonicalize {}: {Cause}", Out.display())
 	})?;
 
@@ -1214,14 +1214,14 @@ fn CopyJs(Root: &Path, Directory: &Path, Destination: &Path) -> Result<usize> {
 					anyhow::anyhow!("relative path {}: {Cause}", Path.display())
 				})?);
 
-			match Hosted::File::CopyChanged::Fn(&Path, &Target) {
+			match Hosted::File::Writes::CopyChanged::Fn(&Path, &Target) {
 				Ok(_) => {},
 
-				Err(Hosted::File::CopyChanged::Fault::Read { Why, .. })
-				| Err(Hosted::File::CopyChanged::Fault::Not_Utf8 {
+				Err(Hosted::File::Writes::CopyChanged::Fault::Read { Why, .. })
+				| Err(Hosted::File::Writes::CopyChanged::Fault::Not_Utf8 {
 					Why, ..
 				})
-				| Err(Hosted::File::CopyChanged::Fault::Write {
+				| Err(Hosted::File::Writes::CopyChanged::Fault::Write {
 					Why, ..
 				}) => {
 					return Err(anyhow::anyhow!(
