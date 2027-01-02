@@ -9,6 +9,4 @@ export default (Bytes: Uint8Array): {
 	buffer: Uint8Array;
 
 	byteLength: number;
-} => {
-	return { buffer: Bytes, byteLength: Bytes.byteLength };
-};
+} => ({ buffer: Bytes, byteLength: Bytes.byteLength });

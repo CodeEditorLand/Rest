@@ -4,12 +4,8 @@
  * @module Rewrite/Polyfill/IPCRenderer/Function/ChannelEvent/SubscribeChannelEvent
  */
 
-import ResolveChannelEvent from "./ResolveChannelEvent.js";
-
-import SubscribeWire from "./SubscribeWire.js";
-
 /** Subscribe one channel event through the extras/bridge table. */
-export default (
+export default async (
 	Channel: string,
 
 	Event: string,
@@ -17,10 +13,13 @@ export default (
 	OnFire: (Payload: unknown) => void,
 
 	Argument?: unknown,
-): () => void => {
-	const Wire = ResolveChannelEvent(Channel, Event);
+): Promise<() => void> => {
+	const Wire = (await import("./ResolveChannelEvent.js")).default(
+		Channel,
+		Event,
+	);
 
 	if (!Wire) return () => {};
 
-	return SubscribeWire(Wire, OnFire, Argument);
+	return (await import("./SubscribeWire.js")).default(Wire, OnFire, Argument);
 };

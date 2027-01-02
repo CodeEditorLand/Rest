@@ -7,7 +7,7 @@
 //!   verifies the committed Rust and TypeScript text in the original order
 //!   without writing anything.
 //! - `MUST` report the first drifted artifact finding through
-//!   `Hosted::Derivation::Drift::Verify_Text`.
+//!   `Hosted::Derivation::Drift::Artifact::Verify_Text::Fn`.
 //!
 //! ## Limits
 //!
@@ -55,7 +55,7 @@ pub fn Fn(
 	// the first finding is the same one a sequential pass reports.
 	let (Rust_Text, TypeScript_Text) = Render::Both::Fn(&Model);
 
-	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+	if let Some(Finding) = Hosted::Derivation::Drift::Artifact::Verify_Text::Fn(
 		Constant::Rust_Artifact_Path::Const,
 		Rust_Committed,
 		&Rust_Text,
@@ -64,7 +64,7 @@ pub fn Fn(
 		return Err(Finding.Detail);
 	}
 
-	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+	if let Some(Finding) = Hosted::Derivation::Drift::Artifact::Verify_Text::Fn(
 		Constant::TypeScript_Artifact_Path::Const,
 		TypeScript_Committed,
 		&TypeScript_Text,

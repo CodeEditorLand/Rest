@@ -145,7 +145,7 @@ export default class Class implements IPCRenderer {
 	 * - `PromiseCancel` (101): marks the request id cancelled; the late
 	 *   PromiseSuccess/PromiseError frame is not emitted.
 	 */
-	private handleBinaryIPC(Buffer: ArrayBuffer): void {
+	private async handleBinaryIPC(Buffer: ArrayBuffer): Promise<void> {
 		try {
 			const { Header, Body } = ParseIPCMessage(Buffer);
 
@@ -347,7 +347,7 @@ export default class Class implements IPCRenderer {
 					return;
 				}
 
-				this.subscribeBinaryEvent(
+				await this.subscribeBinaryEvent(
 					RequestID,
 
 					ChannelName,
@@ -447,7 +447,7 @@ export default class Class implements IPCRenderer {
 	 * `IPC/ChannelEvent.ts`), the same table `TauriMainProcessService` reads.
 	 * A channel event with no entry has no wire and never fires.
 	 */
-	private subscribeBinaryEvent(
+	private async subscribeBinaryEvent(
 		RequestID: number,
 
 		ChannelName: string,
@@ -455,10 +455,10 @@ export default class Class implements IPCRenderer {
 		EventName: string,
 
 		Argument?: unknown,
-	): void {
+	): Promise<void> {
 		if (!ResolveChannelEvent(ChannelName, EventName)) return;
 
-		const Release = SubscribeChannelEvent(
+		const Release = await SubscribeChannelEvent(
 			ChannelName,
 
 			EventName,
@@ -536,7 +536,9 @@ export default class Class implements IPCRenderer {
 			const Buffer = args[0];
 
 			if (Buffer instanceof ArrayBuffer || ArrayBuffer.isView(Buffer)) {
-				this.handleBinaryIPC(
+				// Electron's `send` is synchronous: the binary loopback runs
+				// its lazy subscription outside the returned value.
+				void this.handleBinaryIPC(
 					Buffer instanceof ArrayBuffer
 						? Buffer
 						: (Buffer.buffer.slice(

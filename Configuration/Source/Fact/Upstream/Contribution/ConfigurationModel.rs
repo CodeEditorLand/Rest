@@ -1337,7 +1337,7 @@ pub fn Check(Contributions: &Value, Committed: &str) -> Result<(), String> {
 		));
 	}
 
-	if let Some(Finding) = Hosted::Derivation::Drift::Verify_Text(
+	if let Some(Finding) = Hosted::Derivation::Drift::Artifact::Verify_Text::Fn(
 		Artifact_Path,
 		Committed,
 		&Render(&Model),

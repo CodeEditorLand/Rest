@@ -34,7 +34,7 @@ export default (Port: MessagePort): void => {
 	/** EventListen request id to its release, for this port only. */
 	const Subscriptions: Map<number, () => void> = new Map();
 
-	Port.onmessage = (Event: MessageEvent) => {
+	Port.onmessage = async (Event: MessageEvent) => {
 		try {
 			// Probe counters for diagnostics: how many frames reached this port
 			// and which channel:method pairs they carried.
@@ -81,7 +81,7 @@ export default (Port: MessagePort): void => {
 
 			// RequestType.EventListen = 102
 			if (HeaderArr[0] === 102) {
-				const Release = SubscribeChannelEvent(
+				const Release = await SubscribeChannelEvent(
 					ChannelName,
 
 					MethodName,
