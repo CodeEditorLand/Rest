@@ -10,10 +10,10 @@
 //!   runtime placement cannot disagree about a runtime-only edge.
 //!
 //! ## Limits
-//!
 //! - Parses the block-map subset `packageExtensions` uses (nested maps of
-//!   scalars) line by line from a buffered reader; an absent, unreadable or
-//!   non-UTF-8 file, or a missing block, contributes no edges.
+//!   scalars) line by line from the full text read through
+//!   `Hosted::File::Reads::Read`; an absent, unreadable or non-UTF-8 file, or
+//!   a missing block, contributes no edges.
 //! - Only the `dependencies` map of each extension is read; pnpm's other
 //!   extension keys (`peerDependencies`, `optionalDependencies`) are not
 //!   placement requirements.
@@ -24,11 +24,13 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 		"pnpm-workspace.yaml",
 		concat!(env!("CARGO_MANIFEST_DIR"), "/../../pnpm-workspace.yaml"),
 	] {
-		let Ok(File) = std::fs::File::open(Candidate) else {
+		let Ok(Text) =
+			Hosted::File::Reads::Read::Fn(std::path::Path::new(Candidate))
+		else {
 			continue;
 		};
 
-		let Some(Out) = Parse_Reader(std::io::BufReader::new(File)) else {
+		let Some(Out) = Parse_Reader(Text.as_bytes()) else {
 			continue;
 		};
 
@@ -37,6 +39,8 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 		}
 	}
 
+	Vec::new()
+}
 	Vec::new()
 }
 
