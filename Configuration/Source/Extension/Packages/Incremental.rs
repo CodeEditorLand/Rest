@@ -439,7 +439,7 @@ fn Archive_Of(
 			return None;
 		}
 
-		let Bytes = std::fs::read(Destination.join(Relative)).ok()?;
+		let Bytes = Hosted::File::Reads::Bytes::Fn(&Destination.join(Relative)).ok()?;
 
 		if Rest_Cache::Digest(&Bytes) != *Expected {
 			return None;

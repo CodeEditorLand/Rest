@@ -11,14 +11,14 @@
 //!   the same walk the fact scan uses (mechanism: one call).
 //! - Each candidate module is parsed once through the shared OXC boundary
 //!   (`Symbols::Scan`): workbench import adjacency, configuration `properties`
-//!   objects/references, view/container registrations and `new RawContextKey`
-//!   context keys all come from the AST visitors. View and container
-//!   registrations are exact `registerViews`/`registerViewContainer` calls (a
-//!   `deregister*` call or substring match is not a registration); each view
-//!   descriptor or container resolves a literal or same-file `const` `id`.
-//! - API proposal entries are parsed through the same OXC boundary; a candidate
-//!   file with parse diagnostics contributes no rows and a proposal parse
-//!   failure is refused with its path.
+//!   objects/references, view/container registrations, `new RawContextKey`
+//!   context keys and API proposal registry entries all come from the same
+//!   per-module AST visitors. View and container registrations are exact
+//!   `registerViews`/`registerViewContainer` calls (a `deregister*` call or
+//!   substring match is not a registration); each view descriptor or container
+//!   resolves a literal or same-file `const` `id`.
+//! - A candidate file with parse diagnostics contributes no rows; a proposal
+//!   parse failure is refused with its path.
 //! - Refuses a missing API proposal registry or unreadable candidate file with
 //!   `Err` naming the path (mechanism: `Result`).
 //!
@@ -295,37 +295,37 @@ pub fn Fn(Editor: &Path) -> Result<Value, String> {
 	let Proposal_Path = Editor
 		.join("src/vs/platform/extensions/common/extensionsApiProposals.ts");
 
-	let Proposal_Text =
-		Hosted::Scan::File::Text(&Proposal_Path).map_err(|Why| {
-			format!(
+	let Proposal_Index = Files.iter().position(|(Relative, _)| {
+		Relative == "vs/platform/extensions/common/extensionsApiProposals.ts"
+	});
+
+	let Some(Proposal_Index) = Proposal_Index else {
+		return match Hosted::Scan::File::Text(&Proposal_Path) {
+			Err(Why) => Err(format!(
 				"contribution api proposals {}: {Why}",
 				Proposal_Path.display()
-			)
-		})?;
+			)),
 
-	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
+			Ok(_) => Err(format!(
+				"contribution api proposals {}: proposal registry was not a candidate module",
+				Proposal_Path.display()
+			)),
+		};
+	};
 
-	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
-		&Allocator,
-		&Proposal_Text,
-		"extensionsApiProposals.ts",
-	);
+	let Proposal_Parsed = &Parsed_Files[Proposal_Index];
 
-	if !Parsed.diagnostics.is_empty() {
+	if !Proposal_Parsed.Diagnostics.is_empty() {
 		return Err(format!(
 			"contribution api proposals {}: TypeScript parse error: {}",
 			Proposal_Path.display(),
-			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")
+			Proposal_Parsed.Diagnostics.join("; ")
 		));
 	}
 
-	let mut Collector = Proposal_Collector::default();
-
-	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
-
-	let mut Proposals: Vec<Value> = Collector
-		.Out
-		.into_iter()
+	let mut Proposals: Vec<Value> = Proposal_Parsed
+		.Proposals
+		.iter()
 		.map(|(ID, Proposal)| json!({"ID": ID, "Proposal": Proposal}))
 		.collect();
 
@@ -536,7 +536,7 @@ mod Test {
 
 		std::fs::write(
 			Platform.join("extensionsApiProposals.ts"),
-			"export const proposals = {};\n",
+			"const _allApiProposals = {\n\tbetaProposal: {\n\t\tproposal: 'https://example/beta.d.ts',\n\t},\n\talphaProposal: {\n\t\tproposal: 'https://example/alpha.d.ts',\n\t},\n};\nexport const allApiProposals = {};\n",
 		)
 		.expect("write proposals");
 
@@ -627,6 +627,15 @@ mod Test {
 
 		assert_eq!(Chat["Symbol"], "ChatAIDisabledSettingId");
 
+		let Proposals =
+			Sequential["APIProposals"].as_array().expect("proposal rows");
+
+		assert_eq!(Proposals.len(), 2);
+
+		assert_eq!(Proposals[0]["ID"], "alphaProposal");
+
+		assert_eq!(Proposals[0]["Proposal"], "https://example/alpha.d.ts");
+
 		let Views = Sequential["Views"].as_array().expect("view rows");
 
 		assert!(
@@ -672,44 +681,3 @@ mod Test {
 		let _ = std::fs::remove_dir_all(&Editor);
 	}
 }
-
-#[derive(Default)]
-struct Proposal_Collector {
-	Out: Vec<(String, String)>,
-}
-
-impl<'a> Visit<'a> for Proposal_Collector {
-	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
-		if let PropertyKey::StaticIdentifier(Key) = &It.key {
-			if let Expression::ObjectExpression(Object) = &It.value {
-				for Kind in &Object.properties {
-					if let ObjectPropertyKind::ObjectProperty(Property) = Kind {
-						if let (
-							PropertyKey::StaticIdentifier(Name),
-							Expression::StringLiteral(Lit),
-						) = (&Property.key, &Property.value)
-						{
-							if Name.name.as_str() == "proposal" {
-								if let Some(Value) = Lit.value.as_str() {
-									self.Out.push((
-										Key.name.as_str().to_string(),
-										Value.to_string(),
-									));
-								}
-
-								break;
-							}
-						}
-					}
-				}
-			}
-		}
-
-		walk::walk_object_property(self, It);
-	}
-}
-
-use Syntactic::TypeScript::{
-	Oxc::Ast::ast::{Expression, ObjectProperty, ObjectPropertyKind, PropertyKey},
-	Traverse::{Visit, walk},
-};

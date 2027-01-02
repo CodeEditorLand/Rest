@@ -33,11 +33,11 @@ pub fn Fn(Target: &Path) -> Option<String> {
 
 /// Read `extensionsGallery.serviceUrl` from one product document.
 fn Service_Of(Product: &Path) -> Option<String> {
-		let Text = Hosted::File::Reads::Read::Fn(Product).ok()?;
+	let Text = Hosted::File::Reads::Read::Fn(Product).ok()?;
 
-		let Eliminated: serde_json::Value =
-			serde_json::from_str(&Text).ok()?;
-	}
+	let Eliminated: serde_json::Value = serde_json::from_str(&Text).ok()?;
+
+	Eliminated
 	.get("extensionsGallery")?
 	.get("serviceUrl")?
 	.as_str()

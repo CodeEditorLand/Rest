@@ -10,6 +10,7 @@
 //!   runtime placement cannot disagree about a runtime-only edge.
 //!
 //! ## Limits
+//!
 //! - Parses the block-map subset `packageExtensions` uses (nested maps of
 //!   scalars) line by line from the full text read through
 //!   `Hosted::File::Reads::Read`; an absent, unreadable or non-UTF-8 file, or
@@ -39,8 +40,6 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 		}
 	}
 
-	Vec::new()
-}
 	Vec::new()
 }
 

@@ -84,10 +84,10 @@ pub async fn Fn(Paths: &crate::Layout::RestLayoutRow) -> anyhow::Result<()> {
 	let ProductPath =
 		std::path::Path::new(Paths.Dependency).join("product.json");
 
-	let Product: serde_json::Value = match std::fs::File::open(&ProductPath)
+	let Product: serde_json::Value = match Hosted::File::Reads::Read::Fn(&ProductPath)
 		.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
-		.and_then(|File| {
-			serde_json::from_reader(std::io::BufReader::new(File))
+		.and_then(|Text| {
+			serde_json::from_str::<serde_json::Value>(&Text)
 				.map_err(|Cause| format!("{}: {Cause}", ProductPath.display()))
 		}) {
 		Ok(Product) => Product,
@@ -129,7 +129,7 @@ pub async fn Fn(Paths: &crate::Layout::RestLayoutRow) -> anyhow::Result<()> {
 	let ExtensionsRoot =
 		std::path::Path::new(Paths.Target).join(Paths.Extension);
 
-	std::fs::create_dir_all(&ExtensionsRoot).map_err(|Cause| {
+	Hosted::File::Writes::Ensure::Fn(&ExtensionsRoot).map_err(|Cause| {
 		anyhow::anyhow!(
 			"builtin-extensions: create {}: {Cause}",
 			ExtensionsRoot.display()
@@ -170,7 +170,7 @@ pub async fn Fn(Paths: &crate::Layout::RestLayoutRow) -> anyhow::Result<()> {
 /// Returns an error when `Request.Require` is on and a pin cannot be
 /// verified and staged, or when the staging root cannot be created.
 pub async fn Stage_With(Request: &Request) -> anyhow::Result<Outcome> {
-	std::fs::create_dir_all(&Request.ExtensionsRoot).map_err(|Cause| {
+	Hosted::File::Writes::Ensure::Fn(&Request.ExtensionsRoot).map_err(|Cause| {
 		anyhow::anyhow!(
 			"builtin-extensions: create {}: {Cause}",
 			Request.ExtensionsRoot.display()
@@ -195,7 +195,7 @@ pub async fn Stage_With(Request: &Request) -> anyhow::Result<Outcome> {
 				continue;
 			}
 
-			let Bytes = match std::fs::read(&Candidate) {
+			let Bytes = match Hosted::File::Reads::Bytes::Fn(&Candidate) {
 				Ok(Bytes) => Bytes,
 
 				Err(Cause) => {
@@ -450,8 +450,8 @@ fn Stage_Archive(
 	let ManifestPath = Temp.join("package.json");
 
 	let ManifestValue: serde_json::Value =
-		match std::fs::File::open(&ManifestPath).ok().and_then(|File| {
-			serde_json::from_reader(std::io::BufReader::new(File)).ok()
+		match Hosted::File::Reads::Read::Fn(&ManifestPath).ok().and_then(|Text| {
+			serde_json::from_str::<serde_json::Value>(&Text).ok()
 		}) {
 			Some(Value) => Value,
 

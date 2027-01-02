@@ -131,6 +131,10 @@ pub(super) struct Parsed_File {
 	Properties: Vec<Vec<Object_Entry>>,
 
 	References: Vec<(Path_Ref, usize)>,
+
+	pub(super) Proposals: Vec<(String, String)>,
+
+	pub(super) Diagnostics: Vec<String>,
 }
 
 fn Slice(Text: &str, Start: u32, End: u32) -> Option<String> {
@@ -833,6 +837,8 @@ struct File_Collector<'a> {
 	Object_Properties: Vec<Vec<Object_Entry>>,
 
 	References: Vec<(Path_Ref, usize)>,
+
+	Proposals: Vec<(String, String)>,
 }
 
 impl<'a> File_Collector<'a> {
@@ -855,11 +861,15 @@ impl<'a> File_Collector<'a> {
 			Object_Properties: Vec::new(),
 
 			References: Vec::new(),
+
+			Proposals: Vec::new(),
 		}
 	}
 
 	fn Finish(self) -> Parsed_File {
 		let File_Collector {
+			Text: _,
+
 			Qualified,
 			Specifiers,
 			Contexts,
@@ -868,7 +878,7 @@ impl<'a> File_Collector<'a> {
 			Raw_Containers,
 			Object_Properties,
 			References,
-			..
+			Proposals,
 		} = self;
 
 		let mut Views: BBTreeMap<String, usize> = BBTreeMap::new();
@@ -900,6 +910,8 @@ impl<'a> File_Collector<'a> {
 			Containers,
 			Properties,
 			References,
+			Proposals,
+			Diagnostics: Vec::new(),
 		}
 	}
 }
@@ -1071,6 +1083,31 @@ impl<'a> Visit<'a> for File_Collector<'_> {
 			}
 		}
 
+		if let PropertyKey::StaticIdentifier(Key) = &It.key {
+			if let Expression::ObjectExpression(Object) = &It.value {
+				for Kind in &Object.properties {
+					if let ObjectPropertyKind::ObjectProperty(Property) = Kind {
+						if let (
+							PropertyKey::StaticIdentifier(Name),
+							Expression::StringLiteral(Lit),
+						) = (&Property.key, &Property.value)
+						{
+							if Name.name.as_str() == "proposal" {
+								if let Some(Value) = Lit.value.as_str() {
+									self.Proposals.push((
+										Key.name.as_str().to_string(),
+										Value.to_string(),
+									));
+								}
+
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
 		walk::walk_object_property(self, It);
 	}
 
@@ -1103,7 +1140,12 @@ fn Parse_File(
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative);
 
 	if !Parsed.diagnostics.is_empty() {
-		return (Module::default(), Parsed_File::default());
+		let Diagnostics = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
+
+		return (
+			Module::default(),
+			Parsed_File { Diagnostics, ..Parsed_File::default() },
+		);
 	}
 
 	let Module = Module_From_Program(&Parsed.program, Relative, Text, Known);

@@ -210,7 +210,7 @@ pub(super) fn Archive_Of(Out: &Path, Expected: &[String]) -> Option<Vec<u8>> {
 			return None;
 		}
 
-		let Bytes = std::fs::read(Out.join(Relative)).ok()?;
+		let Bytes = Hosted::File::Reads::Bytes::Fn(&Out.join(Relative)).ok()?;
 
 		Files.push((Relative.clone(), Bytes));
 	}
@@ -224,7 +224,7 @@ pub(super) fn Archive_Of(Out: &Path, Expected: &[String]) -> Option<Vec<u8>> {
 		if Runtime.is_file() {
 			Files.push((
 				RUNTIME_CHUNK.to_string(),
-				std::fs::read(&Runtime).ok()?,
+				Hosted::File::Reads::Bytes::Fn(&Runtime).ok()?,
 			));
 		}
 	}
