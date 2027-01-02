@@ -23,6 +23,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { ReadTree as SharedReadTree } from "../../../../Script/Test/lib/source-tree.mjs";
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../../..");
 const themeRoot =
@@ -30,23 +32,8 @@ const themeRoot =
 const readText = (relative) =>
 	fs.readFileSync(path.join(root, relative), "utf8");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
-const readTree = (relative) => {
-	const files = [];
-	const walk = (directory) => {
-		for (const entry of fs.readdirSync(path.join(root, directory), {
-			withFileTypes: true,
-		})) {
-			const child = path.join(directory, entry.name);
-			if (entry.isDirectory()) walk(child);
-			else if (entry.name.endsWith(".ts")) files.push(child);
-		}
-	};
-	walk(relative);
-	return files
-		.sort()
-		.map((file) => readText(file))
-		.join("\n");
-};
+const readTree = (relative) =>
+	SharedReadTree(root, relative, { Extension: ".ts", Router: false });
 
 // Stock VS Code color themes are JSONC (comments/trailing commas). Strip both
 // outside string literals before JSON.parse.
