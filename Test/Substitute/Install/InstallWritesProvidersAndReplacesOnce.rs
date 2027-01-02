@@ -75,9 +75,15 @@ pub fn Fn() {
 		Gallery.contains(Substitute::Install::Contract::GalleryMarker::Const)
 	);
 
-	assert!(Gallery.contains("extensions:search"));
-
 	assert!(Gallery.contains("CELNativeExtensionGalleryService.js"));
+
+	let GalleryService = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/\
+			 ExtensionGalleryService/Class/AbstractExtensionGalleryService.js",
+	))
+	.expect("the gallery service leaf is written");
+
+	assert!(GalleryService.contains("extensions:search"));
 
 	let GalleryOriginal = std::fs::read_to_string(Root.join(
 		"vs/platform/extensionManagement/common/extensionGalleryService.js",

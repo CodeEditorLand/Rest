@@ -22,7 +22,8 @@
 //!   - `vs/platform/extensionManagement/common/extensionGalleryService.js`
 //!     becomes a re-export of `CELGalleryService.js`, after the upstream module
 //!     is copied beside it as `CELNativeExtensionGalleryService.js` so the
-//!     provider can extend it and forward the helper functions.
+//!     provider can extend it and forward the helper functions; the provider's
+//!     decomposed leaves are placed beside it under `ExtensionGalleryService/`.
 //! - `MUST` be idempotent: a module whose bytes already equal the text this
 //!   pass writes is reported `Unchanged` and not rewritten (mechanism: `Put`).
 //! - `MUST` copy the upstream gallery module before replacing it: a module

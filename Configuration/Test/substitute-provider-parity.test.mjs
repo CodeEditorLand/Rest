@@ -67,31 +67,74 @@ after(() => {
 });
 
 /**
- * Copy one authored provider template into the temporary directory with its
- * relative imports rewritten to absolute file URLs in the compiled tree.
+ * Copy one authored provider template and its decomposed leaf folder into the
+ * temporary directory, rewriting only imports that point outside the provider
+ * source tree to absolute file URLs in the compiled tree.
  */
 function materializeProvider(templateName, modulePath) {
 	const relative = modulePath.replace(/\\/g, "/");
-	const directory = path.posix.dirname(relative);
-	let source = fs.readFileSync(
-		path.join(PROVIDER_DIRECTORY, templateName),
-		"utf8",
-	);
-	// Rest's TypeScript build strips this one type assertion before install.
-	source = source.replace(/\(globalThis as any\)/g, "globalThis");
-	source = source.replace(
-		/(\bfrom\s+|\bimport\s+)(["'])(\.\.?\/[^"']+)\2/g,
-		(_match, prefix, quote, specifier) => {
-			const insideOutput = path.posix
-				.normalize(path.posix.join(directory, specifier))
-				.replace(/^vs\//, "");
-			return `${prefix}${quote}${pathToFileURL(path.join(OUT_VS, insideOutput)).href}${quote}`;
-		},
-	);
-	const target = path.join(TEMPORARY_DIRECTORY, relative);
-	fs.mkdirSync(path.dirname(target), { recursive: true });
-	fs.writeFileSync(target, source);
-	return pathToFileURL(target).href;
+	const templateSource = path.join(PROVIDER_DIRECTORY, templateName);
+	const templateRoot = templateSource.replace(/\.ts$/, "");
+
+	const materializeFile = (sourceFile, destinationRelative) => {
+		const destination = destinationRelative.replace(/\\/g, "/");
+		const directory = path.posix.dirname(destination);
+		let source = fs.readFileSync(sourceFile, "utf8");
+		// Rest's TypeScript build strips this one type assertion before install.
+		source = source.replace(/\(globalThis as any\)/g, "globalThis");
+		source = source.replace(
+			/(\bfrom\s+|\bimport\s+)(["'])(\.\.?\/[^"']+)\2/g,
+			(_match, prefix, quote, specifier) => {
+				const local = path.resolve(path.dirname(sourceFile), specifier);
+				const localSource = local.endsWith(".js")
+					? local.replace(/\.js$/, ".ts")
+					: local;
+				if (
+					localSource.startsWith(`${PROVIDER_DIRECTORY}${path.sep}`) &&
+					fs.existsSync(localSource)
+				) {
+					return _match;
+				}
+				const insideOutput = path.posix
+					.normalize(path.posix.join(directory, specifier))
+					.replace(/^vs\//, "");
+				return `${prefix}${quote}${pathToFileURL(path.join(OUT_VS, insideOutput)).href}${quote}`;
+			},
+		);
+		const target = path.join(TEMPORARY_DIRECTORY, destination);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, source);
+	};
+
+	materializeFile(templateSource, relative);
+
+	if (fs.existsSync(templateRoot) && fs.statSync(templateRoot).isDirectory()) {
+		const leafFolder = path.basename(templateRoot);
+		const entryDirectory = path.posix.dirname(relative);
+		const walk = (directory) => {
+			for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+				const absolute = path.join(directory, entry.name);
+				if (entry.isDirectory()) {
+					walk(absolute);
+					continue;
+				}
+				if (!entry.name.endsWith(".ts")) continue;
+				const inside = path
+					.relative(templateRoot, absolute)
+					.replace(/\\/g, "/")
+					.replace(/\.ts$/, ".js");
+				materializeFile(
+					absolute,
+					path.posix.join(entryDirectory, leafFolder, inside),
+				);
+			}
+		};
+		walk(templateRoot);
+	}
+
+	return pathToFileURL(
+		path.join(TEMPORARY_DIRECTORY, relative),
+	).href;
 }
 
 function withoutHost() {

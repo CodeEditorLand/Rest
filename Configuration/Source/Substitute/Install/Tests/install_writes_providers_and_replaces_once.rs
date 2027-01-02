@@ -77,9 +77,17 @@ fn install_writes_providers_and_replaces_once() {
 
 	assert!(Gallery.contains(GalleryMarker));
 
-	assert!(Gallery.contains("extensions:search"));
-
 	assert!(Gallery.contains("CELNativeExtensionGalleryService.js"));
+
+	let GalleryService = std::fs::read_to_string(Root.join(
+		"vs/platform/extensionManagement/common/\
+			 ExtensionGalleryService/Class/AbstractExtensionGalleryService.js",
+	))
+	.expect("the gallery service leaf is placed");
+
+	assert!(GalleryService.contains("extensions:search"));
+
+	assert!(GalleryService.contains("CELNativeExtensionGalleryService.js"));
 
 	let GalleryOriginal = std::fs::read_to_string(Root.join(
 		"vs/platform/extensionManagement/common/\

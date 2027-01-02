@@ -57,10 +57,11 @@ fn Gallery_Program_Matches_Product_JSON() {
 
 	let Provider = std::fs::read_to_string(
 		std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
-			"Configuration/Source/Substitute/Provider/ExtensionGalleryService.ts",
+			"Configuration/Source/Substitute/Provider/ExtensionGalleryService/\
+			 Function/Gallery/DetailsLink.ts",
 		),
 	)
-	.expect("ExtensionGalleryService.ts is readable");
+	.expect("DetailsLink.ts is readable");
 
 	assert!(
 		Provider.contains("__LAND_EXTENSIONS_GALLERY__"),

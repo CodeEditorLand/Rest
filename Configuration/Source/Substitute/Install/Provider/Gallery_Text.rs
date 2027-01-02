@@ -1,6 +1,6 @@
 //! # Substitute::Install::Provider::Gallery_Text
 
-/// The compiled extension-gallery provider.
+/// The compiled extension-gallery provider entry.
 pub(crate) fn Fn() -> &'static str {
 	include_str!(concat!(
 		env!("OUT_DIR"),

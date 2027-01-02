@@ -32,6 +32,30 @@ function Write(Relative, Text) {
 	fs.writeFileSync(Target, Text, "utf8");
 }
 
+function CopyLeaves(SourceDirectory, DestinationRelative) {
+	for (const Entry of fs.readdirSync(SourceDirectory, { withFileTypes: true })) {
+		const Source = path.join(SourceDirectory, Entry.name);
+		if (Entry.isDirectory()) {
+			CopyLeaves(
+				Source,
+				path.posix.join(DestinationRelative, Entry.name),
+			);
+			continue;
+		}
+		if (!Entry.name.endsWith(".ts")) continue;
+		// Rest's TypeScript build strips this one type assertion before install.
+		Write(
+			path.posix.join(
+				DestinationRelative,
+				Entry.name.replace(/\.ts$/, ".js"),
+			),
+			fs
+				.readFileSync(Source, "utf8")
+				.replace(/\(globalThis as any\)/g, "globalThis"),
+		);
+	}
+}
+
 Write("package.json", JSON.stringify({ type: "module" }));
 
 // --- Stub upstream modules (paths mirror the provider's relative imports) ---
@@ -128,6 +152,10 @@ const ProviderDirectory = path.join(
 fs.mkdirSync(ProviderDirectory, { recursive: true });
 const ProviderCopy = path.join(ProviderDirectory, "ExtensionGalleryService.ts");
 fs.copyFileSync(ProviderSource, ProviderCopy);
+CopyLeaves(
+	path.join(path.dirname(ProviderSource), "ExtensionGalleryService"),
+	"Configuration/Source/Substitute/Provider/ExtensionGalleryService",
+);
 
 const Provider = await import(pathToFileURL(ProviderCopy).href);
 
@@ -857,9 +885,31 @@ Test(
 	() => {
 		const Read = (Relative) =>
 			fs.readFileSync(path.join(Root, Relative), "utf8");
-		const Source = Read(
-			"Element/Rest/Configuration/Source/Substitute/Provider/ExtensionGalleryService.ts",
+		const ProviderRoot = path.join(
+			Root,
+			"Element/Rest/Configuration/Source/Substitute/Provider",
 		);
+		const CollectLeaves = (Directory, Files) => {
+			for (const Entry of fs.readdirSync(Directory, { withFileTypes: true })) {
+				const Full = path.join(Directory, Entry.name);
+				if (Entry.isDirectory()) {
+					CollectLeaves(Full, Files);
+				} else if (Entry.name.endsWith(".ts")) {
+					Files.push(Full);
+				}
+			}
+			return Files;
+		};
+		const Source = [
+			fs.readFileSync(
+				path.join(ProviderRoot, "ExtensionGalleryService.ts"),
+				"utf8",
+			),
+			...CollectLeaves(
+				path.join(ProviderRoot, "ExtensionGalleryService"),
+				[],
+			).map((File) => fs.readFileSync(File, "utf8")),
+		].join("\n");
 		assert.equal(Source.includes("open-vsx.org"), false);
 		assert.equal(Source.includes("__LAND_EXTENSIONS_GALLERY__"), true);
 		assert.equal(Source.includes("vscode:extension/"), true);

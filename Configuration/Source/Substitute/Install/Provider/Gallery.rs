@@ -40,7 +40,7 @@ pub(crate) fn Fn(Root: &Path, Report: &mut Report) {
 		.map(|Parent| Parent.join("ExtensionGalleryService"))
 		.unwrap_or_else(|| Root.join("ExtensionGalleryService"));
 
-	for (Leaf, Text) in Gallery_Leaves() {
+	for &(Leaf, Text) in Gallery_Leaves() {
 		let LeafPath = ProviderRoot.join(Leaf);
 
 		Record(Report, &LeafPath, Put(&LeafPath, Text));
@@ -81,7 +81,10 @@ use crate::Substitute::{
 			GalleryMarker::Const as GalleryMarker,
 			Report::ContractReportRowType as Report,
 		},
-		Provider::Gallery_Text::Fn as Gallery_Text,
+		Provider::{
+			Gallery_Leaves::Fn as Gallery_Leaves,
+			Gallery_Text::Fn as Gallery_Text,
+		},
 		Write::{
 			Put::Fn as Put,
 			ReExport::Fn as ReExport,

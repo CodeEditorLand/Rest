@@ -28,11 +28,36 @@ pub fn Fn() {
 
 	assert!(Installed.Refused.is_empty(), "{:?}", Installed.Refused);
 
-	let Gallery =
+	let mut Gallery =
 		std::fs::read_to_string(Root.join(
 			"vs/platform/extensionManagement/common/CELGalleryService.js",
 		))
 		.expect("the gallery provider is written");
+
+	let mut Pending = vec![Root.join(
+		"vs/platform/extensionManagement/common/ExtensionGalleryService",
+	)];
+
+	while let Some(Directory) = Pending.pop() {
+		for Entry in std::fs::read_dir(&Directory)
+			.expect("the gallery leaf directory is readable")
+		{
+			let Entry = Entry.expect("the gallery leaf entry is readable");
+
+			let Path = Entry.path();
+
+			if Path.is_dir() {
+				Pending.push(Path);
+				continue;
+			}
+
+			if Path.extension().and_then(|Each| Each.to_str()) == Some("js") {
+				Gallery.push_str(
+					&std::fs::read_to_string(&Path).expect("the gallery leaf is readable"),
+				);
+			}
+		}
+	}
 
 	assert!(
 		Gallery.contains("extensionGallery:getReadme"),
